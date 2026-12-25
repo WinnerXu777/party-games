@@ -35,6 +35,8 @@ HOLES = [  # through the wall between the gallery and the cave: ends, radius at 
     ((0.95, 5.35, 1.7), (2.4, 6.1, 1.75), 0.26, 0.12)]
 SKYLIGHT = ((0.95, 10.25, 3.0), (0.25, 9.85, 6.2), 0.62)            # through the roof above the table, leaning towards the moon
 NICHES = [("mouth", (0.6, 4.5), 1), ("gallery", (-3.15, 7.45), 1), ("gallery", (-3.65, 9.62), -1), ("gallery", (-3.55, 10.95), 1), ("gallery", (-0.75, 13.25), 1), ("right", (1.75, 6.75), -1), ("chamber", (1.9, 13.0), 0), ("chamber", (0.0, 7.8), 0)]      # hollows for the oil lamps: passage or room, nearest point, side (1 left, -1 right on the way in)
+HOLLOWS = dict(  # hiding places in the rock, 0.48 m wide, 0.46 high and 0.40 deep: passage or room, nearest point, side, height of the floor, what hides it
+    court=("court", (2.3, 2.75), 0, 0.90, "ivy"), mouth=("mouth", (0.55, 4.15), -1, 0.50, "stone"), gallery=("gallery", (-3.62, 10.22), 1, 0.78, "stone"), cave=("chamber", (2.75, 8.15), 0, 0.62, "stone"), cleft=("cleft", (-6.3, 9.15), 1, 0.95, "ivy"), nook=("nook", (-0.65, 15.22), 0, 0.92, "robe"))
 SLAB, SLAB_N = (-3.20, 5.93), (0.6222, 0.7828)                       # the hidden slab: middle of its foot, and the way it faces
 SHORE = 3.02                                                       # the floor of the cave ends here and the water begins
 
@@ -50,12 +52,19 @@ def curve(points, step=0.05):
 CURVES = {k: curve(v) for k, v in PATHS.items()}
 
 
-def niche(k):
-    """Base point of a lamp hollow (on its floor, in the middle) and the direction it faces."""
-    name, at, side = NICHES[k]
+def wall_at(name, at, side, z):
+    """The point of a passage's or room's wall nearest to at, at height z, and the direction it faces. side: 1 left, -1 right on the way in (passages only)."""
     if name in ROOMS: cx, cy, rx, ry = ROOMS[name][:4]; a = math.atan2((at[1] - cy) / ry, (at[0] - cx) / rx); n = -np.array([math.cos(a) / rx, math.sin(a) / ry]); n /= np.linalg.norm(n); p = np.array([cx + rx * math.cos(a), cy + ry * math.sin(a)]) - n * 0.10
     else: Q = CURVES[name]; i = min(int(np.argmin(np.hypot(*(Q[:, :2] - at).T))), len(Q) - 2); u = Q[i + 1, :2] - Q[i, :2]; u /= np.linalg.norm(u); n = -side * np.array([-u[1], u[0]]); p = Q[i, :2] - n * (Q[i, 2] + 0.10)
-    return np.array([*p, 1.26]), np.array([*n, 0.0])
+    return np.array([*p, z]), np.array([*n, 0.0])
+
+def niche(k):
+    """Base point of a lamp hollow (on its floor, in the middle) and the direction it faces."""
+    return wall_at(*NICHES[k], 1.26)
+
+def hollow(k):
+    """The same for a hiding place."""
+    return wall_at(*HOLLOWS[k][:4])
 
 
 # ------------------------------------------------------------------ distances
@@ -123,6 +132,8 @@ def shape(step=0.05):
     drill(*SKYLIGHT, SKYLIGHT[2] * 0.85, 1.0, 0.08)
     for j in range(len(NICHES)):
         p, u = niche(j); s, G = box(p - 0.7, p + 0.7); G = G - p; out = G @ u; q = np.sqrt((np.linalg.norm(G - out[..., None] * u - G[..., 2:] * np.array([0, 0, 1.0]), axis=-1) / 0.21) ** 2 + (np.minimum(out, 0) / 0.24) ** 2 + (np.maximum(G[..., 2] - 0.10, 0) / 0.26) ** 2); q = -np.maximum(np.maximum((q - 1) * 0.21, -G[..., 2]), out - 0.6); d[s] = smax(d[s], q, 0.03); keep[s] = np.maximum(keep[s], q)
+    for k in HOLLOWS:                                               # a rounded box, open to the front
+        p, u = hollow(k); s, G = box(p - 0.95, p + 0.95); G = G - p; out = G @ u; side = np.abs(G[..., 0] * u[1] - G[..., 1] * u[0]); q = ((side / 0.25) ** 4 + (np.minimum(out, 0) / 0.44) ** 4 + ((G[..., 2] - 0.23) / 0.25) ** 4) ** 0.25; q = -np.maximum((q - 1) * 0.25, out - 0.55); d[s] = smax(d[s], q, 0.03); keep[s] = np.maximum(keep[s], q)
     for k in WALK: D, _, _, zf = foot[k]; free = -np.maximum(np.hypot(D, np.maximum(Z - zf - 1.55, 0) * 1.15) - 0.55, zf + 0.02 - Z); d = smax(d, free, 0.07); np.maximum(keep, free, out=keep)     # the clear way for people
     for k in ("court", "chamber"):                                  # and level ground in the open places
         cx, cy, rx, ry = ROOMS[k][:4]; e = (np.hypot((X3 - cx) / (rx - 0.30), (Y3 - cy) / (ry - 0.30)) - 1) * (ry - 0.30); free = -np.maximum(np.maximum(e, X3 - shoreline(Y3)), np.maximum(0.02 - Z, Z - 1.9)); d = smax(d, free, 0.07); np.maximum(keep, free, out=keep)
@@ -130,12 +141,12 @@ def shape(step=0.05):
     np.maximum(keep, np.maximum(-0.02 - Y3, -9.20 - X3), out=keep); d = np.maximum(d, -(Z + 1.90)); return d.astype(np.float32), keep, ax
 
 
-def core(name, coll, d, ax):
-    """What lies behind the scanned stones: the same shape drawn back by a hand's breadth, lumpy with rubble. Only its gaps are ever seen."""
+def core(name, coll, d, ax, pits=()):
+    """What lies behind the scanned stones: the same shape drawn back by a hand's breadth, lumpy with rubble. Only its gaps are ever seen. pits: outlines in the floor that stay empty."""
     import bpy
     from skimage.measure import marching_cubes
     q = d[::2, ::2, ::2]; a = [k[::2] for k in ax]; idx = np.argwhere(np.abs(q) < 0.6); P = np.column_stack([a[k][idx[:, k]] for k in range(3)]).astype(np.float64); f, _, _ = SCOOPS.at(bend(P)); g, _, _ = CHIPS.at(P); q = q + 0.10; q[tuple(idx.T)] += 0.07 * (np.clip(f / 0.6, 0, 1) ** 2 - 0.5) + 0.03 * (np.clip(g / 0.6, 0, 1) ** 2 - 0.5) + 0.03 * sample(FINE, P, 1.6)
-    q = np.pad(q, 1, constant_values=1.0); step = float(a[0][1] - a[0][0]); v, f, _, _ = marching_cubes(q, 0.0); v = (v - 1) * step + np.array([k[0] for k in a]); f = f[:, ::-1]; c = v[f].mean(1); f = f[~((c[:, 2] < -0.30) & (c[:, 0] < 2.4) & (np.hypot(c[:, 0] + 4.6, c[:, 1] - 4.2) > 3.4))]; used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); v, f = v[used], re[f]
+    q = np.pad(q, 1, constant_values=1.0); step = float(a[0][1] - a[0][0]); v, f, _, _ = marching_cubes(q, 0.0); v = (v - 1) * step + np.array([k[0] for k in a]); c = v[f].mean(1); f = f[~((c[:, 2] < -0.30) & (c[:, 0] < 2.4) & (np.hypot(c[:, 0] + 4.6, c[:, 1] - 4.2) > 3.4))]; c = v[f].mean(1); f = f[~np.any([np.all([(np.roll(q, -1, 0) - q)[i, 0] * (c[:, 1] - q[i, 1]) - (np.roll(q, -1, 0) - q)[i, 1] * (c[:, 0] - q[i, 0]) > -0.05 for i in range(len(q))], 0) & (np.abs(c[:, 2] + 0.25) < 0.35) for q in pits] or [np.zeros(len(c), bool)], 0)]; used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); v, f = v[used], re[f]
     me = bpy.data.meshes.new(name); me.vertices.add(len(v)); me.vertices.foreach_set("co", v.astype(np.float32).ravel()); me.loops.add(len(f) * 3); me.loops.foreach_set("vertex_index", f.astype(np.int32).ravel()); me.polygons.add(len(f)); me.polygons.foreach_set("loop_start", np.arange(len(f), dtype=np.int32) * 3); me.polygons.foreach_set("use_smooth", np.ones(len(f), bool)); me.update(calc_edges=True)
     me.materials.append(kit.MATERIALS["rubble"]); me.validate(); ob = bpy.data.objects.new(name, me); coll.objects.link(ob); print(f"  core of the rockery: {len(f):,} faces", flush=True); return ob
 

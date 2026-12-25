@@ -12,13 +12,13 @@ from mathutils import Vector  # noqa: E402
 from rockery_grotto import rock  # noqa: E402
 from rockery_grotto.build import PANO  # noqa: E402
 
-SOFT = ("ivy", "fern", "edge_", "grass", "leaves", "root", "bamboo", "maple", "print", "water", "fallen")            # a body brushes past these
+SOFT = ("ivy", "fern", "edge_", "grass", "leaves", "root", "bamboo", "maple", "print", "water", "fallen", "leaves")            # a body brushes past these
 
 
 def main(path):
     bpy.ops.wm.open_mainfile(filepath=path)
     for o in bpy.data.objects:
-        if any(s in o.name for s in SOFT) or o.name.startswith("tunnel_slab"): o.hide_viewport = True
+        if any(s in o.name.lower() for s in SOFT) or o.name == "grotto.slab": o.hide_viewport = True
     deps = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; bad = 0
     def far(p, d, most=3.0): hit, q, _, _, ob, _ = sc.ray_cast(deps, Vector(p), Vector(d), distance=most); return ((q - Vector(p)).length, ob.name) if hit else (most, "")
     for k in rock.WALK:

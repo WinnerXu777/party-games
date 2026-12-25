@@ -26,27 +26,34 @@ PANO = {  # viewpoints for 360-degree pictures: x, y, eye height
     "nook": (-1.95, 14.55, E), "cleft_a": (-5.00, 8.80, E), "cleft_b": (-6.45, 9.10, E), "gate": (-8.55, 9.00, E + 0.42),
     "peephole": (-3.02, 10.15, 1.46), "mirror": (-1.95, 15.12, 1.46), "boat": (4.45, 11.38, 0.95)}
 
-PARTS = dict(west=("west_door",), gate=("north_gate_l", "north_gate_r"), tunnel=("tunnel_slab",), box=("makeup_lid",))      # --state west=shut,gate=open,tunnel=open,box=shut
-LOOSE = dict(mask="blank_mask", hat="bamboo_hat", robe=("opera_robe", "water_sleeve_left", "water_sleeve_right"), prints="wet_footprints", next="go_stone_next")      # --state mask=off,prints=off
+PARTS = dict(west=("gateWest.left", "gateWest.right", "barWest"), gate=("gateNorth.left", "gateNorth.right", "barNorth"), tunnel=("slab",), box=("makeupBox.lid",))      # --state west=shut,gate=open,tunnel=open,box=shut, or any thing that has two places: brick=open,jar.lid=open
+LOOSE = dict(prints="prints", next="stoneNext")                    # short names for --state mask=off,prints=off
 
 
 def build_scene(out, step):
     from ancestral_hall import furnishings as hall_things
     from opera_stage import kit
-    from rockery_grotto import furnishings, grounds, light, surfaces
+    from rockery_grotto import furnishings, grounds, light, surfaces, things
     t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); surfaces.make_all(surfaces.paint_all(os.path.join(out, "textures"))); print(f"materials {time.time() - t:.0f}s", flush=True)
     grounds.SPOTS[:] = PANO.values(); grounds.build(step, os.path.join(out, "stones.npz")); print(f"rock and garden {time.time() - t:.0f}s", flush=True); furnishings.build(out); print(f"furnishings {time.time() - t:.0f}s", flush=True)
-    light.world(); light.moonlight(); light.lamps(hall_things.LIGHTS); light.cameras(); light.finish()
+    light.world(); light.moonlight(); light.lamps(hall_things.LIGHTS); light.cameras(); light.finish(); LIST = things.finish(); open(os.path.join(out, "objects.json"), "w").write(things.dump(LIST))
     for m in ("flame", "lantern_paper"): kit.MATERIALS[m].cycles.emission_sampling = "NONE"
     bpy.context.view_layer.layer_collection.children["Templates"].exclude = True; print(f"built in {time.time() - t:.0f}s: {len(bpy.data.objects)} objects, {sum(len(m.polygons) for m in bpy.data.meshes):,} unique faces", flush=True)
 
 
 def set_state(spec):
-    """Fixed states for the game, e.g. 'west=shut,gate=open,tunnel=open,box=shut,mask=off'."""
+    """Fixed states for the game, e.g. 'west=shut,gate=open,tunnel=open,mask=off,jar=broken,brick=open'. Names as in objects.json, without 'grotto.'."""
+    O = bpy.data.objects
+    def show(o, on):
+        o.hide_render = not on
+        for c in o.children: show(c, on)
     for item in filter(None, spec.split(",")):
-        what, how = item.split("=")
-        if what in LOOSE: names = LOOSE[what]; [setattr(bpy.data.objects[n], "hide_render", how == "off") for n in ((names,) if isinstance(names, str) else names)]; continue
-        for n in PARTS[what]: o = bpy.data.objects[n]; q = list(o["pose_" + how]); o.location, o.rotation_euler = q[:3], q[3:]
+        what, how = item.split("="); names = PARTS.get(what) or (LOOSE.get(what, what),)
+        for n in names:
+            o = O["grotto." + n]; pieces = [q for q in O if q.name.startswith(f"grotto.{n}.piece")]
+            if how in ("on", "off"): show(o, how == "on")
+            elif how in ("whole", "broken"): show(O[o.get("breaks", o.name)], how == "whole"); [setattr(q, "hide_render", how == "whole") for q in pieces]
+            else: q = list(o["pose_" + how]); o.location, o.rotation_euler = q[:3], q[3:]
 
 
 def main(argv):
