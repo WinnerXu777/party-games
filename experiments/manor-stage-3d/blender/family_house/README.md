@@ -60,7 +60,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from family_house import build, furniture as F
 from opera_stage.kit import Builder, T, Rz
 
-BED = T(5.6, 4.6, 0) @ Rz(-pi / 2)                       # the origin on the floor under the middle of the bed; its back, +Y, to the wall
+BED = T(5.6, 4.6, 0) @ Rz(pi / 2)                        # the origin on the floor under the middle of the bed; its back, +Y, to the wall
 def furnish(coll):
     b = Builder("master_furniture")                      # what cannot move ends up in this one object
     F.plain_bed(b, "master.bed", BED)
@@ -106,7 +106,7 @@ node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json
 | --- | --- |
 | `of`, `on` | belongs to that thing; stands on it and moves with it |
 | `state` | what the part follows: `leaf` (shut, open), `pose` (0, 1, 2), `whole` (whole, broken), `flame` (out, lit), or a name of your own. Without it, it follows from `can` |
-| `hinge=kit.turn_about(M, point, axis, angle)`, `slide=[x, y, z]` | how it moves. `by_hand=True`: it is lifted out, so only the end of the way has to be free |
+| `hinge=kit.turn_about(M, point, axis, angle)`, `slide=[x, y, z]` | how it moves. What a drawer `holds` is given with the drawer shut; it comes out with it. `by_hand=True`: it is lifted out, so only the end of the way has to be free |
 | `poses={"0": F.pose(), "1": F.pose(M, axis, angle, move), "2": ...}` | instead of a hinge, for a thing with more than two positions, such as a rocking horse. It turns about its `pivot`. Build it in pose "0" and let the night begin there |
 | `places={"mirror_stand": [x, y, z]}` | a spot for one certain thing, if `things.py` does not find it by itself because it is too small |
 | `shown=["broken"]`, `hidden=True` | the states in which the part is there; not there when the night begins |
@@ -117,7 +117,7 @@ node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json
 
 ### Pictures of the room's own
 
-Portraits, a scroll, the child's drawings, a page of the almanac: paint them on one or two square PNG files in `master_room/sheets/`, many small pictures on each. Every sheet costs a phone 0.1 to 0.2 MB, which comes on top of the room's limit. The file name begins with the room. Tried with one sheet on a wall and on a stool.
+Portraits, a scroll, the child's drawings, a page of the almanac: paint them on one or two square PNG files in `master_room/sheets/`, many small pictures on each. Every sheet of 1024 x 1024 costs a phone 0.1 to 0.2 MB, or 0.3 MB when it is full of painted detail such as portraits, which comes on top of the room's limit. The file name begins with the room. Tried with one sheet on a wall and on a stool.
 
 ```
 P ../family_house/live/sheets.py --own sheets --tex TEX --node NPM --out OUT/tex       # half a minute, after every change of a sheet

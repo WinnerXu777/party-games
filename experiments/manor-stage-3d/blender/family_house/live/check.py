@@ -5,7 +5,7 @@
 It looks at the full shapes, before they are made simpler for the phone. Give --own for a furnished room: only that room's things are moved, but against everything that stands around them.
 
 moving  a part cuts into something on its way. What it touches at rest is left out, and so is a brush against rough wood (fewer than 40 crossing faces). The place is where they meet
-state   a shape that is only there in some states (a drawn curtain) cuts into its neighbours
+state   a shape that is only there in some states (a drawn curtain) cuts into its neighbours. What the thing itself touches at rest is left out, except for cloth
 hiding  a hiding place that is not empty once its lids and doors are open, or one for a person that is too small
 reach   nobody can stand near enough, or only one person can
 way     less than 1 m to walk from one door to the next (0.9 m through a door)
@@ -81,7 +81,9 @@ def moving(n):
 
 def state(n):
     """A shape that is only there in some states, such as a drawn curtain or a rolled quilt: does it cut into something else?"""
-    t = K[n]; own = t.get("of", n).rsplit(".", 1)[0]; c, where = hits(S[n], {m for m in S if m == n or m.startswith(own) or K.get(m, {}).get("on", "").startswith(own)} | HID); return n, {k: (v, "that state", where[k]) for k, v in c.items() if v > (400 if t.get("sound") == "cloth" else 60)}
+    t = K[n]; own = t.get("of", n).rsplit(".", 1)[0]; fam = {m for m in S if m == n or m.startswith(own) or K.get(m, {}).get("on", "").startswith(own)} | HID; c, where = hits(S[n], fam)
+    if t.get("sound") != "cloth" and t.get("of", n) != n and t["of"] in S: rest = hits(S[t["of"]], fam)[0]; c = {k: v for k, v in c.items() if k not in rest}      # what the thing itself touches at rest, such as the post a sign is cut into
+    return n, {k: (v, "that state", where[k]) for k, v in c.items() if v > (400 if t.get("sound") == "cloth" else 60)}
 
 def START(t):
     s = t.get("start"); s = s.get(t.get("state")) if isinstance(s, dict) else s
@@ -96,7 +98,8 @@ def hiding(o):
                 if m in S and m not in saved: saved[m] = S[m]; S[m] = Solid(S[m].v, S[m].t).move(way(t, 1.0))
     loose = {m for m, t in K.items() if "lift" in t.get("can", [])} - {o["id"]}
     for h in o["holds"]:
-        c, where = hits(box(h["at"], h["size"]), HID | loose | (own if o.get("buried") else set())); c and bad.append((dict(c.most_common(4)), h["at"]))
+        q = K.get(h.get("in"), {}); at = np.array(h["at"]) + np.array(q.get("slide", (0, 0, 0)))                # a drawer takes along what lies in it
+        c, where = hits(box(at, h["size"]), HID | loose | (own if o.get("buried") else set())); c and bad.append((dict(c.most_common(4)), h["at"]))
         s = sorted(h["size"])
         if o.get("fits_a_person") and not (h["size"][2] >= 1.2 and min(h["size"][:2]) >= 0.4 or s[2] >= 1.55 and s[1] >= 0.5 and h["size"][2] >= 0.28): bad.append(("too small for a person", h["size"]))
     S.update(saved); return o["id"], bad

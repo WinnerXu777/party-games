@@ -60,7 +60,7 @@ def main():
             c = list(p.get("can", [])); f = (faces(P, p["k"], p) or faces(P, p["k"], p, 0.09, 0.7)) if "mark" in c and not p.get("hidden") else []
             if "mark" in c and not f and not p.get("hidden"): c.remove("mark")                                             # a frame or a leg has no room for writing
             look += [dict(q, part=p["id"]) if len(L) > 1 else q for q in f]; can += [q for q in c if q not in can]
-            for h in p.get("holds", []): h in holds or holds.append(h)
+            for h in p.get("holds", []): h = dict(h, **({"in": p["id"]} if p.get("state") == "leaf" and "slide" in p else {})); h in holds or holds.append(h)      # what lies in a drawer comes out with it
         x = dict(id=id, name=next((p["name"] for p in L if "name" in p), ["thing", "物件"]), at=r3([*mid[:2], min(hi[2], lo[2] + 1.25) if tall else hi[2]]), size=r3(hi - lo), reach=next((p["reach"] for p in L if "reach" in p), 1.8), can=can, start=start, sound=next((p["sound"] for p in L if "sound" in p), "wood"), parts=[node(p) for p in L])
         for k in SAME: v = next((p[k] for p in L if k in p), None); v is not None and x.update({k: v})
         if "light" in can and "light" not in x: x["light"] = dict(at=r3([*mid[:2], hi[2] - 0.02]), strength=0.12, glow=0.5)
