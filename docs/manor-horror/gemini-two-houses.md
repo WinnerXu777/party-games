@@ -1,6 +1,6 @@
 # Two Houses 阴阳宅 — Story & Puzzles Design
 
-Status: in progress
+Status: ready for review
 
 ---
 
@@ -690,3 +690,27 @@ Every puzzle below is tested against all six checks from the brief. Where an ear
 | **6. Knocking From Underneath** | P5 (Inside the Coffin, Latch 3, ~32m) | Quiet (deep rhythmic thuds) | **Yes** (Dark-1 hears from below; Lit sees still lid & curtain shadow) | Rule 4 (sound crosses from beneath) | Trapped flat on their back inside `coffin_in`, **Dark-1** looks at the smudged 3rd corner—and hears **three slow, heavy knocks rising directly from UNDERNEATH the wooden floor beneath their spine**. **Lit** stands inches from the lid and whispers *"Wait... I haven't knocked yet."* On Lit's phone, a dark shadow glides behind the left passage curtain. |
 | **7. The Cold Lamp Contradiction** | Transition P5 → P6 (Passage Behind Shrine, ~35m) | Quiet | **Yes** (Dark sees one flame; Lit sees the only unlit lamp) | Rule 8 (the passage lamp) | In the pitch-black passage behind the shrine, **Dark** rounds the board screen and stops cold: a single oil lamp (`passage_lamp`) is freshly lit and smoking gently in an abandoned house. When **Lit** peeks at the exact same shelf from their brightly lit hall, it is the **only dead, stone-cold lamp in the entire manor**—and a faint sleeve slips out of sight around the far end of the screen. |
 | **8. ★ STRONGEST SCARE: Snuffing the Candles Behind Their Backs** | P6 (Climax, after 2nd seal, ~37m) | Quiet | **Yes** (Dark watches through the lattice; Lit stands alone in an empty hall as candles die) | Rules 2, 4 & 5 (sight of the seam + real-room phone audio) | Standing inside the passage looking through the narrow lattice cracks toward the front of the shrine, **Dark** suddenly sees the **Debt-Bearer (`笠客`)** standing inches behind **Lit's** shoulder, reaching down slowly to pinch out Lit's shrine candles from Curtain-side to Sash-side. **Dark** yells a warning—but on **Lit's phone**, the hall is completely empty as each candle beside them goes out one by one with a soft *hiss*, followed by a single cold breath that travels **from one friend's phone speaker to the next around the real room**. |
+
+---
+
+## 10. Playing it twice
+
+### What changes every single game (zero memory shortcuts)
+
+1. **Every puzzle solution regenerates:**
+   - **P1:** All 9 Wood Marks, Candles, Silk Slips, and emblem rules randomize.
+   - **P2:** The 3 Playbill prop-to-instrument pairings and all 9 shadow cues (3 rounds × 3 steps) regenerate.
+   - **P3:** All 4 hazard placements on all 5 bridge bays and the Gaze Pause bay (Bay 3 vs. Bay 4) randomize.
+   - **P4:** The 3 Room Pairs, Visual Marks, which 2 Suspect Cards carry Black Seals, and the 3-bowl Room Order regenerate.
+   - **P5:** The 4 corner symbols, the 4-symbol order, all 4 knock counts (`1–4`), and which latch triggers the knocking from underneath (Latch 2 vs. Latch 3) randomize.
+   - **P6:** All 7 back signs (`Flame/Wave/Tree`), front candles (`Tall/Short`), front incense (`Smoke/Cold Ash`), and whether Closing sits closer to Curtain Wall or Sash Wall regenerate.
+2. **Swap nights (Dark ↔ Lit):** A player who played **Dark** the first time has never seen the brightly lit banquet, the sliding stool, the stage shadows turning at the window, the fourth burned slip rising from the censer with their own name, or their candles hissing out one by one in an empty hall. A player who played **Lit** the first time has never lain flat inside the dark coffin (`coffin_in`) hearing knocks from beneath their spine, never crossed the black bridge hearing footsteps behind their neck, and never stood behind the shrine beside the lone burning `passage_lamp`. Playing the opposite night feels like a brand-new half of the same film.
+
+### Why someone who already knows the turn still wants to play
+
+- **Hunting the Secret Ending (`子夜散场`):** Most first-time groups win with the **Normal Win**—and then compare phones and discover Lit's final chilling line (*"Through the crack, one lamp still burns behind the shrine"*). Immediately they want a second run to close the seam properly and see both nights merge into one.
+- **Playing with newcomers (the veteran's quiet dread):** A returning player who knows the Yin-House Inversion experiences the first half completely differently—watching their new friends on the Lit Side cheerfully lay place cards in the dead's Front Row (P1) and begging the Dark Side to burn paper offerings to them (P4), knowing what is about to rise out of the censer.
+- **The Veteran's Private Whisper (optional replay touch):** If the game detects a returning player who previously saw *Out of the Manor* (Normal Win) without finding the Secret Ending, their phone adds one quiet extra line at the Garden Gate that nobody else sees:
+  - Chinese (18 chars): `这一次，别忘了屏后那盏还亮着的灯。`
+  - English (54 chars): *"This time, do not forget the lamp behind the screen."*
+  - *(It never spoils the puzzle or the trigger—it just gives a returning player goosebumps and a mission.)*
