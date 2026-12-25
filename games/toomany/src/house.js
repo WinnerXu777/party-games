@@ -353,8 +353,9 @@ function updateZone() {
 
 // ---------------------------------------------------------------- draw
 // An older phone that cannot keep up first gets a coarser canvas, then two blended viewpoints instead of three.
-const quality = { layers: 3, auto: true, ms: 16, since: 0 };
+const quality = { layers: 3, auto: true, ms: 16, since: 0 }; let pictureMs = 16;
 function pace(ms, now) {
+  if (ms < 1000) pictureMs += (ms - pictureMs) * 0.05;
   if (!quality.auto || ms > 250) { quality.since = now; return; }                 // a pause (tab hidden, picture arriving) is not slowness
   quality.ms += (ms - quality.ms) * 0.05;
   if (quality.ms < 36) { quality.since = now; return; }
@@ -405,5 +406,5 @@ async function begin(progress) {
   if (progress) progress(1);
   resizeFov(); resize(); if (yard) draw(); running = true; lastT = performance.now();      // the first picture is slow (the phone prepares its shaders), so it is drawn behind the curtain
 }
-return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; } };
+return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
 }

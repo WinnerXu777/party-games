@@ -2,7 +2,7 @@
 
 The standard for every room, first worked out on the Opera Stage courtyard. The tools are in `live/`, the materials in [MATERIALS.md](MATERIALS.md), and the agreement on things you can touch is `docs/manor-horror/objects.md` (on `round-eleven-manor-horror`).
 
-Status, 25 December 2026: the before and after pictures and a walk in which you can tap things (https://claude.ai/artifact/FrTUGFmL6rRHbWF7szVoKV) are with Caleb, who has not decided yet. Nothing here is live. No real phone has been tried yet; the numbers for phones are calculated.
+Status, 25 December 2026: Caleb chose this look for every room, the 3D Manor tour and One Too Many. The courtyard is in the game on `ag/round-eleven-manor-live` (see "A room in One Too Many" below). Nothing is on the real site until Caleb says so. No real phone has been measured yet; the numbers for phones are calculated.
 
 ## What made the old version look fake
 
@@ -112,12 +112,12 @@ The courtyard has 327 things in `blender/opera_stage/objects.json`, with 268 mov
 ```js
 import { loadRoom } from './live.js';
 const room = await loadRoom({ renderer, base, tex, basis, light: 'moon', sky: 'sky_moon.webp', shadow: phone ? 512 : 1024 });
-scene.add(room.group); room.moonShadow(); room.mirror();                   // once, after the look is set in room.uniforms (see trial.js)
+scene.add(room.group); wear(room, NIGHT); room.moonShadow(); room.mirror();                   // once. NIGHT, EVENING and wear() are in look.js
 
 room.uniforms.uLamp.value.set(x, y, z, 0.72);                              // your own lantern
 room.others([{ x, y, z, w }, ...]);                                        // up to four others
 room.pane({ at: [0, 2.77, -4.6], w: 4.4, h: 3.7, color: [.12, .058, .02] });   // a glowing sheet that lights the yard; pane(null) puts it out
-room.casters.push(people);                                                 // scenes that also throw shadows from your lantern
+room.casters.push(throws(people));                                         // scenes that also throw shadows from your lantern. throws(), from live.js, marks what in them does: no glow, no veil, no name tag
 
 room.part('stage.front3.stool1').turn(0.4, 600);                           // also .slide(m, ms) .move(east, up, south, ms) .show(bool) .home(ms), and .at for where it is now, in the same axes. What stands on a thing moves and hides with it, until .on(null)
 room.part('stage.judge.candleE').glow(0.5, 400);                           // lights a candle or a lantern: 0.5 at night, 0 puts it out. A flame that is out is not drawn. For the light it throws, add it to others(): w .12 for a candle, .45 for a lantern
@@ -130,6 +130,15 @@ x is east, y is up, z is south (`walk.json` and `objects.json`: x east, y north,
 A moved thing takes its light and its shadow with it. Moving parts cost no extra draw calls, so a room may have as many as it likes: the Counting House has 1,472.
 
 **People in the room.** They must share its light or they look pasted in. `live.js` exports the pieces of shader for that: `lampPars` (`lampShadow(w, n)`, your lantern with the room's own shadows), `morePars` (the others' lanterns and the glowing sheet), `fogPars` (the mist) and `tonePars` (exposure and film curve). At night the light from the sky on a figure is about `uAmbient`, tinted blue. The characters' thread has done this in `games/toomany/src/actors.js` on `ag/round-eleven-characters` (`enter(room, { lampPars, fogPars, tonePars })`), and its figures sit in the courtyard without looking pasted in. A friend has 23,492 triangles and the Stand-In 26,791, about 300 KB each, and 3.2 MB for both with their textures. Each figure takes about 17 draw calls and as many again for its shadow, so its parts should be joined before several people stand in one room.
+
+## A room in One Too Many
+
+`games/toomany/src/yard.js` draws the room for the game; `house.js` keeps the walking, the gates, the camera and the finishing pass, so the film, the endings and the errands did not have to change. `scene.room` in `opera-stage.js` says where the files are. `?look=pictures` and `?look=live` switch between the old and the new house, and the phone remembers it. If the 3D cannot be loaded, the page starts again with the pictures.
+
+- **Light:** the game keeps its lanterns in `LIGHT.lamp` (5.2 in your hand, 4.6 for a friend); `yard.js` turns them into the room's numbers (0.72 and 0.45). Your lantern throws shadows; when it is out, the strongest other one does. With many lanterns around you the exposure goes down a little.
+- **People and props** take `...LIGHT.uniforms` as uniforms and `${LIGHT.glsl}` in their shader: `lampLight(place, facing, wrap)` is how much light falls there, with the shadows of the room, and `seen(color, light, place)` is how that looks through the mist and the film. A scene with `userData.casts = true` throws shadows, one with `userData.seats = [[x, y], ...]` puts away the stools that stand there. A material with `userData.glows` throws none.
+- **Files:** finished sets are in `web/<room>/v1/`, the scans in `web/tex/v1/`. The page keeps them on the phone (`keep: true`) and a second visit downloads nothing, so never change a file in place: put a new set into `v2/` and change the address in `opera-stage.js`. The `.bin` files are packed with gzip, which the page undoes.
+- **A slow phone** first loses sharpness (2, 1.5), then shadow updates and detail nearby, then more sharpness (1.2, 1, 0.8). `H.speed()` tells the pictures per second.
 
 ## What it costs
 
