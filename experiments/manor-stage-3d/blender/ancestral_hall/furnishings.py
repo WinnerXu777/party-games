@@ -183,7 +183,7 @@ def register_table():
 
 def attendants():
     """纸扎童男童女: a pair of paper attendants holding soul banners. Their eyes are left without pupils, as custom asks."""
-    for sx, tag, robe, trim, face, x, y, a in ((-1, "boy", "craft_green", "craft_gold", "face_boy", -2.62, 5.80, 0.42), (1, "girl", "craft_red", "craft_blue", "face_girl", 2.34, 5.62, -0.38)):
+    for sx, tag, robe, trim, face, x, y, a in ((-1, "boy", "craft_green", "craft_gold", "face_boy", -2.62, 5.80, 0.42), (1, "girl", "craft_pink", "craft_green", "face_girl", 2.34, 5.62, -0.38)):
         b = Builder(f"paper_{tag}"); b.add(rbox(0.46, 0.36, 0.05, 0.008, 2), "plank", T(0, 0, 0.025))
         for s in (-1, 1): b.add(ball(0.040, 0.075, 0.034, 16, 10), "craft_black", T(s * 0.062, -0.055, 0.075))
         def body(z0, z1, rx0, rx1, ry0, ry1, pl, mat, n=96, seed=0.0, m=14):

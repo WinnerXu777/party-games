@@ -132,8 +132,8 @@ def walls():
         for y in (3.3, 4.8, 6.3): t.add(rbox(0.10, 0.20, roof_z(y) - 0.2, 0.012, 1, "z"), "timber", T(sx * 5.57, y, (roof_z(y) - 0.2) / 2))
         for z, y0, y1 in ((0.10, 1.8, 7.8), (1.02, 1.8, 7.8), (2.60, 1.8, 7.8), (3.36, 0.0, 9.6)): t.add(rbox(0.12, y1 - y0, 0.17, 0.012), "timber", T(sx * 5.57, (y0 + y1) / 2, z))
         for y0, y1 in ((1.98, 3.2), (3.4, 4.7), (4.9, 6.2), (6.4, 7.62)): t.add(rbox(0.05, y1 - y0, 0.80, 0.006, 1, "y"), "plank", T(sx * 5.585, (y0 + y1) / 2, 0.55))
-        b.add(rbox(0.30, 1.6, 1.0, 0.02), "bluestone", T(sx * 5.75, -0.2, -0.05))
-    for sx, y0, y1 in ((1, 1.7, 9.85), (-1, 1.7, 8.09), (-1, 9.21, 9.85)): b.add(rbox(0.34, y1 - y0, 0.24, 0.012, 2), "bluestone", T(sx * 5.625, (y0 + y1) / 2, 0.045))       # stone footing
+        b.add(rbox(0.36, 1.6, 1.0, 0.02), "bluestone", T(sx * 5.74, -0.2, -0.05))     # stands 4 cm proud of the plaster
+    for sx, y0, y1 in ((1, 0.5, 9.85), (-1, 0.5, 8.09), (-1, 9.21, 9.85)): b.add(rbox(0.34, y1 - y0, 0.24, 0.012, 2), "bluestone", T(sx * 5.625, (y0 + y1) / 2, 0.045))       # stone footing
     b.add(rbox(11.2, 0.30, 0.24, 0.012, 2), "bluestone", T(0, 9.735, 0.045)); b.add(rbox(11.6, 0.26, 4.0, 0.004), "plaster", T(0, 9.90, 1.98)); t.add(rbox(11.1, 0.10, 0.14, 0.01), "timber", T(0, 9.74, 0.08)); b.build(c); t.build(c)
 
 
@@ -162,7 +162,7 @@ def doors():
         for i in range(n):
             left = i % 2 == 0; ang = {("centre", 2): 1.30, ("centre", 3): -1.12, ("centre", 1): -0.05, ("right", 1): -0.16}.get((tag, i), 0.0); hx = x + i * w + (0.002 if left else w - 0.002); leaf(f"door_{tag}_{i + 1}", w - 0.004, H, "step" if n == 6 else "grid", c, (hx, y, sill + 0.004), ang, 1 if left else -1)
     b.build(c)
-    s = Builder("side_door_frame"); x = -5.70; y0, y1, h = 8.13, 9.17, 2.16; [s.add(rbox(0.32, 0.11, h, 0.014, 2), "frame", T(x, q, h / 2)) for q in (y0, y1)]; s.add(rbox(0.32, 1.30, 0.14, 0.014, 2), "frame", T(x, 8.65, h + 0.02)); s.add(rbox(0.32, 1.0, 0.13, 0.014, 2), "bluestone", T(x, 8.65, 0.045)); s.build(c)
+    s = Builder("side_door_frame"); x = -5.70; y0, y1, h = 8.13, 9.17, 2.16; [s.add(rbox(0.32, 0.11, h + 0.2, 0.014, 2), "frame", T(x, q, h / 2 - 0.1)) for q in (y0, y1)]; s.add(rbox(0.32, 1.30, 0.14, 0.014, 2), "frame", T(x, 8.65, h + 0.02)); s.add(rbox(0.32, 1.0, 0.26, 0.014, 2), "bluestone", T(x, 8.65, -0.02)); s.build(c)
     d = Builder("side_door"); w = 0.92; H = 2.0                    # plank door on its own hinge, ajar
     for k in range(4): d.add(rbox(w / 4 - 0.003, 0.045, H, 0.005), "plank", T(w * (k + 0.5) / 4, 0, H / 2))
     for z in (0.32, 1.02, 1.72): d.add(rbox(w - 0.04, 0.035, 0.09, 0.008), "plank", T(w / 2, 0.038, z)); [d.add(kit.ball(0.013, 0.013, 0.008, 10, 5), "iron", T(w * (k + 0.5) / 4, -0.024, z), Rx(PI / 2)) for k in range(4)]
@@ -230,14 +230,25 @@ def forecourt():
         for sg in (-1, 1): F = T(-7.6 + i * 0.212, -6.2, g0 + h + 0.38) @ (np.eye(4) if sg < 0 else Rz(PI)) @ Rx(0.5); tl += [F @ T(0, -0.36 + 0.17 * q, 0.03) for q in range(2)]
     scatter("moon_gate_coping", OA.TPL["cover"], tl, c); w.build(c)
 
+def side_lane():
+    """The narrow walled lane outside the side door (边门): what shows when it stands open. It runs on from the forecourt's left wall."""
+    c = C("Forecourt"); b = Builder("side_lane"); r = np.random.default_rng(23); y = 6.6
+    while y < 11.4:
+        d = r.uniform(0.40, 0.56); x = -7.5
+        while x < -5.9: w = min(r.uniform(0.55, 0.95), -5.86 - x); b.add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, y + d / 2, -0.20 + r.normal(0, 0.003)) @ Rx(r.normal(0, 0.003))); x += w
+        y += d
+    b.add(rbox(1.9, 5.4, 0.1, 0.01), "soil", T(-6.7, 9.0, -0.27)); b.add(rbox(0.34, 9.6, 3.4, 0.01), "plaster", T(-7.6, 7.4, 1.25)); b.add(rbox(0.62, 9.6, 0.10, 0.02), "roof_tile", T(-7.6, 7.4, 3.0)); b.add(rbox(0.22, 9.6, 0.26, 0.05, 2), "roof_tile", T(-7.6, 7.4, 3.16))
+    for y in (6.5, 11.6): b.add(rbox(1.9, 0.30, 3.4, 0.01), "plaster", T(-6.7, y, 1.25))
+    b.add(rbox(0.40, 1.10, 0.14, 0.014, 2), "bluestone", T(-6.06, 8.65, -0.09)); b.build(c)
+
 def bamboo():
     """Bamboo against the left garden wall: the moon throws its shadow on the paper doors."""
     from opera_stage import garden
     import bpy
     tc = C("Templates"); K = garden.foliage_templates(tc); c = C("Forecourt")
-    for k, (x, y, s, a) in enumerate(((-5.6, -3.9, 0.92, 0.3), (-6.6, -2.6, 0.80, 2.0), (5.9, -4.6, 0.85, 4.0))):
+    for k, (x, y, s, a) in enumerate(((-5.6, -3.9, 0.92, 0.3), (-6.6, -2.6, 0.80, 2.0), (5.9, -4.6, 0.85, 4.0), (-7.05, 9.75, 0.62, 1.1))):
         col = bpy.data.collections.new(f"bamboo_{k}"); tc.children.link(col); garden.bamboo_clump(f"bamboo_{k}", col, K, 71 + k, 13); place(f"bamboo_{k}", col, T(x, y, -0.45) @ Rz(a) @ S(s), c)
 
 
 def build(art):
-    frames(); roof(); floors(); walls(); doors(); shrine(); partitions(); forecourt(); bamboo()
+    frames(); roof(); floors(); walls(); doors(); shrine(); partitions(); forecourt(); side_lane(); bamboo()

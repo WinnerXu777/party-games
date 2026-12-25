@@ -24,6 +24,10 @@ CAMERAS = {  # name: position, target, focal length mm, f-stop, focus target
     "coffin_inside": ((3.85, 4.00, 0.66), (3.85, 4.57, 2.60), 15, None, None),
     "face":     ((1.80, 4.60, 1.38), (2.34, 5.62, 1.06), 42, 2.8, (2.30, 5.52, 1.13)),
     "register": ((-3.95, 3.10, 1.60), (-2.75, 4.05, 0.62), 28, None, None),
+    "names":    ((0.0, 5.22, 1.95), (0.0, 6.75, 1.02), 17, None, None),
+    "covered":  ((-1.00, 5.62, 1.66), (-0.98, 6.75, 1.00), 26, None, None),
+    "side":     ((-3.10, 8.70, 1.60), (-5.7, 8.65, 1.30), 20, None, None),
+    "drawer":   ((1.35, 4.62, 0.80), (0.0, 6.36, 0.36), 28, None, None),
     "roof":     ((0.6, 2.5, 1.5), (-1.0, 6.0, 5.2), 20, None, None),
 }
 
@@ -49,15 +53,25 @@ def kit_ember():
     """The glowing tips of incense and ash; they go out with the flames."""
     m = bpy.data.materials.get("ember"); return m and next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
 
-SHELL = ("roof_deck", "roof_bricks", "rafters", "hall_", "gable_walls", "wall_timbers", "moon_gate")
-
-def even(strength=2.6):
-    """Soft neutral light from everywhere and no flames: the pictures a game can light by itself. The roof and outer walls stay visible but let this light through."""
-    for n in ("Lamps", "Candles", "Moonlight", "Haze"): bpy.data.collections[n].hide_render = True
-    w = bpy.data.worlds.new("Even light"); nt = w.node_tree; bg = next(x for x in nt.nodes if x.type == "BACKGROUND"); bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = strength; bpy.context.scene.world = w
+def even():
+    """Soft white light from everywhere and nothing that glows, under the night sky: pictures a game lights by itself. Same settings as games/toomany/art/even_light.py,
+    so the hall and the Opera Stage match: ambient light replaces the bounces after the first one and reaches everything with 2.5 m of free space."""
     for o in bpy.data.objects:
-        if o.name.startswith(SHELL): o.visible_shadow = o.visible_diffuse = False
-    e = kit_ember(); e and setattr(e.inputs["Emission Strength"], "default_value", 0.0); sc = bpy.context.scene; sc.compositing_node_group = None; sc.view_settings.look = "None"; sc.view_settings.exposure = 0.0
+        if o.type == "LIGHT" or "flame" in o.name: o.hide_render = True
+    for m in bpy.data.materials:
+        for n in m.node_tree.nodes if m.node_tree else ():
+            k = {"EMISSION": "Strength", "BSDF_PRINCIPLED": "Emission Strength"}.get(n.type)
+            if k: [m.node_tree.links.remove(l) for l in list(n.inputs[k].links)]; n.inputs[k].default_value = 0.0
+    sc = bpy.context.scene; nt = sc.world.node_tree; N = nt.nodes.new; L = nt.links.new; out = next(n for n in nt.nodes if n.type == "OUTPUT_WORLD"); night = out.inputs[0].links[0].from_socket
+    path = N("ShaderNodeLightPath"); white = N("ShaderNodeBackground"); white.inputs[0].default_value = (1, 1, 1, 1); k = N("ShaderNodeMapRange"); L(path.outputs["Is Glossy Ray"], k.inputs[0]); k.inputs[3].default_value, k.inputs[4].default_value = 1.0, 0.25
+    L(k.outputs[0], white.inputs[1]); mix = N("ShaderNodeMixShader"); L(path.outputs["Is Camera Ray"], mix.inputs[0]); L(white.outputs[0], mix.inputs[1]); L(night, mix.inputs[2]); L(mix.outputs[0], out.inputs[0])
+    sc.world.light_settings.distance = 2.5; c = sc.cycles; c.use_fast_gi = True; c.fast_gi_method = "REPLACE"; c.ao_bounces_render = 1; c.max_bounces = 3; c.diffuse_bounces = 2; c.glossy_bounces = 1; c.transmission_bounces = 2; c.transparent_max_bounces = 8
+    c.use_adaptive_sampling = True; c.adaptive_threshold = 0.05; c.use_denoising = True; c.use_light_tree = False
+    v = sc.view_settings; v.view_transform = "Standard"; v.look = "None"; v.exposure = 0.0; v.gamma = 1.0; sc.compositing_node_group = None; sc.render.use_compositing = False
+
+def even_inside(on):
+    """For the spot inside the coffin: its boards let the even light through, or the picture with the lid shut would be black."""
+    for n in ("coffin", "coffin_lid"): o = bpy.data.objects[n]; o.visible_shadow = o.visible_diffuse = not on
 
 def cameras():
     c = kit.collection("Cameras")
