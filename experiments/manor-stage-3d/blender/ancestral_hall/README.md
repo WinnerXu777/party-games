@@ -10,7 +10,13 @@ venv/bin/python build.py --open /tmp/hall/ancestral_hall.blend --out /tmp/hall -
 venv/bin/python build.py --open ... --out ... --render enter --lamps off                   # hand lantern and faint moon only
 venv/bin/python build.py --open ... --out ... --render enter --lamps even                  # flat neutral light, no flames: for a game that lights the picture itself
 venv/bin/python build.py --open ... --out ... --render coffin --state coffin=shut,doors=shut
+venv/bin/python build.py --open ... --out ... --pano all --lamps even --width 3072 --samples 10 --resume     # 360-degree pictures for a game
+venv/bin/python build.py --open ... --out ... --pano all --width 4096 --samples 16 --resume                  # the same, lamp-lit night
+venv/bin/python build.py --open ... --out ... --depth all --width 3072 --resume                              # matching distances; pack with ../pack_depth.py
 ```
+
+`--lamps even` uses the settings of `games/toomany/art/even_light.py`, so these pictures match the Opera Stage's. `--tag _coffin_open` adds an
+ending to the file names, for a second state from the same spot.
 
 ## Layout
 
@@ -24,6 +30,10 @@ by -90 degrees: over the east bridge, through the moon gate (which fills the gar
 | y 1.8 to 7.8, x -5.5 to 5.5 | The hall. Four corners are free to stand in, with at least 1 m to walk along the walls between them (the back wall by way of the passage) |
 | y 6.4 to 7.75 | Shrine with five steps of tablets, closed at the back by a board screen |
 | y 7.8 to 9.6 | Passage behind the shrine: in on the left through the silk curtains, out by the side door (x -5.6, y 8.65) |
+| x -7.6 to -5.9, y 6.5 to 11.6 | Walled lane outside the side door |
+
+The 21 spots for 360-degree pictures are `PANO` in `build.py`. `corner_fl`, `corner_fr`, `corner_bl` and `corner_br` are the four corners.
+From `censer` a player looks down into the censer and sees all seven blank tablets; `coffin_in` lies in the coffin looking up.
 
 ## Things a game can use
 
