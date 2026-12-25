@@ -39,11 +39,23 @@ def dry_plaster(d, mats):
 
 def rules(box, tris):
     """How much each object may be simplified (metres) and how long its edges may stay for the baked light. Small things keep their shape: the error follows their size."""
-    out = [["house_walls", 0.004, 0.30], ["(floor|loft_floor|ceiling|wall_|posts|counter_bars)", 0.004, 0.45], [r"counting\\..*paper|counting\\..*torn", 0.002, 0.10], [r"counting\\.gown", 0.006, 0.3], ["tpl_bamboo_spray", 0.030, 9], [".*_culms", 0.012, 1.2],
-           ["tpl_(cover|pan|drip|eave_cover)", 0.024, 9], ["tpl_house_brick", 0.02, 9], ["tpl_crumb", 0.004, 9], ["tpl_dry_leaf", 0.01, 9], ["tpl_floor_nail", 0.002, 9], ["house_|yard_|path_|lane_", 0.008, 0.7]]; groups = {}
+    out = [["house_walls", 0.004, 0.30], ["(floor|loft_floor|ceiling|wall_|posts|counter_bars)", 0.004, 0.45], [r"counting\\..*paper|counting\\..*torn", 0.002, 0.10], [r"counting\\.gown", 0.0015, 0.3], ["tpl_bamboo_spray", 0.0001, 9], [".*_culms", 0.012, 1.2],
+           ["tpl_cover", 0.010, 9], ["tpl_(pan|drip|eave_cover)", 0.018, 9], ["tpl_house_brick", 0.02, 9], ["tpl_crumb", 0.004, 9], ["tpl_dry_leaf", 0.01, 9], ["tpl_floor_nail", 0.002, 9], ["house_|yard_|path_|lane_", 0.008, 0.7]]; groups = {}
     for k, (lo, hi) in box.items():
-        if k.startswith("counting."): e = min(max(float(np.linalg.norm(hi - lo)) * 0.006, 0.0005), 0.004); groups.setdefault(round(e, 4), []).append(re.escape(k))
+        if k.startswith("counting."): e = 0.0005 if re.search(r"account|ledger|cap_|balance", k) else min(max(float(np.linalg.norm(hi - lo)) * 0.006, 0.0005), 0.004); groups.setdefault(round(e, 4), []).append(re.escape(k))
     return [[a.replace("\\\\", "\\"), b, c] for a, b, c in out] + [["(" + "|".join(sorted(v, key=len, reverse=True)) + ")$", e, 0.35] for e, v in sorted(groups.items())]
+
+def light_spray(d):
+    """A bamboo spray for the live version: every leaf becomes a kite of two triangles as long as before and a little wider, so that far away it does not thin out to a needle."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    t = d["tri"]; n = len(d["pos"]); _, same = np.unique(np.round(d["pos"] * 1e5).astype(int), axis=0, return_inverse=True); same = same.ravel(); m = same.max() + 1; g = same[t]; _, c = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[g[:, 0], g[:, 1]], np.r_[g[:, 1], g[:, 2]])), shape=(m, m)), directed=False); of = c[same]; V, F, S = [], [], []
+    for k in np.unique(of[t[:, 0]]):
+        q = np.flatnonzero(of == k); p = d["pos"][q]; o = p.mean(0); w, a = np.linalg.eigh(np.cov((p - o).T)); x = (p - o) @ a[:, 2]; y = (p - o) @ a[:, 1]; wide = np.abs(y).max()
+        if x.max() - x.min() < 0.02: continue
+        if wide < 0.0028: wide = 0.002                               # the twig itself
+        else: wide *= 1.45
+        mid = x.min() + (x.max() - x.min()) * 0.38; i = len(V) * 4; V.append(np.array([o + a[:, 2] * x.min(), o + a[:, 2] * mid + a[:, 1] * wide, o + a[:, 2] * x.max(), o + a[:, 2] * mid - a[:, 1] * wide])); F += [(i, i + 1, i + 2), (i, i + 2, i + 3)]; S += [np.tile(a[:, 0], (4, 1))]
+    v = np.vstack(V).astype(np.float32); z = np.zeros(len(v), np.float32); f = np.array(F, np.int32); mat = np.bincount(d["mat"]).argmax(); return dict(pos=v, nor=np.vstack(S).astype(np.float32), uv=v[:, :2], rnd=np.repeat(np.random.default_rng(2).random(len(V)), 4).astype(np.float32), edge=z, pc=v, own=z, tri=f, mat=np.full(len(f), mat, np.int32))
 
 def part_list(things, box, parent, hidden):
     """One entry per thing that can be taken, moved or broken. `on` is what it rides on: the drawer it lies in, the table it stands on."""
@@ -54,7 +66,7 @@ def part_list(things, box, parent, hidden):
         if k in hidden: e["hidden"] = True
     for t in things:
         for p in t.get("parts", []):
-            if p["state"] == "flame": continue
+            if p["state"] == "flame": hidden.add(p["node"]); add(p["node"], t, on=t["id"]); continue                      # nothing burns until somebody lights it
             more = {"on": t["id"]} if p["node"] != t["id"] else {"on": t["on"]} if t.get("on") else {}
             if p["state"] == "leaf" and "axis" in p: more["hinge"] = dict(axis=p["axis"], turn=p["turn"])
             if p["state"] == "leaf" and "slide" in p: more["slide"] = p["slide"]
@@ -99,6 +111,7 @@ def main():
     total = 0
     for k, (d, mats) in data.items():
         if k == "house_walls": d, mats = dry_plaster(d, mats)
+        if k == "tpl_bamboo_spray": d = light_spray(d); print("bamboo spray:", len(d["tri"]), "triangles")
         np.savez(os.path.join(o.out, k + ".npz"), M=np.array(inst[k], np.float32), mats=np.array(mats), **d); total += len(inst[k]) * len(d["tri"])
     parts = part_list(things, box, parent, hidden); json.dump(parts, open(os.path.join(o.out, "parts.json"), "w"), ensure_ascii=False)
     loose = [k for k in box if k.startswith("counting.") and k not in {p["id"] for p in parts}]

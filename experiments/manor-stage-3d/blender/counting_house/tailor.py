@@ -41,7 +41,10 @@ def _clear(g, body, s):
     G[:, :, 0] += s * 0.035 * v; need = np.zeros(SV + 1)
     for j in range(3, SV + 1):                                     # how far this ring reaches behind the cloth under it
         z = G[:, j, 2].mean(); row = front[:, int(np.argmin(np.abs(front[:, :, 2].mean(0) - z)))]; o = np.argsort(row[:, 0]); x = G[:, j, 0]; k = (x > row[:, 0].min()) & (x < row[:, 0].max()); need[j] = max(0.0, float((G[k, j, 1] - np.interp(x[k], row[o, 0], row[o, 1])).max()) + 0.010) if k.any() else 0.0
-    need = np.convolve(np.pad(np.maximum.accumulate(need), 3, "edge"), np.ones(7) / 7, "valid"); G[:, :, 1] -= need; return G.reshape(-1, 3)
+    need = np.convolve(np.pad(np.maximum.accumulate(need), 3, "edge"), np.ones(7) / 7, "valid"); t = np.clip(v * SV / 7, 0, 1); G[:, :, 1] -= need * t * t * (3 - 2 * t)
+    for j, w in enumerate((0.0, 0.62, 0.88)):                      # the seam at the shoulder: gathered shut and tucked into the gown, so that nobody looks down an open sleeve
+        c = G[:, j].mean(0); G[:, j] = c + (G[:, j] - c) * w; G[:, j, 0] -= s * (0.030, 0.012, 0.0)[j]; G[:, j, 2] += (0.020, 0.012, 0.004)[j]
+    return G.reshape(-1, 3)
 
 def drape(folder, variants=4):
     """[(body, left sleeve, right sleeve)] with each piece as vertices in grid order (round, down)."""

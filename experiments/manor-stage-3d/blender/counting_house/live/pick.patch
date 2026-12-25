@@ -1,0 +1,42 @@
+diff --git a/live.js b/live.js
+index ea2ff95..5a77f5f 100644
+--- a/live.js
++++ b/live.js
+@@ -186,13 +186,20 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
+   const lampShadow = (sides = 6, reach = 11) => { const L = U.uLamp.value, p = v.set(L.x, L.y, L.z).clone(), was = U.uLampAt.value; [0, 1, 2, 3, 4, 5].sort((a, b) => was[b].distanceToSquared(p) - was[a].distanceToSquared(p) || drawn[a] - drawn[b]).slice(0, sides).forEach(i => { const c = eye[i]; was[i].copy(p); drawn[i] = ++count; c.position.copy(p); c.up.set(...UP[i]); c.lookAt(p.x + DIR[i][0], p.y + DIR[i][1], p.z + DIR[i][2]); c.updateMatrixWorld(); depth(cube, i, c, { p, r: reach }); }); };
+   // the picture for reflections, taken once from the middle of the place with your own lantern out
+   const probe = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), probeCam = new THREE.CubeCamera(0.1, 120, probe), blank = new THREE.WebGLCubeRenderTarget(1), stage = new THREE.Scene(); U.tProbe.value = blank.texture;
+-  const mirror = () => { const up = group.parent, v = U.uView.value, w = U.uLamp.value.w, keep = [renderer.getRenderTarget(), renderer.autoClear]; if (!still) lampShadow(); U.tProbe.value = blank.texture; U.uView.value = 9; U.uLamp.value.w = 0; stage.add(group); renderer.autoClear = true; probeCam.position.copy(U.uProbeAt.value); probeCam.update(renderer, stage); U.uView.value = v; U.uLamp.value.w = w; U.tProbe.value = probe.texture; if (up) up.add(group); else stage.remove(group); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; };
++  const mirror = () => { const up = group.parent, v = U.uView.value, w = U.uLamp.value.w, keep = [renderer.getRenderTarget(), renderer.autoClear]; if (!still) lampShadow(); for (const b of blocks) range(b, 'full'); U.tProbe.value = blank.texture; U.uView.value = 9; U.uLamp.value.w = 0; stage.add(group); renderer.autoClear = true; probeCam.position.copy(U.uProbeAt.value); probeCam.update(renderer, stage); U.uView.value = v; U.uLamp.value.w = w; U.tProbe.value = probe.texture; if (up) up.add(group); else stage.remove(group); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; };
+   const moon = new THREE.WebGLRenderTarget(2048, 2048, { format: THREE.RedFormat, depthTexture: compare(new THREE.DepthTexture(2048, 2048, THREE.UnsignedIntType)) }); U.tMoon.value = moon.depthTexture;
+   const moonShadow = () => {
+     const d = U.uMoonDir.value, [at, wide, high] = h.moon || [[0, 2, 2], 24, 15], mid = new THREE.Vector3(...at), c = new THREE.OrthographicCamera(-wide, wide, high, -high, 1, 90); c.position.copy(mid).addScaledVector(d, 45); c.lookAt(mid); c.updateMatrixWorld(); c.updateProjectionMatrix(); depth(moon, 0, c);
+     U.uMoonMatrix.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+   };
+ 
++  // what is under this point of the picture? x, y from -1 to 1. Gives the part (null: the room itself) and how far away it is
++  const ids = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tParts: U.tParts }, vertexShader: `${PARTS} in float aPart; flat out float vId; out vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); if (aPart > 0.5) { mat4 m = partAt(aPart); m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; } vId = aPart; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: 'flat in float vId; in vec3 vP; layout(location = 0) out vec4 frag; void main(){ float d = clamp(distance(vP, cameraPosition) / 25.0, 0.0, 0.999) * 255.0; frag = vec4(mod(vId, 256.0) / 255.0, floor(vId / 256.0) / 255.0, floor(d) / 255.0, fract(d)); }', side: THREE.DoubleSide }), dot = new THREE.WebGLRenderTarget(1, 1), four = new Uint8Array(4);
++  const pick = (camera, x, y) => {
++    const up = group.parent, sc = pick.scene || (pick.scene = new THREE.Scene()), keep = [renderer.getRenderTarget(), renderer.autoClear], K = 4096; camera.setViewOffset(K, K, Math.floor((x + 1) / 2 * K), Math.floor((1 - y) / 2 * K), 1, 1); dome.visible = false; sc.overrideMaterial = ids; sc.add(group); renderer.autoClear = true; renderer.setRenderTarget(dot); renderer.render(sc, camera); renderer.readRenderTargetPixels(dot, 0, 0, 1, 1, four);
++    camera.clearViewOffset(); if (up) up.add(group); else sc.remove(group); dome.visible = true; renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; const id = four[0] + four[1] * 256, spec = parts[id - 1]; return { part: spec ? byId.get(spec.id) : null, far: (four[2] + four[3] / 255) / 255 * 25 };
++  };
++
+   // things that move; what lies on them or in them (spec.on) goes with them. part('stage.table1.stool2').turn(0.4) | .slide(1) | .move(dx, dy, dz) | .show(false); a second number is the time it takes in ms. part.at tells where its middle is now
+   const byId = new Map(), going = new Set(); let moonOld = false; const mat = new THREE.Matrix4(), to = new THREE.Matrix4(), axis = new THREE.Vector3(), ease = t => t * t * (3 - 2 * t);
+   parts.forEach((spec, i) => {
+@@ -210,7 +217,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
+   });
+   const rides = (a, b) => { for (; b; b = b.under) if (b === a) return true; return false; };
+   for (const p of byId.values()) { const q = byId.get(p.spec.on); if (q && !rides(p, q)) { p.under = q; q.load.push(p); } } for (const p of byId.values()) if (p.spec.hidden) p.put();
+-  return { group, blocks, uniforms: U, parts: byId, part: id => byId.get(id), step(ms) { for (const p of going) if (!p.step(ms)) going.delete(p); if (moonOld && U.uMoonColor.value.b > 0) { moonOld = false; this.moonShadow(); } }, casters, surface, mirror, moonShadow, lampShadow, head: h,
++  return { group, blocks, uniforms: U, parts: byId, part: id => byId.get(id), step(ms) { for (const p of going) if (!p.step(ms)) going.delete(p); if (moonOld && U.uMoonColor.value.b > 0) { moonOld = false; this.moonShadow(); } }, casters, surface, mirror, moonShadow, lampShadow, pick, head: h,
+     // the lanterns of the others: up to four of { x, y, z, w } (w = strength, 0 = out), as in LIGHT.lamp of the game
+     others(list) { U.uMore.value.forEach((m, i) => { const l = list[i]; if (l) m.set(l.x, l.y, l.z, l.w); else m.w = 0; }); },
+     // a glowing sheet, for example the paper screen of the shadow play. at: its middle; w, h: its size; color: [r, g, b], how bright one patch of it is; turn: radians round the vertical. shade 0..1: the shadows of `uLamp` are used for it as well, for a scene in which the lantern hangs in the middle of the sheet. pane(null) puts it out
+@@ -220,5 +227,5 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
+       const L = U.uLamp.value, p = v.set(L.x, L.y, L.z); if (!still) { lampShadow(); still = 'yes'; } else if (L.w > 0 && (casters.length || U.uLampAt.value.some(a => a.distanceToSquared(p) > 2.5e-5))) lampShadow(sides);
+       for (const b of blocks) range(b, camera && b.userData.box.distanceToPoint(camera.position) > near ? 'far' : 'full');
+     },
+-    dispose() { for (const t of [col, nrm, art, tTable, tParts, S, cube, moon, probe, blank]) t.dispose(); blocks.forEach(b => b.geometry.dispose()); surface.dispose(); depthOnly.dispose(); } };
++    dispose() { for (const t of [col, nrm, art, tTable, tParts, S, cube, moon, probe, blank, dot]) t.dispose(); ids.dispose(); blocks.forEach(b => b.geometry.dispose()); surface.dispose(); depthOnly.dispose(); } };
+ }

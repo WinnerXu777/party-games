@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from layout import ATLAS, FILES, TEXTURES  # noqa: E402
-SCANS = {"old_plaster": ("grey_plaster_02", 2.4, 0), "old_wood": ("old_wood_floor", 2.2, 1), "linen": ("rough_linen", 0.30, 0), "paper": ("own_paper", 0.62, 0), "pages": ("own_pages", 0.13, 0)}
+SCANS = {"old_plaster": ("grey_plaster_02", 2.4, 0), "old_wood": ("old_wood_floor", 2.2, 1), "linen": ("rough_linen", 0.30, 0), "paper": ("own_paper", 0.62, 0), "pages": ("own_pages", 0.12, 0)}
 ROUGH = {"ch_round": .5, "ch_signs": .42, "ch_tall": .5}             # pages, labels and tags are paper
 
 
@@ -36,12 +36,16 @@ def paper(folder, S=1024):
     v = 1 + .05 * thick + .13 * (fibre - fibre.mean()) - .10 * fold; c = np.array([.86, .77, .58]) * v[..., None] * (1 - spot[..., None] * np.array([.12, .24, .36])); _save(folder, c, .55 * fibre + .5 * thick * .4 - fold * .9, np.clip(.86 + .05 * thick, 0, 1).astype(np.float32), 2.2)
 
 def pages(folder, S=1024):
-    """Hundreds of thin leaves seen from the side, uneven and thumbed."""
-    rng = np.random.default_rng(3); h = np.zeros((S, S), np.float32); y = 0.0; edge = []
-    while y < S: edge.append(y); y += rng.uniform(2.2, 5.0)
-    wave = gaussian_filter(rng.standard_normal((S, S)), (30, 90), mode="wrap"); wave *= 2.6 / wave.std(); row = (np.arange(S)[:, None] + wave) % S; e = np.array(edge); i = np.clip(np.searchsorted(e, row, side="right") - 1, 0, len(e) - 1); w = np.append(e[1:], S)[i] - e[i]; t = (row - e[i]) / w
-    out = rng.random(len(e)); tone = rng.random(len(e)); h = np.sin(np.clip(t, 0, 1) * np.pi) ** .5 * (.45 + .55 * out[i]); dirt = gaussian_filter(rng.standard_normal((S, S)), 40, mode="wrap"); dirt /= dirt.std()
-    c = np.array([.80, .71, .52]) * ((.52 + .48 * h) * (.80 + .32 * tone[i]) * (1 + .07 * dirt))[..., None]; _save(folder, c, h, np.full((S, S), .92, np.float32), 1.3)
+    """Hundreds of thin leaves seen from the side. Seen from a step away single leaves are finer than a pixel, so the uneven bundles, gaps and thumb marks have to say that this is paper."""
+    rng = np.random.default_rng(3); noise = lambda s: (lambda a: a / a.std())(gaussian_filter(rng.standard_normal((S, S)), s, mode="wrap"))
+    def cuts(lo, hi):
+        y, e = 0.0, []
+        while y < S - lo: e.append(y); y += rng.uniform(lo, hi)
+        return np.array(e)
+    def strips(e, row): i = np.clip(np.searchsorted(e, row, side="right") - 1, 0, len(e) - 1); w = np.append(e[1:], S)[i] - e[i]; return i, (row - e[i]) / w, w
+    row = np.arange(S)[:, None] + 2.4 * noise((40, 110)) + .7 * noise((10, 50)); row = np.clip(row % S, 0, S - 1e-3); leaf, bundle = cuts(2.4, 4.6), cuts(9, 34); i, t, _ = strips(leaf, row); j, u, w = strips(bundle, row); out, tone, deep = rng.random(len(leaf)), rng.random(len(bundle)), rng.random(len(bundle)) ** 2
+    h = np.sin(np.clip(t, 0, 1) * np.pi) ** .5 * (.4 + .6 * out[i]); gap = np.exp(-(np.minimum(u, 1 - u) * w / 1.3) ** 2) * (.35 + .65 * deep[j]); thumb = np.clip(noise((60, 45)) - .7, 0, 2)
+    v = (.62 + .38 * h) * (.80 + .28 * tone[j]) * (1 - .72 * gap) * (1 - .22 * thumb); _save(folder, np.array([.80, .74, .60]) * v[..., None], .5 * h - 1.4 * gap + .5 * tone[j], np.full((S, S), .92, np.float32), 1.1)
 
 def scratched(marks, wood):
     """Tally marks cut into old boards: pale wood in every scratch."""
