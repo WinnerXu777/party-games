@@ -35,11 +35,12 @@ server.listen(0, async () => {
   });
   await test("a real gate: it opens for lanterns held up on the doorstep, and only then", async () => {
     const g = await night(2); for (const i of [0, 1]) assert.equal((await g.act(i, { type: "sign" })).status, 200); await until(() => g.s[0].state.view.phase === "gate");
-    await g.at(0, 0, -12.4, true); await g.at(1, 0.8, -15, true); await sleep(3200); assert.equal(g.s[0].state.view.phase, "gate"); await g.at(1, 0.8, -12.4, true); await until(() => g.s[1].state.view.phase === "seats"); g.end();
+    await g.at(0, 0, -12.4, true); await g.at(1, 0.8, -15, true); await sleep(3200); assert.equal(g.s[0].state.view.phase, "gate"); await g.at(1, 0.8, -12.4, true); await until(() => g.s[1].state.view.phase === "search"); g.end();
   });
   await test("a phone cannot claim to stand somewhere else", async () => {
     const g = await night(2); for (const i of [0, 1]) await g.act(i, { type: "sign" }); await require("util").promisify(setImmediate)(); g.room.state = E.act(g.room.state, null, { type: "doorOpens" }, Math.random).state;
-    await g.at(0, 0, -10); const q = { table: 0, side: "gate" }, p = E.seatSpot(q); let r = await g.act(0, { type: "sit", table: 0, side: "gate", at: [p, p] }); assert.equal(r.status, 400); assert(/stool/.test(r.body.error)); await g.at(0, p.x, p.y); r = await g.act(0, { type: "sit", table: 0, side: "gate" }); assert.equal(r.status, 200); g.end();
+const s = JSON.parse(JSON.stringify(g.room.state)), q = E.PLACES.chestE.at, p = { x: q[0], y: q[1] }; s.opened = []; g.room.state = s;
+    await g.at(0, 0, -10); let r = await g.act(0, { type: "touch", place: "chestE", at: [p, p] }); assert.equal(r.status, 400); assert(/Walk up/.test(r.body.error)); await g.at(0, p.x, p.y - 0.5); r = await g.act(0, { type: "touch", place: "chestE" }); assert.equal(r.status, 200); assert(g.room.state.opened.includes("chestE")); g.end();
   });
   await test("two minutes of walking does not use up a player's moves, and flooding is refused", async () => {
     const g = await night(2); for (let i = 0; i < Where.BUCKET_MAX - 2; i++) assert.equal((await g.at(0, i / 50, -13)).status, 200); let no = 0; for (let i = 0; i < 30; i++) if ((await g.at(0, 0, -13)).status === 429) no++; assert(no > 10); assert.equal((await g.act(0, { type: "sign" })).status, 200); g.end();
@@ -48,10 +49,10 @@ server.listen(0, async () => {
   await test("a phone that disconnects is no longer standing there; standing still is quiet", async () => {
     const g = await night(2); await g.at(0, 0, -13); await g.at(1, 1, -13); await until(() => g.s[0].where && g.s[0].where.f.length === 1); await sleep(400); const c = g.s[0].count; await sleep(1500); assert(g.s[0].count - c <= 1, "sent " + (g.s[0].count - c)); g.s[1].close(); await until(() => g.s[0].where.f.length === 0); g.end();
   });
-  await test("the copy is sent to every phone with a lantern of its own for each", async () => {
-    const g = await night(3); let s = g.room.state; s = JSON.parse(JSON.stringify(s)); s.phase = "last"; g.room.state = s; const W = g.room.where.world;
-    for (let i = 0; i < 60; i++) W.trail[0].push({ t: Date.now() - 40000 + i * 100, x: -6 + i * 0.2, y: -8 }); await g.at(0, 6, -8); await g.at(1, 6, -9); await g.at(2, 5, -9); await until(() => g.s.every(z => z.where && z.where.g), 9000);
-    assert.equal(g.s[0].where.g.length, 5); await g.at(0, 6, -8, true); await until(() => g.s.some((z, i) => i && z.where.g[3] === 1) || g.room.state.wears[1] !== 0 && g.room.state.wears[2] !== 0); g.end();
+  await test("the ghost is sent to every phone with a lantern of its own for each, and what only one phone may feel goes to that phone", async () => {
+    const g = await night(3); for (const i of [0, 1, 2]) await g.act(i, { type: "sign" }); let s = E.act(g.room.state, null, { type: "doorOpens", clock: Date.now() }, Math.random).state; s = JSON.parse(JSON.stringify(s)); s.haunted[2] = true; const q = E.PLACES.chestE.at; s.signs = s.signs.filter(z => z.who !== 0 && z.place !== "chestE"); s.signs.push({ id: 99, who: 0, task: "mirror", place: "chestE", x: q[0], y: q[1], z: q[2], step: 0, hits: 0 }); g.room.state = s;
+    await g.at(0, 6, -8); await g.at(1, q[0], q[1] - 1); await g.at(2, q[0] - 0.5, q[1] - 1); await until(() => g.s[2].where && g.s[2].where.e && g.s[2].where.e.s); assert(!g.s[0].where.e || !g.s[0].where.e.s); assert(!g.s[1].where.e || !g.s[1].where.e.s);
+    g.room.where.world.g = { x: 0, y: 2, a: 0, r: [false, false, false], lit: true }; const copy = E.where.copy; E.where.copy = (s, w) => w.g; try { await g.at(0, 6, -8.4); await until(() => g.s.every(z => z.where && z.where.g), 6000); assert.equal(g.s[0].where.g.length, 5); } finally { E.where.copy = copy; } g.end();
   });
   await test("other games know nothing of this", async () => { hits.clear(); const a = (await call("/api/rooms", { name: "A" })).body; const r = await call("/api/rooms/" + a.code + "/where", { token: a.token, x: 0, y: 0, a: 0 }); assert.deepEqual(r.body, { ok: false }); });
   console.log(passed + " passed"); server.close(); setTimeout(() => process.exit(), 100);
