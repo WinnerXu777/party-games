@@ -25,6 +25,7 @@ python live/site.py     --data DATA --tex TEX --raw RAW --node NODE --tools T --
 
 ## For the game
 
+- The finished files are in `web/` beside this file (22 MB): `web/data/` is what the game loads, `web/index.html` the page to walk round in (serve the folder with any web server).
 - `data/` is what `loadRoom` wants (`base` and `tex` the same folder). Set `room.uniforms.uSkyAt.value.set(3.4, 1.35, -10.4)`: the far trees were drawn from there.
 - `walk.json` has no `colliders`: everything that stands on the ground is already cut out of `walkable`. The rectangles are 0.10 m wider on each side than the ground for a person's middle, as `inWalk` of the game expects. `heights` are the three
   steps to the north gate (0.42 m). The boat and the tunnel are not walkable.
