@@ -73,6 +73,12 @@ def _shoot(job):
     for _ in range(K): d = r.normal(size=P.shape); d /= np.linalg.norm(d, axis=1, keepdims=True); d = d + N * 1.02; d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; q = SCENE.run((P + N * 0.012).astype(np.float32), d.astype(np.float32), query="DISTANCE"); open_ += np.clip(q / 2.2, 0, 1) ** 0.6
     return open_ / K
 
+def pocket(v):
+    """How deep inside a hiding place in the rock a point lies, 0 to 1. A lamp carried by a player would light these as brightly as the wall around them, and they would not be seen as holes."""
+    best = np.zeros(len(v), np.float32)
+    for k in rock.HOLLOWS: p, u = rock.hollow(k); q = v - p; out = q @ u; side = np.abs(q[:, 0] * u[1] - q[:, 1] * u[0]); h = q[:, 2]; t = np.clip((0.02 - out) / 0.30, 0, 1); best = np.maximum(best, t * t * (3 - 2 * t) * (side < 0.40) * (h > -0.12) * (h < 0.60) * (out > -0.75))
+    return best
+
 def shoot(kind, items):
     global SCENE; SCENE = None; n = 4 * (os.cpu_count() or 4)
     with mp.get_context("fork").Pool(os.cpu_count()) as pool:
@@ -237,7 +243,7 @@ def main(argv):
         n = np.zeros_like(p.v); np.add.at(n, p.f.ravel(), p.n.reshape(-1, 3)); P.append(p.v); N.append(n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9))
         if p.name == "flagstones": P[-1] = np.column_stack([p.v[:, :2], np.full(len(p.v), 0.02, np.float32)]); N[-1] = np.tile(np.float32([0, 0, 1]), (len(p.v), 1))     # measured on top of the paving, not down in its joints
     q = shoot("open", (np.concatenate(P), np.concatenate(N))); i = 0; print(f"ambient occlusion {time.time() - t:.0f}s", flush=True)
-    for p in parts: p.ao = q[i:i + len(p.v)]; i += len(p.v); p.wet = damp(p.v) if p.name == "rock" or p.mat in ("paver", "rubble", "bluestone") else p.wet; p.tone = p.tone * (1 - 0.45 * p.wet[:, None]) * (0.55 + 0.45 * np.clip(p.ao / 0.35, 0, 1))[:, None]
+    for p in parts: p.ao = q[i:i + len(p.v)] * (1 - 0.6 * pocket(p.v)); i += len(p.v); p.wet = damp(p.v) if p.name == "rock" or p.mat in ("paver", "rubble", "bluestone") else p.wet; p.tone = p.tone * (1 - 0.45 * p.wet[:, None]) * (0.55 + 0.45 * np.clip(p.ao / 0.35, 0, 1))[:, None] * (1 - 0.7 * pocket(p.v))[:, None]
     folder = os.path.join(out, "pictures"); pics = pictures(folder); card_picture = far_bank(folder); mats = {}; [sort_of(p.mat, pics) for p in parts]; sc = bpy.data.scenes.new("live"); C = sc.collection; count = {}; own, still = {}, {}
     for p in parts:
         if p.own: own.setdefault(p.name, []).append(p)

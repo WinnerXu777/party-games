@@ -36,7 +36,7 @@ HOLES = [  # through the wall between the gallery and the cave: ends, radius at 
 SKYLIGHT = ((0.95, 10.25, 3.0), (0.25, 9.85, 6.2), 0.62)            # through the roof above the table, leaning towards the moon
 NICHES = [("mouth", (0.6, 4.5), 1), ("gallery", (-3.15, 7.45), 1), ("gallery", (-3.65, 9.62), -1), ("gallery", (-3.55, 10.95), 1), ("gallery", (-0.75, 13.25), 1), ("right", (1.75, 6.75), -1), ("chamber", (1.9, 13.0), 0), ("chamber", (0.0, 7.8), 0)]      # hollows for the oil lamps: passage or room, nearest point, side (1 left, -1 right on the way in)
 HOLLOWS = dict(  # hiding places in the rock, 0.48 m wide, 0.46 high and 0.40 deep: passage or room, nearest point, side, height of the floor, what hides it
-    court=("court", (2.3, 2.75), 0, 0.90, "ivy"), mouth=("mouth", (0.55, 4.15), -1, 0.50, "stone"), gallery=("gallery", (-3.62, 10.22), 1, 0.78, "stone"), cave=("chamber", (2.75, 8.15), 0, 0.62, "stone"), cleft=("cleft", (-6.3, 9.15), 1, 0.95, "ivy"), nook=("nook", (-0.65, 15.22), 0, 0.92, "robe"))
+    court=("court", (2.3, 2.75), 0, 0.90, "ivy"), mouth=("mouth", (0.55, 4.15), -1, 0.84, "stone"), gallery=("gallery", (-3.62, 10.22), 1, 0.78, "stone"), cave=("chamber", (2.75, 8.15), 0, 0.84, "stone"), cleft=("cleft", (-6.3, 9.15), 1, 0.95, "ivy"), nook=("nook", (-0.65, 15.22), 0, 0.92, "robe"))
 SLAB, SLAB_N = (-3.20, 5.93), (0.6222, 0.7828)                       # the hidden slab: middle of its foot, and the way it faces
 SHORE = 3.02                                                       # the floor of the cave ends here and the water begins
 
@@ -132,8 +132,10 @@ def shape(step=0.05):
     drill(*SKYLIGHT, SKYLIGHT[2] * 0.85, 1.0, 0.08)
     for j in range(len(NICHES)):
         p, u = niche(j); s, G = box(p - 0.7, p + 0.7); G = G - p; out = G @ u; q = np.sqrt((np.linalg.norm(G - out[..., None] * u - G[..., 2:] * np.array([0, 0, 1.0]), axis=-1) / 0.21) ** 2 + (np.minimum(out, 0) / 0.24) ** 2 + (np.maximum(G[..., 2] - 0.10, 0) / 0.26) ** 2); q = -np.maximum(np.maximum((q - 1) * 0.21, -G[..., 2]), out - 0.6); d[s] = smax(d[s], q, 0.03); keep[s] = np.maximum(keep[s], q)
+    p, u = hollow("nook"); s, G = box(p - 1.6, p + 1.6); G = G - p; out = G @ u; side = np.abs(G[..., 0] * u[1] - G[..., 1] * u[0])     # the wall towards the pond is thin here: more rock behind the hollow
+    d[s] = smin(d[s], np.maximum(np.maximum(side - 0.60, np.abs(G[..., 2] - 0.28) - 0.66), np.maximum(-1.05 - out, out + 0.06)), 0.15)
     for k in HOLLOWS:                                               # a rounded box, open to the front
-        p, u = hollow(k); s, G = box(p - 0.95, p + 0.95); G = G - p; out = G @ u; side = np.abs(G[..., 0] * u[1] - G[..., 1] * u[0]); q = ((side / 0.25) ** 4 + (np.minimum(out, 0) / 0.44) ** 4 + ((G[..., 2] - 0.23) / 0.25) ** 4) ** 0.25; q = -np.maximum((q - 1) * 0.25, out - 0.55); d[s] = smax(d[s], q, 0.03); keep[s] = np.maximum(keep[s], q)
+        p, u = hollow(k); s, G = box(p - 0.95, p + 0.95); G = G - p; out = G @ u; side = np.abs(G[..., 0] * u[1] - G[..., 1] * u[0]); q = ((side / 0.25) ** 4 + (np.minimum(out, 0) / 0.44) ** 4 + ((G[..., 2] - 0.23 - 0.16 * np.clip(out, 0, 1)) / (0.25 + 0.16 * np.clip(out, 0, 1))) ** 4) ** 0.25; q = -np.maximum((q - 1) * 0.25, out - 0.55); d[s] = smax(d[s], q, 0.03); keep[s] = np.maximum(keep[s], q)
     for k in WALK: D, _, _, zf = foot[k]; free = -np.maximum(np.hypot(D, np.maximum(Z - zf - 1.55, 0) * 1.15) - 0.55, zf + 0.02 - Z); d = smax(d, free, 0.07); np.maximum(keep, free, out=keep)     # the clear way for people
     for k in ("court", "chamber"):                                  # and level ground in the open places
         cx, cy, rx, ry = ROOMS[k][:4]; e = (np.hypot((X3 - cx) / (rx - 0.30), (Y3 - cy) / (ry - 0.30)) - 1) * (ry - 0.30); free = -np.maximum(np.maximum(e, X3 - shoreline(Y3)), np.maximum(0.02 - Z, Z - 1.9)); d = smax(d, free, 0.07); np.maximum(keep, free, out=keep)

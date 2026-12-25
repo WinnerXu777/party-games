@@ -12,11 +12,14 @@ python3 -m venv venv && venv/bin/pip install "bpy==5.2.*" numpy scipy scikit-ima
 venv/bin/python build.py --out /tmp/grotto                                                       # 1.5 minutes: rockery_grotto.blend, everything packed
 venv/bin/python build.py --open /tmp/grotto/rockery_grotto.blend --out /tmp/grotto --render cave,nook          # lamp-lit
 venv/bin/python build.py --open ... --out ... --render cave --lamps even                         # flat neutral light, no flames: for a game that lights the picture itself
-venv/bin/python build.py --open ... --out ... --render slab --state tunnel=open
+venv/bin/python build.py --open ... --out ... --render slab --state slab=open,brick=open,jar=broken,mask=off
 venv/bin/python build.py --open ... --out ... --pano all --lamps even --width 3072 --samples 10 --resume       # 360-degree pictures
 venv/bin/python build.py --open ... --out ... --depth all --width 3072 --resume                  # matching distances; pack with ../pack_depth.py
 venv/bin/python check.py /tmp/grotto/rockery_grotto.blend                                        # measures every passage and viewpoint
+venv/bin/python live.py --open /tmp/grotto/rockery_grotto.blend --stones /tmp/grotto/stones.npz --out /tmp/live      # a light GLB to draw live
 ```
+
+`--state` takes any name from `objects.json` without its `grotto.`: `open`, `shut`, `broken`, `on` or `off`.
 
 `stones.npz` in the output folder keeps the places of the stones. They are worked out again only when `rock.py` or `stones.py` changes.
 
@@ -27,7 +30,7 @@ Metres, floor at 0. The way in faces -Y, +X is the pond, -X the way out. In the 
 
 | Where | What |
 |---|---|
-| (0, 0) | `west_door` in the garden wall, at the end of the hall's side lane. The way in |
+| (0, 0) | `gateWest`, a double door in the garden wall at the end of the hall's side lane, 1.40 m clear and 2.1 m high, barred from inside. The way in |
 | y 0.3 to 3.4 | Forecourt under the open sky: bamboo, stone lantern, the name stone 留音 ("where sound stays") over the mouth of the cave |
 | (0, 6.2) | Fork, with a blank black tablet facing whoever comes in. Right to the cave, left to the back passage |
 | x -1.6 to 3, y 7.6 to 13 | The cave: a hole in the roof, a stone table with an unfinished game of go, six stools, a seventh apart by the water |
@@ -38,44 +41,65 @@ Metres, floor at 0. The way in faces -Y, +X is the pond, -X the way out. In the 
 | (-3.2, 5.9) | Stone slab with a gourd on it. Behind it steps go down to a tunnel towards the Apothecary (the map's secret passage) |
 | x -4.5 to -9, y 9 | Cleft open to the sky, steps, and the north gate to the Sutra Pavilion (sill 0.42 up). The way out |
 
-Every passage is at least 1.15 m wide and 2.1 m high (`check.py`), the slab's doorway 0.96 m.
+Every passage is at least 1.13 m wide and 2.1 m high (`check.py`), the slab's doorway 0.96 m wide and 1.96 m high.
 
 The 27 spots for 360-degree pictures are `PANO` in `build.py`.
 
 ## Things a game can use
 
-Each has its own object, with its origin at the hinge or base. Open and shut places are stored as the custom properties `pose_open` and `pose_shut`.
+`objects.json` lists every thing that can be touched, in the format of `docs/manor-horror/objects.md` (branch `round-eleven-manor-horror`). The build writes it
+new each time, so do not edit it by hand. There are 201 things in 256 parts; 85 are full things, the rest simple ones such as single go stones.
 
-| Object | States or use |
+- **Names.** `grotto.<thing>` or `grotto.<thing>.<part>`, the same in Blender, in the GLB and in the list. Every part has its origin at its hinge or base.
+- **States.** A part that moves carries `pose_shut` and `pose_open` (place and turn, six numbers, in its parent's axes). `now` says which one the file shows. Pieces of
+  broken things carry `state = "broken"`, are hidden at first, and take the place of the node named in `breaks`.
+- **What moves along.** `on` names what a thing lies on: go stones go with the table top, trays with the makeup box, the hat with the boat.
+- **Surfaces.** Behind and inside everything that opens there is a finished surface.
+
+| Action | Things |
 |---|---|
-| `west_door` | `--state west=open/shut` |
-| `north_gate_l`, `north_gate_r` | `gate=open/shut`, shut in the main pictures |
-| `tunnel_slab` | `tunnel=open/shut`. Slides sideways into the rock |
-| `makeup_lid` | `box=open/shut` |
-| `blank_mask` | `mask=on/off`, on the seventh stool. Seen from the fork |
-| `bamboo_hat` | `hat=on/off`, in the boat |
-| `opera_robe`, `water_sleeve_left`, `water_sleeve_right` | `robe=on/off`, in the dressing place |
-| `wet_footprints` | `prints=on/off`. From the water to the dressing place |
-| `go_stone_next` | `next=on/off`, the stone somebody was about to play |
-| `river_lamp_1` to `_7` | Six burn; the seventh is dark. Flames are `river_flame_1` to `_6` |
-| `niche_lamp_1` to `_8`, `chime_lamp`, `nook_candle`, `court_lantern`, `boat_lantern` | Lamps. Flames and light are apart, in the collections `Candles` and `Lamps` |
-| `chime_1` to `_5`, `chime_mallet` | Chimes from large to small, each hangs from its own cord |
-| `stele_face` | Empty flat front, 66 x 106 cm, for words written in play |
-| `stool_1` to `_7`, `go_bowl_black`, `go_bowl_white`, `paint_dish_1` to `_3`, `face_brush`, `script_page`, `bronze_mirror`, `boat_pole` | Loose props |
+| open | 13: the two gates, ivy, four paving stones, jar lid, lantern roof, boat seat, makeup box, robe |
+| search | 22: the hiding places below, leaf piles, bowls of go stones and the hat |
+| lift | 143: lamps, chimes and mallet, bowls, mask, hand stones, hat, pole, mirror, makeup box and its trays, dishes, brush, script, candle and every go stone |
+| move | 26: gate bars, the slab, three rocks before hollows, plaster, brick, tablet, table top, stools, boat, river lamps, mirror |
+| break | 3: mirror (7 pieces), mask (5), rain jar (8) |
+| light | 19: lantern, wall lamps, chime lamp, boat lantern, river lamps, candle; flame and light are parts of their own |
+| read | 3: the name stone, the tablet, the script |
+| mark | 27: flat faces to write on, with place, direction and size, first of all the blank tablet (66 x 106 cm) |
+| strike | 19: chimes and mallet, the gates (knock), jar, hand stones |
 
-There is no blood or injury anywhere. For another night the collection `Only tonight` (footprints, dry leaves) and the objects above can be taken away or
-replaced without touching the rock.
+**16 hiding places** (`holds` gives the middle of the space's floor and its size): `stoneMouth`, `stoneGallery`, `stoneCave`, `ivyCourt`, `ivyCleft`, `paving1`, `paving2`, `paving3`, `paving4`, `brick`, `jar`, `lantern`, `table`, `boatSeat`, `makeupBox`, `robe`. The six in the rock are about 0.45 m wide,
+0.4 m high and deep; the broken mirror and the broken mask still fit into them.
+
+`writing` lists 16 more plain places for words on walls and floor, `corners` the dark corners where somebody can stand.
+
+For another night the collection `Only tonight` (footprints, dry leaves) and the things above can be taken away or replaced without touching the rock. The room itself has no blood in
+it; the game puts it there.
+
+## The live version
+
+`live.py` cuts the scene from 23.6 million triangles to about 458,000 in 276 nodes and writes `grotto.glb` with the same names, hierarchy and custom properties, a report, and a copy of
+`objects.json`. Then press it to about 15 MB:
+
+```
+npx @gltf-transform/cli webp grotto.glb a.glb --quality 82 && npx @gltf-transform/cli meshopt a.glb grotto.glb --level high
+```
+
+- `COLOR_0` is a tint; its alpha says how open a place is to the sky (baked shading, not transparency). `_WET` says how damp it is.
+- Hiding places in the rock are darkened with their depth, so that they can be seen as holes by lantern light.
+- Things in plain colours share one small palette picture. The far bank is one painted card.
+- The packer changes node transforms. Set a pose as a difference: `pose(open) * inverse(pose(shut)) * the node's own matrix`, after turning Blender's axes to y up.
 
 ## Joining the neighbours
 
-- The hall's lane ends in a wall at the hall's y = 11.6, part of its object `side_lane`. The grotto's west door stands in that place, so that wall has to be
-  opened when both are loaded.
+- The hall's lane ends in a wall at the hall's y = 11.6, part of its object `side_lane`. The grotto's west gate stands in that place. The hall has an opening there now, 1.70 m wide; its stand-in
+  wall is `side_lane_end` in the hall's collection `Beyond the gate`. Hide that collection when both rooms are loaded. The door leaves reach 1.96 m in the hall's axes.
 - `Beyond the west door` and `Beyond the north gate` are stand-ins for the neighbours. Hide each once the real room is loaded.
 - In the Opera Stage's axes the strip x 48 to 56, y 18.3 to 21 stays free for the path from the north gate. The Counting House keeps to x < 48.
-- `west=shut` closes the grotto off with no light behind the door, for scenes that end in the lane.
+- `gateWest=shut` closes the grotto off with no light behind the door, for scenes that end in the lane.
 
 ## Files
 
 `rock.py` says where the caves run and what must stay free, `stones.py` loads the scans and stacks them, `wear.py` chips and wears cut stone, `scans.py` fetches
-the scans, `surfaces.py` the materials, `grounds.py` walls, doors, floor, pond and plants, `furnishings.py` the props, `light.py` lamps and cameras,
-`build.py` the command line, `check.py` the measurements.
+the scans, `surfaces.py` the materials, `grounds.py` walls, doors, floor, pond and plants, `furnishings.py` the props, `things.py` the hiding places, the loose parts and the list
+of things, `light.py` lamps and cameras, `build.py` the command line, `check.py` the measurements, `live.py` the light version.

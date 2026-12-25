@@ -24,7 +24,7 @@ PANO = {  # viewpoints for 360-degree pictures: x, y, eye height
     "right": (1.45, 6.55, E), "right_b": (1.98, 7.60, E), "cave_s": (1.75, 8.75, E), "cave_e": (2.25, 10.35, E), "cave_w": (-0.65, 9.70, E), "cave_n": (0.95, 11.75, E), "shore": (2.55, 11.25, E),
     "slab": (-1.35, 6.35, E), "gallery_a": (-2.55, 6.85, E), "gallery_b": (-3.35, 7.90, E), "cross": (-3.65, 9.00, E), "gallery_c": (-3.55, 10.35, E), "chimes": (-3.10, 11.75, E), "back_a": (-2.15, 12.90, E), "back_b": (-0.80, 13.22, E),
     "nook": (-1.95, 14.55, E), "cleft_a": (-5.00, 8.80, E), "cleft_b": (-6.45, 9.10, E), "gate": (-8.55, 9.00, E + 0.42),
-    "peephole": (-3.02, 10.15, 1.46), "mirror": (-1.95, 15.12, 1.46), "boat": (4.45, 11.38, 0.95)}
+    "peephole": (-3.02, 10.15, 1.46), "mirror": (-1.95, 15.12, 1.46), "boat": (4.67, 11.38, 0.95)}
 
 PARTS = dict(west=("gateWest.left", "gateWest.right", "barWest"), gate=("gateNorth.left", "gateNorth.right", "barNorth"), tunnel=("slab",), box=("makeupBox.lid",))      # --state west=shut,gate=open,tunnel=open,box=shut, or any thing that has two places: brick=open,jar.lid=open
 LOOSE = dict(prints="prints", next="stoneNext")                    # short names for --state mask=off,prints=off
