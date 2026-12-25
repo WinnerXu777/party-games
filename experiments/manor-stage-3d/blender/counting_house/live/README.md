@@ -1,7 +1,7 @@
 # The Counting House drawn live
 
 Turns the Blender scene into the small files that the shared `experiments/manor-stage-3d/live/live.js` draws (branch `ag/round-eleven-manor-look`, from 6c780cf on; the standard
-for all rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 1,472 parts, 519,533 triangles, about 20 MB with textures.
+for all rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 1,472 parts, 536,343 triangles, about 20 MB with textures.
 
 ```
 T=../../../live                                                               # the shared tools; pick.patch has to be applied to a copy until it is part of them
