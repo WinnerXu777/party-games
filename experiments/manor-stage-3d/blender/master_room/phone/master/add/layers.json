@@ -1,0 +1,14 @@
+{
+ "shared": {
+  "col": 36,
+  "art": 19
+ },
+ "col": [
+  "master_papers",
+  "master_views"
+ ],
+ "art": [
+  "master_papers",
+  "master_views"
+ ]
+}

@@ -1,0 +1,6 @@
+{"pieces": [
+  ["master\\.(spectacles|spectacle_case|water_pipe|cap|night_lamp|wax_plug|ink_|trip_bells|tinder|almanac|jar|medicine_bowl|candlestick|herb_packet)", 0.0006, 0.6],
+  ["master\\.(actor_receipt|peephole|talisman)", 0.0004, 0.6],
+  ["master\\.medicine_chest\\.drawer", 0.0010, 0.6],
+  ["master\\.bolster", 0.0015, 0.5]
+]}
