@@ -2,7 +2,7 @@
 
 The standard for every room, first worked out on the Opera Stage courtyard. The tools are in `live/`, the materials in [MATERIALS.md](MATERIALS.md), and the agreement on things you can touch is `docs/manor-horror/objects.md` (on `round-eleven-manor-horror`).
 
-Status, 25 December 2026: Caleb has seen the before and after pictures and has not decided yet. Nothing here is live. No real phone has been tried yet; the numbers for phones are calculated.
+Status, 25 December 2026: the before and after pictures are with Caleb, who has not decided yet. Nothing here is live. No real phone has been tried yet; the numbers for phones are calculated.
 
 ## What made the old version look fake
 
@@ -108,7 +108,7 @@ Courtyard, night look, measured on the files and counted in the picture from its
 
 | | Pictures (old) | Live 3D |
 | --- | --- | --- |
-| Download | about 14 MB | about 23 MB |
+| Download | about 14 MB | 27 MB, about 23 MB when the server compresses it |
 | Graphics memory, calculated | about 200 MB | about 160 MB |
 | Triangles, draw calls | | about 680,000 and 29, without the shadows |
 
