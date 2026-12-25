@@ -6,7 +6,11 @@ Last updated: 25 December 2026.
 
 - The first night of One Too Many on the Opera Stage, for 2 to 4 players, in English and Chinese. Opening film, seven endings, a small map, asking for help, music and picture that follow the ghost, and a flinch that calls it. Details: [one-too-many.md](one-too-many.md).
 - Tested by the engine, task, word and position tests and in a simulated phone browser. Caleb has played a night. Sound has not been judged by ear, and the motion sensor and the speed, including the newer 3D, have not been checked on a real phone.
-- A test site runs `round-eleven-manor-horror`. It is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
+
+## On the test site
+
+- Build: `bdbbdf0`, since 25 December 2026, 10:49 Toronto time. The test site is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
+- New to try: the map at the top left, "Ask for help", the music and picture when the ghost comes near, and flinching or shaking the phone.
 
 ## Which branch holds what
 
@@ -28,6 +32,7 @@ None of this is on `main`.
 
 ## Waiting for Caleb
 
+- On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
 - The look of the Ancestral Hall, and the speed of the live courtyard on a real phone.
 - Do the new characters set the look for everyone?
@@ -38,5 +43,6 @@ None of this is on `main`.
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
 - 2026-12-25, game thread, `round-eleven-manor-horror` 1439ff8: the ghost coming near has its own music and drains the picture; a flinch or a shaken phone calls it. Tested: rules, words, whole nights in a simulated phone browser. Not tested: a real phone's motion sensor, the music by ear.
+- 2026-12-25, collaboration docs thread, `round-eleven-manor-horror` cbb5550: these five files.
 - 2026-12-25, Antigravity, `ag/round-eleven-tasks-brainstorm` 71ccac0: task building blocks and 126 task ideas. A document only, waiting for review.
 - 2026-12-25, game thread, `round-eleven-manor-horror` dd2f7a4: small map at the top left, asking for help.

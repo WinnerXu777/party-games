@@ -37,9 +37,11 @@ Not borrowed: anything that belongs to the story or the ending of Two Houses. Wh
 
 ## In which order it gets built
 
-1. **Now:** Opera Stage alone, played by real people. What they find dull or unfair is changed before anything is added.
+1. **Now:** Opera Stage alone, played by real people. What they find dull or unfair is changed before anything is added. The courtyard is switched to live 3D first, as every later room will be (Caleb, 25 December).
 2. **The Ancestral Hall as the second region.** It is the scariest room and its list of 222 things is ready. This step builds everything a second region needs: gates, loading, the ghost's way through, names with places.
 3. **The Counting House,** across the lane from the hall.
 4. **The grotto,** which closes the ring, with its passage to the courtyard.
+
+The small map is ready for this: it draws any region from its floor, and shows a call for help from another region at the door that leads there. A region needs `box`, `areas` and `doors` in `tasks.js`.
 
 Before step 2 can start, the hall needs its finished light version for phones, and the shared table of states from [objects.md](objects.md) goes into the rules.
