@@ -1,6 +1,6 @@
 // Free-walk tour of the Opera Stage.
-// Each viewpoint is a Blender Cycles 360° render plus a depth map of the same view (panos/pano_<id>.webp, depth_<id>.webp).
-// The depth map turns the picture into real geometry (a sphere whose radius is the distance to the surface), so when you walk away
+// Each viewpoint is a Blender Cycles 360° render plus a depth map of the same view (panos/v2/pano_<id>.webp, depth_<id>.webp).
+// The depth map turns the picture into real geometry (small patches of surface, each at its own distance), so when you walk away
 // from the spot where it was taken the picture parallaxes correctly. The nearest viewpoints are blended, and where one of them
 // has nothing to show (stretched surfaces, things it could not see) another fills in.
 import * as THREE from 'three';
@@ -30,7 +30,7 @@ const NODES = [
   { id: 'wing_w',    zh: '鼓乐厢', en: 'Drum Wing',   main: 1, snd: 'wingW',  p: [-5.9, 8.3],  cz: 2.12, yaw: -Math.PI / 2,
     blurb: 'A great drum, a hanging gong, and a rack of costumes waiting for the next act.' },
   { id: 'wing_e',    zh: '弦乐厢', en: 'String Wing', main: 1, snd: 'wingE',  p: [5.9, 8.5],   cz: 2.12, yaw: Math.PI / 2,
-    blurb: 'Stools for the players, a pipa laid across the table, and a chest of props.' },
+    blurb: 'Stools for the players, a zither on its trestles, and a pipa resting on its stand.' },
   { id: 'bridge',    zh: '东桥',   en: 'East Bridge', main: 1, snd: 'bridge', p: [19.0, 1.8],  cz: 1.65, yaw: -Math.PI / 2,
     blurb: 'The pond is black glass; the courtyard glows across the water.' },
   { id: 'bridge_w',  zh: '西桥',   en: 'West Bridge', main: 1, snd: 'bridge', p: [-19.0, 1.8], cz: 1.65, yaw: Math.PI / 2,
@@ -55,11 +55,12 @@ const NODES = [
   { id: 'n17', of: 'court_w', p: [-9.0, -5.0], cz: 1.65, yaw: 0 },
   { id: 'n18', of: 'wing_w', p: [-8.0, 5.0], cz: 1.93, yaw: 0 },
   { id: 'n19', of: 'court_e', p: [9.0, -5.0], cz: 1.65, yaw: 0 },
+  { id: 'n20', of: 'gate', p: [0, -12.4], cz: 1.65, yaw: 0 },
 ];
 const BYID = Object.fromEntries(NODES.map(n => [n.id, n]));
 const MAIN = NODES.filter(n => n.main);
 const zoneOf = n => BYID[n.of] || n;
-const EYE = 1.65, DW = 1024, DH = 512, GW = 512, GH = 256, RADIUS = 0.28, SPEED = 2.1;
+const EYE = 1.65, DW = 1024, DH = 512, TS = 64, RADIUS = 0.28, SPEED = 2.1;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -77,54 +78,97 @@ const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000); camera.rotation.or
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, depthBuffer: true,
   generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
 
-// One shared grid; the vertex shader turns each vertex into a point on the scene by reading the depth map.
-const geo = new THREE.BufferGeometry();
+// The geometry: every depth sample becomes its own small tile of surface (a "patch"). Neighbours that belong to the same surface share corners, neighbours across an
+// object's outline do not, so an outline stays sharp when you step to the side instead of being joined to the background by a stretched skin. `sharedDepth` below
+// works out which is which, once per viewpoint, and stores for each sample: [1 / distance, its slope across, its slope down, neighbour bits + 256 * hint]. The hint is
+// a step away from a nearer object's outline, in quarter samples: colours are taken from there, because right beside an outline the picture still holds the object's own colour.
+// Both meshes are drawn in blocks of 64 x 64 samples, and blocks outside the view are skipped.
+const PX = DW / TS, PY = DH / TS;
+const patchGeo = new THREE.BufferGeometry(), skinGeo = new THREE.BufferGeometry();
 {
-  const pos = new Float32Array((GW + 1) * (GH + 1) * 3), idx = new Uint32Array(GW * GH * 6); let k = 0;
-  for (let j = 0; j <= GH; j++) for (let i = 0; i <= GW; i++) { const o = (j * (GW + 1) + i) * 3; pos[o] = i / GW; pos[o + 1] = j / GH; }
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const a = j * (GW + 1) + i, b = a + 1, c = a + GW + 1, d = c + 1; idx.set([a, b, c, b, d, c], k); k += 6; }
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  const p = new Float32Array(TS * TS * 12), a = new Uint16Array(TS * TS * 6); let k = 0;
+  for (let j = 0; j < TS; j++) for (let i = 0; i < TS; i++) {
+    const o = j * TS + i, v = o * 4;
+    for (let c = 0; c < 4; c++) p.set([i, j, c], (v + c) * 3);
+    a.set([v, v + 1, v + 2, v + 1, v + 3, v + 2], k); k += 6;
+  }
+  patchGeo.setAttribute('position', new THREE.BufferAttribute(p, 3)); patchGeo.setIndex(new THREE.BufferAttribute(a, 1));
+  const q = new Float32Array((TS + 1) * (TS + 1) * 3), b = new Uint16Array(TS * TS * 6); k = 0;
+  for (let j = 0; j <= TS; j++) for (let i = 0; i <= TS; i++) q.set([i, j, 0], (j * (TS + 1) + i) * 3);
+  for (let j = 0; j < TS; j++) for (let i = 0; i < TS; i++) { const v = j * (TS + 1) + i; b.set([v, v + 1, v + TS + 1, v + 1, v + TS + 2, v + TS + 1], k); k += 6; }
+  skinGeo.setAttribute('position', new THREE.BufferAttribute(q, 3)); skinGeo.setIndex(new THREE.BufferAttribute(b, 1));
 }
-const layerVert = `
-  uniform sampler2D tDepth; uniform vec3 uOrigin; uniform float uFlat; varying vec2 vUv; varying vec3 vLocal, vWorld;
-  const float PI = 3.14159265359;
+// pack_depth.py keeps the second of every two samples, so a sample's centre sits three quarters of the way across its texel
+const common = `
+  const float PI = 3.14159265359; const vec2 SIZE = vec2(${DW}.0, ${DH}.0); const float OFF = 0.75;
+  uniform sampler2D tDepth; uniform vec3 uOrigin;
+  vec4 at(ivec2 t){ return texelFetch(tDepth, ivec2((t.x + ${DW}) % ${DW}, clamp(t.y, 0, ${DH - 1})), 0); }
+  vec2 hint(float w){ float h = floor(w / 256.0); return (vec2(mod(h, 64.0), floor(h / 64.0)) - 32.0) * 0.25; }
+  vec3 dirOf(vec2 uv){ float lon = (uv.x - 0.5) * 2.0 * PI, lat = (0.5 - uv.y) * PI; return vec3(sin(lon) * cos(lat), sin(lat), -cos(lon) * cos(lat)); }`;
+const patchVert = `${common}
+  attribute vec2 aTile; uniform float uMoved; varying vec2 vUv; varying float vShow;
   void main(){
-    vec2 q = position.xy; vUv = q; float lon = (q.x - 0.5) * 2.0 * PI, lat = (q.y - 0.5) * PI;
-    vec3 d = vec3(sin(lon) * cos(lat), sin(lat), -cos(lon) * cos(lat));
-    ivec2 tc = ivec2(min(int(q.x * ${DW}.0), ${DW - 1}), min(int((1.0 - q.y) * ${DH}.0), ${DH - 1}));
-    float r = uFlat > 0.5 ? 500.0 : texelFetch(tDepth, tc, 0).r;
-    vLocal = d * r; vWorld = uOrigin + vLocal; gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
+    ivec2 t = ivec2(position.xy + aTile), s = ivec2(int(position.z) % 2, int(position.z) / 2) * 2 - 1; vec2 fs = vec2(s);
+    vec4 me = at(t); int bits = int(mod(me.w, 256.0));
+    // which neighbour bit is which: 0 E, 1 SE, 2 S, 3 SW, 4 W, 5 NW, 6 N, 7 NE
+    int bh = s.x > 0 ? 0 : 4, bv = s.y > 0 ? 2 : 6, bd = s.x > 0 ? (s.y > 0 ? 1 : 7) : (s.y > 0 ? 3 : 5);
+    float D = me.x + ((bits >> bh & 1) == 1 ? at(t + ivec2(s.x, 0)).x : me.x + fs.x * me.y)
+                   + ((bits >> bv & 1) == 1 ? at(t + ivec2(0, s.y)).x : me.x + fs.y * me.z)
+                   + ((bits >> bd & 1) == 1 ? at(t + s).x : me.x + fs.x * me.y + fs.y * me.z);
+    D *= 0.25; if (bits != 255) D = clamp(D, me.x * 0.94, me.x * 1.06);                  // a loose leaf or thread has no reliable slope
+    vec2 mid = (vec2(t) + OFF) / SIZE, uv = mid + fs * 0.5 / SIZE; uv.y = t.y == 0 && s.y < 0 ? 0.0 : min(uv.y, 1.0);
+    vec3 world = uOrigin + dirOf(uv) / D;
+    // How the surface lies: seen edge-on in the picture but face-on from here means its few pixels are stretched, so it gives way to the next picture.
+    float lon = (mid.x - 0.5) * 2.0 * PI, lat = (0.5 - mid.y) * PI; vec3 d = dirOf(mid);
+    vec3 du = vec3(cos(lon), 0.0, sin(lon)) * max(cos(lat), 0.01) * (2.0 * PI / SIZE.x) - d * me.y / me.x;
+    vec3 dv = vec3(-sin(lon) * sin(lat), cos(lat), cos(lon) * sin(lat)) * (-PI / SIZE.y) - d * me.z / me.x;
+    vec3 n = normalize(cross(du, dv)); float cosC = abs(dot(n, d)), cosV = abs(dot(n, normalize(uOrigin + d / me.x - cameraPosition)));
+    vShow = 1.0 - smoothstep(2.0, 3.2, cosV / max(cosC, 0.02));
+    vUv = uv + hint(me.w) * uMoved / SIZE;
+    gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
   }`;
-const layerFrag = `
-  uniform sampler2D tColor; uniform vec3 uOrigin; uniform float uAlpha, uStretch; varying vec2 vUv; varying vec3 vLocal, vWorld;
+const patchFrag = `
+  uniform sampler2D tColor; uniform float uAlpha; varying vec2 vUv; varying float vShow;
+  void main(){ if (vShow < 0.02) discard; gl_FragColor = vec4(texture2D(tColor, vUv).rgb, uAlpha * vShow); }`;
+// Under the patches lies the nearest picture once more as one closed skin, for the places no picture shows. Where the skin bridges an outline it takes the colour of the far side.
+const skinVert = `${common}
+  attribute vec2 aTile; varying vec2 vCell;
   void main(){
-    // A surface that the picture saw edge-on is a stretched "rubber sheet". It is harmless while you stand where the picture was taken
-    // (it still shows the right pixels) but it grows as you move, so drop it once you see it much more face-on than the camera did.
-    vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
-    float cosC = abs(dot(n, normalize(vLocal))), cosV = abs(dot(n, normalize(vWorld - cameraPosition)));
-    if (uStretch > 0.0 && cosV > max(cosC, 0.02) * uStretch) discard;
-    // A big jump in depth between neighbouring samples is an object edge, not a surface. The stretched skin joining them is what smears; cut it once you are off the capture spot
-    // and let the next picture fill the gap.
-    if (uStretch > 0.0) {
-      float g = fwidth(log(length(vLocal))) / max(length(fwidth(vUv)), 1e-6);
-      if (g > 110.0 && length(cameraPosition - uOrigin) > 0.25) discard;
+    ivec2 t = ivec2(position.xy + aTile); vCell = vec2(t); vec2 uv = (vec2(t) + OFF) / SIZE;
+    if (t.y == 0) uv.y = 0.0; if (t.y >= ${DH}) uv.y = 1.0;
+    gl_Position = projectionMatrix * viewMatrix * vec4(uOrigin + dirOf(uv) / at(t).x, 1.0);
+  }`;
+const skinFrag = `${common}
+  uniform sampler2D tColor; varying vec2 vCell;
+  void main(){
+    ivec2 t = ivec2(floor(vCell)); vec4 a = at(t), b = at(t + ivec2(1, 0)), c = at(t + ivec2(0, 1)), d = at(t + ivec2(1, 1));
+    vec2 uv = (vCell + OFF) / SIZE, gx = dFdx(uv), gy = dFdy(uv); int ab = int(mod(a.w, 256.0)), db = int(mod(d.w, 256.0));
+    if ((ab & 5) != 5 || (db & 80) != 80) {
+      vec4 f = a; vec2 k = vec2(0.0); if (b.x < f.x) { f = b; k = vec2(1.0, 0.0); } if (c.x < f.x) { f = c; k = vec2(0.0, 1.0); } if (d.x < f.x) { f = d; k = vec2(1.0); }
+      vec2 h = hint(f.w), v = fract(vCell) - k; if (dot(h, h) > 0.0) { vec2 u = normalize(h); v -= u * min(dot(v, u), 0.0); uv = (floor(vCell) + k + v + h + OFF) / SIZE; }
     }
-    gl_FragColor = vec4(texture2D(tColor, vUv).rgb, uAlpha);
+    gl_FragColor = vec4(textureGrad(tColor, vec2(uv.x, clamp(uv.y, 0.0, 1.0)), gx, gy).rgb, 1.0);
   }`;
 const dummy = new THREE.DataTexture(new Uint8Array([20, 14, 16, 255]), 1, 1); dummy.needsUpdate = true; dummy.colorSpace = THREE.SRGBColorSpace;
-const dummyD = new THREE.DataTexture(new Float32Array([500]), 1, 1, THREE.RedFormat, THREE.FloatType); dummyD.needsUpdate = true;
-const geoFlat = new THREE.BufferGeometry();
-{
-  const FW = 64, FH = 32, pos = new Float32Array((FW + 1) * (FH + 1) * 3), idx = new Uint16Array(FW * FH * 6); let k = 0;
-  for (let j = 0; j <= FH; j++) for (let i = 0; i <= FW; i++) { const o = (j * (FW + 1) + i) * 3; pos[o] = i / FW; pos[o + 1] = j / FH; }
-  for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) { const a = j * (FW + 1) + i, b = a + 1, c = a + FW + 1, d = c + 1; idx.set([a, b, c, b, d, c], k); k += 6; }
-  geoFlat.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geoFlat.setIndex(new THREE.BufferAttribute(idx, 1));
-}
 const layers = [0, 1, 2, 3].map((_, li) => {
-  const m = new THREE.ShaderMaterial({ uniforms: { tColor: { value: dummy }, tDepth: { value: dummyD }, uOrigin: { value: new THREE.Vector3() }, uFlat: { value: 0 }, uAlpha: { value: 1 }, uStretch: { value: 3 } },
-    vertexShader: layerVert, fragmentShader: layerFrag, side: THREE.DoubleSide, transparent: true, depthWrite: true, depthTest: true });
-  const mesh = new THREE.Mesh(li === 0 ? geoFlat : geo, m); mesh.frustumCulled = false; const sc = new THREE.Scene(); sc.add(mesh); return { m, sc };
+  const src = li ? patchGeo : skinGeo, g = new THREE.InstancedBufferGeometry(), tile = new THREE.InstancedBufferAttribute(new Float32Array(PX * PY * 2), 2); tile.setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('position', src.getAttribute('position')); g.setIndex(src.getIndex()); g.setAttribute('aTile', tile);
+  const m = new THREE.ShaderMaterial({ uniforms: { tColor: { value: dummy }, tDepth: { value: null }, uOrigin: { value: new THREE.Vector3() }, uAlpha: { value: 1 }, uMoved: { value: 0 } },
+    vertexShader: li ? patchVert : skinVert, fragmentShader: li ? patchFrag : skinFrag, side: THREE.DoubleSide, transparent: li > 0, depthWrite: true, depthTest: true });
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; const sc = new THREE.Scene(); sc.add(mesh); return { m, sc, g, tile };
 });
+const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4();
+function aim(L, h, alpha) {                                                       // point one layer at a viewpoint and list the blocks that are in view
+  const u = L.m.uniforms, o = u.uOrigin.value.set(h.n.p[0], h.n.cz, -h.n.p[1]), b = h.a.corners; let k = 0;
+  u.tColor.value = h.a.color; u.tDepth.value = h.a.depth; u.uAlpha.value = alpha; u.uMoved.value = ease(clamp(o.distanceTo(camera.position) / 0.3, 0, 1));
+  for (let t = 0; t < PX * PY; t++) {
+    const seen = _fr.planes.every(({ normal: n, constant }) => {                  // out of view if all eight corners lie behind one side of it
+      const w = n.x * o.x + n.y * o.y + n.z * o.z + constant; for (let q = t * 24; q < t * 24 + 24; q += 3) if (n.x * b[q] + n.y * b[q + 1] + n.z * b[q + 2] + w >= 0) return true; return false; });
+    if (seen) { L.tile.array[k++] = (t % PX) * TS; L.tile.array[k++] = Math.floor(t / PX) * TS; }
+  }
+  L.tile.needsUpdate = true; L.g.instanceCount = k / 2;
+}
+
 
 // fireflies: world-fixed specks drifting over the courtyard
 const FF = 70, ffSeed = new Float32Array(FF * 4), ffGeo = new THREE.BufferGeometry();
@@ -187,38 +231,106 @@ function resizeFov() {                                                          
 addEventListener('resize', resize); resize();
 
 // ---------------------------------------------------------------- assets: a colour picture and a depth map per viewpoint
-const loader = new THREE.TextureLoader(), assets = new Map();
-function loadColor(id) {
-  return new Promise((res, rej) => loader.load(`panos/pano_${id}.webp`, t => {
-    t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
-    t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 2; res(t);
-  }, undefined, () => rej(new Error('missing pano ' + id))));
+const assets = new Map(), SMALL = matchMedia('(pointer:coarse)').matches;               // phones and tablets
+const MAXW = Math.min(SMALL ? 3072 : 4096, renderer.capabilities.maxTextureSize), KEEP = SMALL ? 6 : 8;    // picture width on the GPU, viewpoints kept in memory
+const PICS = 'panos/v2/';                                                        // the site keeps these pictures on the player's device for good, so a new set needs a new folder
+async function decode(blob) {                                                     // decoded off the main thread where the browser can, so walking does not stutter
+  if (window.createImageBitmap) { try { return await createImageBitmap(blob); } catch { /* fall through */ } }
+  const im = new Image(), url = URL.createObjectURL(blob); im.src = url; try { await im.decode(); } finally { URL.revokeObjectURL(url); } return im;
+}
+async function loadColor(id) {
+  const r = await fetch(`${PICS}pano_${id}.webp`); if (!r.ok) throw new Error('missing pano ' + id);
+  let im = await decode(await r.blob());
+  if (im.width > MAXW) {
+    const cv = document.createElement('canvas'); cv.width = MAXW; cv.height = MAXW / 2; const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, cv.width, cv.height);
+    if (im.close) im.close(); im = cv;
+  }
+  const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; t.onUpdate = () => { if (im.close) im.close(); else if (im.getContext) im.width = im.height = 0; t.onUpdate = null; };          // the GPU has its own copy now
+  return t;
+}
+let breath = 0;                                                                  // long jobs call this often; it lets a frame through after every 6 ms of work
+const breathe = async () => { if (performance.now() - breath > 6) { await new Promise(res => setTimeout(res, 0)); breath = performance.now(); } };
+async function sharedDepth(D) {                                                   // D: 1 / distance for every sample. Works in slices of a few milliseconds so that walking stays smooth.
+  const N = DW * DH, out = new Float32Array(N * 4), bits = new Uint8Array(N), at = (i, j) => D[(j < 0 ? 0 : j >= DH ? DH - 1 : j) * DW + ((i + DW) & (DW - 1))];
+  const DIR = [[1, 0], [1, 1], [0, 1], [-1, 1]];
+  for (let j = 0; j < DH; j++) {
+    for (let i = 0; i < DW; i++) {
+      const o = j * DW + i, a = D[o];
+      for (let k = 0; k < 4; k++) {
+        const dx = DIR[k][0], dy = DIR[k][1]; if (j + dy >= DH) { bits[o] |= 1 << k; continue; }
+        const b = at(i + dx, j + dy), gap = Math.abs(a - b);
+        // same surface: nearly the same distance, or a steady slope (1 / distance changes evenly along a plane) such as the floor running away from you
+        if (gap <= 0.05 * Math.max(a, b) || gap <= 2.5 * Math.min(Math.abs(at(i - dx, j - dy) - a), Math.abs(b - at(i + 2 * dx, j + 2 * dy)))) {
+          bits[o] |= 1 << k; bits[(j + dy) * DW + ((i + dx + DW) & (DW - 1))] |= 16 << k;
+        }
+      }
+      if (j === 0) bits[o] |= 224;
+    }
+    if (j % 16 === 15) await breathe();
+  }
+  const ALL = [...DIR, [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  for (let j = 0; j < DH; j++) {
+    for (let i = 0; i < DW; i++) {
+      const o = j * DW + i, a = D[o], w = bits[o], q = o * 4; let hx = 0, hy = 0, near = false;
+      const slope = (f, b, x, y) => (w >> f & 1) && (w >> b & 1) ? (at(i + x, j + y) - at(i - x, j - y)) / 2 : w >> f & 1 ? at(i + x, j + y) - a : w >> b & 1 ? a - at(i - x, j - y) : 0;
+      out[q] = a; out[q + 1] = slope(0, 4, 1, 0); out[q + 2] = j === 0 || j === DH - 1 ? 0 : slope(2, 6, 0, 1);
+      if (w !== 255) {
+        for (let k = 0; k < 8; k++) if (!(w >> k & 1) && at(i + ALL[k][0], j + ALL[k][1]) > a * 1.05) { hx -= ALL[k][0]; hy -= ALL[k][1]; near = true; }
+        if (near) {                                                              // the closest clear spot of the same surface, straight away from the outline if possible, else any direction, else anything behind
+          const clear = (x, y, s, same) => {
+            const l = Math.hypot(x, y) || 1, u = Math.round(x / l * s), v = Math.round(y / l * s), jj = clamp(j + v, 0, DH - 1), d = at(i + u, jj);
+            return (u || v) && d < a * 1.15 && (!same || d > a * 0.85) && bits[jj * DW + ((i + u + DW) & (DW - 1))] === 255 ? [u, v] : null;
+          };
+          let h = clear(hx, hy, 1.25, true) || clear(hx, hy, 2, true);
+          for (const same of [true, false]) for (const s of [1, 2, 3, 4.5, 6, 7]) for (const [x, y] of ALL) h = h || clear(x, y, s, same);
+          [hx, hy] = h ? [h[0] * 4, h[1] * 4] : [0, 0];
+        }
+      }
+      out[q + 3] = w + 256 * (hx + 32 + 64 * (hy + 32));
+    }
+    if (j % 16 === 15) await breathe();
+  }
+  // the eight outer corners of the piece of space each block can fill (nearest and farthest sample, in the four corner directions), to skip the blocks that are out of view
+  const corners = new Float32Array(PX * PY * 24);
+  for (let t = 0; t < PX * PY; t++) {
+    const i0 = (t % PX) * TS, j0 = Math.floor(t / PX) * TS; let lo = 1e9, hi = 0;
+    for (let j = -1; j <= TS; j++) for (let i = -1; i <= TS; i++) { const d = at(i0 + i, j0 + j); if (d < lo) lo = d; if (d > hi) hi = d; }
+    for (let k = 0; k < 8; k++) {
+      const lon = ((i0 + (k & 1 ? TS + 1 : 0)) / DW - 0.5) * 2 * Math.PI, lat = (0.5 - clamp((j0 + (k & 2 ? TS + 1 : 0)) / DH, 0, 1)) * Math.PI, r = k & 4 ? 1.08 / lo : 0.95 / hi, c = Math.cos(lat) * r;
+      corners.set([Math.sin(lon) * c, Math.sin(lat) * r, -Math.cos(lon) * c], t * 24 + k * 3);
+    }
+    if (t % 8 === 7) await breathe();
+  }
+  return { out, corners };
 }
 async function loadDepth(id) {
-  const f = new Float32Array(DW * DH).fill(500);                                // no depth file: behave like a flat sphere
+  const D = new Float32Array(DW * DH).fill(1 / 500);                            // no depth file: behave like a flat sphere
   try {
-    const r = await fetch(`panos/depth_${id}.webp`); if (!r.ok) throw new Error('no depth');
+    const r = await fetch(`${PICS}depth_${id}.webp`); if (!r.ok) throw new Error('no depth');
     const blob = await r.blob();
     const bmp = window.createImageBitmap ? await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
       : await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(blob); });
     const cv = document.createElement('canvas'); cv.width = DW; cv.height = DH; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0);
-    const px = cx.getImageData(0, 0, DW, DH).data;
-    for (let i = 0; i < DW * DH; i++) { const t = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535; f[i] = t > 0.9995 ? 500 : 0.25 * Math.pow(480, t); }
+    const px = cx.getImageData(0, 0, DW, DH).data, ln = Math.log(480);
+    for (let i = 0; i < DW * DH; i++) { const t = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535; D[i] = t > 0.9995 ? 1 / 500 : 4 * Math.exp(-ln * t); if ((i & 32767) === 32767) await breathe(); }
   } catch (e) { console.warn('depth ' + id, e); }
-  const tex = new THREE.DataTexture(f, DW, DH, THREE.RedFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
-  return tex;
+  const { out, corners } = await sharedDepth(D);
+  const tex = new THREE.DataTexture(out, DW, DH, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+  return { tex, corners };
 }
 function want(id) {
   let a = assets.get(id);
   if (a) { if (!a.failed || performance.now() - a.failed < 30000) return a.p; assets.delete(id); }      // a failed load is retried after 30 s, not every frame
   a = { ready: false, failed: 0, color: null, depth: null }; assets.set(id, a);
-  a.p = Promise.all([loadColor(id), loadDepth(id)]).then(([c, d]) => { a.color = c; a.depth = d; a.ready = true; return a; }).catch(e => { a.failed = performance.now(); throw e; });
+  a.p = Promise.all([loadColor(id), loadDepth(id)]).then(([c, d]) => { a.color = c; a.depth = d.tex; a.corners = d.corners; a.ready = true; return a; }).catch(e => { a.failed = performance.now(); throw e; });
   a.p.catch(() => {});
   return a.p;
 }
+canvas.addEventListener('webglcontextrestored', () => assets.clear());            // a phone may drop the GPU copies in the background: load them again
 function evict(keep) {
-  if (assets.size <= 9) return;
-  for (const [id, a] of assets) if ((a.ready || a.failed) && !keep.has(id) && assets.size > 9) { if (a.ready) { a.color.dispose(); a.depth.dispose(); } assets.delete(id); }
+  if (assets.size <= KEEP) return;
+  for (const [id, a] of assets) if ((a.ready || a.failed) && !keep.has(id) && assets.size > KEEP) { if (a.ready) { a.color.dispose(); a.depth.dispose(); } assets.delete(id); }
 }
 
 // ---------------------------------------------------------------- the world: where you can stand
@@ -246,7 +358,7 @@ const visited = new Set();
 function applyView() {
   const bob = reduce ? 0 : Math.sin(clock * 0.7) * 0.0012 + me.walk * Math.sin(me.stride * Math.PI * 2 / 0.78) * 0.012, roll = reduce ? 0 : me.walk * Math.sin(me.stride * Math.PI / 0.78) * 0.004;
   camera.rotation.set(view.pitch + bob, -view.yaw, roll);
-  camera.position.set(me.x, me.z + EYE + (reduce ? 0 : me.walk * Math.abs(Math.sin(me.stride * Math.PI / 0.78)) * 0.03), -me.y);
+  camera.position.set(me.x, me.z + EYE - 0.03 * clamp(me.z / 0.4, 0, 1) + (reduce ? 0 : me.walk * Math.abs(Math.sin(me.stride * Math.PI / 0.78)) * 0.03), -me.y);      // the pictures on the stage and in the wings were taken 3 cm lower
   camera.fov = clamp(view.fov, 30, 105); camera.updateProjectionMatrix();
 }
 
@@ -284,7 +396,7 @@ function updateZone() {
   const r = ranked(), first = r[0].n;
   r.slice(0, 5).forEach(x => want(x.n.id).catch(() => {}));
   if (first !== nearest && r[0].d < dist2(nearest) - 0.6) { const prev = zoneOf(nearest); nearest = first; if (zoneOf(first) !== prev) { sound.setScene(zoneOf(first).snd); onZone(); } }
-  evict(new Set(r.slice(0, 7).map(x => x.n.id)));
+  evict(new Set(r.slice(0, KEEP - 1).map(x => x.n.id)));
 }
 function onZone() {
   const z = zoneOf(nearest);
@@ -404,19 +516,28 @@ setTimeout(dismissHint, 9000);
 function fail(msg) { $('err').style.display = 'block'; $('err').textContent = msg; }
 
 // ---------------------------------------------------------------- draw
+// An older phone that cannot keep up first gets a coarser canvas, then two blended viewpoints instead of three.
+const quality = { layers: 3, auto: true, ms: 16, since: 0 };
+function pace(ms, now) {
+  if (!quality.auto || ms > 250) { quality.since = now; return; }                 // a pause (tab hidden, picture arriving) is not slowness
+  quality.ms += (ms - quality.ms) * 0.05;
+  if (quality.ms < 36) { quality.since = now; return; }
+  if (now - quality.since < 3000) return;
+  quality.since = now; quality.ms = 16;
+  if (renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); } else if (quality.layers > 2) quality.layers = 2;
+}
 const _rot = new THREE.Matrix3();
 function draw() {
-  // up to three viewpoints near enough to have assets, blended by distance (nearest on top) over a plain backdrop
-  const r = ranked(), have = []; for (const x of r) { const a = assets.get(x.n.id); if (a && a.ready) have.push({ n: x.n, a, w: 1 / Math.pow(0.4 + x.d, 12) }); if (have.length === 3) break; }
+  // up to three viewpoints near enough to have assets, blended by distance (nearest on top) over the nearest one drawn as a closed skin
+  const r = ranked(), have = []; for (const x of r) { const a = assets.get(x.n.id); if (a && a.ready) have.push({ n: x.n, a, w: 1 / Math.pow(0.4 + x.d, 12) }); if (have.length === quality.layers) break; }
   if (!have.length) return;
+  const h0 = have[0]; if (Math.hypot(camera.position.x - h0.n.p[0], camera.position.y - h0.n.cz, camera.position.z + h0.n.p[1]) < 0.03) have.length = 1;   // standing exactly where a picture was taken: it has no gaps to fill
   renderer.setRenderTarget(rt); renderer.setClearColor(0x080a12, 1); renderer.clear(true, true, true);
-  let li = 0, sum = 0;
-  const L0 = layers[li++], u0 = L0.m.uniforms; u0.tColor.value = have[0].a.color; u0.uFlat.value = 1; u0.uAlpha.value = 1; u0.uStretch.value = 0; u0.uOrigin.value.set(camera.position.x, camera.position.y, camera.position.z);
-  renderer.clearDepth(); renderer.render(L0.sc, camera);
+  camera.updateMatrixWorld(); _fr.setFromProjectionMatrix(_pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  aim(layers[0], have[0], 1); renderer.render(layers[0].sc, camera);
+  let li = 1, sum = 0;
   for (const h of have.slice().reverse()) {                                     // lowest weight first
-    sum += h.w; const L = layers[li++], u = L.m.uniforms;
-    u.tColor.value = h.a.color; u.tDepth.value = h.a.depth; u.uFlat.value = 0; u.uAlpha.value = h.w / sum; u.uStretch.value = 2.2; u.uOrigin.value.set(h.n.p[0], h.n.cz, -h.n.p[1]);
-    renderer.clearDepth(); renderer.render(L.sc, camera);
+    const L = layers[li++]; sum += h.w; aim(L, h, h.w / sum); renderer.clearDepth(); renderer.render(L.sc, camera);
   }
   renderer.render(ffScene, camera);
   _rot.setFromMatrix4(camera.matrixWorld); postMat.uniforms.uRot.value.copy(_rot); postMat.uniforms.uTan.value = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
@@ -425,7 +546,7 @@ function draw() {
 
 let lastT = performance.now(), zoneT = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; clock += dt;
+  const dt = Math.min(0.05, (now - lastT) / 1000); pace(now - lastT, now); lastT = now; clock += dt;
   if (!ptrs.size && !reduce && !gyro.on) {                                      // look inertia
     view.yaw = wrap(view.yaw + view.vy * dt); view.pitch = clamp(view.pitch + view.vp * dt, -1.45, 1.45);
     const f = Math.pow(0.02, dt); view.vy *= f; view.vp *= f;
@@ -447,6 +568,6 @@ function frame(now) {
     const r = ranked().slice(0, 3); await want(r[0].n.id); $('meter').style.width = '60%'; await Promise.all(r.slice(1).map(x => want(x.n.id).catch(() => {})));
     sound.setScene(zoneOf(nearest).snd); onZone(); resizeFov(); resize(); $('load').classList.add('gone'); started = true; requestAnimationFrame(frame);
     if (matchMedia('(pointer:fine)').matches) canvas.focus({ preventScroll: true });   // so W A S D work straight away on a keyboard
-  } catch (e) { fail('The panorama images are missing. Render them with blender/build_stage.py --pano (see README).'); console.error(e); }
+  } catch (e) { fail('The panorama images are missing. Render them with blender/opera_stage/build.py --pano (see README).'); console.error(e); }
 })();
-window.__tour = { me, view, NODES, stick, sound, assets, glide, standable, floorZ, get nearest() { return nearest; }, get started() { return started; } };
+window.__tour = { me, view, NODES, quality, get drawn() { return layers.map(L => L.g.instanceCount); }, stick, sound, assets, glide, standable, floorZ, get nearest() { return nearest; }, get started() { return started; } };

@@ -1,4 +1,4 @@
-"""Pack Blender's 16-bit depth panoramas (depth_<id>.png, from build_stage.py --depth) into small lossless WebP files for the viewer.
+"""Pack Blender's 16-bit depth panoramas (depth_<id>.png, from opera_stage/build.py --depth, 2048 wide) into small lossless WebP files for the viewer.
 Usage: python3 pack_depth.py <dir with depth_*.png> <out dir>   -> <out dir>/depth_<id>.webp, 1024x512, R = high byte, G = low byte
 of t = ln(d / 0.25 m) / ln(480) scaled to 16 bits (so d = 0.25 * 480^t metres; t = 1 means 120 m or more, i.e. the sky)."""
 import sys, os, glob
