@@ -268,7 +268,7 @@ def stool(b, id, M, h=0.47, size=0.40, round_=True, wood="bed_wood", push=(0.0, 
 
 def candle(b, id, M, h=0.10, r=0.014, name=("candle", "蜡烛"), on=None, lit=True):
     """Tallow candle that has run, with its flame. M: where it stands."""
-    b.part(id, name=list(name), can=["light", "lift"], sound="wax", **(dict(on=on) if on else {})); rr = np.random.default_rng(int(h * 1000)); b.add(revolve([(0.0, 0.0), (r * 1.7, 0.0), (r * 1.5, 0.004), (r * 1.08, 0.010), (r * 0.98, h * 0.6), (r, h - 0.004), (r * 0.8, h), (r * 0.45, h - 0.006), (0.0, h - 0.007)], 14), "candle", M)
+    b.part(id, name=list(name), can=["light", "lift"], sound="wood", **(dict(on=on) if on else {})); rr = np.random.default_rng(int(h * 1000)); b.add(revolve([(0.0, 0.0), (r * 1.7, 0.0), (r * 1.5, 0.004), (r * 1.08, 0.010), (r * 0.98, h * 0.6), (r, h - 0.004), (r * 0.8, h), (r * 0.45, h - 0.006), (0.0, h - 0.007)], 14), "candle", M)
     for k in range(4): a = rr.uniform(0, 6.28); l = h * rr.uniform(0.25, 0.75); b.add(tube([(r * 0.97 * math.cos(a), r * 0.97 * math.sin(a), h - 0.004), (r * 1.06 * math.cos(a), r * 1.06 * math.sin(a), h - l * 0.6), (r * 1.10 * math.cos(a), r * 1.10 * math.sin(a), h - l)], [0.002, 0.0026, 0.0038], 5), "candle", M)
     b.add(tube([(0, 0, h - 0.008), (0.001, 0, h + 0.004), (0.003, 0.001, h + 0.011)], 0.0011, 4), "wick", M)
     if lit: b.add(revolve([(0.0, 0.0), (0.0052, 0.007), (0.0060, 0.014), (0.0036, 0.028), (0.0, 0.044)], 10), "flame", M, T(0.002, 0, h + 0.004))

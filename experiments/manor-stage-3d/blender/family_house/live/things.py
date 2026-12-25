@@ -65,11 +65,13 @@ def main():
         if "light" in can and "light" not in x: x["light"] = dict(at=r3([*mid[:2], hi[2] - 0.02]), strength=0.12, glow=0.5)
         if holds: x["holds"] = holds
         if any(p.get("fits_a_person") for p in L): x["fits_a_person"] = True
-        if "leaf" in start and tall and any(P.free((p["lo"][0] + p["hi"][0]) / 2, (p["lo"][1] + p["hi"][1]) / 2, 0) for p in L) and any("hinge" in p for p in L): x["blocks"] = dict(shut=True, open=False)
+        if "leaf" in start and tall and "fits_a_person" not in x and any(P.free((p["lo"][0] + p["hi"][0]) / 2 + e, (p["lo"][1] + p["hi"][1]) / 2 + g, 0) for p in L for e, g in ((0, 0), (0.45, 0), (-0.45, 0), (0, 0.45), (0, -0.45))) and any("hinge" in p for p in L): x["blocks"] = dict(shut=True, open=False)
         if look: x["faces_for_marks"] = look
         put = [q for p in L if not p.get("hidden") and p["hi"][2] - p["lo"][2] > 0.3 and min(p["hi"][0] - p["lo"][0], p["hi"][1] - p["lo"][1]) > 0.26 and "leaf" != p.get("state") for q in spots(P, p["k"], p)] + [q for p in L if p["id"].endswith(".lid") and p.get("state") == "leaf" for q in spots(P, p["k"], dict(p, lo=[*p["lo"][:2], p["lo"][2] - 1]))]
         if put: short = id.split(".", 1)[1]; x["spots"] = {f"{short}.{i + 1}": q for i, q in enumerate(put[:4])}
         objects[id] = x
+    for x in list(objects.values()):                                          # a bolted door does not open
+        if x.get("locks") in objects: door = objects[x["locks"]]; door["needs"] = {**door.get("needs", {}), "open": {**door.get("needs", {}).get("open", {}), x["id"]: "0"}}
     zones = {**ROOM, **OUT} if zone == "whole" else OUT if zone == "outside" else {zone: ROOM[zone]} if zone in ROOM else {}; count = {}
     for z, box in zones.items():
         for kind, zh, L in (("wall", "墙", walls(P, box)), ("floor", "地面", floors(P, box, 2.9 if z in OUT else 2.0))):

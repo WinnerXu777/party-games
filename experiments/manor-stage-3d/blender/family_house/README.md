@@ -110,7 +110,8 @@ node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json
 | `shown=["broken"]`, `hidden=True` | the states in which the part is there; not there when the night begins |
 | `start` | the state in which the night begins |
 | `holds=[kit.room_in(M, middle, size)]`, `fits_a_person=True` | a hiding place |
-| `needs`, `locks`, `values` | what has to come first; what it locks; what the poses are called |
+| `needs`, `locks`, `values` | what has to come first; the door it bolts (that door's `needs` follow by themselves); what the poses are called |
+| `sound` | wood, metal, paper, cloth, stone or china, nothing else |
 
 ### Pictures of the room's own
 
@@ -185,21 +186,22 @@ The free ways between the doors are 1.5 to 1.7 m wide while the rooms are empty.
 
 The finished files are in `phone/`, one folder for each: `room.bin` (shapes), `light_moon.bin` (moonlight) and `objects.json` (what can be done). They use the texture layers of `web/tex/v1` only, so there is no new picture to download. A furnished room can bring a few layers of its own in `add/`; how they are numbered stands in [live/sheets.py](live/sheets.py). It is the Ancestral Hall's way. `live/walk.json` holds the walking area, the heights and the colliders. Everything is in house axes: move it by `PLACE`, (0, 22.6, 0.2).
 
-| Folder | Triangles | MB | Limit |
-| --- | --- | --- | --- |
-| `outside`: yard, veranda, alley, garden walls | 71,904 | 1.44 | 80,000 / 1.2 |
-| `upper`: front of the upper floor, roofs | 41,150 | 1.02 | 230,000 / 3.3 for all of upstairs |
-| `servants` | 27,142 | 0.47 | 90,000 / 1.3 with furniture |
-| `lady` | 22,248 | 0.40 | 90,000 / 1.3 with furniture |
-| `living` | 33,688 | 0.60 | 160,000 / 2.3 with furniture |
-| `master` | 25,964 | 0.45 | 90,000 / 1.3 with furniture |
-| `child` | 20,250 | 0.35 | 90,000 / 1.3 with furniture |
-| together | 242,346 | 4.73 | 830,000 / 11.8 |
+| Folder | Triangles | MB | MB with gzip | Limit |
+| --- | --- | --- | --- | --- |
+| `outside`: yard, veranda, alley, garden walls | 71,483 | 1.43 | 1.12 | 80,000 / 1.2 |
+| `upper`: front of the upper floor, roofs | 41,130 | 1.02 | 0.73 | 230,000 / 3.3 for all of upstairs |
+| `servants` | 27,260 | 0.47 | 0.39 | 90,000 / 1.3 with furniture |
+| `lady` | 22,285 | 0.40 | 0.32 | 90,000 / 1.3 with furniture |
+| `living` | 33,719 | 0.60 | 0.47 | 160,000 / 2.3 with furniture |
+| `master` | 25,961 | 0.46 | 0.36 | 90,000 / 1.3 with furniture |
+| `child` | 20,381 | 0.35 | 0.28 | 90,000 / 1.3 with furniture |
+| together | 242,219 | 4.74 | 3.67 | 830,000 / 11.8 |
 
-`outside` has fewer triangles than allowed but is 0.24 MB too large. A third of it is moonlight for the yard's paving. The server's own packing takes off some more; how much was not measured.
+`outside` is a little over its size as a file and under it when the server sends it with gzip, as it should.
 
 - **Load `outside` always,** a room when its door opens. A room's file brings its own doors, so a room that is not loaded leaves a hole in the wall. `upper` can wait until somebody is in the yard.
 - [objects.json](objects.json) lists all of the house at once, the files in `phone/` each their own share: 200 things with 115 moving parts in the format of objects.md. 12 are hiding places, and a person fits into the two cupboards under the stairs. Dark corners: nine in `outside`; the rooms name theirs when they are furnished.
+- A bolted door says so: `needs` has `open` with the pose its bolts must be in (`"0"`, drawn back), and each bolt names its door in `locks`. That a door gives way after ten seconds is up to the game.
 - `house.stop.alley`, `.veranda`, `.stageW` and `.stageE` are dark boards behind the four doors that lead to places nobody has built or joined yet. Hide them when the way behind is there: `room.part("house.stop.stageW").show(false)`.
 - Walking ends in front of the two stage doors, at y -11.71 (10.89 in the courtyard's axes). The game's own area ends at y 10.2, so the thresholds are still to be joined.
 - The stairs cannot be walked: their door at the top is shut. The collider for the washing pole is for the pole on its forks; take it away when somebody lifts it down.
