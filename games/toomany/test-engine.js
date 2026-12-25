@@ -1,6 +1,6 @@
 /* node games/toomany/test-engine.js : the rules of the night, the ghost's walk, and what each phone may know. The errands have their own test, test-tasks.js. */
 "use strict";
-const assert = require("assert"), E = require("./engine.js"), S = require("./scares.js"), { NIGHT, HARM, TURN, LEVELS, HUNT } = E;
+const assert = require("assert"), E = require("./engine.js"), S = require("./scares.js"), { NIGHT, HARM, TURN, LEVELS, HUNT } = E, FILM = require("./tale.js"); assert.deepEqual(NIGHT.tale, [FILM.long, FILM.short, FILM.short]); NIGHT.tale = 0;      // most tests begin at the gate
 const dice = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 let n = 0; const test = (name, f) => { try { f(); n++; } catch (e) { console.error("FAILED: " + name); console.error(e); process.exitCode = 1; } };
 const far = { x: 0, y: -10, a: 0, r: false };
@@ -24,7 +24,7 @@ for (const k of [2, 3, 4]) test(k + " players: enough signs, then the gate, and 
   }
 });
 test("the opening film: skipped by all, or over in its time, and none at all while its length is 0", () => {
-  assert.equal(NIGHT.tale, 0); NIGHT.tale = 5000; try {
+  NIGHT.tale = [5000, 900, 900]; try {
     const g = night(3, 2); g.seats.forEach(p => g.do(p, { type: "sign" })); assert.equal(g.s.phase, "tale"); const w = world(3); w.t = g.s.ends - 1; assert.equal(E.where.tick(g.s, w, 250), null); w.t++; assert.deepEqual(E.where.tick(g.s, w, 250), { type: "told" });
     g.do(0, { type: "skip" }); g.do(1, { type: "skip" }); assert.deepEqual(E.view(g.s, 2).skipped, [true, true, false]); assert.equal(g.s.phase, "tale"); const h = night(3, 2); h.s = g.s; g.do(2, { type: "skip" }); assert.equal(g.s.phase, "search"); assert.equal(g.s.signs.length, 3); h.do(2, { type: "away" }); assert.equal(h.s.phase, "search"); const l = night(3, 2); l.seats.forEach(p => l.do(p, { type: "sign" })); l.do(null, { type: "told" }); assert.equal(l.s.phase, "search");
   } finally { NIGHT.tale = 0; }

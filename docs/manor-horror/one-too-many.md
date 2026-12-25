@@ -8,12 +8,12 @@ The rules are in `games/toomany/engine.js`, the errands in `games/toomany/tasks.
 
 ## A night (state: 25 December 2026, on the test site)
 
-1. **Gate.** Everybody signs the guest book. There is one name too many in it. (An opening film will take the place of this part.)
+1. **Guest book and opening.** Everybody signs. There is one name too many in the book. Then the opening film: through the gate, and the old stage lights itself for a shadow play (see "The opening and the endings").
 2. **Search, about five minutes.** Everybody has a secret errand: find a thing, then do something with it. **You only see your sign in a friend's light,** so nobody can finish alone.
 3. **The ghost** looks like one of your friends, and like somebody else on another phone. It walks only while nobody looks at it, and goes for the loneliest. When it stands beside you the music thins and the screen goes dim: keep the phone still.
 4. **Whoever is caught is haunted.** Only their own phone says so. They work for the ghost from now on. With 2 players it wears off after 45 seconds.
 5. **Home.** Once enough signs are done, everybody meets at the gate. With 3 or 4 players there is a head count: hold your lantern out at whoever you think is haunted. The most lanterns stay behind.
-6. **The truth.** The last page tells what really happened, minute by minute.
+6. **The ending.** First what happens to you, in the yard, then the truth on the stage as a shadow play, then the last page with what really happened, minute by minute.
 
 **Won:** enough signs, and nobody haunted goes home with you. **Lost:** the incense burns out, every lantern is out, a haunted friend leaves with you, or with 2 players it has you both.
 
@@ -32,6 +32,28 @@ The rules are in `games/toomany/engine.js`, the errands in `games/toomany/tasks.
 A broken thing is lost for the whole night. The friends need one sign more and its owner gets another errand at once. At most 2 things a night can be broken, 1 with 2 players. In 12,000 simulated nights, once somebody had changed sides, the friends won 49, 48 and 56 of 100 nights (2, 3 and 4 players) when nothing was broken, and 42, 26 and 38 when one thing was. Part of that gap is not the broken thing itself: things break more often when the haunted have more time. Two broken things were rare (37 nights) and mostly lost. Real players will show whether two is too many.
 
 **Winning a friend back:** two lanterns held out at them for four seconds (one with 2 players). A wrong guess costs 15 seconds and that friend's light.
+
+## The opening and the endings
+
+Caleb approved the film on 25 December 2026. The shadow play itself (puppets, cloth, light, story, timing) stays as it is; only the rooms and the people around it may be replaced.
+
+**Opening, 72 seconds.** The nameless actor who took the master's death, then four friends whose night shows the rules. The player's own hand moves the puppet three times (walk, raise the lantern, look back); after 3.5 seconds of nothing it goes on by itself. Skip has one dot for each player, and the search starts when everybody has skipped or seen it, at the latest after 86 seconds. Second and third nights only get the last 12 seconds. With shocks set to soft, the face behind the cloth stays away.
+
+**Endings.** Each phone gets its own:
+
+| | When | What you see |
+| --- | --- | --- |
+| Everybody is out | won | the lamps over the gate count you, the front row turns its heads, the gate shuts |
+| One is missing | won, somebody stayed | the same, one lamp stays dark |
+| A friend walks out haunted | lost | the last lamp lights green, and that friend's head falls |
+| That friend is you | lost, you are haunted | your own lantern burns green, and your own head falls |
+| You stay behind | you were left in the house | the gate shuts in front of you, and somebody stands behind you |
+| Your seat | the incense is out | the front row makes room for you |
+| The dark | every lantern is out, or it has both of you | it knocks once for every guest, and once more |
+
+After that up to three moments of this very night are played on the cloth with the players' names (who was caught, who broke what, who brought whom back), and a last act that depends on how it ended.
+
+Where it is: `src/opening.js` and `src/endings.js` (what happens when), `src/truth.js` (which moments are shown), `src/acts.js` and `src/puppets.js` (the play), `src/theatre.js` (the cloth), `src/playbill.js` (lines, skip, prompts), `src/score.js` (sounds), `tale.js` (words and lengths). **New rooms** only change `SHEET` and `SEAT` in theatre.js, `WAY` and `TRACK` in opening.js and the places in endings.js. **New figures** need `move`, `tup`, `lit`, `walk`, `slot`, `on`, `sc`, `hide()` and, for the falling head, `unmask(k, bare)`. Pictures of any second: `tools/toomany-tale.js`.
 
 ## Why no two nights are alike
 

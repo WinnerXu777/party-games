@@ -1,6 +1,7 @@
 "use strict";
 /* The places and errands: node games/toomany/test-tasks.js. A new line in tasks.js has to pass this before it is played. */
 const assert = require("assert"), fs = require("fs"), path = require("path"), T = require("./tasks.js"), E = require("./engine.js"), W = require("./words.js");
+E.NIGHT.tale = 0;                                                                // no opening film: straight to the gate
 let passed = 0; const test = (name, fn) => { try { fn(); passed++; } catch (e) { console.error("FAILED  " + name + "\n", e); process.exitCode = 1; } };
 const rnd = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /* the ground of the Opera Stage, the way house.js reads it */

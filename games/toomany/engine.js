@@ -9,9 +9,9 @@
      - calls where.copy(), where.tick() and where.extra() below a few times a second: how the ghost walks, what happens because people stand somewhere
        or because time has passed, and what each phone may see just now. All they remember is in the `world` they are given. */
 (function (root, factory) {
-  const api = factory(typeof module === "object" && module.exports ? require("./tasks.js") : root.TooManyTasks);
-  if (typeof module === "object" && module.exports) module.exports = api; else root.GameEngine = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (T) {
+  const node = typeof module === "object" && module.exports, api = factory(node ? require("./tasks.js") : root.TooManyTasks, node ? require("./tale.js") : root.TooManyTale);
+  if (node) module.exports = api; else root.GameEngine = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function (T, FILM) {
   "use strict";
 
   /* Metres, x east, y north (towards the stage). The places and the errands are in tasks.js. */
@@ -23,8 +23,8 @@
   const at3 = id => { const [x, y, z] = PLACES[id].at; return { x, y, z }; }, spots = k => TASKS[k].on.filter(id => OPEN.includes(PLACES[id].region)), regionOf = p => OPEN.find(k => { const b = REGIONS[k].box; return p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3]; }) || OPEN[0];
   /* How hard a night is: 0 for a group that is new to it. need: how many errands the friends must finish */
   const LEVELS = [{ ms: 330000, need: { 2: 2, 3: 4, 4: 6 }, ghost: 0.75, harm: 1.5 }, { ms: 300000, need: { 2: 3, 3: 5, 4: 8 }, ghost: 1, harm: 1 }, { ms: 290000, need: { 2: 4, 3: 6, 4: 10 }, ghost: 1.2, harm: 0.9 }];
-  /* tale: how long the opening film may last (src/opening.js). It shows the way in through the gate, so the search begins right after it. 0: there is no film, and everybody meets at the gate first. */
-  const NIGHT = { tale: 0, work: 5000, pool: 9, breaks: { 2: 1, 3: 2, 4: 2 }, light: 3.6, raised: 5.2, sight: 14, gather: 30000, count: 10000, relight: 45000, wind: [60000, 95000] };
+  /* tale: how long the opening film may last (tale.js), on the first night and on the later ones. It shows the way in through the gate, so the search begins right after it. 0: there is no film, and everybody meets at the gate first. */
+  const NIGHT = { tale: [FILM.long, FILM.short, FILM.short], work: 5000, pool: 9, breaks: { 2: 1, 3: 2, 4: 2 }, light: 3.6, raised: 5.2, sight: 14, gather: 30000, count: 10000, relight: 45000, wind: [60000, 95000] };
   /* The ghost: it comes for whoever is most alone, and walks only while nobody looks at it. A look holds it for a few seconds; then it is gone, and comes from somewhere else. */
   const HUNT = { first: 20000, speed: { 2: 0.9, 3: 1.4, 4: 2.2 }, reach: 1.25, touch: 300, grace: 1500, still: 4500, longer: 900, kept: 9000, stare: 1800, held: 5000, back: 3500, door: 6000, caught: 16000, sent: 25000, sight: 15, half: 0.44, darkSight: 4 };
   /* Changing sides. after: nobody changes sides in the last seconds. two: with two players it wears off. safe: whoever was won back is left alone for a while. */
@@ -79,7 +79,7 @@
   function search(s, events, rng) { s.phase = "search"; s.began = s.clock; s.ends = s.clock + LEVELS[s.options.level].ms; here(s).forEach(i => newSign(s, i, rng)); events.push({ type: "phase", phase: "search" }); }
   function settle(s, events, rng) {                                               // after anything that may have completed a step
     const a = here(s); if (!a.length || s.phase === "over") return; if (s.sniff && (s.phase !== "search" || !a.includes(s.sniff.seat) || s.out[s.sniff.seat])) s.sniff = null;
-    if (s.phase === "book" && a.every(i => s.signed[i])) { s.phase = NIGHT.tale ? "tale" : "gate"; s.began = s.clock; s.ends = s.clock + NIGHT.tale; events.push({ type: "phase", phase: s.phase }); }
+    if (s.phase === "book" && a.every(i => s.signed[i])) { const film = NIGHT.tale ? NIGHT.tale[s.options.level] : 0; s.phase = film ? "tale" : "gate"; s.began = s.clock; s.ends = s.clock + film; events.push({ type: "phase", phase: s.phase }); }
     if (s.phase === "tale" && a.every(i => s.skipped[i])) search(s, events, rng);
     if (s.phase !== "search") return;
     if (s.count >= s.need) { s.phase = "home"; s.ends = s.clock + NIGHT.gather; s.out.fill(false); s.signs = []; s.sniff = s.angry = null; if (a.length === 2) s.haunted.fill(false); events.push({ type: "phase", phase: "home" }); return; }

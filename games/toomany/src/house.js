@@ -362,10 +362,10 @@ function draw() {
   }
   for (const s of live) renderer.render(s, camera);                              // figures and objects, against the depth of the nearest picture
   _rot.setFromMatrix4(camera.matrixWorld); postMat.uniforms.uRot.value.copy(_rot); postMat.uniforms.uTan.value = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-  renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true); renderer.render(postScene, postCam);
+  renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true); renderer.render(postScene, postCam); if (hooks.over) hooks.over(renderer, camera);
 }
 const live = [];                                                                 // THREE.Scenes drawn into the place, in this order
-const hooks = { frame: null, step: null };
+const hooks = { frame: null, step: null, over: null };                             // over: paints on top of the finished picture (theatre.js)
 let lastT = 0, zoneT = 0, lastStep = 0, running = false;
 function advance(dt) {
   clock += dt; stepMove(dt); me.z += (floorZ(me.x, me.y) - me.z) * Math.min(1, dt * 10);

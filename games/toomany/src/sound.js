@@ -44,6 +44,7 @@ export function createSound() {
     get on() { return on; }, get ready() { return !!ctx && ctx.state === 'running'; },
     async start() { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; if (!ctx) { ctx = new AC(); build(); } try { await ctx.resume(); } catch { /* the next tap tries again */ } S.mood(0.15, 1); return ctx.state === 'running'; },
     setOn(v) { on = !!v; if (ctx) ramp(master.gain, on ? 0.9 : 0, 0.2); }, setSoft(v) { soft = !!v; }, listener(x, y, yaw) { me = { x, y, yaw }; },
+    get ctx() { return ctx; },                                                     // for the scores of the opening and the endings (score.js)
     pause() { if (ctx) ctx.suspend().catch(() => {}); }, resume() { if (ctx && on) ctx.resume().catch(() => {}); },
     /* a: 1 the house breathes as usual, 0 it holds its breath: no music, no wind, nothing but you */
     thin(a) { air = a; }, song(v) { tuneTo = v; },

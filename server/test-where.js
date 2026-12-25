@@ -3,6 +3,7 @@
    Real HTTP and streams against the real server, with games/toomany and phones that are only a position and a stream. */
 const http = require("http"), assert = require("assert");
 const { server, rooms, hits } = require("./server.js"), Where = require("./where.js"), E = require("../games/toomany/engine.js");
+const TALE = E.NIGHT.tale; E.NIGHT.tale = 0;                                       // no opening film here, but the old gate, except in the test about the film
 let base, passed = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const test = async (name, fn) => { try { await fn(); passed++; console.log("ok  " + name); } catch (e) { console.error("FAILED  " + name + "\n", e); process.exitCode = 1; } };
@@ -32,6 +33,10 @@ server.listen(0, async () => {
   await test("everybody hears where the others are, nobody hears about themselves", async () => {
     const g = await night(3); await g.at(0, 1, -13); await g.at(1, -1, -12.5, true); await until(() => g.s[0].where && g.s[0].where.f.length === 1 && g.s[2].where && g.s[2].where.f.length === 2);
     assert.deepEqual(g.s[0].where.f, [[1, -1, -12.5, 0.5, 1]]); assert.deepEqual(g.s[2].where.f.map(f => f[0]), [0, 1]); assert.equal(g.s[0].where.g, null); g.end();
+  });
+  await test("the opening film: the night begins when the last of the team has skipped it", async () => {
+    E.NIGHT.tale = TALE; const g = await night(2); for (const i of [0, 1]) await g.act(i, { type: "sign" }); await until(() => g.s[0].state.view.phase === "tale"); E.NIGHT.tale = 0;
+    assert.equal((await g.act(0, { type: "skip" })).status, 200); await until(() => g.s[1].state.view.skipped[0]); assert.equal(g.s[1].state.view.phase, "tale"); assert.equal((await g.act(1, { type: "skip" })).status, 200); await until(() => g.s[0].state.view.phase === "search"); g.end();
   });
   await test("a real gate: it opens for lanterns held up on the doorstep, and only then", async () => {
     const g = await night(2); for (const i of [0, 1]) assert.equal((await g.act(i, { type: "sign" })).status, 200); await until(() => g.s[0].state.view.phase === "gate");
