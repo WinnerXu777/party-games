@@ -2,15 +2,15 @@
 
 Part 6 of [living-quarters.md](../../../../docs/manor-horror/living-quarters.md): the lady of the house has every key and counts everybody, every evening. The empty room comes from [family_house](../family_house/README.md), everything that stands in it is built here.
 
-- **You only want to see it?** The pictures by lantern light and the full Blender file are in Caleb's Drive: @DRIVE@
+- **You only want to see it?** The pictures by lantern light are in Caleb's Drive: [family-house / lady_room](https://drive.google.com/drive/folders/1gstRd3Hth27sUGLPfYIrFefFxuIOT9CJ). It opens for the people Caleb has shared it with. The full Blender file, `lady_room.blend`, lies there in 10 parts (`lady_room.blend.001` to `.010`), because our connection to the Drive takes 7 MB a file. `HOW_TO_JOIN.txt` next to them has the one line that joins them. `build.py` makes the same room in 15 seconds.
 - **You put it into the game?** Read "For the game".
 
 | | |
 | --- | --- |
-| Triangles | @TRI@ of 90,000, with the room itself and all shapes that are only seen later |
-| Files for the phone | @MB@ MB of 1.3 MB, and @ART@ MB for the room's own two picture sheets |
-| Things | @THINGS@ of its own with @PARTS@ parts that open, move, break or appear, in `phone/lady/objects.json` |
-| Free way | @WAY@ |
+| Triangles | 82,763 of 90,000, with the room itself and all shapes that are only seen later |
+| Files for the phone | 1.24 MB of 1.3 MB, and 0.45 MB for the room's own two picture sheets |
+| Things | 70 of its own with 87 parts that open, move, break or appear, in `phone/lady/objects.json` |
+| Free way | 1.7 m from the front door to the back door, and from there to the living room |
 | check.py | 0 to look at |
 
 ## Build and look
@@ -22,8 +22,10 @@ P paint.py --fonts FONTS                                                        
 P drape.py                                                                                                     # 40 s, only after a change of a cloth or of what it hangs over: sheets/drapes.npz
 P ../family_house/live/sheets.py --own sheets --tex TEX --node NPM --out OUT/tex                               # 40 s, once, and after every change of a picture
 P live/walk.py && P build.py --tex OUT/tex --out OUT                                                           # 15 s: OUT/lady_room.blend, textures packed into it
-P reflection.py --blend OUT/lady_room.blend --people PEOPLE --node NPM                                         # 3 min, only if the bed or the view of it changes: sheets/lady_mirror.png. Then sheets.py and build.py again
-P ../family_house/live/phone.py --blend OUT/lady_room.blend --tex OUT/tex --node NPM --out OUT/phone --here live --zones lady,whole      # 100 s
+P reflection.py --blend OUT/lady_room.blend --people PEOPLE --node NPM                                         # 5 min, only if the bed or the view of it changes: sheets/lady_mirror.png. Then sheets.py and build.py again
+P ../family_house/live/phone.py --blend OUT/lady_room.blend --tex OUT/tex --node NPM --out OUT/phone --here live --zones lady             # 80 s
+P live/glass.py --work OUT/work                                                                                # 2 s: the glass of the mirror stays clean
+P ../family_house/live/phone.py --blend OUT/lady_room.blend --tex OUT/tex --node NPM --out OUT/phone --here live --zones lady,whole --from pack      # 30 s
 P ../family_house/live/check.py --raw OUT/work/raw --objects OUT/phone/whole/objects.json --walk OUT/work/walk.json --own lady
 node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json all 1280 720 2 OUT/tex
 ```
@@ -54,7 +56,7 @@ House axes in metres, x east, y north. Look for the numbers at the top of [build
 | `lady.washstand` with `.basin`, `lady.towel` | south-west corner, behind the screen | the brass basin is the loud thing |
 | `lady.door_scratches` | inside of the front door, at the crack, as high as the bolt outside | It goes with the door. The bent hairpin did this |
 
-Hiding places: @HIDE@ with the loose floor board, two of them for a person. Dark corner: (-7.95, 1.35), behind the screen. Flames: 2. The loose floor board at (-6.20, 4.44) is the empty room's own and stays free.
+Hiding places: 18 with the loose floor board, two of them for a person. Dark corner: (-7.95, 1.35), behind the screen. Flames: 2. The loose floor board at (-6.20, 4.44) is the empty room's own and stays free.
 
 **Every text comes from the reviewed finds,** in columns from right to left without punctuation. Two are new and only say what the plan says: the names and days in the counting book, and 南无观世音菩萨 on the scroll.
 
@@ -95,4 +97,4 @@ A real phone, and so how fast it is: the pictures come from the phone's renderer
 
 ## Files
 
-`build.py` where things stand · `things.py` everything that only this room has · `paint.py` the pictures · `reflection.py` what the mirror shows, with `plain_glb.mjs` · `drape.py` how the cloth fell · `sheets/` the pictures, the cloth, and where each one lies · `live/walk.py` where people cannot walk · `live/rules.json` how exact each shape stays · `live/pictures.json` the views · `phone/lady/` for the game · `objects.json` the same list as in `phone/lady/`
+`build.py` where things stand · `things.py` everything that only this room has · `paint.py` the pictures · `reflection.py` what the mirror shows, with `plain_glb.mjs` · `drape.py` how the cloth fell · `sheets/` the pictures, the cloth, and where each one lies · `live/walk.py` where people cannot walk · `live/glass.py` keeps the mirror clear · `live/rules.json` how exact each shape stays · `live/pictures.json` the views · `phone/lady/` for the game · `objects.json` the same list as in `phone/lady/`

@@ -96,6 +96,12 @@ def dressing_table(b, id, M, wood="redwood"):
         D = M @ T(-W / 2 + (i + .5) * cell, -hy + dd / 2 - 0.007, z0 + 0.013); b.part(f"{id}.drawer{i + 1}", name=["drawer of the dressing table", "梳妆台抽屉"], state="leaf", can=["open", "search"], sound="wood", slide=r4(M[:3, :3] @ np.array([0, -0.24, 0])), on=id, holds=[room_in(D, (0, 0.01, dh * 0.5), (dw - 0.03, dd - 0.05, dh * 0.6))]); box(b, D, dw - 0.004, dd, dh - 0.010, 0.010, "boxwood"); b.add(rbox(dw, 0.018, dh, 0.004, 2, "x"), wood, D, T(0, -dd / 2 - 0.004, dh / 2 - 0.0005)); [b.add(tube(q, 0.0012, 4, closed=True), "pearl", D, T(0, -dd / 2 - 0.0132, dh / 2)) for q in ([(s * (dw / 2 - 0.014), 0, t * (dh / 2 - 0.014)) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))],)]; F.bail(b, D @ T(0, -dd / 2 - 0.0135, dh * 0.62) @ S(0.78, 0.9, 0.78), "brass")
     b.part()
 
+def ease(b, ids, M, by, top):
+    """Curtains that are tied to a post bulge into it. This moves them a little into the bed (`by`, along Y of M), nothing at the rail and all of it 25 cm below. The same as in the old master's room."""
+    inv = np.linalg.inv(M)
+    for (g, _, _), w in zip(b.items, b.whose):
+        if w in ids: g.v = g.v + np.clip((top - (g.v @ inv[:3, :3].T + inv[:3, 3])[:, 2:]) / 0.25, 0, 1) * (M[:3, :3] @ np.array([0, by, 0]))
+
 def mirror_frame(M):
     """Where the glass is: its middle, looking along -Y and a little upwards."""
     return M @ T(0, GLASS_Y, GLASS_Z) @ Rx(-TILT)
@@ -115,7 +121,7 @@ def mirror(b, id, M, wood="redwood"):
         [hang(flower(0.0085, 5, 0.0010), T(sx * (w / 2 + 0.030), -0.0150, z), mat="pearl") for z in (-0.16, 0.16)]
     [hang(flower(0.0085, 5, 0.0010), T(x, -0.0150, s * (h / 2 + 0.030)), mat="pearl") for x in (-0.11, 0.11) for s in (-1, 1)]
     for k in "012": b.part(f"{id}.glass{k}", of=id, name=["dressing mirror", "梳妆镜"], state="pose", can=["break", "mark"] if k == "0" else ["break"], sound="china", shown=[k, "whole"], start="0", values=said, on=id, **(dict(hidden=True) if k != "0" else {})); [b.add(g, "lady_mirror", G, rnd=0.5) for g in glass(w, h, f"mirror{k}")]
-    b.part(f"{id}.broken", of=id, name=["broken mirror", "碎镜"], state="whole", can=["break"], sound="china", shown=["broken"], hidden=True, on=id); r = np.random.default_rng(9); hang(rbox(w - 0.004, 0.0015, h - 0.004, 0.0003, 1, "z"), T(0, 0.0115, 0), mat="soot"); lost = 0
+    b.part(f"{id}.broken", of=id, name=["broken mirror", "碎镜"], state="whole", can=["break"], sound="china", shown=["broken"], hidden=True, on=id); r = np.random.default_rng(9); hang(rbox(w - 0.004, 0.0015, h - 0.004, 0.0003, 1, "z"), T(0, 0.0115, 0), mat="plank"); lost = 0
     for i, p in enumerate(cells(w - 0.006, h - 0.006)):
         g = extrude(p, 0.0028, 0.0004); m = p.mean(0); X = lambda v: g.v[:, 0] / w + 0.5; shift = r.normal(0, 0.030, 2); lay(g, "mirror0", np.clip(g.v[:, 0] / w + 0.5 + shift[0], 0.01, 0.99), np.clip(g.v[:, 2] / h + 0.5 + shift[1], 0.01, 0.99))
         if np.hypot(m[0] - 0.045, m[1] - 0.070) < 0.13 and lost < 6: q = T(-0.195 + 0.076 * lost, 0.020 + 0.022 * (lost % 2), 0.0026 + 0.0012 * lost) @ Rz(r.uniform(0, 6)) @ Rx(-PI / 2 + r.normal(0, 0.015)) @ T(-m[0], 0, -m[1]); lost += 1; b.add(g, "lady_mirror", M, q, rnd=0.5)

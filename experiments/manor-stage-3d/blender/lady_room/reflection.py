@@ -1,6 +1,7 @@
 """What the lady's mirror shows: her own room, taken from behind the glass, in three states. Writes sheets/lady_mirror.png and its places into sheets/places.json.
 
     python reflection.py --blend OUT/lady_room.blend --people PEOPLE --node NPM          # 1.5 min
+    python reflection.py ... --again --gain 1.2                                          # 2 s: only the glass itself, brighter or darker, over the pictures of the last time
     python reflection.py ... --quick 2                                                   # one of the three, small, to try a pose: OUT/mirror2.png
 
     0  the bed, its curtain shut
@@ -65,12 +66,12 @@ def aged(a, r):
     """The silver behind the glass has grown old: grey, blind towards the edges, with brown spots along them."""
     h, w = a.shape[:2]; g = a @ np.array([0.30, 0.59, 0.11]); a = a * 0.84 + g[..., None] * np.array([0.155, 0.165, 0.15]); noise = lambda s: (lambda q: (q - q.min()) / np.ptp(q))(blur(r.normal(0, 1, (h, w)), s)); Y_, X = np.mgrid[0:h, 0:w]; e = np.minimum(np.minimum(X, w - 1 - X), np.minimum(Y_, h - 1 - Y_)) / w
     blind = np.clip(1.10 - e / (0.018 + 0.060 * noise(26)), 0, 1) ** 1.8; a = a * (1 - 0.55 * blind[..., None]) + np.array([0.030, 0.024, 0.017]) * blind[..., None]; near = np.clip(1 - e / 0.13, 0, 1) ** 2; spots = np.clip((noise(3.2) * 0.62 + noise(1.2) * 0.38 - 0.775 + 0.27 * near) * 6, 0, 1)[..., None]; a = a * (1 - 0.85 * spots) + np.array([0.012, 0.009, 0.006]) * spots
-    veil = noise(40) ** 2 * 0.006; return a * (0.95 + 0.10 * noise(9))[..., None] + veil[..., None] * np.array([1.0, 1.05, 1.0])
+    veil = noise(40) ** 2 * 0.0015; return a * (0.95 + 0.10 * noise(9))[..., None] + veil[..., None] * np.array([1.0, 1.05, 1.0])
 
 def main():
-    ap = argparse.ArgumentParser(); a = ap.add_argument; [a(f, required=True) for f in ("--blend", "--people", "--node")]; a("--quick", type=int); a("--samples", type=int, default=64); a("--gain", type=float, default=2.6); o = ap.parse_args(); out = os.path.dirname(os.path.abspath(o.blend)); from family_house import build
+    ap = argparse.ArgumentParser(); a = ap.add_argument; [a(f, required=True) for f in ("--blend", "--people", "--node")]; a("--quick", type=int); a("--samples", type=int, default=64); a("--gain", type=float, default=1.35); a("--again", action="store_true"); o = ap.parse_args(); out = os.path.dirname(os.path.abspath(o.blend)); from family_house import build
     sheet = Image.new("RGB", (N, N), (30, 26, 20)); path = os.path.join(HERE, "sheets", "lady_mirror.png"); todo = [o.quick] if o.quick is not None else [0, 1, 2]
-    for k in todo:
+    for k in [] if o.again else todo:
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(o.blend)); sc = bpy.context.scene; camera(sc); build.set_state({0: "", 1: "lady.bed.curtainE=open,lady.bed.pillow=hollow,lady.bed.quilt=back", 2: ""}[k]); [setattr(q, "hide_render", True) for q in bpy.data.objects if q.name.startswith(ON_TABLE)]
         if k == 1: bpy.data.objects["lady.bed.pillow.hollow"].location += Vector((0.10, -0.34, 0.0))      # in the mirror it lies where one sees it
         for q in bpy.data.objects:
@@ -80,7 +81,7 @@ def main():
         sc.render.engine = "CYCLES"; s = 1 if o.quick is not None else 2; sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W * s, H * s, 100; sc.cycles.samples = 32 if o.quick is not None else o.samples; sc.cycles.use_denoising = True; sc.view_settings.view_transform = "Raw"; sc.view_settings.look = "None"; sc.view_settings.exposure = 0; sc.use_nodes = False if hasattr(sc, "use_nodes") else None; sc.render.image_settings.file_format = "OPEN_EXR"; sc.render.image_settings.color_mode = "RGB"; sc.render.filepath = f = os.path.join(out, f"mirror{k}.exr"); bpy.ops.render.render(write_still=True)
         im = bpy.data.images.load(f, check_existing=False); v = np.array(im.pixels[:], np.float32).reshape(H * s, W * s, -1)[::-1, ::-1, :3]; print(k, "linear", np.percentile(v.mean(-1), [5, 50, 90, 99]).round(4)); np.save(os.path.join(out, f"mirror{k}.npy"), v)
     for k in todo:
-        v = np.load(os.path.join(out, f"mirror{k}.npy")); s = v.shape[0] // H; v = v * o.gain; v = v / (1 + v.mean(-1, keepdims=True) * 1.3); v = aged(v.astype(float), np.random.default_rng(77)); v = np.clip(v, 0, 1); v = np.where(v < 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055); p = Image.fromarray((v * 255 + 0.5).astype(np.uint8)).resize((W, H), Image.LANCZOS)
+        v = np.load(os.path.join(out, f"mirror{k}.npy")); s = v.shape[0] // H; v = v * o.gain; v = v * (np.maximum(v.mean(-1, keepdims=True), 1e-5) / 0.05) ** 0.12; v = aged(v.astype(float), np.random.default_rng(77)); v = np.clip(v, 0, 1); v = np.where(v < 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055); p = Image.fromarray((v * 255 + 0.5).astype(np.uint8)).resize((W, H), Image.LANCZOS)
         if o.quick is not None: p.save(os.path.join(out, f"mirror{k}.png"))
         else: sheet.paste(p, SLOTS[f"mirror{k}"])
     if o.quick is None:
