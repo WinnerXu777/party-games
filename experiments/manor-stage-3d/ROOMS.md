@@ -2,7 +2,7 @@
 
 The standard for every room, first worked out on the Opera Stage courtyard. The tools are in `live/`, the materials in [MATERIALS.md](MATERIALS.md), and the agreement on things you can touch is `docs/manor-horror/objects.md` (on `round-eleven-manor-horror`).
 
-Status, 25 December 2026: the before and after pictures are with Caleb, who has not decided yet. Nothing here is live. No real phone has been tried yet; the numbers for phones are calculated.
+Status, 25 December 2026: the before and after pictures and a walk in which you can tap things (https://claude.ai/artifact/FrTUGFmL6rRHbWF7szVoKV) are with Caleb, who has not decided yet. Nothing here is live. No real phone has been tried yet; the numbers for phones are calculated.
 
 ## What made the old version look fake
 
@@ -82,7 +82,7 @@ The courtyard takes about six minutes for all of it, on four processor cores and
 - **Indoors:** `--about about.json` says where reflections are taken from, the box of the walls and the ground the moon reaches. `"through": 0.55` in a material is paper that lets light through. A fifth number in `walkable` is the height of the floor.
 - **From the Ancestral Hall:** `"cut": true` in a material makes holes where the picture has nothing, such as cobwebs; they throw no shadow. `"loose": 2.5` lets carvings with a depth picture be simplified more. `"moonDir"` in `about.json` is for a room that stands turned against the courtyard. `"gain"` in a look makes its lamps stronger. `"turn": "groups"` in the mesh rules judges every connected piece of surface by itself when looking for faces that are inside out. In the page, `room.set('hall.door3', 'open', 1500)` puts a whole thing into a state of its list, and `.pose('1')` moves a part to one of its `poses`.
 - **Looking at it:** `sh build.sh`, then open `live/trial.html` from a local server. `?look=tour` is the evening.
-- **Finished files:** the courtyard's are in `/mnt/project-files/manor-look/`: `web/`, `textures/`, `model/`.
+- **Finished files:** the courtyard's are in `/mnt/project-files/manor-look/`: `web/` and `textures/` for the page, and in `model/` the full Blender file with every part (`opera_stage_parts.blend`).
 
 ## Making things you can touch
 
