@@ -43,7 +43,7 @@ class Rig:
         self.base = H.pose(M.turns(H, base)); self.inv = {b: np.linalg.inv(self.base[BONES[b][0]]) for b in NAMES}
         self.places = np.array([(self.base[BONES[b][0]] @ np.r_[H.head(BONES[b][0]), 1])[:3] for b in NAMES])
 
-    def moved(self, pose): m = self.H.pose(M.turns(self.H, pose)); return {b: m[BONES[b][0]] @ self.inv[b] for b in NAMES}
+    def moved(self, pose): m = M.matrices(self.H, pose); return {b: m[BONES[b][0]] @ self.inv[b] for b in NAMES}
 
     def back(self, x, weights, pose):                                              # from a posed place to where it would be in the base pose, and the turn there
         m = self.moved(pose); A = np.einsum("vb,bij->vij", weights, np.stack([m[b] for b in NAMES])); I = np.linalg.inv(A); return np.einsum("vij,vj->vi", I[:, :3, :3], x) + I[:, :3, 3], I[:, :3, :3]
