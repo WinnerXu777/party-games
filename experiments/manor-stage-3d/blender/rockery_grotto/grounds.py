@@ -48,7 +48,7 @@ def wall(w, p0, p1, h, tiles, z0=-0.5, t=0.30, gap=None, hole=None):
     """Limewashed garden wall. gap: (from, to, height) along the wall, left open for a door. hole: (middle along the wall, height) of one missing brick."""
     p0, p1 = np.array(p0, float), np.array(p1, float); L = np.linalg.norm(p1 - p0); u = (p1 - p0) / L; a = math.atan2(u[1], u[0]); parts = [(0, L, z0, h)] if gap is None else [(0, gap[0], z0, h), (gap[1], L, z0, h), (gap[0], gap[1], gap[2], h)]
     if hole: q = [k for k in parts if k[0] < hole[0] < k[1] and k[2] < hole[1] < k[3]][0]; parts.remove(q); s, z, a_, b_ = *hole, 0.115, 0.055; parts += [(q[0], s - a_, q[2], q[3]), (s + a_, q[1], q[2], q[3]), (s - a_, s + a_, q[2], z - b_), (s - a_, s + a_, z + b_, q[3])]; w.add(rbox(2 * a_, 0.06, 2 * b_, 0.002), "plaster", T(*(p0 + u * s - 0.11 * np.array([-u[1], u[0]])), z) @ Rz(a), rnd=0.5)
-    for s0, s1, b, top in parts: w.add(rbox(s1 - s0, t, top - b, 0.008, 1, "x"), "plaster", T(*(p0 + u * (s0 + s1) / 2), (b + top) / 2) @ Rz(a), rnd=0.5)
+    for s0, s1, b, top in parts: w.add(rbox(s1 - s0, t, top - b, 0.0006, 1, "x"), "plaster", T(*(p0 + u * (s0 + s1) / 2), (b + top) / 2) @ Rz(a), rnd=0.5)
     for s0, s1, b, top in ((0, gap[0], 0, 0), (gap[1], L, 0, 0)) if gap else ((0, L, 0, 0),): w.add(rbox(s1 - s0, t + 0.08, 0.26, 0.014, 2), "bluestone", T(*(p0 + u * (s0 + s1) / 2), 0.02) @ Rz(a))
     coping(w, p0, p1, h, tiles)
 

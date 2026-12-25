@@ -16,7 +16,6 @@ venv/bin/python build.py --open ... --out ... --render slab --state slab=open,br
 venv/bin/python build.py --open ... --out ... --pano all --lamps even --width 3072 --samples 10 --resume       # 360-degree pictures
 venv/bin/python build.py --open ... --out ... --depth all --width 3072 --resume                  # matching distances; pack with ../pack_depth.py
 venv/bin/python check.py /tmp/grotto/rockery_grotto.blend                                        # measures every passage and viewpoint
-venv/bin/python live.py --open /tmp/grotto/rockery_grotto.blend --stones /tmp/grotto/stones.npz --out /tmp/live      # a light GLB to draw live
 ```
 
 `--state` takes any name from `objects.json` without its `grotto.`: `open`, `shut`, `broken`, `on` or `off`.
@@ -50,7 +49,7 @@ The 27 spots for 360-degree pictures are `PANO` in `build.py`.
 `objects.json` lists every thing that can be touched, in the format of `docs/manor-horror/objects.md` (branch `round-eleven-manor-horror`). The build writes it
 new each time, so do not edit it by hand. There are 201 things in 256 parts; 85 are full things, the rest simple ones such as single go stones.
 
-- **Names.** `grotto.<thing>` or `grotto.<thing>.<part>`, the same in Blender, in the GLB and in the list. Every part has its origin at its hinge or base.
+- **Names.** `grotto.<thing>` or `grotto.<thing>.<part>`, the same in Blender, in the live version and in the list. Every part has its origin at its hinge or base.
 - **States.** A part that moves carries `pose_shut` and `pose_open` (place and turn, six numbers, in its parent's axes). `now` says which one the file shows. Pieces of
   broken things carry `state = "broken"`, are hidden at first, and take the place of the node named in `breaks`.
 - **What moves along.** `on` names what a thing lies on: go stones go with the table top, trays with the makeup box, the hat with the boat.
@@ -78,17 +77,8 @@ it; the game puts it there.
 
 ## The live version
 
-`live.py` cuts the scene from 23.6 million triangles to about 458,000 in 276 nodes and writes `grotto.glb` with the same names, hierarchy and custom properties, a report, and a copy of
-`objects.json`. Then press it to about 15 MB:
-
-```
-npx @gltf-transform/cli webp grotto.glb a.glb --quality 82 && npx @gltf-transform/cli meshopt a.glb grotto.glb --level high
-```
-
-- `COLOR_0` is a tint; its alpha says how open a place is to the sky (baked shading, not transparency). `_WET` says how damp it is.
-- Hiding places in the rock are darkened with their depth, so that they can be seen as holes by lantern light.
-- Things in plain colours share one small palette picture. The far bank is one painted card.
-- The packer changes node transforms. Set a pose as a difference: `pose(open) * inverse(pose(shut)) * the node's own matrix`, after turning Blender's axes to y up.
+`live/` turns the scene into the files that the manor's shared `../../live/live.js` draws: the same light, lantern and materials as the courtyard, 260 parts that can move, 22 MB with
+textures. See [live/README.md](live/README.md). It replaces the earlier separate GLB; there are no 360-degree pictures of this room in the live game.
 
 ## Joining the neighbours
 
@@ -118,4 +108,4 @@ Also used, from the manor's shared list (`MATERIALS.md` on `ag/round-eleven-mano
 
 `rock.py` says where the caves run and what must stay free, `stones.py` loads the scans and stacks them, `wear.py` chips and wears cut stone, `scans.py` fetches
 the scans, `surfaces.py` the materials, `grounds.py` walls, doors, floor, pond and plants, `furnishings.py` the props, `things.py` the hiding places, the loose parts and the list
-of things, `light.py` lamps and cameras, `build.py` the command line, `check.py` the measurements, `live.py` the light version.
+of things, `light.py` lamps and cameras, `build.py` the command line, `check.py` the measurements, `live/` the version that is drawn live.

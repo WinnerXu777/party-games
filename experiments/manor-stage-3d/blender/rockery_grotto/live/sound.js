@@ -1,0 +1,10 @@
+// Sounds made on the spot, so that nothing has to be loaded.
+let ac; const audio = () => (ac ??= new (window.AudioContext || window.webkitAudioContext)());
+function tone(f, len, vol, kind = 'sine', when = 0) { const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when; o.type = kind; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(1e-4, t + len); o.connect(g).connect(a.destination); o.start(t); o.stop(t + len); }
+function hiss(len, vol, f, q = .8, when = 0) { const a = audio(), n = a.sampleRate * len | 0, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 1.5; const c = a.createBufferSource(), l = a.createBiquadFilter(), g = a.createGain(); c.buffer = b; l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; g.gain.value = vol; c.connect(l).connect(g).connect(a.destination); c.start(a.currentTime + when); }
+const KINDS = {
+  stone() { hiss(.75, .5, 260, .6); hiss(.12, .5, 160, 1, .72); }, wood() { hiss(.5, .16, 520, 5); tone(130, .18, .2, 'triangle', .45); }, china: () => tone(1900, .25, .08), metal: () => tone(880, .6, .08), paper: () => hiss(.3, .25, 3600), cloth: () => hiss(.45, .22, 1500), leaves: () => hiss(.7, .3, 4200), flame: () => hiss(.25, .3, 900), step: () => hiss(.09, .05, 420, 1),
+  break() { hiss(.4, .8, 3000); [2100, 2700, 3300, 4100].forEach((f, i) => tone(f, .3, .07, 'sine', .03 * i)); },
+};
+export const sound = kind => { try { (KINDS[kind] || (() => {}))(); } catch {} };
+export function ring(t) { try { const k = +(/chime(\d)/.exec(t.id)?.[1] || 0); if (k) { const f = [262, 294, 330, 392, 440][k - 1]; tone(f * 2, 3.2, .20); tone(f * 5.4, 1.4, .08); tone(f * 8.9, .5, .05); } else if (/gate/.test(t.id)) [0, .28, .56].forEach(w => { tone(95, .22, .5, 'triangle', w); hiss(.05, .5, 700, 1, w); }); else { tone(t.sound === 'china' ? 320 : 180, .5, .25, 'triangle'); hiss(.05, .3, 900); } } catch {} }
