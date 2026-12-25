@@ -12,8 +12,8 @@
 
     /* the guest book */
     bookTitle: ["Guest book", "名册"], bookLead: ["You came to see if the old stage really lights itself. Your names are already in the book.", "听说这戏台子夜自己会亮，你们来看看。名字却已经在册上了。"],
-    goal: ["Tonight", "今晚"], goal1: ["Take your seats. Play three tunes.", "先入座，再为戏台奏三段。"], goal2: ["One lantern is not a friend. Find it.", "有一盏灯不是朋友，找出来。"], goal3: ["Choose wrong twice and one stays.", "认错两次，就有一个人留下。"],
-    goalTip: ["Talk all the time. Not sure who is standing there? Ask them to raise their lantern.", "一直说话。不确定站着的是谁？让他举一下灯。"], how: ["How to play", "怎么玩"], gotIt: ["Back to the house", "回到宅子里"],
+    goal: ["Tonight", "今晚"], goal1: ["Play three tunes, then get out together.", "奏完三段，大家一起出去。"], goal2: ["A ghost hunts you. It looks like a friend.", "有鬼在追你们，它长得像你的朋友。"], goal3: ["It only walks while nobody looks.", "没人看着它，它才会走。"], goal4: ["If the music fades, hold the phone still.", "乐声变弱时，拿稳手机别动。"], goal5: ["Caught three times, you stay here.", "被鬼抓到三次，就留在这里。"],
+    goalTip: ["Sure that one is the ghost? Walk up, tap it and blow it out. If you are wrong, your friend pays.", "确定那是鬼？走近，点它，吹灭它。认错了，朋友替你受罚。"], how: ["How to play", "怎么玩"], gotIt: ["Back to the house", "回到宅子里"],
     part: ["Part {i} of 4: ", "第 {i} 步，共 4 步："], partGate: ["The gate", "进门"], partSeats: ["The seats", "入座"], partTunes: ["Three tunes", "奏三段"], partLast: ["The last lantern", "最后一盏灯"],
     bookExtra: ["Somebody blotted out the last line.", "最后一行，被人用墨涂掉了。"], arrived: ["arrived", "已到"], gone: ["left", "已离开"], notYet: ["at the gate", "在门外"],
     sign: ["Sign your name", "签下名字"], signed: ["Signed. Waiting for the others.", "已签名。等其他人。"],
@@ -41,13 +41,21 @@
 
     tooMany: ["There are {n} of you. Count the lanterns.", "你们有 {n} 个人。数一数灯笼。"], tooMany2: ["Ask each other to raise a lantern. Watch who is late.", "让彼此举一下灯。看谁慢了。"],
 
+    /* the hunt */
+    huntOn: ["A ghost came in with you. Look at it and it stands still.", "有个鬼跟着你们进来了。看着它，它就不动。"], caught: ["The ghost caught you. One stroke of your name is gone.", "鬼抓到你了。你的名字少了一笔。"], caughtOther: ["The ghost caught {name}. Go and light the lantern.", "鬼抓到了{name}。快去点灯。"], strokeLast: ["One stroke is all that is left of your name.", "你的名字只剩最后一笔。"],
+    goneMine: ["Your name is gone. They cannot see you any more, but you can see the ghost.", "你的名字没了。他们看不见你，可你看得见鬼。"], goneOther: ["{name} is no longer in the book.", "名册上没有{name}了。"], goneTask: ["You belong to the house now. Watch the ghost.", "你是宅子里的人了。看着那个鬼吧。"],
+    snuffed: ["{by} blew out the ghost's light. It will be back with another face.", "{by}吹灭了鬼的灯。它会换一张脸回来。"], snuffWrong: ["That was really {name}. It cost {name} a stroke.", "那真的是{name}。{name}少了一笔。"], tooFar: ["Walk closer to blow it out.", "再走近一点才能吹灭。"], strokes: ["{name}: {n} of 3 strokes left", "{name}：3 笔还剩 {n} 笔"],
+    faceDrum: ["Turn to the drum to play.", "面向大鼓才能敲。"], faceZither: ["Turn to the zither to listen.", "面向古筝才能听。"], darkHands: ["You cannot do this in the dark.", "没有灯，做不了。"], incense: ["The incense burns down in five and a half minutes.", "一炷香，五分半钟烧完。"], incenseLow: ["One minute of incense left.", "香只剩一分钟了。"], burnt: ["The incense has burnt out. It will forgive only one more look.", "香烧完了。你们只剩一次机会。"], shutGate: ["The gate has closed behind you.", "大门在你们身后关上了。"],
+    hold: ["Hold your breath. Keep the phone still.", "屏住呼吸，手机别动。"], holdFinger: ["Hold your breath. Rest a finger on the ring and keep it still.", "屏住呼吸，手指按住圆环，别动。"], tremble: ["It heard something. Do not move.", "它听见了什么。别动。"], passed: ["The ghost has gone past.", "鬼走过去了。"], motionNote: ["Your phone may ask to feel your hand move. Say yes.", "手机可能会请求感应动作，请允许。"],
+    wonSome: ["You are outside. {name} is still in the front row.", "你们出来了。{name}还坐在前排。"],
+
     /* lanterns */
     outMine: ["Your lantern is out. Call a friend to you.", "你的灯灭了。喊一个朋友过来。"], outOther: ["{name}'s lantern is out. Go and light it.", "{name}的灯灭了，快去点上。"], relight: ["Light {name}'s lantern", "给{name}点灯"], relit: ["{by} lit your lantern again.", "{by}替你点亮了灯。"], allDark: ["Every lantern is out. Do not move.", "灯全灭了。不要动。"],
     left: ["{name} is no longer here.", "{name}不在了。"], came: ["{name} is back. Is it really {name}?", "{name}回来了。真的是{name}吗？"],
 
     /* the last lantern */
     darkCount: ["Count the knocks.", "数一数敲门声。"], lastBook: ["You have played its show to the end. Now it only needs a name.", "你们替它把戏唱完了。它只差一个名字。"], twice: ["{name} is written twice.", "{name}写了两遍。"],
-    lastTask: ["One lantern here is not a friend. Tap it and blow it out.", "有一盏灯不是朋友。点它，吹灭它。"], lastHint: ["It is not late any more. Ask each other where you stand.", "它已经不慢了。问问彼此站在哪里。"], lastHint2: ["It thinks it has won. Raise your lanterns again and watch who is late.", "它得意了。再举一次灯，看谁慢了。"], gongDead: ["The gong gives no sound. The audience is not seated.", "锣没有响。看戏的人还没坐下。"], lastWait: ["You have chosen. {k} of {n} have.", "你选好了。{n} 人里有 {k} 人选好了。"],
+    lastTask: ["One of you is the ghost. Tap it and blow it out.", "你们当中有一个是鬼。点它，吹灭它。"], lastHint: ["It is not late any more. Ask each other where you stand.", "它已经不慢了。问问彼此站在哪里。"], lastHint2: ["It thinks it has won. Raise your lanterns again and watch who is late.", "它得意了。再举一次灯，看谁慢了。"], gongDead: ["The gong gives no sound. The audience is not seated.", "锣没有响。看戏的人还没坐下。"], lastWait: ["You have chosen. {k} of {n} have.", "你选好了。{n} 人里有 {k} 人选好了。"],
     ask: ["Is this really {name}?", "这真的是{name}吗？"], blow: ["No. Blow it out", "不是。吹灭"], leave: ["Yes. Leave it", "是。放过"], change: ["Choose again", "重新选"], blewWrong: ["That was {name}. The real one.", "那是{name}。真的那个。"], lastStake: ["You may be wrong once. Not twice.", "可以错一次。不能错第二次。"], lastTry: ["Once more. You will not get a third.", "再选一次。没有第三次了。"],
 
     /* the ways out */

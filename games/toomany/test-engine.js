@@ -3,7 +3,7 @@
 const assert = require("assert"), E = require("./engine.js"), { mulberry32 } = { mulberry32: a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; } };
 let n = 0; const test = (name, f) => { try { f(); n++; } catch (e) { console.error("FAILED: " + name); console.error(e); process.exitCode = 1; } };
 const P = E.PLACE, far = { x: 0, y: -10 };
-function night(players, seed) { const rng = mulberry32(seed || 1); let s = E.newGame({ players, names: ["Ana", "Bo", "Cy", "Di"].slice(0, players), options: {} }, rng); const g = { rng, events: [], get s() { return s; }, do(p, a) { const r = E.act(s, p, a, rng); s = r.state; g.events = r.events; return r.events.map(e => e.type); } }; return g; }
+function night(players, seed) { const rng = mulberry32(seed || 1); let s = E.newGame({ players, names: ["Ana", "Bo", "Cy", "Di"].slice(0, players), options: { hunt: "off" } }, rng); const g = { rng, events: [], get s() { return s; }, do(p, a) { const r = E.act(s, p, a, rng); s = r.state; g.events = r.events; return r.events.map(e => e.type); } }; return g; }
 const seats = g => [...Array(g.s.n).keys()];
 function toSeats(g) { seats(g).forEach(p => g.do(p, { type: "sign" })); assert.equal(g.s.phase, "gate"); g.do(null, { type: "doorOpens" }); assert.equal(g.s.phase, "seats"); }
 const sit = (g, p, q) => { const at = []; at[p] = E.seatSpot(q); return g.do(p, { type: "sit", table: q.table, side: q.side, at }); };
@@ -111,11 +111,11 @@ test("the copy stays away before the show and has no light then", () => { const 
 /* ---- the hunt ---- */
 function hunted(k, seed) { const g = night(k, seed); g.s.options.hunt = true; toDrum(g); return g; }
 function stand(w, p, x, y, a, r) { w.pos[p] = { x, y, a, r: !!r }; const t = w.trail[p], l = t[t.length - 1]; if (!l || Math.hypot(l.x - x, l.y - y) > 0.1) t.push({ t: w.t, x, y }); }
-function run(g, w, ms, each) { const rng = mulberry32(3); let a = null; for (const end = w.t + ms; w.t < end && !a; w.t += 250) { if (each) each(); w.g = E.where.copy(g.s, w, 250, rng); a = E.where.tick(g.s, w, 250); } return a; }
+function run(g, w, ms, each) { const rng = mulberry32(3); let a = null; for (const end = w.t + ms; w.t < end && !a; w.t += 250) { if (each) each(); w.g = E.where.copy(g.s, w, 250, rng); a = E.where.tick(g.s, w, 250); if (a && a.type === "sniff" && g.auto) { g.do(null, a); g.sniffs = (g.sniffs || 0) + 1; a = null; } if (a && a.type === "lie") { (g.lies = g.lies || []).push(a); g.do(null, a); a = null; } } return a; }
 test("hunt: it comes for whoever looks away, and stands still while somebody looks at it", () => {
   for (const k of [2, 3, 4]) for (let seed = 1; seed < 12; seed++) {
-    const g = hunted(k, seed), w = world(k); for (let i = 0; i < k; i++) stand(w, i, i * 0.8 - 1, 3, 0); const a = run(g, w, 60000); assert(a && a.type === "taken", "it arrives"); assert(w.t < 45000, "in time: " + w.t);
-    const h = world(k); for (let i = 0; i < k; i++) stand(h, i, i * 0.8 - 1, 3, 0); run(g, h, 17000); assert(h.g, "it is somewhere"); const was = { x: h.g.x, y: h.g.y };
+    const g = hunted(k, seed), w = world(k); for (let i = 0; i < k; i++) stand(w, i, i * 0.8 - 1, 3, 0); const a = run(g, w, 60000); assert(a && a.type === "sniff", "it arrives"); assert(w.t < 45000, "in time: " + w.t);
+    const h = world(k); for (let i = 0; i < k; i++) stand(h, i, i * 0.8 - 1, 3, 0); run(g, h, 14500); assert(h.g, "it is somewhere"); const was = { x: h.g.x, y: h.g.y };
     assert.equal(run(g, h, 60000, () => stand(h, 0, h.pos[0].x, h.pos[0].y, Math.atan2(h.g.x - h.pos[0].x, h.g.y - h.pos[0].y))), null); assert(Math.hypot(h.g.x - was.x, h.g.y - was.y) < 0.6, "it stood still");
   }
 });
@@ -137,5 +137,27 @@ test("hunt: blowing out the right lantern sends it away, the wrong one costs a f
 test("hunt: when the incense has burnt down the night goes on with one chance fewer; without the hunt nothing changes", () => {
   const g = hunted(2, 4); assert.equal(E.deadline(g.s).key, "incense"); g.do(null, { type: "time" }); assert.equal(g.s.phase, "dark"); g.do(null, { type: "time" }); assert.equal(E.view(g.s, 0).triesLeft, 1);
   const h = night(2, 4); toDrum(h); assert.equal(E.deadline(h.s), null); assert.throws(() => h.do(0, { type: "snuff", who: "copy" }), /Not yet/); assert.throws(() => h.do(null, { type: "taken", target: 0 }), /Nothing/);
+});
+
+test("hunt: beside you it listens. Keep still and it goes past; walk, turn, lift the lantern or tremble and it has you; a friend can stare it away", () => {
+  const meet = (k, move, look) => { const g = hunted(k, 4), w = world(k); g.auto = true; for (let i = 0; i < k; i++) stand(w, i, i * 0.8 - 1, 3, 0); let since = 0; const a = run(g, w, 60000, () => { const q = g.s.sniff; if (!q) return; since += 250; const o = w.pos[q.seat]; if (move && since > 2500) move(o); if (look) { const f = (q.seat + 1) % k, p = w.pos[f]; p.a = Math.atan2(w.g.x - p.x, w.g.y - p.y); } }); return { g, a, since, w }; };
+  const calm = meet(2); assert.equal(calm.a.type, "passed"); assert(calm.since > 5500 && calm.since < 7000, "held " + calm.since); const q = calm.g.s.sniff.seat; assert(E.view(calm.g.s, q).sniff > 0 && !E.view(calm.g.s, 1 - q).sniff); calm.g.do(null, calm.a); assert.equal(calm.g.s.sniff, null); assert.deepEqual(calm.g.s.strokes, [3, 3]); assert.equal(run(calm.g, calm.w, 8000), null);
+  for (const f of [o => { o.x += 0.2; }, o => { o.a += 0.2; }, o => { o.r = true; }, o => { o.s = true; }]) { const m = meet(3, f); assert.equal(m.a.type, "taken"); assert(m.since < 5000); m.g.do(null, m.a); assert.equal(m.g.s.strokes.reduce((x, y) => x + y), 8); assert.equal(m.g.s.sniff, null); }
+  const saved = meet(3, null, true); assert.equal(saved.a.type, "passed"); assert(saved.since < 3500, "stared away after " + saved.since); assert(!JSON.stringify(saved.g.events).includes("sniff"));
+});
+
+/* ---- words without a voice ---- */
+test("phrases, beats and notes reach everybody, carry no secret, and change nothing in the night", () => {
+  const g = night(3, 5); assert.throws(() => g.do(0, { type: "say", k: "come" }), /Not yet/); toSeats(g); const was = JSON.stringify(g.s), last = () => g.events[g.events.length - 1];
+  g.do(0, { type: "say", k: "here", at: [P.drum] }); assert.deepEqual(last(), { type: "say", seat: 0, k: "here", place: "drums", to: null }); g.do(1, { type: "say", k: "notme", to: 2 }); assert.equal(last().to, 2); g.do(1, { type: "say", beats: [1, 0, 7, 1] }); assert.deepEqual(last().beats, [1, 0, 0, 1]);
+  g.do(2, { type: "say", text: "  hello\n\u202ethere " + "x".repeat(99) }); assert(last().text.startsWith("hello there x") && last().text.length === E.NOTE); assert.throws(() => g.do(2, { type: "say", text: " \n " }), /Write/); assert.throws(() => g.do(2, { type: "say", k: "secret" }), /phrases/); assert.equal(JSON.stringify(g.s), was);
+});
+test("slips can be shown to a friend close by, and only to that friend", () => {
+  const g = night(3, 5); toSeats(g); const n0 = E.view(g.s, 1).clues.length; assert.throws(() => g.do(0, { type: "show", to: 1, at: [far, P.drum, far] }), /closer/); g.do(0, { type: "show", to: 1, at: [far, far, far] });
+  assert.equal(E.view(g.s, 1).clues.length, n0 + 2); assert.equal(E.view(g.s, 1).clues.filter(c => c.from === 0).length, 2); assert.equal(E.view(g.s, 2).clues.length, 2); assert.deepEqual(E.view(g.s, 0).showed, [1]); assert(!JSON.stringify(E.view(g.s, 2)).includes("seen"));
+});
+test("hunt: now and then it speaks as the friend it looks like, in exactly a friend's words", () => {
+  const g = hunted(3, 6), w = world(3); g.s.options.voices = true; for (let i = 0; i < 3; i++) stand(w, i, i - 1, 3, 0); run(g, w, 200000, () => { if (w.g) stand(w, 0, -1, 3, Math.atan2(w.g.x + 1, w.g.y - 3)); }); assert(g.lies && g.lies.length >= 1 && g.lies.length <= 3, "lies " + (g.lies || []).length);
+  const e = g.events.filter(x => x.type === "say"); assert.equal(e.length, g.lies.length); e.forEach(x => assert.deepEqual(Object.keys(x).sort(), ["k", "place", "seat", "to", "type"]));
 });
 console.log(n + " tests passed");

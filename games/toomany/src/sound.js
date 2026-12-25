@@ -4,7 +4,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const SCALE = [146.83, 164.81, 185, 220, 246.94, 293.66, 329.63, 369.99, 440, 493.88, 587.33];
 
 export function createSound() {
-  let ctx = null, master, dry, wet, wind, cric, drone, droneG, noise, KS = {}, soft = false, on = true, me = { x: 0, y: 0, yaw: 0 }, cricTimer = 0, lub = 0, beat = 0;
+  let ctx = null, master, dry, wet, wind, cric, drone, droneG, noise, KS = {}, soft = false, on = true, me = { x: 0, y: 0, yaw: 0 }, cricTimer = 0, lub = 0, beat = 0, tuneAt = 0, tuneTo = 0, air = 1, music, last = 4;
   const now = () => ctx.currentTime, ok = () => ctx && ctx.state === 'running' && on;
   const ramp = (p, v, s) => { p.cancelScheduledValues(now()); p.setValueAtTime(p.value, now()); p.linearRampToValueAtTime(v, now() + s); };
   function buildNoise(sec) { const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
@@ -29,9 +29,15 @@ export function createSound() {
     const w = ctx.createBufferSource(), wf = ctx.createBiquadFilter(); w.buffer = noise; w.loop = true; wf.type = 'lowpass'; wf.frequency.value = 320; wind = ctx.createGain(); wind.gain.value = 0; w.connect(wf); wf.connect(wind); wind.connect(dry); w.start();
     const lf = ctx.createOscillator(), lg = ctx.createGain(); lf.frequency.value = 0.09; lg.gain.value = 150; lf.connect(lg); lg.connect(wf.frequency); lf.start();
     droneG = ctx.createGain(); droneG.gain.value = 0; const df = ctx.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 210; droneG.connect(df); df.connect(dry); drone = [55, 55.7, 82.1, 116.9].map((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = i > 1 ? 'triangle' : 'sawtooth'; o.frequency.value = f; g.gain.value = [0.5, 0.5, 0.2, 0.14][i]; o.connect(g); g.connect(droneG); o.start(); return o; });
-    cric = ctx.createGain(); cric.gain.value = 0; cric.connect(dry); setInterval(chirps, 400); setInterval(heart, 100);
+    cric = ctx.createGain(); cric.gain.value = 0; cric.connect(dry); music = ctx.createGain(); music.gain.value = 0; music.connect(dry); const ms = ctx.createGain(); ms.gain.value = 0.55; music.connect(ms); ms.connect(wet); setInterval(chirps, 400); setInterval(zither, 250); setInterval(heart, 100);
   }
   function chirps() { if (!ok() || now() < cricTimer) return; const t = now() + 0.02, p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain(); if (p.pan) p.pan.value = rnd(-0.9, 0.9); p.connect(cric); const f = rnd(4100, 4700), n = 3 + Math.floor(rnd(0, 3)); for (let i = 0; i < n; i++) tone(p, t + i * 0.055, 'sine', f, 0, 0.035, 0.5, 0.008); cricTimer = now() + rnd(0.5, 1.5); }
+  /* The house plays to itself: a few slow notes on the strings, a low one under them now and then. They grow fewer as the air goes out of the house, until there are none. */
+  function zither() {
+    if (!ok() || tuneTo <= 0 || air < 0.12 || now() < tuneAt) return; const t = now() + 0.02, walk = [-2, -1, -1, 1, 1, 2, 3][Math.floor(rnd(0, 7))]; last = Math.max(2, Math.min(SCALE.length - 1, last + walk)); if (Math.random() < 0.25) last = 4;
+    const note = (i, v, when) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = string(SCALE[i]); g.gain.value = v; s.connect(g); g.connect(music); s.start(when); };
+    note(last, rnd(0.5, 0.8), t); if (Math.random() < 0.4) note(Math.max(0, last - 2), 0.35, t + rnd(0.18, 0.5)); if (Math.random() < 0.3) note(0, 0.5, t + 0.02); tuneAt = now() + rnd(1.1, 2.8) / Math.max(0.35, air);
+  }
   function heart() { if (!ok() || beat <= 0 || now() < lub) return; const t = now() + 0.02, o = hear(null, 0.9 * Math.min(1, beat), 0); tone(o, t, 'sine', 62, 38, 0.16, 1); tone(o, t + 0.24, 'sine', 54, 34, 0.18, 0.7); lub = now() + 1.15 - 0.5 * Math.min(1, beat); }
 
   const S = {
@@ -39,8 +45,10 @@ export function createSound() {
     async start() { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; if (!ctx) { ctx = new AC(); build(); } try { await ctx.resume(); } catch { /* the next tap tries again */ } S.mood(0.15, 1); return ctx.state === 'running'; },
     setOn(v) { on = !!v; if (ctx) ramp(master.gain, on ? 0.9 : 0, 0.2); }, setSoft(v) { soft = !!v; }, listener(x, y, yaw) { me = { x, y, yaw }; },
     pause() { if (ctx) ctx.suspend().catch(() => {}); }, resume() { if (ctx && on) ctx.resume().catch(() => {}); },
-    mood(tension, crickets, s = 2) { if (!ctx) return; ramp(wind.gain, 0.10 + 0.10 * tension, s); ramp(droneG.gain, 0.012 + 0.16 * tension * tension, s); ramp(cric.gain, crickets * 0.028, crickets ? s : 0.12); },
-    silence(s = 0.05) { if (!ctx) return; [wind, droneG, cric].forEach(g => ramp(g.gain, 0, s)); beat = 0; },
+    /* a: 1 the house breathes as usual, 0 it holds its breath: no music, no wind, nothing but you */
+    thin(a) { air = a; }, song(v) { tuneTo = v; },
+    mood(tension, crickets, s = 2) { if (!ctx) return; ramp(music.gain, 0.34 * tuneTo * air * air, s); crickets *= air; ramp(wind.gain, (0.10 + 0.10 * tension) * (0.12 + 0.88 * air), s); ramp(droneG.gain, (0.012 + 0.16 * tension * tension) * air, s); ramp(cric.gain, crickets * 0.028, crickets ? s : 0.12); },
+    silence(s = 0.05) { if (!ctx) return; [wind, droneG, cric, music].forEach(g => ramp(g.gain, 0, s)); beat = 0; },
     heart(v) { beat = v; },
     drum(at, vel = 1, when = 0) { if (!ok()) return; const t = now() + when + 0.01, o = hear(at, vel * 1.1); tone(o, t, 'sine', 128, 58, 0.55, 1); tone(o, t, 'triangle', 210, 90, 0.10, 0.4); hiss(o, t, 'lowpass', 900, 200, 0.7, 0.07, 0.5); },
     gong(at, vel = 1, when = 0) { if (!ok()) return; const t = now() + when + 0.01, o = hear(at, vel * 0.5, 0.6); [[196, 1], [271, .7], [388, .6], [533, .45], [742, .35], [1011, .2]].forEach(([f, a], i) => tone(o, t, 'sine', f * 1.015, f, 2.4 - i * 0.25, a * 0.5, 0.006)); hiss(o, t, 'bandpass', 2600, 1200, 0.8, 0.25, 0.35); },

@@ -5,9 +5,9 @@
    A game takes part when its engine has `where: { ms, copy?, tick? }`:
      copy(state, world, dt, rng) -> { x, y, a, r: [per seat], lit } | null     one more figure that is nobody's phone
      tick(state, world, dt)      -> action | null                              something that happened because people stand somewhere; played as seat null
-   world = { t, pos: [{ x, y, a, r } | null], trail: [[{ t, x, y }]], g, mem }. The functions may keep what they need in world.mem.
+   world = { t, pos: [{ x, y, a, r, h?, s? } | null], trail: [[{ t, x, y }]], g, mem }. The functions may keep what they need in world.mem.
 
-     POST /api/rooms/:code/where { token, x, y, a, r }     your own position (metres), the way you look (radians), lantern held up (0 or 1)
+     POST /api/rooms/:code/where { token, x, y, a, r, h?, s? }     your own position (metres), the way you look (radians), lantern held up (0 or 1), half the width of your view (radians), s: 1 while the hand trembles
      the stream event `where` { t, f: [[seat, x, y, a, r], ...], g: [x, y, a, r, lit] | null }     everybody else, every `ms` while something moves
 
    server.js calls: init() once; attach() when a game starts; stamp() inside applyAct; known() and handle() for the endpoint. */
@@ -52,7 +52,7 @@ function handle(code, b) {
   const t = ctx.now(), k = w.buckets.get(b.token) || { n: BUCKET_MAX, t }; k.n = Math.min(BUCKET_MAX, k.n + (t - k.t) * BUCKET_PER_MS); k.t = t; w.buckets.set(b.token, k);
   if (k.n < 1) throw new ctx.HttpError(429, "Slow down a little."); k.n -= 1;
   const x = Number(b.x), y = Number(b.y), a = Number(b.a); if (![x, y, a].every(v => Number.isFinite(v) && Math.abs(v) <= LIMIT)) ctx.bad("That is not a place in this house.");
-  const old = w.world.pos[seat], tr = w.world.trail[seat], last = tr[tr.length - 1]; w.world.pos[seat] = { x, y, a, r: !!b.r };
+  const old = w.world.pos[seat], tr = w.world.trail[seat], last = tr[tr.length - 1]; w.world.pos[seat] = { x, y, a, r: !!b.r }; if (b.s) w.world.pos[seat].s = true; const h = Number(b.h); if (h > 0) w.world.pos[seat].h = Math.max(0.3, Math.min(1, h));
   if (!old || !last || Math.hypot(last.x - x, last.y - y) > STEP) tr.push({ t, x, y });
   return { ok: true };
 }

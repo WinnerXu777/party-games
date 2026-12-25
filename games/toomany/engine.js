@@ -21,13 +21,18 @@
     sides: { stage: { x: 0, y: 1.36 }, gate: { x: 0, y: -1.36 }, drums: { x: -1.36, y: 0 }, strings: { x: 1.36, y: 0 } },
     front: [-6.4, -3.2, 0, 3.2, 6.4].map(x => ({ x, y: -0.2 })),                                          // the front row is for the dead
     waits: [-6, -3, 0, 3, 6].map(x => ({ x, y: -8 })),                                                   // open ground between the gate and the tables
+    hides: [[-9, 7], [9.2, 7.6], [-3.1, 9.3], [3.1, 9.3], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0]].map(([x, y]) => ({ x, y })),       // corners of the house where something may begin to walk
     drum: { x: -7.0, y: 6.75, r: 2.7 }, zither: { x: 7.35, y: 6.55, r: 2.4 }, deck: { x0: -3.95, y0: 5.0, x1: 3.95, y1: 10.3 }
   };
   const SIDES = ["stage", "gate", "drums", "strings"], FLOWERS = ["plum", "orchid", "bamboo", "mum"];
   const REACH = 2.0, SIT_REACH = 1.3, HOLD_MS = 2600, TUNES = [4, 5, 6], TRIES = 2;
   const SHOW_MS = 11000, DARK_MS = 9000, LAST_MS = 200000;
   /* The hunt (option `hunt`): the copy comes for whoever is most alone, and only moves while nobody looks at it. */
-  const HUNT = { strokes: 3, incense: 330000, speed: [1.0, 1.25, 1.5, 1.75], reach: 1.25, touch: 900, rest: 20000, snuffed: 45000, first: 14000, sight: 15, half: 0.44, darkSight: 4, blow: 4.5 };
+  const HUNT = { strokes: 3, incense: 330000, speed: [1.0, 1.25, 1.5, 1.75], reach: 1.25, touch: 300, grace: 1500, still: 4500, longer: 900, kept: 9000, stare: 1800, rest: 20000, snuffed: 45000, first: { seats: 40000, drum: 12000 }, sight: 15, half: 0.44, darkSight: 4, blow: 4.5 };
+
+  /* Words for friends who are not in the same room. They travel as keys, so that everybody reads them in their own language (words.js: say_*). */
+  const PHRASES = ["here", "come", "behind", "notme", "me", "raise", "watching", "wait", "left", "right", "yes", "no", "help", "run"], LIES = ["come", "here", "me", "wait"], NOTE = 60, SHOW_REACH = 2.6;
+  const placeOf = p => (!p ? null : p.y > 4.2 && p.x < -4.2 ? "drums" : p.y > 4.2 && p.x > 4.2 ? "strings" : p.y > 4.6 ? "deck" : p.y > 0.6 ? "front" : p.y > -6.2 ? "tables" : p.y > -11.2 ? "court" : "gate");
 
   const fail = msg => { throw new Error(msg); };
   const near = (a, b, r) => !!a && Math.hypot(a.x - b.x, a.y - b.y) <= r;
@@ -42,12 +47,12 @@
   function newGame(config, rng) {
     const n = Math.max(2, Math.min(4, (config && config.players) | 0 || 2)), given = (config && config.names) || [], o = (config && config.options) || {};
     const s = {
-      n, names: range(n).map(i => (given[i] && String(given[i]).trim()) || "Player " + (i + 1)), options: { scares: o.scares === "soft" ? "soft" : "full", hunt: o.hunt === true || o.hunt === "on" },
+      n, names: range(n).map(i => (given[i] && String(given[i]).trim()) || "Player " + (i + 1)), options: { scares: o.scares === "soft" ? "soft" : "full", hunt: o.hunt !== "off" },
       phase: "book", signed: Array(n).fill(false), away: Array(n).fill(false), out: Array(n).fill(false),
       wears: range(n).map(i => pick(range(n).filter(j => j !== i), rng)),                                // whom the copy looks like, on each phone
       tags: shuffle(FLOWERS, rng), right: [], taken: Array(n).fill(null), clues: [],
       round: 0, order: shuffle(range(n), rng), door: 0, tunes: [[], []], got: [],
-      strokes: Array(n).fill(HUNT.strokes), gone: Array(n).fill(false), visits: 0, snuffs: 0, incense: true,
+      sniff: null, held: Array(n).fill(0), strokes: Array(n).fill(HUNT.strokes), gone: Array(n).fill(false), visits: 0, passes: 0, snuffs: 0, incense: true,
       tries: 0, marks: Array(n).fill(null), result: null, mistakes: 0, dread: 0,
       count: { relit: Array(n).fill(0), lost: Array(n).fill(0), saw: Array(n).fill(false), beats: Array(n).fill(0) }
     };
@@ -81,12 +86,13 @@
   function lanternOut(s, seat, events) {
     s.mistakes++;
     if (s.away[seat] || s.out[seat]) { const lit = here(s).filter(i => !s.out[i]); if (!lit.length) return; seat = lit[0]; }
-    s.out[seat] = true; s.count.lost[seat]++; events.push({ type: "lanternOut", seat });
+    s.out[seat] = true; if (s.sniff && s.sniff.seat === seat) s.sniff = null; s.count.lost[seat]++; events.push({ type: "lanternOut", seat });
     if (here(s).every(i => s.out[i])) { s.out.fill(false); s.dread++; events.push({ type: "allDark" }); }        // nobody is left to relight anybody: they come back by themselves, after a while
   }
-  function settle(s, events, rng) {                                                                              // after anything that may have completed a step
+  function settle(s, events, rng) {
+    if (s.sniff && (!here(s).includes(s.sniff.seat) || s.out[s.sniff.seat])) s.sniff = null;                                                                              // after anything that may have completed a step
     const a = here(s); if (!a.length || s.phase === "over") return;
-    if (s.phase === "book" && a.every(i => s.signed[i])) { s.phase = "gate"; events.push({ type: "phase", phase: "gate" }); }
+    if (!hunting(s)) s.sniff = null; if (s.phase === "book" && a.every(i => s.signed[i])) { s.phase = "gate"; events.push({ type: "phase", phase: "gate" }); }
     if (s.phase === "seats" && a.every(i => s.taken[i])) {
       const ok = i => s.taken[i].table === s.right[i].table && s.taken[i].side === s.right[i].side, good = a.filter(ok), bad = a.filter(i => !ok(i));
       if (!bad.length) { s.phase = "show"; events.push({ type: "phase", phase: "show" }); }
@@ -121,8 +127,12 @@
     if (p === null) {                                                                                             // the house itself: the round clock, or something that happened because people stood somewhere
       if (t === "doorOpens" && s.phase === "gate") { s.phase = "seats"; events.push({ type: "doorOpens" }, { type: "phase", phase: "seats" }); }
       else if (t === "falseLight" && !s.falseLit && s.out[action.target]) { const q = action.target; s.falseLit = true; s.out[q] = false; events.push({ type: "relit", seat: q, by: copyAs(s, q) }); }      // it looks like any other help. Only the friend it names knows better
-      else if (t === "taken" && hunting(s) && here(s).includes(action.target) && !s.out[action.target]) { s.visits++; events.push({ type: "taken", seat: action.target }); wipe(s, action.target, events, rng); }
-      else if (t === "time" && s.phase === "drum" && s.options.hunt) { s.phase = "dark"; s.got = []; s.incense = false; s.tries = Math.max(s.tries, TRIES - 1); events.push({ type: "burnt" }, { type: "phase", phase: "dark" }); }      // too slow: the house goes on without the tunes, and forgives nothing more
+      /* It has come within arm's reach and listens. Whoever keeps still is passed by; whoever walks, turns, lifts a lantern or trembles is touched. */
+      else if (t === "sniff" && hunting(s) && !s.sniff && here(s).includes(action.target) && !s.out[action.target]) { const q = action.target; s.sniff = { seat: q, ms: HUNT.still + HUNT.longer * Math.min(3, s.held[q]) }; events.push({ type: "hush" }); }
+      else if (t === "passed" && s.sniff) { s.held[s.sniff.seat]++; s.sniff = null; s.passes++; events.push({ type: "hush" }); }
+      else if (t === "taken" && hunting(s) && here(s).includes(action.target) && !s.out[action.target]) { s.visits++; s.sniff = null; events.push({ type: "taken", seat: action.target }); wipe(s, action.target, events, rng); }
+      else if (t === "lie" && hunting(s) && here(s).includes(action.as) && LIES.includes(action.k)) events.push({ type: "say", seat: action.as, k: action.k, place: action.k === "here" ? action.place || null : null, to: null });      // exactly what a friend's words look like. Only that friend knows better
+      else if (t === "time" && s.phase === "drum" && s.options.hunt) { s.phase = "dark"; s.got = []; s.sniff = null; s.incense = false; s.tries = Math.max(s.tries, TRIES - 1); events.push({ type: "burnt" }, { type: "phase", phase: "dark" }); }      // too slow: the house goes on without the tunes, and forgives nothing more
       else if (t === "time" && s.phase === "show") { s.phase = "drum"; s.round = 0; s.taken.fill(null); newTune(s, rng); events.push({ type: "phase", phase: "drum" }); }
       else if (t === "time" && s.phase === "dark") { s.phase = "last"; s.out.fill(false); events.push({ type: "phase", phase: "last" }); }
       else if (t === "time" && s.phase === "last") finish(s, false, events);
@@ -143,6 +153,13 @@
     }
     if (t === "back") { if (s.away[p]) { s.away[p] = false; s.signed[p] = true; dealClues(s); if (s.phase === "drum") s.got = []; events.push({ type: "back", seat: p }); } return { state: s, events }; }
     if (s.away[p]) { s.away[p] = false; dealClues(s); }
+    if (t === "say") {                                                                                            // a phrase, a rhythm for the drum, or a few written words. Whoever has lost their name may still speak
+      if (s.phase === "book") fail("Not yet.");
+      if (action.k !== undefined) { if (!PHRASES.includes(action.k)) fail("Choose one of the phrases."); const to = Number.isInteger(action.to) && action.to >= 0 && action.to < s.n && action.to !== p ? action.to : null; events.push({ type: "say", seat: p, k: action.k, place: action.k === "here" ? placeOf(at[p]) : null, to }); }
+      else if (Array.isArray(action.beats)) { const b = action.beats.slice(0, 8).map(x => (x === 1 ? 1 : 0)); if (!b.length) fail("Choose the beats first."); events.push({ type: "say", seat: p, beats: b }); }
+      else { const text = String(action.text == null ? "" : action.text).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, NOTE); if (!text) fail("Write something first."); events.push({ type: "say", seat: p, text }); }
+      return { state: s, events };
+    }
     if (s.gone[p]) fail("Your name is no longer in the book.");
 
     if (t === "sign") {
@@ -155,10 +172,14 @@
       if (s.out[p]) fail("Your own lantern is out. A friend has to come to you.");
       if (!at[p] || !at[q] || !near(at[p], at[q], REACH)) fail("Walk closer to them first.");
       s.out[q] = false; s.count.relit[p]++; events.push({ type: "relit", seat: q, by: p });
+    } else if (t === "show") {                                                                                     // hold your slips under a friend's lantern: from then on they can read them too
+      const q = action.to; if (s.phase !== "seats") fail("There is nothing to show now."); if (!Number.isInteger(q) || q === p || !here(s).includes(q)) fail("Point at one of the figures.");
+      if (!near(at[p], at[q], SHOW_REACH)) fail("Walk closer to them first."); const mine = s.clues.filter(c => c.holder === p); mine.forEach(c => { c.seen = (c.seen || []).filter(i => i !== q).concat(q); }); events.push({ type: "shown", seat: p, to: q });
     } else if (t === "sit") {
       if (s.phase !== "seats" && s.phase !== "last") fail("This is not the time to sit down.");
       const q = { table: action.table, side: action.side };
       if (!PLACE.tables[q.table] || !SIDES.includes(q.side)) fail("Choose a stool in the back row.");
+      if (hunting(s) && s.out[p]) fail("Your own lantern is out. A friend has to come to you.");
       if (!near(at[p], seatSpot(q), SIT_REACH)) fail("Walk up to the stool first.");
       if (s.taken.some((x, i) => i !== p && x && x.table === q.table && x.side === q.side)) fail("Somebody sits there already.");
       s.taken[p] = q; events.push({ type: "sat", seat: p }); settle(s, events, rng);
@@ -167,18 +188,20 @@
       s.taken[p] = null; events.push({ type: "stood", seat: p });
     } else if (t === "listen") {
       if (s.phase !== "drum") fail("The strings are silent.");
+      if (s.options.hunt && s.out[p]) fail("Your own lantern is out. A friend has to come to you.");
       if (jobs(s).hear !== p) fail("The strings do not play for you this time.");
       if (!near(at[p], PLACE.zither, PLACE.zither.r)) fail("Go to the zither in the string wing.");
       events.push({ type: "listen", seat: p });
     } else if (t === "beat") {
       if (s.phase !== "drum") fail("Leave the drum alone.");
+      if (s.options.hunt && s.out[p]) fail("Your own lantern is out. A friend has to come to you.");
       if (jobs(s).beat !== p) fail("Somebody else plays the drum this time.");
       if (!near(at[p], PLACE.drum, PLACE.drum.r)) fail("Go to the great drum in the drum wing.");
       const b = action.b === 1 ? 1 : 0; s.got.push(b); s.count.beats[p]++; events.push({ type: "beat", b, i: s.got.length - 1, seat: p });
       if (s.got.length >= TUNES[s.round]) {
         if (s.got.join() === wanted(s).join()) {
           s.round++; events.push({ type: "tuneRight", round: s.round });
-          if (s.round >= TUNES.length) { s.phase = "dark"; s.got = []; events.push({ type: "phase", phase: "dark" }); } else newTune(s, rng);
+          if (s.round >= TUNES.length) { s.phase = "dark"; s.got = []; s.sniff = null; events.push({ type: "phase", phase: "dark" }); } else newTune(s, rng);
         } else { s.got = []; events.push({ type: "tuneWrong" }); lanternOut(s, p, events); }
       }
     } else if (t === "mark") {
@@ -192,7 +215,7 @@
       if (!up) finish(s, true, events, null, true);
     } else if (t === "snuff") {                                                                                    // during the hunt anybody may blow out a lantern, at their own risk
       const q = action.who; if (!hunting(s)) fail("Not yet."); if (s.out[p]) fail("Your own lantern is out. A friend has to come to you.");
-      if (q === "copy") { s.snuffs++; s.count.saw[p] = true; events.push({ type: "snuffed", by: p }); const w = here(s); s.wears = range(s.n).map(i => { const o = w.filter(j => j !== i); return o.length ? pick(o, rng) : s.wears[i]; }); }
+      if (q === "copy") { s.snuffs++; s.sniff = null; s.count.saw[p] = true; events.push({ type: "snuffed", by: p }); const w = here(s); s.wears = range(s.n).map(i => { const o = w.filter(j => j !== i); return o.length ? pick(o, rng) : s.wears[i]; }); }
       else { if (!Number.isInteger(q) || q === p || !here(s).includes(q) || s.out[q]) fail("Point at one of the figures."); if (!near(at[p], at[q], HUNT.blow)) fail("Walk closer to them first."); events.push({ type: "snuffWrong", by: p, seat: q }); wipe(s, q, events, rng); }
     } else if (t === "unmark") {
       if (s.phase !== "last") fail("Not yet.");
@@ -208,9 +231,10 @@
     const seat = Number.isInteger(p) && p >= 0 && p < s.n, j = s.phase === "drum" ? jobs(s) : null;
     return {
       n: s.n, names: s.names.slice(), options: Object.assign({}, s.options), phase: s.phase, me: seat ? p : null, guests: s.n + 1,
-      signed: s.signed.slice(), away: s.away.slice(), out: s.out.slice(), strokes: s.options.hunt ? s.strokes.slice() : null, gone: s.gone.slice(), hunting: hunting(s), incense: s.incense, mistakes: s.mistakes, dread: s.dread,
+      signed: s.signed.slice(), away: s.away.slice(), out: s.out.slice(), strokes: s.options.hunt ? s.strokes.slice() : null, gone: s.gone.slice(), hunting: hunting(s), incense: s.incense, sniff: seat && s.sniff && s.sniff.seat === p ? s.sniff.ms : 0, mistakes: s.mistakes, dread: s.dread,
       copyAs: seat ? copyAs(s, p) : null,
-      tags: s.tags.slice(), taken: s.taken.map(x => x && Object.assign({}, x)), clues: seat && s.phase === "seats" ? s.clues.filter(c => c.holder === p).map(c => { const o = Object.assign({}, c); delete o.holder; delete o.home; return o; }) : [],
+      tags: s.tags.slice(), taken: s.taken.map(x => x && Object.assign({}, x)), clues: seat && s.phase === "seats" ? s.clues.filter(c => c.holder === p || (c.seen || []).includes(p)).map(c => { const o = Object.assign({}, c); if (o.holder !== p) o.from = o.holder; delete o.holder; delete o.home; delete o.seen; return o; }) : [],
+      showed: seat && s.phase === "seats" ? range(s.n).filter(q => q !== p && s.clues.some(c => c.holder === p) && s.clues.filter(c => c.holder === p).every(c => (c.seen || []).includes(q))) : [],
       round: s.round, rounds: TUNES.length, jobs: j, need: j ? TUNES[s.round] : 0, got: j ? s.got.length : 0,
       tunes: j && seat && p === j.hear ? (oneTune(s) ? [s.tunes[0].slice()] : s.tunes.map(t => t.slice())) : null,
       door: j && seat && j.watch.includes(p) ? s.door : null,
@@ -281,19 +305,27 @@
   function sees(q, dark, x, y) {
     const d = Math.hypot(x - q.x, y - q.y); if (d > (dark ? HUNT.darkSight : HUNT.sight)) return false; const a = room(q), b = room({ x, y });
     if (a !== b && (a === "drums" || a === "strings" || b === "drums" || b === "strings") && d > (a === "deck" || b === "deck" ? 7 : 3)) return false;
-    let t = Math.atan2(x - q.x, y - q.y) - q.a; t = Math.abs(Math.atan2(Math.sin(t), Math.cos(t))); return t < HUNT.half + (d < 1.5 ? 0.3 : 0);
+    let t = Math.atan2(x - q.x, y - q.y) - q.a; t = Math.abs(Math.atan2(Math.sin(t), Math.cos(t))); return t < (q.h || HUNT.half) + 0.05 + (d < 1.5 ? 0.3 : 0);
   }
   function hunt(s, world, dt, rng) {
-    const mem = world.mem, alive = here(s).filter(i => world.pos[i]), lit = alive.filter(i => !s.out[i]), h = mem.hunt || (mem.hunt = { rest: world.t + HUNT.first, visits: s.visits, snuffs: s.snuffs });
-    if (h.snuffs !== s.snuffs) { h.rest = world.t + HUNT.snuffed; h.snuffs = s.snuffs; h.visits = s.visits; h.on = false; } if (h.visits !== s.visits) { h.rest = world.t + HUNT.rest; h.visits = s.visits; h.on = false; }
-    if (world.t < h.rest || !lit.length) { h.touch = 0; return null; }
+    const mem = world.mem, alive = here(s).filter(i => world.pos[i]), lit = alive.filter(i => !s.out[i]), h = mem.hunt || (mem.hunt = { rest: 0, visits: s.visits, passes: s.passes, snuffs: s.snuffs });
+    if (h.phase !== s.phase) { h.phase = s.phase; h.rest = Math.max(h.rest, world.t + HUNT.first[s.phase]); h.on = false; }
+    if (h.snuffs !== s.snuffs) { h.rest = world.t + HUNT.snuffed; h.snuffs = s.snuffs; h.visits = s.visits; h.on = false; } if (h.passes !== s.passes) { h.passes = s.passes; h.rest = world.t + HUNT.kept; h.on = false; } if (h.visits !== s.visits) { h.rest = world.t + HUNT.rest; h.visits = s.visits; h.on = false; }
+    if (!s.sniff) h.sn = null; if (world.t < h.rest || !lit.length) { h.touch = 0; if (s.sniff) h.verdict = { type: "passed" }; return null; }
     const P = i => world.pos[i], dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), seen = (x, y) => alive.some(i => sees(P(i), s.out[i], x, y));
     // it wants whoever is furthest from the others; a raised lantern draws it
     if (h.prey == null || !lit.includes(h.prey) || world.t > h.until) { const lonely = i => Math.min(12, ...alive.filter(j => j !== i).map(j => dist(P(i), P(j)))) + (P(i).r ? 4 : 0) + rng(); h.prey = lit.slice().sort((a, b) => lonely(b) - lonely(a))[0]; h.until = world.t + 15000; }
     const to = P(h.prey); let g = h.on && world.g ? Object.assign({}, world.g) : null;
     if (!g) {                                                                 // it begins where nobody can see it: on ground somebody has walked on, or in the yard
-      const spots = world.trail[h.prey].concat(PLACE.waits).filter(q => alive.every(i => dist(q, P(i)) > 6) && !seen(q.x, q.y)); if (!spots.length) return null;
+      const spots = world.trail[h.prey].concat(PLACE.waits, PLACE.hides).filter(q => alive.every(i => dist(q, P(i)) > 6) && !seen(q.x, q.y)); if (!spots.length) return null;
       const q = spots.sort((a, b) => dist(a, to) - dist(b, to))[0]; g = { x: q.x, y: q.y, a: 0 }; h.on = true; h.touch = 0;
+    }
+    if (s.sniff) {                                                            // beside somebody: it waits for a movement, unless a friend stares it away
+      const q = s.sniff.seat, me = P(q), n = h.sn || (h.sn = { t: world.t, stare: 0, at: null }), age = world.t - n.t; if (!me || !lit.includes(q)) { h.verdict = { type: "passed" }; return lift(s, world, g, true); }
+      n.stare = alive.some(i => i !== q && sees(P(i), s.out[i], g.x, g.y)) ? n.stare + dt : 0; g.a = Math.atan2(me.x - g.x, me.y - g.y);
+      if (age >= HUNT.grace && !n.at) n.at = { x: me.x, y: me.y, a: me.a }; const turn = n.at ? Math.abs(Math.atan2(Math.sin(me.a - n.at.a), Math.cos(me.a - n.at.a))) : 0;
+      if (n.at && (dist(me, n.at) > 0.25 || turn > 0.3 || me.r || me.s)) h.verdict = { type: "taken", target: q }; else if (n.stare > HUNT.stare || age > HUNT.grace + s.sniff.ms) h.verdict = { type: "passed" };
+      return lift(s, world, g, true);
     }
     h.watched = seen(g.x, g.y); if (!h.watched) {
       let go = HUNT.speed[s.phase === "seats" ? 0 : Math.min(3, s.round + 1)] * dt / 1000, tr = world.trail[h.prey], k = 0;
@@ -302,12 +334,13 @@
         const d = dist(g, q); if (d < 1e-6) break; const step = Math.min(go, d), x = g.x + (q.x - g.x) * step / d, y = g.y + (q.y - g.y) * step / d; if (seen(x, y)) break; g.a = Math.atan2(q.x - g.x, q.y - g.y); g.x = x; g.y = y; go -= step;
       }
     }
+    if (s.options.voices) { if (h.lieAt === undefined) h.lieAt = world.t + 35000 + 40000 * rng(); if (world.t > h.lieAt) { h.lieAt = world.t + 80000 + 60000 * rng(); const as = copyAs(s, h.prey); if (as !== h.prey && alive.includes(as)) h.lie = { type: "lie", as, k: pick(LIES, rng), place: placeOf(g) }; } }       // now and then it speaks with the voice of the friend it looks like
     const by = lit.find(i => dist(P(i), g) < HUNT.reach); h.touch = by !== undefined && !h.watched ? (h.touch || 0) + dt : 0; h.at = by; if (by !== undefined) g.a = Math.atan2(P(by).x - g.x, P(by).y - g.y);
     return lift(s, world, g, true);
   }
   /* Something that happens because people stand somewhere: the gate opens once everybody has stood on the doorstep for a while with their lantern held up. */
   function tick(s, world, dt) {
-    if (hunting(s)) { const h = world.mem.hunt; if (h && h.touch >= HUNT.touch) { h.touch = 0; return { type: "taken", target: h.at }; } return null; }
+    if (hunting(s)) { const h = world.mem.hunt; if (h && h.verdict) { const a = h.verdict; h.verdict = null; if (s.sniff) return a; } if (h && !s.sniff && h.touch >= HUNT.touch) { h.touch = 0; return { type: "sniff", target: h.at }; } if (h && h.lie) { const a = h.lie; h.lie = null; return a; } return null; }
     if (s.phase === "drum" && !s.falseLit && world.g) {                         // once a night it is the first to reach somebody in the dark
       const q = here(s).find(i => s.out[i] && world.pos[i]), d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
       const alone = q !== undefined && d(world.g, world.pos[q]) < 2.4 && !here(s).some(i => i !== q && world.pos[i] && d(world.pos[i], world.pos[q]) < 4);
@@ -324,7 +357,8 @@
     if (s.phase === "book") { const w = a.filter(i => !s.signed[i]); return step(pick(w, rng), { type: "sign" }); }
     if (s.phase === "gate") return step(null, { type: "doorOpens" });
     if (s.phase === "show" || s.phase === "dark") return step(null, { type: "time" });
-    if (dark.length && lit.length && rng() < 0.5) return step(lit[0], { type: "relight", target: dark[0], at: stand(PLACE.drum) });
+    if (hunting(s) && lit.length > 1 && (s.sniff || rng() < 0.08)) return step(null, s.sniff ? (rng() < 0.5 ? { type: "passed" } : { type: "taken", target: s.sniff.seat }) : { type: "sniff", target: pick(lit, rng) });
+    if (dark.length && lit.length && (s.options.hunt || rng() < 0.5)) return step(lit[0], { type: "relight", target: dark[0], at: stand(PLACE.drum) });
     if (s.phase === "seats") { const w = pick(a.filter(i => !s.taken[i]), rng), free = q => !s.taken.some(x => x && x.table === q.table && x.side === q.side); let q = s.right[w]; if (rng() < 0.2 || !free(q)) do q = { table: Math.floor(rng() * 4), side: pick(SIDES, rng) }; while (!free(q)); return step(w, Object.assign({ type: "sit", at: stand(seatSpot(q)) }, q)); }
     if (s.phase === "drum") return rng() < 0.2 ? step(j.hear, { type: "listen", at: stand(PLACE.zither) }) : step(j.beat, { type: "beat", b: rng() < 0.05 ? 0 : wanted(s)[s.got.length], at: stand(PLACE.drum) });
     if (rng() < 0.1) return step(p, { type: "gong", at: stand(PLACE.drum) });
@@ -345,6 +379,6 @@
       top(c.beats, 5).forEach(([seat, n]) => out.push({ seat, title: "Woke the house", detail: "Beat the drum {n} times", vars: { n } }));
       return out;
     },
-    where: { ms: 250, copy, tick }, PLACE, SIDES, FLOWERS, HUNT, sees, REACH, SIT_REACH, HOLD_MS, seatSpot, jobs, rehearse
+    where: { ms: 250, copy, tick }, PLACE, SIDES, FLOWERS, HUNT, PHRASES, NOTE, SHOW_REACH, sees, placeOf, REACH, SIT_REACH, HOLD_MS, seatSpot, jobs, rehearse
   };
 });

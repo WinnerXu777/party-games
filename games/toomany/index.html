@@ -43,6 +43,10 @@
   #way[data-to="right"] i { transform: rotate(-45deg); } #way[data-to="left"] i { transform: rotate(135deg); } @keyframes way { 50% { opacity: .45; } } body.quiet #way { display: none; }
   #stick.show, #raise.show { animation: showme 1.2s ease-in-out infinite; } @keyframes showme { 50% { box-shadow: 0 0 0 7px rgba(255,190,90,.35), 0 0 26px rgba(255,170,60,.6); border-color: #ffd27a; } }
   .goals + .btn { margin-top: 14px; } .goals { text-align: left; border-top: 1px solid rgba(90,50,20,.35); margin-top: 10px; padding-top: 8px; } .goals h2 { font-size: 1.05rem; margin: 0 0 4px; color: #8f1d16; } .goals p { margin: 0 0 6px; padding-left: 1.3em; position: relative; line-height: 1.28; } .goals p::before { content: ""; position: absolute; left: .2em; top: .42em; width: .5em; height: .5em; border-radius: 50%; background: #a5281e; }
+  #hold { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 24px calc(150px + env(safe-area-inset-bottom)); touch-action: none; } #hold[hidden] { display: none; } #hold:not(.finger) { pointer-events: none; }
+  #hold svg { width: 132px; height: 132px; transform: rotate(-90deg); } #hold circle { fill: none; stroke: rgba(240,217,164,.22); stroke-width: 3; } #hold #ring { stroke: #f0d9a4; stroke-dasharray: 1; stroke-dashoffset: 1; } #hold.warn #ring { stroke: #e5533f; } #hold.finger circle:first-child { fill: rgba(240,217,164,.10); } #hold p { margin: 0; font-size: 1.15rem; text-align: center; text-wrap: balance; text-shadow: 0 0 8px #000; max-width: 20rem; }
+  #life { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; font-size: .86rem; text-shadow: 0 0 4px #000, 0 1px 3px #000; } #life span { display: inline-flex; align-items: center; gap: 3px; max-width: 46%; } #life b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6.5rem; margin-right: 2px; } #life i { width: 4px; height: 13px; border-radius: 1px; background: #f0d9a4; transform: rotate(9deg); box-shadow: 0 0 3px #000; } #life i.off { background: #a5281e; opacity: .55; transform: rotate(38deg) scaleY(.7); } #life .gone b { text-decoration: line-through; opacity: .5; } #life .dark { opacity: .55; }
+  body.idle #life { display: none; }
   body.idle #stick, body.idle #raise { display: none; }
 
   .cover { position: fixed; inset: 0; z-index: 20; background: #0a0709; display: grid; place-items: center; padding: calc(56px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); transition: opacity .9s; overflow: auto; } .cover.gone { opacity: 0; pointer-events: none; }
@@ -66,10 +70,11 @@
 <body class="idle">
 <canvas id="c" tabindex="0" aria-label="The manor at night. Drag or use the arrow keys to look around, W A S D to walk."></canvas>
 <a class="btn" id="games" href="../../">‹ Games</a>
-<div class="hud" id="head"><div id="task" hidden></div><div id="slips" hidden role="button" tabindex="0"></div><div id="say" role="status" aria-live="polite"></div></div>
+<div class="hud" id="head"><div id="task" hidden></div><div id="life" hidden></div><div id="slips" hidden role="button" tabindex="0"></div><div id="say" role="status" aria-live="polite"></div></div>
 <div id="tune" hidden><b></b><span></span></div>
 <div class="hud" id="way" hidden aria-hidden="true"><i></i><span></span></div>
 <div class="hud" id="do"></div>
+<div id="hold" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle id="ring" cx="60" cy="60" r="52" pathLength="1"/></svg><p></p></div>
 <button class="btn hud" id="how"></button>
 <div class="hud" id="tools"><button class="btn" id="snd" aria-pressed="true" aria-label="Sound">♪</button><button class="btn" id="tilt" aria-pressed="false" hidden></button></div>
 <button class="hud" id="raise" aria-pressed="false"></button>
