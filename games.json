@@ -156,6 +156,20 @@
               "label": "Chinese"
             }
           ]
+        },
+        {
+          "key": "targetScore",
+          "label": "Points to win",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5"
+            },
+            {
+              "v": 10,
+              "label": "10"
+            }
+          ]
         }
       ],
       "theme": {
@@ -379,6 +393,22 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "timer",
+          "label": "Turn timer",
+          "choices": [
+            {
+              "v": 0,
+              "label": "Off"
+            },
+            {
+              "v": 90,
+              "label": "90 seconds"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Case file",
         "bg": "#E6CC9A",
@@ -572,6 +602,20 @@
             {
               "v": 7,
               "label": "7 (long)"
+            }
+          ]
+        },
+        {
+          "key": "voting",
+          "label": "Who votes",
+          "choices": [
+            {
+              "v": "judge",
+              "label": "One judge, taking turns"
+            },
+            {
+              "v": "all",
+              "label": "Everybody"
             }
           ]
         },
