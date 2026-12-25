@@ -107,4 +107,35 @@ test("it learns: every tune makes it quicker with its lantern", () => {
   g.do(0, { type: "mark", who: 1 }); g.do(1, { type: "mark", who: 0 }); g.do(2, { type: "mark", who: 0 }); assert(lag(g) > 0, "after a wrong choice it slips");
 });
 test("the copy stays away before the show and has no light then", () => { const g = night(2, 3); toSeats(g); const w = world(2), rng = mulberry32(3); let seen = 0; for (w.t = 0; w.t < 90000; w.t += 250) { const a = w.t / 7000; walk(w, 0, Math.cos(a) * 8, -5 + Math.sin(a) * 4.5); walk(w, 1, 0, -9); w.g = E.where.copy(g.s, w, 250, rng); if (w.g) { seen++; assert.equal(w.g.lit, false); } } assert(seen > 100); });
+
+/* ---- the hunt ---- */
+function hunted(k, seed) { const g = night(k, seed); g.s.options.hunt = true; toDrum(g); return g; }
+function stand(w, p, x, y, a, r) { w.pos[p] = { x, y, a, r: !!r }; const t = w.trail[p], l = t[t.length - 1]; if (!l || Math.hypot(l.x - x, l.y - y) > 0.1) t.push({ t: w.t, x, y }); }
+function run(g, w, ms, each) { const rng = mulberry32(3); let a = null; for (const end = w.t + ms; w.t < end && !a; w.t += 250) { if (each) each(); w.g = E.where.copy(g.s, w, 250, rng); a = E.where.tick(g.s, w, 250); } return a; }
+test("hunt: it comes for whoever looks away, and stands still while somebody looks at it", () => {
+  for (const k of [2, 3, 4]) for (let seed = 1; seed < 12; seed++) {
+    const g = hunted(k, seed), w = world(k); for (let i = 0; i < k; i++) stand(w, i, i * 0.8 - 1, 3, 0); const a = run(g, w, 60000); assert(a && a.type === "taken", "it arrives"); assert(w.t < 45000, "in time: " + w.t);
+    const h = world(k); for (let i = 0; i < k; i++) stand(h, i, i * 0.8 - 1, 3, 0); run(g, h, 17000); assert(h.g, "it is somewhere"); const was = { x: h.g.x, y: h.g.y };
+    assert.equal(run(g, h, 60000, () => stand(h, 0, h.pos[0].x, h.pos[0].y, Math.atan2(h.g.x - h.pos[0].x, h.g.y - h.pos[0].y))), null); assert(Math.hypot(h.g.x - was.x, h.g.y - was.y) < 0.6, "it stood still");
+  }
+});
+test("hunt: it never moves or appears in front of somebody", () => {
+  const g = hunted(3, 5), w = world(3), rng = mulberry32(8); for (; w.t < 90000; w.t += 250) {
+    for (let p = 0; p < 3; p++) { const a = w.t / 8000 + p * 2.1; stand(w, p, Math.cos(a) * 6, -4 + Math.sin(a) * 3.5, a * 1.7); } const old = w.g; w.g = E.where.copy(g.s, w, 250, rng); E.where.tick(g.s, w, 250);
+    if (w.g && (!old || Math.hypot(old.x - w.g.x, old.y - w.g.y) > 1e-9)) assert(!w.pos.some(q => E.sees(q, false, w.g.x, w.g.y)), "moved in sight at " + w.t);
+  }
+});
+test("hunt: three visits take a whole name, the rest go on, and the last friend alone has lost", () => {
+  const g = hunted(3, 7), all = [P.drum, P.drum, P.drum]; let ev = g.do(null, { type: "taken", target: 1 }); assert(ev.includes("taken") && ev.includes("stroke") && g.s.out[1]); assert.throws(() => g.do(null, { type: "taken", target: 1 }), /Nothing/);
+  for (let i = 0; i < 2; i++) { g.do(0, { type: "relight", target: 1, at: all }); ev = g.do(null, { type: "taken", target: 1 }); } assert(ev.includes("gone") && g.s.gone[1] && !E.isOver(g.s)); assert(!E.waitingOn(g.s).includes(1)); const j = E.jobs(g.s); assert(j.hear !== 1 && j.beat !== 1); assert.throws(() => g.do(1, { type: "listen" }), /name/);
+  [0, 2].forEach(p => assert.notEqual(E.view(g.s, p).copyAs, 1)); for (let i = 0; i < 3; i++) { ev = g.do(null, { type: "taken", target: 0 }); if (i < 2) g.do(2, { type: "relight", target: 0, at: all }); } assert(E.isOver(g.s) && !g.s.result.won && g.s.result.gone === 0);
+});
+test("hunt: blowing out the right lantern sends it away, the wrong one costs a friend a stroke", () => {
+  const g = hunted(3, 9), w = world(3); for (let i = 0; i < 3; i++) stand(w, i, i - 1, 3, 0); run(g, w, 16000); assert(w.g); assert(g.do(0, { type: "snuff", who: "copy" }).includes("snuffed")); const t = w.t; run(g, w, 44000); assert.equal(w.g, null); run(g, w, 6000); assert(w.g, "it is back after " + (w.t - t));
+  assert.throws(() => g.do(0, { type: "snuff", who: 1, at: [P.drum, far, far] }), /closer/); g.do(0, { type: "snuff", who: 1, at: [far, far, far] }); assert.equal(g.s.strokes[1], 2); assert(g.s.out[1]);
+});
+test("hunt: when the incense has burnt down the night goes on with one chance fewer; without the hunt nothing changes", () => {
+  const g = hunted(2, 4); assert.equal(E.deadline(g.s).key, "incense"); g.do(null, { type: "time" }); assert.equal(g.s.phase, "dark"); g.do(null, { type: "time" }); assert.equal(E.view(g.s, 0).triesLeft, 1);
+  const h = night(2, 4); toDrum(h); assert.equal(E.deadline(h.s), null); assert.throws(() => h.do(0, { type: "snuff", who: "copy" }), /Not yet/); assert.throws(() => h.do(null, { type: "taken", target: 0 }), /Nothing/);
+});
 console.log(n + " tests passed");

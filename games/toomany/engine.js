@@ -26,6 +26,8 @@
   const SIDES = ["stage", "gate", "drums", "strings"], FLOWERS = ["plum", "orchid", "bamboo", "mum"];
   const REACH = 2.0, SIT_REACH = 1.3, HOLD_MS = 2600, TUNES = [4, 5, 6], TRIES = 2;
   const SHOW_MS = 11000, DARK_MS = 9000, LAST_MS = 200000;
+  /* The hunt (option `hunt`): the copy comes for whoever is most alone, and only moves while nobody looks at it. */
+  const HUNT = { strokes: 3, incense: 330000, speed: [1.0, 1.25, 1.5, 1.75], reach: 1.25, touch: 900, rest: 20000, snuffed: 45000, first: 14000, sight: 15, half: 0.44, darkSight: 4, blow: 4.5 };
 
   const fail = msg => { throw new Error(msg); };
   const near = (a, b, r) => !!a && Math.hypot(a.x - b.x, a.y - b.y) <= r;
@@ -33,18 +35,19 @@
   function shuffle(a, rng) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   const pick = (a, rng) => a[Math.floor(rng() * a.length)];
   const range = n => Array.from({ length: n }, (_, i) => i);
-  const here = s => range(s.n).filter(i => !s.away[i]);
+  const here = s => range(s.n).filter(i => !s.away[i] && !s.gone[i]);
   const seatSpot = q => { const t = PLACE.tables[q.table], o = PLACE.sides[q.side]; return { x: t.x + o.x, y: t.y + o.y }; };
 
   /* ---------------------------------------------------------------- a new night */
   function newGame(config, rng) {
     const n = Math.max(2, Math.min(4, (config && config.players) | 0 || 2)), given = (config && config.names) || [], o = (config && config.options) || {};
     const s = {
-      n, names: range(n).map(i => (given[i] && String(given[i]).trim()) || "Player " + (i + 1)), options: { scares: o.scares === "soft" ? "soft" : "full" },
+      n, names: range(n).map(i => (given[i] && String(given[i]).trim()) || "Player " + (i + 1)), options: { scares: o.scares === "soft" ? "soft" : "full", hunt: o.hunt === true || o.hunt === "on" },
       phase: "book", signed: Array(n).fill(false), away: Array(n).fill(false), out: Array(n).fill(false),
       wears: range(n).map(i => pick(range(n).filter(j => j !== i), rng)),                                // whom the copy looks like, on each phone
       tags: shuffle(FLOWERS, rng), right: [], taken: Array(n).fill(null), clues: [],
       round: 0, order: shuffle(range(n), rng), door: 0, tunes: [[], []], got: [],
+      strokes: Array(n).fill(HUNT.strokes), gone: Array(n).fill(false), visits: 0, snuffs: 0, incense: true,
       tries: 0, marks: Array(n).fill(null), result: null, mistakes: 0, dread: 0,
       count: { relit: Array(n).fill(0), lost: Array(n).fill(0), saw: Array(n).fill(false), beats: Array(n).fill(0) }
     };
@@ -65,10 +68,10 @@
     s.door = rng() < 0.5 ? 0 : 1; s.got = [];
   }
   /* Each slip is on its own player's phone; while they are away somebody still here holds it, and gives it back when they return. */
-  function dealClues(s) { const a = here(s); if (a.length) s.clues.forEach(c => { if (c.home === undefined) c.home = c.holder; c.holder = c.home; if (s.away[c.home]) { const o = a.filter(i => i !== c.about); c.holder = o.length ? o[(c.about + 1) % o.length] : a[0]; } }); }
+  function dealClues(s) { const a = here(s); if (a.length) s.clues.forEach(c => { if (c.home === undefined) c.home = c.holder; c.holder = c.home; if (s.away[c.home] || s.gone[c.home]) { const o = a.filter(i => i !== c.about); c.holder = o.length ? o[(c.about + 1) % o.length] : a[0]; } }); }
   /* Who listens, who drums and who watches in this round. With two people nobody watches, so there is one tune only. */
   function jobs(s) {
-    const a = s.order.filter(i => !s.away[i]), k = a.length; if (!k) return { hear: null, beat: null, watch: [] };
+    const a = s.order.filter(i => !s.away[i] && !s.gone[i]), k = a.length; if (!k) return { hear: null, beat: null, watch: [] };
     const hear = a[s.round % k], beat = a[(s.round + 1) % k]; return { hear, beat, watch: a.filter(i => i !== hear && i !== beat) };
   }
   const oneTune = s => jobs(s).watch.length === 0;
@@ -98,7 +101,18 @@
       lanternOut(s, gone, events);
     }
   }
+  /* One stroke of a name is wiped out of the guest book. Without a name there is nobody to come home, and with one friend left the night is lost. */
+  function wipe(s, seat, events, rng) {
+    s.strokes[seat]--; events.push({ type: "stroke", seat, left: s.strokes[seat] });
+    if (s.strokes[seat] > 0) { if (!s.out[seat]) { s.out[seat] = true; s.count.lost[seat]++; events.push({ type: "lanternOut", seat }); } if (here(s).every(i => s.out[i])) { s.out.fill(false); s.dread++; events.push({ type: "allDark" }); } return; }
+    s.gone[seat] = true; s.out[seat] = false; s.taken[seat] = null; s.marks[seat] = null; events.push({ type: "gone", seat }); const a = here(s);
+    if (a.length < 2) return finish(s, false, events, seat);
+    if (a.every(i => s.out[i])) { s.out.fill(false); events.push({ type: "allDark" }); }
+    dealClues(s); if (s.phase === "drum") s.got = []; settle(s, events, rng);
+  }
   function finish(s, won, events, gone, closed) { s.phase = "over"; s.out.fill(false); s.result = { won, gone: gone == null ? null : gone, closed: !!closed }; events.push({ type: "over", won }); }
+
+  const hunting = s => !!s.options.hunt && (s.phase === "seats" || s.phase === "drum");
 
   function act(state, p, action, rng) {
     if (!action || typeof action.type !== "string") fail("Choose a valid action.");
@@ -107,6 +121,8 @@
     if (p === null) {                                                                                             // the house itself: the round clock, or something that happened because people stood somewhere
       if (t === "doorOpens" && s.phase === "gate") { s.phase = "seats"; events.push({ type: "doorOpens" }, { type: "phase", phase: "seats" }); }
       else if (t === "falseLight" && !s.falseLit && s.out[action.target]) { const q = action.target; s.falseLit = true; s.out[q] = false; events.push({ type: "relit", seat: q, by: copyAs(s, q) }); }      // it looks like any other help. Only the friend it names knows better
+      else if (t === "taken" && hunting(s) && here(s).includes(action.target) && !s.out[action.target]) { s.visits++; events.push({ type: "taken", seat: action.target }); wipe(s, action.target, events, rng); }
+      else if (t === "time" && s.phase === "drum" && s.options.hunt) { s.phase = "dark"; s.got = []; s.incense = false; s.tries = Math.max(s.tries, TRIES - 1); events.push({ type: "burnt" }, { type: "phase", phase: "dark" }); }      // too slow: the house goes on without the tunes, and forgives nothing more
       else if (t === "time" && s.phase === "show") { s.phase = "drum"; s.round = 0; s.taken.fill(null); newTune(s, rng); events.push({ type: "phase", phase: "drum" }); }
       else if (t === "time" && s.phase === "dark") { s.phase = "last"; s.out.fill(false); events.push({ type: "phase", phase: "last" }); }
       else if (t === "time" && s.phase === "last") finish(s, false, events);
@@ -127,6 +143,7 @@
     }
     if (t === "back") { if (s.away[p]) { s.away[p] = false; s.signed[p] = true; dealClues(s); if (s.phase === "drum") s.got = []; events.push({ type: "back", seat: p }); } return { state: s, events }; }
     if (s.away[p]) { s.away[p] = false; dealClues(s); }
+    if (s.gone[p]) fail("Your name is no longer in the book.");
 
     if (t === "sign") {
       if (s.phase !== "book") fail("The guest book is closed.");
@@ -173,6 +190,10 @@
       if (!near(at[p], PLACE.drum, PLACE.drum.r)) fail("Go to the gong in the drum wing.");
       const up = here(s).filter(i => i !== p && !s.taken[i]).length; events.push({ type: "gong", seat: p, standing: up });
       if (!up) finish(s, true, events, null, true);
+    } else if (t === "snuff") {                                                                                    // during the hunt anybody may blow out a lantern, at their own risk
+      const q = action.who; if (!hunting(s)) fail("Not yet."); if (s.out[p]) fail("Your own lantern is out. A friend has to come to you.");
+      if (q === "copy") { s.snuffs++; s.count.saw[p] = true; events.push({ type: "snuffed", by: p }); const w = here(s); s.wears = range(s.n).map(i => { const o = w.filter(j => j !== i); return o.length ? pick(o, rng) : s.wears[i]; }); }
+      else { if (!Number.isInteger(q) || q === p || !here(s).includes(q) || s.out[q]) fail("Point at one of the figures."); if (!near(at[p], at[q], HUNT.blow)) fail("Walk closer to them first."); events.push({ type: "snuffWrong", by: p, seat: q }); wipe(s, q, events, rng); }
     } else if (t === "unmark") {
       if (s.phase !== "last") fail("Not yet.");
       s.marks[p] = null; events.push({ type: "unmarked", seat: p });
@@ -182,12 +203,12 @@
 
   /* ---------------------------------------------------------------- what each phone may know */
   /* Whom the copy looks like on phone p. While the drum plays, it looks to the drummer like the friend who is listening in the other wing. */
-  function copyAs(s, p) { if (s.phase === "drum") { const j = jobs(s); if (p === j.beat && j.hear !== p) return j.hear; } const w = s.wears[p]; if (!s.away[w]) return w; const o = here(s).filter(i => i !== p); return o.length ? o[0] : w; }
+  function copyAs(s, p) { if (s.phase === "drum") { const j = jobs(s); if (p === j.beat && j.hear !== p) return j.hear; } const w = s.wears[p]; if (!s.away[w] && !s.gone[w]) return w; const o = here(s).filter(i => i !== p); return o.length ? o[0] : w; }
   function view(s, p) {
     const seat = Number.isInteger(p) && p >= 0 && p < s.n, j = s.phase === "drum" ? jobs(s) : null;
     return {
       n: s.n, names: s.names.slice(), options: Object.assign({}, s.options), phase: s.phase, me: seat ? p : null, guests: s.n + 1,
-      signed: s.signed.slice(), away: s.away.slice(), out: s.out.slice(), mistakes: s.mistakes, dread: s.dread,
+      signed: s.signed.slice(), away: s.away.slice(), out: s.out.slice(), strokes: s.options.hunt ? s.strokes.slice() : null, gone: s.gone.slice(), hunting: hunting(s), incense: s.incense, mistakes: s.mistakes, dread: s.dread,
       copyAs: seat ? copyAs(s, p) : null,
       tags: s.tags.slice(), taken: s.taken.map(x => x && Object.assign({}, x)), clues: seat && s.phase === "seats" ? s.clues.filter(c => c.holder === p).map(c => { const o = Object.assign({}, c); delete o.holder; delete o.home; return o; }) : [],
       round: s.round, rounds: TUNES.length, jobs: j, need: j ? TUNES[s.round] : 0, got: j ? s.got.length : 0,
@@ -213,6 +234,7 @@
   /* It lifts its lantern this much after the friend it looks like. It learns: less with every tune, not at all in the end. After a wrong choice it is so pleased with itself that it slips. */
   const late = s => (s.phase === "last" ? (s.tries ? 700 : 0) : [1500, 1300, 800, 400][s.round] || 0), FALSE_MS = 7000;
   function copy(s, world, dt, rng) {
+    if (hunting(s)) return hunt(s, world, dt, rng);
     const m = MANNER[s.phase], mem = world.mem; if (!m || (s.phase === "drum" && s.round === 0)) { mem.lead = null; mem.since = world.t; return null; }
     const alive = here(s).filter(i => world.pos[i]); if (!alive.length) return world.g;
     const gapTo = (x, y) => Math.min(...alive.map(i => Math.hypot(world.pos[i].x - x, world.pos[i].y - y)));
@@ -244,13 +266,48 @@
       moved = true;
     }
     if (!moved) { const o = alive.slice().sort((a, b) => Math.hypot(world.pos[a].x - g.x, world.pos[a].y - g.y) - Math.hypot(world.pos[b].x - g.x, world.pos[b].y - g.y))[0]; g.a = Math.atan2(world.pos[o].x - g.x, world.pos[o].y - g.y); }   // standing still, it looks at whoever is nearest
-    // on every phone it lifts its lantern just after the friend it looks like there
-    mem.up = mem.up || {}; range(s.n).forEach(i => { const up = !!(world.pos[i] && world.pos[i].r), l = mem.up[i] || (mem.up[i] = []); if (!l.length || l[l.length - 1].r !== up) { l.push({ t: world.t, r: up }); if (l.length > 8) l.shift(); } });
-    g.r = range(s.n).map(p => { const l = mem.up[copyAs(s, p)] || []; let r = false; for (const e of l) if (e.t <= world.t - late(s)) r = e.r; return m.lit && r; });
-    g.lit = m.lit; return g;
+    return lift(s, world, g, m.lit);
+  }
+  /* On every phone it lifts its lantern just after the friend it looks like there. */
+  function lift(s, world, g, lit) {
+    const mem = world.mem; mem.up = mem.up || {}; range(s.n).forEach(i => { const up = !!(world.pos[i] && world.pos[i].r), l = mem.up[i] || (mem.up[i] = []); if (!l.length || l[l.length - 1].r !== up) { l.push({ t: world.t, r: up }); if (l.length > 8) l.shift(); } });
+    g.r = range(s.n).map(p => { const l = mem.up[copyAs(s, p)] || []; let r = false; for (const e of l) if (e.t <= world.t - late(s)) r = e.r; return lit && r; });
+    g.lit = lit; return g;
+  }
+
+  /* ---- the hunt ---- */
+  /* The wings are rooms of their own: from the yard you cannot see into them, from the stage you can, when you are near. */
+  const room = p => (p.y > 4.2 && p.x < -4.2 ? "drums" : p.y > 4.2 && p.x > 4.2 ? "strings" : p.y > 4.6 ? "deck" : "yard");
+  function sees(q, dark, x, y) {
+    const d = Math.hypot(x - q.x, y - q.y); if (d > (dark ? HUNT.darkSight : HUNT.sight)) return false; const a = room(q), b = room({ x, y });
+    if (a !== b && (a === "drums" || a === "strings" || b === "drums" || b === "strings") && d > (a === "deck" || b === "deck" ? 7 : 3)) return false;
+    let t = Math.atan2(x - q.x, y - q.y) - q.a; t = Math.abs(Math.atan2(Math.sin(t), Math.cos(t))); return t < HUNT.half + (d < 1.5 ? 0.3 : 0);
+  }
+  function hunt(s, world, dt, rng) {
+    const mem = world.mem, alive = here(s).filter(i => world.pos[i]), lit = alive.filter(i => !s.out[i]), h = mem.hunt || (mem.hunt = { rest: world.t + HUNT.first, visits: s.visits, snuffs: s.snuffs });
+    if (h.snuffs !== s.snuffs) { h.rest = world.t + HUNT.snuffed; h.snuffs = s.snuffs; h.visits = s.visits; h.on = false; } if (h.visits !== s.visits) { h.rest = world.t + HUNT.rest; h.visits = s.visits; h.on = false; }
+    if (world.t < h.rest || !lit.length) { h.touch = 0; return null; }
+    const P = i => world.pos[i], dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), seen = (x, y) => alive.some(i => sees(P(i), s.out[i], x, y));
+    // it wants whoever is furthest from the others; a raised lantern draws it
+    if (h.prey == null || !lit.includes(h.prey) || world.t > h.until) { const lonely = i => Math.min(12, ...alive.filter(j => j !== i).map(j => dist(P(i), P(j)))) + (P(i).r ? 4 : 0) + rng(); h.prey = lit.slice().sort((a, b) => lonely(b) - lonely(a))[0]; h.until = world.t + 15000; }
+    const to = P(h.prey); let g = h.on && world.g ? Object.assign({}, world.g) : null;
+    if (!g) {                                                                 // it begins where nobody can see it: on ground somebody has walked on, or in the yard
+      const spots = world.trail[h.prey].concat(PLACE.waits).filter(q => alive.every(i => dist(q, P(i)) > 6) && !seen(q.x, q.y)); if (!spots.length) return null;
+      const q = spots.sort((a, b) => dist(a, to) - dist(b, to))[0]; g = { x: q.x, y: q.y, a: 0 }; h.on = true; h.touch = 0;
+    }
+    h.watched = seen(g.x, g.y); if (!h.watched) {
+      let go = HUNT.speed[s.phase === "seats" ? 0 : Math.min(3, s.round + 1)] * dt / 1000, tr = world.trail[h.prey], k = 0;
+      while (go > 0 && dist(g, to) > HUNT.reach * 0.75 && k++ < 40) {         // the newest footstep within one stride is a short cut; far from every footstep it goes straight, which nobody sees
+        let q = null; for (let i = tr.length - 1; i >= 0 && !q; i--) { const d = dist(tr[i], g); if (d < 1.1 && d > 0.02 && !(h.last >= tr[i].t)) q = tr[i]; } if (dist(g, to) < 1.4 || !q) q = to; else h.last = q.t;
+        const d = dist(g, q); if (d < 1e-6) break; const step = Math.min(go, d), x = g.x + (q.x - g.x) * step / d, y = g.y + (q.y - g.y) * step / d; if (seen(x, y)) break; g.a = Math.atan2(q.x - g.x, q.y - g.y); g.x = x; g.y = y; go -= step;
+      }
+    }
+    const by = lit.find(i => dist(P(i), g) < HUNT.reach); h.touch = by !== undefined && !h.watched ? (h.touch || 0) + dt : 0; h.at = by; if (by !== undefined) g.a = Math.atan2(P(by).x - g.x, P(by).y - g.y);
+    return lift(s, world, g, true);
   }
   /* Something that happens because people stand somewhere: the gate opens once everybody has stood on the doorstep for a while with their lantern held up. */
   function tick(s, world, dt) {
+    if (hunting(s)) { const h = world.mem.hunt; if (h && h.touch >= HUNT.touch) { h.touch = 0; return { type: "taken", target: h.at }; } return null; }
     if (s.phase === "drum" && !s.falseLit && world.g) {                         // once a night it is the first to reach somebody in the dark
       const q = here(s).find(i => s.out[i] && world.pos[i]), d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
       const alone = q !== undefined && d(world.g, world.pos[q]) < 2.4 && !here(s).some(i => i !== q && world.pos[i] && d(world.pos[i], world.pos[q]) < 4);
@@ -278,7 +335,7 @@
     id: "toomany", minPlayers: 2, maxPlayers: 4, onlineOptions: ["scares"], series: false,
     newGame, view, actions, act, isOver: s => s.phase === "over",
     waitingOn: s => (s.phase === "over" ? [] : here(s)), hideWaiting: () => true, autoplay: (s, p) => (s.away[p] ? null : { type: "away" }),
-    deadline: s => ({ show: { key: "show", ms: SHOW_MS, action: { type: "time" } }, dark: { key: "dark", ms: DARK_MS, action: { type: "time" } }, last: { key: "last", ms: LAST_MS, action: { type: "time" } } })[s.phase] || null,
+    deadline: s => ({ drum: s.options.hunt ? { key: "incense", ms: HUNT.incense, action: { type: "time" } } : null, show: { key: "show", ms: SHOW_MS, action: { type: "time" } }, dark: { key: "dark", ms: DARK_MS, action: { type: "time" } }, last: { key: "last", ms: LAST_MS, action: { type: "time" } } })[s.phase] || null,
     ranking: s => [range(s.n)],
     awards(s) {
       const out = [], c = s.count, top = (a, least) => { const m = Math.max(...a); return m >= least ? a.map((x, i) => [i, x]).filter(x => x[1] === m) : []; };
@@ -288,6 +345,6 @@
       top(c.beats, 5).forEach(([seat, n]) => out.push({ seat, title: "Woke the house", detail: "Beat the drum {n} times", vars: { n } }));
       return out;
     },
-    where: { ms: 250, copy, tick }, PLACE, SIDES, FLOWERS, REACH, SIT_REACH, HOLD_MS, seatSpot, jobs, rehearse
+    where: { ms: 250, copy, tick }, PLACE, SIDES, FLOWERS, HUNT, sees, REACH, SIT_REACH, HOLD_MS, seatSpot, jobs, rehearse
   };
 });
