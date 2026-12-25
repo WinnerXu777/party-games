@@ -33,7 +33,7 @@
     /* the drum and the strings */
     hearTask: ["You are the ears. Go to the zither on the right and listen.", "你来听。去右边弦乐厢的古筝旁。"], beatTask: ["You are the hands. Go to the great drum on the left.", "你来敲。去左边鼓乐厢的大鼓旁。"], watchTask: ["You are the eyes. Stand before the stage and watch both doors.", "你来看。站到戏台前，盯住左右两道门。"],
     hearHow: ["Two tunes, one behind each door. Tell the drummer the true one.", "两道门后各有一段。把真的那段告诉鼓手。"], hearHow2: ["Tell the drummer what you hear.", "把听到的告诉鼓手。"], beatHow: ["Beat what you are told: {n} beats.", "照他说的敲，一共 {n} 下。"], watchHow: ["When the strings play, one curtain stirs. That tune is the true one.", "琴响时有一道帘子会动。那一段才是真的。"],
-    round: ["Tune {i} of {n}", "第 {i} 段，共 {n} 段"], listen: ["Listen", "听"], drum: ["Drum", "鼓"], clapper: ["Clapper", "板"], gong: ["Gong", "锣"], leftDoor: ["Left door, 出将", "左门 出将"], rightDoor: ["Right door, 入相", "右门 入相"], onlyTune: ["The tune", "这一段"],
+    round: ["Tune {i} of {n}.", "第 {i} 段，共 {n} 段。"], listen: ["Listen", "听"], drum: ["Drum", "鼓"], clapper: ["Clapper", "板"], gong: ["Gong", "锣"], leftDoor: ["Left door, 出将", "左门 出将"], rightDoor: ["Right door, 入相", "右门 入相"], onlyTune: ["The tune", "这一段"],
     stage1: ["The drum invites the guests in.", "开台鼓响，请客入席。"], stage2: ["Without the closing gong, no guest may leave.", "未敲散场锣，客不得归。"], tuneWrong: ["Wrong. A lantern went out.", "敲错了。一盏灯灭了。"], stillThere: ["{hear} is at the zither. {beat} is at the drum.", "{hear}在古筝旁，{beat}在大鼓旁。"],
 
     /* lanterns */

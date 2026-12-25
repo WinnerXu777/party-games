@@ -6,6 +6,7 @@ import { figure, gateDoor, placeCards, sleeve, audience, stranger, cloth, paper,
 import { createSound } from './sound.js';
 
 const E = window.GameEngine, P = E.PLACE, W = window.TooManyWords, L = window.PGLang, $ = id => document.getElementById(id), body = document.body;
+const under = (big, k) => (T(k) === big ? '' : T(k));     // in Chinese the small word under a big character would only repeat it
 const T = (k, v) => (L ? L.t(W[k][0], v) : W[k][0].replace(/\{(\w+)\}/g, (m, x) => (v && x in v ? v[x] : m)));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), wait = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a);
 const q = new URLSearchParams(location.search), sound = createSound();
@@ -42,7 +43,7 @@ const SCRAWL = ['彡冫爿亍', '丬乂廴彳', '匸冂卩丨'];
 function bookPage(o) {
   const li = v.names.map((n, i) => `<li><b>${esc(name(i))}</b><span>${T(o.end ? 'gone' : v.signed[i] ? 'arrived' : 'notYet')}</span></li>`).join('');
   const odd = o.odd === false ? '' : `<li class="odd ${o.read ? 'read' : ''}"><b>${esc(o.odd || SCRAWL[(v.n + (me || 0)) % 3])}</b><span>${T(o.end ? 'gone' : 'arrived')}</span></li>`;
-  $('book').innerHTML = `<div class="page"><h1>名册<small>${T('bookTitle')}</small></h1><p class="lead">${o.lead}</p><ol>${li}${odd}</ol>${o.button ? `<button class="btn main" id="sign">${o.button}</button>` : ''}${o.fine ? `<p class="fine">${o.fine}</p>` : ''}</div>`;
+  $('book').innerHTML = `<div class="page"><h1>名册<small>${under('名册', 'bookTitle')}</small></h1><p class="lead">${o.lead}</p><ol>${li}${odd}</ol>${o.button ? `<button class="btn main" id="sign">${o.button}</button>` : ''}${o.fine ? `<p class="fine">${o.fine}</p>` : ''}</div>`;
   $('book').hidden = false; $('book').classList.remove('gone'); $('book').classList.toggle('clear', !!o.clear);
 }
 const shutBook = () => { $('book').classList.add('gone'); setTimeout(() => { if ($('book').classList.contains('gone')) $('book').hidden = true; }, 900); };
@@ -99,10 +100,10 @@ function context() {
   }
   if (phase === 'drum' && v.jobs) {
     if (v.jobs.hear === me && gap(P.zither, my.x, my.y) < P.zither.r - 0.1) return buttons('listen' + playing, playing ? '' : `<button class="btn main" id="b1">${T('listen')}</button>`, () => { if ($('b1')) $('b1').onclick = () => act({ type: 'listen' }); });
-    if (v.jobs.beat === me && gap(P.drum, my.x, my.y) < P.drum.r - 0.1) return buttons('beat' + v.got + '/' + v.round, `<div class="dots">${Array.from({ length: v.need }, (_, i) => `<i class="${i < v.got ? 'on' : ''}"></i>`).join('')}</div><div class="row"><button class="btn pad" id="b0"><b>鼓</b>${T('drum')}</button><button class="btn pad" id="b1"><b>板</b>${T('clapper')}</button></div>`, () => { [0, 1].forEach(b => { $('b' + b).onpointerdown = e => { e.preventDefault(); act({ type: 'beat', b }); }; $('b' + b).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') act({ type: 'beat', b }); }; }); });
+    if (v.jobs.beat === me && gap(P.drum, my.x, my.y) < P.drum.r - 0.1) return buttons('beat' + v.got + '/' + v.round, `<div class="dots">${Array.from({ length: v.need }, (_, i) => `<i class="${i < v.got ? 'on' : ''}"></i>`).join('')}</div><div class="row"><button class="btn pad" id="b0"><b>鼓</b>${under('鼓', 'drum')}</button><button class="btn pad" id="b1"><b>板</b>${under('板', 'clapper')}</button></div>`, () => { [0, 1].forEach(b => { $('b' + b).onpointerdown = e => { e.preventDefault(); act({ type: 'beat', b }); }; $('b' + b).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') act({ type: 'beat', b }); }; }); });
   }
   if (phase === 'last') {
-    if (!target && gap(P.drum, my.x, my.y) < P.drum.r - 0.1) return buttons('gong', `<button class="btn pad" id="b1"><b>锣</b>${T('gong')}</button>`, () => { $('b1').onclick = () => act({ type: 'gong' }); });
+    if (!target && gap(P.drum, my.x, my.y) < P.drum.r - 0.1) return buttons('gong', `<button class="btn pad" id="b1"><b>锣</b>${under('锣', 'gong')}</button>`, () => { $('b1').onclick = () => act({ type: 'gong' }); });
     if (target && (!target.on || gap(target, my.x, my.y) > 14)) target = null;
     if (target) return buttons('ask' + target.slot, `<div class="card"><p>${esc(T('ask', { name: target.name }))}</p><div class="row"><button class="btn main" id="b1">${T('blow')}</button><button class="btn" id="b2">${T('leave')}</button></div></div>`, () => { $('b1').onclick = () => { act({ type: 'mark', who: target === ghost ? 'copy' : target.seat }); target = null; }; $('b2').onclick = () => { target = null; }; });
     if (v.mark !== null) { const k = v.marked.filter(Boolean).length, n = v.away.filter(x => !x).length; return buttons('marked' + k, `<div class="card"><p>${T('lastWait', { k, n })}</p><button class="btn" id="b1">${T('change')}</button></div>`, () => { $('b1').onclick = () => act({ type: 'unmark' }); }); }
@@ -206,7 +207,7 @@ function setSlips() {
 function setTask() {
   if (scene || !v) return; if (now() < doorBusy) return task(''); if (v.phase === 'gate') return task(T('gateTask'), T('gateRule'));
   if (phase === 'seats') return v.taken[me] ? task(T('seated')) : task(T('seatTask'), T('seatRule'));
-  if (phase === 'drum' && me !== null) { const j = v.jobs, r = T('round', { i: v.round + 1, n: v.rounds }) + '. '; return j.hear === me ? task(r + T('hearTask'), T(v.tunes && v.tunes.length > 1 ? 'hearHow' : 'hearHow2')) : j.beat === me ? task(r + T('beatTask'), T('beatHow', { n: v.need })) : task(r + T('watchTask'), T('watchHow')); }
+  if (phase === 'drum' && me !== null) { const j = v.jobs, r = T('round', { i: v.round + 1, n: v.rounds }) + ' '; return j.hear === me ? task(r + T('hearTask'), T(v.tunes && v.tunes.length > 1 ? 'hearHow' : 'hearHow2')) : j.beat === me ? task(r + T('beatTask'), T('beatHow', { n: v.need })) : task(r + T('watchTask'), T('watchHow')); }
   if (phase === 'last') return task(T('lastTask'), T(v.triesLeft < 2 ? 'lastHint2' : 'lastHint')); task('');
 }
 function enter(p, late) {                                                         // a new part of the night. late: ms since it began, for a phone that comes in half way
