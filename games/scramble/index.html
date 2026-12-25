@@ -439,7 +439,7 @@
         <button type="button" id="btnShuffle" class="btn-ghost" aria-label="Shuffle tiles">⤨</button>
         <button type="button" id="btnClear" class="btn-ghost">Clear</button>
         <button type="button" id="btnBack" class="btn-ghost" aria-label="Remove last letter">⌫</button>
-        <button type="button" id="btnAddWord" class="btn-emerald">Print</button>
+        <button type="button" id="btnAddWord" class="btn-emerald" data-zh="Print=提交">Print</button>
       </div>
       <div class="proofs" id="proofs">${v.myWords.slice().reverse().map(w => `<div class="proof">${escapeHtml(w)}<small>${w.length} letters</small></div>`).join("") || '<p class="subtitle" style="margin:4px 0 0;text-align:center">Tap or swipe across the type to set a word of 3–7 letters.</p>'}</div>
     </div>

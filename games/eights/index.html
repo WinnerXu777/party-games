@@ -1096,7 +1096,7 @@ body.pg-watching .hand-scroll, body.pg-watching .hand-scroll ~ *, body.pg-watchi
 
     const seatRows = () => {                              // under the faces: who is a person, and who is a computer
       names = seated.map(s => s.name); bots = seated.map(s => s.bot !== "human");
-      document.getElementById("seatRows").innerHTML = seated.map((s, i) => `<div class="seat-row"><span class="seat-nm">${i + 1}. ${esc(s.name)}</span><button class="bot-toggle ${bots[i] ? "" : "chrome"}" data-bot="${i}" aria-pressed="${bots[i]}" aria-label="${esc(s.name)}: ${bots[i] ? "computer" : "person"}">${bots[i] ? "Computer" : "Person"}</button></div>`).join("");
+      document.getElementById("seatRows").innerHTML = seated.map((s, i) => `<div class="seat-row"><span class="seat-nm">${i + 1}. ${esc(s.name)}</span><button class="bot-toggle ${bots[i] ? "" : "chrome"}" data-bot="${i}" data-zh="Person=真人" aria-pressed="${bots[i]}" aria-label="${esc(s.name)}: ${bots[i] ? "computer" : "person"}">${bots[i] ? "Computer" : "Person"}</button></div>`).join("");
       $app.querySelectorAll("[data-bot]").forEach(btn => btn.onclick = () => {
         const s = seated[+btn.dataset.bot];
         if (s.bot === "human" && seated.filter(x => x.bot === "human").length <= 1) return showErr("Keep at least one human player at the table.");

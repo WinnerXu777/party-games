@@ -758,7 +758,7 @@
           const isStay = id === curPos;
           return `<button type="button" class="move-btn${isMyThief ? " thief-move" : isStay ? " stay-move" : ""}" data-to="${id}">
             <span>${escapeHtml(nd.name)}</span>
-            <span>${isStay ? "Hold" : "→"}</span>
+            <span data-zh="Hold=原地">${isStay ? "Hold" : "→"}</span>
           </button>`;
         }).join("") + `</div></details>`;
     }

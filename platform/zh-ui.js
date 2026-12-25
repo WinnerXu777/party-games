@@ -2,7 +2,8 @@
 
    In a game page, after lang.js:   <script src="../../platform/zh-ui.js"></script>
    Pages keep writing English; this swaps a button or label's text only when the whole of it matches a line below, so nothing half-translates.
-   To translate a new button, add its exact English text here. To keep something in English, put data-no-t on it. Tested in tools/test-zh-ui.js (Node). */
+   To translate a new button, add its exact English text here. To keep something in English, put data-no-t on it.
+   A word with two meanings (Draw, Round, Pass) gets its own line on the element that needs it: data-zh="Draw=拉弓". Tested in tools/test-zh-ui.js (Node). */
 (function (root) {
   "use strict";
   /* "English=中文" pairs split by "|". Matching ignores case, outer arrows/ticks/emoji and a trailing ! or … */
@@ -42,9 +43,12 @@ Raise the Curtain=拉开帷幕|Open Sketchbooks=打开画本|Start the Clash=开
     return null;
   }
   /* English text -> Chinese, or null to leave it alone */
-  function translate(text) {
+  /* hint: a "English=中文" line from data-zh, for a word that means something else on that one button */
+  function translate(text, hint) {
     const m = EDGE.exec(String(text)); if (!m || !/[A-Za-z]/.test(m[2])) return null;
-    let [, pre, body, post] = m, out = lookup(body);
+    let [, pre, body, post] = m;
+    if (hint) { const i = hint.indexOf("="); if (i > 0 && key(hint.slice(0, i)) === key(body)) return pre + hint.slice(i + 1) + post; }
+    let out = lookup(body);
     if (out === null && post.trim()) out = lookup(body + post.trim());      // "Who did it?" and "Leave this room?" carry their own mark
     else if (out !== null) post = post.replace(/!/g, "！").replace(/\.(?!\.)/g, "。");
     else return null;
@@ -65,7 +69,7 @@ Raise the Curtain=拉开帷幕|Open Sketchbooks=打开画本|Start the Clash=开
   function one(node) {
     const el = node.parentElement; if (!el || !el.closest(LABELS) || el.closest(CONTENT)) return;
     const was = done.get(node); if (was && node.nodeValue === was[1]) return;
-    const zh = translate(node.nodeValue); if (zh === null || zh === node.nodeValue) return;
+    const zh = translate(node.nodeValue, el.getAttribute("data-zh")); if (zh === null || zh === node.nodeValue) return;
     done.set(node, [node.nodeValue, zh]); node.nodeValue = zh;
   }
   function walk(n) {

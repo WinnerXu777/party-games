@@ -3,6 +3,7 @@
 process.env.BOT_DELAY_MS = "0";
 process.env.NEXT_MS = "250"; process.env.NEXT_WAIT_MS = "400";      // the ring round a Next button fills in a quarter of a second
 process.env.OFFER_MS = "1500";                         // a vote on the next game closes after 1.5 s in tests (long enough that a slow machine does not close it mid-test) (20 s for real)                       // computer players answer at once in tests
+process.env.PROXY_HOPS = "3";                        // as on the live host: visitor, Cloudflare, Render
 const http = require("http"), assert = require("assert");
 const { server, rooms, hits } = require("./server.js");
 let base, passed = 0;
@@ -264,6 +265,18 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     for (const k of kinds) assert.strictEqual((await k()).status, 429);
     assert.strictEqual((await call("GET", "/api/health")).status, 200, "the health check is never refused");
     assert.notStrictEqual((await call("POST", "/api/rooms/" + R.code + "/act", { token: R.T[0].token, action: { type: "x" } })).status, 429, "a seated player carries on");
+    hits.clear();
+  });
+  await test("limit: behind the host's proxies each visitor is counted alone, and a forged header changes nothing", async () => {
+    hits.clear();
+    const make = forwarded => new Promise((res, rej) => { const u = new URL(base + "/api/rooms"), data = JSON.stringify({ name: "A" });
+      const q = http.request({ hostname: u.hostname, port: u.port, path: u.pathname, method: "POST", headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data), "X-Forwarded-For": forwarded } }, r => { r.resume(); r.on("end", () => res(r.statusCode)); });
+      q.on("error", rej); q.end(data); });
+    const chain = who => who + ", 172.70.0.1, 10.0.0.1";
+    for (let i = 0; i < 60; i++) assert.strictEqual(await make(chain("203.0.113.5")), 200, "request " + (i + 1));
+    assert.strictEqual(await make(chain("203.0.113.5")), 429);
+    assert.strictEqual(await make(chain("203.0.113.6")), 200, "another visitor is not held back");
+    assert.strictEqual(await make("198.51.100.9, " + chain("203.0.113.5")), 429, "an address the visitor added is ignored");
     hits.clear();
   });
   await test("series: only the host sets it up, and bad settings are refused in plain words", async () => {
