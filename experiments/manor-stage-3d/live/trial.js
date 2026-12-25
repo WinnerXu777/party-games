@@ -1,7 +1,7 @@
 // A page to walk round the live courtyard: left thumb walks, right thumb looks. ?look=tour shows it lamp-lit, ?q=1..3 sets the sharpness.
 // Another page can use it too (page/index.html): it sets window.LIVE = { base, tex, basis, query } before loading this.
 import * as THREE from 'three';
-import { loadRoom } from './live.js'; import { touching } from './touch.js';
+import { loadRoom } from './live.js'; import { touching } from './touch.js'; import { NIGHT, EVENING, wear } from './look.js';
 const Q = new URLSearchParams(window.LIVE?.query ?? location.search), $ = id => document.getElementById(id), cfg = window.LIVE || { base: Q.get('base') || 'data/', tex: Q.get('tex') || 'data/', basis: Q.get('basis') || 'data/basis/' }, tour = Q.get('look') === 'tour', clamp = (v, a, b) => Math.min(b, Math.max(a, v)), TOUCH = matchMedia('(pointer:coarse)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' }); renderer.autoClear = false; renderer.info.autoReset = false;
 const camera = new THREE.PerspectiveCamera(75, 1, 0.06, 200); camera.rotation.order = 'YXZ'; const scene = new THREE.Scene();
@@ -12,9 +12,7 @@ const post = new THREE.ShaderMaterial({ uniforms: { t: { value: rt.texture }, ti
   #include <colorspace_fragment>
   gl_FragColor.rgb += (h(gl_FragCoord.xy + fract(time) * 91.0) - 0.5) * 0.022; }` }), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post), flat = new THREE.Scene(), ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; flat.add(quad);
 const view = { x: 0, y: -3, yaw: 0, pitch: 0.06, z: 0 }, room = await loadRoom({ renderer, ...cfg, light: Q.get('light') === 'none' ? null : tour ? 'lamps' : 'moon', sky: Q.get('sky') === 'none' ? null : tour ? 'sky_lamps.webp' : 'sky_moon.webp', shadow: TOUCH ? 512 : 1024 }), U = room.uniforms; scene.add(room.group); $('bar').firstChild.style.width = '80%';
-const LOOK = tour ? { exposure: 2.2, moon: [0.14, 0.178, 0.255], lamp: 0, emit: 1.6, fog: 0.004, fogColor: [0.02, 0.018, 0.02], sky: 0.35, gain: 1, glow: 0, open: 0.05 }
-  : { exposure: 6.5, moon: [0.030, 0.043, 0.068], lamp: 0.72, lampColor: [1, 0.56, 0.27], emit: 0, fog: 0.022, fogColor: [0.0013, 0.0020, 0.0034], sky: 0.29, gain: 0.13, glow: 0.00035, open: 0.012, baked: 4 };
-Object.assign(LOOK, window.LOOK || {}); const look = () => { U.uExposure.value = LOOK.exposure; U.uMoonColor.value.setRGB(...LOOK.moon); U.uEmit.value = LOOK.emit; U.uFog.value = LOOK.fog; U.uFogColor.value.setRGB(...LOOK.fogColor); U.uSkyScale.value = LOOK.sky; U.uSkyGain.value = LOOK.gain; U.uGlow.value = LOOK.glow; U.uOpen.value = LOOK.open; U.uBaked.value = LOOK.baked || 1; if (LOOK.lampColor) U.uLampColor.value.setRGB(...LOOK.lampColor); }; look();
+const LOOK = { ...(tour ? EVENING : NIGHT) }; Object.assign(LOOK, window.LOOK || {}); const look = () => wear(room, LOOK); look();
 
 // the lantern in your hand
 const hand = new THREE.Group(), silk = new THREE.ShaderMaterial({ uniforms: { on: { value: 1 } }, vertexShader: 'varying vec3 n, w; varying vec2 u; void main(){ n = mat3(modelMatrix) * normal; w = (modelMatrix * vec4(position, 1.0)).xyz; u = uv; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }',

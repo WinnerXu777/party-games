@@ -9,9 +9,20 @@ import * as THREE from 'three';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
-async function read(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error('missing ' + url);
-  const b = new Uint8Array(await r.arrayBuffer()), n = new DataView(b.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), at = 4 + n;
+// Files on the web are big and never change in place (a new version gets a new folder, v1, v2 ...), so with `keep` the page stores them itself and a second visit downloads nothing.
+const STORE = 'manor-rooms', plain = u => u.replace(/\/v\d+\//, '/');
+async function grab(url, tell, keep) {
+  const full = new URL(url, location.href).href; let box = null, b; if (keep) try { box = await caches.open(STORE); } catch { /* private window, or an old browser */ }
+  const had = box && await box.match(full); if (had) b = new Uint8Array(await had.arrayBuffer());
+  else {
+    const r = await fetch(full); if (!r.ok) throw new Error('missing ' + url); const all = +r.headers.get('content-length') || 0, bits = [], from = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await from.read(); if (done) break; bits.push(value); n += value.length; tell(all ? n / all : 0.5); }
+    b = new Uint8Array(n); n = 0; for (const q of bits) { b.set(q, n); n += q.length; }
+    if (box) box.put(full, new Response(b.slice())).then(async () => { for (const k of await box.keys()) if (k.url !== full && plain(k.url) === plain(full)) box.delete(k); }).catch(() => {});      // no room left on the phone: it is downloaded again next time
+  }
+  tell(1); if (b[0] === 0x1f && b[1] === 0x8b && b[2] === 8) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return b;
+}
+async function read(url, tell, keep) {
+  const b = await grab(url, tell, keep), n = new DataView(b.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), at = 4 + n;
   return { head, part: k => b.subarray(at + head.parts[k][0], at + head.parts[k][0] + head.parts[k][1]) };
 }
 const unpack = (n, stride, src) => { const out = new Uint8Array(n * stride); MeshoptDecoder.decodeVertexBuffer(out, n, stride, src); return out; };
@@ -140,10 +151,11 @@ const SKYF = `
     vec3 c = textureGrad(tSky, uv, gx, gy).rgb; c *= c * uSkyScale * uSkyGain; if (uView == 9) { frag = vec4(c, 1.0); return; } frag = linearToOutputTexel(vec4(film(inAir(c, cameraPosition + d * 14.0, uLamp, uLampColor)), 1.0)); frag.rgb += (h21(gl_FragCoord.xy) - 0.5) / 255.0;
   }`;
 
+const CAST = 1; export const throws = scene => { scene.traverse(m => { if (m.isMesh && m.material.depthWrite && !m.material.transparent && !m.material.userData.glows) m.layers.enable(CAST); }); return scene; };
 const DIR = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024 }) {
-  await MeshoptDecoder.ready; const ktx = new KTX2Loader().setTranscoderPath(basis).detectSupport(renderer);
-  const [room, baked, col, nrm, art, skyT] = await Promise.all([read(base + 'room.bin'), light ? read(`${base}light_${light}.bin`) : null, ktx.loadAsync(tex + 'col.ktx2'), ktx.loadAsync(tex + 'nrm.ktx2'), ktx.loadAsync(tex + 'art.ktx2'), sky ? new THREE.TextureLoader().loadAsync(base + sky) : null]);
+export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024, keep = false, progress = null }) {
+  await MeshoptDecoder.ready; const ktx = new KTX2Loader().setTranscoderPath(basis).detectSupport(renderer), share = [0.35, 0.2, 0.22, 0.18, 0.05], done = share.map(() => 0), tell = i => x => { done[i] = x; if (progress) progress(share.reduce((a, s, k) => a + s * done[k], 0)); }, scan = async (f, i) => { const b = await grab(tex + f, tell(i), keep); return new Promise((yes, no) => ktx.parse(b.buffer, yes, no)); };      // the shares are about how big the five files are
+  const [room, baked, col, nrm, art, skyT] = await Promise.all([read(base + 'room.bin', tell(0), keep), light ? read(`${base}light_${light}.bin`, tell(1), keep) : null, scan('col.ktx2', 2), scan('nrm.ktx2', 3), scan('art.ktx2', 4), sky ? new THREE.TextureLoader().loadAsync(base + sky) : null]);
   ktx.dispose(); const h = room.head, n = h.vertices, most = renderer.capabilities.getMaxAnisotropy();
   for (const t of [col, nrm, art]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, most); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } nrm.colorSpace = art.colorSpace = THREE.NoColorSpace; col.colorSpace = THREE.SRGBColorSpace;
   const table = new Float32Array(h.materials.length * 20); h.materials.forEach((r, i) => table.set(r.flat(), i * 20)); const tTable = new THREE.DataTexture(table, 5, h.materials.length, THREE.RGBAFormat, THREE.FloatType); tTable.needsUpdate = true;
@@ -175,11 +187,11 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
 
   const range = (m, k) => m.geometry.setDrawRange(...m.userData[k]);      // 'full', or the rougher version of the same block
 
-  // what casts shadows: the room itself, plus any scenes put into `casters` (people, furniture that moves)
-  const casters = []; let still = '';
+  // what casts shadows: the room itself, plus any scenes put into `casters` (people, a gate). Of those only what throws(scene) has marked counts: no glow, no veil, no name tag
+  const casters = [], shape = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); let still = '';      // shape: their own materials may look at the very shadows that are being drawn
   function depth(target, face, cam, near = null) {
     const keep = [renderer.getRenderTarget(), renderer.autoClear], hidden = []; if (near) for (const b of blocks) if (b.visible && b.userData.box.distanceToPoint(near.p) > near.r) { b.visible = false; hidden.push(b); }
-    dome.visible = false; for (const b of blocks) if (b.visible) range(b, 'far'); const sc = depth.scene || (depth.scene = new THREE.Scene()), up = group.parent; sc.overrideMaterial = depthOnly; sc.add(group); renderer.autoClear = true; renderer.setRenderTarget(target, face); renderer.render(sc, cam); renderer.autoClear = false; for (const s of casters) renderer.render(s, cam);
+    dome.visible = false; for (const b of blocks) if (b.visible) range(b, 'far'); const sc = depth.scene || (depth.scene = new THREE.Scene()), up = group.parent; sc.overrideMaterial = depthOnly; sc.add(group); renderer.autoClear = true; renderer.setRenderTarget(target, face); renderer.render(sc, cam); renderer.autoClear = false; if (casters.length) { cam.layers.set(CAST); for (const s of casters) { const was = s.overrideMaterial; s.overrideMaterial = shape; renderer.render(s, cam); s.overrideMaterial = was; } cam.layers.set(0); }
     if (up) up.add(group); else sc.remove(group); dome.visible = true; hidden.forEach(b => { b.visible = true; }); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1];
   }
   const compare = t => { t.format = THREE.DepthFormat; t.compareFunction = THREE.LessEqualCompare; t.minFilter = t.magFilter = THREE.LinearFilter; return t; };
@@ -233,5 +245,5 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
       const L = U.uLamp.value, p = v.set(L.x, L.y, L.z); if (!still) { lampShadow(); still = 'yes'; } else if (L.w > 0 && (casters.length || U.uLampAt.value.some(a => a.distanceToSquared(p) > 2.5e-5))) lampShadow(sides);
       for (const b of blocks) range(b, camera && b.userData.box.distanceToPoint(camera.position) > near ? 'far' : 'full');
     },
-    dispose() { for (const t of [col, nrm, art, tTable, tParts, S, cube, moon, probe, blank, dot]) t.dispose(); ids.dispose(); blocks.forEach(b => b.geometry.dispose()); surface.dispose(); depthOnly.dispose(); } };
+    dispose() { for (const t of [col, nrm, art, tTable, tParts, S, cube, moon, probe, blank, dot]) t.dispose(); ids.dispose(); blocks.forEach(b => b.geometry.dispose()); surface.dispose(); depthOnly.dispose(); shape.dispose(); } };
 }
