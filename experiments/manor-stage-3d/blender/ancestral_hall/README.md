@@ -50,6 +50,7 @@ Every object has its own name and turns or slides about its own hinge or base.
 | `tablet_red_cloth` | `cloth=on/off`, over `name_tablet_2` |
 | `name_tablet_1` to `_7` | Large tablets with empty flat fronts, for names written in play |
 | `tablet_<step>_<n>`, `tablet_founder` | The other ancestors. Step 3 has a gap; `tablet_2_10` faces away; `tablet_4_09` has no name |
+| `passage_lamp`, `passage_flame` | One lamp left burning on a wall shelf behind the shrine |
 | `bronze_censer`, `incense_sticks` | The opening is 25 cm across |
 | `white_silk_sash`, `white_silk_swag` | The sash hangs over the right-hand beam |
 | `family_register` | One name is blacked out |

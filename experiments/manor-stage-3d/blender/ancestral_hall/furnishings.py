@@ -181,6 +181,15 @@ def register_table():
     put(g, "Hall furniture", (X, Y + 0.02, H), (0, 0, R + 0.08)); b = Builder("candle_stub"); b.add(revolve([(0, 0), (0.05, 0), (0.052, 0.006), (0.02, 0.012), (0.016, 0.02), (0.016, 0.055), (0.010, 0.060), (0, 0.055)], 24), "wax"); b.add(tube([(0, 0, 0.05), (0.002, 0, 0.068)], 0.0014, 5), "wick"); put(b, "Hall furniture", (X + 0.02, Y - 0.36, H))
     c = Builder("chair"); OP.armchair(c, np.eye(4), None); put(c, "Hall furniture", (-2.28, 3.52, 0.292), (PI / 2, 0.0, 2.55))
 
+def passage_lamp():
+    """One oil lamp on a small wall shelf behind the shrine, left burning. It sits close to the wall, clear of the walking path."""
+    x, y, z = 0.0, 9.765, 1.36; b = Builder("passage_shelf"); b.add(rbox(0.26, 0.15, 0.022, 0.004), "altar_wood", T(0, -0.075, 0)); b.add(rbox(0.22, 0.018, 0.15, 0.004), "altar_wood", T(0, -0.010, 0.085))
+    for s in (-1, 1): b.add(extrude(np.array([(0, 0), (0.115, 0), (0.095, -0.030), (0.045, -0.055), (0.022, -0.105), (0, -0.125)]), 0.018, 0.002, "x"), "altar_wood", T(s * 0.085, 0, -0.011) @ Rz(-PI / 2))
+    put(b, "Hall furniture", (x, y, z)); b = Builder("passage_lamp")
+    b.add(revolve([(0, 0), (0.030, 0), (0.032, 0.006), (0.014, 0.018), (0.012, 0.045), (0.034, 0.058), (0.048, 0.076), (0.049, 0.083), (0.043, 0.078), (0.0, 0.066)], 28), "brass"); b.add(revolve([(0, 0.0745), (0.042, 0.0745)], 28), "oil"); b.add(tube([(0.0, -0.006, 0.074), (0, -0.028, 0.079), (0, -0.041, 0.088)], 0.0020, 6), "wick")
+    put(b, "Hall furniture", (x, y - 0.085, z + 0.011)); flame("passage_flame", x, y - 0.127, z + 0.097, 14.0, 0.75)
+
+
 def attendants():
     """纸扎童男童女: a pair of paper attendants holding soul banners. Their eyes are left without pupils, as custom asks."""
     for sx, tag, robe, trim, face, x, y, a in ((-1, "boy", "craft_green", "craft_gold", "face_boy", -2.62, 5.80, 0.42), (1, "girl", "craft_pink", "craft_green", "face_girl", 2.34, 5.62, -0.38)):
@@ -271,4 +280,4 @@ def webs():
 def build(out):
     drapery.OUT = os.path.join(out, "cloth")
     for n in ("Lamps", "Candles", "Altar", "Tablets"): C(n)
-    tablets(out); altar_table(); censer(); candles(); altar_dressing(); offering_table(); cushions(); coffin(); brazier(); register_table(); attendants(); boards(); lanterns(); coils(); silks(out); litter(); webs()
+    tablets(out); altar_table(); censer(); candles(); altar_dressing(); offering_table(); cushions(); coffin(); brazier(); register_table(); passage_lamp(); attendants(); boards(); lanterns(); coils(); silks(out); litter(); webs()

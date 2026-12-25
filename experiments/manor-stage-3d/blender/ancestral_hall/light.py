@@ -49,10 +49,6 @@ def hand_lantern(at, watts=150):
     """The player's lantern: one warm light at hand height."""
     OL.lamp("hand_lantern", "POINT", at, watts, (1.0, 0.60, 0.30), 0.06, coll="Hand lantern")
 
-def kit_ember():
-    """The glowing tips of incense and ash; they go out with the flames."""
-    m = bpy.data.materials.get("ember"); return m and next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-
 def even():
     """Soft white light from everywhere and nothing that glows, under the night sky: pictures a game lights by itself. Same settings as games/toomany/art/even_light.py,
     so the hall and the Opera Stage match: ambient light replaces the bounces after the first one and reaches everything with 2.5 m of free space."""
