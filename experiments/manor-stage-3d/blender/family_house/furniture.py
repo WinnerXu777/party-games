@@ -76,6 +76,14 @@ def quilt(b, id, M, w=1.45, d=1.0, cloth="quilt_blue", lining="linen", start="sp
             for y in (-0.62, 0.62): b.add(tube(np.stack([last[:, 0], 0 * last[:, 0], last[:, 1]], 1), 0.006, 4, closed=True, squash=1.6), "linen_grey", M, T(-w / 2 + 0.17, 0.02 + y * L / 2, 0.146))
     b.part()
 
+def picture(b, M, w, h, mat, at=(0.0, 0.0, 1.0, 1.0), curl=0.0, wave=0.002, back=None, seed=0):
+    """A piece of paper or silk with a picture of the room's own on it (live/sheets.py). It looks along -Y with M in its middle; T(x, y, z) @ Rx(-PI / 2) lays it on a table, face up. mat: a material with "art": true. at: its place on the sheet, (left, bottom, right, top) from 0 to 1.
+    curl: how far its two lower corners have come away from the wall, in metres. back: material of the other side; without it the picture shows through, mirrored. A picture the game changes is a part of its own: one part for each state, with `shown`."""
+    r = np.random.default_rng(seed); p, q = r.uniform(0, 6, 2); n = lambda L: int(np.clip(L / 0.09, 2, 14)); u0, v0, u1, v1 = at
+    y = lambda U, V: wave * np.sin(U * 5 + p) * np.sin(V * 4 + q) - curl * np.clip(1 - V * 2.2, 0, 1) ** 2 * (0.25 + 3 * (U - 0.5) ** 2)
+    g = sheet(lambda U, V: ((U - 0.5) * w, y(U, V), (V - 0.5) * h), n(w), n(h)); g.uv = np.stack([u0 + g.uv[:, 0] * (u1 - u0), v0 + g.uv[:, 1] * (v1 - v0)], 1); b.add(g, mat, M, rnd=0.5)
+    if back: g = sheet(lambda U, V: ((0.5 - U) * w, y(1 - U, V) + 0.0025, (V - 0.5) * h), n(w), n(h)); g.pc = g.v.copy(); g.uv = None; b.add(g, back, M, rnd=0.5)
+
 def cushion(w, d, h, hollow=False, seed=0, n=22, seg=20, cap=0.075):
     """A stuffed bolster with flat sewn-on ends, lying along X on z = 0. hollow: a head has lain in it. Returns (the long part, the two ends)."""
     e = w * cap; x = np.r_[-w / 2, -w / 2, np.linspace(-w / 2 + e, w / 2 - e, n), w / 2, w / 2]; k = np.r_[0.0, 0.90, [0.985 + 0.05 * math.cos(q * PI / 2) for q in np.linspace(-1, 1, n)], 0.90, 0.0]; a = np.arange(seg) * 2 * PI / seg + PI / seg; c, s = np.cos(a), np.sin(a); sq = 0.42

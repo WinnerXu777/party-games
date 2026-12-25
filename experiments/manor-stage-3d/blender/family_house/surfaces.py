@@ -10,7 +10,9 @@ from opera_stage import kit
 
 HERE = os.path.dirname(os.path.abspath(__file__)); LIVE = os.path.join(os.path.dirname(os.path.dirname(HERE)), "live")
 lin = lambda h: [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))]
-table = lambda: {**json.load(open(os.path.join(LIVE, "materials.json"))), **json.load(open(os.path.join(HERE, "live", "materials.json")))}
+def table(here=None):
+    """The courtyard's materials, over them the house's, over them those of the room in the folder `here`."""
+    return {k: m for d in (LIVE, os.path.join(HERE, "live"), os.path.join(here or HERE, "live")) if os.path.exists(p := os.path.join(d, "materials.json")) for k, m in json.load(open(p)).items()}
 
 
 class Graph:
@@ -62,8 +64,8 @@ def dust():
     g = Graph("dust"); at = g.node("NewGeometry").outputs["Position"]; f = g.noise(at, 60.0, 5.0); s = g.node("SeparateXYZ"); g.put(g.node("UVMap", uv_map="UVMap").outputs[0], s.inputs[0]); a = g.step(g.add(g.math("SUBTRACT", 1.0, s.outputs[1]), g.mul(g.math("SUBTRACT", f, 0.5), 0.9)), 0.12, 0.62); b = g.node("BsdfPrincipled"); g.put(g.mix(g.step(f, 0.3, 0.7), [*lin("#4e463a"), 1], [*lin("#857b6a"), 1]), b.inputs["Base Color"]); g.put(1.0, b.inputs["Roughness"]); g.put(a, b.inputs["Alpha"]); o = g.node("OutputMaterial"); g.put(b.outputs[0], o.inputs[0])
 
 
-def make_all(tex, out, only=None):
-    metres = json.load(open(os.path.join(tex, "layers.json")))["metres"]; mats = table(); [make(k, m, tex, out, metres) for k, m in mats.items() if only is None or k in only]; dust(); return mats
+def make_all(tex, out, here=None):
+    metres = json.load(open(os.path.join(tex, "layers.json")))["metres"]; mats = table(here); [make(k, m, tex, out, metres) for k, m in mats.items()]; dust(); return mats
 
 
 def scan_uv(me, art=()):

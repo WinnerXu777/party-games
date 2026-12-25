@@ -12,7 +12,7 @@ Blender runs as a Python module, so there is nothing to click. Do this in a fold
 
 ```
 python3 -m venv venv && venv/bin/pip install bpy numpy scipy pillow scikit-image embreex OpenEXR          # P below is venv/bin/python
-mkdir npm && cd npm && npm init -y && npm install meshoptimizer                                           # NPM below is this folder, as a full path. 1.3.0 was used
+mkdir npm && cd npm && npm init -y && npm install meshoptimizer basis_universal                           # NPM below is this folder. 1.3.0 and 1.16.4-1 were used
 ```
 
 The pictures need Playwright with Chromium (`npm install playwright && npx playwright install chromium`), nothing else does.
@@ -68,7 +68,8 @@ def furnish(coll):
     F.chest(b, "master.chest", T(8.0, 1.12, 0) @ Rz(pi))
     b.build(coll)
 
-if __name__ == "__main__": build.main(sys.argv[1:], furnish, "master_room", dict(bed=((7.4, 3.4, 1.6), (5.6, 4.6, 0.5), 22)))      # the last: cameras for --render (from, to, lens in mm)
+if __name__ == "__main__": build.main(sys.argv[1:], furnish, "master_room", dict(bed=((7.4, 3.4, 1.6), (5.6, 4.6, 0.5), 22)),
+                                      os.path.dirname(os.path.abspath(__file__)))      # cameras for --render (from, to, lens in mm), and this folder, for its materials.json
 ```
 
 `master_room/live/walk.py`: where people cannot walk because of it.
@@ -111,6 +112,18 @@ node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json
 | `holds=[kit.room_in(M, middle, size)]`, `fits_a_person=True` | a hiding place |
 | `needs`, `locks`, `values` | what has to come first; what it locks; what the poses are called |
 
+### Pictures of the room's own
+
+Portraits, a scroll, the child's drawings, a page of the almanac: paint them on one or two square PNG files in `master_room/sheets/`, many small pictures on each. Every sheet costs a phone 0.1 to 0.2 MB, which comes on top of the room's limit. The file name begins with the room. Tried with one sheet on a wall and on a stool.
+
+```
+P ../family_house/live/sheets.py --own sheets --tex TEX --node NPM --out OUT/tex       # half a minute, after every change of a sheet
+```
+
+In `live/materials.json` a line for each sheet: `{"master_papers": {"col": "master_papers", "art": true, "bump": 0.3, "rough": [1.3, 0]}}`. In the room: `F.picture(b, T(7.6, 6.66, 1.5), 0.4, 0.5, "master_papers", at=(0, 0.5, 0.25, 1), curl=0.03)`, where `at` is the piece of the sheet: left, bottom, right, top. From then on give `OUT/tex` as `--tex` to build.py and phone.py, and as the last word to shoot.js: `node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json all 1280 720 2 OUT/tex`.
+
+`phone.py` puts the new layers into `phone/master/add/`, for the game. A picture that changes during the night (the hat comes closer) is one part for each state, with `shown`, as the quilts are. `opera_stage/fonts` has a free brush font for Chinese. Old papers run in columns from right to left without punctuation, and what is written must be right: somebody will read it.
+
 ## Shared furniture
 
 `from family_house import furniture as F`. Import, never copy. Each call takes the builder, the thing's name and a frame M: the origin on the floor under the middle of the thing (for bedding: on the mattress), +X along it. **It looks along -Y, its back belongs to a wall at +Y.** Wood, cloth, quilts and measures are arguments, hinges and hiding places follow them. The doc strings in [furniture.py](furniture.py) say the rest.
@@ -126,6 +139,7 @@ node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json
 | `stool`, `candle_stand` | Round or square stool; standing light, 1.22 m | both can be pushed, the candle lit and lifted |
 | `candle`, `candle_stick`, `bed_step` | For tables; the low step in front of a bed | |
 | `shoes` | A pair that can turn round to the bed: cloth, or straw with `straw=True` | the pair |
+| `picture` | A piece of one of the room's own sheets, flat, curled or with a back | |
 | `panelled`, `plate_and_ring`, `bail`, `fence`, `apron`, `stack`, `pad` | Panelled door, lock plate, drop handle, low lattice, cusped board under a seat, folded clothes, any soft layer: for furniture of your own | |
 
 Materials: everything in [live/materials.json](live/materials.json) and in `../../live/materials.json`. To have a new wood or cloth, add a line with another colour (`hex`) over the same scan (`col`): it costs a phone nothing. A new scan costs about 0.5 MB, so there is none in this house.
@@ -169,7 +183,7 @@ The free ways between the doors are 1.5 to 1.7 m wide while the rooms are empty.
 
 ## For the game
 
-The finished files are in `phone/`, one folder for each: `room.bin` (shapes), `light_moon.bin` (moonlight) and `objects.json` (what can be done). They use the texture layers of `web/tex/v1` only, so there is no new picture to download. `live/walk.json` holds the walking area, the heights and the colliders. Everything is in house axes: move it by `PLACE`, (0, 22.6, 0.2).
+The finished files are in `phone/`, one folder for each: `room.bin` (shapes), `light_moon.bin` (moonlight) and `objects.json` (what can be done). They use the texture layers of `web/tex/v1` only, so there is no new picture to download. A furnished room can bring a few layers of its own in `add/`; how they are numbered stands in [live/sheets.py](live/sheets.py). It is the Ancestral Hall's way. `live/walk.json` holds the walking area, the heights and the colliders. Everything is in house axes: move it by `PLACE`, (0, 22.6, 0.2).
 
 | Folder | Triangles | MB | Limit |
 | --- | --- | --- | --- |
@@ -197,6 +211,6 @@ A real phone. The house inside the game or next to the courtyard in one page. Bl
 
 ## Files
 
-`plan.py` measures · `shell.py` rooms, doors, windows, floors · `outside.py` front, veranda, alley, roofs, garden, yard · `wear.py` age: worn wood, broken plaster, chipped stone · `surfaces.py` the phone's materials for Blender · `furniture.py` shared furniture · `light.py` moon, lantern, cameras · `build.py` puts it together · `live/phone.py` phone files · `live/things.py` objects.json · `live/walk.py` walking area · `live/check.py` checks · `live/shoot.js` pictures. The tools in `../../live` and `../opera_stage` are used as they are.
+`plan.py` measures · `shell.py` rooms, doors, windows, floors · `outside.py` front, veranda, alley, roofs, garden, yard · `wear.py` age: worn wood, broken plaster, chipped stone · `surfaces.py` the phone's materials for Blender · `furniture.py` shared furniture · `light.py` moon, lantern, cameras · `build.py` puts it together · `live/phone.py` phone files · `live/things.py` objects.json · `live/walk.py` walking area · `live/check.py` checks · `live/shoot.js` pictures by lantern light · `live/sheets.py` painted pictures of a room's own. The tools in `../../live` and `../opera_stage` are used as they are.
 
 All materials are CC0 scans from Poly Haven, see [MATERIALS.md](../../MATERIALS.md). Nothing here was bought or made by a paid service.

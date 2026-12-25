@@ -62,9 +62,10 @@ def about(zone, mine):
 def one(job):
     zone, W, out, o, M, walk, mine = job; f = lambda n: os.path.join(W, n); to = os.path.join(out, zone); os.makedirs(to, exist_ok=True); json.dump(about(zone, mine), open(f(f"about_{zone}.json"), "w")); room = f("baked.npz") if zone == "whole" else f(f"zone_{zone}.npz")
     said = run("pack.py", "--room", room, "--tex", o.tex, "--node", o.node, "--out", to, "--sets", "moon", *M, "--about", f(f"about_{zone}.json"), tail=1)
+    own = os.path.join(o.tex, "add"); os.path.exists(own) and any(n.startswith(zone + "_") for n in read(os.path.join(own, "layers.json"))["col"]) and shutil.copytree(own, os.path.join(to, "add"), dirs_exist_ok=True)      # the room's own pictures (sheets.py)
     if zone == "whole": shutil.copy(walk, to); shutil.copy(os.path.join(LIVE, "..", "web", "stage", "v1", "sky_moon.webp"), to)
     said += "\n" + run(os.path.join(HERE, "things.py"), "--room", f("baked.npz"), "--raw", f("raw"), "--walk", walk, "--about", f(f"about_{zone}.json"), "--out", os.path.join(to, "objects.json"), "--zone", zone, tail=3)
-    size = sum(os.path.getsize(os.path.join(to, n)) for n in os.listdir(to) if n != "sky_moon.webp"); json.dump(dict(size=size), open(f(f"size_{zone}.json"), "w")); return f"== {zone}: {size / 1e6:.2f} MB\n{said}"
+    size = sum(os.path.getsize(os.path.join(d, n)) for d, _, L in os.walk(to) for n in L if n != "sky_moon.webp"); json.dump(dict(size=size), open(f(f"size_{zone}.json"), "w")); return f"== {zone}: {size / 1e6:.2f} MB\n{said}"
 
 def main():
     ap = argparse.ArgumentParser(); a = ap.add_argument; [a(f, required=True) for f in ("--blend", "--tex", "--node", "--out")]; a("--here", default=HERE); a("--zones", default=",".join(ZONES + ["whole"])); a("--lights", default=""); a("--from", dest="start", default="export", choices=["export", "mesh", "pack"]); o = ap.parse_args(); t = time.time()

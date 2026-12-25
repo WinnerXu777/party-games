@@ -18,11 +18,11 @@ import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
 
-def build_scene(tex, out, parts=("shell", "outside"), show=False, furnish=None):
+def build_scene(tex, out, parts=("shell", "outside"), show=False, furnish=None, here=None):
     """The empty house, and in it whatever furnish(collection) builds."""
     from opera_stage import architecture as OA, kit
     from family_house import light, surfaces
-    t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); surfaces.make_all(tex, out); say = lambda what: print(f"{what} {time.time() - t:.0f}s", flush=True); say("materials"); C = kit.collection; OA.tile_templates(C("Templates"))
+    t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); surfaces.make_all(tex, out, here); say = lambda what: print(f"{what} {time.time() - t:.0f}s", flush=True); say("materials"); C = kit.collection; OA.tile_templates(C("Templates"))
     if "shell" in parts: from family_house import shell; shell.build(C("Rooms")); say("rooms")
     if "outside" in parts: from family_house import outside; outside.build(C); say("outside")
     if show: from family_house import furniture; furniture.preview(C("Shared furniture, for show")); say("furniture")
@@ -51,13 +51,13 @@ def set_state(spec):
     bpy.context.view_layer.update()
 
 
-def main(argv, furnish=None, name="family_house", cameras=None):
-    """A furnished room calls this too: with a function that builds its things, the name of its folder, and cameras of its own as in light.CAMERAS (README.md, "A new room")."""
+def main(argv, furnish=None, name="family_house", cameras=None, here=None):
+    """A furnished room calls this too: with a function that builds its things, the name of its folder, cameras of its own as in light.CAMERAS, and `here`, its folder, whose live/materials.json is laid over the house's (README.md, "A new room")."""
     ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--tex", help="folder made by live/materials.py"); a("--open"); a("--parts", default="shell,outside", help="to build only a piece of it"); a("--show", action="store_true", help="put the shared furniture into the rooms, to look at it"); a("--render", default=""); a("--state", default=""); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=96); a("--exposure", type=float); a("--tag", default=""); a("--no-save", action="store_true"); o = ap.parse_args(argv); out = os.path.abspath(o.out); os.makedirs(out, exist_ok=True)
     from family_house import light; light.CAMERAS.update(cameras or {})
     if o.open: bpy.ops.wm.open_mainfile(filepath=os.path.abspath(o.open))
     else:
-        build_scene(os.path.abspath(o.tex), out, o.parts.split(","), o.show, furnish)
+        build_scene(os.path.abspath(o.tex), out, o.parts.split(","), o.show, furnish, here)
         if not o.no_save: bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name + ".blend"), compress=True); print("saved", flush=True)
     if not o.render: return
     sc = bpy.context.scene; sc.cycles.samples = o.samples; sc.render.resolution_x, sc.render.resolution_y = o.width, o.height; set_state(o.state)
