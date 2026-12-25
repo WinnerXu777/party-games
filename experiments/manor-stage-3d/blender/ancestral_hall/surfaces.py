@@ -43,7 +43,7 @@ def settle_dust(out):
     replace("floor_brick", floor_brick(wear.floor_tiles(out), wear.floor_wear(out, wear.footprints()), wear.FLOOR))
     for k, (name, (W, D, H)) in enumerate(TOPS.items()):
         things = wear.standing_on(bpy.data.objects[name], H); pos = lambda *part: [t[:3] for t in things if any(p in t[3] for p in part)]
-        replace(name + "_top", table_top(name + "_top", *wear.table_top(out, name, W, D, [t[:3] for t in things], pos("candle", "stub"), pos("censer", "incense"), 40 + 10 * k), W, D))
+        replace(name + "_top", table_top(name + "_top", *wear.table_top(out, name, W, D, [(*t[:3], t[4]) for t in things], pos("candle", "stub"), pos("censer", "incense"), 40 + 10 * k), W, D))
 
 
 def gilt(name="gilt", under="#4a0d08", gold="#c8923e", dull=0.55, dust=0.5):

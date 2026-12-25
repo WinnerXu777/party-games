@@ -28,10 +28,15 @@ PANO = {  # viewpoints for 360-degree pictures: x, y, eye height. The four corne
     "passage_w": (-1.05, 8.78, 1.60), "passage_e": (1.05, 8.78, 1.60), "drawer": (1.35, 4.72, 0.80), "peephole": (0.29, 7.63, 2.19)}
 
 
+def materials(out):
+    """An empty scene with every picture, material and carving of the hall. Returns the pictures by name."""
+    from ancestral_hall import artwork, hall, papercraft, portraits, surfaces, touch
+    bpy.ops.wm.read_factory_settings(use_empty=True); tex = os.path.join(out, "textures"); art = artwork.paint_all(tex) | portraits.paint(tex) | dict(altar_cloth=touch.altar_cloth_art(os.path.join(tex, "altar_cloth.png"))); surfaces.make_all(art); papercraft.materials(tex); hall.REL.update(artwork.reliefs()); return art
+
 def build_scene(out):
-    from ancestral_hall import artwork, furnishings, hall, light, objects, papercraft, portraits, surfaces, touch
+    from ancestral_hall import furnishings, hall, light, objects, surfaces
     from opera_stage import kit
-    t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); tex = os.path.join(out, "textures"); art = artwork.paint_all(tex) | portraits.paint(tex) | dict(altar_cloth=touch.altar_cloth_art(os.path.join(tex, "altar_cloth.png"))); surfaces.make_all(art); papercraft.materials(tex); hall.REL.update(artwork.reliefs()); print(f"artwork and materials {time.time() - t:.0f}s", flush=True)
+    t = time.time(); tex = os.path.join(out, "textures"); art = materials(out); print(f"artwork and materials {time.time() - t:.0f}s", flush=True)
     hall.build(art); print(f"hall {time.time() - t:.0f}s", flush=True); furnishings.build(out); print(f"furnishings {time.time() - t:.0f}s", flush=True); surfaces.settle_dust(tex); print(f"wear {time.time() - t:.0f}s", flush=True)
     light.world(); light.moonlight(); light.lamps(furnishings.LIGHTS); light.cameras(); light.haze(); light.finish(); objects.install()
     kit.MATERIALS["flame"].cycles.emission_sampling = "NONE"; bpy.context.view_layer.layer_collection.children["Templates"].exclude = True
@@ -94,10 +99,12 @@ def lamps_off(moon=0.4, watts=150):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--open"); a("--render", default=""); a("--pano", default="", help="360-degree pictures from PANO, or all"); a("--depth", default="", help="matching 16-bit depth"); a("--change", default="", help="second state, e.g. coffin=open: only the changed part is rendered, over the first pictures in OUT"); a("--spots", default="all", help="where to look for --change"); a("--resume", action="store_true"); a("--lamps", default="on", choices=["on", "off", "even"], help="off: hand lantern and faint moon; even: flat neutral light for a game that lights the picture itself"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--no-save", action="store_true"); a("--state", default=""); a("--hide", default="", help="collections or objects to leave out, e.g. 'Coffin,Paper attendants,Litter,tablet_3_04'"); a("--haze", action="store_true", help="add incense haze; slow and needs many samples"); a("--exposure", type=float); a("--tag", default=""); o = ap.parse_args(argv)
+    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--open"); a("--render", default=""); a("--pano", default="", help="360-degree pictures from PANO, or all"); a("--depth", default="", help="matching 16-bit depth"); a("--change", default="", help="second state, e.g. coffin=open: only the changed part is rendered, over the first pictures in OUT"); a("--spots", default="all", help="where to look for --change"); a("--resume", action="store_true"); a("--lamps", default="on", choices=["on", "off", "even"], help="off: hand lantern and faint moon; even: flat neutral light for a game that lights the picture itself"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--no-save", action="store_true"); a("--state", default=""); a("--hide", default="", help="collections or objects to leave out, e.g. 'Coffin,Paper attendants,Litter,tablet_3_04'"); a("--haze", action="store_true", help="add incense haze; slow and needs many samples"); a("--exposure", type=float); a("--tag", default=""); a("--live", action="store_true", help="carvings on picture sheets, for the version drawn live (see live/README.md)"); o = ap.parse_args(argv)
     out = os.path.abspath(o.out); os.makedirs(out, exist_ok=True)
     if o.open: bpy.ops.wm.open_mainfile(filepath=os.path.abspath(o.open))
-    else: build_scene(out)
+    else:
+        from ancestral_hall import hall
+        hall.LIVE = o.live; build_scene(out)
     if not o.open:
         from ancestral_hall import objects
         doc = objects.export(os.path.join(out, "objects.json"), MANOR); print(f"objects.json: {len(doc['objects'])} things, {sum(len(x['parts']) for x in doc['objects'])} parts", flush=True)

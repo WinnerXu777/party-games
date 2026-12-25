@@ -11,6 +11,7 @@ import bpy
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as ndi
+from scipy.spatial import ConvexHull
 
 FLOOR = (-5.70, 0.20, 5.70, 9.90)                                  # the part of the hall floor that the wear map covers: x0, y0, x1, y1
 TILES = 8                                                          # different floor tiles, in two rows of four
@@ -90,7 +91,7 @@ def footprints(z=0.0, tol=0.012):
     return out
 
 def standing_on(table, height):
-    """(x, y, radius) in the table's own coordinates of everything that stands on it."""
+    """(x, y, radius, name, outline) in the table's own coordinates of everything that stands on it. The outline is None for round feet."""
     out = []; back = table.matrix_world.inverted(); hx, hy = max(abs(c[0]) for c in table.bound_box), max(abs(c[1]) for c in table.bound_box)
     for ob in sorted(bpy.context.view_layer.objects, key=lambda o: o.name):
         if ob.type != "MESH" or ob is table or ob.name in LOOSE or ob.hide_render or not len(ob.data.vertices): continue
@@ -99,8 +100,17 @@ def standing_on(table, height):
         low = P[:, 2].min() - table.matrix_world.translation.z - height
         if abs(low) > 0.012: continue
         q = P[P[:, 2] < P[:, 2].min() + 0.006]; q = np.c_[q, np.ones(len(q))] @ np.array(back).T; c = (q[:, :2].min(0) + q[:, :2].max(0)) / 2
-        if abs(c[0]) < hx and abs(c[1]) < hy: out.append((float(c[0]), float(c[1]), float(np.hypot(*(q[:, :2] - c).T).max()), ob.name))
+        if abs(c[0]) < hx and abs(c[1]) < hy: 
+            p = q[:, :2]; R = float(np.hypot(*(p - c).T).max()); hull = None
+            if np.linalg.matrix_rank(p - c, 1e-4) == 2: h = ConvexHull(p); hull = None if h.volume > 0.90 * math.pi * R * R else p[h.vertices]
+            out.append((float(c[0]), float(c[1]), R, ob.name, hull))
     return out
+
+def gap(X, Y, thing, dx=0.0, dy=0.0):
+    """How far each point lies outside a thing's foot; inside it is negative."""
+    x, y, R, hull = (*thing, None)[:4]
+    if hull is None: return np.hypot(X - x - dx, Y - y - dy) - R
+    a, b = hull, np.roll(hull, -1, 0); n = np.stack([(b - a)[:, 1], -(b - a)[:, 0]], 1); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); return np.max([(X - dx - p[0]) * m[0] + (Y - dy - p[1]) * m[1] for p, m in zip(a, n)], 0)
 
 def key(*things): return hashlib.md5(repr([np.round(np.asarray(t, float), 3).tolist() for t in things]).encode()).hexdigest()[:8]
 
@@ -153,19 +163,19 @@ def floor_wear(out, feet, path=WALK):
 def table_top(out, name, W, D, things, wax=(), ash=(), seed=0, width=2600):
     """Dust, clean rings, wipes, wax, ash and rings of spilt wine on one table top. things: (x, y, r) of what stands on it, in table coordinates (centre 0, 0).
     <name>_marks.png: colour with alpha. <name>_data.png: R how rough, G height, B worn to bare wood."""
-    tag = key(things, wax, ash); a, b = os.path.join(out, f"{name}_marks_{tag}.png"), os.path.join(out, f"{name}_data_{tag}.png")
+    tag = key([t[:3] for t in things], [p for t in things if t[3] is not None for p in t[3]], wax, ash, (2,)); a, b = os.path.join(out, f"{name}_marks_{tag}.png"), os.path.join(out, f"{name}_data_{tag}.png")
     if os.path.exists(a) and os.path.exists(b): return a, b
     k = width / W; w, h = width, int(D * k); r = np.random.default_rng(seed); X, Y = np.meshgrid(((np.arange(w) + 0.5) / k - W / 2).astype(np.float32), (D / 2 - (np.arange(h) + 0.5) / k).astype(np.float32)); at = lambda x, y: ((x + W / 2) * k, (D / 2 - y) * k)
     mid, fine, grit = fbm(h, w, 2.0, seed + 1, 8), fbm(h, w, 1.1, seed + 2, 60), fbm(h, w, 0.2, seed + 3, 300); front = Y + D / 2; side = np.minimum(X + W / 2, W / 2 - X)
     dust = 0.36 + 0.30 * step(front, 0.05, D) + 0.03 * mid; height = np.full((h, w), 0.5, np.float32)
-    for x, y, q in things:
-        d = np.hypot(X - x, Y - y); ox, oy = r.normal(0, 0.010, 2); old = np.hypot(X - x - ox, Y - y - oy); dust += 0.20 * np.exp(-np.clip(d - q, 0, None) / 0.010) * (d > q); dust = np.where((old < q) | (d < q), 0.03, dust)     # it was moved a little: a clean crescent
+    for t in things:
+        d = gap(X, Y, t); old = gap(X, Y, t, *r.normal(0, 0.010, 2)); dust += 0.16 * np.exp(-np.clip(d, 0, None) / 0.010) * (d > 0); dust = dust + (0.06 - dust) * step(-np.minimum(old, d), -0.003, 0.003)     # it was moved a little: a clean crescent
     def wipes(d, s):
         for _ in range(int(9 * W)):                                # sleeves and fingers along the front
             x, y, L, a = r.uniform(-W / 2, W / 2), -D / 2 + abs(r.normal(0.02, 0.10)), r.uniform(0.04, 0.16), r.normal(0, 0.7)
             for q in range(int(r.choice([1, 3, 4]))): u, v = at(x + 0.016 * q * math.sin(a), y + 0.017 * q * math.cos(a)); u2, v2 = at(x + 0.016 * q + L * math.cos(a), y + 0.017 * q + L * math.sin(a)); d.line([(u * s, v * s), ((u + u2) / 2 * s + r.normal(0, 6), (v + v2) / 2 * s), (u2 * s, v2 * s)], fill=int(r.uniform(70, 230)), width=int(0.011 * k * s), joint="curve")
     wipe = strokes(h, w, wipes, 1.4, 1) * step(fine, -1.8, 0.6); dust = np.clip(dust - 0.75 * wipe - 0.30 * step(0.035 - front, 0, 0.03), 0, 1) * (1 + 0.14 * fine + 0.20 * np.clip(grit, -2, 2))
-    c = np.zeros((h, w, 3), np.float32) + rgb("#8c8474"); al = np.clip(dust, 0, 1) * 0.62
+    c = np.zeros((h, w, 3), np.float32) + rgb("#8c8474"); al = np.clip(dust, 0, 1) * 0.52
     def put(col, m): nonlocal c, al; m = np.clip(m, 0, 1); n = al + m * (1 - al); c = (c * (al * (1 - m))[..., None] + rgb(col) * m[..., None]) / np.maximum(n, 1e-4)[..., None]; al = n
     for x, y, q in ash: d = np.hypot(X - x, Y - y); put("#a19c92", 0.85 * step(1.3 * grit + 1.0 * fine + 4.2 * np.exp(-np.clip(d - q, 0, None) / 0.055), 3.6, 4.4))
     for _ in range(int(2 + 3 * W)):                                # rings left by wet cups

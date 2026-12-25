@@ -18,19 +18,27 @@ XF, XG = 2.2, 5.6                                                  # inner frame
 YS = (0.0, 1.8, 7.8, 9.6)                                          # column lines
 PURLINS = [(-0.92, 3.33), (0.0, 3.72), (1.8, 4.57), (3.3, 5.42), (4.8, 6.47), (6.3, 5.42), (7.8, 4.57), (9.6, 3.72), (10.5, 3.33)]
 REL = {}                                                           # carved reliefs, filled by build.py
+LIVE = False                                                       # True: carvings carry their place on the picture sheets of carvings.py, for the version drawn live
 C = kit.collection
 
 
 # ------------------------------------------------------------------ carving and shaped timber
-def relief(name, step=2, pierce=True, back=0.012, scale=1.0, seg=None):
-    """Carved panel from a height field: front face at -Y, solid sides, pierced where the height is zero. seg cuts out a part (x0, x1)."""
+def relief(name, step=2, pierce=True, back=0.012, scale=1.0, seg=None, segz=None):
+    """Carved panel from a height field: front face at -Y, solid sides, pierced where the height is zero. seg and segz cut out a part (x0, x1), (z0, z1)."""
     R = REL[name]; H = R.H[::step, ::step] * scale; x, z = R.x[::step], R.z[::step]
     if seg: k = (x >= seg[0]) & (x <= seg[1]); H, x = H[:, k], x[k]
+    if segz: k = (z >= segz[0]) & (z <= segz[1]); H, z = H[k], z[k]
     nz, nx = H.shape; solid = H > 2e-4 if pierce else np.ones_like(H, bool); X, Z = np.meshgrid(x, z); idx = np.arange(nx * nz).reshape(nz, nx); q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1); keep = solid[:-1, :-1] & solid[:-1, 1:] & solid[1:, 1:] & solid[1:, :-1]
-    front = np.stack([X, -H, Z], -1).reshape(-1, 3); e = np.clip(H / max(H.max(), 1e-6), 0, 1).ravel(); F = q[keep]; vs, qs, es = [front], [F], [e]
+    front = np.stack([X, -H, Z], -1).reshape(-1, 3); e = np.sqrt(np.clip(H / max(H.max(), 1e-6), 0, 1)).ravel(); F = q[keep]; vs, qs, es = [front], [F], [e]                       # the root lifts stems and leaves out of the dark ground, so they are gilded too
     if pierce:                                                     # walls round every hole, down to the back
         E = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); key = np.sort(E, 1); u, inv, cnt = np.unique(key[:, 0] * nx * nz + key[:, 1], return_inverse=True, return_counts=True); B = E[cnt[inv.ravel()] == 1]; bk = front.copy(); bk[:, 1] = back; vs.append(bk); es.append(e * 0); m = len(front); qs.append(np.stack([B[:, 1], B[:, 0], B[:, 0] + m, B[:, 1] + m], 1))
-    v, f, e = np.vstack(vs), np.vstack(qs), np.concatenate(es); used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); return Geo(v[used], re[f], edge=e[used])
+    v, f, e = np.vstack(vs), np.vstack(qs), np.concatenate(es); used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); return Geo(v[used], re[f], edge=e[used], uv=on_sheet(name, v[used]))
+
+def on_sheet(name, v):
+    """Where the points of a carving lie on the picture sheets; nothing for the full model."""
+    if not LIVE: return None
+    from ancestral_hall import carvings
+    return carvings.place(name, v[:, 0], v[:, 2])
 
 def hollow(w, h, d):
     """Inside of a box that is open at the front (-Y): two sides, floor, ceiling and back, all facing inwards. Front opening centred on the origin."""
@@ -85,7 +93,7 @@ def plate(P, h):
 def raised(name, step=1, sink=0.0008):
     """Carving that stands out of a solid board: only the motifs, their rims sunk a hair below the face so no edge shows. Front face at -Y."""
     R = REL[name]; H = R.H[::step, ::step]; x, z = R.x[::step], R.z[::step]; nz, nx = H.shape; X, Z = np.meshgrid(x, z); idx = np.arange(nx * nz).reshape(nz, nx); q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1); on = H > 2e-4
-    f = q[on[:-1, :-1] | on[:-1, 1:] | on[1:, 1:] | on[1:, :-1]]; used = np.unique(f); re = np.zeros(nx * nz, np.int64); re[used] = np.arange(len(used)); return Geo(np.stack([X, sink - H, Z], -1).reshape(-1, 3)[used], re[f], edge=np.clip(H / max(H.max(), 1e-6), 0, 1).ravel()[used])
+    f = q[on[:-1, :-1] | on[:-1, 1:] | on[1:, 1:] | on[1:, :-1]]; used = np.unique(f); re = np.zeros(nx * nz, np.int64); re[used] = np.arange(len(used)); v = np.stack([X, sink - H, Z], -1).reshape(-1, 3)[used]; return Geo(v, re[f], uv=on_sheet(name, v), edge=np.sqrt(np.clip(H / max(H.max(), 1e-6), 0, 1)).ravel()[used])
 
 def apron(name, W, h, t=0.022):
     """牙板: the board under a table top. Cusped lower edge with a rounded bead, scrollwork on the face. Top edge at Z = 0, front at -Y."""
@@ -187,7 +195,7 @@ def floors():
                 tag, way = loose[i, j]; w, d, h = w - 0.004, d - 0.004, 0.042; ax = {"x": 0, "y": PI / 2, "-x": PI, "-y": -PI / 2}[way]; half = (w if "x" in way else d) / 2; t = Builder(f"loose_tile_{tag}"); g = paint(rbox(w, d, h, 0.0030, 1), w, d); low_ = g.v[:, 2] < -h / 2 + 0.004; g.edge = np.where(low_, 0.0, g.edge); P = Rz(-ax) @ T(-half * math.cos(ax), -half * math.sin(ax), -h / 2)
                 top = Geo(g.v, g.q[(g.v[g.q][:, :, 2] > -h / 2 + 1e-4).any(1)], uv=g.uv, edge=g.edge); back = Geo([(-w / 2 + 0.003, -d / 2 + 0.003, -h / 2), (-w / 2 + 0.003, d / 2 - 0.003, -h / 2), (w / 2 - 0.003, d / 2 - 0.003, -h / 2), (w / 2 - 0.003, -d / 2 + 0.003, -h / 2)], [(0, 1, 2, 3)]); t.add(top, "floor_brick", P); t.add(back, "mortar", P)
                 o = t.build(c); loc = (x + half * math.cos(ax), y + half * math.sin(ax), low(x, y) - 0.0004); poses(o, shut=(loc, (0, 0, ax)), open=((loc[0], loc[1], 0.004), (0, 3.06, ax))); o.location = loc; o.rotation_euler = (0, 0, ax)
-                pits.add(hollow(s - 0.001, s * 0.955 - 0.001, 0.234), "dado_brick", T(x, y, low(x, y) - 0.005) @ Rx(-PI / 2)); pits.add(sheet(lambda U, V: ((U - 0.5) * (s - 0.02), (V - 0.5) * (s * 0.955 - 0.02), 0.012 * np.sin(U * 7 + i) * np.cos(V * 6 + j)), 10, 10), "soil", T(x, y, -0.222)); continue
+                pits.add(hollow(s - 0.001, s * 0.955 - 0.001, 0.234), "soil", T(x, y, low(x, y) - 0.005) @ Rx(-PI / 2)); pits.add(sheet(lambda U, V: ((U - 0.5) * (s - 0.02), (V - 0.5) * (s * 0.955 - 0.02), 0.012 * np.sin(U * 7 + i) * np.cos(V * 6 + j)), 10, 10), "soil", T(x, y, -0.222)); continue
             if r.random() < 0.10:                                  # cracked across: two pieces a hair apart
                 a = r.uniform(-0.35, 0.35); n = 48; t = np.linspace(-0.5, 0.5, n); k = a * t * d + 0.0052 * np.cumsum(r.normal(0, 0.62, n)) + r.normal(0, 0.0006, n); k -= k.mean(); L = [(t_ * w, k_) for t_, k_ in zip(t, k)]; g = []; st = r.bit_generator.state
                 for sg in (-1, 1): pts = [(px, pz + sg * 0.0005) for px, pz in L] + ([(w / 2, d / 2), (-w / 2, d / 2)] if sg > 0 else [(w / 2, -d / 2), (-w / 2, -d / 2)]); r.bit_generator.state = st; g.append(paint(plate(pts[::sg], 0.06), w, d))
@@ -377,8 +385,8 @@ def side_lane():
         while x < -5.9: w = min(r.uniform(0.55, 0.95), -5.86 - x); b.add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, y + d / 2, -0.20 + r.normal(0, 0.003)) @ Rx(r.normal(0, 0.003))); x += w
         y += d
     b.add(rbox(1.9, 5.4, 0.1, 0.01), "soil", T(-6.7, 9.0, -0.27)); b.add(rbox(0.34, 9.6, 3.4, 0.01), "plaster", T(-7.6, 7.4, 1.25)); b.add(rbox(0.62, 9.6, 0.10, 0.02), "roof_tile", T(-7.6, 7.4, 3.0)); b.add(rbox(0.22, 9.6, 0.26, 0.05, 2), "roof_tile", T(-7.6, 7.4, 3.16))
-    b.add(rbox(1.9, 0.30, 3.4, 0.01), "plaster", T(-6.7, 6.5, 1.25)); [b.add(rbox(w, 0.30, h, 0.006), "plaster", T(x, 11.6, z)) for w, h, x, z in ((0.10, 3.4, -7.60, 1.25), (0.10, 3.4, -5.80, 1.25), (1.72, 1.10, -6.7, 2.40))]        # an opening 1.70 m wide for the Rockery Grotto's west gate
-    p = Builder("side_lane_end"); p.add(rbox(1.72, 0.24, 2.42, 0.006), "plaster", T(-6.7, 11.62, 0.65)); p.build(C("Beyond the gate"))       # stands in for that gate while the grotto is not loaded
+    b.add(rbox(1.9, 0.30, 3.4, 0.01), "plaster", T(-6.7, 6.5, 1.25)); [b.add(rbox(w, 0.30, h, 0.006), "plaster", T(x, 11.6, z)) for w, h, x, z in ((0.10, 3.4, -7.60, 1.25), (0.10, 3.4, -5.80, 1.25), (1.72, 0.93, -6.7, 2.485))]        # an opening 1.70 m wide and 2.02 m high for the Rockery Grotto's west gate
+    p = Builder("side_lane_end"); p.add(rbox(1.72, 0.24, 2.59, 0.006), "plaster", T(-6.7, 11.62, 0.735)); p.build(C("Beyond the gate"))       # stands in for that gate while the grotto is not loaded
     b.add(rbox(0.40, 1.10, 0.14, 0.014, 2), "bluestone", T(-6.06, 8.65, -0.09)); b.build(c)
 
 def beyond_gate():
