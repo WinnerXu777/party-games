@@ -9,9 +9,9 @@
      - calls where.copy(), where.tick() and where.extra() below a few times a second: how the ghost walks, what happens because people stand somewhere
        or because time has passed, and what each phone may see just now. All they remember is in the `world` they are given. */
 (function (root, factory) {
-  const node = typeof module === "object" && module.exports, api = factory(node ? require("./tasks.js") : root.TooManyTasks, node ? require("./tale.js") : root.TooManyTale);
+  const node = typeof module === "object" && module.exports, api = factory(node ? require("./tasks.js") : root.TooManyTasks, node ? require("./tale.js") : root.TooManyTale, node ? require("./ground.js") : root.TooManyGround);
   if (node) module.exports = api; else root.GameEngine = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (T, FILM) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (T, FILM, LAND) {
   "use strict";
 
   /* Metres, x east, y north (towards the stage). The places and the errands are in tasks.js. */
@@ -236,7 +236,7 @@
     if (fl) { h.prey = fl.seat; h.until = world.t + 15000; }
     const to = P(h.prey); let g = h.on && world.g ? Object.assign({}, world.g) : null; if (fl && g && (regionOf(g) !== regionOf(to) || dist(g, to) > 8) && !seen(g.x, g.y)) g = null;      // too far off: it begins again nearby
     if (!g) {                                                                     // it begins where nobody can see it: on ground somebody has walked on, or in a corner
-      const spots = world.trail[h.prey].concat(REGIONS[regionOf(to)].hides.map(xy)).filter(q => q.y > PLACE.gateY && regionOf(q) === regionOf(to) && alive.every(i => dist(q, P(i)) > (fl ? FLINCH.near : 6)) && !seen(q.x, q.y)); if (!spots.length) return null;
+      const spots = world.trail[h.prey].concat(REGIONS[regionOf(to)].hides.map(xy)).filter(q => q.y > PLACE.gateY && regionOf(q) === regionOf(to) && LAND.free(regionOf(q), q.x, q.y) && alive.every(i => dist(q, P(i)) > (fl ? FLINCH.near : 6)) && !seen(q.x, q.y)); if (!spots.length) return null;
       const q = spots.sort((a, b) => dist(a, to) - dist(b, to))[0]; g = { x: q.x, y: q.y, a: 0 }; h.on = true; h.touch = h.held = 0;
     }
     if (regionOf(g) !== regionOf(to) && !s.sniff) { leave(HUNT.door); return null; }                // it goes through the house to where its prey is
@@ -250,12 +250,12 @@
     h.calm += dt; const watched = seen(g.x, g.y); if (watched) { h.held = (h.held || 0) + dt; if (h.held > HUNT.held) { leave(HUNT.back); return null; } }
     else {                                                                        // the longer it has caught nobody, the bolder it gets; while somebody works for it, it takes its time
       const v = fl ? FLINCH.speed : HUNT.speed[s.n] * LEVELS[s.options.level].ghost * (s.haunted.some(Boolean) ? 0.7 : 1) * Math.min(1.8, 0.8 + 0.3 * h.calm / 15000) * (angry ? 1.7 : 1); let go = Math.min(3.4, v) * dt / 1000, tr = world.trail[h.prey], k = 0;
-      while (go > 0 && dist(g, to) > HUNT.reach * 0.75 && k++ < 40) {             // the newest footstep within one stride is a short cut; far from every footstep it goes straight, which nobody sees
+      while (go > 0 && dist(g, to) > HUNT.reach * 0.75 && k++ < 40) {             // the newest footstep within one stride is a short cut; far from every footstep it takes the shortest way. It never walks through a table or a pillar
         let q = null; for (let i = tr.length - 1; i >= 0 && !q; i--) { const d = dist(tr[i], g); if (d < 1.1 && d > 0.02 && !(h.last >= tr[i].t)) q = tr[i]; } if (dist(g, to) < 1.4 || !q) q = to; else h.last = q.t;
-        const d = dist(g, q); if (d < 1e-6) break; const step = Math.min(go, d), x = g.x + (q.x - g.x) * step / d, y = g.y + (q.y - g.y) * step / d; if (seen(x, y)) break; g.a = Math.atan2(q.x - g.x, q.y - g.y); g.x = x; g.y = y; go -= step;
+        const own = q === to; q = LAND.toward(regionOf(g), g, q); const d = q ? dist(g, q) : 0; if (d < 1e-6) { if (own) break; continue; } const step = Math.min(go, d), x = g.x + (q.x - g.x) * step / d, y = g.y + (q.y - g.y) * step / d; if (seen(x, y)) break; g.a = Math.atan2(q.x - g.x, q.y - g.y); g.x = x; g.y = y; go -= step;
       }
     }
-    const by = prey.find(i => dist(P(i), g) < HUNT.reach); h.touch = by !== undefined && !watched ? (h.touch || 0) + dt : 0; h.at = by; if (by !== undefined) g.a = Math.atan2(P(by).x - g.x, P(by).y - g.y);
+    const by = prey.find(i => dist(P(i), g) < HUNT.reach && (!fl || i === fl.seat)); h.touch = by !== undefined && !watched ? (h.touch || 0) + dt : 0; h.at = by; if (by !== undefined) g.a = Math.atan2(P(by).x - g.x, P(by).y - g.y);
     return lift(s, world, g);
   }
   /* On every phone it lifts its lantern just after the friend it looks like there. */
