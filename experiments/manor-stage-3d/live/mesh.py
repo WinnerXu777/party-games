@@ -87,8 +87,27 @@ def volume(V, T, N, q, n):
     gap = np.linalg.norm(np.stack([add(g[:, i]) for i in range(3)], 1), axis=1); vol = add(((mid - c[q]) * g).sum(1)) / 6; return (gap < 0.02 * area) & (np.abs(vol) > 1e-3 * (area / 2) ** 1.5), vol      # the arrows of a closed shape add up to nothing
 
 
+def small(d, size, low=-1e9):
+    """Which triangles belong to a connected shape no longer than this, and nowhere lower than `low`?"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    P, T = d["pos"], d["tri"]; _, w = np.unique(np.round(P * 1e5).astype(np.int64), axis=0, return_inverse=True); t = w.ravel()[T]; c, l = connected_components(coo_matrix((np.ones(len(t) * 2), (t[:, :2].T.ravel(), t[:, 1:].T.ravel())), shape=(w.max() + 1,) * 2), directed=False)
+    q = l[t[:, 0]]; lo, hi = np.full((c, 3), 1e9), np.full((c, 3), -1e9); [(np.minimum.at(lo, q, P[T[:, i]]), np.maximum.at(hi, q, P[T[:, i]])) for i in range(3)]; return (((hi - lo).max(1) < size) & (lo[:, 2] > low))[q]
+
+
+def near_seen(V, T, i, s):
+    """Of the triangles i: which belong to a connected shape (by place, not by point) that is seen somewhere?"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    t = T[i]; u, w = np.unique(np.round(V[t.ravel(), :3] * 1e5).astype(np.int64), axis=0, return_inverse=True); t = w.reshape(-1, 3); c, l = connected_components(coo_matrix((np.ones(len(t) * 2), (t[:, :2].T.ravel(), t[:, 1:].T.ravel())), shape=(len(u),) * 2), directed=False); q = l[t[:, 0]]; out = np.zeros(len(T), bool); out[i] = (np.bincount(q, s[i], c) > 0)[q]; return out
+
+
+def turn(p):
+    """A template that was modelled inside out."""
+    closed, vol = volume(p["pos"], p["tri"].astype(np.int64), p["nor"][p["tri"]].sum(1), np.zeros(len(p["tri"]), int), 1)
+    if closed[0] and vol[0] < 0: p["nor"] = -p["nor"]
+
+
 def main():
-    ap = argparse.ArgumentParser(); [ap.add_argument(f, required=True) for f in ("--raw", "--tex", "--rules", "--node", "--out")]; ap.add_argument("--walk", help="walk.json: leave out what nobody can see"); ap.add_argument("--parts", help="<room>_parts.json: what can move"); ap.add_argument("--materials", help="a room's own materials, laid over materials.json"); o = ap.parse_args()
+    ap = argparse.ArgumentParser(); [ap.add_argument(f, required=True) for f in ("--raw", "--tex", "--rules", "--node", "--out")]; ap.add_argument("--walk", help="walk.json: leave out what nobody can see"); ap.add_argument("--parts", help="<room>_parts.json: what can move"); ap.add_argument("--materials", help="a room's own materials, laid over materials.json"); ap.add_argument("--beside", help="room.npz of the room next door: it keeps light away and hides things, but is not drawn"); o = ap.parse_args()
     layers = json.load(open(os.path.join(o.tex, "layers.json"))); mats = {k: m for k, m in materials(o.materials).items() if m["col"] in layers["col"]}; names = list(mats); rules = json.load(open(o.rules)); metres = np.array([layers["metres"].get(mats[n]["col"], 1.0) * mats[n].get("scale", 1.0) for n in names]); tiling = np.array([not mats[n].get("art") for n in names])
     rule = lambda k: next((r for r in rules["pieces"] if re.match(r[0], k)), [".", 0.004, 0.6]); pieces = {}
     for f in sorted(glob.glob(os.path.join(o.raw, "*.npz"))):
@@ -98,9 +117,12 @@ def main():
         bad = [m for m in d["mats"] if str(m) not in mats]; ids = np.array([names.index(str(m)) if str(m) in mats else -1 for m in d["mats"]] or [-1]); keep = ids[d["mat"]] >= 0
         if bad: print("left out", k, bad)
         if not keep.any(): continue
-        if "crop" in rules and re.match(rules["crop"][0], k): c = d["pos"][d["tri"]].mean(1); b = rules["crop"][1]; keep &= (c[:, 0] > b[0]) & (c[:, 0] < b[2]) & (c[:, 1] > b[1]) & (c[:, 1] < b[3])
+        for r in ([rules["crop"]] if "crop" in rules else []) + rules.get("crops", []):                                                          # keep only what lies in this box, or with "out" what lies outside
+            if re.match(r[0], k): c = d["pos"][d["tri"]].mean(1); b = r[1]; keep &= ((c[:, 0] > b[0]) & (c[:, 0] < b[2]) & (c[:, 1] > b[1]) & (c[:, 1] < b[3])) != (r[2:] == ["out"])
         d["tri"], d["mat"] = d["tri"][keep], ids[d["mat"][keep]]; d.update(error=err, nw=min(0.02, err * 4), art=not tiling[d["mat"]].any()); pieces[k] = d
-    simplify(pieces, o.node, {i: mats[n]["loose"] for i, n in enumerate(names) if "loose" in mats[n]}); [narrow(p) for p in pieces.values() if len(p["tri"])]; VV, TT, MM, LL, OO, off = [], [], [], [], [], 0; bits, where = [], []; rng = np.random.default_rng(4)
+        for r in rules.get("small", []):                                                                                                        # small thin things joined to a big object, such as petals on a bridge post, become "<object>_small" with a finer rule of their own
+            if re.match(r[0], k) and len(d["tri"]): m = small(d, *r[1:]); pieces[k + "_small"] = dict(d, tri=d["tri"][m], mat=d["mat"][m], error=(e := rule(k + "_small")[1]), nw=min(0.02, e * 4)); d["tri"], d["mat"] = d["tri"][~m], d["mat"][~m]
+    simplify(pieces, o.node, {i: mats[n]["loose"] for i, n in enumerate(names) if "loose" in mats[n]}); [narrow(p) for p in pieces.values() if len(p["tri"])]; [turn(p) for p in pieces.values() if len(p["tri"]) and len(p["M"]) > 1]; VV, TT, MM, LL, OO, off = [], [], [], [], [], 0; bits, where = [], []; rng = np.random.default_rng(4)
     for oi, (k, p) in enumerate(pieces.items()):
         if not len(p["tri"]): continue
         uv = texture(p, metres, tiling); t = p["tri"].ravel(); key = np.column_stack([t, np.round(uv.reshape(-1, 3) * 2048).astype(np.int64), np.repeat(p["mat"], 3)]); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); vi = t[first]; T = inv.reshape(-1, 3)
@@ -116,13 +138,19 @@ def main():
     parts = []
     if o.parts: of, parts = collect(bits, json.load(open(o.parts)), names, json.load(open(own)) if os.path.exists(own := os.path.join(o.raw, "things.json")) else None); wh = np.concatenate(where); V[:, 11] = np.where(wh >= 0, of[wh], 0); print(len(parts), "things that can move,", f"{(V[T[:, 0], 11] > 0).sum():,} triangles")
     if o.walk and rules.get("turn") != "groups":                                                                                                                                    # pieces modelled inside out are turned: nobody may see the back of a surface. A closed shape is judged by its volume, an open one by the side that visitors see
-        N3 = V[T, 3:6].sum(1); f = seen(V[:, :3], T, o.walk, 14, N3); wh = np.concatenate(where); q = wh[T[:, 0]]; k = q >= 0; n = np.bincount(q[k], f[k], len(bits)); a = np.bincount(q[k], np.abs(f[k]), len(bits)); closed, vol = volume(V, T[k], N3[k], q[k], len(bits)); bad = np.where(closed, vol < 0, (a > 3) & (n < -0.5 * a)); w2 = np.append(bad, False)[wh]; V[w2, 3:6] *= -1; print(bad.sum(), "pieces were inside out")
+        N3 = V[T, 3:6].sum(1); f = seen(V[:, :3], T, o.walk, 14, N3); wh = np.concatenate(where); q = wh[T[:, 0]]; k = q >= 0; n = np.bincount(q[k], f[k], len(bits)); a = np.bincount(q[k], np.abs(f[k]), len(bits)); closed, vol = volume(V, T[k], N3[k], q[k], len(bits)); bad = np.where(closed, vol < 0, (a > 3) & (n < -0.5 * a)); bad &= ~np.array([any(r[2:] == ["out"] and re.match(r[0], k) and min(abs(v - w) for v in (lo[0], hi[0]) for w in (r[1][0], r[1][2])) < 1.3 for r in rules.get("crops", [])) for k, lo, hi, _ in bits]); w2 = np.append(bad, False)[wh]; V[w2, 3:6] *= -1; print(bad.sum(), "pieces were inside out")      # a piece cut through at the edge of a crop is no longer closed, so its volume says nothing
     elif o.walk:                                                                                                                                  # "turn": "groups" in the rules: every connected piece of surface by itself, for a room whose pieces disagree within themselves (Ancestral Hall)
         N3 = V[T, 3:6].sum(1); f = seen(V[:, :3], T, o.walk, 60, N3); from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; c, wh = connected_components(coo_matrix((np.ones(len(T) * 2), (T[:, :2].T.ravel(), T[:, 1:].T.ravel())), shape=(len(V),) * 2), directed=False); q = wh[T[:, 0]]; n = np.bincount(q, f, c); a = np.bincount(q, np.abs(f), c); bad = (a > 3) & (n < -0.5 * a); V[bad[wh], 3:6] *= -1; print(bad.sum(), "faces or groups of faces were inside out")
     g = np.cross(V[T[:, 1], :3] - V[T[:, 0], :3], V[T[:, 2], :3] - V[T[:, 0], :3]); T = np.where(((g * V[T, 3:6].sum(1)).sum(1) < 0)[:, None], T[:, ::-1], T)
     full = (V[:, :3].astype(np.float32), T.astype(np.uint32), np.concatenate(MM).astype(np.int32), V[T[:, 0], 11])
     no = np.array([bool(mats[n].get("cut")) for n in names])[full[2]] | np.array([False] + [bool(p.get("hidden")) for p in parts])[np.round(full[3]).astype(int)]; full = (full[0], *(a[~no] for a in full[1:]))      # cobwebs, and what starts out of sight, keep no light away
-    if o.walk: mv = V[T[:, 0], 11] > 0; s = mv.copy(); s[~mv] = seen(V[:, :3], T[~mv], o.walk);       # things that move stay whole, and what lies behind them stays too
+    if o.beside:
+        b = np.load(o.beside); assert [str(x) for x in b["names"]] == names[:len(b["names"])], "both rooms need the same materials first"; bV, bT = b["solidV"], b["solidT"]; own = np.zeros(len(bT), bool)
+        for x0, y0, x1, y1 in rules.get("instead", []): own |= ((bV[:, 0] > x0) & (bV[:, 0] < x1) & (bV[:, 1] > y0) & (bV[:, 1] < y1))[bT].all(1)      # what this part draws instead of the room next door: the page gives the same boxes to loadRoom as `without`
+        bT = bT[~own]; full = (np.vstack([full[0], bV]), np.vstack([full[1], bT + np.uint32(len(full[0]))]), np.concatenate([full[2], b["solidM"][~own]]), np.concatenate([full[3], np.zeros(len(bT))]))
+    if o.walk: mv = V[T[:, 0], 11] > 0; s = mv.copy(); s[~mv] = seen(V[:, :3], T[~mv], o.walk) if not o.beside else seen(np.vstack([V[:, :3], bV]), np.vstack([T[~mv], bT.astype(T.dtype) + len(V)]), o.walk)[:(~mv).sum()];       # things that move stay whole, and what lies behind them stays too
+    if o.walk and rules.get("small"): i = np.isin(W // 1000, [j for j, k in enumerate(keys) if k.endswith("_small")]); s |= near_seen(V, T, i, s)      # small carved things stay whole when any of it is seen: a missing leaf shows as a hole
+    if o.walk and rules.get("always"): s |= np.array([bool(re.match(rules["always"], k)) for k in keys])[W // 1000]      # large and simple surfaces that fill the ground behind everything: a chance look may miss them
     if o.walk: T, W, L = T[s], W[s], L[s]; print(f"{n0:,} triangles, {s.sum():,} can be seen")
     P = V[T, :3]; e = np.linalg.norm(P - np.roll(P, -1, 1), axis=2).max(1); h = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) / np.maximum(e, 1e-9); L = np.where(h < 0.07, 99.0, L)   # slivers do not ask for more points
     V, T, W = split(V, T, W, L); M = W % 1000; after = np.bincount(W // 1000, minlength=len(keys)); report = [(int(after[i]), k, len(pieces[k]["M"]), int(before[i])) for i, k in enumerate(keys)]

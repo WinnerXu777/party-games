@@ -5,7 +5,12 @@ An experiment: the Midnight Manor Opera Stage courtyard as a Street-View-style t
 drag to look around. You collide with tables, pillars, railings and walls, climb the stage steps, and cross the bridges.
 The chips and the mini-map glide you somewhere in one tap.
 
-How it works: it is not a 3D model of the stage. There are 33 viewpoints, each a path-traced 360° Cycles render **plus a depth map of the
+**Two looks.** `live` is what the page starts with: the courtyard, the stage and the garden as real 3D with scanned materials, drawn live (`manor.js`; how it is made is in [ROOMS.md](ROOMS.md)).
+Nothing tears when you step sideways, the ponds mirror the bridges, and the trees and railings throw moon shadows. `pictures` is the older way described below; the page
+uses it by itself when the 3D cannot be loaded. `?look=pictures` and `?look=live` switch, and the page remembers the choice. The first visit loads about 27 MB, and it stays on the device. On a slow phone the page first lowers the sharpness, then draws rougher shapes nearby, then stops mirroring the bridges.
+Test: `node experiments/manor-stage-3d/check.js [folder for pictures]`.
+
+How the pictures work: it is not a 3D model of the stage. There are 33 viewpoints, each a path-traced 360° Cycles render **plus a depth map of the
 same view** (`panos/v2/pano_<id>.webp` and `panos/v2/depth_<id>.webp`). The viewer turns each picture into real geometry: every depth sample is a
 small patch of surface at its own distance, joined to its neighbours only where they belong to the same surface (`sharedDepth` in `tour.js`
 decides that when a viewpoint loads). So when you step away from where a picture was taken it parallaxes correctly and outlines stay sharp.
@@ -30,6 +35,8 @@ Open it over a local server (it uses ES modules): `python3 -m http.server 8000` 
 | | |
 |---|---|
 | `index.html`, `tour.bundle.js` | The page and the one script it loads. `tour.bundle.js` is built from `tour.js` + three.js (MIT, licence kept in the file) with `npm i && npm run build`. No external hosts except Google Fonts. |
+| `manor.js`, `live/`, `web/` | The real 3D: what the tour loads, the tools and shaders, and the finished files. Files under `web/*/v1/` stay on the visitor's device for good, so a changed set needs a new folder (`v2`). |
+| `check.js` | Plays through the page in a simulated phone browser. |
 | `audio.js` | The procedural soundscape (also bundled into `tour.bundle.js`). |
 | `panos/v2/pano_<id>.webp` | Equirect colour images (WebP q80, 4096 wide; phones scale them to 3072), one per viewpoint. Image centre = north, right = east. |
 | `panos/v2/depth_<id>.webp` | The matching distance map: 1024×512 lossless WebP, R = high byte, G = low byte of t, distance = 0.25 · 480^t metres (t = 1 is the sky). Made by `opera_stage/build.py --depth` and `pack_depth.py`. |

@@ -1,11 +1,13 @@
 """Take the pieces of a manor scene that a visitor can come near, as plain triangle arrays for the live version.
 
-    python export.py SCENE.blend RAW
+    python export.py SCENE.blend RAW [RULES.json]
 
 Objects made with Builder.part() (blender/opera_stage/kit.py) are things of their own: things.json lists them with their hinges. Hidden ones, such as the shards of a vase, are exported too.
+RULES.json can hold "export", to take another part of the same scene as a room of its own (garden.json): `only` which objects, `beyond` [names, box]: of these only what lies outside the box,
+`near` [names, boxes]: of these only what lies in one of the boxes.
 """
 import bpy, sys, os, re, json, numpy as np
-BLEND, OUT = sys.argv[-2:]
+RULES = json.load(open(sys.argv.pop())).get("export") if sys.argv[-1].endswith(".json") else None; BLEND, OUT = sys.argv[-2:]
 bpy.ops.wm.open_mainfile(filepath=BLEND); things = {o.name: json.loads(o["thing"]) for o in bpy.data.objects if "thing" in o}
 for k in things: bpy.data.objects[k].hide_viewport = False
 dg = bpy.context.evaluated_depsgraph_get(); os.makedirs(OUT, exist_ok=True)
@@ -40,7 +42,13 @@ for i in dg.object_instances:
     o = i.object
     if o.type != "MESH" or not len(o.data.polygons): continue
     k = o.original.name; par = i.parent.original.name if i.parent else ""; M = np.array(i.matrix_world)
-    if k.startswith("tpl_"):
+    if RULES:
+        n, x, y = par or k, M[0, 3], M[1, 3]; far, near = RULES.get("beyond"), RULES.get("near")
+        if not re.match(RULES["only"], n): continue
+        if par and far and re.match(far[0], n) and far[1][0] < x < far[1][2] and far[1][1] < y < far[1][3]: continue
+        if par and near and re.match(near[0], n) and not any(b[0] < x < b[2] and b[1] < y < b[3] for b in near[1]): continue
+        inst.setdefault(k, []).append(M)
+    elif k.startswith("tpl_"):
         if re.match(r"^(far_hall|turf|camellia|pine_|bamboo|willow|maple|reeds|lotus|lilyturf|boulders)", par) and not par.startswith("kerb"): continue
         x, y = M[0, 3], M[1, 3]
         if par.startswith("garden_walls") and (abs(x) > 17 or y > 13 or y < -13): continue
