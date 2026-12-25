@@ -21,8 +21,8 @@ function night(k, seed, o) {
 const inHouse = (k, seed, o) => night(k, seed, o).search();
 
 test("outfits instead of names: all different, dealt anew each night, and an outline in the dark never points at one person", () => {
-  const O = require("./outfits.js"), rng = dice(4), all = new Set(), split = new Set(); for (let i = 0; i < 400; i++) for (const k of [2, 3, 4]) { const o = O.deal(k, rng); assert.equal(new Set(o).size, k); assert(o.every(x => x < 4), "no headdress before the figures have one"); all.add(o[0]); } assert.equal(all.size, 4); assert.equal(O.most(), 4); assert.deepEqual(night(3, 5).s.outfits.length, 3);
-  O.READY.hats = true; try { for (let i = 0; i < 400; i++) for (let k = 2; k <= 8; k++) { const o = O.deal(k, rng), f = o.filter(x => x < 4).length; assert.equal(new Set(o).size, k); assert(k <= 4 ? f === 0 || f === k : f >= 2 && k - f >= 2, k + ": " + o); split.add(k + "/" + f); o.forEach(x => assert(W[O.outfit(x).word])); } } finally { O.READY.hats = false; } assert(split.has("6/2") && split.has("6/4") && split.has("8/4"));
+  const O = require("./outfits.js"), rng = dice(4), all = new Set(), split = new Set(); assert.equal(O.most(), 8); O.READY.hats = false; try { for (let i = 0; i < 400; i++) for (const k of [2, 3, 4]) { const o = O.deal(k, rng); assert.equal(new Set(o).size, k); assert(o.every(x => x < 4), "no headdress before the figures have one"); all.add(o[0]); } assert.equal(all.size, 4); assert.equal(O.most(), 4); assert.deepEqual(night(3, 5).s.outfits.length, 3); } finally { O.READY.hats = true; }
+  for (let i = 0; i < 400; i++) for (let k = 2; k <= 8; k++) { const o = O.deal(k, rng), f = o.filter(x => x < 4).length; assert.equal(new Set(o).size, k); assert(k <= 4 ? f === 0 || f === k : f >= 2 && k - f >= 2, k + ": " + o); split.add(k + "/" + f); o.forEach(x => assert(W[O.outfit(x).word] && W[O.outfit(x, true).word])); } assert(split.has("6/2") && split.has("6/4") && split.has("8/4"));
 });
 
 for (const k of [2, 3, 4, 5, 6, 7, 8]) test(k + " players: three watches, one task each, then the bar, and home", () => {

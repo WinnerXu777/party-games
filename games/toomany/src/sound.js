@@ -4,7 +4,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const SCALE = [146.83, 164.81, 185, 220, 246.94, 293.66, 329.63, 369.99, 440, 493.88, 587.33];
 
 export function createSound() {
-  let ctx = null, master, dry, wet, wind, cric, drone, droneG, noise, KS = {}, soft = false, on = true, me = { x: 0, y: 0, yaw: 0 }, cricTimer = 0, lub = 0, beat = 0, tuneAt = 0, tuneTo = 0, air = 1, music, last = 4;
+  let ctx = null, master, dry, wet, wind, cric, drone, droneG, noise, KS = {}, soft = false, on = true, me = { x: 0, y: 0, yaw: 0 }, cricTimer = 0, lub = 0, beat = 0, tuneAt = 0, tuneTo = 0, air = 1, music, last = 4; const files = {};
   const now = () => ctx.currentTime, ok = () => ctx && ctx.state === 'running' && on;
   const ramp = (p, v, s) => { p.cancelScheduledValues(now()); p.setValueAtTime(p.value, now()); p.linearRampToValueAtTime(v, now() + s); };
   function buildNoise(sec) { const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
@@ -52,6 +52,12 @@ export function createSound() {
     mood(tension, crickets, s = 2) { if (!ctx) return; ramp(music.gain, 0.34 * tuneTo * air * air, s); crickets *= air; ramp(wind.gain, (0.10 + 0.10 * tension) * (0.12 + 0.88 * air), s); ramp(droneG.gain, (0.012 + 0.16 * tension * tension) * air, s); ramp(cric.gain, crickets * 0.028, crickets ? s : 0.12); },
     silence(s = 0.05) { if (!ctx) return; [wind, droneG, cric, music].forEach(g => ramp(g.gain, 0, s)); beat = 0; },
     heart(v) { beat = v; },
+    /* a recorded sound. fade: after so many seconds it is taken away. Gives back a function that stops it. load: only fetch it, for later */
+    file(url, fade = 0, load = false) {
+      const get = files[url] || (files[url] = fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); }).catch(() => null)); if (load) return () => {}; let s = null, g = null, over = false;
+      get.then(b => { if (!b || over || !ok()) return; const start = q => { files[url] = Promise.resolve(q); if (over) return; s = ctx.createBufferSource(); g = ctx.createGain(); s.buffer = q; s.connect(g); g.connect(dry); s.start(); if (fade) { g.gain.setValueAtTime(1, now() + fade); g.gain.linearRampToValueAtTime(0, now() + fade + 0.6); } }; if (b instanceof AudioBuffer) start(b); else ctx.decodeAudioData(b).then(start, () => {}); });
+      return () => { over = true; if (s && g) { g.gain.cancelScheduledValues(0); ramp(g.gain, 0, 0.1); s.stop(now() + 0.6); } };
+    },
     drum(at, vel = 1, when = 0) { if (!ok()) return; const t = now() + when + 0.01, o = hear(at, vel * 1.1); tone(o, t, 'sine', 128, 58, 0.55, 1); tone(o, t, 'triangle', 210, 90, 0.10, 0.4); hiss(o, t, 'lowpass', 900, 200, 0.7, 0.07, 0.5); },
     gong(at, vel = 1, when = 0) { if (!ok()) return; const t = now() + when + 0.01, o = hear(at, vel * 0.5, 0.6); [[196, 1], [271, .7], [388, .6], [533, .45], [742, .35], [1011, .2]].forEach(([f, a], i) => tone(o, t, 'sine', f * 1.015, f, 2.4 - i * 0.25, a * 0.5, 0.006)); hiss(o, t, 'bandpass', 2600, 1200, 0.8, 0.25, 0.35); },
     pluck(i, at, vel = 1, when = 0) { if (!ok()) return; const s = ctx.createBufferSource(), o = hear(at, vel); s.buffer = string(SCALE[i % SCALE.length]); s.connect(o); s.start(now() + when + 0.01); },

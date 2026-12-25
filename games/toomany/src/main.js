@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { createHouse, LIGHT, LAMPS, EYE, clamp, wrap, lerp, reduce } from './house.js';
 import { operaStage } from './opera-stage.js';
+import { createCatch } from './caught.js';
 import { figure, gateDoor, placeCards, audience, stranger, cloth, paper, halo, picture } from './cast.js';
 import { createSound } from './sound.js';
 import { createDirector } from './director.js';
@@ -25,8 +26,8 @@ const WEAR = window.TooManyOutfits;
 const q = new URLSearchParams(location.search), sound = createSound();
 let house, game = null, v = null, me = null, crew = [], people = [], ghost = null, gate, cards, front, spook, hand, faces, marks, things, incense, about = null, box, heads;
 let raised = false, phase = '', phaseAt = 0, darkUntil = 0, sent = '', sentAt = 0, inside = false, over = false, soft = false;
-const now = () => performance.now(), real = i => (game ? game.names[i] : ''), wear = i => WEAR.outfit(v.outfits[i]), wearName = i => T(wear(i).word), name = i => (!game || !v ? '' : v.phase === 'over' ? real(i) : wearName(i)),      // name: what the others may call somebody. Until the night is over that is only an outfit
-   mineOut = () => !!v && me !== null && v.out[me] || now() < darkUntil;
+const now = () => performance.now(), real = i => (game ? game.names[i] : ''), wear = i => WEAR.outfit(v.outfits[i], v.n < 5), costume = i => [crew[i].cloth, wear(i).hat], wearName = i => T(wear(i).word), name = i => (!game || !v ? '' : v.phase === 'over' ? real(i) : wearName(i)),      // name: what the others may call somebody. Until the night is over that is only an outfit
+   mineOut = () => !!v && me !== null && v.out[me] && !catching || now() < darkUntil;
 
 const zh = () => !!L && L.get() === 'zh'; let skew = 0; const serverNow = () => Date.now() + skew, left = () => (v ? Math.max(0, v.ends - serverNow()) : 0), clock = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };      // the night runs on the server's time
 
@@ -140,7 +141,7 @@ function doorLamps() {
 /* ---- the hunt: it comes for you while nobody looks. Its steps can be heard, and the heart beats when it is close and out of sight. */
 let director = null, sawIt = false;
 function hunted(eye, dt) {
-  if (!v || !v.hunting || me === null) return; const others = people.filter(live), near = Math.min(99, ...others.map(f => gap(f, eye.x, eye.y)));
+  if (!v || !v.hunting || me === null) return; if (!asked && !live(ghost)) prepare(); const others = people.filter(live), near = Math.min(99, ...others.map(f => gap(f, eye.x, eye.y)));
   if (!director) director = createDirector({ now, sound, spook, redraw: drawList, floorZ: H.floorZ, standable: H.standable, soft: () => soft });
   director.frame({ eye, yaw: cam.yaw, dt, moving: my.walk > 0.25, near, working: mineNow().length > 0, on: !scene && !mineOut() && now() > doorBusy && quietFor() > 12000 && !(live(ghost) && gap(ghost, eye.x, eye.y) < 5) });
   if (!sawIt && live(ghost) && !scene && !v.haunted && gap(ghost, eye.x, eye.y) < 13 && toward(ghost) < 0.45) { sawIt = true; say(T('huntOn'), 6000); }
@@ -151,13 +152,22 @@ const shock = (vel, kind) => { shockAt = now(); if (director) director.rest(2000
 /* It stands in front of you, and then it is dark. The wind and a friend's breath do the same, so that a scream proves nothing; only the words afterwards differ. */
 function frightened(owned) {
   const after = () => { black(0); endScene(); setTask(); if (!owned) say(T('outMine'), 6000); }; if (director) director.rest(20000); sound.silence(0.02);
+  if (caught) {                                                                    // the catch (caught.js): the same for everybody, whether it was the ghost, the wind or a friend's breath, so that a scream proves nothing
+    const c = caught, end = c.END * 1000, off = sound.file(c.SOUND, soft ? 5.8 : 0); ghost.dress('', ...costume(v.copyAs === null ? people[0].seat : v.copyAs)); stop = () => { catching = null; off(); c.stop(); };
+    play(t => { if (catching) { my.still = true; if (c.step(t / 1000)) return; catching(); black(1); my.still = true; } if (owned) youAre(t - end, after); else { black(clamp(1 - (t - end - 700) / 900, 0, 1)); if (t > end + 1700) after(); } }); catching = stop; return;
+  }
   play(t => {
     my.still = true; if (!soft) { if (t < 420) black(clamp(t / 90, 0, 1)); cue(420, t, () => { face(0.70); shock(1, 0); }); if (t >= 420 && t < 1050) { black(0); face(0.68 - 0.20 * (t - 420) / 630 + 0.008 * Math.sin(t * 0.4)); H.post.uFear.value = 1; } } else cue(0, t, () => sound.whisper({ side: 0 }, 0.9, 9));
     cue(1050, t, () => { spook.on = false; LIGHT.lamp.value[1].w = 0; drawList(); black(1); sound.silence(0.05); });
     if (!owned) { if (t > 1700) black(clamp(1 - (t - 1700) / 900, 0, 1)); cue(2700, t, after); return; }
-    cue(1900, t, () => words(T('youAre'))); cue(4300, t, () => words(T('youAre'), T('youAre2'))); cue(6900, t, () => words(T('youAre'), T('youAre2'), T('youAre3'))); cue(2100, t, () => sound.whisper({ side: -1 }, 0.8, 12)); cue(4500, t, () => sound.whisper({ side: 1 }, 0.8, 12)); cue(10800, t, () => { words(); after(); });
+    youAre(t - 1300, after);
   });
 }
+/* the night is not lost for whoever reads this */
+function youAre(t, after) { black(1); my.still = true; cue(600, t, () => words(T('youAre'))); cue(3000, t, () => words(T('youAre'), T('youAre2'))); cue(5600, t, () => words(T('youAre'), T('youAre2'), T('youAre3'))); cue(800, t, () => sound.whisper({ side: -1 }, 0.8, 12)); cue(3200, t, () => sound.whisper({ side: 1 }, 0.8, 12)); cue(9500, t, () => { words(); after(); }); }
+/* The catch has to fetch what is under the cloth, so it is made ready as soon as the hunt begins. Until it is there, or if it cannot be loaded, the face of before does */
+let caught = null, catching = null, asked = false;
+function prepare() { if (asked || me === null) return; asked = true; ghost.dress('', ...costume(people[0].seat)); sound.file('people/v2/catch.mp3', 0, true); createCatch({ H, ghost, spook, redraw: drawList, dark: on => { darkUntil = on ? now() + 60000 : 0; }, soft }).then(c => { caught = c; }).catch(e => { console.warn('no catch:', e.message); }); }
 function words(...l) { const el = $('words'); el.hidden = !l.length; el.innerHTML = l.map((x, i) => `<p class="${i === l.length - 1 ? 'new' : ''}">${esc(x)}</p>`).join(''); }
 /* How much of the house has gone quiet, 0 to 1. It begins a long way off, so that you feel it before you know what it is: the music thins, the picture dims, then only a heart is left. */
 /* how near it is, from 0 to 1: the music of the ghost, the picture and your heart all follow it */
@@ -219,7 +229,7 @@ function heard(kind, d) {                                                       
   if (kind !== 'where' || !house || !v || film || phase === 'bar' || phase === 'fall') return; const here = new Set(); if (d.t) { const k = d.t - Date.now(); skew = !skew || Math.abs(k - skew) > 1500 ? k : skew + (k - skew) * 0.1; }
   for (const [seat, x, y, a, r] of d.f) { const f = people.find(z => z.seat === seat); if (!f || v.away[seat]) continue; here.add(seat); if (!f.on) { f.fresh = true; f.on = true; } f.move(x, y, a); f.tup = r; }
   for (const f of people) if (f.on && !here.has(f.seat)) f.hide(); if (over) return;
-  if (d.g && v.copyAs !== null && v.hunting) { const [x, y, a, r, lit] = d.g; if (!ghost.on) { ghost.fresh = true; ghost.on = true; } ghost.move(x, y, a); ghost.tup = r; ghost.wantLit = !!lit; ghost.tagged = !!lit; ghost.dress('', crew[v.copyAs].cloth); } else if (ghost.on) ghost.hide();
+  if (catching) { /* it is busy with you */ } else if (d.g && v.copyAs !== null && v.hunting) { const [x, y, a, r, lit] = d.g; if (!ghost.on) { ghost.fresh = true; ghost.on = true; } ghost.move(x, y, a); ghost.tup = r; ghost.wantLit = !!lit; ghost.tagged = !!lit; ghost.dress('', ...costume(v.copyAs)); } else if (ghost.on) ghost.hide();
   const e = d.e || {}; seen = (e.m || []).map(([id, who, k, x, y, z, p, wet, step]) => ({ id, who, task: E.KINDS[k], x, y, z, p, wet, step })); aimed = e.p || null; things.prints(e.k || [], H.floorZ); things.glimmer(e.s || []); scent = e.s || []; (e.v || []).forEach(i => { shiver[i] = now() + 700; }); painted(); aiming(); drawList();
 }
 /* what is painted where: signs in somebody's light, and a small golden seal on everything that has been finished */
@@ -285,11 +295,11 @@ function oddities(eye) {
 
 /* ---------------------------------------------------------------- the big moments. A scene is a function of the milliseconds since it began. */
 let scene = null, sceneAt = 0, cues = [], peeking = false, frozen = null; const sceneTime = () => (frozen === null ? now() - sceneAt : Math.min(frozen, now() - sceneAt));      // frozen: tests stop a moment to take its picture
-function play(f) { if (peeking) unpeek(); scene = f; sceneAt = now(); cues = []; show(''); task('', ''); help(); $('life').hidden = $('aim').hidden = true; }
+function play(f) { if (catching) catching(); if (peeking) unpeek(); scene = f; sceneAt = now(); cues = []; show(''); task('', ''); help(); $('life').hidden = $('aim').hidden = true; }
 const cue = (ms, t, f) => { if (t >= ms && !cues.includes(ms)) { cues.push(ms); f(); } };
 const black = x => { H.post.uBlack.value = x; }, ahead = d => ({ x: my.x + Math.sin(cam.yaw) * d, y: my.y + Math.cos(cam.yaw) * d });
 const unpeek = () => { peeking = false; body.classList.remove('peek'); };
-function endScene() { scene = null; unpeek(); words(); black(0); LIGHT.murder.value = 0; LIGHT.lamp.value[1].w = 0; front.on = false; spook.on = false; quiet(false); my.still = my.sit = false; drawList(); H.dropLit(); setTask(); life(); }
+function endScene() { if (catching) catching(); scene = null; unpeek(); words(); black(0); LIGHT.murder.value = 0; LIGHT.lamp.value[1].w = 0; front.on = false; spook.on = false; quiet(false); my.still = my.sit = false; drawList(); H.dropLit(); setTask(); life(); }
 function face(d = 0.62) { const a = ahead(d); spook.put(a.x, a.y, my.z + EYE - 1.60 - my.low, cam.yaw + Math.PI, 2); spook.on = true; drawList(); LIGHT.lamp.value[1].set(a.x - Math.sin(cam.yaw) * 0.45, my.z + 0.95, -(a.y - Math.cos(cam.yaw) * 0.45), 0.9); }
 
 /* You put your head into a closet. What is in there is drawn from tonight's pool (scares.js); most of the time it is nothing. A shock is preceded by silence. */
@@ -372,8 +382,8 @@ function enter(p, first) {                                                      
 }
 function refresh(events, first) {
   pv = v; v = game.view(); me = game.watching ? null : game.me; crew = v.names.map((_, i) => ({ color: wear(i).ui, cloth: wear(i).cloth })); soft = v.options.scares === 'soft';
-  if (!people.length) { let slot = 1; people = v.names.map((_, i) => i).filter(i => i !== me).map(i => { const f = figure(slot++); f.seat = i; return f; }); ghost = figure(LAMPS - 1); ghost.flicker = false; ghost.seat = -1; gate = gateDoor(v.guests); furnish(v.seed, v.n); }
-  if (!bar) bar = createBar(); people.forEach(f => f.dress(v.phase === 'over' ? real(f.seat) : '', crew[f.seat].cloth));      // no name over anybody's head before the end
+  if (!people.length) { let slot = 1; people = v.names.map((_, i) => i).filter(i => i !== me).map(i => { const f = figure(slot++); f.seat = i; f.free = H.standable; return f; }); ghost = figure(LAMPS - 1); ghost.free = H.standable; ghost.flicker = false; ghost.seat = -1; gate = gateDoor(v.guests); furnish(v.seed, v.n); }
+  if (!bar) bar = createBar(); people.forEach(f => f.dress(v.phase === 'over' ? real(f.seat) : '', ...costume(f.seat)));      // no name over anybody's head before the end
   $('raise').classList.toggle('dead', me !== null && v.out[me]); painted(); story();
   if (v.phase === 'book' && !first) bookNow(); if (inside && !first && pv && v.fright > pv.fright && v.phase !== 'over') frightened(v.haunted && !pv.haunted); if (v.phase !== phase && inside) enter(v.phase, first);
   if (inside && !over) { for (const e of events || []) event(e); }
