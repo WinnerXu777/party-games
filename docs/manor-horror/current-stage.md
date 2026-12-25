@@ -26,6 +26,7 @@ Last updated: 25 December 2026.
 | `ag/round-eleven-counting-house` | Counting House 账房 | No |
 | `ag/round-eleven-rockery-grotto` | Rockery Grotto 假山 | No |
 | `round-eleven-family-house` | The empty family house 内宅 with files for the phone, the shared furniture and the tools for its rooms | No |
+| `round-eleven-living-room` | The living room 大堂 of the family house, furnished, with files for the phone | No |
 | `ag/round-eleven-characters` | The game with the new people (friends, the copy, the Stand-In) and how they are made | Yes |
 | `ag/round-eleven-tasks-brainstorm` | Antigravity's pool of task ideas, reviewed | Ideas only |
 | `ag/round-eleven-manor-plot`, `ag/round-eleven-two-houses` | Gemini's story drafts. Their reviews are on the game branch | Story used or kept for Two Houses |
@@ -47,6 +48,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 25 December 2026, `round-eleven-living-room` (89b0c10): the living room 大堂 of the family house is furnished, with files for the phone: 137,191 triangles, 2.0 MB and 0.9 MB of its own painted pictures. 82 things in objects.json, 15 hiding places. Everything that opens was moved through its whole way, every hiding place looked into, 1 m free between all doors. Seen only in a simulated phone browser. **Not tested:** a real phone, the room inside the game. Pictures: the Drive link in `living_room/README.md`. The shared tools of the family house got four small additions for the rooms (`round-eleven-family-house`, 8d9cd2b).
 - 2026-12-25, Antigravity, `ag/round-eleven-apothecary-plan` b927c64: B6 — `docs/manor-horror/antigravity-round-two-report.md`, one-page summary of all 13 Round Two commits, what could not be checked, and the three weakest points in this round. Document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-apothecary-plan` d574bc7: B5 — `docs/manor-horror/antigravity-apothecary-plan.md`, architectural and gameplay plan for the Apothecary (`药房`) anchored to verified Rockery Grotto tunnel (`51.20, 14.10, -0.84`), Counting House, and Ancestral Hall side-lane coordinates, hollow-backed hundred-drawer carrying idea, full `objects.md` checklist, 3 scares, 3 task steps, and cellar-fault self-audit. Checked by script; document only.
 - 2026-12-25, Antigravity, `round-eleven-cellar` 75a89f8: B4 — Step A cellar sample (`experiments/manor-stage-3d/blender/cellar/`: `build.py`, `check.py`, `README.md`, `view_trapdoor.png`, `view_arch.png`, `view_gaps.png`). Whole cellar in rough blockout with exact A3 measures + finished NW corner using 7 shared Poly Haven CC0 2K scans, glowing stage lantern visible through 30 mm slits & broken hole, nothing in back yard (`y <= 10.94`). Verified by `check.py` (235 meshes, 11,802 tris, `arch_door_h = 2.145 m`, split beam OK, carpet clear) and Cycles lantern renders; stopped at Step A awaiting review.
