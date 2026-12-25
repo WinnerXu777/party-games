@@ -8,7 +8,7 @@ An errand has two parts: **find the thing, then do something with it.** Nobody c
 
 "Breaks" means that a haunted player can get there first and destroy it, so that nobody can do that errand again tonight.
 
-**On `claude/project-thread-hbl56k` (25 December):** 37 errands in eight stories, in the courtyard, the stage, the garden, the Ancestral Hall, the family house and the grotto. The list that counts is `TASKS` and `STORIES` in `games/toomany/tasks.js`. Alone each takes longer, but it can be done.
+**On `claude/project-thread-hbl56k` (25 December):** 40 errands in eight stories, in the courtyard, the stage, the garden, the Ancestral Hall, the family house and the grotto. The list that counts is `TASKS` and `STORIES` in `games/toomany/tasks.js`. Alone each takes longer, but it can be done.
 
 ## Opera Stage and courtyard: can be played now
 

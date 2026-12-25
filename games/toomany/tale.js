@@ -8,7 +8,7 @@
   const words = {
     skip: ["Skip", "跳过"], skipped: ["Waiting for the others", "等其他人"], you: ["You", "你"],
     tale_hear: ["They say the old stage\nlights itself at midnight.", "听说那座老戏台，\n一到子时，自己会亮。"], tale_came: ["{n} of you came to see.", "你们来了{n}个人。"], tale_lamps: ["{n} lamps are lit.", "灯，亮了{n}盏。"],
-    n2: ["Two", "两"], n3: ["Three", "三"], n4: ["Four", "四"], n5: ["Five", "五"],
+    n2: ["Two", "两"], n3: ["Three", "三"], n4: ["Four", "四"], n5: ["Five", "五"], n6: ["Six", "六"], n7: ["Seven", "七"], n8: ["Eight", "八"], n9: ["Nine", "九"],
     tale_1: ["Long ago, the master of this house\nwas told he would die at midnight.", "从前，这宅子的老爷听人说，\n他会死在子时。"], tale_2: ["So he hired an actor nobody knew,\nto wear his face for one night.", "他就雇了个没人认识的戏子，\n替他戴一夜他的脸。"],
     tale_3: ["At midnight, something took\nthe wrong one.", "到了子时，有东西来了，\n抓错了人。"], tale_4: ["Nobody knew the actor’s name.\nIt got up again without a face.", "没人知道戏子叫什么。\n它没有脸，又站了起来。"],
     tale_5: ["Last winter, four friends came\nto see the stage.", "去年冬天，四个朋友\n来看这座戏台。"], tale_6: ["They had to find the mirror\nthe house had hidden.", "他们得找到\n宅子藏起来的铜镜。"], tale_7: ["Your own light shows you nothing.\nOnly a friend’s can.", "自己的灯，什么也照不出。\n只有朋友的灯可以。"],

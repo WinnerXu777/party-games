@@ -38,6 +38,7 @@
     servantBoy: { region: "hall", at: [42.2, 4.45, 2.0], r: 1.9 }, servantGirl: { region: "hall", at: [42.0, -0.45, 2.0], r: 1.7 }, passageLamp: { region: "hall", at: [46.0, 1.8, 2.15], r: 1.8 },
     well: { region: "house", at: [-2.45, 17.25, 1.45], r: 2.0 }, washing: { region: "house", at: [2.75, 17.0, 1.9], r: 1.8 }, dinner: { region: "house", at: [0, 25.55, 1.75], r: 1.9 }, clock: { region: "house", at: [0, 27.2, 2.05], r: 1.6 },
     portraitW: { region: "house", at: [-3.75, 24.05, 2.95], r: 2.2 }, portraitE: { region: "house", at: [3.75, 25.2, 2.95], r: 2.2 }, alleyLamp: { region: "house", at: [2.65, 31.4, 2.05], r: 1.8 },
+    bells: { region: "house", at: [-11.1, 29.05, 2.3], r: 2.5 }, vanity: { region: "house", at: [-4.35, 26.15, 1.6], r: 1.7 }, sleeper: { region: "house", at: [5.9, 25.9, 1.0], r: 1.9 },
     horse: { region: "house", at: [12.95, 26.12, 1.5], r: 1.8 }, puppets: { region: "house", at: [11.38, 28.9, 1.75], r: 1.9 }, drawing: { region: "house", at: [14.4, 25.0, 2.0], r: 1.8 },
     chimes: { region: "grotto", at: [60.8, 12.3, 1.95], r: 1.7 }, gogame: { region: "grotto", at: [58.25, 7.78, 1.45], r: 1.9 }, blank: { region: "grotto", at: [54.95, 8.5, 1.9], r: 1.8 }, dressing: { region: "grotto", at: [63.8, 10.45, 1.75], r: 1.7 }
   };
@@ -74,6 +75,9 @@
     horse:    { on: ["horse"], steps: ["back"] },                                               // turn your back on the rocking horse
     puppets:  { on: ["puppets"], steps: ["stare"] },                                            // look at the child's own shadow screen
     drawing:  { on: ["drawing"], steps: ["raise"] },                                            // light for what the child drew on the wall
+    bells:    { on: ["bells"], steps: ["strike"], n: 3, loud: true },                           // ring for the dead on the servants' bell board
+    vanity:   { on: ["vanity"], steps: ["stare"] },                                             // look into the lady's mirror
+    sleeper:  { on: ["sleeper"], steps: ["back"] },                                             // turn your back on the one in the old master's bed
     // in the Rockery Grotto, in the last watch
     chimes:   { on: ["chimes"], steps: ["strike"], n: 3, loud: true },                          // the stone chimes in the back passage
     gogame:   { on: ["gogame"], steps: ["still"] },                                             // wait beside the unfinished game
@@ -82,12 +86,12 @@
   };
   const STORIES = {
     mirror: [["mirror", "robes", "screen"], ["front", "portrait|door", "horse|table"], ["tablets|tree", "dressing|curtain", "coffin|robes"]],
-    mask:   [["mask", "drum", "curtain"], ["table", "coffin|door", "servant|front"], ["chimes|screen", "gogame|tree", "gong"]],
-    shoe:   [["shoe", "tree", "door"], ["curtain", "rice|table", "lamp|robes"], ["alley|front", "horse|screen", "drum"]],
-    comb:   [["comb", "table", "zither"], ["robes", "well|gong", "washing|front"], ["servant|curtain", "blank|tree", "door"]],
+    mask:   [["mask", "drum", "curtain"], ["table", "coffin|door", "servant|front"], ["chimes|screen", "gogame|tree", "sleeper|gong"]],
+    shoe:   [["shoe", "tree", "door"], ["curtain", "rice|table", "lamp|robes"], ["alley|front", "horse|screen", "washing|drum"]],
+    comb:   [["comb", "table", "zither"], ["robes", "well|gong", "vanity|front"], ["servant|curtain", "blank|tree", "door"]],
     seal:   [["seal", "front", "gong"], ["screen", "dinner|table", "clock|tree"], ["coffin|drum", "gogame|door", "curtain"]],
     flute:  [["flute", "zither", "tree"], ["drum", "bell|table", "servant|robes"], ["drawing|curtain", "puppets|front", "door"]],
-    letter: [["letter", "curtain", "table"], ["door", "lamp|front", "tablets|tree"], ["well|robes", "portrait|screen", "gong"]],
+    letter: [["letter", "curtain", "table"], ["door", "lamp|front", "tablets|tree"], ["well|robes", "portrait|screen", "bells|gong"]],
     fan:    [["fan", "screen", "robes"], ["zither", "drawing|front", "alley|curtain"], ["tree", "coffin|table", "servant|drum"]]
   };
   /* The door to take in one region on the way to another, through as few rooms as possible: { x, y }, or null when there is no way. */

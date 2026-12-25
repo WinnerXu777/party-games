@@ -15,14 +15,17 @@ No points, no percentages, nothing to compare.
 | Watch | At most | Open | The ghost |
 | --- | --- | --- | --- |
 | First 一更 | 5 minutes | courtyard and Opera Stage, garden, Ancestral Hall | slow. It changes nobody |
-| Second 二更 | 6 minutes | the family house too: the yard, the living room, the child's room, the empty house, the alley | faster. It can take somebody over |
+| Second 二更 | 6 minutes | the family house too: the back yard, all five rooms and the alley | faster. It can take somebody over |
 | Third 三更 | 5 minutes | the Rockery Grotto too, through the side door of the hall | fastest |
 | The gate | about a minute | | |
 
 - A watch ends when its time is over or, nine seconds later, when everybody has finished their part. In the simulation a night takes 9 to 10 minutes this way, plus the film.
 - **The task** is one of eight stories, a different one for everybody. Three parts, one for each watch, three errands in each. The last part opens at midnight for everybody. You start with a thing of your own (mirror, mask, shoe, comb, seal, flute, letter, fan).
 - **Your own light shows your own sign only when you stand right at the place.** A friend's light shows it from 3.6 metres, a raised lantern from 5.2. A quiet step takes 18 seconds alone and 9 with a friend's light. Carrying your thing, your light reaches 2.3 metres.
-- **Nobody has a name during the night.** Everybody is a colour, and with the headdresses one of eight outfits, dealt at random each night. Names come back on the last page. See [player-look.md](player-look.md).
+- **Nobody has a name during the night.** Everybody is an outfit, one of four colours and one of two opera headdresses, dealt at random each night. Up to four players all wear the same headdress; with five to eight there are at least two of each. So an outline in the dark never points at one person. Names come back on the last page. See [player-look.md](player-look.md).
+
+- **The catch** (Caleb's side, `src/caught.js`): the one you took for a friend steps close, the cloth slides off, and there is no face. It is the same after a false alarm, so a scream proves nothing.
+- Up to eight can play. The films show three friends at most.
 
 ## Somebody is no longer human
 
@@ -46,13 +49,12 @@ The exact rules with every case for 2 and 3 players: `sim/bar-cases.json`, and t
 
 ## Tried in the simulation
 
-`sim/long-night.js`, on the real rules and the real ground of the manor. With 4 usual players (before the grotto was joined) about 98 of 100 humans finish and 84 of 100 get home, and a converted player gets home in 30 of 100 cases. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. The places to turn are `NIGHT`, `HUNT`, `TURN` and `BAR` in `engine.js`.
+`sim/long-night.js`, on the real rules and the real ground of the manor. With 4 usual players about 99 of 100 humans finish and 81 of 100 get home, and a converted player gets home in 30 of 100 cases. With 8 it is 99, 85 and only 6 (few nights tried): among many, a converted player is rarely believed. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. The places to turn are `NIGHT`, `HUNT`, `TURN` and `BAR` in `engine.js`.
 
 ## Still open
 
 - Real people, a real phone: heat, battery, memory, sound, the motion sensor.
-- The headdresses. Until `READY.hats` in `outfits.js` is true, four can play. After that eight.
-- The three bedrooms are bolted until Winner has said yes to them. The Counting House is not joined.
+- The Counting House is not joined.
 - The film still tells the old rules. Three pictures after it could tell the new ones: bring your thing to the gate; the bar falls when you let go; the wrong one goes home in your place.
 
 ## Not built: ideas for helping
