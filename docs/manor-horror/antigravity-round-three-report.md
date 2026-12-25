@@ -1,0 +1,29 @@
+# Round Three Report — Antigravity
+
+All Round Three pieces (repairs A1–A4 and new work B1–B4) are pushed to their own branches and logged in `current-stage.md` and `under_implementation.md`. No game code (`games/toomany/`), `opera_stage/`, `live/`, `family_house/`, finished rooms, or `main` were touched.
+
+## Round Three commits
+
+| Piece | Branch | Commit | What changed |
+| --- | --- | --- | --- |
+| **A1** (downstairs) | `ag/round-eleven-family-house-tasks` | `8a374ce` | Moved First-watch "Find it" for all six long tasks onto stage/courtyard `PLACES`; fixed Sixth Bowl (`living.lantern2.candle` unlit), Master's Cap (`living.armchair1` in peephole view), Stopped Clock (pinned yet keeps ticking), and Bell That Calls (second-watch bell); verified all 32 finished-room IDs against `living`/`child`/`master` `objects.json` and 36 lines against `test-words.js`. |
+| **A1** (upstairs) | `ag/round-eleven-upstairs-plan` | `a898474` | Moved the upstairs long task's First-watch "Find it" onto stage `PLACES` (`robesW`, `chestW`, `judge`) with story reason so no step enters the family house before the second watch. |
+| **A2** | `ag/round-eleven-bar-script` | `ea655a4` | Updated `antigravity-bar-script.md` (45 s gather pulling connected stragglers to the gate, `bar_disc_again` fixed to `{name}暂时不见了。请重新选。`, wood bar only, 4.5 / 9.5 s labeled as tunable guesses) and added `docs/manor-horror/sim/make-bar-cases.js` + `bar-cases.json` (484 deterministic cases: all 32 2p, all 432 3p, and 20 chosen 4p cases). |
+| **A3** | `ag/round-eleven-apothecary-plan` | `981557c` | Locked Option A in `antigravity-apothecary-plan.md`: entire 7-step stair and flush `z = +0.31` door inside Apothecary ground (`y = 10.65..13.55`, `0.30 m` headroom profile `>= 2.10 m`), west wall `>= 48.16`, north wall `<= 17.60`, and exact `rock.py` local cutout boxes. |
+| **A4** | `ag/round-eleven-room-sheets` | `eeae1c5` | Narrowed `antigravity-room-sheets.md` to Servants and Lady only, synced to Round Three A1, omitted `family_house`/`furniture.py` duplicates, and added ghost dark corners `(-13.85, 6.10)` / `(-8.65, 6.05)` plus `lady.folding_screen` movable hiding object. |
+| **B1** | `ag/round-eleven-plot-pictures` | `c2ba4f9` | Built `docs/manor-horror/plot-test/` (`index.html`, `sheet-1.png`, `sheet-2.png`, `sheet-3.png`, `README.md`) from `origin/claude/project-thread-3jqf7m`: standalone single-file shadow-play phone viewer for the 3 small plots, articulated arms, all 18 lines matched letter-for-letter by script, `390×844` and `360×640` EN/ZH checked via `file://`, visually inspected. |
+| **B2** | `round-eleven-cellar` | `a3f47d1` | Merged `origin/round-eleven-family-house` (untouched) and rebuilt Step A cellar sample (`experiments/manor-stage-3d/blender/cellar/`) with `opera_stage.kit`, `family_house.wear`, `family_house/live/phone.py` (`0.40 MB`, `29,021` tris), and `shoot.js` (no Cycles): laid running-bond stone walls with organic dampness/moss (no green skirting slab), dark glossy water inside recessed flagstone joints, forged-iron sluice valve, recessed-panel prop trunk, glazed stoneware greasepaint jar + lid, helical hemp rope coil, and glowing stage lantern through slits. Stopped at Step A. |
+| **B3** | `ag/round-eleven-stage-tasks` | `7cfcfba` | Wrote `docs/manor-horror/antigravity-stage-tasks.md` (`2,786` words): build-ready specification for the five picked stage tasks (`The judge's case`, `Tea for the dead`, `The actor's costume`, `The wrong lanterns`, `The ghost doors together`), all 23 `stage.*` IDs verified in `opera_stage/objects.json`, all 27 EN/ZH lines checked against `test-words.js`, disjoint hiding spots, solo completion, and one consolidated engine-gap table. |
+| **B4** | `ag/round-eleven-stage-tasks` | *(this commit)* | This report (`docs/manor-horror/antigravity-round-three-report.md`). |
+
+## What could not be checked
+
+- **Physical phones & real browsers:** Neither `plot-test/index.html` (B1) nor the packed cellar sample (B2) was tested on a physical phone touch screen, in iOS Safari / WeChat in-app browsers, or for real mobile GPU frame rate.
+- **Human comprehension & tension:** Friends have not tapped through B1 without spoilers to confirm which of the 18 pictures read cleanly without captions; real players have not tested the 45 s gate gather or 4.5 / 9.5 s ghost hold timings in A2, or the `5.0 s` solo `doorWedge` timing in B3.
+- **Live cross-room integration:** The cellar sample (B2) was exported and shot standalone (`phone.py --zones whole`, `shoot.js`) — it has not been joined next to `opera_stage` or `family_house` in one live scene, and `servants_room` / `lady_room` finished after A4 was written.
+
+## Three weakest things in this round
+
+1. **Plot 3 Midnight close-up (`sheet-3.png`, B1):** Although the three dice, slid-away copper coins, and actor's open palm read clearly, the porter's pulled-back sleeve on the right edge is cropped tight — in a 2-second glance without the line, a tester might recognize the actor refusing money before recognizing that the opposite sleeve belongs specifically to the porter.
+2. **Cellar close-up details beside `family_house` (B2):** The laid masonry blocks are still slightly more uniform in course height than `family_house`'s broken-plaster brickwork, the broken-board opening in `view_gaps.png` still has straight sawn plank ends rather than splintered breaks, and in `view_closeup.png` the loose hemp rope tail bends in three stiff segments while the trunk's brass lock plate lacks a carved hasp and keyhole pin.
+3. **Timing guesses and `doorWedge` solo feel (A2 & B3):** In B3, the `5.0 s` solo knock-block fuse for **The ghost doors together** is math-checked (`5.24 m` at `2.1 m/s` = `2.5 s`) rather than playtested, and **The wrong lanterns** reaches up to hanging eaves lanterns (`z = 2.42 m`) with a long-handled snuffer only because the waist-high stone lanterns sit just outside `REGIONS.stage.box` (`x = ±11.9`).
