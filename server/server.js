@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Party Games room server: lets friends play the same game from their own phones.
 
-   Zero dependencies (Node 18+). Run:  node server/server.js            (PORT, ALLOWED_ORIGIN optional)
+   Zero dependencies (Node 18+). Run:  node server/server.js            (PORT, ALLOWED_ORIGIN, NOINDEX=1 optional)
    It does two jobs, so one small host is enough:
      1. a JSON + Server-Sent-Events API under /api  (rooms, seats, moves)
      2. serves the static site from the repo root   (so http://localhost:8787 is the whole thing)
@@ -553,6 +553,7 @@ Arcade.init({ rooms, now, rng, getRoom, seatOf, bad, HttpError, applyAct });
 Where.init({ rooms, now, rng, getRoom, seatOf, bad, HttpError, applyAct, send });
 Table.init({ rooms, now, getRoom, seatOf, bad, applyAct, broadcast, bump, send });
 const server = http.createServer((req, res) => {
+  if (process.env.NOINDEX === "1") res.setHeader("X-Robots-Tag", "noindex, nofollow");      // a private test site: search engines should not list it
   const u = url.parse(req.url, true);
   if (u.pathname.startsWith("/api/")) return handleApi(req, res, u);
   serveStatic(req, res, u);
