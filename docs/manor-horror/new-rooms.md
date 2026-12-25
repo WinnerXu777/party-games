@@ -54,4 +54,4 @@ for name in names:
 
 Rocks, ferns, weeds and grass are models. Get those from their page on Poly Haven. The finished shared textures for the viewer are in the repo: `experiments/manor-stage-3d/web/tex/v1/`.
 
-A new material must be free, with its licence written down, and costs every phone about 0.6 MB. Look through the 34 first.
+A new material must be free, with its licence written down, and costs every phone about 0.5 MB. Look through the 34 first.
