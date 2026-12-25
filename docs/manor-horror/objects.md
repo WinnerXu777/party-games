@@ -103,7 +103,7 @@ Pieces of a broken thing must fit into the hiding place of the whole one, becaus
 
 ## How many
 
-Phones are the limit, so a room has three kinds of things:
+Drawing is no longer the limit: in the live 3D rooms every part can move without an extra draw call (the Counting House has 1,472 parts in 23 draw calls, see `experiments/manor-stage-3d/ROOMS.md` on `ag/round-eleven-manor-look`; not yet measured on a real phone). What limits the number of full objects is what the rules and the network carry, and what a player can keep in mind. So model everything as separate parts, and let the game choose which ones count tonight. The numbers below are a guide for the game, not a limit for the models:
 
 | Kind | In each room | What it can do |
 | --- | --- | --- |
