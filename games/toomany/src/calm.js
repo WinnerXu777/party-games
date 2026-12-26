@@ -10,9 +10,9 @@ export function createCalm({ body, now }) {
   addEventListener('pointerup', e => { if (down && e.pointerId === down.id && now() - down.t < TAP && Math.hypot(e.clientX - down.x, e.clientY - down.y) < SLIP) hand(); down = null; }, true);
   addEventListener('keydown', e => { if (e.key === 'Tab') hand(); }, true);
   return { get on() { return body.classList.contains('calm'); },
-    /* may: the screen may be cleared at all now. near: how near the ghost is, 0 to 1. news: a text that changes when there is something new to read */
-    step({ may, near, news }) {
-      if (news !== was) { was = news; shown = now(); long = READ; } const t = now(); if (near > 0.2) close = true; else if (near < 0.08) close = false;
+    /* may: the screen may be cleared at all now. stay: a step is being done, so what it asks for stays in sight unless the ghost is near. near: how near the ghost is, 0 to 1. news: a text that changes when there is something new to read */
+    step({ may, near, news, stay }) {
+      if (news !== was) { was = news; shown = now(); long = READ; } const t = now(); if (stay) shown = Math.max(shown, t - long + 1000); if (near > 0.2) close = true; else if (near < 0.08) close = false;
       body.classList.toggle('calm', !!may && (close ? t - byHand > NEAR : t - shown > long));
     } };
 }
