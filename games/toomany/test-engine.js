@@ -130,6 +130,17 @@ function put(w, p, x, y, a, r) { w.pos[p] = { x, y, a: a || 0, r: !!r }; const t
 /* lets time pass until the house wants something that is not in `pass` */
 function run(g, w, ms, each, pass = ["wind", "glow"]) { const rng = dice(3); for (const end = w.t + ms; w.t < end;) { w.t += 250; g.clock = w.t; if (each) each(); w.g = E.where.copy(g.s, w, 250, rng); const a = E.where.tick(g.s, w, 250); if (a && !pass.includes(a.type)) return a; } return null; }
 const facing = (p, q) => Math.atan2(q.x - p.x, q.y - p.y), started = (k, seed) => { const g = inHouse(k, seed), w = world(k); w.t = g.clock; g.s.ends += 9e6; return [g, w]; };
+test("with few players it stays away for longer after a look has sent it off, and it does not begin right beside anybody", () => {
+  for (const k of [2, 3, 5]) {      // everybody stands in the open yard and turns to it as soon as it is there
+    const [g, w] = started(k, 5), rng = dice(8), stand = () => { for (let p = 0; p < k; p++) { const q = { x: p - 1, y: -9 }; put(w, p, q.x, q.y, w.g ? facing(q, w.g) : 0); } }; let gone = 0, back = 0, least = 99;
+    for (; w.t < 300000 && !back; w.t += 250) { stand(); const was = w.g; w.g = E.where.copy(g.s, w, 250, rng); if (w.g && !was) { const q = w.pos[w.mem.hunt.prey]; least = Math.min(least, Math.hypot(w.g.x - q.x, w.g.y - q.y)); if (gone) back = w.t; } if (!w.g && was) gone = w.t; }
+    assert(gone && back - gone >= HUNT.back[k], k + ": back after " + (back - gone)); assert(least > 9, k + ": began " + least);
+  }
+});
+test("a noise of your own does not cut the peace short after it has listened, a call of the converted does", () => {
+  const [g, w] = started(2, 5), rng = dice(8), at = () => { put(w, 0, -7, 4.5); put(w, 1, 0, -10); w.g = E.where.copy(g.s, w, 250, rng); }; w.t += HUNT.first + 1000; at(); w.t += HUNT.first + 1000; at(); g.s.passes++; w.t += 250; at(); assert.equal(w.g, null);
+  g.s.angry = { x: -7, y: 6.6, until: w.t + 3500, noise: true }; w.t += 1000; at(); assert.equal(w.g, null); g.s.angry = { x: -7, y: 6.6, until: w.t + 8000 }; w.t += 250; at(); assert(w.g);
+});
 test("the gate opens after everybody has held up a lantern on the doorstep", () => { const g = night(2, 1); g.seats.forEach(p => g.do(p, { type: "sign" })); const w = world(2); put(w, 0, 0, -12.5, 0, true); put(w, 1, 1, -12.5); assert.equal(run(g, w, 10000), null); w.pos[1].r = true; assert.deepEqual(run(g, w, 3000), { type: "doorOpens" }); });
 test("a sign needs the right way of standing, and beside a friend's light the work takes half as long", () => {
   const [g, w] = started(2, 9), z = g.give(0, "mirror", "chestE", 1), p = { x: z.x, y: z.y - 1.2 }, pass = ["wind", "glow", "sniff", "watch"]; const calm = () => { w.mem.hunt = null; }, took = () => { const t0 = w.t; w.mem.work = {}; const a = run(g, w, 60000, calm, pass); assert.deepEqual(a, { type: "mark", id: z.id }); return w.t - t0; };
