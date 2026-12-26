@@ -66,4 +66,4 @@ const walkOut = (s, who) => k => {
   ['You', 'Bo', 'Ann', 'Cy'].forEach(n => { const x = st[n] + Math.max(0, go) * v; if (x < 1000) guest(k, who[n], { x, walk: x / 24, amp: go > 0 ? 1 : 0, green: n === 'Cy' && s > 20.8 }); }); k.restore(); P.gateway(k, { x: 800, drop: drop + 900 * ss(22.5, 22.9, s) ** 2, lamps });
 };
 /* the question over the face at the end. Once it was the names of the players, but a first-time player took the name of a friend for an accusation */
-export function inBlood(text) { const wide = [...text].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 1 : 0.52), 0); return [[text, 500, 200, Math.min(170, 800 / Math.max(0.5, wide)), 23.6]]; }
+export function inBlood(text) { const wide = [...text].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 1 : 0.52), 0); return [[text, 500, 158, Math.min(150, 800 / Math.max(0.5, wide)), 23.6]]; }
