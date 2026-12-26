@@ -65,15 +65,16 @@
     chimes: { region: "grotto", at: [60.8, 12.3, 1.95], r: 1.7 }, gogame: { region: "grotto", at: [58.25, 7.78, 1.45], r: 1.9 }, blank: { region: "grotto", at: [54.95, 8.5, 1.9], r: 1.8 }, dressing: { region: "grotto", at: [63.8, 10.45, 1.75], r: 1.7 }
   };
   const CLOSETS = ["chestW", "chestE", "robesW", "robesE", "judge"];
+  /* A step of the kind "strike" is done by hand, in n parts. hand: which gesture does it (src/gesture.js: wipe, turn, pull, beat); without one a press is enough. loud: every part of it is heard by the ghost. The others are only heard when they are done too roughly, and beside a friend's light every part counts twice */
   const TASKS = {
-    mirror:  { on: CLOSETS, steps: ["open", "raise"], prop: "mirror", breaks: true },           // a bronze mirror, hidden. Find it, then hold your lantern up to it
-    mask:    { on: CLOSETS, steps: ["open", "stare"], prop: "mask", breaks: true },             // the mask of the nameless actor, hidden. Find it, then look it in the eyes
-    shoe:    { on: CLOSETS, steps: ["open", "back"], prop: "shoe", breaks: true }, comb: { on: CLOSETS, steps: ["open", "still"], prop: "comb", breaks: true }, seal: { on: CLOSETS, steps: ["open", "raise"], prop: "seal", breaks: true },
-    flute:   { on: CLOSETS, steps: ["open", "still"], prop: "flute", breaks: true }, letter: { on: CLOSETS, steps: ["open", "raise"], prop: "letter", breaks: true }, fan: { on: CLOSETS, steps: ["open", "stare"], prop: "fan", breaks: true },
-    drum:    { on: ["drum"], steps: ["strike"], n: 3, loud: true },
+    mirror:  { on: CLOSETS, steps: ["open", "strike"], hand: "wipe", n: 4, prop: "mirror", breaks: true },           // a bronze mirror, hidden. Find it, then wipe it clean
+    mask:    { on: CLOSETS, steps: ["open", "strike"], hand: "wipe", n: 4, prop: "mask", breaks: true },             // the mask of the nameless actor, hidden. Find it, then wipe its face
+    shoe:    { on: CLOSETS, steps: ["open", "back"], prop: "shoe", breaks: true }, comb: { on: CLOSETS, steps: ["open", "strike"], hand: "pull", n: 4, prop: "comb", breaks: true }, seal: { on: CLOSETS, steps: ["open", "strike"], hand: "wipe", n: 4, prop: "seal", breaks: true },
+    flute:   { on: CLOSETS, steps: ["open", "still"], prop: "flute", breaks: true }, letter: { on: CLOSETS, steps: ["open", "raise"], prop: "letter", breaks: true }, fan: { on: CLOSETS, steps: ["open", "strike"], hand: "pull", n: 4, prop: "fan", breaks: true },
+    drum:    { on: ["drum"], steps: ["strike"], hand: "beat", n: 3, loud: true },
     gong:    { on: ["gong"], steps: ["strike"], n: 1, loud: true },
-    zither:  { on: ["zither"], steps: ["strike"], n: 3, loud: true },
-    door:    { on: ["doorOut", "doorIn"], steps: ["strike"], n: 3, loud: true },                // knock three times at a stage door
+    zither:  { on: ["zither"], steps: ["strike"], hand: "beat", n: 3, loud: true },
+    door:    { on: ["doorOut", "doorIn"], steps: ["strike"], hand: "beat", n: 3, loud: true },                // knock three times at a stage door
     screen:  { on: ["screen"], steps: ["stare"] }, shadow: { on: ["screen"], steps: ["raise"], own: true },      // your own shadow on the painted screen. own: only at the end of its story, never drawn as a spare errand
     curtain: { on: ["curtainW", "curtainE"], steps: ["back"] },
     robes:   { on: ["robesW", "robesE"], steps: ["back"] },                                     // turn your back on the empty costumes
@@ -81,38 +82,38 @@
     front:   { on: ["front1", "front2", "front3", "front4", "front5"], steps: ["raise"] },      // light for the front row, which is kept for the dead
     tree:    { on: ["treeW", "treeE", "treeSW", "treeSE", "treeNW", "treeNE"], steps: ["stare"] },
     // in the Ancestral Hall
-    tablets: { on: ["tablets"], steps: ["stare"] },                                             // the name tablets of the family
-    bell:    { on: ["bowlBell"], steps: ["strike"], n: 3, loud: true },                         // the bronze bowl on the altar
-    coffin:  { on: ["coffin"], steps: ["strike"], n: 3, loud: true },                           // knock on the lid
+    tablets: { on: ["tablets"], steps: ["strike"], hand: "wipe", n: 4 },                                             // wipe the name tablets of the family
+    bell:    { on: ["bowlBell"], steps: ["strike"], hand: "beat", n: 3, loud: true },                         // the bronze bowl on the altar
+    coffin:  { on: ["coffin"], steps: ["strike"], hand: "beat", n: 3, loud: true },                           // knock on the lid
     servant: { on: ["servantBoy", "servantGirl"], steps: ["back"] },                            // turn your back on a paper servant
     rice:    { on: ["rice"], steps: ["raise"] },                                                // light for the bowl of rice that was put there for the dead
     lamp:    { on: ["passageLamp"], steps: ["still"] },                                         // the little lamp in the passage behind the altar
     // in the family house
-    well:     { on: ["well"], steps: ["stare"] },                                               // look down into the well in the back yard
+    well:     { on: ["well"], steps: ["strike"], hand: "pull", n: 4 },                                               // haul the bucket up from the well in the back yard
     washing:  { on: ["washing"], steps: ["back"] },                                             // turn your back on the washing pole
     dinner:   { on: ["dinner"], steps: ["raise"] },                                             // light for the sixth bowl on the family's table
-    clock:    { on: ["clock"], steps: ["strike"], n: 3, loud: true },                           // wind the clock that has stopped
-    portrait: { on: ["portraitW", "portraitE"], steps: ["stare"] },                             // look one of the dead in the eyes, which follow you
+    clock:    { on: ["clock"], steps: ["strike"], hand: "turn", n: 3, loud: true },                           // wind the clock that has stopped
+    portrait: { on: ["portraitW", "portraitE"], steps: ["strike"], hand: "wipe", n: 4 },                             // wipe the dust off one of the dead, whose eyes follow you
     alley:    { on: ["alleyLamp"], steps: ["still"] },                                          // stand by the little lamp in the servants' alley
     horse:    { on: ["horse"], steps: ["back"] },                                               // turn your back on the rocking horse
-    puppets:  { on: ["puppets"], steps: ["stare"] },                                            // look at the child's own shadow screen
+    puppets:  { on: ["puppets"], steps: ["strike"], hand: "wipe", n: 4 },                                            // wipe the child's own shadow screen
     drawing:  { on: ["drawing"], steps: ["raise"] },                                            // light for what the child drew on the wall
-    bells:    { on: ["bells"], steps: ["strike"], n: 3, loud: true },                           // ring for the dead on the servants' bell board
-    vanity:   { on: ["vanity"], steps: ["stare"] },                                             // look into the lady's mirror
+    bells:    { on: ["bells"], steps: ["strike"], hand: "pull", n: 3, loud: true },                           // ring for the dead on the servants' bell board
+    vanity:   { on: ["vanity"], steps: ["strike"], hand: "wipe", n: 4 },                                             // wipe the lady's mirror clean
     sleeper:  { on: ["sleeper"], steps: ["back"] },                                             // turn your back on the one in the old master's bed
     // in the Rockery Grotto, in the last watch
-    sluice:   { on: ["sluice"], steps: ["strike"], n: 3, loud: true },                          // in the cellar under the stage, from the second watch on: the wheel of the pond's sluice
-    puppet:   { on: ["puppet"], steps: ["stare"] },                                             // a shadow puppet without a face, left on the prop table
+    sluice:   { on: ["sluice"], steps: ["strike"], hand: "turn", n: 3, loud: true },                          // in the cellar under the stage, from the second watch on: the wheel of the pond's sluice
+    puppet:   { on: ["puppet"], steps: ["strike"], hand: "turn", n: 4 },                                             // a shadow puppet without a face, left on the prop table: turn it round
     trunk:    { on: ["trunk"], steps: ["back"] },                                               // turn your back on the trunk that is as tall as a person
-    abacus:   { on: ["abacus"], steps: ["strike"], n: 3, loud: true },                          // in the Counting House, from the second watch on: the head clerk's iron abacus
-    brush:    { on: ["brush"], steps: ["stare"] },                                              // the seventh place at the clerks' table, with a brush that was never used
-    ledgers:  { on: ["ledgers"], steps: ["raise"] },                                            // light for the wall of accounts
+    abacus:   { on: ["abacus"], steps: ["strike"], hand: "beat", n: 3, loud: true },                          // in the Counting House, from the second watch on: the head clerk's iron abacus
+    brush:    { on: ["brush"], steps: ["strike"], hand: "turn", n: 4 },                                              // the seventh place at the clerks' table, with a brush that was never used: grind the ink for it
+    ledgers:  { on: ["ledgers"], steps: ["strike"], hand: "wipe", n: 4 },                                            // wipe the dust off the wall of accounts
     needle:   { on: ["needle"], steps: ["raise"] },                                             // in the Apothecary, in the last watch: the silver needle turns black where there is poison
     figure:   { on: ["figure"], steps: ["back"] },                                              // turn your back on the bronze figure
-    drawer:   { on: ["drawer"], steps: ["stare"] },                                             // the one drawer whose name was scraped off
-    chimes:   { on: ["chimes"], steps: ["strike"], n: 3, loud: true },                          // the stone chimes in the back passage
+    drawer:   { on: ["drawer"], steps: ["strike"], hand: "pull", n: 4 },                                             // pull open the one drawer whose name was scraped off
+    chimes:   { on: ["chimes"], steps: ["strike"], hand: "beat", n: 3, loud: true },                          // the stone chimes in the back passage
     gogame:   { on: ["gogame"], steps: ["still"] },                                             // wait beside the unfinished game
-    blank:    { on: ["blank"], steps: ["stare"] },                                              // the tablet without a name
+    blank:    { on: ["blank"], steps: ["strike"], hand: "wipe", n: 4 },                                              // wipe the tablet without a name
     dressing: { on: ["dressing"], steps: ["back"] }                                             // turn your back on the mirror in the hidden dressing place
   };
   const STORIES = {
