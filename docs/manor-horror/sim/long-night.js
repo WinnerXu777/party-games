@@ -1,17 +1,18 @@
 /* The long night as it is built: whole nights with the real rules (games/toomany/engine.js) and simulated people who only know what their phone shows them.
      node long-night.js [nights] [players] [first|usual|expert] [--court: without the rooms beyond the courtyard]
+   READ=1: everybody reads the papers they come past (up to 12 m off their way, 8 s each). READ=0, as without it: nobody reads, and the choice at the end of a task is a guess.
    IDLE=1 in front of it: the converted do no harm at all, to see whether sabotage is worth it.
    They walk in straight lines, through tables too, search no longer than `find` allows, help when they happen to be near, and come 45 times in 100 when somebody calls. What a human thinks of each of the others is a feeling (`sense`: 0 none, 1.5 weak, 2.5 good) and what they have found: a thread that fits somebody, footprints that end near somebody. At the gate they do what is best for them after that.
    PASS: how many pass the three trials at the gate. That is a guess until real people have played.
    The older files here (real.js, long.js, one-task.js, nights.js) belong to the rules before 25 December 2026, 22:00, and need the engine.js of commit d6aac72. */
 "use strict";
-const E = require("../../../games/toomany/engine.js"), T = require("../../../games/toomany/tasks.js"), R = Math.random, range = n => Array.from({ length: n }, (_, i) => i), pick = a => a[Math.floor(R() * a.length)], D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), to = (p, q) => Math.atan2(q.x - p.x, q.y - p.y), DT = 250, CALL = { ask: 0.5, come: 0.45 };
+const E = require("../../../games/toomany/engine.js"), T = require("../../../games/toomany/tasks.js"), N = require("../../../games/toomany/papers.js"), READ = +process.env.READ || 0, R = Math.random, range = n => Array.from({ length: n }, (_, i) => i), pick = a => a[Math.floor(R() * a.length)], D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), to = (p, q) => Math.atan2(q.x - p.x, q.y - p.y), DT = 250, CALL = { ask: 0.5, come: 0.45 };
 const SKILL = { first: { hold: 0.6, back: 0.10, walk: 1.2, slow: 3, find: 45, help: 0.15, sense: 1 }, usual: { hold: 0.75, back: 0.17, walk: 1.6, slow: 1.8, find: 28, help: 0.25, sense: 1.3 }, expert: { hold: 0.9, back: 0.26, walk: 1.9, slow: 1, find: 14, help: 0.35, sense: 1.8 } };
 E.NIGHT.tale = 0; const PASS = { best: 0.9, easy: 0.85, alone: 0.6, cold: 0.35, colder: 0.2, hard: 0.15 }, bell = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283 * R());
 function night(n, sk, court) {
   let s = E.newGame({ players: n, names: [] }, R); const W = { t: 1e6, pos: range(n).map(i => ({ x: i - n / 2, y: -9, a: 0, r: false, h: 0.44 })), trail: range(n).map(() => []), g: null, mem: {} }, ev = {}, ready = []; let noise = null;
   const act = (p, a) => { try { const r = E.act(s, p, Object.assign({ at: W.pos.map(q => ({ x: q.x, y: q.y, a: q.a, r: q.r })), clock: W.t }, a), R); s = r.state; r.events.forEach(e => { ev[e.type] = (ev[e.type] || 0) + 1; if (e.type === "shattered" || e.type === "wiped") noise = { x: e.x, y: e.y, t: W.t }; }); if (a.type === "sniff") ev.sniff = (ev.sniff || 0) + 1; return true; } catch (e) { return false; } };
-  range(n).forEach(i => act(i, { type: "sign" })); if (!court) range(n).forEach(i => act(i, { type: "far" })); act(null, { type: "doorOpens" }); act(null, { type: "woke" }); range(n).forEach(i => Object.assign(W.pos[i], s.starts[i])); const start = W.t, meet = range(n).map(() => null), met = { took: [], early: 0 }, at = id => ({ x: E.PLACES[id].at[0], y: E.PLACES[id].at[1], r: E.PLACES[id].r, id }), B = range(n).map(i => ({ i, hold: null, z: 0, till: 0, look: 0, dir: 0, slow: 0, hit: 0, aid: null, odds: range(n).map(() => 0), read: {}, runs: null })), calls = [], clue = { found: 0, right: 0, near: 0, hit: 0, left: 0 };
+  range(n).forEach(i => act(i, { type: "sign" })); if (!court) range(n).forEach(i => act(i, { type: "far" })); act(null, { type: "doorOpens" }); act(null, { type: "woke" }); range(n).forEach(i => Object.assign(W.pos[i], s.starts[i])); const sheets = N.tonight(s.seed), start = W.t, meet = range(n).map(() => null), met = { took: [], early: 0 }, at = id => ({ x: E.PLACES[id].at[0], y: E.PLACES[id].at[1], r: E.PLACES[id].r, id }), B = range(n).map(i => ({ i, hold: null, z: 0, till: 0, look: 0, dir: 0, slow: 0, hit: 0, aid: null, odds: range(n).map(() => 0), read: {}, runs: null })), calls = [], clue = { found: 0, right: 0, near: 0, hit: 0, left: 0 };
   while (s.phase === "search" && W.t - start < 2e6) {
     W.t += DT; W.g = E.where.copy(s, W, DT, R); const a = E.where.tick(s, W, DT); if (a) act(null, a); if (s.phase !== "search") break;
     range(n).forEach(i => { if (meet[i] === null && range(n).some(j => j !== i && D(W.pos[i], W.pos[j]) < 6 && E.regionOf(W.pos[i]) === E.regionOf(W.pos[j]))) meet[i] = (W.t - start) / 1000; }); if (!s.watch) met.early = s.visits;
@@ -32,12 +33,15 @@ function night(n, sk, court) {
       if (b.go && (W.t > b.go.till || s.out[b.i] || !s.signs.some(k => k.id === b.go.id))) b.go = null;
       if (!b.go && !b.busy && !s.out[b.i]) for (const c of calls) if (W.t - c.t < 20000 && c.by !== b.i && !c.said[b.i] && D(p, c) < 25) { c.said[b.i] = true; if (R() < CALL.come) { b.go = { x: c.x, y: c.y, id: c.id, till: W.t + 32000 }; break; } }
       if (b.go && !goal) { goal = b.go; if (D(p, goal) < 2.4) { stay = true; face = to(p, goal); } } b.busy = false;
+      /* a paper on the floor that has caught their eye */
+      if (READ && !goal && !s.out[b.i] && !b.busy && s.read[b.i].length < N.PIECES) { const q = sheets.filter(q => q.from <= s.watch && E.regionOf(q) === E.regionOf(p) && !s.read[b.i].some(k => k.id === q.id) && D(p, q) < 12).sort((c, d) => D(p, c) - D(p, d))[0]; if (q) { goal = q; if (D(p, q) < 1) { stay = true; b.page = (b.page || 0) + DT; if (b.page > 8000) { b.page = 0; act(b.i, { type: "read", id: q.id }); const k = s.read[b.i].slice(-1)[0]; if (k && ["begin", "closet"].includes(k.k)) b.till = W.t; } } } }
+      if (!goal && z && z.ask && !s.out[b.i] && W.t >= b.till && D(p, z) < E.PLACES[z.place].r * 0.75) { b.think = b.think || W.t + 5000; const k = s.read[b.i].find(k => k.k === "choice"); if (W.t > b.think && W.t >= z.wait) act(b.i, { type: "answer", pick: k ? k.pick : pick(z.ask) }); goal = z; stay = true; }
       if (!goal && z && !s.out[b.i]) {                                             // one's own errand: looked for first, then done
         if (W.t < b.till) goal = b.stroll; else { goal = z; const r = E.PLACES[z.place].r; if (D(p, z) < r * 0.75) { stay = true; b.busy = true; b.slow += DT / 1000; if (b.slow > sk.slow) { const v = E.verb(z); if (v === "strike" || v === "open") { if (W.t > b.hit) { b.hit = W.t + 900; act(b.i, { type: "touch", place: z.place }); } } else { p.r = v === "raise"; face = v === "back" ? to(p, z) + Math.PI : v === "still" ? null : to(p, z); } } else face = to(p, z); } else b.slow = 0; }
       }
       /* no task yet: they look round where they stand, walk to where the clue may mean, and take what they find on the way. The clue is understood after a while, at the latest when the room is named */
       if (!goal && !s.tasks[b.i].story && !s.out[b.i]) {
-        const k = (x.b || [])[0] || s.tasks[b.i].clue; if (b.clue !== k) { b.clue = k; b.till = W.t + 1000 * sk.find * (x.b ? 0.1 : 0.8 + 1.4 * R()); b.stroll = at(pick(Object.keys(E.PLACES).filter(id => E.regionOf(at(id)) === E.regionOf(p)))); }
+        const k = (x.b || [])[0] || s.tasks[b.i].clue; if (b.clue !== k) { b.clue = k; b.till = W.t + 1000 * sk.find * (x.b ? 0.1 : 0.8 + 1.4 * R()); const l = Object.keys(E.PLACES).filter(id => E.regionOf(at(id)) === E.regionOf(p)); b.stroll = l.length ? at(pick(l)) : { x: p.x, y: p.y }; }
         if (k) { const q = at(T.STORIES[k].begin); goal = W.t < b.till && !x.w ? b.stroll : q; if (goal === q && D(p, q) < q.r * 0.75) { stay = true; b.hand = (b.hand || 0) + DT; if (b.hand > E.WAKE.hand + 700) { b.hand = 0; if (act(b.i, { type: "take", story: k })) met.took.push((W.t - start) / 1000); } } else b.hand = 0; }
       }
       if (!goal) { const c = rest.filter(q => !s.out[q.i]).sort((c, d) => D(p, W.pos[c.i]) - D(p, W.pos[d.i]))[0]; if (c) { goal = W.pos[c.i]; if (D(p, goal) < 2.2) { stay = true; face = to(p, goal); } } }      // nothing to do: beside somebody
@@ -47,7 +51,7 @@ function night(n, sk, court) {
       if (W.t < b.look) { if (face === null) p.a = b.dir; } else if (face !== null) p.a = face; if (W.t > b.look + 700 && R() < sk.back * DT / 1000 * (stay ? 0.3 : 1)) { b.look = W.t + 700; b.dir = W.g && D(p, W.g) < 9 && R() < 0.6 ? to(p, W.g) : R() * 6.28; }
     }
   }
-  const mins = (W.t - start) / 60000, fin = s.tasks.map(E.finished), bad = s.haunted.slice(), first = s.story.find(q => q.k === "caught"); act(null, { type: "gather" });
+  met.read = s.read.map(l => l.length); const mins = (W.t - start) / 60000, fin = s.tasks.map(E.finished), bad = s.haunted.slice(), first = s.story.find(q => q.k === "caught"); act(null, { type: "gather" });
   const kin = bad.filter(Boolean).length, P = PASS;
   range(n).forEach(i => {
     const l = range(n).filter(j => j !== i), p0 = kin0(n); if (bad[i]) { const j = l.map(j => ({ j, v: (bad[j] ? 1 : 0) * (process.env.KNOW ? 99 : 1.5) + bell() })).sort((a, b) => b.v - a.v)[0].j; return act(i, { type: "choose", target: j, trust: true }); }

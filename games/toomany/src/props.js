@@ -146,7 +146,8 @@ export function burner(at) {
 
 /* ---------------------------------------------------------------- hidden things that have come to light, splinters, wet footprints and smoke */
 export function finds(maps) {
-  const sc = new THREE.Scene(), have = new Map(), lost = new Map(), feet = [], hints = [], bits = [], puffs = [], foot = canvas(64, 128, c => { c.fillStyle = '#0a1012'; c.beginPath(); c.ellipse(32, 40, 17, 32, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(32, 98, 13, 20, 0, 0, 7); c.fill(); }), fm = seeThrough(cloth('#2c3a3c', { map: foot, alpha: 0.85 })), fg = new THREE.PlaneGeometry(0.11, 0.26), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute([-0.04, 0, 0, 0.05, 0, 0.01, 0.005, 0.002, 0.07], 3)); sg.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2));
+  let sheet = null;
+  const sc = new THREE.Scene(), have = new Map(), lost = new Map(), sheets = new Map(), feet = [], hints = [], bits = [], puffs = [], foot = canvas(64, 128, c => { c.fillStyle = '#0a1012'; c.beginPath(); c.ellipse(32, 40, 17, 32, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(32, 98, 13, 20, 0, 0, 7); c.fill(); }), fm = seeThrough(cloth('#2c3a3c', { map: foot, alpha: 0.85 })), fg = new THREE.PlaneGeometry(0.11, 0.26), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute([-0.04, 0, 0, 0.05, 0, 0.01, 0.005, 0.002, 0.07], 3)); sg.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2));
   const cloud = canvas(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(190,185,178,.55)'); g.addColorStop(1, 'rgba(160,155,150,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   return { sc,
     /* list: [{ id, prop, x, y, z, p (0..1), face }] */
@@ -160,6 +161,14 @@ export function finds(maps) {
       else if (q.what === 'hat_0') { put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(r(7, t => new THREE.Vector3(0.34 * (t - 0.5), 0.012 + 0.03 * t * t, 0.05 * Math.sin(t * 2.4)))), 30, 0.004, 5), cloth('#3a2412'), 0, 0, 0, g); for (let i = 0; i < 22; i++) for (const e of [-1, 1]) { const t = i / 21, b = put(new THREE.PlaneGeometry(0.052, 0.012), cloth(i % 5 < 2 ? '#1c120b' : '#9a6a34', { side: THREE.DoubleSide }), 0.34 * (t - 0.5), 0.016 + 0.03 * t * t, 0.05 * Math.sin(t * 2.4) + e * 0.022, g); b.rotation.set(-Math.PI / 2, 0, e * 1.0); } }
       else { const w = put(new THREE.CircleGeometry(0.13, 20).scale(1, 0.36, 1), cloth('#141013', { side: THREE.DoubleSide }), 0, 0.012, 0, g); w.rotation.x = -Math.PI / 2; const e = put(new THREE.TorusGeometry(0.13, 0.004, 5, 30, 4.4).scale(1, 0.36, 1), cloth('#b08a3c'), 0, 0.016, 0, g); e.rotation.x = -Math.PI / 2; }
       const h = halo(0.5); h.material = h.material.clone(); h.material.opacity = 0.35; h.material.color.set('#ffe2b0'); h.position.y = 0.10; g.add(h); sc.add(g); lost.set(q.id, g); } },
+    /* a letter or a page on the floor (papers.js): { id, x, y, z, turn } */
+    papers(list) {
+      const ids = new Set(list.map(q => q.id)); for (const [id, g] of sheets) if (!ids.has(id)) { sc.remove(g); sheets.delete(id); }
+      for (const q of list) if (!sheets.has(q.id)) {
+        if (!sheet) sheet = cloth('#fff', { side: THREE.DoubleSide, map: canvas(96, 128, (c, W, H) => { const r = dice(41); c.fillStyle = '#d9c79c'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(40,20,10,.75)'; c.lineWidth = 3; for (let x = 82; x > 12; x -= 12) for (let y = 12; y < 112 - r(0, 40); y += 9) { c.beginPath(); c.moveTo(x - r(0, 3), y); c.lineTo(x + r(1, 5), y + r(2, 6)); c.stroke(); } }) });
+        const g = new THREE.Group(), p = put(new THREE.PlaneGeometry(0.26, 0.35), sheet, 0, 0, 0, g), h = halo(0.6); p.rotation.x = -Math.PI / 2; h.material = h.material.clone(); h.material.opacity = 0.4; h.material.color.set('#ffe2b0'); h.position.y = 0.12; g.add(h); g.position.set(q.x, q.z + 0.018, -q.y); g.rotation.y = q.turn; sc.add(g); sheets.set(q.id, g);
+      }
+    },
     /* a red glimmer on hidden things, which only the haunted feel */
     glimmer(list) { while (hints.length > list.length) sc.remove(hints.pop()); list.forEach(([x, y, z], i) => { let h = hints[i]; if (!h) { h = halo(0.9); h.material = h.material.clone(); h.material.color.set('#ff2a18'); h.material.depthTest = false; sc.add(h); hints.push(h); } h.position.set(x, z - 0.3, -y); }); },
     shatter(x, y, z, floor, kind) { const m = cloth(DUST[kind] || '#a98f58'); for (let i = 0; i < 11; i++) { const q = put(sg, m, x, z, -y, sc), a = Math.random() * TAU, v = 0.4 + Math.random() * 1.2; q.scale.setScalar(0.7 + Math.random() * 1.2); bits.push({ q, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 0.6 + Math.random(), floor: floor + 0.02, spin: Math.random() * 9 - 4 }); } },
