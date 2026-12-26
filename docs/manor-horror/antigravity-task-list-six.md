@@ -105,6 +105,52 @@ It cannot tell whether something is frightening. So `task-pool-self-check.md` ha
 - every new sound, part and thing that would have to be built, counted, the cheapest first
 - the three stories you would play first, and with how many people
 
+### B4b. More scares for the rooms
+
+**New, 26 December, from Winner.** Do it when the stories you are on are finished and pushed, before the report. If B5 is pushed already, do it now and add it to the report. Same branch, folder `docs/manor-horror/scare-pool/`.
+
+These are not last moments of tasks. They are small things the house does **by itself** while you walk through it. Each night picks about two for each room and takes the ones you have not had for longest. So a big pool keeps every night new. Winner's thread "Make the game more scary" builds the pool and the first 25.
+
+**First look at each room.** The pictures lie beside the models in `experiments/manor-stage-3d/blender/<room>/`, and everything that can move is in `experiments/manor-stage-3d/web/<room>/v1/objects.json` on `claude/project-thread-hbl56k` (for the family house one file for each room under `web/house/v1/`). For each room write down first: where one comes in, what one looks at, what one has at one's back, and which things could move and have not been used.
+
+**How many**
+
+| Rooms | New scares |
+| --- | --- |
+| Ancestral Hall, Counting House, Rockery Grotto, cellar, Apothecary. They have only two each today | **8 each:** 3 quiet, 3 that only one player sees, 2 loud |
+| Living room, old master, child, servants, lady. They have three each | 3 each: one of each kind |
+| Backstage with stage and courtyard, and the back yard with the servants' alley | 3 each: one of each kind |
+
+That is 61. Start with the first row. In each room mark the best and the weakest.
+
+**These are taken.** Do not write them again, also not in other words:
+
+- Living room: a stool moves closer, a portrait turns its face to your friend, the stopped clock strikes. Old master: a drawer stands open behind you, the bolster breathes, an eye at the peephole and a knock. Child: the hat in the drawing comes closer, the horse rocks, drumming inside the shut toy chest. Servants: the seventh quilt is spread again, two boots under the curtain, all six bells. Lady: a key still swings, the mirror shows the bed curtain open, the candle flares and a breath at the ear.
+- Hall: a paper servant turns its head, the coffin lid moves. Counting House: a cash drawer slides open, the lantern dies and comes back. Grotto: wind chimes without wind, the little boat has moved. Cellar: the puppet has turned towards you, knocking inside the trunk. Apothecary: a drawer eases open, the bronze figure has turned.
+- What answers an errand (`antigravity-answers.md`), what lies in the closets and about the yard (`games/toomany/scares.js`), and the last moments of your own tasks.
+
+"Something has turned" and "a drawer has opened" are used up. Look for other fears: something is missing that was there before, something is warm or wet, somebody has just been here, the room was tidied, a thing does what you did a moment ago, there is one more than you counted, something waits politely.
+
+**What a scare must keep**
+
+- **Only what the room already has.** Use parts by their ids in `objects.json`, sounds by their names in `sound.js`, and light. No new models or pictures, because of the memory of an iPhone. At most one scare in each room may need a new small thing, marked "new".
+- It is over within 6 seconds. A quiet one may stay changed until you leave.
+- It never touches a thing while a player holds a hand on it, never blocks a way, never undoes a task and never looks like a clue or a step of one. Nobody has to notice it.
+- **Loud ones:** at least 45 seconds apart, never while you hold still, never in the first 75 seconds. Say what comes instead when loud shocks are switched off. Say what is seen when the phone is muted.
+- **Those that only one player sees** happen to everybody by chance, converted or not. They may start an argument, never prove anything.
+- It never looks or sounds like the real ghost: no steps that come closer, no heartbeat, no trembling lantern.
+- Everything under "What must stay out" in part 4 holds here too.
+
+**The files.** `scare-pool.md` for people, sorted by room: name, kind, two sentences on what you see and hear, what sets it off, and why it frightens. `scare-pool.json` for the game, one entry for each:
+
+`id` (such as `counting.warm_seat`), `room`, `kind` (`quiet`, `one`, `loud`), `en` and `zh` (one sentence each), `when` (what sets it off: distance in metres, looking or turned away, alone or with a friend, first, second or third watch), `cues` in the form of `antigravity-answers.json`, `soft` (for loud ones), `resets`.
+
+If the game's thread builds another form, this page will say so. Your ideas count more than the fields.
+
+Write a small script `scare-check.js` that finds every part in the room's `objects.json` and every sound in `sound.js`, and counts the kinds. `docs/manor-horror/sim/answers-check.js` on `ag/round-eleven-answers` shows how.
+
+At the end of `scare-pool.md`: the ten you would build first, and why.
+
 ### B5. The report
 
 `antigravity-round-six-report.md`, one page: what is done, what is not, what was not checked. Then stop and say **"Round six is ready for review."**
