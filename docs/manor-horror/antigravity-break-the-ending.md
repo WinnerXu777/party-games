@@ -12,54 +12,54 @@ Independent stress-test of the Trust or Mistrust ending and 5–8 player evidenc
 
 ## Assumptions (stated plainly)
 
-- **Trial pass rates** come verbatim from `one-long-night.md`: `right` = 90%, `together` / `ally` = 85%, `alone` / `late` = 60%, `apart` = 35%, `wrong` / `spotted` = 15%, `tasks` = 100%, `fooled` = 0%.
-- **Converted count `k` per night** uses the `TURN.fate` distribution by player count (`n = 2`: 50% `k=0`, 50% `k=1`; `n = 4`: 15/45/40% for `k=0/1/2`; `n = 6`: 10/30/35/25% for `k=0/1/2/3`; `n = 8`: 5/25/30/25/15% for `k=0..4`). Because real touches can miss or happen late, real nights will have slightly lower mean `k`, so we also report exact `k >= 2` slices separately.
-- **Human task completion** in normal play: `90%` when `k = 0`, `80%` when `k = 1`, `72%` when `k >= 2` (sabotage slows humans). Buddy pairs working at 2x light speed finish `95–98%` of the time.
-- **Normal-play inference baseline:** Each finished human independently spots a converted player `35–50%` of the time (`50%` at `n = 2`, `35%` at `n = 3..4`, `42%` at `n = 5..8` with evidence), clears a living friend `40%` of the time, falsely suspects a living friend `8%` of the time, and otherwise trusts a random player (`45%`) or goes alone (`55%`). Normal converted players find their kin `35%` of the time when `k >= 2` (dead flame near the ghost).
-- **What this model cannot measure:** Real human skill at holding still, how often a group naturally spots a dead flame in 3D, or social persuasion at the table.
+- **Trial pass rates** follow `one-long-night.md`: `right` 90%, `together`/`ally` 85%, `alone`/`late` 60%, `apart` 35%, `wrong`/`spotted` 15%, `tasks` 100%, `fooled` 0%.
+- **Converted count `k`** uses `TURN.fate` by player count (`n=2`: 50/50% `k=0/1`; `n=4`: 15/45/40% `k=0/1/2`; `n=6`: 10/30/35/25% `k=0..3`; `n=8`: 5/25/30/25/15% `k=0..4`). Since real touches can miss, we also report fixed `k >= 2` slices separately.
+- **Human task finish rate:** `90%` (`k=0`), `80%` (`k=1`), `72%` (`k>=2`). Buddy pairs (2x light speed) finish `95–98%`.
+- **Normal-play inference:** Each finished human independently spots a converted player `35–50%` (`50%` at `n=2`, `35%` at `n=3..4`, `42%` at `n=5..8`), clears a human `40%`, falsely suspects a human `8%`, else trusts randomly (`45%`) or goes alone (`55%`). Normal converted players find kin `35%` when `k >= 2`.
+- **Not modeled:** Real-phone holding-still skill, 3D line-of-sight to flames, or verbal persuasion.
 
 ---
 
 ## Strategy stress test across 2 to 8 players
 
-Every cell shows **Human escape % / Converted escape %** (`H% / C%`, 20,000 nights each). Bold marks strategies that break the game (`C > H` or `H >= 80%` via an exploit).
+Cells show **Human% / Converted%** (`20,000` nights each). Bold marks breaks (`C > H` or exploit `H >= 80%`).
 
-| Strategy | `n=2` | `n=3` | `n=4` | `n=5` | `n=6` | `n=7` | `n=8` | Breaks the game? |
+| Strategy | `n=2` | `n=3` | `n=4` | `n=5` | `n=6` | `n=7` | `n=8` | Breaks game? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Normal play (baseline)** | 69.0 / 40.0 | 70.9 / 42.4 | 70.8 / 53.1 | 72.5 / 49.2 | 72.3 / 52.6 | 72.8 / 50.5 | 72.8 / 52.4 | Baseline (`H > C` by +18–29) |
-| **1. Say sides & clues aloud** | 78.0 / 42.2 | **81.3** / 33.6 | **81.0** / 48.3 | **81.5** / 44.9 | **81.7** / 49.4 | **81.9** / 47.9 | **81.7** / 51.8 | **Yes (pile-on Mistrust = 90% for all humans)** |
-| **2a. Trust in a circle (all obey)** | 59.0 / 47.9 | 58.2 / 58.1 | 57.1 / **59.5** | 59.9 / **62.7** | 60.0 / **62.3** | 62.6 / **64.8** | 61.4 / **64.7** | Self-defeating for humans (`-11` pts) |
-| **2b. Trust in a circle (C sabotages freely)** | 62.4 / 58.1 | 60.0 / **72.7** | 58.5 / **68.0** | 60.6 / **74.7** | 60.5 / **71.6** | 62.9 / **76.4** | 61.4 / **74.1** | Terrible for humans (`C` unpunished) |
-| **3. Converted trust each other** | 69.0 / 40.0 | 71.0 / 42.2 | 71.0 / **68.7** | 72.6 / **66.4** | 72.5 / **73.3** | 72.7 / **71.6** | 72.7 / **73.8** | **Yes (`C > H` at `k >= 2`, see below)** |
-| **4. Converted all mistrust 1 human** | 68.9 / 40.0 | 70.8 / 42.7 | 71.0 / 37.0 | 72.5 / 35.5 | 72.4 / 34.0 | 72.8 / 34.2 | 72.7 / 33.0 | No — trap for converted (`-16` to `-19` pts) |
-| **5. Everybody goes alone** | 60.0 / 47.7 | 60.0 / 58.5 | 60.0 / **69.4** | 60.0 / **72.9** | 60.0 / **74.1** | 60.0 / **76.3** | 60.0 / **76.4** | Self-defeating for humans (0% spotting) |
-| **6. Pre-night human pair agreement** | **79.8** / 23.2 | **79.5** / 29.6 | **79.2** / 40.9 | **80.0** / 43.3 | **79.8** / 45.6 | **80.6** / 46.1 | **80.2** / 45.6 | **Borderline** (kills horror + `tasks`) |
-| **7. Converted leaves false evidence** | 65.3 / 44.9 | 64.7 / 50.7 | 62.5 / 60.6 | 60.9 / **61.8** | 60.5 / **63.8** | 60.2 / **64.0** | 59.0 / **64.3** | Strong if humans blindly mistrust on 1 clue |
-| **8. Two friends stay side-by-side** | **81.8** / 19.6 | 78.0 / 27.6 | 76.3 / 47.3 | 76.3 / 45.8 | 75.6 / 50.2 | 75.5 / 48.8 | 75.1 / 50.1 | Pair gains **+9 to +11 pts** (`81.5–82.3%`) |
+| Normal play | 69.0/40.0 | 70.9/42.4 | 70.8/53.1 | 72.5/49.2 | 72.3/52.6 | 72.8/50.5 | 72.8/52.4 | Baseline (`H > C`) |
+| 1. Say aloud | 78.0/42.2 | **81.3**/33.6 | **81.0**/48.3 | **81.5**/44.9 | **81.7**/49.4 | **81.9**/47.9 | **81.7**/51.8 | **Yes (90% pile-on)** |
+| 2a. Trust circle | 59.0/47.9 | 58.2/58.1 | 57.1/**59.5** | 59.9/**62.7** | 60.0/**62.3** | 62.6/**64.8** | 61.4/**64.7** | Hurts humans (-11) |
+| 2b. Circle (C defects) | 62.4/58.1 | 60.0/**72.7** | 58.5/**68.0** | 60.6/**74.7** | 60.5/**71.6** | 62.9/**76.4** | 61.4/**74.1** | Worse for humans |
+| 3. Converted trust kin | 69.0/40.0 | 71.0/42.2 | 71.0/**68.7** | 72.6/**66.4** | 72.5/**73.3** | 72.7/**71.6** | 72.7/**73.8** | **Yes (`C > H`, `k>=2`)** |
+| 4. Converted mistrust 1 H | 68.9/40.0 | 70.8/42.7 | 71.0/37.0 | 72.5/35.5 | 72.4/34.0 | 72.8/34.2 | 72.7/33.0 | Trap for C (-17) |
+| 5. Everybody alone | 60.0/47.7 | 60.0/58.5 | 60.0/**69.4** | 60.0/**72.9** | 60.0/**74.1** | 60.0/**76.3** | 60.0/**76.4** | Hurts humans (0% spot) |
+| 6. Pre-night pairs | **79.8**/23.2 | **79.5**/29.6 | **79.2**/40.9 | **80.0**/43.3 | **79.8**/45.6 | **80.6**/46.1 | **80.2**/45.6 | **Borderline** (kills horror) |
+| 7. False evidence | 65.3/44.9 | 64.7/50.7 | 62.5/60.6 | 60.9/**61.8** | 60.5/**63.8** | 60.2/**64.0** | 59.0/**64.3** | Only vs 1-clue mistrust |
+| 8. Two side-by-side | **81.8**/19.6 | 78.0/27.6 | 76.3/47.3 | 76.3/45.8 | 75.6/50.2 | 75.5/48.8 | 75.1/50.1 | Pair +9–11 (`82%`) |
 
 ### Why Strategy 3 ("Converted trust each other") is the worst break
 
-Conditioned on nights where at least two players actually get converted (`k >= 2`), converted allies trusting in a pair or ring dominate humans at every player count:
+Conditioned on nights with `k >= 2`, converted allies trusting in a pair or ring beat humans at every player count:
 
-| Case | Normal (`H% / C%`) | Converted trust each other (`H% / C%`) | Converted outcomes (`spotted` / `tasks` / `ally` / `apart`) |
+| Case | Normal (H/C%) | Conv trust kin (H/C%) | C outcomes (spotted/tasks/ally/apart) |
 | --- | --- | --- | --- |
-| `n=4, k=2` | 67.5 / 61.0 | **67.6 / 85.0** | 2% / 8% / 91% / 0% |
-| `n=5, k=2` | 70.4 / 58.1 | **70.7 / 83.6** | 6% / 19% / 75% / 0% |
-| `n=6, k=2` | 71.4 / 56.6 | **71.4 / 82.1** | 11% / 30% / 59% / 0% |
-| `n=6, k=3` | 69.5 / 59.6 | **69.6 / 83.4** | 3% / 2% / 95% / 0% |
-| `n=7, k=3` | 70.6 / 56.3 | **70.5 / 82.4** | 5% / 7% / 88% / 0% |
-| `n=8, k=3` | 71.3 / 54.8 | **71.2 / 81.5** | 8% / 13% / 79% / 0% |
-| `n=8, k=4` | 69.8 / 59.3 | **69.9 / 83.0** | 3% / 1% / 96% / 0% |
+| `n=4, k=2` | 67.5/61.0 | **67.6/85.0** | 2/8/91/0% |
+| `n=5, k=2` | 70.4/58.1 | **70.7/83.6** | 6/19/75/0% |
+| `n=6, k=2` | 71.4/56.6 | **71.4/82.1** | 11/30/59/0% |
+| `n=6, k=3` | 69.5/59.6 | **69.6/83.4** | 3/2/95/0% |
+| `n=7, k=3` | 70.6/56.3 | **70.5/82.4** | 5/7/88/0% |
+| `n=8, k=3` | 71.3/54.8 | **71.2/81.5** | 8/13/79/0% |
+| `n=8, k=4` | 69.8/59.3 | **69.9/83.0** | 3/1/96/0% |
 
-Note that converted players **can** find each other in live play: `engine.js:353` sends trembling-flame markers (`o.v`) to converted players too, so standing near the ghost reveals whose flame stands still (your kin). Once two converted players link up, each shields the other with `+1` Trust (cancelling one human's Mistrust!) **and** both get the `85%` easy trial.
+Converted players **can** find each other in live play: `engine.js:353` sends trembling-flame markers (`o.v`) to converted players too, so near the ghost they see whose flame stands still. Once linked, each shields the other with `+1` Trust (cancelling one human's Mistrust) **and** gains the `85%` easy trial.
 
 ### Notes on the remaining strategies
 
-- **Trust in a circle:** Fails for humans. Every human clockwise behind a converted player hits `fooled` (**0%**), while converted players enjoy 0% spotting. If converted players break rank to sabotage freely, converted escape jumps to **68–76%** while humans fall to **58–63%**. No repair needed.
-- **Converted all mistrust the same human:** Completely ineffective. Under `one-long-night.md`, a human's outcome depends solely on their own choice, never on how many people mistrust them. Converted players only throw away `ally` and `+1` shielding, cutting their own survival from ~52% to **33–37%**. No repair needed.
-- **Everybody goes alone:** Humans lock themselves at **60.0%** and hand converted players total immunity from `spotted`, letting converted escape at **69–76%** in 4–8 players. Self-punishing for humans; no repair needed.
-- **False evidence (converted framing their twin):** Humans cannot drop sabotage traces, only converted players can. When a converted player sabotages near their colour- or hat-twin and fools witnesses into mistrusting that innocent human (`wrong` = 15%), humans drop to **59–62%** and converted climb to **61–64%**. This only works if humans blindly mistrust on one piece of evidence instead of checking the flame or going alone, so it is healthy mind-game counterplay rather than a rule bug.
-- **Two friends stay side by side all night:** In 3–8 player games, the buddy pair escapes **81.5–82.3%** of the time while the other humans stay at **70.9–72.8%**. If the entire room pre-agrees to pair up in Watch 1 (before conversion begins), humans reach **79–80%**, `tasks` almost disappears, and nobody ever feels alone. The existing `one-long-night.md` "helping costs" ideas (or making the ghost hunt lingerers) already address this without touching the gate rules.
+- **Trust in a circle:** Hurts humans (`57–63%`); every human behind a converted player hits `fooled` (0%), and converted players enjoy 0% spotting (`68–76%` if they defect to sabotage). No repair needed.
+- **Converted all mistrust one human:** Ineffective. A human's fate depends only on their own choice, never on incoming mistrusts. Converted players only lose `ally` and shielding (`33–37%`). No repair needed.
+- **Everybody goes alone:** Locks humans at `60%` and removes all spotting, letting converted escape `69–76%` in 4–8p. Self-punishing; no repair needed.
+- **False evidence:** Only converted players drop traces. Framing a colour-/hat-twin drags blindly-mistrusting witnesses into `wrong` (15%), pulling humans to `59–62%` and converted to `61–64%`. Checking flames or going alone counters it, so it is healthy counterplay.
+- **Two friends side by side:** The buddy pair reaches `81.5–82.3%` vs `70.9–72.8%` for other humans. If everyone pairs up in Watch 1, humans reach `79–80%` and nobody feels alone. The existing `one-long-night.md` "helping costs" ideas address this without touching the gate.
 
 ---
 
