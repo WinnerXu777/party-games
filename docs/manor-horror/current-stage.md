@@ -111,6 +111,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 26 December 2026, `claude/project-thread-8shasj` (a751836): the melon seeds have the choice before the last step of each task (`ask_`, `pick_`, `tip_` in `docs/manor-horror/task-pool/melon_seeds.game.js`). Texts only, not tried in the game.
 - 26 December 2026, `claude/project-thread-8shasj` (7d5d982): the melon seeds have their ten last moments as cues (`docs/manor-horror/task-pool/melon_seeds.answers.json`) and six papers to read (`melon_seeds.game.js`). With them in a scratch copy of `claude/project-thread-3j2m1a`, all 14 tests of `test-tasks.js` pass. Not seen and not heard in the game yet.
 - 26 December 2026, `claude/project-thread-8shasj` (d18dd4a): **the melon seeds, the second story** (Winner's choice): ten long tasks, every step gone through, in the form of `tasks.js` and `words.js` (`docs/manor-horror/task-pool/melon_seeds.md`, `.game.js`). Checked by script against the errands of the scattered starts, not built and not played. For Winner's thread "Scatter starts and hide tasks".
 - 26 December 2026, `claude/project-thread-8shasj` (7621421): **round six is reviewed and accepted** (`review-of-antigravity-round-six.md`): six stories with 60 hidden tasks and 61 scares, of which 35 should go in. Use the copy on this branch, it has small repairs. Checked by script and read, nothing played.
