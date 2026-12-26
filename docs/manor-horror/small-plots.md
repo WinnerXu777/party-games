@@ -1,6 +1,6 @@
 # A small plot for every night 每夜一个小故事
 
-**Phase 1.5. A plan, nothing of it is built.** Winner's idea of 25 December 2026. It comes after phase 1: the rules of the [long night](one-long-night.md) with "Hold the Bar", and the [family house](living-quarters.md) joined to the game. Everything below is a proposal until Winner picks it.
+**Phase 1.5. A plan, nothing of it is built.** Winner's idea of 25 December 2026. It comes after phase 1: the rules of the [long night](one-long-night.md) with its ending, and the [family house](living-quarters.md) joined to the game. Everything below is a proposal until Winner picks it.
 
 ## In one minute
 
@@ -53,8 +53,8 @@ The long night stays as planned: 5 + 6 + 5 minutes, then the gate. The rules do 
 | **Second watch,** the house | **bring it** to the room where it belongs | there you see one small thing more, which only you see |
 | **Midnight bell,** 10 quiet seconds | | second picture, the turn |
 | **Third watch** | **face it.** The frightening last step | the scares of this plot |
-| **The gate** | Hold the Bar, unchanged | nothing. Nobody reads here |
-| **Shadow play** | your ending, what happened tonight | the answer, about 12 seconds, as the last act |
+| **The gate** | trust or mistrust, unchanged | nothing. Nobody reads here |
+| **After your own scene** | | the answer, about 12 seconds. Then the finale with the real names |
 
 - **The doors stay shut until the first bell,** as in [living-quarters.md](living-quarters.md). So "find it" happens on the stage. Antigravity's long tasks look for their thing inside the house. That first part moves.
 - **The same place every time a thing is brought would be dull.** Each task has its own room.
@@ -70,7 +70,16 @@ The long night stays as planned: 5 + 6 + 5 minutes, then the gate. The rules do 
 
 ### How it ties into the ending
 
-"Hold the Bar" asks: **for whom do you open?** The best plots ask the same thing about the people of the house: whom did they let in, who copied whom, who gave something away. So the night has one theme, and the gate feels like its last page. The plot never decides who gets home.
+**Changed on 26 December 2026.** Winner replaced "Hold the Bar" with **trust or mistrust:** everybody picks one outfit and says whether they trust it, or goes alone. Players have a colour and a headdress all night, and real names only at the very end. It is being built on `claude/project-thread-hbl56k`.
+
+The plots fit this better than before, because each of the three is about trust: the boy who mistrusts the right voice, the son who makes a perfect copy, the porter who gives his name away to a friendly stranger. The plot still never decides who gets home.
+
+| What changes for the plots | How |
+| --- | --- |
+| **The puppets must not look like outfits.** The master's gold robe and winged hat are "yellow wings", and the son, the boy and the porter are close to red, green and yellow | in the game the people of a plot wear undyed brown, grey and ink. The master is known by his beard and his skullcap, the same cap that lies in his room. The film keeps its winged hat |
+| **No real names during the night.** "The covered glass" called you by your own name | it calls you by your outfit: "Red feathers." |
+| **The order at the end** | choice, your own scene, **the answer of the plot,** then the shared finale with the real names. The names come last, nothing may follow them |
+| **Up to eight players,** but five tasks for each plot | with 2 to 5 players everybody gets a task of the plot. With 6 to 8 the others get one of the game's own eight stories. They see the same pictures at the bells |
 
 ### A plot never gives anybody away
 
@@ -115,13 +124,13 @@ Sorted by what can be tested first. The living room and the child's room are mod
 
 | Minute | |
 | --- | --- |
-| 0 | Ana, Bo and Cy sign. Under their names: *The master called at the nursery door. Why did nobody open?* |
+| 0 | Ana, Bo and Cy sign. From now on they are Red, Green and Purple. In the book: *The master called at the nursery door. Why did nobody open?* |
 | 1 to 5 | Ana finds a yellow charm behind the costumes. Bo opens the wrong chest. Cy has the master's cap and does not like it |
 | 5 | The bell. Everybody stands still. A puppet nanny holds a puppet boy: *"Please open the door."* Behind the stage two doors creak open |
 | 6 to 11 | They cross the yard. The ghost touches Bo. Nobody else knows. Ana lays the charm on the mat and sees that it is worn on one side only. She says nothing yet |
 | 11 | Midnight. *The bolt was on his side.* |
 | 12 to 16 | Ana shuts the nursery door and turns her back on it. It knocks. It asks nicely. Bo offers to stand guard outside |
-| 17 | The gate. For whom do you lift the bar? |
+| 17 | The gate. Whom do you trust? |
 | 19 | The cloth lights up. The boy holds the nanny's sleeve. *"Father never says please."* |
 
 ### 2. The lesson 教戏
@@ -167,7 +176,7 @@ Sorted by what can be tested first. The living room and the child's room are mod
 | **One more game** (new) | the dice | He is still owed a game. Bring the dice back. | lay them on the brick bed, turn your back, and hear them roll | they show the same number as before |
 | **The other boot** (new) | a stage boot | Its pair is in the servants' stove. Put them together. | turn your back. Somebody puts them on and takes two steps | the mud on this one is wet |
 | **The bell that calls** (Antigravity 4) | a wooden bell tag | When this bell rang, somebody always answered. Wait for it. | hold still while the last bell rings alone | the bell that moves belongs to an empty room |
-| **The covered glass** (Antigravity 6) | the silver comb | Go and see who answers to your name. | look into the mirror. Your own name is called behind you. Do not turn round | the cloth is tied from the inside |
+| **The covered glass** (Antigravity 6) | the silver comb | Go and see who answers when you are called. | look into the mirror. Your outfit is called behind you. Do not turn round | the cloth is tied from the inside |
 | **The sixth bowl** (Antigravity 1) | the bowl lid | One bowl was never covered. Cover it. | turn your back on the stool | the rice is still warm |
 
 - **Scares:** `servants.all_bells`, `servants.curtain_shadow` (two boots under the curtain), `lady.mirror_curtain`. **Finds:** `servants.dice_note` (the porter lost three games, a joke until tonight), `servants.stage_shoe`.
@@ -243,7 +252,7 @@ The rules and the task list were handed over to Winner's side on 25 December ([c
 | `src/truth.js`, `src/acts.js` | the answer as the last act |
 | tests | every plot can be finished with 2, 3 and 4 players, also with broken things. Length of all lines in both languages |
 
-**It has to wait for:** the long night in code, "carry and put down", the shared table of states, and the two stage doors to the house. None of these is started. "The tiger cap" also needs "climb in".
+**State on 26 December:** the long night, carrying, and the house joined to the manor are built on `claude/project-thread-hbl56k`, not merged and not played by real people yet. There the first watch also opens the garden and the Ancestral Hall, so "find it" has more places than the stage. "The tiger cap" also needs "climb in".
 
 **The master's cap** goes on `living.armchair1`, the guest's chair. His own chair cannot be seen through the hole (found in the review of Antigravity's tasks).
 
@@ -253,7 +262,7 @@ The rules and the task list were handed over to Winner's side on 25 December ([c
 
 | Step | What | Needs |
 | --- | --- | --- |
-| 1 | **Picture test.** Show friends the question, the two bells and the answer of each plot on a phone, 2 minutes each. Then ask: what happened? | four simple pictures for each plot, no code |
+| 1, ready | **Picture test,** made by Antigravity: `plot-test/`. Show friends the question, the two bells and the answer of each plot on a phone, 2 minutes each. Then ask: what happened? | four simple pictures for each plot, no code |
 | 2 | "The door that stayed shut" in the game | phase 1, living room, child, old master |
 | 3 | The other two, then their versions: 9 stories | servants and lady |
 | 4 | The other nine plots, only if people talk about the story afterwards | |

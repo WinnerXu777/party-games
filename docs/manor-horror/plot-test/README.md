@@ -22,3 +22,7 @@ Single-file shadow-play viewer for Winner's friends to test the first three smal
 
 - Not tested on a physical phone touch screen or in Safari/WeChat in-app browsers (checked in desktop Chromium mobile emulation only).
 - Google Fonts (`Crimson Pro`, `Noto Serif SC`, `Ma Shan Zheng`) require network access; offline `file://` opens fall back to system serif fonts.
+
+## Changed in the review, 26 December 2026 (Winner's plot thread)
+
+In plot 2 the coughing hands now reach the mouth instead of the eyes, and the teacher before the stage is a clear figure from behind (its outline was broken). `sheet-2.png` still shows the old pictures.

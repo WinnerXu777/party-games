@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Three small plots · 三个小故事</title>
+<meta name="claude:search" content="Three short shadow-play stories to tap through on a phone, in English and Chinese. Each asks a question about an old manor, shows two pictures, stops for a guess, then shows the answer. Warm lamp light on cloth, cut-leather puppets. A story test with friends for a horror party game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
@@ -973,17 +974,17 @@ const SCENES = {
   p2_q(c) {
     drawGround(c);
     // Actor (left, facing right) & Master (right, facing left) — BOTH with hand at mouth coughing!
-    guest(c, { ...CHAR.actor, x: 325, dir: 1, s: 1.04, headRot: 0.08, nearArm: [62, -224, 34, -296, 'grip'], farRot: 0.16 });
+    guest(c, { ...CHAR.actor, x: 325, dir: 1, s: 1.04, headRot: 0.08, nearArm: [66, -206, 46, -262, 'grip'], farRot: 0.16 });
     drawCoughMarks(c, 378, 438, 1);
-    guest(c, { ...CHAR.master, x: 675, dir: -1, s: 1.04, headRot: 0.08, nearArm: [62, -224, 34, -296, 'grip'], farRot: 0.16 });
+    guest(c, { ...CHAR.master, x: 675, dir: -1, s: 1.04, headRot: 0.08, nearArm: [66, -206, 46, -262, 'grip'], farRot: 0.16 });
     drawCoughMarks(c, 622, 438, -1);
   },
   p2_b1(c) {
     drawGround(c);
     // Actor (grey, left) copies black-outline teacher (right) pose for pose (cough gesture!)
-    guest(c, { ...CHAR.actor, x: 325, dir: 1, s: 1.04, lean: 0.08, headRot: 0.10, nearArm: [62, -222, 34, -296, 'grip'], farArm: [-36, -196, -54, -148, 'open'] });
+    guest(c, { ...CHAR.actor, x: 325, dir: 1, s: 1.04, lean: 0.08, headRot: 0.10, nearArm: [66, -206, 46, -262, 'grip'], farArm: [-36, -196, -54, -148, 'open'] });
     drawCoughMarks(c, 382, 436, 1);
-    guest(c, { ...CHAR.son, silhouette: true, x: 675, dir: -1, s: 1.04, lean: 0.08, headRot: 0.10, nearArm: [62, -222, 34, -296, 'grip'], farArm: [-36, -196, -54, -148, 'open'] });
+    guest(c, { ...CHAR.son, silhouette: true, x: 675, dir: -1, s: 1.04, lean: 0.08, headRot: 0.10, nearArm: [66, -206, 46, -262, 'grip'], farArm: [-36, -196, -54, -148, 'open'] });
     drawCoughMarks(c, 618, 436, -1);
   },
   p2_mid(c) {
@@ -991,11 +992,12 @@ const SCENES = {
     drawEmptyStage(c);
     // Black silhouette alone and small from behind, looking up at the huge empty stage
     c.save();
-    c.translate(500, GROUND + 10); c.scale(0.66, 0.66);
+    c.translate(500, GROUND + 14); c.scale(0.8, 0.8);
     c.fillStyle = DARK_OUTLINE;
     // Back-view symmetrical scholar robe silhouette (standing alone looking up)
-    path(c, [-38,-168,-54,-92,-64,-12,-28,-4,28,-4,64,-12,54,-92,38,-168]); c.fill();
-    path(c, [-44,-264,-54,-184,-34,-158,34,-158,54,-184,44,-264,22,-282,-22,-282]); c.fill();
+    poly(c, [[-34,-172],[34,-172],[60,-10],[-60,-10]]); c.fill();
+    poly(c, [[-20,-284],[20,-284],[42,-272],[54,-215],[60,-122],[40,-118],[34,-168],[-34,-168],[-40,-118],[-60,-122],[-54,-215],[-42,-272]]); c.fill();
+    c.fillRect(-8, -296, 16, 20);
     c.beginPath(); c.ellipse(0, -318, 30, 36, 0, 0, 7); c.fill();
     c.beginPath(); c.ellipse(0, -356, 14, 12, 0, 0, 7); c.fill(); // topknot from behind
     c.restore();
@@ -1025,7 +1027,7 @@ const SCENES = {
     drawGround(c);
     // Actor three times in a row dressed as the master: walking, coughing, lifting his hand!
     guest(c, { ...CHAR.master, x: 215, dir: 1, s: 0.88, walk: 1.35, amp: 1.25, lean: 0.06, nearArm: [46, -196, 82, -158, 'open'], farArm: [-36, -184, -66, -138, 'open'] });
-    guest(c, { ...CHAR.master, x: 500, dir: 1, s: 0.88, lean: 0.08, headRot: 0.10, nearArm: [62, -222, 34, -296, 'grip'], farRot: 0.12 });
+    guest(c, { ...CHAR.master, x: 500, dir: 1, s: 0.88, lean: 0.08, headRot: 0.10, nearArm: [66, -206, 46, -262, 'grip'], farRot: 0.12 });
     drawCoughMarks(c, 550, 480, 1);
     guest(c, { ...CHAR.master, x: 785, dir: 1, s: 0.88, headRot: -0.06, nearArm: [56, -246, 114, -334, 'open'], farRot: 0.12 });
   },
@@ -1199,7 +1201,7 @@ const UI = {
       "Which picture stays with you?",
       "Was there anything you did not understand?",
     ],
-    tasksSummary: "Five tasks of this plot (for Winner)",
+    tasksSummary: "Five tasks of this plot (for the makers)",
     lblThing: "Thing: ",
     lblReason: "Why: ",
     lblLast: "Last step: ",
@@ -1351,8 +1353,8 @@ const PLOTS = [
       {
         name: { en: "The covered glass", zh: "揭镜" },
         thing: { en: "the silver comb", zh: "银梳" },
-        reason: { en: "Go and see who answers to your name.", zh: "去看看，谁在应你的名字。" },
-        last: { en: "Look into the mirror. Your own name is called behind you. Do not turn round.", zh: "盯着镜子看。身后有人叫你的名字，千万别回头。" },
+        reason: { en: "Go and see who answers when you are called.", zh: "去看看，叫到你的时候，是谁在答应。" },
+        last: { en: "Look into the mirror. Your outfit is called behind you. Do not turn round.", zh: "盯着镜子看。身后有人喊你的颜色，千万别回头。" },
       },
       {
         name: { en: "The sixth bowl", zh: "第六碗" },
