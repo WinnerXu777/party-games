@@ -1,5 +1,13 @@
 [
- {"name": "view_ladder", "at": [-1.45, 7.62, 0.14], "to": [-3.42, 9.48, -0.58], "fov": 64, "lit": ["cellar.stage_lamp", "cellar.lantern"]},
- {"name": "view_gaps", "at": [-2.28, 8.84, 0.08], "to": [-2.76, 9.26, 1.38], "fov": 64, "lit": ["cellar.stage_lamp"]},
- {"name": "view_closeup", "at": [-2.72, 8.46, -0.34], "to": [-3.52, 9.32, -0.82], "fov": 60, "lit": ["cellar.stage_lamp", "cellar.lantern"]}
+ {"name": "view_trapdoor_entry", "at": [-0.35, 7.35, 0.15], "to": [-3.10, 8.60, -0.60], "fov": 66, "lit": ["cellar.sconce_w"]},
+ {"name": "view_arch_entry", "at": [0.00, 10.55, 0.15], "to": [0.25, 6.20, -0.55], "fov": 68, "set": {"cellar.arch_door": "open"}, "lit": ["cellar.sconce_w", "cellar.sconce_e"]},
+ {"name": "view_sluice", "at": [-2.35, 7.95, -0.25], "to": [-3.92, 7.95, -0.55], "fov": 60, "lit": ["cellar.sconce_w"]},
+ {"name": "view_gaps_up", "at": [-2.15, 8.75, -0.10], "to": [-2.70, 9.20, 1.38], "fov": 66, "lit": ["cellar.stage_lamp"]},
+ {"name": "view_crate_puppets_open", "at": [-2.40, 8.75, -0.20], "to": [-3.42, 9.85, -1.05], "fov": 62, "set": {"cellar.crate_puppets": "open"}, "lit": ["cellar.sconce_w"]},
+ {"name": "view_crate_hats_open", "at": [1.95, 8.65, -0.20], "to": [2.70, 9.85, -1.05], "fov": 62, "set": {"cellar.crate_hats": "open"}, "lit": ["cellar.sconce_e"]},
+ {"name": "view_trunk_tall_open", "at": [1.80, 8.50, -0.15], "to": [3.55, 8.50, -0.45], "fov": 62, "set": {"cellar.trunk_tall": "open"}, "lit": ["cellar.sconce_e"]},
+ {"name": "view_backdrop_moved", "at": [-2.10, 7.10, -0.25], "to": [-2.15, 5.42, -0.75], "fov": 64, "set": {"cellar.backdrop_roll": "1"}, "lit": ["cellar.sconce_w"]},
+ {"name": "view_loose_brick_open", "at": [1.65, 6.80, -0.45], "to": [1.75, 5.25, -0.82], "fov": 60, "set": {"cellar.loose_brick": "1"}, "lit": ["cellar.floor_brazier", "cellar.sconce_e"]},
+ {"name": "view_sump_grate_open", "at": [-2.45, 8.80, -0.35], "to": [-2.45, 10.28, -0.78], "fov": 60, "set": {"cellar.sump_grate": "open"}, "lit": ["cellar.sconce_w"]},
+ {"name": "view_east_props", "at": [2.05, 6.85, -0.15], "to": [3.60, 6.85, -0.58], "fov": 62, "lit": ["cellar.sconce_e", "cellar.floor_brazier"]}
 ]
