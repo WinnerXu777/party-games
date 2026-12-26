@@ -1,0 +1,8 @@
+[
+ {"name": "1_foot_of_the_stair", "at": [1.24, -1.75, 2.52], "to": [1.22, 0.75, 0.55], "fov": 74},
+ {"name": "2_hundred_drawers", "at": [2.60, 0.75, 1.60], "to": [1.05, 2.25, 1.05], "fov": 74},
+ {"name": "3_through_a_drawer", "at": [2.42, 2.24, 1.70], "to": [1.00, 2.34, 1.48], "fov": 34, "set": {"apothecary.cabinet.drawer_02": "open"}, "lit": ["apothecary.passage.candle"]},
+ {"name": "4_passage", "at": [0.47, 1.00, 1.60], "to": [0.43, 2.70, 1.05], "fov": 74, "set": {"apothecary.cabinet.drawer_05": "open", "apothecary.cabinet.drawer_01": "open"}},
+ {"name": "5_curtain", "at": [1.80, 0.90, 1.60], "to": [2.15, 2.70, 0.95], "fov": 74},
+ {"name": "6_stove", "at": [1.62, 3.05, 1.60], "to": [3.25, 3.16, 0.72], "fov": 72, "set": {"apothecary.curtain": "open"}, "lit": ["apothecary.stove.fire"]}
+]
