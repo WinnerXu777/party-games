@@ -31,7 +31,7 @@ function text(where, t, en, zh) {
   if (/[A-Za-z]/.test(t.zh)) look.push(`${where}: Latin letters in the Chinese`);
 }
 
-const files = fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort();
+const files = fs.readdirSync(dir).filter(f => f.endsWith(".json") && !f.endsWith(".answers.json")).sort();
 let tasks = 0;
 for (const f of files) {
   let s; try { s = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")); } catch (e) { bad.push(`${f}: ${e.message}`); continue; }

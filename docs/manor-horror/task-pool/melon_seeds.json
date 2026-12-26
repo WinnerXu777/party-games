@@ -174,10 +174,10 @@
           "en": "Raise your light over the empty seat. A seed cracks beside you. The stool moves closer.",
           "zh": "举灯照那个空座位。有人在你身边嗑了一粒瓜子，凳子朝你挪近了。"
         },
-        "seen": "The flame dips. The stool on the far side slides a hand's breadth towards you. Two split shells lie on the table that were not there before.",
+        "seen": "Your flame sinks. A seed cracks beside you, and nobody stands there. Then a stool on the other side of the table slides closer, and a second seed cracks.",
         "needs": {
-          "sound": "clap, quiet, close (0.4); then scrape at the stool (0.4)",
-          "move": "stage.front1 to front5: one stool slides 12 cm, as in the answer of `table`; new: two shells on the table"
+          "cues": "melon_seeds.answers.json, seeds_boy",
+          "better": "two shells on the table at the end"
         }
       },
       "finished": {
@@ -327,10 +327,10 @@
           "en": "Stand still by the table. Behind you, a small pocket is being filled.",
           "zh": "站在桌边别动。你身后，有人在往一只小兜里装瓜子。"
         },
-        "seen": "The stool beside you is pushed back, as for a child who gets up. When you turn round, two shells lie where you stood.",
+        "seen": "Behind you cloth rustles, twice, as if somebody filled a small pocket. Two seeds fall on the stone. A stool is pushed back, and small quick steps run away from you.",
         "needs": {
-          "sound": "rustle twice, close behind (0.6); then scrape at the stool",
-          "move": "stage.table1 to table4: the stool of the answer `table`; new: two shells on the ground"
+          "cues": "melon_seeds.answers.json, seeds_nanny",
+          "better": "two shells on the ground"
         }
       },
       "finished": {
@@ -481,10 +481,10 @@
           "en": "Raise your light over the seeds. They sink, one handful after another, and nobody is there.",
           "zh": "举灯照那碗瓜子。一把，又一把，碗慢慢浅了下去。旁边没有人。"
         },
-        "seen": "The seeds in the bowl sink in three steps, and the little heap of shells beside it appears. Then the sixth stool is pushed back.",
+        "seen": "The sixth stool slides up to the table. A hand goes into the melon seeds, once, twice, three times, and each time there are fewer. Then it is quiet, and one seed cracks, right across the table from you.",
         "needs": {
-          "sound": "rustle three times (0.5), 900 ms apart; then scrape at living.stool6",
-          "move": "living.seeds sinks 1 cm three times, living.shells is hidden first and shown at the end, living.stool6 slides back"
+          "cues": "melon_seeds.answers.json, seeds_cook",
+          "better": "seeds.empty: the dish with no seeds in it"
         }
       },
       "finished": {
@@ -635,10 +635,9 @@
           "en": "Raise your light to the top shelf. Somebody up there cracks a seed, and waits for you to go.",
           "zh": "举灯照最高那一格。上面有人嗑了一粒瓜子，停下来，等你走开。"
         },
-        "seen": "One account book on the top row slides a finger's width out of the wall, as if somebody behind it wanted to see. It stays like that.",
+        "seen": "High up on the shelf somebody cracks a seed, and stops. It is quiet for as long as you look. Then an account book slides out over the edge, as if somebody behind it wanted to see whether you are gone.",
         "needs": {
-          "sound": "clap, quiet, from above (0.35); 1.2 s nothing; scrape, short",
-          "move": "one counting.account_6_* slides 3 cm out"
+          "cues": "melon_seeds.answers.json, seeds_steward"
         }
       },
       "finished": {
@@ -790,10 +789,10 @@
           "en": "Turn your back on the curtain. A broom sweeps towards you and stops at your heels.",
           "zh": "背对大红幕布。身后有把扫帚扫过来，扫到你脚跟，停了。"
         },
-        "seen": "The hem of the curtain moves in three pushes, each nearer. When you look down, a neat little heap of shells lies against your heels.",
+        "seen": "Behind you a broom sweeps over the boards. Once, far. Once, nearer. The third time it reaches your heels. It stops there. Something light trickles down behind you. When you look round, the curtain hangs still.",
         "needs": {
-          "sound": "scrape three times, each 0.6 m nearer and louder (0.3, 0.45, 0.6); then nothing",
-          "move": "stage.curtainW or curtainE swings 5, 8 and 12 degrees; new: a small heap of shells on the boards"
+          "cues": "melon_seeds.answers.json, seeds_sweeper",
+          "better": "a small heap of shells on the boards"
         }
       },
       "finished": {
@@ -942,18 +941,18 @@
         "place": "vanity",
         "do": "stare",
         "text": {
-          "en": "Look into the glass. Behind you a man in a wide hat bows, as one does to a friend's sister.",
-          "zh": "看着镜子。你身后，有个戴大帽子的人客客气气鞠了一躬。"
+          "en": "Look into the glass. In it the bed stands open. Behind you a robe bows, politely, as to a friend's sister.",
+          "zh": "看着镜子。镜子里床帐开着。你身后有衣裳响，像有人客客气气鞠了一躬。"
         },
-        "seen": "The cloth slips from the mirror. In the glass a wide hat sinks slowly behind your shoulder and comes up again. When you turn, only the bed curtain moves.",
+        "seen": "The cloth slides off the mirror. Your flame sinks, and in the glass the curtain of the bed stands open, and somebody has lain there. Behind you a step, and then a robe rustles, low, as when somebody bows. The glass is empty again.",
         "needs": {
-          "sound": "rustle at the cloth (0.5); then silence for 1 s",
-          "move": "lady.dressing_table.mirror_cloth opens, lady.bed.curtainE opens a hand's breadth; new: one dark picture of a hat in the glass. Without it: only the cloth and the curtain"
+          "cues": "melon_seeds.answers.json, seeds_daughter",
+          "better": "a fourth picture for the glass: a wide hat, bowing"
         }
       },
       "finished": {
-        "en": "He bowed to you in the glass. You nearly bowed back.",
-        "zh": "他在镜子里向你鞠躬。你差一点就还了礼。"
+        "en": "Somebody bowed to you, very politely. You nearly bowed back.",
+        "zh": "有人客客气气向你鞠躬。你差一点就还了礼。"
       },
       "unfinished": {
         "en": "He is waiting downstairs. He would like to be introduced.",
@@ -1102,10 +1101,9 @@
           "en": "Stare at the little tree. Three polite knocks come from the gate. Then the bolt is drawn back.",
           "zh": "盯着那棵小树。大门那边客客气气敲了三下。然后，门闩自己拉开了。"
         },
-        "seen": "The branches bend aside, as when somebody brushes past on the way to the gate, and swing back. Your flame leans the same way.",
+        "seen": "Three polite knocks at the yard gate, from inside. Then the bolt is drawn, slowly. The dead lantern above the tree swings as if somebody had brushed past it, and your flame leans over.",
         "needs": {
-          "sound": "knock (n 3, 0.6) from the gate; 1 s nothing; scrape, long (0.5), from the gate",
-          "move": "the tree in its pot turns 8 degrees and back; the lantern dips to 60 percent. The gate itself stays shut, the game needs it"
+          "cues": "melon_seeds.answers.json, seeds_gatekeeper"
         }
       },
       "finished": {
@@ -1253,13 +1251,12 @@
         "place": "screen",
         "do": "stare",
         "text": {
-          "en": "Stare at the painted screen. One seed cracks behind it. Then ten.",
-          "zh": "盯着山水屏风。后面有人嗑了一粒瓜子。接着，是十来个人一起嗑。"
+          "en": "Stare at the painted screen. One seed cracks behind it. Then a whole row.",
+          "zh": "盯着山水屏风。后面有人嗑了一粒瓜子。接着，是一整排人在嗑。"
         },
-        "seen": "The six leaves of the screen tremble one after another, from left to right, as if people sat close behind them. All stop at once.",
+        "seen": "Behind the painted screen somebody cracks a seed. Then a whole row of people do, one after the other, and the leaves of the screen tremble. They all stop together. The last seed cracks behind your own back.",
         "needs": {
-          "sound": "clap once (0.4); 1.5 s nothing; then twelve claps in 1.5 s, spread over 4 m behind the screen; all stop together",
-          "move": "stage.screen1 to screen6 turn 2 degrees and back, 120 ms apart"
+          "cues": "melon_seeds.answers.json, seeds_brother"
         }
       },
       "finished": {
@@ -1410,10 +1407,9 @@
           "en": "Look the dead in the eyes. Behind you, a dish is pushed across the floor. It is empty.",
           "zh": "看着画里人的眼睛。你身后，有只小碟被推了过来。是空的。"
         },
-        "seen": "The painted eyes leave you and look down at the floor behind you. There stands the small dish from the door, half a metre from your feet.",
+        "seen": "Behind you a dish is pushed across the floor, slowly, from the door to your feet. Somebody taps on its rim, twice. When you look round it stands there, and it is empty.",
         "needs": {
-          "sound": "scrape, slow, 1.5 s (0.45), from the door towards you; then nothing",
-          "move": "living.cat_dish slides from the door to 0.5 m behind you; the eyes of the portrait (living.portrait*.eyes) look down"
+          "cues": "melon_seeds.answers.json, seeds_mother"
         }
       },
       "finished": {
@@ -1566,10 +1562,10 @@
           "en": "Turn your back on the washing. Something cold and wet is put into your pocket.",
           "zh": "背对晾着的衣裳。有人把一把又冷又湿的东西，塞进了你兜里。"
         },
-        "seen": "Your flame sinks. The wet cloth swings against your side of the picture and back. When you turn, two wet shells lie at your feet.",
+        "seen": "The wet cloth moves behind you, and your flame sinks. Something rustles at your hip, very near, for a long time, as when a hand looks for a pocket. Then two light things fall on the stones. The pole drops back.",
         "needs": {
-          "sound": "rustle, very close, at the hip (0.7); then two drips",
-          "move": "the washing swings 5 degrees; lantern to 40 percent and back; new: two shells on the ground"
+          "cues": "melon_seeds.answers.json, seeds_laundress",
+          "better": "two shells on the ground"
         }
       },
       "finished": {

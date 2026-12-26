@@ -10,7 +10,7 @@ The second story, chosen by Winner on 26 December 2026. First written by Antigra
 
 **Answer:** 他是拿去给一个戴大帽子的人，那人总是一个人坐着。 / *He took them to a man in a wide hat, who always sat alone.* · 没有人信他。大家只是把碗又添满了。 / *Nobody believed him. They only filled the bowl again.* · 后来，再也没有人添过。 / *Nobody has filled it since.*
 
-**New to build:** two shells (and a small heap) outside the living room, and one dark picture of a hat in the lady's mirror. Everything else exists. Nobody has heard yet whether `clap` sounds like a cracked seed.
+**Nothing new has to be built:** all ten last moments work with what is there (`melon_seeds.answers.json`). Shells outside the living room and a hat in the mirror would make five of them better. Nobody has heard yet whether `clap` sounds like a cracked seed.
 
 ## 1. The little boy 小少爷
 
@@ -38,8 +38,8 @@ The second story, chosen by Winner on 26 December 2026. First written by Antigra
 - `gogame` (still): 他在棋盘边留了三颗瓜子。等等看。 / *He left three seeds beside this game. Wait and see.*
 - `portrait` (stare): 他跟每个人都道了别，跟画里的人也是。 / *He said goodbye to everybody, to the pictures too.*
 - **Last moment, `front`:** 举灯照那个空座位。有人在你身边嗑了一粒瓜子，凳子朝你挪近了。 / *Raise your light over the empty seat. A seed cracks beside you. The stool moves closer.*
-  - Seen: The flame dips. The stool on the far side slides a hand's breadth towards you. Two split shells lie on the table that were not there before.
-  - Sound: clap, quiet, close (0.4); then scrape at the stool (0.4). Movement: stage.front1 to front5: one stool slides 12 cm, as in the answer of `table`; new: two shells on the table.
+  - What happens: Your flame sinks. A seed cracks beside you, and nobody stands there. Then a stool on the other side of the table slides closer, and a second seed cracks.
+  - Better, once it exists: two shells on the table at the end.
 
 Finished: 你举着灯。有人用嗑瓜子谢了你。 / *You held up the light, and somebody said thank you by eating.*
 
@@ -71,8 +71,8 @@ Not finished: 他还坐在那儿。瓜子壳，都给你留着。 / *He is still
 - `drawer` (stare): 她来这儿，想找点能睡着的药。 / *She came here for something to help her sleep.*
 - `sleeper` (back): 她该告诉老爷的。她从床边走了过去。 / *She should have told the master. She walked past his bed.*
 - **Last moment, `table`:** 站在桌边别动。你身后，有人在往一只小兜里装瓜子。 / *Stand still by the table. Behind you, a small pocket is being filled.*
-  - Seen: The stool beside you is pushed back, as for a child who gets up. When you turn round, two shells lie where you stood.
-  - Sound: rustle twice, close behind (0.6); then scrape at the stool. Movement: stage.table1 to table4: the stool of the answer `table`; new: two shells on the ground.
+  - What happens: Behind you cloth rustles, twice, as if somebody filled a small pocket. Two seeds fall on the stone. A stool is pushed back, and small quick steps run away from you.
+  - Better, once it exists: two shells on the ground.
 
 Finished: 有人在你身后装满了一只兜。看看你自己的。 / *Somebody filled a pocket behind you. Look into yours.*
 
@@ -104,8 +104,8 @@ Not finished: 还多出来一把。她不知道该给谁。 / *There is one hand
 - `drawer` (stare): 八角原先就放在这一格。他爱吃味重的。 / *The anise used to lie in here. He liked it strong.*
 - `chimes` (strike): 敲三下，就像叫人来吃饭。 / *Strike three times, as one calls people to eat.*
 - **Last moment, `dinner`:** 举灯照那碗瓜子。一把，又一把，碗慢慢浅了下去。旁边没有人。 / *Raise your light over the seeds. They sink, one handful after another, and nobody is there.*
-  - Seen: The seeds in the bowl sink in three steps, and the little heap of shells beside it appears. Then the sixth stool is pushed back.
-  - Sound: rustle three times (0.5), 900 ms apart; then scrape at living.stool6. Movement: living.seeds sinks 1 cm three times, living.shells is hidden first and shown at the end, living.stool6 slides back.
+  - What happens: The sixth stool slides up to the table. A hand goes into the melon seeds, once, twice, three times, and each time there are fewer. Then it is quiet, and one seed cracks, right across the table from you.
+  - Better, once it exists: seeds.empty: the dish with no seeds in it.
 
 Finished: 你还没数到三，碗就空了。 / *The bowl was empty before you could count to three.*
 
@@ -137,8 +137,7 @@ Not finished: 锅还是热的。她把你那份也炒上了。 / *The pan is sti
 - `dressing` (back): 他不想知道来的是谁，就背过身去。 / *He did not want to know who came. He turned away.*
 - `drawer` (stare): 他又买了八角，没写是给谁买的。 / *He bought more anise and wrote no name for it.*
 - **Last moment, `ledgers`:** 举灯照最高那一格。上面有人嗑了一粒瓜子，停下来，等你走开。 / *Raise your light to the top shelf. Somebody up there cracks a seed, and waits for you to go.*
-  - Seen: One account book on the top row slides a finger's width out of the wall, as if somebody behind it wanted to see. It stays like that.
-  - Sound: clap, quiet, from above (0.35); 1.2 s nothing; scrape, short. Movement: one counting.account_6_* slides 3 cm out.
+  - What happens: High up on the shelf somebody cracks a seed, and stops. It is quiet for as long as you look. Then an account book slides out over the edge, as if somebody behind it wanted to see whether you are gone.
 
 Finished: 它等你走了，才接着吃。 / *It waited until you had gone. Then it went on eating.*
 
@@ -170,8 +169,8 @@ Not finished: 罐子开着。这回少的，不是瓜子了。 / *The jar is ope
 - `drawing` (raise): 小少爷早就画下来了：桌子、帽子、瓜子壳。 / *The boy had drawn it all: the table, the hat, the shells.*
 - `gogame` (still): 谁也没说话。她躲在这儿，等到动身。 / *Nobody said a word about it. She waited here until they left.*
 - **Last moment, `curtain`:** 背对大红幕布。身后有把扫帚扫过来，扫到你脚跟，停了。 / *Turn your back on the curtain. A broom sweeps towards you and stops at your heels.*
-  - Seen: The hem of the curtain moves in three pushes, each nearer. When you look down, a neat little heap of shells lies against your heels.
-  - Sound: scrape three times, each 0.6 m nearer and louder (0.3, 0.45, 0.6); then nothing. Movement: stage.curtainW or curtainE swings 5, 8 and 12 degrees; new: a small heap of shells on the boards.
+  - What happens: Behind you a broom sweeps over the boards. Once, far. Once, nearer. The third time it reaches your heels. It stops there. Something light trickles down behind you. When you look round, the curtain hangs still.
+  - Better, once it exists: a small heap of shells on the boards.
 
 Finished: 有人一直扫到你脚跟，扫得干干净净。 / *Somebody swept up to your heels, and very neatly.*
 
@@ -202,11 +201,11 @@ Not finished: 天快亮了。总得有人来扫。 / *It is getting light. Someb
 - `bells` (strike): 天还没黑，她就摇铃叫弟弟进屋。 / *She rang for him every evening, before it grew dark.*
 - `gogame` (still): 她躲在这儿听。有人在吃，不慌不忙的。 / *She hid here and listened. Somebody was eating, quite calmly.*
 - `door` (strike): 她敲了敲门，求它回家去。你也敲一敲。 / *She knocked and asked it to go home. Knock, as she did.*
-- **Last moment, `vanity`:** 看着镜子。你身后，有个戴大帽子的人客客气气鞠了一躬。 / *Look into the glass. Behind you a man in a wide hat bows, as one does to a friend's sister.*
-  - Seen: The cloth slips from the mirror. In the glass a wide hat sinks slowly behind your shoulder and comes up again. When you turn, only the bed curtain moves.
-  - Sound: rustle at the cloth (0.5); then silence for 1 s. Movement: lady.dressing_table.mirror_cloth opens, lady.bed.curtainE opens a hand's breadth; new: one dark picture of a hat in the glass. Without it: only the cloth and the curtain.
+- **Last moment, `vanity`:** 看着镜子。镜子里床帐开着。你身后有衣裳响，像有人客客气气鞠了一躬。 / *Look into the glass. In it the bed stands open. Behind you a robe bows, politely, as to a friend's sister.*
+  - What happens: The cloth slides off the mirror. Your flame sinks, and in the glass the curtain of the bed stands open, and somebody has lain there. Behind you a step, and then a robe rustles, low, as when somebody bows. The glass is empty again.
+  - Better, once it exists: a fourth picture for the glass: a wide hat, bowing.
 
-Finished: 他在镜子里向你鞠躬。你差一点就还了礼。 / *He bowed to you in the glass. You nearly bowed back.*
+Finished: 有人客客气气向你鞠躬。你差一点就还了礼。 / *Somebody bowed to you, very politely. You nearly bowed back.*
 
 Not finished: 他还在楼下等着，想认识认识你。 / *He is waiting downstairs. He would like to be introduced.*
 
@@ -236,8 +235,7 @@ Not finished: 他还在楼下等着，想认识认识你。 / *He is waiting dow
 - `sleeper` (back): 他跟老爷说一切平安，转身就走。 / *He told the master that all was well, and went quickly.*
 - `lamp` (still): 他把灯都灭了，只留这一盏。在旁边站一会儿。 / *He put out every light but this one. Stand by it.*
 - **Last moment, `tree`:** 盯着那棵小树。大门那边客客气气敲了三下。然后，门闩自己拉开了。 / *Stare at the little tree. Three polite knocks come from the gate. Then the bolt is drawn back.*
-  - Seen: The branches bend aside, as when somebody brushes past on the way to the gate, and swing back. Your flame leans the same way.
-  - Sound: knock (n 3, 0.6) from the gate; 1 s nothing; scrape, long (0.5), from the gate. Movement: the tree in its pot turns 8 degrees and back; the lantern dips to 60 percent. The gate itself stays shut, the game needs it.
+  - What happens: Three polite knocks at the yard gate, from inside. Then the bolt is drawn, slowly. The dead lantern above the tree swings as if somebody had brushed past it, and your flame leans over.
 
 Finished: 门闩拉开了。你没敢看是谁走了出去。 / *The bolt was drawn. You did not look who went through.*
 
@@ -268,9 +266,8 @@ Not finished: 还有人在敲门，很客气，是从里头敲的。 / *Somebody
 - `needle` (raise): 他在这儿吐出最后一粒，凑到灯前看。 / *He spat out his last seed here and held it to the light.*
 - `gogame` (still): 棋要两个人下。有一边，总是有人坐着。 / *A game for two. One side was always taken.*
 - `curtain` (back): 他再不敢背对前排。现在轮到你。 / *He never again turned his back to the front row. You must.*
-- **Last moment, `screen`:** 盯着山水屏风。后面有人嗑了一粒瓜子。接着，是十来个人一起嗑。 / *Stare at the painted screen. One seed cracks behind it. Then ten.*
-  - Seen: The six leaves of the screen tremble one after another, from left to right, as if people sat close behind them. All stop at once.
-  - Sound: clap once (0.4); 1.5 s nothing; then twelve claps in 1.5 s, spread over 4 m behind the screen; all stop together. Movement: stage.screen1 to screen6 turn 2 degrees and back, 120 ms apart.
+- **Last moment, `screen`:** 盯着山水屏风。后面有人嗑了一粒瓜子。接着，是一整排人在嗑。 / *Stare at the painted screen. One seed cracks behind it. Then a whole row.*
+  - What happens: Behind the painted screen somebody cracks a seed. Then a whole row of people do, one after the other, and the leaves of the screen tremble. They all stop together. The last seed cracks behind your own back.
 
 Finished: 你一粒也没嗑。他们都在等你先嗑。 / *You did not crack a single seed. They all waited for you.*
 
@@ -302,8 +299,7 @@ Not finished: 后台还有人在应着你，一声接一声。 / *Somebody backs
 - `blank` (stare): 她想谢谢它，却找不到名字。 / *She looked for a name to thank. There was none.*
 - `gong` (strike): 车子动身时，院里有人敲了一下锣。 / *When the carts left, somebody struck this once, inside.*
 - **Last moment, `portrait`:** 看着画里人的眼睛。你身后，有只小碟被推了过来。是空的。 / *Look the dead in the eyes. Behind you, a dish is pushed across the floor. It is empty.*
-  - Seen: The painted eyes leave you and look down at the floor behind you. There stands the small dish from the door, half a metre from your feet.
-  - Sound: scrape, slow, 1.5 s (0.45), from the door towards you; then nothing. Movement: living.cat_dish slides from the door to 0.5 m behind you; the eyes of the portrait (living.portrait*.eyes) look down.
+  - What happens: Behind you a dish is pushed across the floor, slowly, from the door to your feet. Somebody taps on its rim, twice. When you look round it stands there, and it is empty.
 
 Finished: 小碟就在你身后，空的。你身上什么也没带。 / *The dish stood behind you, and it was empty. You had nothing with you.*
 
@@ -335,9 +331,20 @@ Not finished: 小碟空了好多年。夜夜还有人把它推到门边。 / *Th
 - `needle` (raise): 她拿一片壳对着灯看。上面没有牙印。 / *She held one shell to the light. There was no tooth mark.*
 - `clock` (strike): 她还是这个时辰洗衣裳，还是洗得很急。 / *She still washes at this hour, and she still hurries.*
 - **Last moment, `washing`:** 背对晾着的衣裳。有人把一把又冷又湿的东西，塞进了你兜里。 / *Turn your back on the washing. Something cold and wet is put into your pocket.*
-  - Seen: Your flame sinks. The wet cloth swings against your side of the picture and back. When you turn, two wet shells lie at your feet.
-  - Sound: rustle, very close, at the hip (0.7); then two drips. Movement: the washing swings 5 degrees; lantern to 40 percent and back; new: two shells on the ground.
+  - What happens: The wet cloth moves behind you, and your flame sinks. Something rustles at your hip, very near, for a long time, as when a hand looks for a pocket. Then two light things fall on the stones. The pole drops back.
+  - Better, once it exists: two shells on the ground.
 
 Finished: 那只兜，你到现在也没敢伸手去摸。 / *You have not put your hand into that pocket yet.*
 
 Not finished: 它替你把壳收着呢。它从不忘记谁。 / *It has kept your shells for you. It never forgets anybody.*
+
+## Six papers
+
+One after the other they tell the whole story.
+
+1. **account**, the steward: 五香瓜子二斤。今晚堂屋那碗又少了一把。以后别再给小少爷吃了。 / *Melon seeds with anise, two pounds. The bowl in the living room is a handful short again this evening. The little young master is to have no more of them.*
+2. **diary**, the daughter: 弟弟根本不爱嗑瓜子。我问他拿给谁。他说：给前排那个叔叔，从来没人给他拿吃的。 / *My brother does not even like melon seeds. I asked who they were for. For the uncle in the front row, he said. Nobody ever brings him anything.*
+3. **drawing**, the little boy: 这是叔叔。他戴大帽子。他老是一个人坐。他说我拿的瓜子最好吃。 / *This is Uncle. He has a big hat. He always sits alone. He says my seeds are the best.*
+4. **letter**, the lady of the house: 娘：孩子着凉，躺了四天没下床。那碗瓜子照样天天早上见底。我不再问了，只管添满。 / *Mother, he lay in bed with a cold for four days. The bowl was empty every morning all the same. I do not ask any more. I only fill it up.*
+5. **diary**, the eldest son: 今天挪开了前排的桌子。空座位底下，积了整整一个月的瓜子壳，都是齐齐的两半。没有一片有牙印。 / *We moved the front table today. Under the empty seat lay the shells of a whole month, each split clean in two. There was no tooth mark on any of them.*
+6. **letter**, the little boy, written down by his sister: 叔叔：我们明天就搬走了。最后一把瓜子放在你座位上。别等我了。你要是饿了，就问下回来的人要吧。 / *Uncle, we are moving away tomorrow. The last handful is on your seat. Please do not wait for me. If you get hungry, ask the next people who come.*

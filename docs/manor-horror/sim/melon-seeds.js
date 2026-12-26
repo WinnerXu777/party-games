@@ -2,6 +2,7 @@
      node docs/manor-horror/sim/melon-seeds.js <tasks.js of the game>
    Change the texts here, never in the three files. A step is [errand of TASKS, English, Chinese]; the last one of a task is its last moment. */
 const fs = require("fs"), path = require("path"), out = path.join(__dirname, "../task-pool/");
+const { LAST, TASKS: ANSWERS, PAPERS } = require("./melon-seeds-last.js");
 const { TASKS } = require(path.resolve(process.argv[2])), T = (en, zh) => ({ en, zh });
 const VERB = { raise: "raise", still: "still", back: "back", stare: "stare", strike: "strike" };
 const story = {
@@ -22,7 +23,6 @@ const TASK = [
       [T("They are leaving. He asks who will bring the seeds now. Go once more for him.", "要搬走了。他问：往后谁给叔叔送瓜子？替他再去一趟。"),
         ["well", "He looked for him everywhere, to say goodbye. Even down here.", "他到处找他道别，连井里也看了。"], ["gogame", "He left three seeds beside this game. Wait and see.", "他在棋盘边留了三颗瓜子。等等看。"], ["portrait", "He said goodbye to everybody, to the pictures too.", "他跟每个人都道了别，跟画里的人也是。"], ["front"]]],
     last: T("Raise your light over the empty seat. A seed cracks beside you. The stool moves closer.", "举灯照那个空座位。有人在你身边嗑了一粒瓜子，凳子朝你挪近了。"),
-    seen: "The flame dips. The stool on the far side slides a hand's breadth towards you. Two split shells lie on the table that were not there before.", needs: { sound: "clap, quiet, close (0.4); then scrape at the stool (0.4)", move: "stage.front1 to front5: one stool slides 12 cm, as in the answer of `table`; new: two shells on the table" },
     fin: T("You held up the light, and somebody said thank you by eating.", "你举着灯。有人用嗑瓜子谢了你。"), not: T("He is still sitting there. He saved you the shells.", "他还坐在那儿。瓜子壳，都给你留着。") },
 
   { id: "nanny", who: T("The nanny", "奶娘"), did: T("Thought it was a game, and gave the boy a handful more.", "当是小孩过家家，每晚还替他多装一把。"), begin: "horse", thing: "shoe",
@@ -35,7 +35,6 @@ const TASK = [
       [T("On the last day they moved the front table. Every single shell lay under it.", "搬走那天挪开前排的桌子，壳全在底下，一片不少。"),
         ["front", "Look where they lay. She had packed every handful herself.", "壳就在这底下。每一把，都是她亲手装的。"], ["drawer", "She came here for something to help her sleep.", "她来这儿，想找点能睡着的药。"], ["sleeper", "She should have told the master. She walked past his bed.", "她该告诉老爷的。她从床边走了过去。"], ["table"]]],
     last: T("Stand still by the table. Behind you, a small pocket is being filled.", "站在桌边别动。你身后，有人在往一只小兜里装瓜子。"),
-    seen: "The stool beside you is pushed back, as for a child who gets up. When you turn round, two shells lie where you stood.", needs: { sound: "rustle twice, close behind (0.6); then scrape at the stool", move: "stage.table1 to table4: the stool of the answer `table`; new: two shells on the ground" },
     fin: T("Somebody filled a pocket behind you. Look into yours.", "有人在你身后装满了一只兜。看看你自己的。"), not: T("There is one handful left over. She does not know whom to give it to.", "还多出来一把。她不知道该给谁。") },
 
   { id: "cook", who: T("The cook", "厨子"), did: T("Roasted a bigger pan and never asked who ate them.", "只管多炒一锅，从没问过是谁吃的。"), begin: "dinner", thing: "fan",
@@ -48,7 +47,6 @@ const TASK = [
       [T("She never asked who it was. She roasted a bigger pan.", "她没有问是谁，只是往后多炒了一锅。"),
         ["front", "In the end she carried the bowl out here herself.", "到后来，她干脆自己把碗端到这儿。"], ["drawer", "The anise used to lie in here. He liked it strong.", "八角原先就放在这一格。他爱吃味重的。"], ["chimes", "Strike three times, as one calls people to eat.", "敲三下，就像叫人来吃饭。"], ["dinner"]]],
     last: T("Raise your light over the seeds. They sink, one handful after another, and nobody is there.", "举灯照那碗瓜子。一把，又一把，碗慢慢浅了下去。旁边没有人。"),
-    seen: "The seeds in the bowl sink in three steps, and the little heap of shells beside it appears. Then the sixth stool is pushed back.", needs: { sound: "rustle three times (0.5), 900 ms apart; then scrape at living.stool6", move: "living.seeds sinks 1 cm three times, living.shells is hidden first and shown at the end, living.stool6 slides back" },
     fin: T("The bowl was empty before you could count to three.", "你还没数到三，碗就空了。"), not: T("The pan is still warm. She has made enough for you, too.", "锅还是热的。她把你那份也炒上了。") },
 
   { id: "steward", who: T("The steward", "管家"), did: T("Wrote that the boy should have none, and filled the bowl.", "写了「别给小少爷」，却天天把碗添满。"), begin: "tablets", thing: "seal",
@@ -61,7 +59,6 @@ const TASK = [
       [T("After that he left it open. Better it comes for seeds than for something else.", "从此他不再锁了。它来拿瓜子，总比来拿别的好。"),
         ["front", "He put the first handful on the table for it himself.", "头一把，是他自己放到这桌上的。"], ["dressing", "He did not want to know who came. He turned away.", "他不想知道来的是谁，就背过身去。"], ["drawer", "He bought more anise and wrote no name for it.", "他又买了八角，没写是给谁买的。"], ["ledgers"]]],
     last: T("Raise your light to the top shelf. Somebody up there cracks a seed, and waits for you to go.", "举灯照最高那一格。上面有人嗑了一粒瓜子，停下来，等你走开。"),
-    seen: "One account book on the top row slides a finger's width out of the wall, as if somebody behind it wanted to see. It stays like that.", needs: { sound: "clap, quiet, from above (0.35); 1.2 s nothing; scrape, short", move: "one counting.account_6_* slides 3 cm out" },
     fin: T("It waited until you had gone. Then it went on eating.", "它等你走了，才接着吃。"), not: T("The jar is open. It is not the seeds that are missing now.", "罐子开着。这回少的，不是瓜子了。") },
 
   { id: "sweeper", who: T("The maid with the broom", "扫院子的丫鬟"), did: T("Swept up the shells every morning and told nobody.", "天天早上把瓜子壳扫掉，谁也没告诉。"), begin: "alleyLamp", thing: "",
@@ -74,7 +71,6 @@ const TASK = [
       [T("On the last day she left them lying, so that somebody else would see.", "最后一天她没有扫，想让别人也看一看。"),
         ["gong", "She struck it once, so that they would all come out.", "她敲了一下，好叫大家都出来看。"], ["drawing", "The boy had drawn it all: the table, the hat, the shells.", "小少爷早就画下来了：桌子、帽子、瓜子壳。"], ["gogame", "Nobody said a word about it. She waited here until they left.", "谁也没说话。她躲在这儿，等到动身。"], ["curtain"]]],
     last: T("Turn your back on the curtain. A broom sweeps towards you and stops at your heels.", "背对大红幕布。身后有把扫帚扫过来，扫到你脚跟，停了。"),
-    seen: "The hem of the curtain moves in three pushes, each nearer. When you look down, a neat little heap of shells lies against your heels.", needs: { sound: "scrape three times, each 0.6 m nearer and louder (0.3, 0.45, 0.6); then nothing", move: "stage.curtainW or curtainE swings 5, 8 and 12 degrees; new: a small heap of shells on the boards" },
     fin: T("Somebody swept up to your heels, and very neatly.", "有人一直扫到你脚跟，扫得干干净净。"), not: T("It is getting light. Somebody will have to sweep.", "天快亮了。总得有人来扫。") },
 
   { id: "daughter", who: T("The daughter", "小姐"), did: T("Saw it from her window, and only smiled.", "在楼上看见了，却只是笑了笑。"), begin: "vanity", thing: "comb",
@@ -86,9 +82,8 @@ const TASK = [
         ["alley", "She ran down, and got no further than this.", "她跑下楼，跑到这儿就不敢再走了。"], ["portrait", "She asked whether a relative had come. None of these had.", "她问是不是来了亲戚。画里这些人都没来。"], ["robes", "She looked for a wide hat here. There was none.", "她来这儿找一顶大帽子，没有找到。"], ["ledgers", "She asked the clerks who was staying. Nobody was, they said.", "她问伙计谁住在这儿。他们说没有客人。"], ["puppets", "Her brother had cut out a man in a hat. Look closely.", "弟弟剪了个戴帽子的人。你仔细看看。"]],
       [T("She kept him indoors after that. The seeds went all the same.", "从此她不让弟弟出去。瓜子还是天天少。"),
         ["bells", "She rang for him every evening, before it grew dark.", "天还没黑，她就摇铃叫弟弟进屋。"], ["gogame", "She hid here and listened. Somebody was eating, quite calmly.", "她躲在这儿听。有人在吃，不慌不忙的。"], ["door", "She knocked and asked it to go home. Knock, as she did.", "她敲了敲门，求它回家去。你也敲一敲。"], ["vanity"]]],
-    last: T("Look into the glass. Behind you a man in a wide hat bows, as one does to a friend's sister.", "看着镜子。你身后，有个戴大帽子的人客客气气鞠了一躬。"),
-    seen: "The cloth slips from the mirror. In the glass a wide hat sinks slowly behind your shoulder and comes up again. When you turn, only the bed curtain moves.", needs: { sound: "rustle at the cloth (0.5); then silence for 1 s", move: "lady.dressing_table.mirror_cloth opens, lady.bed.curtainE opens a hand's breadth; new: one dark picture of a hat in the glass. Without it: only the cloth and the curtain" },
-    fin: T("He bowed to you in the glass. You nearly bowed back.", "他在镜子里向你鞠躬。你差一点就还了礼。"), not: T("He is waiting downstairs. He would like to be introduced.", "他还在楼下等着，想认识认识你。") },
+    last: T("Look into the glass. In it the bed stands open. Behind you a robe bows, politely, as to a friend's sister.", "看着镜子。镜子里床帐开着。你身后有衣裳响，像有人客客气气鞠了一躬。"),
+    fin: T("Somebody bowed to you, very politely. You nearly bowed back.", "有人客客气气向你鞠躬。你差一点就还了礼。"), not: T("He is waiting downstairs. He would like to be introduced.", "他还在楼下等着，想认识认识你。") },
 
   { id: "gatekeeper", who: T("The porter", "门房"), did: T("Left the yard gate open for the boy.", "为了小少爷，院门总留着不闩。"), begin: "well", thing: "",
     clue: T("Dry shells lie in the wet, beside deep water.", "湿漉漉的石头上有几片干壳，下面水很深。"), sound: "drip, slow; and once in a while a small clap",
@@ -100,7 +95,6 @@ const TASK = [
       [T("He has barred it every night since. He never knew which side it was on.", "从此他夜夜闩门，却不知道把它关在了哪一边。"),
         ["door", "This is how it knocked. Three times, and very politely.", "它就是这么敲的。三下，很客气。"], ["sleeper", "He told the master that all was well, and went quickly.", "他跟老爷说一切平安，转身就走。"], ["lamp", "He put out every light but this one. Stand by it.", "他把灯都灭了，只留这一盏。在旁边站一会儿。"], ["tree"]]],
     last: T("Stare at the little tree. Three polite knocks come from the gate. Then the bolt is drawn back.", "盯着那棵小树。大门那边客客气气敲了三下。然后，门闩自己拉开了。"),
-    seen: "The branches bend aside, as when somebody brushes past on the way to the gate, and swing back. Your flame leans the same way.", needs: { sound: "knock (n 3, 0.6) from the gate; 1 s nothing; scrape, long (0.5), from the gate", move: "the tree in its pot turns 8 degrees and back; the lantern dips to 60 percent. The gate itself stays shut, the game needs it" },
     fin: T("The bolt was drawn. You did not look who went through.", "门闩拉开了。你没敢看是谁走了出去。"), not: T("Somebody is still knocking, very politely, from inside.", "还有人在敲门，很客气，是从里头敲的。") },
 
   { id: "brother", who: T("The eldest son", "大少爷"), did: T("Ate seeds in front of the empty seats and liked the echo.", "对着空座位嗑瓜子，还当是有回声。"), begin: "screen", thing: "mask",
@@ -112,8 +106,7 @@ const TASK = [
         ["tablets", "He asked who was out there. The family was all in here.", "他问是谁在外头。一家人明明都在这儿。"], ["ledgers", "He went where there was light, and people counting money.", "他往有灯、有人算账的地方跑。"], ["sluice", "He struck this, to hear an echo that was his own.", "他敲敲这个，想听一回真正的回声。"], ["vanity", "Two shells hung on his sleeve. They were not his.", "他袖子上粘着两片壳。不是他嗑的。"], ["servant", "He shook them off here and did not look where they fell.", "他在这儿把壳抖掉，没看掉在哪里。"]],
       [T("It had never been an echo. Somebody had been eating with him.", "那从来不是回声。是有人一直在陪他吃。"),
         ["needle", "He spat out his last seed here and held it to the light.", "他在这儿吐出最后一粒，凑到灯前看。"], ["gogame", "A game for two. One side was always taken.", "棋要两个人下。有一边，总是有人坐着。"], ["curtain", "He never again turned his back to the front row. You must.", "他再不敢背对前排。现在轮到你。"], ["screen"]]],
-    last: T("Stare at the painted screen. One seed cracks behind it. Then ten.", "盯着山水屏风。后面有人嗑了一粒瓜子。接着，是十来个人一起嗑。"),
-    seen: "The six leaves of the screen tremble one after another, from left to right, as if people sat close behind them. All stop at once.", needs: { sound: "clap once (0.4); 1.5 s nothing; then twelve claps in 1.5 s, spread over 4 m behind the screen; all stop together", move: "stage.screen1 to screen6 turn 2 degrees and back, 120 ms apart" },
+    last: T("Stare at the painted screen. One seed cracks behind it. Then a whole row.", "盯着山水屏风。后面有人嗑了一粒瓜子。接着，是一整排人在嗑。"),
     fin: T("You did not crack a single seed. They all waited for you.", "你一粒也没嗑。他们都在等你先嗑。"), not: T("Somebody backstage is still keeping time with you.", "后台还有人在应着你，一声接一声。") },
 
   { id: "mother", who: T("The lady of the house", "太太"), did: T("Filled the saucer by the door so that the boy would not cry.", "怕孩子哭，天天把门边的小碟添满。"), begin: "portraitE", thing: "letter",
@@ -126,7 +119,6 @@ const TASK = [
       [T("It never touched the boy. Somebody had always fed it in time.", "它从来没碰过孩子。因为天天都有人按时喂它。"),
         ["sleeper", "She did not wake her husband. What could she have said?", "她没有叫醒老爷。叫醒了，又能说什么？"], ["blank", "She looked for a name to thank. There was none.", "她想谢谢它，却找不到名字。"], ["gong", "When the carts left, somebody struck this once, inside.", "车子动身时，院里有人敲了一下锣。"], ["portrait"]]],
     last: T("Look the dead in the eyes. Behind you, a dish is pushed across the floor. It is empty.", "看着画里人的眼睛。你身后，有只小碟被推了过来。是空的。"),
-    seen: "The painted eyes leave you and look down at the floor behind you. There stands the small dish from the door, half a metre from your feet.", needs: { sound: "scrape, slow, 1.5 s (0.45), from the door towards you; then nothing", move: "living.cat_dish slides from the door to 0.5 m behind you; the eyes of the portrait (living.portrait*.eyes) look down" },
     fin: T("The dish stood behind you, and it was empty. You had nothing with you.", "小碟就在你身后，空的。你身上什么也没带。"), not: T("The dish has been empty for years. It is still being pushed to the door.", "小碟空了好多年。夜夜还有人把它推到门边。") },
 
   { id: "laundress", who: T("The laundress", "洗衣娘"), did: T("Found wet shells in the boy's pockets and asked nothing.", "从小少爷兜里掏出湿瓜子壳，什么也没问。"), begin: "washing", thing: "",
@@ -139,7 +131,6 @@ const TASK = [
       [T("After they had moved she washed her own apron. There was something in the pocket.", "搬走以后，她洗自己的围裙。兜里有东西。"),
         ["gogame", "It never makes a mess. It tidies up after itself. Wait here.", "它从不乱丢，吃完都收好。在这儿等一等。"], ["needle", "She held one shell to the light. There was no tooth mark.", "她拿一片壳对着灯看。上面没有牙印。"], ["clock", "She still washes at this hour, and she still hurries.", "她还是这个时辰洗衣裳，还是洗得很急。"], ["washing"]]],
     last: T("Turn your back on the washing. Something cold and wet is put into your pocket.", "背对晾着的衣裳。有人把一把又冷又湿的东西，塞进了你兜里。"),
-    seen: "Your flame sinks. The wet cloth swings against your side of the picture and back. When you turn, two wet shells lie at your feet.", needs: { sound: "rustle, very close, at the hip (0.7); then two drips", move: "the washing swings 5 degrees; lantern to 40 percent and back; new: two shells on the ground" },
     fin: T("You have not put your hand into that pocket yet.", "那只兜，你到现在也没敢伸手去摸。"), not: T("It has kept your shells for you. It never forgets anybody.", "它替你把壳收着呢。它从不忘记谁。") }
 ];
 
@@ -147,25 +138,30 @@ const place = (k, n) => { const on = TASKS[k].on; return on[n % on.length]; };
 const pool = { ...story, newThings: { shells: { room: "yard", what: T("two split melon seed shells, or a small heap of them. The living room has them already (living.shells); four last moments need them elsewhere", "两片瓜子壳，或一小堆") } }, tasks: TASK.map((t, n) => ({
   id: t.id, whose: t.who, did: t.did, clue: t.clue, clueSound: t.sound, begin: t.begin, from: 0,
   chapters: t.parts.map(([line, ...steps]) => ({ line, steps: steps.filter(s => s.length > 1).map(([k, en, zh]) => TASKS[k].prop ? { hidden: k, text: T(en, zh) } : { place: place(k, n), do: TASKS[k].steps[0], ...(TASKS[k].n ? { n: TASKS[k].n } : {}), text: T(en, zh) }) })),
-  last: (() => { const k = t.parts[2][4][0]; return { place: k === "front" ? "front3" : TASKS[k].on.includes(t.begin) ? t.begin : place(k, n), do: TASKS[k].steps[0], ...(TASKS[k].n ? { n: TASKS[k].n } : {}), text: t.last, seen: t.seen, needs: t.needs }; })(),
+  last: (() => { const k = t.parts[2][4][0]; return { place: k === "front" ? "front3" : TASKS[k].on.includes(t.begin) ? t.begin : place(k, n), do: TASKS[k].steps[0], ...(TASKS[k].n ? { n: TASKS[k].n } : {}), text: t.last, seen: LAST[t.id].tells.join(" "), needs: { cues: `melon_seeds.answers.json, seeds_${t.id}`, ...(LAST[t.id].wants ? { better: LAST[t.id].wants } : {}) } }; })(),
   finished: t.fin, unfinished: t.not })) };
 fs.writeFileSync(out + "melon_seeds.json", JSON.stringify(pool, null, 2) + "\n");
 
+fs.writeFileSync(out + "melon_seeds.answers.json", "{\n  \"last\": {\n" + Object.entries(LAST).map(([k, v]) => `    "seeds_${k}": ${JSON.stringify(v)}`).join(",\n") + "\n  },\n  \"tasks\": {\n" + Object.entries(ANSWERS).map(([k, v]) => `    "${k}": ${JSON.stringify(v)}`).join(",\n") + "\n  }\n}\n");
+
 const q = s => JSON.stringify(s), W = x => `[${q(x.en)}, ${q(x.zh)}]`;
 fs.writeFileSync(out + "melon_seeds.game.js", `// The melon seeds in the form of games/toomany (tasks.js STORIES and words.js), written by docs/manor-horror/sim/melon-seeds.js. Do not change it by hand.
-// Its keys are new, so both stories can stand side by side; plot_ lines carry the ending _seeds. note_<task>_<chapter>_<step> is what this person did at the place, if the game shows it.
+// All tasks begin with seeds_, plot_ lines end with _seeds, so both stories can be loaded. PAPERS: six pieces in order; the words are paper_seeds_1 to 6. The last moments are in melon_seeds.answers.json. note_<task>_<chapter>_<step> is what this person did at the place, if the game shows it.
 module.exports = {
   STORIES: {
-${TASK.map(t => `    ${(t.id + ":").padEnd(12)}{ begin: ${q(t.begin)}, thing: ${q(t.thing)}, parts: ${JSON.stringify(t.parts.map(([, ...s]) => s.map(x => x[0]))).replace(/,/g, ", ")} }`).join(",\n")}
+${TASK.map(t => `    ${("seeds_" + t.id + ":").padEnd(18)}{ begin: ${q(t.begin)}, thing: ${q(t.thing)}, parts: ${JSON.stringify(t.parts.map(([, ...s]) => s.map(x => x[0]))).replace(/,/g, ", ")} }`).join(",\n")}
   },
+  PAPERS: ${JSON.stringify(PAPERS.map(([kind, by], i) => ({ id: "seeds_" + (i + 1), kind, by })))},
   WORDS: {
-${TASK.map(t => `    clue_${t.id}: ${W(t.clue)}, ${t.parts.map((p, i) => `story_${t.id}_${i + 1}: ${W(p[0])}`).join(", ")}, last_${t.id}: ${W(t.fin)}, last_${t.id}_no: ${W(t.not)},\n    ${t.parts.flatMap(([, ...s], i) => s.filter(x => x.length > 1).map((x, k) => `note_${t.id}_${i + 1}_${k + 1}: ${W(T(x[1], x[2]))}`)).join(", ")}, moment_${t.id}: ${W(t.last)}`).join(",\n")},
+${PAPERS.map(([, , en, zh], i) => `    paper_seeds_${i + 1}: ${W(T(en, zh))}`).join(",\n")},
+${TASK.map(t => `    clue_seeds_${t.id}: ${W(t.clue)}, ${t.parts.map((p, i) => `story_seeds_${t.id}_${i + 1}: ${W(p[0])}`).join(", ")}, last_seeds_${t.id}: ${W(t.fin)}, last_seeds_${t.id}_no: ${W(t.not)},\n    ${t.parts.flatMap(([, ...s], i) => s.filter(x => x.length > 1).map((x, k) => `note_seeds_${t.id}_${i + 1}_${k + 1}: ${W(T(x[1], x[2]))}`)).join(", ")}, moment_seeds_${t.id}: ${W(t.last)}`).join(",\n")},
     plot_ask_seeds: ${W(story.question)}, plot_1_seeds: ${W(story.firstBell)}, plot_2_seeds: ${W(story.midnight)}, ${story.answer.map((a, i) => `plot_end${i ? i + 1 : ""}_seeds: ${W(a)}`).join(", ")}
   }
 };
 `);
 
-const line = x => `${x.zh} / *${x.en}*`, md = [`# The melon seeds 每天少一把的瓜子\n\nThe second story, chosen by Winner on 26 December 2026. First written by Antigravity (round six), then gone through step by step by Winner's Claude thread "Assign and review Antigravity's work". Written by \`sim/melon-seeds.js\`: change the texts there.\n\n**Question:** ${line(story.question)}\n\n**First bell:** ${line(story.firstBell)}\n\n**Midnight:** ${line(story.midnight)}\n\n**Answer:** ${story.answer.map(line).join(" · ")}\n\n**New to build:** two shells (and a small heap) outside the living room, and one dark picture of a hat in the lady's mirror. Everything else exists. Nobody has heard yet whether \`clap\` sounds like a cracked seed.\n`];
+const line = x => `${x.zh} / *${x.en}*`, md = [`# The melon seeds 每天少一把的瓜子\n\nThe second story, chosen by Winner on 26 December 2026. First written by Antigravity (round six), then gone through step by step by Winner's Claude thread "Assign and review Antigravity's work". Written by \`sim/melon-seeds.js\`: change the texts there.\n\n**Question:** ${line(story.question)}\n\n**First bell:** ${line(story.firstBell)}\n\n**Midnight:** ${line(story.midnight)}\n\n**Answer:** ${story.answer.map(line).join(" · ")}\n\n**Nothing new has to be built:** all ten last moments work with what is there (\`melon_seeds.answers.json\`). Shells outside the living room and a hat in the mirror would make five of them better. Nobody has heard yet whether \`clap\` sounds like a cracked seed.\n`];
 TASK.forEach((t, n) => { md.push(`## ${n + 1}. ${t.who.en} ${t.who.zh}\n\n${line(t.did)}\n\n- **Clue** at \`${t.begin}\` (${t.sound}): ${line(t.clue)}`); t.parts.forEach(([l, ...s], i) => { md.push(`\n**Chapter ${i + 1}.** ${line(l)}\n`); s.filter(x => x.length > 1).forEach(([k, en, zh]) => md.push(`- \`${k}\` (${TASKS[k].prop ? "hidden" : TASKS[k].steps[0]}): ${line(T(en, zh))}`)); });
-  md.push(`- **Last moment, \`${t.parts[2][4][0]}\`:** ${line(t.last)}\n  - Seen: ${t.seen}\n  - Sound: ${t.needs.sound}. Movement: ${t.needs.move}.\n\nFinished: ${line(t.fin)}\n\nNot finished: ${line(t.not)}\n`); });
+  md.push(`- **Last moment, \`${t.parts[2][4][0]}\`:** ${line(t.last)}\n  - What happens: ${LAST[t.id].tells.join(" ")}${LAST[t.id].wants ? `\n  - Better, once it exists: ${LAST[t.id].wants}.` : ""}\n\nFinished: ${line(t.fin)}\n\nNot finished: ${line(t.not)}\n`); });
+md.push(`## Six papers\n\nOne after the other they tell the whole story.\n\n${PAPERS.map(([k, by, en, zh], i) => `${i + 1}. **${k}**, ${by}: ${zh} / *${en}*`).join("\n")}\n`);
 fs.writeFileSync(out + "melon_seeds.md", md.join("\n"));
