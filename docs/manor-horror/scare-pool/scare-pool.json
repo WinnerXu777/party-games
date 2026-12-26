@@ -353,5 +353,395 @@
         "ms": 700
       }
     ]
+  },
+  {
+    "id": "counting.seal_box_opens",
+    "room": "counter",
+    "kind": "quiet",
+    "at": "counting.seal_paste_box",
+    "near": 3,
+    "look": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "你刚看向账桌，印泥盒盖自己缓缓滑开，旁边宅印轻轻一偏，像等你落印。",
+    "en": "As you look at the head desk, the red paste box slides smoothly open and the house seal tilts toward your hand.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.3
+      },
+      {
+        "at": 400,
+        "set": "counting.seal_paste_box",
+        "to": "open",
+        "ms": 900
+      },
+      {
+        "at": 1500,
+        "sound": "clap",
+        "vel": 0.2
+      },
+      {
+        "at": 1600,
+        "part": "counting.house_seal",
+        "turn": 0.22,
+        "ms": 600
+      }
+    ]
+  },
+  {
+    "id": "counting.tidied_sheets",
+    "room": "clerks",
+    "kind": "quiet",
+    "at": "counting.fallen_open_book",
+    "near": 3.5,
+    "turned": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "你背过身时，地上散落的账页一张张自己收进桌底，像伙计刚收拾干净。",
+    "en": "Behind your back, scattered loose ledger sheets gather themselves neatly out of sight as if a clerk tidied the floor.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 600,
+        "part": "counting.loose_sheet_1",
+        "show": false
+      },
+      {
+        "at": 1100,
+        "part": "counting.loose_sheet_2",
+        "show": false
+      },
+      {
+        "at": 1600,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 1800,
+        "part": "counting.loose_sheet_3",
+        "show": false
+      },
+      {
+        "at": 2300,
+        "part": "counting.loose_sheet_4",
+        "show": false
+      },
+      {
+        "at": 2700,
+        "part": "counting.fallen_open_book",
+        "move": [
+          0.12,
+          0,
+          0
+        ],
+        "ms": 600
+      }
+    ]
+  },
+  {
+    "id": "counting.unrolled_mat",
+    "room": "bamboo",
+    "kind": "quiet",
+    "at": "counting.sleeping_mat",
+    "near": 3.5,
+    "turned": true,
+    "ms": 6000,
+    "after": "stay",
+    "zh": "你背对后间时，草席自己铺开，叠好的长衫却不见了，像守夜伙计刚起身穿走。",
+    "en": "Behind you near the loft, the clerk's sleeping mat unrolls itself and the neatly folded robe vanishes.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.5
+      },
+      {
+        "at": 500,
+        "set": "counting.sleeping_mat",
+        "to": "1",
+        "ms": 1200
+      },
+      {
+        "at": 1900,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 2100,
+        "part": "counting.folded_robe",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "counting.silver_missing",
+    "room": "bamboo",
+    "kind": "alone",
+    "at": "counting.strongbox_silver_1",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "只在你眼里，银箱里的三锭银子悄声不见了，可朋友走近看时银子仍摆在原处。",
+    "en": "On your phone alone, all three silver ingots vanish with a faint clink while your friend still sees them gleaming.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "bell",
+        "vel": 0.25
+      },
+      {
+        "at": 500,
+        "part": "counting.strongbox_silver_1",
+        "show": false
+      },
+      {
+        "at": 1000,
+        "sound": "bell",
+        "vel": 0.22
+      },
+      {
+        "at": 1200,
+        "part": "counting.strongbox_silver_2",
+        "show": false
+      },
+      {
+        "at": 1800,
+        "part": "counting.strongbox_silver_3",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "counting.warm_brazier",
+    "room": "bamboo",
+    "kind": "alone",
+    "at": "counting.brazier",
+    "near": 3.5,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "熄透的炭盆只在你眼里泛起暗红余温，旁边竹斗笠轻轻抬起一指又落下。",
+    "en": "Only to your eyes, the cold brazier glows faintly warm while the bamboo hat beside it lifts a hair and settles.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.4
+      },
+      {
+        "at": 500,
+        "set": "counting.brazier",
+        "to": "lit"
+      },
+      {
+        "at": 1600,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 1700,
+        "part": "counting.bamboo_hat",
+        "move": [
+          0,
+          0,
+          0.04
+        ],
+        "ms": 900
+      },
+      {
+        "at": 3200,
+        "part": "counting.bamboo_hat",
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "ms": 700
+      },
+      {
+        "at": 5200,
+        "set": "counting.brazier",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "counting.head_chair_turns",
+    "room": "clerks",
+    "kind": "alone",
+    "at": "counting.head_chair",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 6000,
+    "after": "stay",
+    "zh": "只在你眼里，大掌柜太师椅在背后缓缓退开，台灯闪亮一瞬又熄灭。",
+    "en": "Only on your phone, the head clerk's chair pushes back behind you as the desk lamp flashes once and dies.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.45
+      },
+      {
+        "at": 400,
+        "set": "counting.head_chair",
+        "to": "1",
+        "ms": 1000
+      },
+      {
+        "at": 1700,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 1800,
+        "set": "counting.desk_lamp",
+        "to": "lit"
+      },
+      {
+        "at": 3300,
+        "set": "counting.desk_lamp",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "counting.teacup_shatters",
+    "room": "counter",
+    "kind": "loud",
+    "at": "counting.tea_cup",
+    "near": 3,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "账桌上的茶杯在你身后啪地炸成碎瓷，灯火骤暗。",
+    "en": "Behind you on the head desk, the porcelain teacup bursts suddenly into shards as your lantern dips.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "counting.tea_cup",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.15
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.22,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "counting.tea_cup",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "counting.loft_hatch_slams",
+    "room": "bamboo",
+    "kind": "loud",
+    "at": "counting.loft_hatch",
+    "near": 4,
+    "look": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "你刚抬头看阁楼梯，敞着的顶棚暗门轰然从上头拍死。",
+    "en": "As you look toward the loft ladder, the open ceiling hatch slams violently shut from above.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 500,
+        "sound": "creak",
+        "vel": 0.7
+      },
+      {
+        "at": 900,
+        "set": "counting.loft_hatch",
+        "to": "shut",
+        "ms": 160
+      },
+      {
+        "at": 1020,
+        "sound": "knock",
+        "n": 1,
+        "vel": 1.4
+      },
+      {
+        "at": 1060,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 1100,
+        "lantern": 0.2,
+        "ms": 850
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "sound": "lid",
+        "vel": 0.55
+      },
+      {
+        "at": 900,
+        "set": "counting.loft_hatch",
+        "to": "shut",
+        "ms": 700
+      },
+      {
+        "at": 1100,
+        "lantern": 0.38,
+        "ms": 700
+      }
+    ]
   }
 ]

@@ -73,7 +73,72 @@
 - **Why it frightens:** Sudden vertical drop right inside your field of view in a narrow back passage.
 - **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the white beam cloth visibly drops flat onto the stone floor. · *Shocks off (`soft`):* No `clap` or `fright`; the sash eases down with a quiet fabric rustle and a gentle lantern dip.
 
+## 2. Counting House 账房 (8 scares)
+
+- **Where one comes in:** From the Ancestral Hall's north-east side lane through the south counter entrance (`counter`, x 47.1, y 9.6).
+- **What one looks at:** The head clerk's desk (`counting.head_desk`, `counting.seal_paste_box`, `counting.house_seal`, `counting.tea_cup`), the long clerks' table with seven stools (`counting.stool_1..7`), and past it into the bamboo loft bay (`bamboo`, `counting.loft_ladder`, `counting.loft_hatch`, `counting.strongbox`, `counting.sleeping_mat`, `counting.brazier`).
+- **What one has at one's back:** The floor-to-ceiling ledger shelves (`counting.ledger_shelves`), key board (`counting.key_1..7`), cupboard (`counting.cupboard`), scattered loose sheets (`counting.loose_sheet_*`), and the narrow south exit back to the lane.
+- **Unused movable parts tapped here:** `counting.seal_paste_box` (slide lid) + `counting.house_seal`, `counting.loose_sheet_1..4` + `counting.fallen_open_book`, `counting.sleeping_mat` (pose 0/1) + `counting.folded_robe`, `counting.strongbox_silver_1..3`, `counting.brazier` (`lit`/`out`) + `counting.bamboo_hat`, `counting.head_chair` (pose 0/1) + `counting.desk_lamp`, `counting.tea_cup` (`broken`), `counting.loft_hatch` (`open`→`shut`).
+
+### `counting.seal_box_opens` — Polite seal paste 自行滑开的印泥盒 (`quiet`)
+
+- **What happens:** 你刚看向账桌，印泥盒盖自己缓缓滑开，旁边宅印轻轻一偏，像等你落印。 / As you look at the head desk, the red paste box slides smoothly open and the house seal tilts toward your hand.
+- **See & hear:** With a soft wooden scrape, the red seal-paste lid slides open on its own and the house seal tilts slightly toward your hand. It stays open waiting for you.
+- **What sets it off:** Area `counter`, within 3 m of `counting.seal_paste_box`, looking at it. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Polite invitation: the house expects you to sign yourself onto its books.
+
+### `counting.tidied_sheets` — Swept loose sheets 自行收拢的散账页 (`quiet`)
+
+- **What happens:** 你背过身时，地上散落的账页一张张自己收进桌底，像伙计刚收拾干净。 / Behind your back, scattered loose ledger sheets gather themselves neatly out of sight as if a clerk tidied the floor.
+- **See & hear:** Crisp paper rustles behind you as four scattered floor sheets vanish and the fallen open book nudges neatly straight. The cluttered aisle suddenly looks tidy.
+- **What sets it off:** Area `clerks`, within 3.5 m of `counting.fallen_open_book`, back turned. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** An unseen clerk cleaning up behind your boots makes the room feel occupied.
+
+### `counting.unrolled_mat` — Unrolled mat, missing robe 铺开的草席与不见的长衫 (`quiet`) **[BEST]**
+
+- **What happens:** 你背对后间时，草席自己铺开，叠好的长衫却不见了，像守夜伙计刚起身穿走。 / Behind you near the loft, the clerk's sleeping mat unrolls itself and the neatly folded robe vanishes.
+- **See & hear:** Cloth rustles behind you near the loft; when you turn, the clerk's sleeping mat lies unrolled and the folded robe beside it is gone. Someone just got up and dressed.
+- **What sets it off:** Area `bamboo`, within 3.5 m of `counting.sleeping_mat`, back turned. Lasts 6.0 s; afterwards: `stay`.
+- **Why it frightens:** Combines "somebody was just here" with "something is missing" using zero gore and pure domestic chill.
+
+### `counting.silver_missing` — Vanished strongbox silver 凭空不见的三锭银 (`alone`)
+
+- **What happens:** 只在你眼里，银箱里的三锭银子悄声不见了，可朋友走近看时银子仍摆在原处。 / On your phone alone, all three silver ingots vanish with a faint clink while your friend still sees them gleaming.
+- **See & hear:** Three tiny faint silver clinks sound behind you, and all three ingots disappear from the strongbox—yet your friend standing beside you still sees every ingot sitting there.
+- **What sets it off:** Area `bamboo`, within 3.5 m of `counting.strongbox_silver_1`, back turned, with a friend in the room. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** Stirs instant suspicion between friends without proving who is converted.
+
+### `counting.warm_brazier` — Warm brazier and bamboo hat 暗红炭盆与轻抬斗笠 (`alone`)
+
+- **What happens:** 熄透的炭盆只在你眼里泛起暗红余温，旁边竹斗笠轻轻抬起一指又落下。 / Only to your eyes, the cold brazier glows faintly warm while the bamboo hat beside it lifts a hair and settles.
+- **See & hear:** A soft sigh of air wakes red embers inside the dead brazier while the wide bamboo hat beside it lifts a finger's width and settles back down before the embers die.
+- **What sets it off:** Area `bamboo`, within 3.5 m of `counting.brazier`, looking at it. Lasts 6.5 s; afterwards: `home`.
+- **Why it frightens:** Hints at the wide-hatted guest warming cold hands right across the brazier from you.
+
+### `counting.head_chair_turns` — Head clerk stands up 掌柜起身推椅 (`alone`) **[WEAKEST]**
+
+- **What happens:** 只在你眼里，大掌柜太师椅在背后缓缓退开，台灯闪亮一瞬又熄灭。 / Only on your phone, the head clerk's chair pushes back behind you as the desk lamp flashes once and dies.
+- **See & hear:** Behind your back the head chair scrapes into its pushed-out pose and the desk lamp blinks lit for a second before dying, visible only on your phone. Slightly softer because chair-shifts feel familiar from the living room.
+- **What sets it off:** Area `clerks`, within 3.5 m of `counting.head_chair`, back turned, with a friend in the room. Lasts 6.0 s; afterwards: `stay`.
+- **Why it frightens:** Makes you feel an invisible head clerk just rose from his desk to watch your back.
+
+### `counting.teacup_shatters` — Shattered clerk's teacup 炸裂的账房茶杯 (`loud`)
+
+- **What happens:** 账桌上的茶杯在你身后啪地炸成碎瓷，灯火骤暗。 / Behind you on the head desk, the porcelain teacup bursts suddenly into shards as your lantern dips.
+- **See & hear:** Dead silence drops for a beat, then the porcelain cup on the head desk bursts into shards behind your shoulder with a sharp fright sting as your lantern shrinks.
+- **What sets it off:** Area `counter`, within 3 m of `counting.tea_cup`, back turned. Lasts 7.0 s; afterwards: `stay`.
+- **Why it frightens:** Violent punctuation in a hushed room of paper and wood.
+- **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the intact cup visibly breaks into ceramic shards on the desk. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry porcelain `clap` and gentler lantern dip leave the cup broken.
+
+### `counting.loft_hatch_slams` — Slammed loft hatch 轰然拍死的阁楼暗门 (`loud`)
+
+- **What happens:** 你刚抬头看阁楼梯，敞着的顶棚暗门轰然从上头拍死。 / As you look toward the loft ladder, the open ceiling hatch slams violently shut from above.
+- **See & hear:** Looking toward the ladder, the open ceiling hatch creaks briefly and slams violently shut from above with a heavy blow and fright sting, plunging your lantern dim.
+- **What sets it off:** Area `bamboo`, within 4 m of `counting.loft_hatch`, looking at it. Lasts 7.5 s; afterwards: `stay`.
+- **Why it frightens:** Something just pulled the attic lid shut from the inside—trapping whatever is up there with you below.
+- **Muted / Shocks off:** *Muted:* The open ceiling hatch visibly slams shut overhead while your lantern drops dim. · *Shocks off (`soft`):* No heavy `knock` or `fright`; a quiet wooden `lid` sound closes the hatch slowly with a soft lantern dip.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 8 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 16 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.
