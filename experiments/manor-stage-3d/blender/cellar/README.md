@@ -1,45 +1,50 @@
-# Cellar under the Opera Stage (台下地窖) — Whole room (Round Four B5)
+# Cellar under the Opera Stage (台下地窖): second pass (round five A1)
 
-Complete live-3D cellar built to `antigravity-cellar-plan.md` (`722a54b`), incorporating all four Round Three review repairs, exported with `family_house/live/phone.py`, verified with `family_house/live/check.py` (`0 to look at`), and rendered with the game's own Three.js renderer (`family_house/live/shoot.js`). Nothing outside `experiments/manor-stage-3d/blender/cellar/` was touched.
+The room was built by Antigravity in round four (B5, e5f1202) to `antigravity-cellar-plan.md`. This second pass carries out the seven remarks in part 5 of `review-of-antigravity-round-four.md`, so that the cellar looks as if the people who built the servants' room and the back yard had built it too. Places, names, hiding places and ways through are the same. Nothing outside this folder was changed.
 
-## Numbers & checks
+![Before and after](before-after.png)
 
-| Check | Measured | Limit / Target | Status |
-| --- | --- | --- | --- |
-| Raw triangles (`cellar.blend`) | `72,001` | — | OK |
-| Phone triangles (`phone/room.bin`) | **`43,584`** (`17,159` rough) | `<= 130,000` | **PASS** |
-| Phone download (`phone/`, excl. shared `sky_moon.webp`) | **`0.67 MB`** (`664 KB`) | `<= 1.90 MB` | **PASS** |
-| Shared textures | `web/tex/v1/` only (`0 MB` custom sheets) | `<= 0.2 MB` | **PASS** |
-| Clear headroom (floor `-1.40` to joist underside `0.765`) | `2.165 m` | `>= 2.10 m` | **PASS** |
-| Max Y boundary (no back-yard geometry) | `10.940 m` | `<= 10.94 m` | **PASS** |
-| All 4 broken ceiling holes outside stage carpet (`±2.35, 5.60..8.70`) | 4 / 4 clear | Strictly outside | **PASS** |
-| Split mid joist (`y = 7.00`) clear of trapdoor shaft | Clear (`x = ±0.55`) | Clear | **PASS** |
-| `family_house/live/check.py` (21 movements, states, hiding places, reach, solid, ground) | **`0 to look at`** | `0 to look at` | **PASS** |
-| Free way width (`Walk.widest`) | **`1.70 m`** aisles (`1.25 m` through north arch) | `>= 1.00 m` (`>= 0.90 m` door) | **PASS** |
-| Plan objects present in `phone/objects.json` | All **18** `cellar.*` IDs, **6** hiding places, `fits_a_person: ['cellar.trunk_tall']` | 18 IDs, 6 hiding, 1 person-sized | **PASS** |
+## What changed
 
-## Round Three review repairs applied
+| Remark | Now |
+| --- | --- |
+| Posts and beams like painted pipes | Squared by hand, with flat worn faces, long cracks and a dark damp foot on a stone (`age.timber`) |
+| Lids, trunk doors and table flat boards of one colour | Single planks with gaps, battens, nails and worn edges (`age.planks`). Old red labels on the crates and the trunk |
+| Brazier and bucket pink, with corners one can count | A round sooty iron basin on three feet with ash and dead charcoal, and a bucket of staves with two hoops |
+| Backdrop empty | A faded landscape: mountains, water, an empty pavilion, a tear with a hanging flap. Nobody is in it |
+| The same long brick everywhere, shining like wet plastic | Uneven stones in five kinds of dry stone, plaster left in patches, a few stones fallen out. Only the foot of the wall is damp |
+| Wet flagstones black squares | Puddles and damp patches with torn edges that run over several flagstones |
+| Too tidy | Cobwebs, silt along the walls, rubble, crumbs under the bare patches, splinters under the holes, rope ends, soot over the lamps, a burst drum, two stage halberds, rolled mats, a stack of straw hats |
 
-1. **Darker, uneven stone & less green:** Lowered stone albedos (`#2b2f2e` / `#222726` / `#191f1d`) and cut `moss` down to `0.03–0.15`; varied course heights across 11 uneven courses (`0.17–0.28 m`); widened mortar joints with recessed crumbling blocks and wall-base rubble; toned lights down so walls fall nearly to black 2 m beyond the lantern.
-2. **Dark weathered timber matching the house:** Replaced smooth reddish wood with dark rough timber (`rafter`, `ceiling_board`, and matte-weathered `cellar_wood_dark` / `cellar_wood_plank` derived from `family_house/live/materials.json`) across all joists, corner posts (anchored solidly on stone plinths), ladder, doors, crates, trunk, and work table.
-3. **Traditional wooden pond sluice gate (`cellar.pond_valve`):** Replaced the factory iron valve with an iron-banded vertical timber sluice board sliding in carved stone guide grooves on the west wall, lifted by dual hemp ropes on a centered wooden windlass drum with a forged crank handle.
-4. **Splintered breaks along the grain:** All four broken-board holes (`nw_hole`, `ne_hole`, `w_hole`, `e_hole`) have irregular split-wood grain splinters anchored into the plank ends instead of sawn rectangular cutouts.
+There are no footprints on the floor on purpose: wet footprints are evidence of sabotage in the game.
 
-## Rendered views (`shoot.js`, 11 pictures)
+## Numbers
 
-All 11 pictures were rendered directly from `phone/` with `family_house/live/shoot.js` and visually inspected:
+| Check | Measured | Limit |
+| --- | --- | --- |
+| Triangles on the phone | 80,267 (33,543 in the rough version) | 130,000 |
+| Download (`phone/`, without the shared sky) | 1.88 MB, of which 0.61 MB are this room's own painted sheets | 1.9 MB |
+| `family_house/live/check.py` | 21 movements, 49 things, **0 to look at** | 0 |
+| Narrowest way | 1.70 m in the aisles, 1.25 m through the arch | 1.00 m, 0.90 m |
+| Headroom under the joists | 2.165 m | 2.10 m |
+| Furthest north | 10.940 m | 10.94 m |
+| Hiding places | the same 6, one of them fits a person (`cellar.trunk_tall`) | 6 |
 
-- `view_trapdoor_entry.png` — from **way in #1** (foot of trapdoor ladder looking across west sluice, wet flagstones, NW puppet crate, and sump grate).
-- `view_arch_entry.png` — from **way in #2** (inside the open north arch doorway looking south across the ladder, work table, leaning backdrop, brazier, and south wall).
-- `view_sluice.png` — close-up of the wooden pond sluice board in its stone groove, centered wooden windlass drum, crank handle, and iron wrench (`cellar.valve_key`).
-- `view_gaps_up.png` — looking up through the jagged splintered broken boards (`nw_hole`) and 30 mm stage slits toward the glowing stage lantern above.
-- `view_crate_puppets_open.png` — hiding place #1 (`cellar.crate_puppets` lid open).
-- `view_crate_hats_open.png` — hiding place #2 (`cellar.crate_hats` lid open).
-- `view_trunk_tall_open.png` — hiding place #3 (`cellar.trunk_tall` twin doors open, `fits_a_person: true`).
-- `view_backdrop_moved.png` — hiding place #4 (`cellar.backdrop_roll` slid east exposing wall space).
-- `view_loose_brick_open.png` — hiding place #5 (`cellar.loose_brick` pulled loose exposing south-wall recess, beside lit `cellar.floor_brazier`).
-- `view_sump_grate_open.png` — hiding place #6 (`cellar.sump_grate` swung open east at `x = -2.45`).
-- `view_east_props.png` — east backstage prop table (`cellar.work_table`) with `cellar.old_puppet`, `cellar.paint_jar`, and lit `cellar.sconce_e`.
+Seen only through the phone's renderer on a computer. Not tried on a real phone, and not yet inside the game.
+
+## The files
+
+- `build.py` the room, `age.py` stone, timber, planks and rubble as they age, `props.py` old props, webs and rubble.
+- `papers.py` paints the two sheets in `sheets/`: `cellar_flat` (backdrop and labels) and `cellar_traces` (webs, damp, puddles, soot, shadow puppet).
+- `live/` this room's materials, limits for simplifying, lights, walking area and pictures. `phone/` the finished files.
+- `view_*.png` the same eleven pictures as in round four.
+
+## For whoever joins it to the game
+
+- **New: `phone/add/` belongs to the room.** It holds the painted sheets. Without it the backdrop, labels, webs and puddles have no picture.
+- Two new parts, `cellar.traces` and `cellar.webs`. They can do nothing and only have to be drawn.
+- Four new things to walk around in `walk.json`: the drum with the rubble, the mats, the halberds with the fallen stone, and the hats.
+- The brazier's light sits 10 cm higher (0.54 m over the floor). The brazier now sounds like `china`, because `ceramic` is not a sound that `check.py` knows.
 
 ## Changes needed outside `cellar/` when joining the rooms
 
@@ -57,21 +62,17 @@ Because nothing outside `experiments/manor-stage-3d/blender/cellar/` may be edit
 
 ## Rebuild commands
 
+TEX, NODE and P are the shared scans, a folder with `meshoptimizer@1.1.1`, and a Python with `bpy`, as in `family_house/README.md`. Phone.py looks for painted sheets by the name of the zone, and this room is exported as `whole`, so `add/` is copied by hand.
+
 ```bash
-P=/tmp/cellar_venv/bin/python
-$P experiments/manor-stage-3d/blender/cellar/build.py --tex /tmp/fh_tex --out /tmp/cellar_b5
-$P experiments/manor-stage-3d/blender/family_house/live/phone.py \
-  --blend /tmp/cellar_b5/cellar.blend --tex /tmp/fh_tex --node /tmp/pw_tools \
-  --here experiments/manor-stage-3d/blender/cellar/live \
-  --lights experiments/manor-stage-3d/blender/cellar/live/lights.json \
-  --zones whole --out /tmp/cellar_b5_phone
-$P experiments/manor-stage-3d/blender/cellar/check.py \
-  --blend /tmp/cellar_b5/cellar.blend --raw /tmp/cellar_b5/work/raw \
-  --objects /tmp/cellar_b5_phone/whole/objects.json \
-  --walk experiments/manor-stage-3d/blender/cellar/live/walk.json \
-  --phone /tmp/cellar_b5_phone/whole
-cp experiments/manor-stage-3d/blender/cellar/live/walk.json /tmp/cellar_b5_phone/whole/walk.json
-NODE_PATH=/tmp/pw_tools/node_modules node experiments/manor-stage-3d/blender/family_house/live/shoot.js \
-  /tmp/cellar_b5_phone/whole /tmp/cellar_b5_shots \
-  experiments/manor-stage-3d/blender/cellar/live/pictures.json all 1280 720 1
+B=experiments/manor-stage-3d/blender; C=$B/cellar; OUT=/tmp/cellar
+$P $C/papers.py $C/sheets                                       # only if a painting changes
+$P $B/family_house/live/sheets.py --own $C/sheets --tex $TEX --node $NODE --out $OUT/tex
+$P $C/build.py --tex $OUT/tex --out $OUT
+$P $B/family_house/live/phone.py --blend $OUT/cellar.blend --tex $OUT/tex --node $NODE \
+  --here $C/live --lights $C/live/lights.json --zones whole --out $OUT/phone
+cp $C/live/walk.json $OUT/phone/whole/; cp -r $OUT/tex/add $OUT/phone/whole/
+$P $C/check.py --blend $OUT/cellar.blend --raw $OUT/work/raw --objects $OUT/phone/whole/objects.json \
+  --walk $C/live/walk.json --phone $OUT/phone/whole
+node $B/family_house/live/shoot.js $OUT/phone/whole $OUT/shots $C/live/pictures.json all 1280 720 1 $OUT/tex
 ```
