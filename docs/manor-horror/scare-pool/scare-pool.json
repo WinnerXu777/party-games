@@ -1129,5 +1129,360 @@
         "ms": 700
       }
     ]
+  },
+  {
+    "id": "cellar.valve_key_missing",
+    "room": "under",
+    "kind": "quiet",
+    "at": "cellar.valve_key",
+    "near": 3.5,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你刚转开眼，水闸旁的铁钥匙悄声不见了，闸板轻轻下沉半寸。",
+    "en": "The moment you turn away from the pond valve, the heavy iron key vanishes and the sluice board sinks slightly.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "bell",
+        "vel": 0.25
+      },
+      {
+        "at": 500,
+        "part": "cellar.valve_key",
+        "show": false
+      },
+      {
+        "at": 1200,
+        "sound": "scrape",
+        "vel": 0.3
+      },
+      {
+        "at": 1300,
+        "part": "cellar.pond_valve.board",
+        "slide": 0.2,
+        "ms": 900
+      }
+    ]
+  },
+  {
+    "id": "cellar.warm_brazier",
+    "room": "under",
+    "kind": "quiet",
+    "at": "cellar.floor_brazier",
+    "near": 3.5,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "地窖冷炭盆自己亮起微弱红火，旁边旧幕布卷悄悄滚开一截，炭火随即熄灭。",
+    "en": "The cold cellar brazier glows briefly warm while the rolled backdrop eases sideways, then the embers die back dead.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.4
+      },
+      {
+        "at": 500,
+        "set": "cellar.floor_brazier",
+        "to": "lit"
+      },
+      {
+        "at": 1500,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 1600,
+        "part": "cellar.backdrop_roll",
+        "slide": 0.3,
+        "ms": 1000
+      },
+      {
+        "at": 5000,
+        "set": "cellar.floor_brazier",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "cellar.hat_crate_peeks",
+    "room": "under",
+    "kind": "quiet",
+    "at": "cellar.crate_hats",
+    "near": 3,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你背对戏帽箱时，箱盖悄悄掀开一条缝，像里头正偷看你的背影。",
+    "en": "Behind your back, the lid of the costume hat crate eases open a quiet crack and holds still.",
+    "cues": [
+      {
+        "at": 350,
+        "sound": "lid",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "set": "cellar.crate_hats",
+        "to": "open",
+        "ms": 950
+      },
+      {
+        "at": 1800,
+        "sound": "silence",
+        "s": 0.3
+      }
+    ]
+  },
+  {
+    "id": "cellar.loose_brick_pushed",
+    "room": "under",
+    "kind": "alone",
+    "at": "cellar.loose_brick",
+    "near": 3,
+    "look": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，墙角那块松砖被人从砖墙里头慢慢顶了出来，可朋友看着墙面严严实实。",
+    "en": "Only on your phone, the loose brick in the cellar wall slides slowly outward as if pushed from inside the masonry.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.45
+      },
+      {
+        "at": 450,
+        "set": "cellar.loose_brick",
+        "to": "open",
+        "ms": 1300
+      },
+      {
+        "at": 2100,
+        "sound": "breath",
+        "vel": 0.3
+      }
+    ]
+  },
+  {
+    "id": "cellar.mirror_splits_alone",
+    "room": "under",
+    "kind": "alone",
+    "at": "cellar.cracked_mirror",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "你背对台下裂镜时只听一声脆响，回头镜面已彻底碎裂，朋友眼里却照旧完整。",
+    "en": "Behind you, a single sharp crack leaves the cellar mirror shattered—though your friend still sees it whole.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 450,
+        "set": "cellar.cracked_mirror",
+        "to": "broken"
+      },
+      {
+        "at": 650,
+        "lantern": 0.32,
+        "ms": 600
+      }
+    ]
+  },
+  {
+    "id": "cellar.sconces_answer",
+    "room": "under",
+    "kind": "alone",
+    "at": "cellar.sconce_w",
+    "near": 4,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "墙上两盏熄了的油灯盏与台灯依次闪亮，照见暗拱门后又齐齐灭掉。",
+    "en": "Both dead wall sconces and the stage lamp blink lit in sequence toward the arch door, then drop you back to dark.",
+    "cues": [
+      {
+        "at": 200,
+        "sound": "puff",
+        "vel": 0.3
+      },
+      {
+        "at": 300,
+        "set": "cellar.sconce_w",
+        "to": "lit"
+      },
+      {
+        "at": 1200,
+        "set": "cellar.sconce_e",
+        "to": "lit"
+      },
+      {
+        "at": 2100,
+        "set": "cellar.stage_lamp",
+        "to": "lit"
+      },
+      {
+        "at": 4500,
+        "sound": "puff",
+        "vel": 0.4
+      },
+      {
+        "at": 4700,
+        "set": "cellar.sconce_w",
+        "to": "out"
+      },
+      {
+        "at": 4700,
+        "set": "cellar.sconce_e",
+        "to": "out"
+      },
+      {
+        "at": 4700,
+        "set": "cellar.stage_lamp",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "cellar.paint_jar_shatters",
+    "room": "under",
+    "kind": "loud",
+    "at": "cellar.paint_jar",
+    "near": 3,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "道具桌上的颜料陶罐在你身后猛地炸碎，灯火骤沉。",
+    "en": "Behind you on the prop table, the ceramic paint jar shatters suddenly with a sharp sting as your flame drops.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "cellar.paint_jar",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.2,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "cellar.paint_jar",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "cellar.sump_grate_slams",
+    "room": "under",
+    "kind": "loud",
+    "at": "cellar.sump_grate",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "脚跟后的铁地漏猛地翻起又重重拍回石面，像暗水里有什么刚钻出来。",
+    "en": "Right behind your heels, the iron floor sump grate flips upward and slams back down onto the stone.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 450,
+        "sound": "creak",
+        "vel": 0.8
+      },
+      {
+        "at": 500,
+        "set": "cellar.sump_grate",
+        "to": "open",
+        "ms": 350
+      },
+      {
+        "at": 950,
+        "set": "cellar.sump_grate",
+        "to": "shut",
+        "ms": 120
+      },
+      {
+        "at": 1050,
+        "sound": "gong",
+        "vel": 0.9
+      },
+      {
+        "at": 1080,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 1120,
+        "lantern": 0.18,
+        "ms": 850
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 550,
+        "sound": "creak",
+        "vel": 0.45
+      },
+      {
+        "at": 650,
+        "set": "cellar.sump_grate",
+        "to": "open",
+        "ms": 900
+      },
+      {
+        "at": 1200,
+        "lantern": 0.35,
+        "ms": 700
+      }
+    ]
   }
 ]

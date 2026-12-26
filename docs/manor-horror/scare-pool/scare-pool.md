@@ -203,7 +203,72 @@
 - **Why it frightens:** Happens directly in front of your face in a dead-end room where you cannot step back.
 - **Muted / Shocks off:** *Muted:* Your lantern drops dim as the mirror face visibly fractures into seven jagged pieces right in front of you. · *Shocks off (`soft`):* No `shatter` or `fright`; one crisp crack (`clap`) and gentle lantern dip while the glass breaks.
 
+## 4. Stage Cellar 台下地窖 (8 scares)
+
+- **Where one comes in:** Down the wooden ladder from the Opera Stage trapdoor (`cellar.trapdoor`, x 0, y 67.2), arriving facing north into the tight cellar (`under`).
+- **What one looks at:** The work table (`cellar.work_table`, `cellar.old_puppet`, `cellar.paint_jar`, `cellar.cracked_mirror`), the person-tall trunk (`cellar.trunk_tall`) to the east, the pond sluice valve (`cellar.pond_valve`, `cellar.valve_key`) to the west, and the brick arch door (`cellar.arch_door`) ahead.
+- **What one has at one's back:** The ladder ledge (`cellar.stair_ledge`), floor sump grate (`cellar.sump_grate`), hat and puppet crates (`cellar.crate_hats`, `cellar.crate_puppets`), floor brazier (`cellar.floor_brazier`), backdrop roll (`cellar.backdrop_roll`), and loose wall brick (`cellar.loose_brick`).
+- **Unused movable parts tapped here:** `cellar.valve_key` + `cellar.pond_valve.board`, `cellar.floor_brazier` (`lit`/`out`) + `cellar.backdrop_roll`, `cellar.crate_hats` (`open`), `cellar.loose_brick` (`open`), `cellar.cracked_mirror` (`broken`), `cellar.sconce_w`/`sconce_e`/`stage_lamp` (`lit`/`out`), `cellar.paint_jar` (`broken`), `cellar.sump_grate` (`open`/`shut`).
+
+### `cellar.valve_key_missing` — Missing iron valve key 不见的水闸铁匙 (`quiet`)
+
+- **What happens:** 你刚转开眼，水闸旁的铁钥匙悄声不见了，闸板轻轻下沉半寸。 / The moment you turn away from the pond valve, the heavy iron key vanishes and the sluice board sinks slightly.
+- **See & hear:** A tiny metallic clink sounds behind you by the pond sluice, and the heavy iron valve key vanishes while the wooden sluice board sinks slightly. Someone down here just took the tool.
+- **What sets it off:** Area `under`, within 3.5 m of `cellar.valve_key`, back turned. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** A missing heavy tool in a dark dead-end cellar makes you look immediately at every shadow.
+
+### `cellar.warm_brazier` — Warm cellar brazier 泛红的地窖炭盆 (`quiet`)
+
+- **What happens:** 地窖冷炭盆自己亮起微弱红火，旁边旧幕布卷悄悄滚开一截，炭火随即熄灭。 / The cold cellar brazier glows briefly warm while the rolled backdrop eases sideways, then the embers die back dead.
+- **See & hear:** With a soft puff of air, faint red embers glow inside the cold cellar brazier and the rolled stage backdrop eases sideways before the fire dies back out.
+- **What sets it off:** Area `under`, within 3.5 m of `cellar.floor_brazier`, looking at it. Lasts 6.5 s; afterwards: `home`.
+- **Why it frightens:** Someone has been keeping warm directly beneath the stage boards where nobody should live.
+
+### `cellar.hat_crate_peeks` — Cracked hat crate 掀开一条缝的戏帽箱 (`quiet`)
+
+- **What happens:** 你背对戏帽箱时，箱盖悄悄掀开一条缝，像里头正偷看你的背影。 / Behind your back, the lid of the costume hat crate eases open a quiet crack and holds still.
+- **See & hear:** Behind you, the wooden lid of the costume hat crate eases slowly open with a quiet creak and stops dead when you turn. Nothing climbs out—it simply stays open waiting.
+- **What sets it off:** Area `under`, within 3 m of `cellar.crate_hats`, back turned. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** In a room this narrow, an open crate behind your knees feels like something peeking out.
+
+### `cellar.loose_brick_pushed` — Brick pushed from inside 从墙里顶出的松砖 (`alone`) **[BEST]**
+
+- **What happens:** 只在你眼里，墙角那块松砖被人从砖墙里头慢慢顶了出来，可朋友看着墙面严严实实。 / Only on your phone, the loose brick in the cellar wall slides slowly outward as if pushed from inside the masonry.
+- **See & hear:** As you look toward the masonry, the loose brick slides slowly outward with a gritty stone scrape followed by one quiet breath—yet your friend sees a solid, flat wall.
+- **What sets it off:** Area `under`, within 3 m of `cellar.loose_brick`, looking at it, with a friend in the room. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Pure claustrophobia: something is inside the solid foundation wall watching through a one-brick hole.
+
+### `cellar.mirror_splits_alone` — Broken prop mirror 独自裂开的旧镜 (`alone`)
+
+- **What happens:** 你背对台下裂镜时只听一声脆响，回头镜面已彻底碎裂，朋友眼里却照旧完整。 / Behind you, a single sharp crack leaves the cellar mirror shattered—though your friend still sees it whole.
+- **See & hear:** One crisp crack sounds behind your back as your flame dips briefly; turning round, the cellar's prop mirror lies shattered into pieces, though your friend still sees it intact.
+- **What sets it off:** Area `under`, within 3.5 m of `cellar.cracked_mirror`, back turned, with a friend in the room. Lasts 4.5 s; afterwards: `stay`.
+- **Why it frightens:** Quiet, targeted omen that splits what two players in the same tiny room believe.
+
+### `cellar.sconces_answer` — Cellar lamps light toward the arch 依次亮起的壁灯 (`alone`) **[WEAKEST]**
+
+- **What happens:** 墙上两盏熄了的油灯盏与台灯依次闪亮，照见暗拱门后又齐齐灭掉。 / Both dead wall sconces and the stage lamp blink lit in sequence toward the arch door, then drop you back to dark.
+- **See & hear:** The west sconce, east sconce, and old stage lamp blink on one by one leading your eyes toward the shut brick arch door, then puff out together. Milder than the physical scares here.
+- **What sets it off:** Area `under`, within 4 m of `cellar.sconce_w`, looking at it. Lasts 6.5 s; afterwards: `home`.
+- **Why it frightens:** Briefly reveals the cramped dark room and then takes the light away again.
+
+### `cellar.paint_jar_shatters` — Shattered paint jar 炸裂的颜料陶罐 (`loud`)
+
+- **What happens:** 道具桌上的颜料陶罐在你身后猛地炸碎，灯火骤沉。 / Behind you on the prop table, the ceramic paint jar shatters suddenly with a sharp sting as your flame drops.
+- **See & hear:** Silence drops for a heartbeat, then the ceramic paint jar on the prop table explodes behind you with a fright sting as your lantern dips sharply.
+- **What sets it off:** Area `under`, within 3 m of `cellar.paint_jar`, back turned. Lasts 7.0 s; afterwards: `stay`.
+- **Why it frightens:** Violent sound echoing inside a low stone ceiling right behind your shoulder.
+- **Muted / Shocks off:** *Muted:* Your lantern dips low as the paint jar visibly breaks into ceramic shards on the work table. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, softer lantern dip, and the jar lies broken.
+
+### `cellar.sump_grate_slams` — Slamming floor sump grate 翻起拍落的铁地漏 (`loud`)
+
+- **What happens:** 脚跟后的铁地漏猛地翻起又重重拍回石面，像暗水里有什么刚钻出来。 / Right behind your heels, the iron floor sump grate flips upward and slams back down onto the stone.
+- **See & hear:** Behind your heels, the heavy iron floor grate creaks open and slams violently back onto stone with a metallic boom and fright sting as your light shrinks.
+- **What sets it off:** Area `under`, within 3.5 m of `cellar.sump_grate`, back turned. Lasts 7.5 s; afterwards: `stay`.
+- **Why it frightens:** Something just pushed the floor drain open right under your boots and shut it behind itself.
+- **Muted / Shocks off:** *Muted:* The iron floor grate visibly flips up and slams back shut behind your path while your lantern drops dim. · *Shocks off (`soft`):* No metallic boom or `fright`; the grate creaks slowly ajar and stays open with a gentle lantern dip.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 24 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 32 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.
