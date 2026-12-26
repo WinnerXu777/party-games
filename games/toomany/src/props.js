@@ -114,6 +114,7 @@ const ICONS = {
   stare: c => { c.beginPath(); c.moveTo(38, 128); c.quadraticCurveTo(128, 34, 218, 128); c.quadraticCurveTo(128, 222, 38, 128); c.stroke(); c.beginPath(); c.arc(128, 128, 27, 0, 7); c.fill(); },
   strike: c => { [84, 128, 172].forEach(x => { c.beginPath(); c.arc(x, 188, 13, 0, 7); c.fill(); }); c.beginPath(); c.ellipse(118, 92, 42, 36, -0.5, 0, 7); c.fill(); line(c, 146, 72, 206, 34); },
   once: c => { c.beginPath(); c.arc(128, 188, 13, 0, 7); c.fill(); c.beginPath(); c.ellipse(118, 92, 42, 36, -0.5, 0, 7); c.fill(); line(c, 146, 72, 206, 34); },
+  hand: c => { [[92, 74], [118, 56], [144, 58], [170, 78]].forEach(([x, y], i) => { c.lineWidth = 19; line(c, 98 + i * 21, 138, x, y); }); c.lineWidth = 19; line(c, 92, 168, 56, 128); c.beginPath(); c.ellipse(130, 164, 42, 40, 0, 0, 7); c.fill(); },      // a hand laid on something: a task that nobody has yet
   done: c => { c.lineWidth = 24; line(c, 74, 132, 114, 174, 186, 84); }
 };
 const iconMap = {}, iconOf = k => iconMap[k] || (iconMap[k] = icon(ICONS[k]));

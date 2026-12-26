@@ -14,7 +14,7 @@
     tale_3: ["At midnight, something took\nthe wrong one.", "到了子时，有东西来了，\n抓错了人。"], tale_4: ["Nobody knew the actor’s name.\nIt got up again without a face.", "没人知道戏子叫什么。\n它没有脸，又站了起来。"],
     tale_5: ["Last winter, four friends came\nto see the stage.", "去年冬天，四个朋友\n来看这座戏台。"], tale_6: ["They had to find the mirror\nthe house had hidden.", "他们得找到\n宅子藏起来的铜镜。"], tale_7: ["Your own light shows you nothing.\nOnly a friend’s can.", "自己的灯，什么也照不出。\n只有朋友的灯可以。"],
     tale_8: ["It walks only while\nnobody looks.", "没人看着的时候，\n它才走。"], tale_9: ["It took one and wore the face.\nNobody noticed.", "它抓走一个，戴上他的脸。\n谁也没发现。"], tale_10: ["Four came in. Four walked out.\nOne of them was not a friend.", "进来四个，出去四个。\n有一个不是朋友。"], tale_11: ["It is tired of that face.\nTonight it will choose another.", "这张脸，它戴腻了。\n今晚，它要换一张。"],
-    rule_1: ["Finish your three-part task before the final bell rings.", "在最后一声钟响前，做完三段差事。"], rule_2: ["One of you may be taken over. They look the same, but sabotage leaves traces.", "有人会被顶替，模样照旧。可动了手脚，会留痕。"], rule_3: ["At the gate: take a hand, pull off a veil, or face the dark alone.", "大门口：牵手信他，扯纱疑他，或独自走。"],
+    rule_1: ["Find something they left undone, and finish it before the final bell rings.", "找到一件他们没做完的事，在最后一声钟响前做完。"], rule_2: ["One of you may be taken over. They look the same, but sabotage leaves traces.", "有人会被顶替，模样照旧。可动了手脚，会留痕。"], rule_3: ["At the gate: take a hand, pull off a veil, or face the dark alone.", "大门口：牵手信他，扯纱疑他，或独自走。"],
     do_walk: ["Push to walk", "推圆盘，往前走"], do_raise: ["Hold to raise your lantern", "按住，举起灯笼"], do_look: ["Drag to look behind you", "拖动画面，回头看"],
     night1: ["The first night", "第一夜"], night2: ["The second night", "第二夜"], night3: ["The third night", "第三夜"],
 
