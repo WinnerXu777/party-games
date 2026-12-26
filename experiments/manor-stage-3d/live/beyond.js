@@ -8,6 +8,7 @@ export const GATE = { x: 30.2, y0: 0.58, y1: 3.02, top: 2.45, wall: 3.4 }, WALL 
 export const GROUND = [[0, 0, 1], 31, 20];      // where the moon throws shadows once the garden is there
 export const CUT = [...BRIDGES, ...[-2.85, 2.85].map(x => [x - 0.56, 10.86, x + 0.56, 11.02, { only: [10], top: 3.36 }, 'house'])];      // for loadRoom: the bridges, and the boards behind the two stage doors
 const NORTHWALL = [[-15.3, 23.4, 15.3, 24.7, [71], 'house']];      // where the family house stands, the wall round the garden goes
+const EVERY = Array.from({ length: 256 }, (_, i) => i), FRONT = [42.4, 9.12, 47.98, 9.7];      // the north wall of the side lane: the hall brings one, and the Counting House its own front
 const PONDS = [[10.95, -13.5, 24.6, 9], [-24.6, -13.5, -10.95, 9]];
 
 /* The garden. trees: its two files without their endings; far: [[picture, [x, y, z], how bright its brightest part is], ...]; opens: the courtyard was loaded with cut: BRIDGES and gives them up now. Afterwards the look needs sky: 1, because each far picture has its own brightness */
@@ -17,7 +18,7 @@ export async function joinGarden(room, { base, basis, look, trees, far, width = 
 }
 /* The Ancestral Hall. Until it is there, the wall of the garden is shut. */
 export async function joinHall(room, { base, look }) {
-  await room.join({ base, light: look.light, keep: true, add: base + 'add/', gate: GATE, opens: true, sky: { url: base + look.picture, at: [32.4, 1.65, -1.8], top: look.sky } });
+  await room.join({ base, light: look.light, keep: true, add: base + 'add/', gate: GATE, opens: true, cut: [[...FRONT, { only: EVERY, from: 0.4 }, 'counting']], sky: { url: base + look.picture, at: [32.4, 1.65, -1.8], top: look.sky } });
   room.set('hall.sideDoor', 'shut'); for (const d of ['hall.passageDoor2', 'hall.passageDoor3']) room.set(d, 'open');      // the way to the grotto is shut until joinGrotto's open(); and a way round behind the altar, so that nobody is trapped there
 }
 /* The family house behind the stage (web/house), through the two stage doors. Its files are in axes of their own, PLACE moves them. Shut until open() is called.
@@ -49,13 +50,40 @@ export async function joinHouse(room, { base, look }) {
   };
 }
 
+/* The Counting House (web/counting), north of the side lane of the Ancestral Hall. The lane is shut until open() is called; the grotto at its end stays shut then. */
+const DESK = [38.1, 9.4, 48.3, 21], SHOP = { y: 9.4, x0: 46.6, x1: 47.6, top: 2.6 };
+export async function joinCounting(room, { base, look }) {
+  const before = room.zones.slice(), Z = await room.join({ base, light: look.light, keep: true, place: [43, 0.45, -9.4], area: DESK, add: base + 'add/', sharp: 128, moonSize: 512, opens: 'counting' }); let open = false; room.set('counting.front_door', 'shut');
+  room.sights.push(p => {
+    const north = -p.z, inside = p.x > DESK[0] && p.x < DESK[2] && north > DESK[1] && north < DESK[3], yard = inside && north > 17.1, box = b => b.userData.reach || b.userData.box, see = open && p.x > 38 && (inside || north > 7.2) ? room.behind(SHOP, p) : () => false;
+    for (const b of Z.blocks) b.visible = inside || p.x > 30.2 && (see(box(b)) || box(b).max.y > 3.2 || north > 7.2 && north < 9.6 && box(b).min.z > -10.2);      // from outside: its front on the lane, what the open door shows, and the roof
+    if (inside) for (const z of before) for (const b of z.blocks) if (b.visible) b.visible = !yard && -box(b).max.z < SHOP.y && see(box(b)) || yard && box(b).max.y > 3.2;
+  });
+  return { zone: Z, inside: p => p.x > DESK[0] && p.x < DESK[2] && -p.z > DESK[1] && -p.z < DESK[3], get isOpen() { return open; }, open() { if (open) return; open = true; room.set('hall.sideDoor', 'open', 900); room.set('counting.front_door', 'open', 900); for (const d of ['counting.counter_gate', 'counting.back_door']) room.set(d, 'open'); } };
+}
+
 /* The Rockery Grotto (web/grotto), at the end of the side lane beside the Ancestral Hall. It was built looking north and stands looking east. Shut until open() is called. */
+export const ROCK = [48.75, 10.62, 50.65, 13.6], VAULT = [48.1, 13.55, 51.6, 17.65], MOUTH = [48.95, 9.95, 50.45, 10.65];      // the Apothecary's stair and its room: the grotto's rock gives way there (its own files know nothing of that room)
 const CAVE = [48, -9, 73, 25], LANE = { x: 48, y0: 7.75, y1: 9.25, top: 2.6 };
 export async function joinGrotto(room, { base, look }) {
-  const before = room.zones.slice(), Z = await room.join({ base, light: look.light, keep: true, place: [48, 0.31, -8.5], turn: true, area: CAVE, add: base + 'add/', sharp: 128 }); let open = false; room.set('grotto.gateWest', 'shut'); room.part('beyond.west').show(false);
+  const before = room.zones.slice(), Z = await room.join({ base, light: look.light, keep: true, place: [48, 0.31, -8.5], turn: true, area: CAVE, add: base + 'add/', sharp: 128, cut: [[40, 9.2, 47.95, 21.5, { only: EVERY }, 'apothecary'], [...MOUTH, { only: EVERY, top: 2.66, from: 0.36 }, 'apothecary'], [...ROCK, { only: EVERY, top: 2.66 }, 'apothecary'], [...VAULT, { only: EVERY, top: 1.66 }, 'apothecary']] }); let open = false; room.set('grotto.gateWest', 'shut'); room.part('beyond.west').show(false);
   room.sights.push(p => {
     const north = -p.z, inside = p.x > 48 && north > CAVE[1] && north < CAVE[3], lane = !inside && p.x > 42 && north > 7.4 && north < 9.6, see = open && (inside || lane) ? room.behind(LANE, p) : () => false, box = b => b.userData.reach || b.userData.box;
     for (const b of Z.blocks) b.visible = inside || see(box(b)); if (inside) for (const z of before) for (const b of z.blocks) if (b.visible) b.visible = see(box(b)) || p.x < 53.5 && box(b).max.y > 3.2;
   });
   return { get isOpen() { return open; }, open() { if (open) return; open = true; room.set('hall.sideDoor', 'open', 900); room.set('grotto.gateWest', 'open', 900); room.part('side_lane_end').show(false); } };
+}
+
+/* The Apothecary (web/apothecary), half under the rock of the grotto: a stair leads down from its forecourt. Its second door, to the grotto's tunnel, stays barred: the last metre between the two is not modelled. Join it after the grotto. */
+const CURE = [48.1, 10.65, 52.3, 17.5], STAIR = { y: 10.65, x0: 49.2, x1: 50.2, top: 2.5, base: -0.9 };
+export async function joinApothecary(room, { base, look }) {
+  const before = room.zones.slice(), Z = await room.join({ base, light: look.light, keep: true, place: [48.46, -0.84, -13.55], area: CURE, add: base + 'add/', sharp: 128, moonSize: 512, opens: 'apothecary', drop: [7] });      // 7: the box of earth it was baked in
+  room.part('apothecary.stop.lane').show(false); room.set('apothecary.tunnel_door.bar', '1'); let open = false;
+  room.sights.push(p => {
+    const north = -p.z, stair = p.x > 48.75 && p.x < 50.65 && north > CURE[1] && north < 13.6, inside = stair || p.x > CURE[0] && p.x < 51.2 && north >= 13.4 && north < CURE[3], near = p.x > 48 && north > -9 && north < 25, box = b => b.userData.reach || b.userData.box;
+    const see = open && (inside || near && north < STAIR.y) ? room.behind(STAIR, p) : () => false;
+    for (const b of Z.blocks) b.visible = inside || see(box(b)) || near && !inside && -box(b).max.z < 11 && north > 8;
+    if (inside) for (const z of before) for (const b of z.blocks) if (b.visible) b.visible = -box(b).max.z < STAIR.y && see(box(b));
+  });
+  return { zone: Z, get isOpen() { return open; }, open() { if (open) return; open = true; room.set('apothecary.lane_door', 'open', 900); room.set('apothecary.curtain', 'open'); } };
 }

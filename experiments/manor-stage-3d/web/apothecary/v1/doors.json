@@ -1,0 +1,67 @@
+{
+ "axes": "x east, y north, z up, metres, zero in the middle of the Opera Stage's courtyard; `inside` is in the room's own axes",
+ "place": {
+  "location": [
+   48.46,
+   13.55,
+   -0.84
+  ],
+  "rotation_z_degrees": 0
+ },
+ "doors": [
+  {
+   "id": "apothecary.lane_door",
+   "leads": "the forecourt of the grotto",
+   "line": [
+    [
+     49.2,
+     10.65,
+     0.31
+    ],
+    [
+     50.2,
+     10.65,
+     0.31
+    ]
+   ],
+   "to": "south",
+   "width": 1.0,
+   "height": 2.1,
+   "built": true,
+   "inside": {
+    "at": [
+     1.24,
+     -2.9,
+     1.15
+    ]
+   }
+  },
+  {
+   "id": "apothecary.tunnel_door",
+   "leads": "the grotto's tunnel",
+   "line": [
+    [
+     51.2,
+     13.55,
+     -0.84
+    ],
+    [
+     51.2,
+     14.75,
+     -0.84
+    ]
+   ],
+   "to": "east",
+   "width": 1.2,
+   "height": 2.15,
+   "built": true,
+   "inside": {
+    "at": [
+     2.74,
+     0.6,
+     0.0
+    ]
+   }
+  }
+ ]
+}

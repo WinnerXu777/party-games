@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { loadRoom, throws, lampPars, morePars, fogPars, tonePars } from '../../../experiments/manor-stage-3d/live/live.js';
 import { NIGHT, wear } from '../../../experiments/manor-stage-3d/live/look.js';
-import { CUT, GROUND, joinGarden, joinGrotto, joinHall, joinHouse } from '../../../experiments/manor-stage-3d/live/beyond.js';
+import { CUT, GROUND, joinApothecary, joinCounting, joinGarden, joinGrotto, joinHall, joinHouse } from '../../../experiments/manor-stage-3d/live/beyond.js';
 
 const TOUCH = matchMedia('(pointer:coarse)').matches, OWN = NIGHT.lamp / 5.2, THEIRS = 0.45 / 4.6;      // LIGHT.lamp gives your lantern 5.2 and a friend's 4.6. The room counts the same light in another unit
 
@@ -22,7 +22,7 @@ const SHARED = ['uLamp', 'uLampColor', 'uLampAt', 'tLamp', 'uLampClip', 'uMore',
 
 /* room: { base, tex, basis }, where its files are (opera-stage.js). LIGHT: the lanterns of house.js. */
 export function createYard({ renderer, camera, room: files, beyond = null, LIGHT }) {
-  const all = new THREE.Scene(), seen = new WeakSet(), others = [0, 1, 2, 3].map(() => new THREE.Vector4()); let room = null, look = NIGHT, garden = null, pond = null, house = null, cave = null, eyes = 1, sides = TOUCH ? 2 : 6, near = 9, last = 0, dim = -1; const was = new THREE.Vector3(1e3, 0, 0);
+  const all = new THREE.Scene(), seen = new WeakSet(), others = [0, 1, 2, 3].map(() => new THREE.Vector4()); let room = null, look = NIGHT, garden = null, pond = null, house = null, cave = null, desk = null, cure = null, eyes = 1, sides = TOUCH ? 2 : 6, near = 9, last = 0, dim = -1; const was = new THREE.Vector3(1e3, 0, 0);
   const shared = Object.fromEntries(SHARED.map(k => [k, { value: null }])); LIGHT.glsl = GLSL; LIGHT.uniforms = { ...shared, uMurder: LIGHT.murder, uDim: LIGHT.dim };      // figures are made before the room has arrived: they get its numbers later
   renderer.domElement.addEventListener('webglcontextrestored', () => { if (room) settle(); });      // a phone may drop the shadows and reflections in the background
 
@@ -40,7 +40,7 @@ export function createYard({ renderer, camera, room: files, beyond = null, LIGHT
     if (s) for (const [id, p] of room.parts) if (/stool/.test(id) && p.state.show) { const a = p.at; if (s.userData.seats.some(([x, y]) => Math.hypot(a.x - x, -a.z - y) < 0.4)) { p.show(false); away.push(p); } }
   }
   return {
-    get room() { return room; }, get house() { return house; }, get cave() { return cave; },
+    get room() { return room; }, get house() { return house; }, get cave() { return cave; }, get desk() { return desk; }, get cure() { return cure; },
     async load(progress) {
       room = await loadRoom({ renderer, ...files, light: NIGHT.light, sky: NIGHT.picture, shadow: TOUCH ? 512 : 1024, keep: true, progress, cut: CUT }); wear(room, look); settle(); for (const k of SHARED) Object.defineProperty(shared[k], 'value', { get: () => (OWNED.includes(k) ? room.here(camera.position.x, -camera.position.z) : room.uniforms)[k].value });
     },
@@ -48,7 +48,7 @@ export function createYard({ renderer, camera, room: files, beyond = null, LIGHT
     async further() {
       const got = await joinGarden(room, { base: beyond.garden, basis: files.basis, look: NIGHT, trees: 'trees_moon', far: FAR, width: TOUCH ? 420 : 640, opens: true }); garden = got.garden; pond = got.pond; look = { ...NIGHT, sky: 1 }; wear(room, look, LIGHT.dim.value); settle();
       await joinHall(room, { base: beyond.hall, look: NIGHT }); settle();
-      house = await joinHouse(room, { base: beyond.house, look: NIGHT }); cave = await joinGrotto(room, { base: TOUCH ? beyond.grottoPhone : beyond.grotto, look: NIGHT }); settle();
+      house = await joinHouse(room, { base: beyond.house, look: NIGHT }); desk = await joinCounting(room, { base: beyond.counting, look: NIGHT }); cave = await joinGrotto(room, { base: TOUCH ? beyond.grottoPhone : beyond.grotto, look: NIGHT }); cure = await joinApothecary(room, { base: beyond.apothecary, look: NIGHT }); settle();
     },
     /* scenes: what else is there, all in the same light and depth. Those with userData.casts throw a shadow */
     draw(target, scenes) {
