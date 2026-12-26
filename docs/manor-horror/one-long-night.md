@@ -15,8 +15,8 @@ No points, no percentages, nothing to compare.
 | Watch | At most | Open | The ghost |
 | --- | --- | --- | --- |
 | First 一更 | 5 minutes | courtyard and Opera Stage, garden, Ancestral Hall | slow. It changes nobody |
-| Second 二更 | 5 to 12 minutes | the family house too: the back yard, all five rooms and the alley | faster. It can take somebody over |
-| Third 三更 | 5 to 12 minutes | the Rockery Grotto too, through the side door of the hall | fastest |
+| Second 二更 | 5 to 12 minutes | the family house too: the back yard, all five rooms and the alley. The Counting House across the lane. The cellar under the stage, through a trapdoor | faster. It can take somebody over |
+| Third 三更 | 5 to 12 minutes | the Rockery Grotto too, through the side door of the hall, and the Apothecary at the end of the lane | fastest |
 | The gate | about a minute | | |
 
 - A watch ends when its time is over or, nine seconds later, when everybody has finished their part. In the simulation the search takes 12 to 14 minutes this way (16 to 19 on a first night), plus the film and the gate. Until 26 December it was 9 to 10; Winner asked for longer nights, so that friends have time to come and there is more to explore.
@@ -31,6 +31,18 @@ No points, no percentages, nothing to compare.
 - **Everything answers.** While you hold still at a place, or after the last stroke, something small moves or sounds there, on your phone only. The last errand of each story has its own moment. See `src/answers.js` and [antigravity-answers.md](antigravity-answers.md).
 - **The last page** ends each player's own story with one sentence (`src/last.js`).
 - **The first night only:** after the film three pictures on the shadow cloth tell the rules, seven seconds each. A tap goes to the next one (`src/rules.js`).
+
+## The three rooms of 26 December
+
+| Room | Opens | Errands | The way in |
+| --- | --- | --- | --- |
+| Counting House 账房 | second watch | abacus, account brush, ledgers | front door in the lane, across from the hall |
+| Cellar 台下地窖 | second watch | wheel of the sluice, chipped shadow puppet, tall trunk | a trapdoor in the middle of the stage |
+| Apothecary 药房 | third watch | silver needle, bronze figure, the drawer that is not shut | lane, beside the mouth of the grotto |
+
+- **The cellar is a place by itself.** The ground of the game has only one floor, so the cellar's ground lies 60 metres further north (`HATCH` in `tasks.js`). Whoever presses the button at the trapdoor stands on the other side after a second in the dark. So nobody sees friends through the gaps of the boards yet.
+- Their files are `web/counting/v1`, `web/apothecary/v1` and `web/cellar/v1`; how they are joined is in `live/beyond.js`; their ground is written to `rooms.json` by `tools/toomany-ground.js`.
+- Everybody gets in at the same moment, when every phone has loaded the far rooms.
 
 ## Helping (Winner, 26 December)
 
@@ -108,6 +120,8 @@ test-engine.js compares every possible choice of 2 and 3 players, and 20,000 of 
 
 (26 December, the longer night with both rules for helping. 80 nights for each number, 60 for the first night ever. A number can be off by about 10 either way for the converted players.) Over all groups about 79 of 100 humans and 48 of 100 converted get home. Without sabotage the converted come to about 45, so it pays only a little. The simulated players call for help at every second quiet step and come 45 times in 100; that is a guess.
 
+With the three rooms of 26 December (80 nights each, 3, 4, 6 and 8 players): humans 77, 75, 81, 79 and converted 53, 46, 37, 44 of 100, in 12.3 to 13.0 minutes.
+
 **Tried and left out (Winner, 26 December):** the mistrust of a player who has not finished could expose somebody too. Then everybody who was sabotaged accuses for nothing, the converted fall to 21 to 36 of 100, and the best thing they can do is no harm at all. `UNDONE.accuses` in `engine.js` switches it on.
 
 The trials are a guess: 90, 85, 60, 35 (20 from 4 players on) and 15 of 100 are meant to pass the easiest, the easy, the lone, the converted player's and the hardest one. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. `sim/verdict.js` has the first, simpler trial of these rules.
@@ -115,7 +129,7 @@ The trials are a guess: 90, 85, 60, 35 (20 from 4 players on) and 15 of 100 are 
 ## Still open
 
 - Real people, a real phone: heat, battery, memory, sound, the motion sensor.
-- The Counting House is not joined.
+- The tunnel between the Apothecary and the grotto is barred: its last metre is not modelled.
 - The film still tells some old rules. The three pictures after it tell the new ones.
 
 ## Not built: ideas for helping

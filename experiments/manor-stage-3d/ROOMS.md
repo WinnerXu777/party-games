@@ -195,7 +195,7 @@ Known flaws: the path from the bridge to the gate is much darker than the bridge
 
 ## Rooms in axes of their own: the family house and the grotto
 
-Joined on 25 December 2026, in the game only. All four calls are in [live/beyond.js](live/beyond.js): `joinGarden`, `joinHall`, `joinHouse`, `joinGrotto`.
+Joined on 25 December 2026, in the game only. The calls are in [live/beyond.js](live/beyond.js): `joinGarden`, `joinHall`, `joinHouse`, `joinGrotto`.
 
 - **`place`** moves a part that counts from a corner of its own, **`turn: true`** gives it a quarter turn first (what looked north looks east). Shapes, light, things, hinges and poses all go along. `objects.json` and `walk.json` are not touched: `tools/toomany-ground.js` moves the ground, and `joinHouse` moves the places of the portraits' eyes.
 - **`area`** is the ground on which people stand in that room's light. `room.here(x, y)` finds the smallest area round a place. A room behind a `gate` does without.
@@ -207,6 +207,8 @@ Joined on 25 December 2026, in the game only. All four calls are in [live/beyond
 ```
 NODE_MODULES_AT=N node live/lighter.mjs web/grotto/v1 web/grotto-phone/v1 --col=0:0,2:2,3:3,4:4,7:7,9:9,10:6,11:11,12:12,13:13,14:14,15:15,16:16 --nrm=0:0,2:2,3:3,4:4,7:7,9:9,10:5,11:11,12:12,13:13,14:14,15:15,16:16
 ```
+- **26 December: the Counting House, the Apothecary and the cellar** (`joinCounting`, `joinApothecary`, `joinCellar`), each in `web/<room>/v1`. Their ground is written to `rooms.json` by `tools/toomany-ground.js`, in the axes of the stage. New in `room.join()`: **`drop`** leaves out materials that belong to a room's old surroundings (the Apothecary's box of soil), **`cut`** also takes `from`, the height at which it starts, and a sheet with a single picture layer is read as one (before, it turned every sheet black).
+- **The cellar has no opening to the stage.** It lies 60 metres further north; `joinCellar` shows either the cellar or everything else, never both.
 - **Not tried:** any of this on a real phone. The whole manor is about 65 MB to load once and needs far more memory than the courtyard alone. If a phone gives up, throw away the rooms that are far off first.
 
 ## What it costs

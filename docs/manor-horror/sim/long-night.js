@@ -5,7 +5,7 @@
    PASS: how many pass the three trials at the gate. That is a guess until real people have played.
    The older files here (real.js, long.js, one-task.js, nights.js) belong to the rules before 25 December 2026, 22:00, and need the engine.js of commit d6aac72. */
 "use strict";
-const E = require("../../../games/toomany/engine.js"), R = Math.random, range = n => Array.from({ length: n }, (_, i) => i), pick = a => a[Math.floor(R() * a.length)], D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), to = (p, q) => Math.atan2(q.x - p.x, q.y - p.y), DT = 250, CALL = { ask: 0.5, come: 0.45 };
+const E = require("../../../games/toomany/engine.js"), T = require("../../../games/toomany/tasks.js"), R = Math.random, range = n => Array.from({ length: n }, (_, i) => i), pick = a => a[Math.floor(R() * a.length)], D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), to = (p, q) => Math.atan2(q.x - p.x, q.y - p.y), DT = 250, CALL = { ask: 0.5, come: 0.45 };
 const SKILL = { first: { hold: 0.6, back: 0.10, walk: 1.2, slow: 3, find: 45, help: 0.15, sense: 1 }, usual: { hold: 0.75, back: 0.17, walk: 1.6, slow: 1.8, find: 28, help: 0.25, sense: 1.3 }, expert: { hold: 0.9, back: 0.26, walk: 1.9, slow: 1, find: 14, help: 0.35, sense: 1.8 } };
 E.NIGHT.tale = 0; const PASS = { best: 0.9, easy: 0.85, alone: 0.6, cold: 0.35, colder: 0.2, hard: 0.15 }, bell = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283 * R());
 function night(n, sk, court) {
@@ -36,6 +36,7 @@ function night(n, sk, court) {
       }
       if (!goal) { const c = rest.filter(q => !s.out[q.i]).sort((c, d) => D(p, W.pos[c.i]) - D(p, W.pos[d.i]))[0]; if (c) { goal = W.pos[c.i]; if (D(p, goal) < 2.2) { stay = true; face = to(p, goal); } } }      // nothing to do: beside somebody
       const near = rest.find(q => { const y = s.signs.find(k => k.who === q.i && !k.lie); return y && D(p, y) < 3.2 && D(W.pos[q.i], y) < 2.5; }); if (near && !stay && b.aid !== near.i + "/" + s.signs.length) { if (b.aided === undefined || W.t > b.aided + 30000) { b.aided = W.t; b.helps = R() < sk.help * 2 ? near.i : null; } if (b.helps === near.i) { stay = true; face = to(p, W.pos[near.i]); } }
+      if (!stay && goal && (p.y > 50) !== (goal.y > 50)) { const h = p.y > 50 ? T.HATCH.up : T.HATCH.down; if (D(p, { x: h.at[0], y: h.at[1] }) < 0.5) { p.x = h.to[0]; p.y = h.to[1]; } else goal = { x: h.at[0], y: h.at[1] }; }      // through the trapdoor
       if (!stay && goal) { const d = D(p, goal), v = Math.min(d, sk.walk * (s.out[b.i] ? 0.7 : 1) * DT / 1000); if (d > 0.3) { p.x += (goal.x - p.x) / d * v; p.y += (goal.y - p.y) / d * v; p.a = to(p, goal); const tr = W.trail[b.i]; if (!tr.length || D(tr[tr.length - 1], p) > 0.12) tr.push({ t: W.t, x: p.x, y: p.y }); } }
       if (W.t < b.look) { if (face === null) p.a = b.dir; } else if (face !== null) p.a = face; if (W.t > b.look + 700 && R() < sk.back * DT / 1000 * (stay ? 0.3 : 1)) { b.look = W.t + 700; b.dir = W.g && D(p, W.g) < 9 && R() < 0.6 ? to(p, W.g) : R() * 6.28; }
     }

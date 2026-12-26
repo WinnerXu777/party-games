@@ -1,0 +1,109 @@
+{
+ "axes": "x east, y north, z up, metres, zero in the middle of the Opera Stage's courtyard; `inside` is in the room's own axes",
+ "place": {
+  "location": [
+   43.0,
+   9.4,
+   0.45
+  ],
+  "rotation_z_degrees": 0
+ },
+ "doors": [
+  {
+   "id": "counting.front_door",
+   "leads": "the lane shared with the Ancestral Hall",
+   "line": [
+    [
+     46.62,
+     9.4,
+     0.45
+    ],
+    [
+     47.58,
+     9.4,
+     0.45
+    ]
+   ],
+   "to": "south",
+   "middle": [
+    47.1,
+    9.4,
+    1.45
+   ],
+   "width": 0.96,
+   "height": 2.05,
+   "when_the_night_begins": "open",
+   "inside": {
+    "at": [
+     4.1,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "counting.back_door",
+   "leads": "its own yard",
+   "line": [
+    [
+     46.42,
+     17.2,
+     0.45
+    ],
+    [
+     47.42,
+     17.2,
+     0.45
+    ]
+   ],
+   "to": "north",
+   "middle": [
+    46.92,
+    17.2,
+    1.45
+   ],
+   "width": 1.0,
+   "height": 2.05,
+   "when_the_night_begins": "shut",
+   "inside": {
+    "at": [
+     3.92,
+     7.8,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "counting.yard_gate",
+   "leads": "the strip of the Sutra Pavilion, not built yet",
+   "line": [
+    [
+     48.0,
+     19.0,
+     0.31
+    ],
+    [
+     48.0,
+     20.0,
+     0.31
+    ]
+   ],
+   "to": "east",
+   "middle": [
+    48.0,
+    19.5,
+    1.31
+   ],
+   "width": 1.0,
+   "height": 2.05,
+   "when_the_night_begins": "shut",
+   "inside": {
+    "at": [
+     5.0,
+     10.1,
+     -0.14
+    ]
+   }
+  }
+ ]
+}
