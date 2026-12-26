@@ -141,10 +141,10 @@
 2. **`blank` (stare)** 她盯着假山无名碑，不敢想夜里谁听见了咳声。 / *She glanced at the blank stone, terrified of what heard him cough.*
 3. **`bells` (strike 3)** 子时万籁俱寂，她慌忙摇了三下下房铜铃。 / *She pulled the bell cord three times when midnight fell silent.*
 
-**Last moment — `figure` (back):** 背对药房铜人。领口后头嗤啦一声撕开了半张药纸，接着戛然而止，换成一声干咳。 / *Turn your back on the bronze figure. Crisp paper tears half open right behind your collar—then stops dead as a dry cough starts.*
+**Last moment — `figure` (back):** 背对药房铜人。身后冷药罐嗤地冒出一股甜冰糖汽，一张没拆的方药纸滑到你脚跟底。 / *Turn your back on the bronze figure. Steam hisses behind you, smelling of sweet sugar as paper slides under your heel.*
 
-- *Seen muted:* Your shadow trembles on the medicine shelves ahead; when you turn, the bronze figure faces straight forward, with one torn white paper corner at its feet.
-- *Needs:* sound: rustle (sharp paper tear 500 ms), pause 300 ms, short dry cough (breath) · move: apothecary.figure turns 5 deg back when unseen
+- *Seen muted:* Pale steam curls past your shoulder from an unlit shelf while a neat square white wrapper slides out beneath your heel.
+- *Needs:* sound: puff (steaming pot hiss 700 ms), then rustle (neat paper sliding on stone) · move: apothecary.figure stays still; lantern dips 20%
 - *Finished:* 打那以后，小丫鬟一到晚上闻见陈皮味就心慌。 / *The maid still cannot bear the smell of dried orange peel at night.*
 - *Unfinished:* 黑备弄里，那罐假苦药还在替没人喝的人熬着。 / *In the dark alley, a pot of bitter water is still boiling for nobody.*
 
@@ -331,10 +331,10 @@
 2. **`chimes` (strike 3)** 她轻敲三声石磬，好让自己狂跳的心稳下来。 / *She tapped the chimes three times to calm her own racing pulse.*
 3. **`rice` (raise)** 她在祠堂举灯磕头，谢老天三道门闩没开。 / *She lifted her lamp in the hall, giving thanks that the bolts held.*
 
-**Last moment — `horse` (back):** 背对摇木马。隔墙猛地透出一声憋闷的干咳，紧接着门外沉重的脚步咔地停死在门口。 / *Turn your back on the rocking horse. Through the shared wall breaks one choked cough—then heavy steps stop dead right outside the door.*
+**Last moment — `horse` (back):** 背对摇木马。门外沉重靴声拖到门缝猛地停死，一根指甲在木板外头极轻地刮了一下。 / *Turn your back on the horse. Heavy boots drag past the door, stop dead at the crack, and one nail scratches wood.*
 
-- *Seen muted:* Your lantern sinks to a dim ember; the rocking horse tilts once toward the shared wall while a dark shadow settles flat under the door crack.
-- *Needs:* sound: breath (muffled cough through wall), pause 350 ms, two heavy wood steps stopping dead · move: child.rocking_horse tilts to pose 1; lantern dips to 15% and holds 1000 ms
+- *Seen muted:* A dark shadow settles flat beneath the nursery door crack while the rocking horse freezes half-tilted toward the threshold.
+- *Needs:* sound: step (wood true) twice stopping dead, pause 500 ms, single fingernail scrape on door · move: child.rocking_horse tilts to pose 1 and freezes
 - *Finished:* 奶娘往后睡觉，总习惯把耳朵贴着墙根听动静。 / *The nanny still sleeps with her ear pressed against the plaster wall.*
 - *Unfinished:* 孩子房门闩外头，那双沉脚还停着，只等里面再咳一声。 / *Outside the nursery bolts, heavy steps are still paused, waiting for one cough.*
 

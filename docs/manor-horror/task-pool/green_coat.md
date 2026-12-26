@@ -141,10 +141,10 @@
 2. **`gogame` (still)** 她在假山石桌边站定，想起外头谁都没应自己。 / *She stood quiet in the rock air, realizing who had answered outside.*
 3. **`clock` (strike 3)** 钟响三下，她立刻写下字条叫全家弃箱快走。 / *She heard three dry ticks as she wrote the order to flee at once.*
 
-**Last moment — `tablets` (stare):** 盯住祠堂牌位。灯火骤暗，一只厚实的绿棉袄袖擦过你身侧，静静立住，一丝呼吸也没有。 / *Stare at the ancestral tablets. Your flame sinks as a green padded sleeve glides past your side and stands upright without breathing.*
+**Last moment — `tablets` (stare):** 盯住祠堂牌位。你影边多出个新墨勾，门外传来女儿细声轻唤：娘，我还在楼下呢。 / *Stare at the tablets. One extra ink tick darkens your ledger shadow while a quiet girl's voice outside calls Mother, I am still downstairs.*
 
-- *Seen muted:* Your lantern shrinks to a narrow ring; at the edge of the frame a dark green quilted cuff pauses motionless beside the altar before vanishing.
-- *Needs:* sound: rustle (heavy padded sleeve passing 0.4 m to right), then dead silence (s 0.6) · move: hall.tablets lantern dims to 18%; new: green cuff silhouette at right frame edge
+- *Seen muted:* Your lantern sinks to a tight ring; the rightmost tablet shifts half a finger aside as if making room for one more tick.
+- *Needs:* sound: whisper (len 5, soft girl voice outside doorway), then scrape (wood tablet shifting) · move: hall.tablets end plaque shifts 1.5 cm
 - *Finished:* 沈太太连那件刚加好棉的绿袄也没带，留在了樟木箱里。 / *Lady Shen left the newly padded green coat hanging in the camphor chest.*
 - *Unfinished:* 窗缝外头，那件绿棉袄还在等谁喊它进屋。 / *Outside the shutter crack, a green padded coat is still waiting for its name.*
 
@@ -369,10 +369,10 @@
 2. **`figure` (back)** 她背对药房铜人离去，整晚没拔高过半句嗓音。 / *She walked out past the bronze figure without ever raising her voice.*
 3. **`bells` (strike 3)** 她只轻摇一下唤轿夫，木牌却自己回响了三声。 / *She rang once for her sedan chair—three clear rings echoed back.*
 
-**Last moment — `front3` (raise):** 举灯照向前排正中座。两只空荡荡、过长的绿袖口端端正正搭在木桌上，随即缓缓退入暗影。 / *Raise your lantern over the centre front bench. Two empty, overly long green cuffs rest politely on the wood before sliding back into shadow.*
+**Last moment — `front3` (raise):** 举灯照向前排正中座。一只冷茶盏自己端起来送到空袖口边，干干地放回，杯口慢慢转向你。 / *Raise your light at front seat three. A cold porcelain cup lifts neatly to an empty sleeve, sets down dry, and turns toward you.*
 
-- *Seen muted:* Under your flame, two flat green silk cuff-ends rest motionless on the front bench edge where wrists should be, then draw silently back.
-- *Needs:* sound: rustle (smooth silk sliding back off wood 900 ms), then quiet breath · move: yard.front3 cup slides 3 cm toward edge; new: flat green cuffs retract
+- *Seen muted:* Under your lifted flame, the untouched teacup rises a hand's breadth in mid-air, pauses for a polite sip, and turns smoothly on its saucer.
+- *Needs:* sound: scrape (cup lifting), pause 600 ms, soft polite ceramic set-down (clap faint) · move: yard.front3 cup lifts 12 cm, pauses, sets down turned 90 deg
 - *Finished:* 打那夜起，红袖夫人做衣裳总把袖口裁得露出半截手腕。 / *Lady Hongxiu never wore sleeves past her wrists again.*
 - *Unfinished:* 前排空凳桌上，两只过长的绿袖口还端庄地搭着。 / *On the empty front bench, two long green cuffs are still resting politely.*
 

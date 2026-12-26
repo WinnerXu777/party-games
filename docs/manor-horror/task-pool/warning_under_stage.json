@@ -993,24 +993,24 @@
               "place": "figure",
               "do": "back",
               "text": {
-                "en": "He turned his back on the dark room, afraid to look again.",
-                "zh": "他背对药房暗处，再不敢回头看一眼。"
+                "en": "He checked the apothecary rear door, hoping the knocking came from outside.",
+                "zh": "他背对药房查后门，盼着敲击声是从墙外来的。"
               }
             },
             {
               "place": "gogame",
               "do": "still",
               "text": {
-                "en": "He stood still in the cold rock until his heart slowed down.",
-                "zh": "他在石洞棋盘边站住脚，等心跳慢下来。"
+                "en": "He paused by the rock passage listening—the whole hill stood dead silent.",
+                "zh": "他在假山石桌边停脚细听，外头山野死一般静。"
               }
             },
             {
               "place": "washing",
               "do": "back",
               "text": {
-                "en": "He hurried back past the yard line without glancing behind.",
-                "zh": "他匆匆经过晾衣杆，背对着直奔大门。"
+                "en": "Knowing the knocking lay under the stage, he turned back and fled.",
+                "zh": "明白声音就在台板底下后，他背对晾杆逃了。"
               }
             }
           ]

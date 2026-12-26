@@ -1016,16 +1016,16 @@
         }
       ],
       "last": {
-        "place": "treeE",
+        "place": "vanity",
         "do": "stare",
         "text": {
-          "en": "Stare at the east tree. Through dead leaves a dry shell flicks to your feet, as if tossed from behind the trunk.",
-          "zh": "盯住东侧老树。枯枝高处啪地弹下一瓣干瓜子壳正落你脚前，像树后坐着个人随手弹的。"
+          "en": "Stare into the mirror. Behind your reflection, a wide-brimmed hat bows politely beside a small empty stool and leaves two black shells.",
+          "zh": "盯住梳妆镜。你影后头，一顶宽檐大帽朝空矮凳客气一欠身，桌上落了两瓣黑瓜子壳。"
         },
-        "seen": "Dead leaves rustle sharply overhead though no wind blows; a split black seed shell arcs out from behind the dark trunk and lands by your boot.",
+        "seen": "The mirror cloth lifts slightly; in the dark glass a broad hat silhouette inclines toward a small stool before vanishing, leaving two shells on the wood.",
         "needs": {
-          "sound": "clap (crisp seed crack behind trunk), then dry rustle in leaves",
-          "move": "yard.treeE dead lantern sways 5 deg"
+          "sound": "rustle (cloth stir), then two crisp dry shell clicks (clap soft) on lacquer",
+          "move": "lady.dressing_table.mirror_cloth lifts briefly"
         }
       },
       "finished": {
@@ -1522,16 +1522,16 @@
         }
       ],
       "last": {
-        "place": "treeSE",
-        "do": "stare",
+        "place": "dinner",
+        "do": "raise",
         "text": {
-          "en": "Stare at the southeast tree. The dead lantern above swings slowly over a neat circle of fresh black shells laid out like an offering.",
-          "zh": "盯住东南老树。枯枝上的死灯笼轻轻摇晃，树根青石上整整齐齐摆着一圈新嗑的黑瓜子壳。"
+          "en": "Raise your light over the table. The seed bowl empties one quiet handful at a time while the sixth stool scrapes neatly back.",
+          "zh": "举灯照向堂屋桌。满碗瓜子无声无息少了一把又一把，第六张木凳自己整齐往后退开。"
         },
-        "seen": "The unlit lantern overhead sways in still air, its dark shadow tracing a tidy ring of split black shells arranged around your shoes.",
+        "seen": "Under your lifted flame, dark shadows dip across the seed bowl as if scooped out cleanly while the sixth stool glides back two inches.",
         "needs": {
-          "sound": "creak (hanging lantern swaying overhead), then two crisp shell clicks",
-          "move": "yard.treeSE dead lantern swings 10 deg"
+          "sound": "rustle (dry handful lifted gently), then scrape (wooden stool sliding back)",
+          "move": "living.stool6 slides 6 cm back"
         }
       },
       "finished": {
@@ -1679,27 +1679,27 @@
               }
             },
             {
-              "place": "robesW",
-              "do": "back",
+              "place": "front1",
+              "do": "raise",
               "text": {
-                "en": "She backed past the empty stage robes and sewed every pocket shut.",
-                "zh": "她背对空戏服走出院，回家把衣兜全缝死了。"
+                "en": "She flashed her lamp past the bench and hurried home to sew pockets.",
+                "zh": "她举灯扫过前排空凳，回家立刻把衣兜全缝死了。"
               }
             }
           ]
         }
       ],
       "last": {
-        "place": "treeNW",
-        "do": "stare",
+        "place": "washing",
+        "do": "back",
         "text": {
-          "en": "Stare at the northwest tree. Cold water drips from a dry branch while wet, neatly split shells patter softly onto your sleeve.",
-          "zh": "盯住西北老树。干树枝滴下冷水，一瓣瓣湿漉漉、嗑得极齐的瓜子壳轻轻敲落到你袖口上。"
+          "en": "Turn your back on the washing pole. Cold wet fingers slip neatly split empty shells back into your dry pocket behind your hip.",
+          "zh": "背对晾衣杆。一双冰凉湿手从后头把嗑得极齐的湿空壳，轻轻塞回你干衣兜里。"
         },
-        "seen": "Your lantern lifts into bare winter twigs; dark droplets and wet split black shells tap cleanly onto the edge of your sleeve in still air.",
+        "seen": "Your lantern dips as wet linen sways gently behind you; a dark damp stain spreads outward right across your hip pocket edge.",
         "needs": {
-          "sound": "pluck (3 soft cold water drops), followed by light wet shell taps (clap soft x 4)",
-          "move": "yard.treeNW dead lantern sways 6 deg"
+          "sound": "rustle (wet cloth fingers tucking shells into pocket 800 ms), then tiny shell clink",
+          "move": "backyard.washing swings 5 deg; lantern dips 25%"
         }
       },
       "finished": {

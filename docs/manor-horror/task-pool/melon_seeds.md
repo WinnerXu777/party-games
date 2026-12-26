@@ -28,11 +28,11 @@
 | 3 | `cook` | 灶房老厨子 / The manor cook | `dinner` | — | `table4` (still) |
 | 4 | `steward` | 老管家 / The old steward | `tablets` | seal | `chestW` (still) |
 | 5 | `sweeping_maid` | 扫院子的粗使丫鬟 / The yard sweeping maid | `alleyLamp` | — | `front5` (raise) |
-| 6 | `daughter` | 沈小姐 / Miss Shen, the daughter | `vanity` | comb | `treeE` (stare) |
+| 6 | `daughter` | 沈小姐 / Miss Shen, the daughter | `vanity` | comb | `vanity` (stare) |
 | 7 | `porter` | 看大门的门房 / The gate porter | `well` | — | `treeSW` (stare) |
 | 8 | `eldest_son` | 大少爷 / The eldest son | `screen` | — | `chestE` (raise) |
-| 9 | `lady_shen` | 沈太太 / Lady Shen | `portraitE` | — | `treeSE` (stare) |
-| 10 | `laundress` | 后院洗衣妇 / The manor laundress | `washing` | — | `treeNW` (stare) |
+| 9 | `lady_shen` | 沈太太 / Lady Shen | `portraitE` | — | `dinner` (raise) |
+| 10 | `laundress` | 后院洗衣妇 / The manor laundress | `washing` | — | `washing` (back) |
 
 ### 1. `little_boy` — 小少爷 (The youngest Shen boy)
 
@@ -255,10 +255,10 @@
 2. **`gogame` (still)** 她在假山石桌边站定，听着空院里细碎的咔嚓声。 / *She waited by the grotto stone board, listening to the empty yard below.*
 3. **`doorOut` (strike 3)** 她轻叩三下出将门，小声求那位客人早些回去。 / *She knocked thrice at the stage exit, whispering for the guest to go home.*
 
-**Last moment — `treeE` (stare):** 盯住东侧老树。枯枝高处啪地弹下一瓣干瓜子壳正落你脚前，像树后坐着个人随手弹的。 / *Stare at the east tree. Through dead leaves a dry shell flicks to your feet, as if tossed from behind the trunk.*
+**Last moment — `vanity` (stare):** 盯住梳妆镜。你影后头，一顶宽檐大帽朝空矮凳客气一欠身，桌上落了两瓣黑瓜子壳。 / *Stare into the mirror. Behind your reflection, a wide-brimmed hat bows politely beside a small empty stool and leaves two black shells.*
 
-- *Seen muted:* Dead leaves rustle sharply overhead though no wind blows; a split black seed shell arcs out from behind the dark trunk and lands by your boot.
-- *Needs:* sound: clap (crisp seed crack behind trunk), then dry rustle in leaves · move: yard.treeE dead lantern sways 5 deg
+- *Seen muted:* The mirror cloth lifts slightly; in the dark glass a broad hat silhouette inclines toward a small stool before vanishing, leaving two shells on the wood.
+- *Needs:* sound: rustle (cloth stir), then two crisp dry shell clicks (clap soft) on lacquer · move: lady.dressing_table.mirror_cloth lifts briefly
 - *Finished:* 从那以后，天一擦黑沈小姐再不许小弟独自靠近空窗。 / *Miss Shen never lets her little brother sit near an empty window at dusk.*
 - *Unfinished:* 东树干后头，还有人往堂屋方向轻轻弹瓜子壳。 / *Behind the east tree trunk, someone is still tossing empty shells toward the house.*
 
@@ -369,10 +369,10 @@
 2. **`blank` (stare)** 临走她望了眼无名碑，心里竟泛起一阵说不出的怕。 / *She glanced once at the blank grotto stone, silently thanking it for sparing him.*
 3. **`gong` (strike 1)** 马车动身时衣袖蹭响一声铜锣，全宅终于彻底空了。 / *One accidental brush against the gong rang out as their carriage pulled away.*
 
-**Last moment — `treeSE` (stare):** 盯住东南老树。枯枝上的死灯笼轻轻摇晃，树根青石上整整齐齐摆着一圈新嗑的黑瓜子壳。 / *Stare at the southeast tree. The dead lantern above swings slowly over a neat circle of fresh black shells laid out like an offering.*
+**Last moment — `dinner` (raise):** 举灯照向堂屋桌。满碗瓜子无声无息少了一把又一把，第六张木凳自己整齐往后退开。 / *Raise your light over the table. The seed bowl empties one quiet handful at a time while the sixth stool scrapes neatly back.*
 
-- *Seen muted:* The unlit lantern overhead sways in still air, its dark shadow tracing a tidy ring of split black shells arranged around your shoes.
-- *Needs:* sound: creak (hanging lantern swaying overhead), then two crisp shell clicks · move: yard.treeSE dead lantern swings 10 deg
+- *Seen muted:* Under your lifted flame, dark shadows dip across the seed bowl as if scooped out cleanly while the sixth stool glides back two inches.
+- *Needs:* sound: rustle (dry handful lifted gently), then scrape (wooden stool sliding back) · move: living.stool6 slides 6 cm back
 - *Finished:* 往后哪怕过年团圆，沈太太桌上也再不摆一碟瓜子。 / *Lady Shen still puts no melon seeds on the family table at New Year.*
 - *Unfinished:* 东南老树底下，那一圈整齐的瓜子壳还在等着天黑。 / *Beneath the southeast tree, a neat ring of shells is still waiting for dusk.*
 
@@ -405,12 +405,12 @@
 
 1. **`drawer` (stare)** 她盯着药屉拼命搓围裙，直搓得蓝布掉色。 / *She stared at the apothecary shelves, scrubbing her apron until the dye ran.*
 2. **`gogame` (still)** 她在假山石桌边站定，从此不敢把手揣进兜里。 / *She stood still in the cold rock, afraid to touch her pockets.*
-3. **`robesW` (back)** 她背对空戏服走出院，回家把衣兜全缝死了。 / *She backed past the empty stage robes and sewed every pocket shut.*
+3. **`front1` (raise)** 她举灯扫过前排空凳，回家立刻把衣兜全缝死了。 / *She flashed her lamp past the bench and hurried home to sew pockets.*
 
-**Last moment — `treeNW` (stare):** 盯住西北老树。干树枝滴下冷水，一瓣瓣湿漉漉、嗑得极齐的瓜子壳轻轻敲落到你袖口上。 / *Stare at the northwest tree. Cold water drips from a dry branch while wet, neatly split shells patter softly onto your sleeve.*
+**Last moment — `washing` (back):** 背对晾衣杆。一双冰凉湿手从后头把嗑得极齐的湿空壳，轻轻塞回你干衣兜里。 / *Turn your back on the washing pole. Cold wet fingers slip neatly split empty shells back into your dry pocket behind your hip.*
 
-- *Seen muted:* Your lantern lifts into bare winter twigs; dark droplets and wet split black shells tap cleanly onto the edge of your sleeve in still air.
-- *Needs:* sound: pluck (3 soft cold water drops), followed by light wet shell taps (clap soft x 4) · move: yard.treeNW dead lantern sways 6 deg
+- *Seen muted:* Your lantern dips as wet linen sways gently behind you; a dark damp stain spreads outward right across your hip pocket edge.
+- *Needs:* sound: rustle (wet cloth fingers tucking shells into pocket 800 ms), then tiny shell clink · move: backyard.washing swings 5 deg; lantern dips 25%
 - *Finished:* 洗衣妇把所有冬衣的兜都拿线缝死了，再也没掏过一次。 / *The laundress sewed up every pocket on her winter coats and never opened them.*
 - *Unfinished:* 西北老树下，还有人把嗑干净的湿壳悄悄塞进你兜里。 / *Under the northwest tree, someone is still returning empty shells to your pocket.*
 

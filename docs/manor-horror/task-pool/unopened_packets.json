@@ -518,13 +518,13 @@
         "place": "figure",
         "do": "back",
         "text": {
-          "en": "Turn your back on the bronze figure. Crisp paper tears half open right behind your collar—then stops dead as a dry cough starts.",
-          "zh": "背对药房铜人。领口后头嗤啦一声撕开了半张药纸，接着戛然而止，换成一声干咳。"
+          "en": "Turn your back on the bronze figure. Steam hisses behind you, smelling of sweet sugar as paper slides under your heel.",
+          "zh": "背对药房铜人。身后冷药罐嗤地冒出一股甜冰糖汽，一张没拆的方药纸滑到你脚跟底。"
         },
-        "seen": "Your shadow trembles on the medicine shelves ahead; when you turn, the bronze figure faces straight forward, with one torn white paper corner at its feet.",
+        "seen": "Pale steam curls past your shoulder from an unlit shelf while a neat square white wrapper slides out beneath your heel.",
         "needs": {
-          "sound": "rustle (sharp paper tear 500 ms), pause 300 ms, short dry cough (breath)",
-          "move": "apothecary.figure turns 5 deg back when unseen"
+          "sound": "puff (steaming pot hiss 700 ms), then rustle (neat paper sliding on stone)",
+          "move": "apothecary.figure stays still; lantern dips 20%"
         }
       },
       "finished": {
@@ -1358,13 +1358,13 @@
         "place": "horse",
         "do": "back",
         "text": {
-          "en": "Turn your back on the rocking horse. Through the shared wall breaks one choked cough—then heavy steps stop dead right outside the door.",
-          "zh": "背对摇木马。隔墙猛地透出一声憋闷的干咳，紧接着门外沉重的脚步咔地停死在门口。"
+          "en": "Turn your back on the horse. Heavy boots drag past the door, stop dead at the crack, and one nail scratches wood.",
+          "zh": "背对摇木马。门外沉重靴声拖到门缝猛地停死，一根指甲在木板外头极轻地刮了一下。"
         },
-        "seen": "Your lantern sinks to a dim ember; the rocking horse tilts once toward the shared wall while a dark shadow settles flat under the door crack.",
+        "seen": "A dark shadow settles flat beneath the nursery door crack while the rocking horse freezes half-tilted toward the threshold.",
         "needs": {
-          "sound": "breath (muffled cough through wall), pause 350 ms, two heavy wood steps stopping dead",
-          "move": "child.rocking_horse tilts to pose 1; lantern dips to 15% and holds 1000 ms"
+          "sound": "step (wood true) twice stopping dead, pause 500 ms, single fingernail scrape on door",
+          "move": "child.rocking_horse tilts to pose 1 and freezes"
         }
       },
       "finished": {

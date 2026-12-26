@@ -517,13 +517,13 @@
         "place": "tablets",
         "do": "stare",
         "text": {
-          "en": "Stare at the ancestral tablets. Your flame sinks as a green padded sleeve glides past your side and stands upright without breathing.",
-          "zh": "盯住祠堂牌位。灯火骤暗，一只厚实的绿棉袄袖擦过你身侧，静静立住，一丝呼吸也没有。"
+          "en": "Stare at the tablets. One extra ink tick darkens your ledger shadow while a quiet girl's voice outside calls Mother, I am still downstairs.",
+          "zh": "盯住祠堂牌位。你影边多出个新墨勾，门外传来女儿细声轻唤：娘，我还在楼下呢。"
         },
-        "seen": "Your lantern shrinks to a narrow ring; at the edge of the frame a dark green quilted cuff pauses motionless beside the altar before vanishing.",
+        "seen": "Your lantern sinks to a tight ring; the rightmost tablet shifts half a finger aside as if making room for one more tick.",
         "needs": {
-          "sound": "rustle (heavy padded sleeve passing 0.4 m to right), then dead silence (s 0.6)",
-          "move": "hall.tablets lantern dims to 18%; new: green cuff silhouette at right frame edge"
+          "sound": "whisper (len 5, soft girl voice outside doorway), then scrape (wood tablet shifting)",
+          "move": "hall.tablets end plaque shifts 1.5 cm"
         }
       },
       "finished": {
@@ -1529,13 +1529,13 @@
         "place": "front3",
         "do": "raise",
         "text": {
-          "en": "Raise your lantern over the centre front bench. Two empty, overly long green cuffs rest politely on the wood before sliding back into shadow.",
-          "zh": "举灯照向前排正中座。两只空荡荡、过长的绿袖口端端正正搭在木桌上，随即缓缓退入暗影。"
+          "en": "Raise your light at front seat three. A cold porcelain cup lifts neatly to an empty sleeve, sets down dry, and turns toward you.",
+          "zh": "举灯照向前排正中座。一只冷茶盏自己端起来送到空袖口边，干干地放回，杯口慢慢转向你。"
         },
-        "seen": "Under your flame, two flat green silk cuff-ends rest motionless on the front bench edge where wrists should be, then draw silently back.",
+        "seen": "Under your lifted flame, the untouched teacup rises a hand's breadth in mid-air, pauses for a polite sip, and turns smoothly on its saucer.",
         "needs": {
-          "sound": "rustle (smooth silk sliding back off wood 900 ms), then quiet breath",
-          "move": "yard.front3 cup slides 3 cm toward edge; new: flat green cuffs retract"
+          "sound": "scrape (cup lifting), pause 600 ms, soft polite ceramic set-down (clap faint)",
+          "move": "yard.front3 cup lifts 12 cm, pauses, sets down turned 90 deg"
         }
       },
       "finished": {

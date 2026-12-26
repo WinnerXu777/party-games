@@ -251,9 +251,9 @@
 
 **Chapter 3:** 他故意把梆子敲得山响，好盖过脚底下抓木头的声音。 — *He beat his clapper louder so he would not hear the scratching.*
 
-1. **`figure` (back)** 他背对药房暗处，再不敢回头看一眼。 / *He turned his back on the dark room, afraid to look again.*
-2. **`gogame` (still)** 他在石洞棋盘边站住脚，等心跳慢下来。 / *He stood still in the cold rock until his heart slowed down.*
-3. **`washing` (back)** 他匆匆经过晾衣杆，背对着直奔大门。 / *He hurried back past the yard line without glancing behind.*
+1. **`figure` (back)** 他背对药房查后门，盼着敲击声是从墙外来的。 / *He checked the apothecary rear door, hoping the knocking came from outside.*
+2. **`gogame` (still)** 他在假山石桌边停脚细听，外头山野死一般静。 / *He paused by the rock passage listening—the whole hill stood dead silent.*
+3. **`washing` (back)** 明白声音就在台板底下后，他背对晾杆逃了。 / *Knowing the knocking lay under the stage, he turned back and fled.*
 
 **Last moment — `sluice` (strike 3):** 敲三下铁水轮。暗水里沉沉应了一声，头顶台板背面啪地拍上一只湿手掌。 / *Strike the sluice wheel three times. Wet iron answers from the dark, and a palm slaps the floorboards right over your head.*
 

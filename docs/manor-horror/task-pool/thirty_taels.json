@@ -1190,13 +1190,13 @@
         "place": "treeW",
         "do": "stare",
         "text": {
-          "en": "Stare at the west tree. One wet silver ingot glints on a low branch—then drops into dead leaves without making a sound.",
-          "zh": "盯住西侧老树。低枝上闪着一锭湿漉漉的银子，随即掉进枯叶里，竟半点声息也没有。"
+          "en": "Stare at the west tree. Wet river-mud tracks rise fresh from the roots and walk straight back toward the clerks.",
+          "zh": "盯住倒过河泥的西树根。湿黑河泥脚印一个个从树根浮起，笔直踩回账房门前。"
         },
-        "seen": "A pale silver glint slips off a low dark limb and falls cleanly into the leaves at the roots without disturbing a single leaf.",
+        "seen": "Fresh dark wet footprints appear one after another across the dry stone from the tree roots heading directly toward the counting house.",
         "needs": {
-          "sound": "silence (s 0.5), then single wet drop (pluck soft) beside boot",
-          "move": "yard.treeW dead lantern sways 6 deg"
+          "sound": "step (wood false, wet, 4 slow squelching steps moving away toward counting house)",
+          "move": "yard.treeW dead lantern sways; new: 4 wet mud prints fade in sequentially"
         }
       },
       "finished": {
@@ -1527,13 +1527,13 @@
         "place": "front1",
         "do": "raise",
         "text": {
-          "en": "Raise your lantern over front seat one. Thirty pale silver coin-rings gleam in frost across the wood, then melt away under your warmth.",
-          "zh": "举灯照向一号前座。木凳冷霜上浮出三十道银锭圆印，被灯火一烘，慢慢化成水迹。"
+          "en": "Raise your light at front seat one. A heavy blue pouch lands wet on the bench—clinking cold with thirty river-iced ingots.",
+          "zh": "举灯照向一号前座。一只湿沉蓝布袋咚地落上长凳，里头三十两冰冷河银哗啦一响。"
         },
-        "seen": "Under your lifted flame, rows of pale circular frost marks shine across the bench top and fade smoothly to dark damp wood.",
+        "seen": "The dark bench shudders under an unseen heavy drop; cold mist curls off wet blue cloth marks spreading across the wood.",
         "needs": {
-          "sound": "bell (soft cold metallic shimmer), then quiet hiss (puff soft)",
-          "move": "yard.front1 frost glint fades under lantern light"
+          "sound": "knock (n 1, heavy wet pouch drop) + bell (30 cold silver ingots clinking inside cloth)",
+          "move": "yard.front1 bench shivers; lantern dims 25%"
         }
       },
       "finished": {

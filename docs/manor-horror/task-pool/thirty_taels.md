@@ -293,10 +293,10 @@
 2. **`gogame` (still)** 站在假山棋桌旁，墙外忽传来一声清脆银响。 / *Standing in the grotto, he heard silver clink beyond the garden wall.*
 3. **`servantGirl` (back)** 他背对纸丫鬟快步走开，把大门拴了两道死闩。 / *He hurried back past the paper maid and bolted the main gate double.*
 
-**Last moment — `treeW` (stare):** 盯住西侧老树。低枝上闪着一锭湿漉漉的银子，随即掉进枯叶里，竟半点声息也没有。 / *Stare at the west tree. One wet silver ingot glints on a low branch—then drops into dead leaves without making a sound.*
+**Last moment — `treeW` (stare):** 盯住倒过河泥的西树根。湿黑河泥脚印一个个从树根浮起，笔直踩回账房门前。 / *Stare at the west tree. Wet river-mud tracks rise fresh from the roots and walk straight back toward the clerks.*
 
-- *Seen muted:* A pale silver glint slips off a low dark limb and falls cleanly into the leaves at the roots without disturbing a single leaf.
-- *Needs:* sound: silence (s 0.5), then single wet drop (pluck soft) beside boot · move: yard.treeW dead lantern sways 6 deg
+- *Seen muted:* Fresh dark wet footprints appear one after another across the dry stone from the tree roots heading directly toward the counting house.
+- *Needs:* sound: step (wood false, wet, 4 slow squelching steps moving away toward counting house) · move: yard.treeW dead lantern sways; new: 4 wet mud prints fade in sequentially
 - *Finished:* 门房咬死一整天没人进过大门，只是再也不敢用那把扫帚。 / *The porter kept his broom hidden; he swore nobody ever crossed his gate.*
 - *Unfinished:* 账房凳子底下，新踩上的湿河泥还泛着冷光。 / *Under the clerk's stool, fresh river silt still dries into silver dust.*
 
@@ -369,10 +369,10 @@
 2. **`needle` (raise)** 他在药房举灯看掌心，虎口竟印了道青白冻痕。 / *He checked his palm by the apothecary light; a blue frost-ring lingered there.*
 3. **`curtainW` (back)** 他背对西戏幕大步离开，再没开过买命钱的玩笑。 / *He kept his back straight past the curtain and never made that joke again.*
 
-**Last moment — `front1` (raise):** 举灯照向一号前座。木凳冷霜上浮出三十道银锭圆印，被灯火一烘，慢慢化成水迹。 / *Raise your lantern over front seat one. Thirty pale silver coin-rings gleam in frost across the wood, then melt away under your warmth.*
+**Last moment — `front1` (raise):** 举灯照向一号前座。一只湿沉蓝布袋咚地落上长凳，里头三十两冰冷河银哗啦一响。 / *Raise your light at front seat one. A heavy blue pouch lands wet on the bench—clinking cold with thirty river-iced ingots.*
 
-- *Seen muted:* Under your lifted flame, rows of pale circular frost marks shine across the bench top and fade smoothly to dark damp wood.
-- *Needs:* sound: bell (soft cold metallic shimmer), then quiet hiss (puff soft) · move: yard.front1 frost glint fades under lantern light
+- *Seen muted:* The dark bench shudders under an unseen heavy drop; cold mist curls off wet blue cloth marks spreading across the wood.
+- *Needs:* sound: knock (n 1, heavy wet pouch drop) + bell (30 cold silver ingots clinking inside cloth) · move: yard.front1 bench shivers; lantern dims 25%
 - *Finished:* 打那夜起，蓝镖头凡遇没写字号的无名银镖，给多少钱也不接。 / *Captain Lan refuses every escort job paid in unmarked cloth pouches now.*
 - *Unfinished:* 一号前排凳上，三十道银锭霜印还没化开。 / *On the first front bench, thirty cold rings of frost are still waiting.*
 
