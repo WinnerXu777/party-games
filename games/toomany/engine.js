@@ -234,7 +234,7 @@
     // it wants whoever is furthest from the others; a raised lantern draws it, and so does a call
     if (h.prey == null || !prey.includes(h.prey) || world.t > h.until || angry) { const lonely = i => (angry ? -dist(P(i), angry) : Math.min(12, ...alive.filter(j => j !== i).map(j => dist(P(i), P(j)))) + (P(i).r ? 4 : 0) + rng()); h.prey = prey.slice().sort((a, b) => lonely(b) - lonely(a))[0]; h.until = world.t + 15000; }
     if (fl) { h.prey = fl.seat; h.until = world.t + 15000; }
-    const to = P(h.prey); let g = h.on && world.g ? Object.assign({}, world.g) : null; if (fl && g && (regionOf(g) !== regionOf(to) || dist(g, to) > 8) && !seen(g.x, g.y)) g = null;      // too far off: it begins again nearby
+    const to = P(h.prey); let g = h.on && world.g ? Object.assign({}, world.g) : null; if (fl && h.fl !== fl.until) { h.fl = fl.until; if (g && (regionOf(g) !== regionOf(to) || dist(g, to) > 8) && !seen(g.x, g.y)) g = null; }      // too far off: it begins again nearby, once
     if (!g) {                                                                     // it begins where nobody can see it: on ground somebody has walked on, or in a corner
       const spots = world.trail[h.prey].concat(REGIONS[regionOf(to)].hides.map(xy)).filter(q => q.y > PLACE.gateY && regionOf(q) === regionOf(to) && LAND.free(regionOf(q), q.x, q.y) && alive.every(i => dist(q, P(i)) > (fl ? FLINCH.near : 6)) && !seen(q.x, q.y)); if (!spots.length) return null;
       const q = spots.sort((a, b) => dist(a, to) - dist(b, to))[0]; g = { x: q.x, y: q.y, a: 0 }; h.on = true; h.touch = h.held = 0;

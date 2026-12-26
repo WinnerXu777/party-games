@@ -12,8 +12,8 @@ const G = 0.2, key = (i, j) => i + "," + j, reached = new Set(); { const q = [[0
 
 test("the ghost knows the same ground as the model", () => assert.strictEqual(require("child_process").spawnSync(process.execPath, [path.join(__dirname, "../../tools/toomany-ground.js"), "--check"]).status, 0, "node tools/toomany-ground.js"));
 test("the ghost finds a way round everything, and never through it", () => {
-  const L = require("./ground.js"), spots = [...reached].map(k => k.split(",").map(v => v * G)).filter((_, i) => i % 97 === 0).map(([x, y]) => ({ x, y })); let bad = 0, moves = 0;
-  for (const a of spots.slice(0, 40)) for (const b of spots.filter((_, i) => i % 5 === 0)) { let g = a, n = 0; while (Math.hypot(g.x - b.x, g.y - b.y) > 0.01) { const q = L.toward("stage", g, b); assert(q && n++ < 60, "no way from " + JSON.stringify([a, b])); moves++; if (!L.clear("stage", g, q)) bad++; g = q; } }
+  const L = require("./ground.js"), spots = [...reached].map(k => k.split(",").map(v => v * G)).filter((_, i) => i % 71 === 0).map(([x, y]) => ({ x, y })); let bad = 0, moves = 0;
+  for (const a of spots) for (const b of spots.filter((_, i) => i % 5 === 0)) { let g = { x: a.x + 0.07, y: a.y + 0.05 }, n = 0; if (!L.free("stage", g.x, g.y)) g = a; while (Math.hypot(g.x - b.x, g.y - b.y) > 0.01) { const q = L.toward("stage", g, b); assert(q && n++ < 90, "no way from " + JSON.stringify([a, b])); moves++; if (!L.clear("stage", g, q)) bad++; g = q; } }
   assert(bad <= moves * 0.02, bad + " of " + moves + " ways touch something");
 });
 test("every errand names real places and known steps", () => { for (const [k, t] of Object.entries(T.TASKS)) { assert(t.on.length && t.steps.length, k); t.on.forEach(id => assert(T.PLACES[id], k + ": " + id)); t.steps.forEach((v, i) => { assert(T.VERBS.includes(v), k + ": " + v); assert(v !== "open" || i === 0 && t.on.every(id => T.PLACES[id].closet) && t.prop, k + ": only a closet can be opened, and first of all"); }); assert(!t.steps.includes("strike") || t.n > 0, k); assert(!t.breaks || t.steps[0] === "open", k + ": only what was hidden can be shattered"); } });
