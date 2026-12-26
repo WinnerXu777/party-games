@@ -578,15 +578,23 @@ Table.init({ rooms, now, getRoom, seatOf, bad, applyAct, broadcast, bump, send }
 /* LOG_REQUESTS=1, for finding out where a phone stopped loading: one line when a request comes in and one when its answer is through (or cut off).
    Phones are told apart by a short code that changes with every restart. Never logged: addresses, the query (it can hold a player's token), bodies, positions.
    A move is logged as its kind alone, one word of the list below (the moves of One Too Many); anything else is "other". */
-const MOVES = new Set(["sign", "skip", "ask", "flinch", "far", "relight", "touch", "take", "climb", "stoke", "blow", "wipe", "lie", "burn", "call", "back", "choose"]);
+const MOVES = new Set(["sign", "skip", "ask", "flinch", "far", "relight", "touch", "take", "read", "answer", "climb", "stoke", "blow", "wipe", "lie", "burn", "call", "back", "choose"]);
 function moveWord(a) { return a && MOVES.has(a.type) ? a.type : "other"; }
 /* and one line for whatever happens in a night of One Too Many: who or what did it (a player's number, or the house), and the events that came of it, each with
-   the number of the player it struck. That tells a real catch (sniff, taken) from the wind. Never logged: names, positions, or who chose whom at the gate. */
+   the number of the player it struck. That tells a real catch (sniff, taken) from the wind. Never logged: names, where people stand (only the room each one wakes up in), or who chose whom at the gate. */
+/* the rooms where the players wake up after the film: " | p1 house/child, p2 stage/front" */
+function wokeIn(s) {
+  try {
+    const T = require("../games/toomany/tasks.js"), region = q => Object.keys(T.REGIONS).find(k => { const b = T.REGIONS[k].box; return q.x >= b[0] && q.x <= b[2] && q.y >= b[1] && q.y <= b[3]; });
+    return " | " + s.starts.map((q, i) => { const k = q && !s.away[i] && region(q); return k && "p" + (i + 1) + " " + k + "/" + T.area(k, q.x, q.y); }).filter(Boolean).join(", ");
+  } catch (e) { return ""; }
+}
 function logNight(room, seat, action, events) {
   if (process.env.LOG_REQUESTS !== "1" || room.engine.id !== "toomany") return;
   const who = i => (Number.isInteger(i) ? " p" + (i + 1) : ""), house = seat === null;
   const did = house ? action.type + who(action.target) : moveWord(action);
-  console.log("night", room.code, house ? "house" : who(seat).trim(), did, "->", events.map(e => e.type + (e.type === "phase" ? " " + e.phase : "") + who(e.seat)).join(", ") || "nothing");
+  const came = events.map(e => e.type + (e.type === "phase" ? " " + e.phase : "") + who(e.seat)).join(", ") || "nothing";
+  console.log("night", room.code, house ? "house" : who(seat).trim(), did, "->", came + (house && action.type === "woke" ? wokeIn(room.state) : ""));
 }
 const LOG_SALT = crypto.randomBytes(16);
 function logRequest(req, res, u) {
