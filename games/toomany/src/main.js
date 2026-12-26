@@ -396,14 +396,14 @@ function begin() {
 }
 /* They sat down together, and each of them wakes up somewhere else (engine.js WAKE). It stays dark until the house has let them go, and until this phone has the room and its pictures: the place is taken up early, so that they are fetched. A phone without the other rooms wakes up in the courtyard.
    to: where a page that has been loaded again was before; it only waits for the rooms, and nothing is said */
-const LONGEST = 30000; let asleep = false;
+let asleep = false;
 function sleep(to = null) {
   let up = 0, at = ''; const far = q => q.y > 10.3 || q.x > 9.9; asleep = true; quiet(true); shutGate();
   const lie = q => { const k = [q.x, q.y].join(); if (k === at) return; at = k; my.x = q.x; my.y = q.y; my.vx = my.vy = 0; my.glide = null; cam.yaw = q.a || 0; cam.pitch = 0; };
   play(t => {
     my.still = true; const q = to || me !== null && v.start || null, there = !q || !far(q) || loaded; if (q && there && !up) lie(q); black(up ? 1 - clamp((now() - up) / 1500, 0, 1) : 1);
-    if (to) cue(300, t, () => words(T('loading'))); else { cue(300, t, () => { words(T('wake_1')); sound.puff(null, 0.9); }); cue(2700, t, () => { words(T('wake_1'), T('wake_2')); sound.breath({ side: 0.6 }, 0.6); }); cue(9000, t, () => words(T('wake_1'), T('wake_2'), T('wake_3'))); }
-    if (!up && phase !== 'dark' && t > (to ? 600 : 5400) && (there && !(H.room && H.room.waiting && t < 20000) || t > LONGEST)) { if (!there) { const [x, y] = FROM[me || 0]; lie({ x, y }); } up = now(); words(); asleep = false; if (!to) sound.creak({ side: -0.5 }, 0.5); }
+    if (to) cue(300, t, () => words(T('wakeAgain'))); else { cue(300, t, () => { words(T('wake_1')); sound.puff(null, 0.9); }); cue(2700, t, () => { words(T('wake_1'), T('wake_2')); sound.breath({ side: 0.6 }, 0.6); }); cue(9000, t, () => words(T('wake_1'), T('wake_2'), T('wake_3'))); }
+    if (!up && phase !== 'dark' && t > (to ? 600 : 5400) && (there && !(H.room && H.room.waiting && t < 20000) || t > E.WAKE.again)) { if (!there) { const [x, y] = FROM[me || 0]; lie({ x, y }); } up = now(); words(); asleep = false; if (!to) sound.creak({ side: -0.5 }, 0.5); }
     if (up && now() - up > 1500) { endScene(); story(); }
   });
 }
