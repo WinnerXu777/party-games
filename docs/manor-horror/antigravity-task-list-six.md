@@ -117,7 +117,7 @@ These are not last moments of tasks. They are small things the house does **by i
 
 | Rooms | New scares |
 | --- | --- |
-| Ancestral Hall, Counting House, Rockery Grotto, cellar, Apothecary. They have only two each today | **8 each:** 3 quiet, 3 that only one player sees, 2 loud |
+| Ancestral Hall, Counting House, Rockery Grotto, cellar, Apothecary. They have only two each today | **8 each:** 3 quiet, 3 that look as if only you can see them, 2 loud |
 | Living room, old master, child, servants, lady. They have three each | 3 each: one of each kind |
 | Backstage with stage and courtyard, and the back yard with the servants' alley | 3 each: one of each kind |
 
@@ -133,21 +133,36 @@ That is 61. Start with the first row. In each room mark the best and the weakest
 
 **What a scare must keep**
 
-- **Only what the room already has.** Use parts by their ids in `objects.json`, sounds by their names in `sound.js`, and light. No new models or pictures, because of the memory of an iPhone. At most one scare in each room may need a new small thing, marked "new".
-- It is over within 6 seconds. A quiet one may stay changed until you leave.
+- **Only what the room already has.** Use parts by their ids in `objects.json`, sounds by their names in `sound.js`, and light. No new models, pictures, sounds or text, because of the memory of an iPhone.
+- **Every scare runs on one phone only.** Nothing goes over the network. Quiet ones and those that look as if only you can see them last at most 8 seconds, loud ones at most 9, with one fright. What has changed may stay until you are 6 metres away.
+- It comes when you are in the room, near the thing, and either have your back to it or look at it. It never comes while the ghost is near, a task spot is in reach or your lantern is out.
 - It never touches a thing while a player holds a hand on it, never blocks a way, never undoes a task and never looks like a clue or a step of one. Nobody has to notice it.
 - **Loud ones:** at least 45 seconds apart, never while you hold still, never in the first 75 seconds. Say what comes instead when loud shocks are switched off. Say what is seen when the phone is muted.
-- **Those that only one player sees** happen to everybody by chance, converted or not. They may start an argument, never prove anything.
+- **Those that only you seem to see** happen to everybody by chance, converted or not. They may start an argument, never prove anything.
 - It never looks or sounds like the real ghost: no steps that come closer, no heartbeat, no trembling lantern.
 - Everything under "What must stay out" in part 4 holds here too.
 
 **The files.** `scare-pool.md` for people, sorted by room: name, kind, two sentences on what you see and hear, what sets it off, and why it frightens. `scare-pool.json` for the game, one entry for each:
 
-`id` (such as `counting.warm_seat`), `room`, `kind` (`quiet`, `one`, `loud`), `en` and `zh` (one sentence each), `when` (what sets it off: distance in metres, looking or turned away, alone or with a friend, first, second or third watch), `cues` in the form of `antigravity-answers.json`, `soft` (for loud ones), `resets`.
+The form is the one the game's thread builds (`games/toomany/haunts.js`, on `claude/project-thread-7sva6r` later today). An example:
 
-If the game's thread builds another form, this page will say so. Your ideas count more than the fields.
+```js
+{ id: "living.clock_strike", room: "living", kind: "loud", at: "living.clock", near: 3, turned: true, ms: 7000, after: "home",
+  cues: [{ at: 0, sound: "silence", s: 0.4 }, { at: 700, set: "living.clock", to: "open", ms: 120 }, { at: 700, sound: "bell", vel: 1.4 }, { at: 720, sound: "fright", vel: 0.7 }],
+  soft: [ /* the quiet version, in the same form */ ] }
+```
 
-Write a small script `scare-check.js` that finds every part in the room's `objects.json` and every sound in `sound.js`, and counts the kinds. `docs/manor-horror/sim/answers-check.js` on `ag/round-eleven-answers` shows how.
+- `room`: the names of the areas in `tasks.js` (`living`, `master`, `child`, `servants`, `lady`, `altar`, `clerks`, `cave`, `under`, `medicine` and so on).
+- `kind`: `quiet`, `alone` (looks as if only you can see it) or `loud`. A loud one needs `soft`.
+- `at`: a part of the room. `near`: metres. `turned: true`: you have your back to it, or `look: true`: you look at it. `friend: true`: only with a friend in the room.
+- `after`: `home` (goes back at the end) or `stay` (until you are 6 metres away).
+- **Movements:** `set` a thing to one of its states or poses, `turn`, `slide`, `move`, `glow` (a flame or paper), `show` or hide a part, dim your own `lantern`.
+- **Sounds:** step, knock, breath, whisper, rustle, creak, lid, scrape, clap, puff, flare, bell, gong, drum, pluck, shatter, silence, fright. No others.
+- Add `en` and `zh`, one sentence each on what happens. They are for us, the player never reads them.
+
+Your ideas count more than the fields. If a good one does not fit, write it down in `scare-pool.md` and say what is missing.
+
+Write a small script `scare-check.js` that finds every part in the room's `objects.json` and every sound in `sound.js`, and counts the kinds. `fright` and other sounds the game's thread adds may not be in the file yet; the list above counts. `docs/manor-horror/sim/answers-check.js` on `ag/round-eleven-answers` shows how.
 
 At the end of `scare-pool.md`: the ten you would build first, and why.
 
