@@ -35,15 +35,15 @@ server.listen(0, async () => {
     assert.deepEqual(g.s[0].where.f, [[1, -1, -12.5, 0.5, 1]]); assert.deepEqual(g.s[2].where.f.map(f => f[0]), [0, 1]); assert.equal(g.s[0].where.g, null); g.end();
   });
   await test("the opening film: the night begins when the last of the team has skipped it", async () => {
-    E.NIGHT.tale = TALE; const g = await night(2); for (const i of [0, 1]) await g.act(i, { type: "sign" }); await until(() => g.s[0].state.view.phase === "tale"); E.NIGHT.tale = 0;
-    assert.equal((await g.act(0, { type: "skip" })).status, 200); await until(() => g.s[1].state.view.skipped[0]); assert.equal(g.s[1].state.view.phase, "tale"); assert.equal((await g.act(1, { type: "skip" })).status, 200); await until(() => g.s[0].state.view.phase === "search"); g.end();
+    E.NIGHT.tale = TALE; const g = await night(2); for (const i of [0, 1]) { await g.act(i, { type: "sign" }); await g.act(i, { type: "far" }); } await until(() => g.s[0].state.view.phase === "tale"); E.NIGHT.tale = 0;
+    assert.equal((await g.act(0, { type: "skip" })).status, 200); await until(() => g.s[1].state.view.skipped[0]); assert.equal(g.s[1].state.view.phase, "tale"); assert.equal((await g.act(1, { type: "skip" })).status, 200); await until(() => g.s[0].state.view.phase === "dark"); await until(() => g.s[0].state.view.phase === "search", 9000); assert(g.s[0].state.view.start && !g.s[0].state.view.task.story, "awake, and nothing found yet"); g.end();
   });
   await test("a real gate: it opens for lanterns held up on the doorstep, and only then", async () => {
     const g = await night(2); for (const i of [0, 1]) assert.equal((await g.act(i, { type: "sign" })).status, 200); await until(() => g.s[0].state.view.phase === "gate");
-    await g.at(0, 0, -12.4, true); await g.at(1, 0.8, -15, true); await sleep(3200); assert.equal(g.s[0].state.view.phase, "gate"); await g.at(1, 0.8, -12.4, true); await until(() => g.s[1].state.view.phase === "search"); g.end();
+    await g.at(0, 0, -12.4, true); await g.at(1, 0.8, -15, true); await sleep(3200); assert.equal(g.s[0].state.view.phase, "gate"); await g.at(1, 0.8, -12.4, true); await until(() => g.s[1].state.view.phase === "dark"); g.end();
   });
   await test("a phone cannot claim to stand somewhere else", async () => {
-    const g = await night(2); for (const i of [0, 1]) await g.act(i, { type: "sign" }); await require("util").promisify(setImmediate)(); g.room.state = E.act(g.room.state, null, { type: "doorOpens" }, Math.random).state;
+    const g = await night(2); for (const i of [0, 1]) await g.act(i, { type: "sign" }); await require("util").promisify(setImmediate)(); for (const type of ["doorOpens", "woke"]) g.room.state = E.act(g.room.state, null, { type }, Math.random).state;
 const s = JSON.parse(JSON.stringify(g.room.state)), q = E.PLACES.chestE.at, p = { x: q[0], y: q[1] }; s.opened = []; g.room.state = s;
     await g.at(0, 0, -10); let r = await g.act(0, { type: "touch", place: "chestE", at: [p, p] }); assert.equal(r.status, 400); assert(/Walk up/.test(r.body.error)); await g.at(0, p.x, p.y - 0.5); r = await g.act(0, { type: "touch", place: "chestE" }); assert.equal(r.status, 200); assert(g.room.state.opened.includes("chestE")); g.end();
   });
@@ -55,7 +55,7 @@ const s = JSON.parse(JSON.stringify(g.room.state)), q = E.PLACES.chestE.at, p = 
     const g = await night(2); await g.at(0, 0, -13); await g.at(1, 1, -13); await until(() => g.s[0].where && g.s[0].where.f.length === 1); await sleep(400); const c = g.s[0].count; await sleep(1500); assert(g.s[0].count - c <= 1, "sent " + (g.s[0].count - c)); g.s[1].close(); await until(() => g.s[0].where.f.length === 0); g.end();
   });
   await test("the ghost is sent to every phone with a lantern of its own for each, and what only one phone may feel goes to that phone", async () => {
-    const g = await night(3); for (const i of [0, 1, 2]) await g.act(i, { type: "sign" }); let s = E.act(g.room.state, null, { type: "doorOpens", clock: Date.now() }, Math.random).state; s = JSON.parse(JSON.stringify(s)); s.haunted[2] = true; const q = E.PLACES.chestE.at; s.signs = s.signs.filter(z => z.who !== 0 && z.place !== "chestE"); s.signs.push({ id: 99, who: 0, task: "mirror", place: "chestE", x: q[0], y: q[1], z: q[2], step: 0, hits: 0 }); g.room.state = s;
+    const g = await night(3); for (const i of [0, 1, 2]) await g.act(i, { type: "sign" }); let s = g.room.state; for (const type of ["doorOpens", "woke"]) s = E.act(s, null, { type, clock: Date.now() }, Math.random).state; s = JSON.parse(JSON.stringify(s)); s.haunted[2] = true; const q = E.PLACES.chestE.at; s.signs = s.signs.filter(z => z.who !== 0 && z.place !== "chestE"); s.signs.push({ id: 99, who: 0, task: "mirror", place: "chestE", x: q[0], y: q[1], z: q[2], step: 0, hits: 0 }); g.room.state = s;
     await g.at(0, 6, -8); await g.at(1, q[0], q[1] - 1); await g.at(2, q[0] - 0.5, q[1] - 1); await until(() => g.s[2].where && g.s[2].where.e && g.s[2].where.e.s); assert(!g.s[0].where.e || !g.s[0].where.e.s); assert(!g.s[1].where.e || !g.s[1].where.e.s);
     g.room.where.world.g = { x: 0, y: 2, a: 0, r: [false, false, false], lit: true }; const copy = E.where.copy; E.where.copy = (s, w) => w.g; try { await g.at(0, 6, -8.4); await until(() => g.s.every(z => z.where && z.where.g), 6000); assert.equal(g.s[0].where.g.length, 5); } finally { E.where.copy = copy; } g.end();
   });
