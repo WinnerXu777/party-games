@@ -6,8 +6,9 @@ import { LIGHT } from './house.js';
 import { clamp, lerp, ss } from './puppets.js';
 import { SEAT, SHEET } from './theatre.js';
 import { legend, search, hunt, inBlood } from './acts.js';
+import { createRules, EACH } from './rules.js';
 
-const S0 = 14.2, DARK = 62.7, FACE = 64, LUNGE = 67.3, TITLE = 68.7, HOLD = 71.3, END = 72, SHORT = 59.95;
+const S0 = 14.2, DARK = 62.7, FACE = 64, LUNGE = 67.3, TITLE = 68.7, RULES = 71.2, HOLD = 71.3, END = 72, SHORT = 59.95;      // RULES: on the first night the film stands still here for the three rule pictures (rules.js)
 export const FILM = { S0, DARK, FACE, LUNGE, TITLE, HOLD, END, SHORT };
 /* [second, x, y]: how you walk, between the incense and the tables, and how the friends walk beside you before they spread out into the yard */
 const WAY = [[3, 0, -15.2], [7.4, 0, -14.5], [9.6, 0.55, -9.6], [10.7, 1.05, -7.2], [12.1, 0.5, -3.9], [13.2, SEAT.x, SEAT.y]];
@@ -21,18 +22,18 @@ const smooth = (t, ks) => { const w = 0.55; let x = 0, y = 0; for (let i = -3; i
 
 /* The hand on the glass. Anywhere on the screen is good enough: whoever has never held this game should not have to aim. */
 function hands() {
-  const down = new Map(), keys = new Set(); let turned = 0; const S = { walk: { x: 0, y: 0, m: 0 }, held: false, get turned() { return turned; }, fresh() { turned = 0; } }, pad = () => ({ x: 77, y: innerHeight - 87 });
+  const down = new Map(), keys = new Set(); let turned = 0; const S = { taps: 0, walk: { x: 0, y: 0, m: 0 }, held: false, get turned() { return turned; }, fresh() { turned = 0; } }, pad = () => ({ x: 77, y: innerHeight - 87 });
   const look = () => {
     let x = 0, y = 0; for (const p of down.values()) { const c = pad(), on = Math.hypot(p.x0 - c.x, p.y0 - c.y) < 75, vx = (p.x - (on ? c.x : p.x0)) / 40, vy = (p.y - (on ? c.y : p.y0)) / 40; if (Math.hypot(vx, vy) > Math.hypot(x, y)) { x = vx; y = vy; } }
     if (keys.has('a') || keys.has('arrowleft')) x = -1; if (keys.has('d') || keys.has('arrowright')) x = 1; if (keys.has('w') || keys.has('arrowup')) y = -1; if (keys.has('s') || keys.has('arrowdown')) y = 1; const m = Math.hypot(x, y), k = m > 1 ? 1 / m : 1; S.walk = { x: x * k, y: y * k, m: m < 0.2 ? 0 : Math.min(1, m * 1.3) }; S.held = keys.has(' ') || [...down.values()].some(p => p.x0 > innerWidth * 0.5); };
-  const on = e => { if (e.target.closest && e.target.closest('button')) return; down.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }); look(); }, mv = e => { const p = down.get(e.pointerId); if (!p) return; turned += Math.abs(e.clientX - p.x); p.x = e.clientX; p.y = e.clientY; look(); }, up = e => { down.delete(e.pointerId); look(); };
+  const on = e => { if (e.target.closest && e.target.closest('button')) return; S.taps++; down.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }); look(); }, mv = e => { const p = down.get(e.pointerId); if (!p) return; turned += Math.abs(e.clientX - p.x); p.x = e.clientX; p.y = e.clientY; look(); }, up = e => { down.delete(e.pointerId); look(); };
   const kd = e => { const k = e.key.toLowerCase(); keys.add(k); if (k === 'arrowleft' || k === 'arrowright') turned += 60; look(); }, ku = e => { keys.delete(e.key.toLowerCase()); look(); }, l = [['pointerdown', on], ['pointermove', mv], ['pointerup', up], ['pointercancel', up], ['keydown', kd], ['keyup', ku]]; l.forEach(([n, f]) => addEventListener(n, f, true));
   S.off = () => l.forEach(([n, f]) => removeEventListener(n, f, true)); return S;
 }
 
 /* g: { H, theatre, bill, score, t(key, values), gate, people, front, hand, extras(), colours: the four puppets, mine, others: names, players, night: 0..2, soft, watching, wait: ms, from: second of the film, seen(): called once when it is over here } */
 export function createOpening(g) {
-  const { H, theatre, bill, t } = g, me = H.me, cam = H.view, tan0 = Math.tan(cam.fov * Math.PI / 360), names = inBlood(g.mine, g.others), own = hands(), lampAt = i => (i < g.players ? 4.5 + i * 0.3 : 6.2); let f = g.from || 0, last = performance.now(), wall = 0, told = false, out = 0, outAt = 0, beat = 0, frozen = false, late = [0, 0]; const there = () => H.ranked().slice(0, 2).every(r => { const a = H.assets.get(r.n.id); return a && a.ready; });      // the film waits for its pictures, before it begins and before the stage lights up, 3 s each time
+  const { H, theatre, bill, t } = g, me = H.me, cam = H.view, tan0 = Math.tan(cam.fov * Math.PI / 360), names = inBlood(g.mine, g.others), own = hands(), lampAt = i => (i < g.players ? 4.5 + i * 0.3 : 6.2); let f = g.from || 0, last = performance.now(), wall = 0, told = false, out = 0, outAt = 0, beat = 0, frozen = false, late = [0, 0], rt = 0, taps = 0; const rules = g.night ? null : createRules(), ruling = () => !!rules && !out && f >= RULES && f < HOLD && rt < rules.length; const there = () => H.ranked().slice(0, 2).every(r => { const a = H.assets.get(r.n.id); return a && a.ready; });      // the film waits for its pictures, before it begins and before the stage lights up, 3 s each time
   const waited = {};
   g.score.seek(f); own.fresh(); theatre.open(''); H.ahead(SEAT);
   const tall = () => theatre.tall(H.camera.aspect), wide = k => { cam.fov = 2 * Math.atan(k) * 180 / Math.PI; };
@@ -57,7 +58,11 @@ export function createOpening(g) {
     const lit = t < 41.5 ? [0, 0.5, 0.1, 0, 0.7, 0.3, 1][Math.floor((t - 41) * 14)] ?? 1 : 0.92 + 0.08 * Math.sin(t * 17), q = 0.92 * ss(42.0, 44.1, t) ** 1.3 + (t > 44.3 ? 0.08 : 0), m = 0.35 * ss(43.0, 44.2, t) + 0.65 * ss(44.3, 44.4, t), z = 1 + 0.06 * ss(41, 44.3, t) + 1.9 * ss(44.3, 44.5, t) ** 2, j = t > 44.3 ? 16 : 1.2 * q;
     if (t > 44.52) theatre.scare((t - 44.52) / 0.2, t); else theatre.push(q, m, lit, z, j * Math.sin(t * 81), j * Math.cos(t * 67));
   }
+  function rule() {                                                                 // whoever has read a picture taps for the next one
+    const p = theatre.W; me.x = SEAT.x; me.y = SEAT.y; me.walk = 0; me.vx = me.vy = 0; cam.yaw = cam.pitch = 0; wide(tall()); H.post.uBlack.value = 0; p.zoom = 1; p.shake = p.black = p.red = 0; const a = rules.at(rt); theatre.show(wall, a, frozen); { const L = LIGHT.lamp.value[0]; L.y -= 0.9; L.w *= lerp(0.5, 1, a.lamp); } g.scenes([]);
+  }
   function words() {
+    if (ruling()) { bill.hush(false); bill.move(null); bill.title(0, '', '', '', 0); return bill.say(rt % EACH < EACH - 0.4 ? t('rule_' + (1 + Math.floor(rt / EACH))) : ''); }
     bill.hush(f >= FACE && f < TITLE);
     const l = LINES.find(([, a, b]) => f >= a && f < b - 0.3), n = k => t('n' + k), text = f > 0.5 && f < 3.2 ? t('tale_hear') : f > 4.4 && f < 5.7 ? t('tale_came', { n: n(g.players) }) : f > 6.35 && f < 8.1 ? t('tale_lamps', { n: n(g.players + 1) }) : l && f >= S0 ? t(l[0]) : ''; bill.say(text, f < 3.6);
     const m = MOVES.find(m => f >= m.from && f < m.to), in01 = m ? clamp((f - m.a) / (m.b - m.a)) : 0; bill.move(m && !g.watching ? m.kind : null, m && m.kind === 'walk' ? { x: f < m.b ? own.walk.x : 0, y: f < m.b ? own.walk.y : 0 } : in01, beat, m && (m.kind === 'walk' ? own.walk.m > 0 : m.kind === 'lift' ? own.held : own.turned > 12) || in01 >= 1);
@@ -67,11 +72,11 @@ export function createOpening(g) {
     get f() { return f; }, get over() { return out > 0 && f >= END; }, MOVES,
     /* once for every picture, after the people, the lantern and the gate have been moved. Returns false when the yard can be shown again */
     step() {
-      const n = performance.now(), dt = frozen ? 0 : (n - last) / 1000; last = n; wall += dt; if (!frozen) { if (!out) { const k = f < 3 || f >= SHORT ? 0 : 1; if ((f < 3 || f > 12.9 && f < S0 || f >= SHORT && f < SHORT + 0.1) && late[k] < 3 && !there()) late[k] += dt; else run(dt); if (f >= HOLD) { f = HOLD; if (!told) { told = true; g.seen(); } } } else if (f >= TITLE + 1) f += dt; else if (n - outAt > 450) return false; if (out && f >= END) return false; g.score.step(f); }
-      me.still = true; if (f < S0) yard(); else if (f < DARK) stage(); else behind(); if (f < 3) { theatre.W.black = 1; } else if (f < S0) { theatre.W.black = 0; theatre.W.what = ''; } if (out && f < TITLE + 1) theatre.W.black = Math.max(theatre.W.black, (n - outAt) / 400); words(); if (out && f < TITLE + 1) { bill.say(''); bill.move(null); } H.post.uFear.value = 0; if (f >= S0 && f < DARK) theatre.lens(H.camera, theatre.W.shake); return true;
+      const n = performance.now(), dt = frozen ? 0 : (n - last) / 1000; last = n; wall += dt; if (!frozen) { if (!out) { const k = f < 3 || f >= SHORT ? 0 : 1; if ((f < 3 || f > 12.9 && f < S0 || f >= SHORT && f < SHORT + 0.1) && late[k] < 3 && !there()) late[k] += dt; else if (f < HOLD && f + dt >= RULES && rules && rt < rules.length) { f = Math.max(f, RULES); if (own.taps > taps && rt % EACH > 0.8) rt = (Math.floor(rt / EACH) + 1) * EACH; else rt += dt; taps = own.taps; } else run(dt); if (f >= HOLD) { f = HOLD; if (!told) { told = true; g.seen(); } } } else if (f >= TITLE + 1) f += dt; else if (n - outAt > 450) return false; if (out && f >= END) return false; g.score.step(f); }
+      me.still = true; if (f < S0) yard(); else if (f < DARK) stage(); else if (ruling()) rule(); else behind(); if (f < 3) { theatre.W.black = 1; } else if (f < S0) { theatre.W.black = 0; theatre.W.what = ''; } if (out && f < TITLE + 1) theatre.W.black = Math.max(theatre.W.black, (n - outAt) / 400); words(); if (out && f < TITLE + 1) { bill.say(''); bill.move(null); } H.post.uFear.value = 0; if (f >= S0 && f < DARK || ruling()) theatre.lens(H.camera, theatre.W.shake); return true;
     },
     /* the whole team has skipped, or the time is up */
-    leave() { if (!out) { out = 1; outAt = performance.now(); } }, freeze(at) { frozen = at !== null; if (frozen) { f = at; g.score.seek(at); } last = performance.now(); },
+    leave() { if (!out) { out = 1; outAt = performance.now(); } }, freeze(at, q = 0) { frozen = at !== null; if (frozen) { f = at; rt = q; g.score.seek(at); } last = performance.now(); },
     stop() { own.off(); H.ahead(null); bill.remove(); theatre.shut(); g.hand.sc.position.y = 0; cam.fov = 2 * Math.atan(tan0) * 180 / Math.PI; cam.pitch = 0; H.post.uBlack.value = 0; me.still = false; me.walk = 0; g.people.forEach(p => p.hide()); }
   };
 }

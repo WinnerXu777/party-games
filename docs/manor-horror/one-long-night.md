@@ -15,18 +15,28 @@ No points, no percentages, nothing to compare.
 | Watch | At most | Open | The ghost |
 | --- | --- | --- | --- |
 | First 一更 | 5 minutes | courtyard and Opera Stage, garden, Ancestral Hall | slow. It changes nobody |
-| Second 二更 | 3 to 7 minutes | the family house too: the back yard, all five rooms and the alley | faster. It can take somebody over |
-| Third 三更 | 3 to 7 minutes | the Rockery Grotto too, through the side door of the hall | fastest |
+| Second 二更 | 5 to 12 minutes | the family house too: the back yard, all five rooms and the alley | faster. It can take somebody over |
+| Third 三更 | 5 to 12 minutes | the Rockery Grotto too, through the side door of the hall | fastest |
 | The gate | about a minute | | |
 
-- A watch ends when its time is over or, nine seconds later, when everybody has finished their part. In the simulation a night takes 9 to 10 minutes this way, plus the film.
+- A watch ends when its time is over or, nine seconds later, when everybody has finished their part. In the simulation the search takes 12 to 14 minutes this way (16 to 19 on a first night), plus the film and the gate. Until 26 December it was 9 to 10; Winner asked for longer nights, so that friends have time to come and there is more to explore.
 - **The later watches are as long as this group needs:** a little more than what its slowest player took for the first one. So beginners have time, and among quick players something that is broken still matters. (`WATCH.pace` in `engine.js`)
-- **The task** is one of eight stories, a different one for everybody. Three parts, one for each watch, three errands in each. The last part opens at midnight for everybody. You start with a thing of your own (mirror, mask, shoe, comb, seal, flute, letter, fan).
+- **The task** is one of eight stories, a different one for everybody. Three parts, one for each watch: three errands in the first, five in each of the others, spread over the rooms of that watch. The last part opens at midnight for everybody. You start with a thing of your own (mirror, mask, shoe, comb, seal, flute, letter, fan).
 - **Your own light shows your own sign only when you stand right at the place.** A friend's light shows it from 3.6 metres, a raised lantern from 5.2. A quiet step takes 18 seconds alone and 9 with a friend's light. Carrying your thing, your light reaches 2.3 metres.
 - **Nobody has a name during the night.** Everybody is an outfit, one of four colours and one of two opera headdresses, dealt at random each night. Up to four players all wear the same headdress; with five to eight there are at least two of each. So an outline in the dark never points at one person. Names come back on the last page. See [player-look.md](player-look.md).
 
 - **The catch** (Caleb's side, `src/caught.js`): the one you took for a friend steps close, the cloth slides off, and there is no face. It is the same after a false alarm, so a scream proves nothing.
 - Up to eight can play. The films show three friends at most.
+
+- **Everything answers.** While you hold still at a place, or after the last stroke, something small moves or sounds there, on your phone only. The last errand of each story has its own moment. See `src/answers.js` and [antigravity-answers.md](antigravity-answers.md).
+- **The last page** ends each player's own story with one sentence (`src/last.js`).
+- **The first night only:** after the film three pictures on the shadow cloth tell the rules, seven seconds each. A tap goes to the next one (`src/rules.js`).
+
+## Helping (Winner, 26 December)
+
+- **Helping pays.** If your lantern stands beside a friend when their quiet step is done, your own next quiet step takes 3 seconds instead of 18 or 9. Once, also alone. It is the same for a converted player, so it proves nothing.
+- **An unanswered call.** If no friend with a light has come within 5 metres in 30 seconds, the ghost comes to the caller. Not while it already listens to somebody, and not to a converted player, who is told nothing.
+- Not decided: a line at the gate that tells who came to you.
 
 ## Somebody is no longer human
 
@@ -42,13 +52,13 @@ No points, no percentages, nothing to compare.
 
 ## Sabotage leaves evidence
 
-Breaking or undoing something takes one press, so that they dare to do it. For 30 seconds the place then shows:
+Breaking or undoing something takes one press, so that they dare to do it. For 20 seconds the place then shows:
 
 | What | Who notices |
 | --- | --- |
-| **A sound** at the place. Something broken inside a shut closet is heard within 10 metres only | whoever is near |
-| **Wet footprints**, the first four seconds of the way they left | within 8 metres |
-| **From 5 players: a torn thread or a bit of the headdress** | within 5 metres, in the light of a lantern |
+| **A sound** at the place. Something broken inside a shut closet is heard within 8 metres only | whoever is near |
+| **Wet footprints**, the first four seconds of the way they left | within 6 metres |
+| **From 5 players, 4 times in 10: a torn thread or a bit of the headdress** | within 5 metres, in the light of a lantern |
 
 - The thread shows the colour, the bit of headdress only which of the two it was. Never both, and always the same kind from the same person in one night, so it fits two or more people.
 - With 2 to 4 players a colour would be a name, so there are only footprints and sound.
@@ -88,28 +98,29 @@ test-engine.js compares every possible choice of 2 and 3 players, and 20,000 of 
 
 | Players | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Humans who get home, of 100 | 72 | 81 | 79 | 79 | 82 | 80 | 78 |
-| Converted who get home, of 100 | 51 | 38 | 49 | 53 | 52 | 38 | 43 |
-| Converted who do no harm at all | 38 | 39 | 33 | 45 | 45 | 41 | 44 |
-| First night ever: humans | 73 | 72 | 75 | 77 | 79 | 81 | 82 |
-| First night ever: converted | 44 | 60 | 48 | 44 | 54 | 46 | 48 |
-| Minutes | 9.8 | 10.0 | 9.3 | 9.0 | 8.8 | 8.9 | 8.7 |
+| Humans who get home, of 100 | 76 | 76 | 75 | 80 | 80 | 82 | 85 |
+| Converted who get home, of 100 | 57 | 38 | 56 | 51 | 37 | 39 | 56 |
+| Converted who do no harm at all | 29 | 50 | 43 | 42 | 51 | 48 | 49 |
+| First night ever: humans | 74 | 72 | 68 | 74 | 78 | 79 | 79 |
+| First night ever: converted | 50 | 44 | 59 | 51 | 57 | 57 | 51 |
+| Minutes of searching | 13.5 | 13.6 | 12.3 | 12.4 | 12.4 | 12.5 | 12.5 |
+| First night ever: minutes | 18.8 | 19.3 | 17.2 | 16.6 | 16.4 | 16.1 | 16.1 |
 
-(150 nights for each number, 100 for the first night ever. A number can be off by 5 to 8 either way for the converted players.) Over all groups about 79 of 100 humans and 46 of 100 converted get home. Sabotage pays: without it the converted come to about 41.
+(26 December, the longer night with both rules for helping. 80 nights for each number, 60 for the first night ever. A number can be off by about 10 either way for the converted players.) Over all groups about 79 of 100 humans and 48 of 100 converted get home. Without sabotage the converted come to about 45, so it pays only a little. The simulated players call for help at every second quiet step and come 45 times in 100; that is a guess.
 
 **Tried and left out (Winner, 26 December):** the mistrust of a player who has not finished could expose somebody too. Then everybody who was sabotaged accuses for nothing, the converted fall to 21 to 36 of 100, and the best thing they can do is no harm at all. `UNDONE.accuses` in `engine.js` switches it on.
 
-The trials are a guess: 90, 85, 60, 35 (25 from 4 players on) and 15 of 100 are meant to pass the easiest, the easy, the lone, the converted player's and the hardest one. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. `sim/verdict.js` has the first, simpler trial of these rules.
+The trials are a guess: 90, 85, 60, 35 (20 from 4 players on) and 15 of 100 are meant to pass the easiest, the easy, the lone, the converted player's and the hardest one. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. `sim/verdict.js` has the first, simpler trial of these rules.
 
 ## Still open
 
 - Real people, a real phone: heat, battery, memory, sound, the motion sensor.
 - The Counting House is not joined.
-- The film still tells the old rules. Three pictures after it could tell the new ones: bring your thing to the gate; the bar falls when you let go; the wrong one goes home in your place.
+- The film still tells some old rules. The three pictures after it tell the new ones.
 
 ## Not built: ideas for helping
 
-Helping does nothing for your own task. One reason to help is there from the start: **whoever stays behind sends the converted player home,** and beside a friend you see how they behave. What makes helping a real question is what it costs and what it might bring. The four in bold are the ones I would build first.
+The first two of these were built on 26 December in another form, see "Helping" above. One reason to help is there from the start: **whoever stays behind sends the converted player home,** and beside a friend you see how they behave. What makes helping a real question is what it costs and what it might bring. The four in bold are the ones I would build first.
 
 **When you call**
 
