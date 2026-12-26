@@ -2172,5 +2172,164 @@
         "ms": 650
       }
     ]
+  },
+  {
+    "id": "child.ball_rolls_to_you",
+    "room": "child",
+    "kind": "quiet",
+    "at": "child.ball",
+    "near": 3.5,
+    "look": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你刚看向屋地，墙角那只彩球自己慢悠悠滚到你脚边停住，像等着你踢回去。",
+    "en": "As you look across the floor, the painted toy ball rolls slowly to a gentle stop near your boots, waiting to be rolled back.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 400,
+        "part": "child.ball",
+        "slide": 0.7,
+        "ms": 1600
+      },
+      {
+        "at": 2100,
+        "sound": "silence",
+        "s": 0.35
+      }
+    ]
+  },
+  {
+    "id": "child.nanny_bed_indented",
+    "room": "child",
+    "kind": "alone",
+    "at": "child.nanny_quilt",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，门边奶娘卷好的铺盖自己摊平，枕心压出个深窝，朋友却见它卷得齐整。",
+    "en": "On your phone alone, the nanny's rolled door mat spreads itself flat with a deep hollow in the pillow—though your friend sees it rolled neat.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "set": "child.nanny_quilt",
+        "to": "spread"
+      },
+      {
+        "at": 1300,
+        "set": "child.nanny_pillow",
+        "to": "hollow"
+      },
+      {
+        "at": 1500,
+        "sound": "breath",
+        "vel": 0.25
+      }
+    ]
+  },
+  {
+    "id": "child.screen_rips",
+    "room": "child",
+    "kind": "loud",
+    "at": "child.screen",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "身后皮影小戏布嗤啦一声裂开，旁边的拨浪鼓跟着猛敲两下。",
+    "en": "Behind you, the little shadow-puppet screen rips loudly open while the rattle drum snaps twice.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 500,
+        "sound": "rustle",
+        "vel": 1.15
+      },
+      {
+        "at": 600,
+        "set": "child.screen",
+        "to": "broken"
+      },
+      {
+        "at": 640,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 680,
+        "lantern": 0.22,
+        "ms": 750
+      },
+      {
+        "at": 1050,
+        "sound": "clap",
+        "vel": 0.9
+      },
+      {
+        "at": 1050,
+        "part": "child.rattle_drum",
+        "turn": 0.5,
+        "ms": 200
+      },
+      {
+        "at": 1300,
+        "sound": "clap",
+        "vel": 0.85
+      },
+      {
+        "at": 1300,
+        "part": "child.rattle_drum",
+        "turn": -0.5,
+        "ms": 200
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 550,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 650,
+        "set": "child.screen",
+        "to": "broken"
+      },
+      {
+        "at": 1000,
+        "sound": "clap",
+        "vel": 0.3
+      },
+      {
+        "at": 1050,
+        "part": "child.rattle_drum",
+        "turn": 0.2,
+        "ms": 400
+      },
+      {
+        "at": 1100,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
   }
 ]

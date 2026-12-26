@@ -391,7 +391,36 @@
 - **Why it frightens:** Triggers the old master's own paranoid alarm system right inside the room with you.
 - **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the medicine bowl visibly breaks into shards and the trip bells swing. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, one gentle distant bell chime, and a mild lantern dip.
 
+## 8. Youngest Child's Bedroom 小少爷房 (3 scares)
+
+- **Where one comes in:** From the east end of the south veranda (`x 9.2..14.7, y 23.05`), the side door from Old Master's bedroom, or the north servants' alley.
+- **What one looks at:** The small railed bed (`child.bed`), chalk wall drawings (`child.drawing_wall`), rocking horse (`child.rocking_horse`), painted cloth ball (`child.ball`), and the little shadow-puppet table (`child.screen`, `child.puppet_box`, `child.rattle_drum`).
+- **What one has at one's back:** The nanny's sleeping mat laid across the threshold (`child.nanny_mat`, `child.nanny_quilt`, `child.nanny_pillow`), the shut toy chest (`child.toy_chest`), kite (`child.kite`), and corner low stool.
+- **Unused movable parts tapped here:** `child.ball` (`slide`), `child.nanny_quilt` (`rolled`→`spread`) + `child.nanny_pillow` (`full`→`hollow`), `child.screen` (`broken`) + `child.rattle_drum` (`turn`).
+
+### `child.ball_rolls_to_you` — Ball rolls to your feet 滚到脚边的彩球 (`quiet`) **[BEST]**
+
+- **What happens:** 你刚看向屋地，墙角那只彩球自己慢悠悠滚到你脚边停住，像等着你踢回去。 / As you look across the floor, the painted toy ball rolls slowly to a gentle stop near your boots, waiting to be rolled back.
+- **See & hear:** With a soft fabric whisper across the boards, the painted cloth ball rolls smoothly out of the corner and comes to rest right before your boots, followed by hush. Nothing harms the child—someone simply wants a playmate.
+- **What sets it off:** Area `child`, within 3.5 m of `child.ball`, looking at it. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** Polite invitation to play in an empty nursery hits harder than any jump scare.
+
+### `child.nanny_bed_indented` — Unrolled nanny mat 门边摊平的奶娘铺盖 (`alone`) **[WEAKEST]**
+
+- **What happens:** 只在你眼里，门边奶娘卷好的铺盖自己摊平，枕心压出个深窝，朋友却见它卷得齐整。 / On your phone alone, the nanny's rolled door mat spreads itself flat with a deep hollow in the pillow—though your friend sees it rolled neat.
+- **See & hear:** Cloth rustles across the doorway behind you; turning back, the nanny's neatly rolled quilt lies spread out with a fresh head hollow in the pillow—while your friend still sees it rolled tight. Softer than the rolling ball.
+- **What sets it off:** Area `child`, within 3.5 m of `child.nanny_quilt`, back turned, with a friend in the room. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Feels like someone is quietly lying across your exit watching your ankles.
+
+### `child.screen_rips` — Torn shadow screen and rattle 撕裂的皮影布与拨浪鼓 (`loud`)
+
+- **What happens:** 身后皮影小戏布嗤啦一声裂开，旁边的拨浪鼓跟着猛敲两下。 / Behind you, the little shadow-puppet screen rips loudly open while the rattle drum snaps twice.
+- **See & hear:** Silence drops, then the child's cloth puppet screen tears violently open behind you with a fright sting while the wooden rattle drum snaps twice as your flame dips.
+- **What sets it off:** Area `child`, within 3.5 m of `child.screen`, back turned. Lasts 7.0 s; afterwards: `stay`.
+- **Why it frightens:** Something just broke right through the tiny play-stage behind your back.
+- **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the intact shadow screen visibly tears open and the rattle drum flicks twice. · *Shocks off (`soft`):* No loud rip or `fright`; a quiet paper rustle, one light tap on the rattle, and a mild lantern dip.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 46 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 49 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.
