@@ -17,6 +17,8 @@
 
 Of the other stories on the map I would write these next: `seventh_chair` (six guests saw that the wrong man sat down, and finished dinner), `hongxiu_fan` and `measured_wall`.
 
+**Later on 26 December: Winner chose the melon seeds as the story after the first one.** All ten tasks were written anew step by step, see `task-pool/melon_seeds.md`; the file for the game is `melon_seeds.game.js`. The names of tasks and endings below are those of the first version.
+
 ## 2. The strongest last moments
 
 - `green_coat/personal_maid`: Stand by the alley lamp. Two icy fingers straighten your collar from behind.

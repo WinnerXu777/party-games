@@ -47,7 +47,7 @@ for (const f of files) {
   for (const [i, t] of list.entries()) {
     const w = `${here}/${t.id || i + 1}`, seen = new Set(), errands = new Set(); tasks++;
     if (!t.id || ids[w]) bad.push(`${w}: every task needs an id of its own`); ids[w] = 1;
-    text(`${w} whose`, t.whose); text(`${w} did`, t.did, 14, 24); text(`${w} clue`, t.clue, 12, 16);
+    text(`${w} whose`, t.whose); text(`${w} did`, t.did, 14, 24); text(`${w} clue`, t.clue, 12, 20);
     if (t.clue && t.clue.en) { const k = t.clue.en.toLowerCase(); if (clues[k]) bad.push(`${w}: the same clue as ${clues[k]}`); clues[k] = w; }
     if (!t.clueSound) bad.push(`${w}: clueSound is missing (what the thing sounds like, or "none")`);
     if (!room(t.begin)) { bad.push(`${w}: begin "${t.begin}" is no place`); continue; }
@@ -66,7 +66,7 @@ for (const f of files) {
       if (!VERBS.includes(a.do)) bad.push(`${w} ${what}: "${a.do}" is no action`);
       if (a.do === "strike" && !(a.n >= 1 && a.n <= 5)) bad.push(`${w} ${what}: strike needs n from 1 to 5`);
       const own = Object.values(TASKS).find(x => !x.prop && x.on.includes(a.place));
-      if (own && what !== "last") { if (errands.has(own)) bad.push(`${w} ${what}: the same errand twice in one task (${a.place})`); errands.add(own); }
+      if (own) { if (errands.has(own)) bad.push(`${w} ${what}: the same errand twice in one task (${a.place})`); errands.add(own); }
       if (own && !own.steps.includes(a.do) && !a.new) bad.push(`${w} ${what}: the game does "${own.steps[0]}" at ${a.place}. Use it, or mark the step "new": true`);
     };
     t.chapters.forEach((c, k) => {

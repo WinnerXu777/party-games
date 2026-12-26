@@ -30,7 +30,7 @@ The "Rules for all of them" in [antigravity-task-list.md](antigravity-task-list.
 | Part | What it holds |
 | --- | --- |
 | **Whose** | a person of the house, and the one small thing they did that night |
-| **Clue** | one sentence, at most 12 English words and 16 Chinese characters. Something heard or seen at the place where it begins. It may hint at the kind of room. It never names the room, the action or a player |
+| **Clue** | one sentence, at most 12 English words and 20 Chinese characters. Something heard or seen at the place where it begins. It may hint at the kind of room. It never names the room, the action or a player |
 | **Begin** | a place that is open from the start. Ten tasks begin at ten different places, and every one of the seven rooms above has at least one |
 | **Chapter 1** | a line, then 3 errands |
 | **Chapter 2,** from the first bell | a line, then 5 errands. Counting House and cellar are open now |

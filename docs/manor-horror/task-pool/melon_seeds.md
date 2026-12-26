@@ -1,420 +1,343 @@
-# The Missing Melon Seeds (每天少一把的瓜子) — `melon_seeds`
+# The melon seeds 每天少一把的瓜子
 
-**Three best points**
+The second story, chosen by Winner on 26 December 2026. First written by Antigravity (round six), then gone through step by step by Winner's Claude thread "Assign and review Antigravity's work". Written by `sim/melon-seeds.js`: change the texts there.
 
-1. Turns warm domestic humour (`living.melon_tag` — "five-spice seeds, two catties, keep from the little boy") into quiet domestic horror without ever harming the child: the boy is safe and polite, while every adult laughs off his "wide-hat friend" until the sweeping maid stops sweeping under the front bench.
-2. Completes 60 distinct `(last.place, last.do)` pairs across all six stories with zero collisions and zero new props (`newThings: {}`).
-3. Standout moments: the cook noticing seeds vanished even during the four days the boy lay sick in bed, the eldest son discovering the "echo" cracking seeds did not wait for him to crack first, and the laundress shaking wet, neatly split empty shells back out of dry coat pockets.
+**Question:** 堂屋桌上的瓜子，为什么天天少一把？ / *Who took a handful of melon seeds every evening?*
 
-## The story
+**First bell:** 大家都怪小少爷。可他从来不爱嗑瓜子。 / *Everybody blamed the boy. He never liked melon seeds.*
 
-| Part | Chinese | English |
-| --- | --- | --- |
-| **Question** | 堂屋桌上的瓜子，为什么天天少一把？ | Who took a handful of melon seeds every evening? |
-| **First bell** | 大家都怪小少爷嘴馋，可瓜子壳从没在他屋里见过。 | Everyone blamed the boy, though shells never turned up inside. |
-| **Midnight** | 搬家那天才扫出来，瓜子壳全堆在前排空凳子底下。 | When they swept to leave, the shells lay under the empty seat. |
-| **Answer 1** | 小少爷其实根本不爱嗑瓜子，是每天抓一把带去院里。 | The boy hated melon seeds. He carried a handful outdoors daily. |
-| **Answer 2** | 他说前排坐着个戴大帽子的客人，没人给他抓。 | He said a guest in a wide hat sat there alone. |
-| **Answer 3** | 奶娘只当小孩胡说，每天晚饭后，还顺手替他多装了一把。 | The nanny thought it a game, and packed him extra each night. |
+**Midnight:** 搬家那天才找到瓜子壳，都在一张空座位底下。 / *On the last day they found the shells, under an empty seat.*
 
-**New things:** None — uses only existing rooms and places.
+**Answer:** 他是拿去给一个戴大帽子的人，那人总是一个人坐着。 / *He took them to a man in a wide hat, who always sat alone.* · 没有人信他。大家只是把碗又添满了。 / *Nobody believed him. They only filled the bowl again.* · 后来，再也没有人添过。 / *Nobody has filled it since.*
 
-## Ten long tasks
+**New to build:** two shells (and a small heap) outside the living room, and one dark picture of a hat in the lady's mirror. Everything else exists. Nobody has heard yet whether `clap` sounds like a cracked seed.
 
-| # | ID | Whose | Begin | Hidden | Last moment |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `little_boy` | 小少爷 / The youngest Shen boy | `drawing` | flute | `front3` (raise) |
-| 2 | `nanny` | 照看小少爷的奶娘 / The little boy's nanny | `horse` | shoe | `table3` (still) |
-| 3 | `cook` | 灶房老厨子 / The manor cook | `dinner` | — | `table4` (still) |
-| 4 | `steward` | 老管家 / The old steward | `tablets` | seal | `chestW` (still) |
-| 5 | `sweeping_maid` | 扫院子的粗使丫鬟 / The yard sweeping maid | `alleyLamp` | — | `front5` (raise) |
-| 6 | `daughter` | 沈小姐 / Miss Shen, the daughter | `vanity` | comb | `vanity` (stare) |
-| 7 | `porter` | 看大门的门房 / The gate porter | `well` | — | `treeSW` (stare) |
-| 8 | `eldest_son` | 大少爷 / The eldest son | `screen` | — | `chestE` (raise) |
-| 9 | `lady_shen` | 沈太太 / Lady Shen | `portraitE` | — | `dinner` (raise) |
-| 10 | `laundress` | 后院洗衣妇 / The manor laundress | `washing` | — | `washing` (back) |
+## 1. The little boy 小少爷
 
-### 1. `little_boy` — 小少爷 (The youngest Shen boy)
+每天傍晚抓一把瓜子，送出去给一个人。 / *Took a handful out to somebody every evening.*
 
-- **What they did:** 自己不爱嗑瓜子，却天天抓一把送去前排给大帽客人。 / Carried roasted seeds daily to the empty front seat for a wide-hat guest.
-- **Begin:** `drawing`
-- **Clue:** 墙上大帽人旁边，画着小小一把瓜子。 / *Chalk lines show a wide hat beside a tiny handful of seeds.*
-- **Clue sound:** clap, tiny crisp seed cracking once, every 5 seconds, by the drawing
+- **Clue** at `drawing` (scrape, very soft, twice, like chalk): 墙上低低的地方，画着个戴大帽子的人。 / *Low on the wall, somebody has drawn a man in a wide hat.*
 
-**Chapter 1:** 他嫌瓜子皮扎嘴从来不嗑，每天傍晚却抓满一把带出屋。 — *He hated biting hard shells, yet scooped a warm handful off the table each dusk.*
+**Chapter 1.** 他不爱嗑瓜子，却天天抓一把。看看他从哪儿拿的。 / *He hates melon seeds. Every evening he took a handful. See where he got them.*
 
-1. **[hidden: `flute`]** 他把小竹笛藏在台后当玩伴，替他找出来。 / *He traded his little reed flute backstage to stay out past dusk. Find it.*
-2. **`dinner` (raise)** 他踮着脚举灯去够堂屋桌上的五香瓜子碗。 / *On tiptoe he reached for the five-spice bowl by the lamp.*
-3. **`well` (stare)** 他先望一眼井口，确认没人看见他鼓鼓的衣兜。 / *He checked the yard well first so nobody saw his full pockets.*
+- `dinner` (raise): 他踮着脚够这只碗。举灯照照。 / *He stood on tiptoe for the bowl. Hold your light over it.*
+- `table` (still): 他在这儿等到没人看他。你也等一等。 / *He waited here until nobody was looking. Wait too.*
+- `flute` (hidden): 他吹笛子，告诉朋友他来了。 / *He played to tell his friend that he was coming.*
 
-> *Sign:* Two fresh black melon seed shells float neatly side by side on the still well water. *(sound: clap (tiny crisp seed crack), close; move: backyard.well rope shifts lightly)*
+**Chapter 2.** 前排有个戴大帽子的人，总是一个人坐着，没人理他。 / *A man in a wide hat sat alone in the front row. Nobody ever gave him anything.*
 
-**Chapter 2:** 每天天擦黑，前排空凳上总孤零零坐着位戴大帽子的客人。 — *Every dusk a quiet guest in a wide bamboo hat sat alone in the empty front row.*
+- `tree` (stare): 头一回，他躲在树后面，只敢看。 / *The first time, he hid behind this and only looked.*
+- `rice` (raise): 他问：死人都有饭吃，叔叔怎么没有？ / *He asked why the dead get rice and this uncle gets none.*
+- `puppets` (stare): 他给朋友剪了个皮影，戴帽子的那个就是。 / *He made his friend a puppet. It is the one with the hat.*
+- `curtain` (back): 朋友吃东西时不爱让人看。转过身去。 / *His friend did not like to be watched while eating. Turn round.*
+- `bells` (strike): 铃一响就该睡了，他跟朋友说了晚安。 / *When they rang for bed, he said good night to him.*
 
-1. **`curtainW` (back)** 小少爷放下瓜子，乖乖背过身不盯着客人吃。 / *He set the seeds down and turned his back politely to wait.*
-2. **`abacus` (strike 3)** 他只给自己留三颗玩，其余全堆在长凳角上。 / *He counted three seeds for himself, and left all the rest on the bench.*
-3. **`alleyLamp` (still)** 他在备弄灯下站住，听见暗座里咔嚓咔嚓嗑瓜子。 / *He waited in the alley listening to soft cracking from the dark seats.*
-4. **`puppet` (stare)** 客人脸总藏在帽檐下，像极了台下无面皮影。 / *He drew the silent hat-guest on his wall, just like the cellar puppet.*
-5. **`rice` (raise)** 他举灯经过祠堂，纳闷大人怎么不请那叔叔吃饭。 / *He asked the hall lamp why grown-ups never gave that uncle a bowl.*
+**Chapter 3.** 要搬走了。他问：往后谁给叔叔送瓜子？替他再去一趟。 / *They are leaving. He asks who will bring the seeds now. Go once more for him.*
 
-> *Sign:* A dry seed cracks crisply in shadow as two neat hulls land beside the altar rice bowl. *(sound: clap (two crisp dry seed cracks), close; move: hall.rice flame dips briefly)*
+- `well` (stare): 他到处找他道别，连井里也看了。 / *He looked for him everywhere, to say goodbye. Even down here.*
+- `gogame` (still): 他在棋盘边留了三颗瓜子。等等看。 / *He left three seeds beside this game. Wait and see.*
+- `portrait` (stare): 他跟每个人都道了别，跟画里的人也是。 / *He said goodbye to everybody, to the pictures too.*
+- **Last moment, `front`:** 举灯照那个空座位。有人在你身边嗑了一粒瓜子，凳子朝你挪近了。 / *Raise your light over the empty seat. A seed cracks beside you. The stool moves closer.*
+  - Seen: The flame dips. The stool on the far side slides a hand's breadth towards you. Two split shells lie on the table that were not there before.
+  - Sound: clap, quiet, close (0.4); then scrape at the stool (0.4). Movement: stage.front1 to front5: one stool slides 12 cm, as in the answer of `table`; new: two shells on the table.
 
-**Chapter 3:** 临搬家坐上车时，小少爷回头问：往后谁给前排那位叔叔抓瓜子？ — *When the family fled, the boy asked who would bring seeds to his friend now.*
+Finished: 你举着灯。有人用嗑瓜子谢了你。 / *You held up the light, and somebody said thank you by eating.*
 
-1. **`figure` (back)** 他背对铜人退出来，手里还攥着最后一把瓜子。 / *He backed past the bronze figure, clutching one last warm handful.*
-2. **`gogame` (still)** 临走前他在假山石桌边停脚，留了三颗好瓜子。 / *He laid three whole seeds beside the black stones before leaving.*
-3. **`bells` (strike 3)** 他轻摇三下铜铃，权当跟院里的朋友道别。 / *He rang the little bells three times to say goodbye to the yard.*
+Not finished: 他还坐在那儿。瓜子壳，都给你留着。 / *He is still sitting there. He saved you the shells.*
 
-**Last moment — `front3` (raise):** 举灯照向前排正中的空座。灯火一暗，你膝头边咔嚓嗑开一粒瓜子，两瓣新壳落上长凳。 / *Raise your lantern at the middle front seat. Your flame dips, a dry seed cracks beside your knee, and two shells drop onto wood.*
+## 2. The nanny 奶娘
 
-- *Seen muted:* Your flame narrows briefly; two freshly split black seed shells drop cleanly onto the lit wood right where nobody sits.
-- *Needs:* sound: clap (single sharp dry melon-seed crack 0.4 m away), then two tiny shell taps · move: yard.front3 lantern dips 30%; new: 2 black shells drop on bench
-- *Finished:* 搬到新宅子后，小少爷还是习惯在门边留一小把瓜子。 / *Even in the new house, the boy leaves a small handful of seeds by the door.*
-- *Unfinished:* 前排正中的空凳上，还有位客人等着黄昏那把瓜子。 / *On the middle front bench, an empty seat is still waiting for dusk.*
+当是小孩过家家，每晚还替他多装一把。 / *Thought it was a game, and gave the boy a handful more.*
 
-### 2. `nanny` — 照看小少爷的奶娘 (The little boy's nanny)
+- **Clue** at `horse` (creak, soft, slow, every 3 seconds): 小孩的脚步跑远了，有个木头东西还在晃。 / *Small feet run off. Something wooden is still swinging.*
 
-- **What they did:** 只当小少爷过家家，每晚顺手多塞一把瓜子。 / Thought the boy's wide-hat friend was make-believe and packed extra seeds nightly.
-- **Begin:** `horse`
-- **Clue:** 木马旁飘着五香味，衣兜早空。 / *Roasted spice lingers beside a rocking horse with empty pockets nearby.*
-- **Clue sound:** rustle, dry seeds poured into a small pocket, every 5 seconds, by horse
+**Chapter 1.** 她天天追着小少爷跑。找找她跑丢的那只鞋。 / *She ran after the boy every evening. Find the shoe she lost.*
 
-**Chapter 1:** 小少爷说起院里戴大帽子的孤单叔叔，她只笑小孩爱编故事。 — *When the boy spoke of a lonely uncle in a wide hat, she laughed and pinched his cheek.*
+- `dinner` (raise): 她就在这儿，往他兜里又添了一把。 / *Here she put one handful more into his pocket.*
+- `shoe` (hidden): 她跑丢的。天一黑，他总跑得比她快。 / *She lost it running. He was always faster in the dark.*
+- `alley` (still): 她站在这儿听着，等他自己回来。 / *She stood here and listened until he came back in.*
 
-1. **[hidden: `shoe`]** 小少爷贪玩把一只小鞋甩在了台后，替她找回。 / *She hunted backstage for the small shoe he kicked off playing. Find it.*
-2. **`dinner` (raise)** 每晚饭后她举灯经过堂屋，总顺手替他多装一把。 / *After dinner she scooped an extra handful of five-spice seeds into his pocket.*
-3. **`tablets` (stare)** 怪的是孩子屋里从没见过壳，她望了望祠堂。 / *Yet no shells ever lay in his room. She stared in the hall.*
+**Chapter 2.** 他回来时，兜总是空的，手总是冰凉的。 / *He came back with empty pockets. His hands were always cold.*
 
-> *Sign:* A dry handful of seeds rattles softly in the dark corridor, then falls utterly quiet. *(sound: rustle (dry seeds poured into cloth pocket); move: living.portraitW shifts slightly)*
+- `washing` (back): 她把他的小袄晾在这儿，闻着像湿草帽。 / *She hung his little coat here. It smelled of wet straw.*
+- `ledgers` (raise): 这个月瓜子多买了一倍。她说孩子在长身体。 / *Twice as many seeds this month. She said the boy was growing.*
+- `zither` (strike): 她弹琴叫他回来。院子里有人拍了拍手。 / *She played this to call him in. Somebody clapped.*
+- `servant` (back): 他给这个也留了一粒。那粒倒还在。 / *He had left this one a seed as well. It was still there.*
+- `puppet` (stare): 小少爷看见它就说：叔叔就长这样。 / *The boy saw this one and said: that is what he looks like.*
 
-**Chapter 2:** 每天他回来兜都空了，笑嘻嘻说叔叔最夸沈家五香瓜子香。 — *Each evening he returned with empty pockets and said the uncle liked five-spice best.*
+**Chapter 3.** 搬走那天挪开前排的桌子，壳全在底下，一片不少。 / *On the last day they moved the front table. Every single shell lay under it.*
 
-1. **`washing` (back)** 她在后院背对晾杆挂袄，觉出衣兜凉丝丝的。 / *She hung his coat in the yard, noticing the pocket lining smelled cold.*
-2. **`ledgers` (raise)** 管家举灯对账直嘀咕，这个月瓜子钱翻了一倍。 / *The steward complained their melon-seed bill had doubled in one month.*
-3. **`sluice` (strike 3)** 她敲三下地窖铁轮驱耗子，以为全叫老鼠搬走了。 / *She tapped the cellar wheel checking for rats that might steal the seeds.*
-4. **`vanity` (stare)** 她在太太镜前自责，怕自己惯坏了小少爷嘴馋。 / *She asked Lady Shen's mirror if she had spoiled the child too much.*
-5. **`servantBoy` (back)** 搬家那天才扫出前排凳底那堆壳，她背对纸童发呆。 / *Then on packing day she saw the mountain of shells under the front bench.*
+- `front` (raise): 壳就在这底下。每一把，都是她亲手装的。 / *Look where they lay. She had packed every handful herself.*
+- `drawer` (stare): 她来这儿，想找点能睡着的药。 / *She came here for something to help her sleep.*
+- `sleeper` (back): 她该告诉老爷的。她从床边走了过去。 / *She should have told the master. She walked past his bed.*
+- **Last moment, `table`:** 站在桌边别动。你身后，有人在往一只小兜里装瓜子。 / *Stand still by the table. Behind you, a small pocket is being filled.*
+  - Seen: The stool beside you is pushed back, as for a child who gets up. When you turn round, two shells lie where you stood.
+  - Sound: rustle twice, close behind (0.6); then scrape at the stool. Movement: stage.table1 to table4: the stool of the answer `table`; new: two shells on the ground.
 
-> *Sign:* Your lantern dims; a neat little pile of split black shells rests right against the paper boy's feet. *(sound: rustle (dry shells sifting across stone); move: hall.servantBoy turns 4 deg)*
+Finished: 有人在你身后装满了一只兜。看看你自己的。 / *Somebody filled a pocket behind you. Look into yours.*
 
-**Chapter 3:** 她这才魂飞魄散：这一个月每晚多装那把瓜子，全喂给了前排空座。 — *She had not been humoring a child's game—she had been feeding the empty row every night.*
+Not finished: 还多出来一把。她不知道该给谁。 / *There is one handful left over. She does not know whom to give it to.*
 
-1. **`needle` (raise)** 她在药房举灯抖着手，把装瓜子的布袋扔了。 / *Her fingers shook beside the silver needle as she threw out the seed pouch.*
-2. **`blank` (stare)** 她盯着无名碑心惊，亏得小少爷天天客客气气。 / *She stared at the blank grotto stone, realizing how polite her boy had been.*
-3. **`sleeper` (back)** 她背对老爷门窗发誓，永远不提自己多抓过瓜子。 / *She never told Old Master Shen how many evenings she had packed extra.*
+## 3. The cook 厨子
 
-**Last moment — `table3` (still):** 静静站在三号院桌旁。身后响起哗啦一声抓瓜子装兜，两瓣嗑净的空壳轻飘飘落到你鞋尖前。 / *Stand still by table three. Dry seeds pour into an unseen pocket behind you, and two empty hulls drop by your toes.*
+只管多炒一锅，从没问过是谁吃的。 / *Roasted a bigger pan and never asked who ate them.*
 
-- *Seen muted:* A shadow beside your hip lifts smoothly as if tucking seeds into a sleeve; two fresh black shells drop onto the dark stone by your foot.
-- *Needs:* sound: rustle (handful of seeds poured 600 ms), then two crisp dry shell taps (clap soft) · move: yard.table3 stool shifts 4 cm
-- *Finished:* 往后小少爷出门前，奶娘总要把他两边衣兜翻个底朝天。 / *The nanny checks every corner of the boy's pockets before he steps outside now.*
-- *Unfinished:* 三号院桌旁，那多装的一把五香瓜子还在暗处等着。 / *By the third yard table, an extra handful of seeds is still waiting in the dark.*
+- **Clue** at `dinner` (rustle, dry and light, every 4 seconds, like seeds in a pan): 有股热热的八角香，桌边却没有人。 / *It smells of warm anise. Nobody is at the table.*
 
-### 3. `cook` — 灶房老厨子 (The manor cook)
+**Chapter 1.** 她三天炒一回瓜子。找找她扇火用的扇子。 / *She roasted seeds every third day. Find the fan she used for the fire.*
 
-- **What they did:** 连小少爷发烧卧床那几天瓜子照样少，他也没往深处想。 / Blamed the boy for missing seeds even while the boy stayed sick in bed.
-- **Begin:** `dinner`
-- **Clue:** 黑漆桌六碗旁，飘着新炒五香瓜子香。 / *Five-spice roast drifts over six bowls laid on dark lacquer.*
-- **Clue sound:** scrape, dry seeds stirred in iron pan, every 5 seconds, at dinner table
+- `well` (stare): 她在这儿涮炒锅里的盐。 / *She washed the salt out of her pan here.*
+- `rice` (raise): 每锅的头一把，都先供在这儿。 / *The first handful of each pan went to the dead, here.*
+- `fan` (hidden): 她拿它扇火，扇面上一股八角味。 / *She fanned the fire with it. It smells of anise.*
 
-**Chapter 1:** 每隔三天，他就要新炒两斤五香瓜子摆在堂屋桌上。 — *Every third afternoon he roasted two fresh catties of five-spice melon seeds.*
+**Chapter 2.** 小少爷着凉躺了四天。那碗瓜子，照样天天早上见底。 / *The boy was in bed with a cold for four days. The bowl was still empty each morning.*
 
-1. **`front1` (raise)** 他举灯过前排还打趣，说小少爷嗑瓜子比大人还快。 / *He joked by the yard benches that the boy ate like a man.*
-2. **`drum` (strike 3)** 他轻敲三下鼓边，喊小少爷进屋洗手吃饭。 / *He tapped the drum edge three times calling the boy in to wash.*
-3. **`well` (stare)** 他在井边涮炒锅盐水，笑着摇了摇头。 / *He rinsed his roasting salt at the well and shook his head smiling.*
+- `horse` (back): 她给他送粥。他睡着了，这个却在动。 / *She took him his porridge. He was asleep, and this was moving.*
+- `abacus` (strike): 她叫伙计们再算一遍。不是他们拿的。 / *She made the clerks count again. It was none of them.*
+- `alley` (still): 她在这儿站了一整夜，想抓那个贼。 / *She stood here one whole night to catch the thief.*
+- `trunk` (back): 她下来取炭，听见背后有人在嚼东西。 / *She came down for coal. Somebody was chewing behind her.*
+- `portrait` (stare): 那一夜没人从她面前过。醒着的只有画里的人。 / *Nobody had come past her that night. Only these were awake.*
 
-> *Sign:* A thin line of dry salt crystals forms around the well curb, tasting faintly of five-spice. *(sound: rustle, dry pan-roasted seeds shifting; move: backyard.well winch stays still; lantern dims 15%)*
+**Chapter 3.** 她没有问是谁，只是往后多炒了一锅。 / *She never asked who it was. She roasted a bigger pan.*
 
-**Chapter 2:** 可小少爷着凉卧床整整四天没出门，桌上瓜子每晚照样少一把。 — *Then the boy caught a cold and stayed in bed four days—yet the bowl still sank each night.*
+- `front` (raise): 到后来，她干脆自己把碗端到这儿。 / *In the end she carried the bowl out here herself.*
+- `drawer` (stare): 八角原先就放在这一格。他爱吃味重的。 / *The anise used to lie in here. He liked it strong.*
+- `chimes` (strike): 敲三下，就像叫人来吃饭。 / *Strike three times, as one calls people to eat.*
+- **Last moment, `dinner`:** 举灯照那碗瓜子。一把，又一把，碗慢慢浅了下去。旁边没有人。 / *Raise your light over the seeds. They sink, one handful after another, and nobody is there.*
+  - Seen: The seeds in the bowl sink in three steps, and the little heap of shells beside it appears. Then the sixth stool is pushed back.
+  - Sound: rustle three times (0.5), 900 ms apart; then scrape at living.stool6. Movement: living.seeds sinks 1 cm three times, living.shells is hidden first and shown at the end, living.stool6 slides back.
 
-1. **`horse` (back)** 送白粥进孩子房，小少爷盖着被睡得死沉。 / *Bringing plain rice porridge to the nursery, he saw the boy fast asleep.*
-2. **`ledgers` (raise)** 他举灯核厨房水牌，天天实打实少了一大捧。 / *He checked the pantry slate in the counting room: a full bowl gone nightly.*
-3. **`alleyLamp` (still)** 他在备弄灯下守了一阵，怀疑是下人偷嘴吃。 / *He stood still in the alley suspecting the servants were sneaking snacks.*
-4. **`abacus` (strike 3)** 他气呼呼在算盘上连打三下，怪伙计瞎算账。 / *He argued over the seed count with the clerks, clicking three loud beads.*
-5. **`trunk` (back)** 下台拿炭时，他背对立箱瞥见地上一圈瓜子壳。 / *Below stage he saw empty seed shells scattered by the tall trunk.*
+Finished: 你还没数到三，碗就空了。 / *The bowl was empty before you could count to three.*
 
-> *Sign:* Dry shells crunch once sharply on the dark cellar stone behind your heel. *(sound: clap (crunch of dry shells underfoot behind you); move: cellar.trunk lid stays still; lantern flickers)*
+Not finished: 锅还是热的。她把你那份也炒上了。 / *The pan is still warm. She has made enough for you, too.*
 
-**Chapter 3:** 他懒得细究小少爷卧床时谁抓的瓜子，索性每回多炒半斤。 — *Rather than ask who took them while the boy slept, he just roasted a bigger batch.*
+## 4. The steward 管家
 
-1. **`drawer` (stare)** 他盯着药屉抓了把八角，预备再炒一大锅。 / *He fetched star anise from the apothecary drawer to spice the next pan.*
-2. **`chimes` (strike 3)** 敲响三声石磬，暗洞里竟回出三声磕瓜子响。 / *Passing the grotto stones he heard dry cracking echo back three times.*
-3. **`servantGirl` (back)** 他背对纸丫鬟退出祠堂，发誓往后再不炒五香瓜子。 / *He backed past the hall paper maid, swearing he would never roast seeds again.*
+写了「别给小少爷」，却天天把碗添满。 / *Wrote that the boy should have none, and filled the bowl.*
 
-**Last moment — `table4` (still):** 静静站在四号院桌旁。冷夜里忽飘起五香热气，一只瓷碟自己滑近桌边，啪嗒落满空瓜子壳。 / *Stand still beside yard table four. Warm five-spice drifts in the freezing air as a porcelain saucer scrapes close and fills with empty shells.*
+- **Clue** at `tablets` (rustle, one sheet, every 4 seconds): 一排老名字中间，有张纸条在响。 / *Among the old names, a slip of paper is rustling.*
 
-- *Seen muted:* A small white porcelain dish slides two inches across the dark tabletop toward your lantern as empty black shells pile silently inside it.
-- *Needs:* sound: scrape (porcelain saucer sliding 500 ms), then quiet shower of dry shells (rustle) · move: yard.table4 saucer slides 5 cm toward player
-- *Finished:* 走那天，老厨子把刚炒好的两斤瓜子全丢在冷铁锅里没动。 / *The cook left two full catties of roasted seeds sitting cold in the kitchen wok.*
-- *Unfinished:* 四号院桌上，那只白瓷碟还在自己添满空瓜子壳。 / *On the fourth yard table, a saucer is still filling up with empty shells.*
+**Chapter 1.** 他写过：五香瓜子二斤，别给小少爷。找找他盖的印。 / *He wrote: two pounds of seeds, none for the boy. Find the seal he put under it.*
 
-### 4. `steward` — 老管家 (The old steward)
+- `clock` (strike): 每天钟敲三下，他就去添瓜子。 / *Every day at the third stroke he filled the bowl.*
+- `seal` (hidden): 买瓜子的条子他也盖印。他是个仔细人。 / *He sealed a slip about melon seeds. He was a careful man.*
+- `table` (still): 他坐在这儿找瓜子壳，一片也没找着。 / *He sat here and looked for shells. He found not one.*
 
-- **What they did:** 写下「别给小少爷」的趣条，却天天照旧添满瓜子碗。 / Wrote a joking note to keep seeds from the boy, yet refilled daily.
-- **Begin:** `tablets`
-- **Clue:** 黑牌位旁账条轻动，带着五香八角味。 / *A market slip flutters near dark tablets, smelling of star anise.*
-- **Clue sound:** rustle, small grocery paper tag, every 5 seconds, by tablets
+**Chapter 2.** 他把瓜子罐锁到高处。第二天早上，盖子开着。 / *So he locked the jar away, high up. In the morning the lid was off.*
 
-**Chapter 1:** 他在采买账条上笑着写：五香瓜子二斤，别给小少爷。 — *He wrote on the market tag: five-spice melon seeds, two catties—keep from the little boy.*
+- `brush` (stare): 罐子就锁在这张桌子上头。锁没有人动过。 / *The jar stood above this desk. Nobody had touched the lock.*
+- `horse` (back): 他去看小少爷。那么高，孩子够不着。 / *He looked in on the boy. He could never reach that high.*
+- `bells` (strike): 他摇铃叫来下人，一个个骂了一遍。 / *He rang for the servants and scolded all of them.*
+- `puppet` (stare): 他在这儿找到了瓜子壳，排得整整齐齐。 / *Down here he found shells, set in a neat row.*
+- `servant` (back): 他挨个问过。最后连这两个也问了。 / *He asked everybody. In the end he even asked these two.*
 
-1. **[hidden: `seal`]** 他给瓜子采买条盖了小铜印，去台后找出来。 / *He stamped the grocery slip with his small brass seal. Find it backstage.*
-2. **`clock` (strike 3)** 每天申时座钟响三下，他就把新炒的瓜子摆上桌。 / *Every afternoon at three chimes he set the fresh bowl beside the clock.*
-3. **`front2` (raise)** 他举灯照前排，纳闷院里一向扫得干干净净。 / *He shone his lamp in the yard, pleased how clean the benches looked.*
+**Chapter 3.** 从此他不再锁了。它来拿瓜子，总比来拿别的好。 / *After that he left it open. Better it comes for seeds than for something else.*
 
-> *Sign:* A folded yellow market slip slides out from under the second bench, stained dark with oil. *(sound: rustle, crisp grocery tag sliding on stone; move: yard.front2 bench shadow twitches)*
+- `front` (raise): 头一把，是他自己放到这桌上的。 / *He put the first handful on the table for it himself.*
+- `dressing` (back): 他不想知道来的是谁，就背过身去。 / *He did not want to know who came. He turned away.*
+- `drawer` (stare): 他又买了八角，没写是给谁买的。 / *He bought more anise and wrote no name for it.*
+- **Last moment, `ledgers`:** 举灯照最高那一格。上面有人嗑了一粒瓜子，停下来，等你走开。 / *Raise your light to the top shelf. Somebody up there cracks a seed, and waits for you to go.*
+  - Seen: One account book on the top row slides a finger's width out of the wall, as if somebody behind it wanted to see. It stays like that.
+  - Sound: clap, quiet, from above (0.35); 1.2 s nothing; scrape, short. Movement: one counting.account_6_* slides 3 cm out.
 
-**Chapter 2:** 他故意把瓜子罐锁上账房高架，可第二天早上盖子还是敞着。 — *He locked the melon-seed jar high on the counting shelf—yet by morning the lid sat off.*
+Finished: 它等你走了，才接着吃。 / *It waited until you had gone. Then it went on eating.*
 
-1. **`brush` (stare)** 他盯着高架和账笔发愣，六岁小孩怎么够得着。 / *No six-year-old could reach the top shelf beside the clerks' brushes.*
-2. **`washing` (back)** 他在后院背对晾杆摇头，不肯信鬼也嗑瓜子。 / *He turned his back on the yard line, unwilling to blame ghosts for snacks.*
-3. **`bells` (strike 3)** 他摇铃三下把丫鬟全骂了一顿，怪她们手脚不干净。 / *He rang three times to scold the maids for sneaking five-spice seeds.*
-4. **`puppet` (stare)** 下台一看，木桌角整整齐齐码着一小堆空壳。 / *Down in the cellar he stared at empty shells stacked neatly by the table.*
-5. **`passageLamp` (still)** 他在暗道灯下僵住，听见黑处有人慢悠悠嗑瓜子。 / *He froze behind the altar hearing somebody crack seeds slowly in the dark.*
+Not finished: 罐子开着。这回少的，不是瓜子了。 / *The jar is open. It is not the seeds that are missing now.*
 
-> *Sign:* Three crisp seed-cracks echo in a polite rhythm from the empty stage direction. *(sound: clap (3 neat dry cracks, spaced 400 ms apart); move: hall.passageLamp flame dips once)*
+## 5. The maid with the broom 扫院子的丫鬟
 
-**Chapter 3:** 打那以后他再不锁瓜子罐了，心想它肯嗑瓜子，总比找别的强。 — *He left the jar unlocked after that—better it take seeds than look for something else.*
+天天早上把瓜子壳扫掉，谁也没告诉。 / *Swept up the shells every morning and told nobody.*
 
-1. **`needle` (raise)** 他去药房举灯挑最好的八角，专炒香瓜子。 / *He checked the apothecary spices by lamp, buying the sweetest star anise.*
-2. **`dressing` (back)** 他留了小包瓜子在假山暗镜旁，背身退出来。 / *He backed out of the grotto mirror alcove with a fresh paper packet.*
-3. **`treeE` (stare)** 他盯着黑院树影，直到暗处又响起咔嚓声才走。 / *He stared into the dark yard until the slow cracking began again.*
+- **Clue** at `alleyLamp` (scrape, soft, long, twice, then a pause): 窄窄的地方，有人就着一点灯火在扫地。 / *Somebody is sweeping, in a narrow place, by very little light.*
 
-**Last moment — `chestW` (still):** 静静站在西侧戏箱旁。关死的箱盖里头哗啦滚过一把瓜子，接着慢悠悠咔嚓、咔嚓、咔嚓嗑了三颗。 / *Stand still beside the west costume chest. Inside the shut wood, roasted seeds spill softly—then crack one, two, three in slow rhythm.*
+**Chapter 1.** 天天早上，前排一张桌子底下都有新瓜子壳。她没跟人说。 / *Every morning fresh shells lay under one front table. She told nobody.*
 
-- *Seen muted:* The heavy chest lid stays latched tight, yet three tiny black seed husks slip out through the front keyhole onto the floor.
-- *Needs:* sound: rustle (seeds inside wood box), then 3 slow crisp cracks (clap soft, 500 ms apart) · move: stage.chestW lid shivers 1 cm
-- *Finished:* 老管家那张「别给小少爷」的账条还留在堂屋里。 / *The steward's grocery slip still hangs in the hall: keep from the little boy.*
-- *Unfinished:* 西侧戏箱里头，还有人在慢悠悠嗑五香瓜子。 / *Inside the west costume chest, someone is still cracking five-spice seeds.*
+- `front` (raise): 壳就在这儿，一粒粒都嗑成整齐的两半。 / *This is where she found them, each split clean in two.*
+- `portrait` (stare): 她先看看屋里有没有人瞧见她的簸箕。 / *She looked whether anybody indoors had seen her dustpan.*
+- `washing` (back): 她把壳倒在屋后，转身就走。 / *She threw them out behind the house and turned away.*
 
-### 5. `sweeping_maid` — 扫院子的粗使丫鬟 (The yard sweeping maid)
+**Chapter 2.** 有一夜，满院子都是水。那堆壳却是干的。 / *One night the whole yard stood under water. The shells were dry.*
 
-- **What they did:** 天天从前排空凳底下扫出新瓜子壳，怕惹麻烦全推给耗子。 / Swept fresh shells from under the front bench daily and blamed field mice.
-- **Begin:** `alleyLamp`
-- **Clue:** 备弄灯边倚着竹帚，卡着黑壳。 / *A bamboo broom rests by a dim wick, stuck with black shells.*
-- **Clue sound:** scrape, bamboo broom sweeping dry shells, every 5 seconds, by alley lamp
+- `tree` (stare): 水一直淹到这个花盆。她记得清楚。 / *The water came up to this pot. She remembers it well.*
+- `abacus` (strike): 她向伙计讨老鼠药，他们光是笑。 / *She asked the clerks for rat poison. They only laughed.*
+- `dinner` (raise): 小少爷在这儿抓了一把，冲她笑了笑。 / *The boy took his handful here and smiled at her.*
+- `trunk` (back): 这底下也有壳。她没敢回头看。 / *There were shells down here, too. She did not look round.*
+- `tablets` (stare): 她在这儿求祖宗保佑她换一户人家。 / *She asked here for a place in another house.*
 
-**Chapter 1:** 每天一早扫院子，前排正中空凳底下总堆着一小撮新瓜子壳。 — *Every dawn she found a neat little cone of cracked shells under the centre front bench.*
+**Chapter 3.** 最后一天她没有扫，想让别人也看一看。 / *On the last day she left them lying, so that somebody else would see.*
 
-1. **`front3` (raise)** 她举灯照三号凳底，每瓣壳都嗑得整整齐齐。 / *She shone her lamp under seat three—every shell was split clean in half.*
-2. **`portraitW` (stare)** 她先瞄一眼堂屋画像，确认没人看见簸箕里的壳。 / *She glanced inside the hall to be sure nobody saw her dustpan.*
-3. **`curtainE` (back)** 耗子咬壳只会咬成碎渣，她背对戏幕不敢细想。 / *Field mice gnaw shells to dust; she turned away and stayed silent.*
+- `gong` (strike): 她敲了一下，好叫大家都出来看。 / *She struck it once, so that they would all come out.*
+- `drawing` (raise): 小少爷早就画下来了：桌子、帽子、瓜子壳。 / *The boy had drawn it all: the table, the hat, the shells.*
+- `gogame` (still): 谁也没说话。她躲在这儿，等到动身。 / *Nobody said a word about it. She waited here until they left.*
+- **Last moment, `curtain`:** 背对大红幕布。身后有把扫帚扫过来，扫到你脚跟，停了。 / *Turn your back on the curtain. A broom sweeps towards you and stops at your heels.*
+  - Seen: The hem of the curtain moves in three pushes, each nearer. When you look down, a neat little heap of shells lies against your heels.
+  - Sound: scrape three times, each 0.6 m nearer and louder (0.3, 0.45, 0.6); then nothing. Movement: stage.curtainW or curtainE swings 5, 8 and 12 degrees; new: a small heap of shells on the boards.
 
-> *Sign:* Behind you, dry broom straws brush across stone once as though someone swept your footprints away. *(sound: scrape (one short bamboo-broom sweep behind player); move: stage.curtainE hem lifts slightly)*
+Finished: 有人一直扫到你脚跟，扫得干干净净。 / *Somebody swept up to your heels, and very neatly.*
 
-**Chapter 2:** 落大雨那晚满院积水，唯独前排凳底那撮瓜子壳干干爽爽。 — *On rainy nights the yard flooded—yet the shells under seat three stayed bone dry.*
+Not finished: 天快亮了。总得有人来扫。 / *It is getting light. Somebody will have to sweep.*
 
-1. **`well` (stare)** 她望着井口发愣，一顶大斗笠正好替人挡雨。 / *She stared down the well, realizing a wide hat keeps rain off dry shells.*
-2. **`abacus` (strike 3)** 她去账房敲算盘讨药，硬把这事全赖给野耗子。 / *She begged the clerks for rat poison just to have an excuse.*
-3. **`dinner` (raise)** 堂屋里正碰见小少爷举着一把瓜子高高兴兴出门。 / *In the hall she saw the little boy smiling with a fresh handful.*
-4. **`trunk` (back)** 台下梯子档上也落着壳，她背对立箱不敢下去。 / *She backed away from the cellar hatch where shells trailed down the ladder.*
-5. **`tablets` (stare)** 她在祠堂盯着牌位默祷，只盼老爷早日搬离这宅。 / *She prayed at the hall altar that the family would move before winter deepened.*
+## 6. The daughter 小姐
 
-> *Sign:* A dry neat mound of black shells forms under the altar table right as your lantern dips. *(sound: rustle (dry shells heaped together), quiet; move: lantern dips 20% for 500 ms)*
+在楼上看见了，却只是笑了笑。 / *Saw it from her window, and only smiled.*
 
-**Chapter 3:** 搬家那天她终于没去扫那撮壳，满宅上下这才看清凳底堆成了山。 — *On the day they fled she finally left the heap unswept—and the whole house saw it.*
+- **Clue** at `vanity` (scrape, a stool, once; then rustle): 有人正照着镜子，忽然急急忙忙站了起来。 / *Somebody sat before a glass, and got up in a hurry.*
 
-1. **`figure` (back)** 她把竹扫帚丢在药房门口，背身再没回头。 / *She left her broom by the apothecary and turned away forever.*
-2. **`chimes` (strike 3)** 三声石磬清响，像一把瓜子壳哗啦撒落青石。 / *Three stone notes sounded like shells pattering down on dry stone.*
-3. **`puppets` (stare)** 她望了眼空孩子房，庆幸小少爷已稳稳上了车。 / *She glanced into the empty nursery, glad the boy was safe in the carriage.*
+**Chapter 1.** 她在楼上看见弟弟对着空座位鞠躬，手里的梳子都掉了。 / *From upstairs she saw her brother bow to an empty seat. She dropped her comb.*
 
-**Last moment — `front5` (raise):** 举灯照向五号前座。凳底下忽响起竹帚扫地声，一堆新嗑的瓜子壳唰地推到你靴尖前。 / *Raise your lantern over front seat five. Unseen broom straws scrape beneath the wood, pushing a fresh heap of cracked shells against your boots.*
+- `comb` (hidden): 梳子从窗口掉下来，没人敢给她送回去。 / *It fell from her window. Nobody dared to bring it back.*
+- `table` (still): 他每次都先在这儿站住，把衣裳理一理。 / *He always stopped here first and made himself tidy.*
+- `zither` (strike): 她弹琴给他听。他说叔叔也爱听。 / *She played for him. He said his friend liked it, too.*
 
-- *Seen muted:* Under your lifted flame, dry black melon-seed shells slide out cleanly from beneath the fifth front bench in a neat sweep up to your toes.
-- *Needs:* sound: scrape (crisp bamboo broom sweeping stone 900 ms), then dry shell rustle · move: yard.front5 bench shifts 2 cm; new: shell heap pushes out to boots
-- *Finished:* 打那以后，扫院丫鬟见着整整齐齐的瓜子壳，再不赖给耗子了。 / *The sweeping maid never blames field mice when she finds clean shells now.*
-- *Unfinished:* 五号前排凳底下，那堆干瓜子壳还在越堆越高。 / *Under the fifth front seat, a dry pile of shells is still growing.*
+**Chapter 2.** 那天傍晚，瓜子一粒一粒少了。弟弟离得有十步远。 / *One evening the seeds went one by one. Her brother stood ten steps away.*
 
-### 6. `daughter` — 沈小姐 (Miss Shen, the daughter)
+- `alley` (still): 她跑下楼，跑到这儿就不敢再走了。 / *She ran down, and got no further than this.*
+- `portrait` (stare): 她问是不是来了亲戚。画里这些人都没来。 / *She asked whether a relative had come. None of these had.*
+- `robes` (back): 她来这儿找一顶大帽子，没有找到。 / *She looked for a wide hat here. There was none.*
+- `ledgers` (raise): 她问伙计谁住在这儿。他们说没有客人。 / *She asked the clerks who was staying. Nobody was, they said.*
+- `puppets` (stare): 弟弟剪了个戴帽子的人。你仔细看看。 / *Her brother had cut out a man in a hat. Look closely.*
 
-- **What they did:** 楼上见弟弟对空凳送瓜子，只当玩闹没说。 / Watched her brother talk to an empty seat from upstairs and smiled without telling.
-- **Begin:** `vanity`
-- **Clue:** 妆镜旁摆着木梳，小姐曾俯窗望过前院。 / *A wooden comb rests where a sister watched the yard.*
-- **Clue sound:** clap, gentle window-rail tap, every 5 seconds, at the vanity
+**Chapter 3.** 从此她不让弟弟出去。瓜子还是天天少。 / *She kept him indoors after that. The seeds went all the same.*
 
-**Chapter 1:** 她趴在二楼绣窗往下瞧，天天看见小弟捧着瓜子走向前排。 — *From her upstairs window she saw her six-year-old brother walk out to the front row.*
+- `bells` (strike): 天还没黑，她就摇铃叫弟弟进屋。 / *She rang for him every evening, before it grew dark.*
+- `gogame` (still): 她躲在这儿听。有人在吃，不慌不忙的。 / *She hid here and listened. Somebody was eating, quite calmly.*
+- `door` (strike): 她敲了敲门，求它回家去。你也敲一敲。 / *She knocked and asked it to go home. Knock, as she did.*
+- **Last moment, `vanity`:** 看着镜子。你身后，有个戴大帽子的人客客气气鞠了一躬。 / *Look into the glass. Behind you a man in a wide hat bows, as one does to a friend's sister.*
+  - Seen: The cloth slips from the mirror. In the glass a wide hat sinks slowly behind your shoulder and comes up again. When you turn, only the bed curtain moves.
+  - Sound: rustle at the cloth (0.5); then silence for 1 s. Movement: lady.dressing_table.mirror_cloth opens, lady.bed.curtainE opens a hand's breadth; new: one dark picture of a hat in the glass. Without it: only the cloth and the curtain.
 
-1. **[hidden: `comb`]** 她探窗看弟弟时掉了木梳，去台后找出来。 / *She dropped her wooden comb leaning out over the stage roof. Find it.*
-2. **`table2` (still)** 她看小弟在院桌旁停脚，客客气气朝空凳鞠躬。 / *She watched him pause by the yard bench, bowing politely to empty air.*
-3. **`zither` (strike 3)** 她笑着轻拨三下琴，只当小弟一个人玩得开心。 / *She plucked three soft notes from her room, smiling at his pretend friend.*
+Finished: 他在镜子里向你鞠躬。你差一点就还了礼。 / *He bowed to you in the glass. You nearly bowed back.*
 
-> *Sign:* A dry seed shell arcs lightly out of shadow and taps the zither board once. *(sound: clap (tiny shell tap on hollow wood); move: stage.zither hums faintly)*
+Not finished: 他还在楼下等着，想认识认识你。 / *He is waiting downstairs. He would like to be introduced.*
 
-**Chapter 2:** 有天傍晚她亲眼看见长凳上的瓜子一粒粒少了，可小弟明明站在十步外。 — *One twilight she saw the seeds vanish off the wood—yet her brother stood ten steps back.*
+## 7. The porter 门房
 
-1. **`portraitW` (stare)** 她盯着堂屋画像发懵，怀疑自己绣花绣花了眼。 / *She stared down into the hall, afraid she had imagined moving shadows.*
-2. **`ledgers` (raise)** 她举灯问账房来没来亲戚，伙计说院里压根没人。 / *She asked the clerks if an uncle was staying; they swore nobody sat outside.*
-3. **`sluice` (strike 3)** 台下水轮哗哗响着雨，凳上那道影却淋不着雨。 / *Rain rattled the cellar sluice while something beneath the brim still sat dry.*
-4. **`robesW` (back)** 她背对戏服走回楼上，怕吓着太太便没声张。 / *She turned away from the stage costumes, deciding not to frighten Mother.*
-5. **`puppets` (stare)** 她盯见弟弟箱里多出个戴大帽子的皮影，心头一凛。 / *She checked her brother's puppets and found one wearing a wide paper hat.*
+为了小少爷，院门总留着不闩。 / *Left the yard gate open for the boy.*
 
-> *Sign:* Behind the little screen, a wide-hat silhouette raises a tiny hand to its mouth as if cracking a seed. *(sound: clap (tiny crisp crack behind puppet cloth); move: child.puppets candle glows briefly)*
+- **Clue** at `well` (drip, slow; and once in a while a small clap): 湿漉漉的石头上有几片干壳，下面水很深。 / *Dry shells lie in the wet, beside deep water.*
 
-**Chapter 3:** 往后天一擦黑她就拉小弟回楼上，可堂屋桌上的瓜子还是天天少。 — *She called her brother upstairs every dusk—yet seeds still vanished from the hall.*
+**Chapter 1.** 他疼小少爷，院门总留着不闩，好让他出去玩。 / *He was fond of the boy, and left the yard gate open so that he could play.*
 
-1. **`needle` (raise)** 她举灯看着发颤的手指，还是没敢告诉父母。 / *Her embroidery fingers pricked red by the apothecary light; she stayed silent.*
-2. **`gogame` (still)** 她在假山石桌边站定，听着空院里细碎的咔嚓声。 / *She waited by the grotto stone board, listening to the empty yard below.*
-3. **`doorOut` (strike 3)** 她轻叩三下出将门，小声求那位客人早些回去。 / *She knocked thrice at the stage exit, whispering for the guest to go home.*
+- `drum` (strike): 天一黑他就敲鼓，小少爷听见就回来。 / *He beat this when it grew dark, and the boy came in.*
+- `alley` (still): 然后他在这儿喝茶，再没往心里去。 / *Then he drank his tea here and thought no more of it.*
+- `coffin` (strike): 他巡夜总先敲敲这儿，老习惯了。 / *On his round he always knocked here first. An old habit.*
 
-**Last moment — `vanity` (stare):** 盯住梳妆镜。你影后头，一顶宽檐大帽朝空矮凳客气一欠身，桌上落了两瓣黑瓜子壳。 / *Stare into the mirror. Behind your reflection, a wide-brimmed hat bows politely beside a small empty stool and leaves two black shells.*
+**Chapter 2.** 有天他闩得早。有人敲门，是从院子里头敲的。 / *One evening he barred it early. Somebody knocked, from inside the yard.*
 
-- *Seen muted:* The mirror cloth lifts slightly; in the dark glass a broad hat silhouette inclines toward a small stool before vanishing, leaving two shells on the wood.
-- *Needs:* sound: rustle (cloth stir), then two crisp dry shell clicks (clap soft) on lacquer · move: lady.dressing_table.mirror_cloth lifts briefly
-- *Finished:* 从那以后，天一擦黑沈小姐再不许小弟独自靠近空窗。 / *Miss Shen never lets her little brother sit near an empty window at dusk.*
-- *Unfinished:* 太太的镜子里，那顶大帽还在朝空矮凳欠身。 / *In the lady's mirror, a wide hat is still bowing to an empty stool.*
+- `dinner` (raise): 他赶紧找小少爷。孩子好好地坐在这儿吃饭。 / *He looked for the boy. The boy was sitting here, eating.*
+- `abacus` (strike): 他问还有谁在外头。伙计们一个不少。 / *He asked who was still outside. The clerks were all in.*
+- `servant` (back): 他把人都数了一遍，连这两个也数了。 / *He counted everybody. He counted these two as well.*
+- `drawing` (raise): 第二天他看见这画。大帽子离房子又近了。 / *In the morning he saw this. The hat was nearer the house.*
+- `puppet` (stare): 台底下他也找过了，只有它在。 / *He searched below the stage as well. Only this one was here.*
 
-### 7. `porter` — 看大门的门房 (The gate porter)
+**Chapter 3.** 从此他夜夜闩门，却不知道把它关在了哪一边。 / *He has barred it every night since. He never knew which side it was on.*
 
-- **What they did:** 为了方便小少爷拿瓜子玩，头更前一直留着院门没插闩。 / Left the inner gate unlatched till first bell so the boy could bring seeds.
-- **Begin:** `well`
-- **Clue:** 湿井沿撒着干瓜子壳，院门闩却没插紧。 / *Dry shells scatter across wet well stone near an unlatched gate.*
-- **Clue sound:** creak, unlatched wooden courtyard gate, every 5 seconds, by well
+- `door` (strike): 它就是这么敲的。三下，很客气。 / *This is how it knocked. Three times, and very politely.*
+- `sleeper` (back): 他跟老爷说一切平安，转身就走。 / *He told the master that all was well, and went quickly.*
+- `lamp` (still): 他把灯都灭了，只留这一盏。在旁边站一会儿。 / *He put out every light but this one. Stand by it.*
+- **Last moment, `tree`:** 盯着那棵小树。大门那边客客气气敲了三下。然后，门闩自己拉开了。 / *Stare at the little tree. Three polite knocks come from the gate. Then the bolt is drawn back.*
+  - Seen: The branches bend aside, as when somebody brushes past on the way to the gate, and swing back. Your flame leans the same way.
+  - Sound: knock (n 3, 0.6) from the gate; 1 s nothing; scrape, long (0.5), from the gate. Movement: the tree in its pot turns 8 degrees and back; the lantern dips to 60 percent. The gate itself stays shut, the game needs it.
 
-**Chapter 1:** 他疼小少爷，每天天擦黑才肯关院门，方便孩子跑出来玩。 — *Soft-hearted toward the six-year-old, he left the courtyard latch loose until dusk.*
+Finished: 门闩拉开了。你没敢看是谁走了出去。 / *The bolt was drawn. You did not look who went through.*
 
-1. **`front1` (raise)** 小少爷笑着捧瓜子跑过前排时，他举灯替他照路。 / *He shone his lamp across the seats when the boy ran past laughing.*
-2. **`coffin` (strike 3)** 插外门前他先敲三下祠堂木，照例巡过一遍。 / *He tapped wood thrice checking the hall door before bolting the outer gate.*
-3. **`sleeper` (back)** 他觉着高墙深院出不了岔子，背身去喝茶了。 / *He figured no harm could come inside walled grounds and turned away.*
+Not finished: 还有人在敲门，很客气，是从里头敲的。 / *Somebody is still knocking, very politely, from inside.*
 
-> *Sign:* The heavy wooden latch eases upward by itself an inch, then drops softly back without clicking shut. *(sound: creak (slow latch lifting), quiet; move: lantern dims 20% for 450 ms)*
+## 8. The eldest son 大少爷
 
-**Chapter 2:** 有晚他早早插死了院门，里头空院竟传来极客气的三声轻敲。 — *One evening he barred the gate early—and heard polite knocking from the inside.*
+对着空座位嗑瓜子，还当是有回声。 / *Ate seeds in front of the empty seats and liked the echo.*
 
-1. **`portraitE` (stare)** 他先望进堂屋，小少爷明明正乖乖坐着吃饭。 / *He peered into the hall first; the little boy was already eating supper.*
-2. **`abacus` (strike 3)** 他拨三下算盘喊问是不是账房伙计关在外头了。 / *He rattled three counting beads to check if a clerk was shut out.*
-3. **`alleyLamp` (still)** 没人答话，门板外只响起一声清脆的嗑瓜子声。 / *Nobody answered—only the dry crack of five-spice melon seeds outside the wood.*
-4. **`trunk` (back)** 他下台搜了一圈，背对立箱腿肚子直打转。 / *He checked below stage with his back to the trunk, knees shaking.*
-5. **`drawing` (raise)** 次日他举灯照见孩子墙上那顶大帽又画近了半尺。 / *Next morning he held his lamp up: the hat was drawn closer.*
+- **Clue** at `screen` (clap, quiet, and again 0.7 s later from the front row): 有人嗑了一粒瓜子，回声慢了一点。 / *Somebody cracks a seed. The echo comes a little late.*
 
-> *Sign:* On the nursery plaster, the chalk figure with the wide hat stands one hand's breadth closer than before. *(sound: scrape (chalk line drawn softly), then tiny seed crack; move: child.drawing advances one step)*
+**Chapter 1.** 他边练戏边嗑瓜子，每一声都有回声。找找他戴的面具。 / *He ate seeds while he practised. Each one had an echo. Find the mask he wore.*
 
-**Chapter 3:** 打那晚起他天天提前插死门闩，却分不清是关在外头还是关在里头。 — *He pulled the bolt tight every evening after—never knowing whether he shut it out or in.*
+- `drum` (strike): 他拿鼓试了试。鼓声却没有回声。 / *He tried it with the drum. The drum had no echo.*
+- `table` (still): 他觉得好笑，坐在这儿喝了杯茶。 / *He laughed about it and drank his tea here.*
+- `mask` (hidden): 他戴上它又嗑了一粒。这回应了两声。 / *He put it on and cracked another seed. Two answered.*
 
-1. **`drawer` (stare)** 他盯着药屉口干舌燥，生怕今夜再听见敲门。 / *He stared into the apothecary looking for calm herbs, mouth dry as paper.*
-2. **`chimes` (strike 3)** 三声石磬回响，像极了那天客气的三声敲门。 / *Three stone notes echoed back like polite knuckles rapping an unlatched gate.*
-3. **`washing` (back)** 他背对晾杆急步回门房，再不敢留半扇虚掩的门。 / *He crossed the back yard fast, never leaving a single door unbolted again.*
+**Chapter 2.** 他停了下来，回声却没停。 / *He stopped. The echo did not.*
 
-**Last moment — `treeSW` (stare):** 盯住西南老树。一道宽檐大帽影朝虚掩的大门客气一欠身，两瓣干壳咔嗒落上树根霜地。 / *Stare at the southwest tree. A wide-brimmed shadow tilts politely toward the unlatched gate while two dry shells click on the frost.*
+- `tablets` (stare): 他问是谁在外头。一家人明明都在这儿。 / *He asked who was out there. The family was all in here.*
+- `ledgers` (raise): 他往有灯、有人算账的地方跑。 / *He went where there was light, and people counting money.*
+- `sluice` (strike): 他敲敲这个，想听一回真正的回声。 / *He struck this, to hear an echo that was his own.*
+- `vanity` (stare): 他袖子上粘着两片壳。不是他嗑的。 / *Two shells hung on his sleeve. They were not his.*
+- `servant` (back): 他在这儿把壳抖掉，没看掉在哪里。 / *He shook them off here and did not look where they fell.*
 
-- *Seen muted:* Beneath the swaying dead lantern, a broad-hatted shadow bows once smoothly on the frosted earth beside two split black seed shells.
-- *Needs:* sound: creak (gate hinge), then two dry shell clicks (clap soft) at roots · move: yard.treeSW lantern swings 8 deg
-- *Finished:* 如今太阳没落山，门房就把满宅院门一一插得死紧。 / *The porter checks every latch before sunset, even when the house stands full of guests.*
-- *Unfinished:* 西南老树下，那顶大帽还等着院门虚掩一条缝。 / *By the southwest tree, a wide hat is still waiting for the inner gate to open.*
+**Chapter 3.** 那从来不是回声。是有人一直在陪他吃。 / *It had never been an echo. Somebody had been eating with him.*
 
-### 8. `eldest_son` — 大少爷 (The eldest son)
+- `needle` (raise): 他在这儿吐出最后一粒，凑到灯前看。 / *He spat out his last seed here and held it to the light.*
+- `gogame` (still): 棋要两个人下。有一边，总是有人坐着。 / *A game for two. One side was always taken.*
+- `curtain` (back): 他再不敢背对前排。现在轮到你。 / *He never again turned his back to the front row. You must.*
+- **Last moment, `screen`:** 盯着山水屏风。后面有人嗑了一粒瓜子。接着，是十来个人一起嗑。 / *Stare at the painted screen. One seed cracks behind it. Then ten.*
+  - Seen: The six leaves of the screen tremble one after another, from left to right, as if people sat close behind them. All stop at once.
+  - Sound: clap once (0.4); 1.5 s nothing; then twelve claps in 1.5 s, spread over 4 m behind the screen; all stop together. Movement: stage.screen1 to screen6 turn 2 degrees and back, 120 ms apart.
 
-- **What they did:** 戏台边嗑瓜子，听见空前排跟着回响只当回音。 / Cracked seeds backstage and laughed when an empty front seat echoed his rhythm.
-- **Begin:** `screen`
-- **Clue:** 彩画屏风后，两声嗑瓜子脆响慢了一拍。 / *Behind painted wood, two sharp seed cracks echo one beat late.*
-- **Clue sound:** clap, twin dry seed cracks one beat apart, every 5 seconds, at screen
+Finished: 你一粒也没嗑。他们都在等你先嗑。 / *You did not crack a single seed. They all waited for you.*
 
-**Chapter 1:** 练戏歇气时，他抓了一把五香瓜子坐在戏台边慢慢嗑。 — *Resting between stage practices, he grabbed a handful of five-spice seeds.*
+Not finished: 后台还有人在应着你，一声接一声。 / *Somebody backstage is still keeping time with you.*
 
-1. **`front2` (raise)** 他对着空前排咔嚓嗑了一粒，底下竟也咔嚓应了一声。 / *He cracked one seed toward the empty front row—a crisp crack answered back.*
-2. **`drum` (strike 3)** 他觉得这院子回音真稀奇，顺手敲了三下鼓逗乐。 / *Amused by the courtyard echo, he tapped three beats on the drum.*
-3. **`tablets` (stare)** 他望了望祠堂方向，下人们全在灶房忙活晚饭。 / *He glanced toward the hall—the servants were all indoors preparing supper.*
+## 9. The lady of the house 太太
 
-> *Sign:* One sharp seed-crack echoes straight back at you half a second too late for any wall. *(sound: clap (dry seed crack), pause 450 ms, identical crack closer; move: lantern flickers once)*
+怕孩子哭，天天把门边的小碟添满。 / *Filled the saucer by the door so that the boy would not cry.*
 
-**Chapter 2:** 他故意停住嘴不嗑，想试回音，空前排却自己又咔嚓、咔嚓嗑了两粒。 — *He stopped cracking to test the echo—and from the empty seat came two cracks more.*
+- **Clue** at `portraitE` (clap, very soft, once; then scrape, short): 有人放下一只小碟，只有画里的人看见。 / *A small dish is set down where only painted eyes can see it.*
 
-1. **`robesE` (back)** 他笑声卡在嗓子眼里，背对黑院子一步步退后。 / *His laughter died in his throat; he turned his back on the dark yard.*
-2. **`ledgers` (raise)** 他装作进账房查账，举灯的手心里全是冷汗。 / *He ran into the counting house pretending to check an errand.*
-3. **`sluice` (strike 3)** 他下台连敲三下铁水轮，只想盖过那细碎嗑声。 / *Down in the cellar he struck iron three times to drown the tiny clicks.*
-4. **`vanity` (stare)** 过太太镜前，他才看见自己袖口粘着两瓣黑壳。 / *Passing his mother's glass, he saw shells stuck to his own dry sleeves.*
-5. **`servantBoy` (back)** 他在祠堂背对纸童抖净袖口，再不敢逗那回音。 / *He brushed the shells off in the hall and swore off echoes.*
+**Chapter 1.** 门边的小碟一空，孩子就哭。找找她为这事写的信。 / *Her boy cried when the dish by the door was empty. Find the letter she wrote about it.*
 
-> *Sign:* Two split seed shells fall cleanly from your own sleeve edge onto the hall floor. *(sound: clap (two tiny shells landing on stone); move: hall.servantBoy stays dead still)*
+- `dinner` (raise): 她天天从这碗里舀一勺，倒进小碟。 / *She filled the dish from this bowl every evening.*
+- `letter` (hidden): 她给娘写信：孩子交了个朋友。没有寄出去。 / *She wrote to her mother: the boy has a friend. She never sent it.*
+- `vanity` (stare): 她对着镜子跟自己说：小孩都这样。 / *She told herself in this glass that all children are like that.*
 
-**Chapter 3:** 他终于明白那不是回音，只是空凳上那位一直在陪他一起嗑。 — *He realized the echo had never waited for him—it had simply been eating along beside him.*
+**Chapter 2.** 最后那天早上她看见了壳。整整一个月，都在一张桌子底下。 / *On the last morning she saw the shells. A month of evenings lay under one table.*
 
-1. **`needle` (raise)** 他在药房举灯吐掉嘴里最后一粒没嗑的瓜子。 / *He held his lamp in the apothecary, spitting out the last uncracked seed.*
-2. **`blank` (stare)** 他盯着无名碑暗下决心，绝不许小弟再靠近前排。 / *He stared at the blank stone, swearing his little brother would never sit there.*
-3. **`table1` (still)** 他在院桌边静静站了许久，前排这回死一般安静。 / *He stood still in the yard—for once the front row stayed completely silent.*
+- `front` (raise): 全是她添的。那股八角味，她认得。 / *It was all hers. She knew the smell of the anise.*
+- `bells` (strike): 她摇铃叫来奶娘。两个人都没有开口。 / *She rang for the nanny. When she came, neither of them spoke.*
+- `brush` (stare): 这儿也有两片壳，并排放着。 / *Here lay two shells as well, side by side.*
+- `washing` (back): 她摸了摸他袄子的兜，就转过了身。 / *She felt in the pockets of his coat. Then she turned away.*
+- `lamp` (still): 她在这儿站着，等手不再抖。 / *She stood here until her hands were quiet.*
 
-**Last moment — `chestE` (raise):** 举灯照向东侧戏箱。箱里先咔嚓嗑了一粒，接着越来越快，转眼像十张嘴齐齐嗑了起来。 / *Raise your light over the east chest. One seed cracks inside—then answers faster until a dozen crack at once.*
+**Chapter 3.** 它从来没碰过孩子。因为天天都有人按时喂它。 / *It never touched the boy. Somebody had always fed it in time.*
 
-- *Seen muted:* The east chest lid shivers sharply under your light as rapid, dry crackling rattles inside the closed cedar box and cuts off dead.
-- *Needs:* sound: clap (1 crack, then 2, then rapid cluster of 8 crisp clicks inside chest), then silence (s 0.3) · move: stage.chestE lid rattles 1.5 cm
-- *Finished:* 大少爷往后再也不在空院子里嗑半粒瓜子。 / *The eldest son never eats melon seeds in an empty courtyard anymore.*
-- *Unfinished:* 东侧戏箱里头，那道回音还等着跟你一起嗑。 / *Inside the east costume chest, an echo is still waiting to crack back.*
+- `sleeper` (back): 她没有叫醒老爷。叫醒了，又能说什么？ / *She did not wake her husband. What could she have said?*
+- `blank` (stare): 她想谢谢它，却找不到名字。 / *She looked for a name to thank. There was none.*
+- `gong` (strike): 车子动身时，院里有人敲了一下锣。 / *When the carts left, somebody struck this once, inside.*
+- **Last moment, `portrait`:** 看着画里人的眼睛。你身后，有只小碟被推了过来。是空的。 / *Look the dead in the eyes. Behind you, a dish is pushed across the floor. It is empty.*
+  - Seen: The painted eyes leave you and look down at the floor behind you. There stands the small dish from the door, half a metre from your feet.
+  - Sound: scrape, slow, 1.5 s (0.45), from the door towards you; then nothing. Movement: living.cat_dish slides from the door to 0.5 m behind you; the eyes of the portrait (living.portrait*.eyes) look down.
 
-### 9. `lady_shen` — 沈太太 (Lady Shen)
+Finished: 小碟就在你身后，空的。你身上什么也没带。 / *The dish stood behind you, and it was empty. You had nothing with you.*
 
-- **What they did:** 明知孩子不爱吃，怕他哭仍每晚摆一碟瓜子。 / Set a fresh seed saucer by the door nightly so her boy would smile.
-- **Begin:** `portraitE`
-- **Clue:** 东侧画像底下，摆着只空了的白瓷小碟。 / *A small white saucer sits empty beneath an ancestral portrait.*
-- **Clue sound:** scrape, light porcelain saucer set on wood, every 5 seconds, by east portrait
+Not finished: 小碟空了好多年。夜夜还有人把它推到门边。 / *The dish has been empty for years. It is still being pushed to the door.*
 
-**Chapter 1:** 饭桌上小儿子从不碰瓜子，可门边小碟一空他就急得掉眼泪。 — *At dinner her youngest always pushed melon seeds away—yet cried if the saucer stood empty.*
+## 10. The laundress 洗衣娘
 
-1. **`dinner` (raise)** 为了哄孩子开心，她每晚举灯把门边小碟重新装满。 / *To keep peace, she lifted a fresh scoop onto the doorway dish each dusk.*
-2. **`bells` (strike 3)** 她摇铃嘱咐奶娘，孩子出门务必穿厚别受风。 / *She rang for the nanny to bundle the boy warm whenever he stepped outside.*
-3. **`vanity` (stare)** 镜前勾点家人数目时多出一笔，她只当自己数花了。 / *Combing by her mirror, she saw one extra tick—and blamed her eyes.*
+从小少爷兜里掏出湿瓜子壳，什么也没问。 / *Found wet shells in the boy's pockets and asked nothing.*
 
-> *Sign:* A tiny porcelain dish appears reflected empty in the mirror corner before fading. *(sound: scrape (tiny porcelain cup turn), close; move: lady.dressing_table.mirror_cloth stirs lightly)*
+- **Clue** at `washing` (drip twice, then a very soft clap): 有什么湿湿的小东西，一片片从兜里掉下来。 / *Something small and wet drops out of a pocket, again and again.*
 
-**Chapter 2:** 搬家那早丫鬟没扫院，她亲眼看见三号空凳底堆着高高一座壳山。 — *The morning they fled, the maid showed her the mountain of shells under seat three.*
+**Chapter 1.** 洗衣裳前她掏了小少爷的兜。掏出来全是壳，还是湿的。 / *She emptied the boy's pockets. Only shells came out, and they were wet.*
 
-1. **`front3` (raise)** 她举灯往凳底一照，她亲手摆了一个月的瓜子全在这。 / *She shone her lamp under seat three: every evening handful lay there.*
-2. **`brush` (stare)** 连账房第七支闲笔旁，也端端正正摆着两瓣黑壳。 / *Even the seventh clerk's brush had two black shells neatly placed beside it.*
-3. **`trunk` (back)** 她捂着嘴背对台下立箱退开，一句话说不出来。 / *She backed away from the stage hatch, hands ice-cold over her mouth.*
-4. **`clock` (strike 3)** 座钟响了三下，她才发觉自己养熟了门外哪位客。 / *Three dry ticks struck as she realized what polite guest they fed.*
-5. **`passageLamp` (still)** 她在暗道灯下定住神，想明白的事一个字也没说。 / *She paused behind the altar and told nobody what she had understood.*
+- `well` (stare): 那时水还没打上来，袄子也是干的。 / *She had not drawn the water yet. The coat was dry.*
+- `table` (still): 她跟自己说：是他坐在这儿嗑的。 / *She told herself that he had sat here and eaten them.*
+- `horse` (back): 她问过他。他只顾骑木马，头也没抬。 / *She asked him. He went on riding and did not look up.*
 
-> *Sign:* Your lantern flame bows once politely toward the empty courtyard as dry shells rustle. *(sound: rustle (dry shells settling), then soft breath; move: hall.passageLamp flame dips 35% and returns)*
+**Chapter 2.** 小少爷从来不嗑瓜子。是有人把壳还给了他。 / *The boy never cracked a seed. Somebody gave him back the shells.*
 
-**Chapter 3:** 她忽然懂了为何孩子平安无事——那位客每晚都乖乖在等她摆好的瓜子。 — *She knew why the guest spared her son—it was still waiting for its evening dish.*
+- `rice` (raise): 这碗饭上头，也搁着一片湿壳。 / *One wet shell lay in this bowl, too, on top.*
+- `abacus` (strike): 湿了三个礼拜的兜。替她数一数。 / *Three weeks of wet pockets. Count them with her.*
+- `robes` (back): 这些她也翻过。有一只袖子是湿的。 / *She went through these as well. One sleeve was wet.*
+- `sluice` (strike): 水沟叫瓜子壳堵住了。敲三下，把它敲开。 / *The drain was stopped up with shells. Strike it free.*
+- `tablets` (stare): 她在这儿问该不该说。没有谁叫她说。 / *She asked here whether she should speak. Nobody told her to.*
 
-1. **`figure` (back)** 她死牵着小儿子的手背对铜人快走，一刻不停。 / *She hurried past the dark apothecary, holding her boy's hand tight.*
-2. **`blank` (stare)** 临走她望了眼无名碑，心里竟泛起一阵说不出的怕。 / *She glanced once at the blank grotto stone, silently thanking it for sparing him.*
-3. **`gong` (strike 1)** 马车动身时衣袖蹭响一声铜锣，全宅终于彻底空了。 / *One accidental brush against the gong rang out as their carriage pulled away.*
+**Chapter 3.** 搬走以后，她洗自己的围裙。兜里有东西。 / *After they had moved she washed her own apron. There was something in the pocket.*
 
-**Last moment — `dinner` (raise):** 举灯照向堂屋桌。满碗瓜子无声无息少了一把又一把，第六张木凳自己整齐往后退开。 / *Raise your light over the table. The seed bowl empties one quiet handful at a time while the sixth stool scrapes neatly back.*
+- `gogame` (still): 它从不乱丢，吃完都收好。在这儿等一等。 / *It never makes a mess. It tidies up after itself. Wait here.*
+- `needle` (raise): 她拿一片壳对着灯看。上面没有牙印。 / *She held one shell to the light. There was no tooth mark.*
+- `clock` (strike): 她还是这个时辰洗衣裳，还是洗得很急。 / *She still washes at this hour, and she still hurries.*
+- **Last moment, `washing`:** 背对晾着的衣裳。有人把一把又冷又湿的东西，塞进了你兜里。 / *Turn your back on the washing. Something cold and wet is put into your pocket.*
+  - Seen: Your flame sinks. The wet cloth swings against your side of the picture and back. When you turn, two wet shells lie at your feet.
+  - Sound: rustle, very close, at the hip (0.7); then two drips. Movement: the washing swings 5 degrees; lantern to 40 percent and back; new: two shells on the ground.
 
-- *Seen muted:* Under your lifted flame, dark shadows dip across the seed bowl as if scooped out cleanly while the sixth stool glides back two inches.
-- *Needs:* sound: rustle (dry handful lifted gently), then scrape (wooden stool sliding back) · move: living.stool6 slides 6 cm back
-- *Finished:* 往后哪怕过年团圆，沈太太桌上也再不摆一碟瓜子。 / *Lady Shen still puts no melon seeds on the family table at New Year.*
-- *Unfinished:* 堂屋桌上，那碗瓜子还在一把一把地少。 / *On the dinner table, the seed bowl is still emptying by the handful.*
+Finished: 那只兜，你到现在也没敢伸手去摸。 / *You have not put your hand into that pocket yet.*
 
-### 10. `laundress` — 后院洗衣妇 (The manor laundress)
-
-- **What they did:** 从孩子兜里抖出满手湿空壳，不敢问是谁塞回的。 / Shook cold wet empty shells from the boy's pockets without asking why.
-- **Begin:** `washing`
-- **Clue:** 冷晾杆布角上，沾着几瓣湿漉漉的空壳。 / *Wet split shells cling to cold linen on a bare pole.*
-- **Clue sound:** rustle, wet pockets shaken out over stone, every 5 seconds, at washing
-
-**Chapter 1:** 洗小少爷棉袄前，她照例把两边深衣兜翻出来抖一抖。 — *Before washing the little boy's padded coat, she turned both pockets inside out.*
-
-1. **`well` (stare)** 本以为会抖出整瓜子，哗啦掉出来的竟全是冰凉空壳。 / *Expecting whole seeds, she stared as only cold, neatly split shells spilled out.*
-2. **`table1` (still)** 她在院桌边站住细看，衣裳是干的，壳却泡得发湿。 / *She paused by the yard bench—every shell was wet, though the coat was dry.*
-3. **`doorIn` (strike 3)** 她敲三下入相门，问小少爷是不是摸了雨缸里的水。 / *She knocked backstage asking if the boy had played near the rain tubs.*
-
-> *Sign:* Cold water droplets shake off your sleeve as three wet black shells stick flat to the stone. *(sound: rustle (damp fabric shaken), then soft wet plink; move: stage.doorIn trembles slightly)*
-
-**Chapter 2:** 小少爷从不嗑瓜子，可有人吃完把湿壳齐齐塞回了他兜里。 — *The boy never cracked a seed—yet someone tucked every wet empty hull back inside.*
-
-1. **`horse` (back)** 小少爷说叔叔爱干净不乱吐壳，她背对木马直发冷。 / *The boy said his hat-uncle hated littering the yard. She turned away shivering.*
-2. **`abacus` (strike 3)** 她拨三下算盘一算，自己糊里糊涂洗了整整三礼拜湿壳。 / *She counted three whole weeks of wet shells she had washed away without thinking.*
-3. **`rice` (raise)** 她在祠堂举灯搓手，指头还留着那股冷咸味。 / *She raised her lamp in the hall, her fingers raw from rinsing icy salt.*
-4. **`puppet` (stare)** 台下潮味竟和孩子兜里那股湿瓜子壳味一模一样。 / *Below stage the damp air smelled exactly like those returned pockets.*
-5. **`sleeper` (back)** 怕多嘴丢了差事，她背对老爷门窗把话咽了回去。 / *She kept her mouth shut past the master's door, afraid of losing her place.*
-
-> *Sign:* Your flame shrinks as damp cold seeps through your own pocket hem without rain. *(sound: rustle (wet shells tucked neatly into cloth), close; move: lantern dips 25% for 600 ms)*
-
-**Chapter 3:** 搬走后她头一回洗自己围裙，手一抖，兜里竟哗啦掉出一把湿瓜子壳。 — *On washing day after they fled, she shook out her own apron—and wet black shells fell out.*
-
-1. **`drawer` (stare)** 她盯着药屉拼命搓围裙，直搓得蓝布掉色。 / *She stared at the apothecary shelves, scrubbing her apron until the dye ran.*
-2. **`gogame` (still)** 她在假山石桌边站定，从此不敢把手揣进兜里。 / *She stood still in the cold rock, afraid to touch her pockets.*
-3. **`front1` (raise)** 她举灯扫过前排空凳，回家立刻把衣兜全缝死了。 / *She flashed her lamp past the bench and hurried home to sew pockets.*
-
-**Last moment — `washing` (back):** 背对晾衣杆。一双冰凉湿手从后头把嗑得极齐的湿空壳，轻轻塞回你干衣兜里。 / *Turn your back on the washing pole. Cold wet fingers slip neatly split empty shells back into your dry pocket behind your hip.*
-
-- *Seen muted:* Your lantern dips as wet linen sways gently behind you; a dark damp stain spreads outward right across your hip pocket edge.
-- *Needs:* sound: rustle (wet cloth fingers tucking shells into pocket 800 ms), then tiny shell clink · move: backyard.washing swings 5 deg; lantern dips 25%
-- *Finished:* 洗衣妇把所有冬衣的兜都拿线缝死了，再也没掏过一次。 / *The laundress sewed up every pocket on her winter coats and never opened them.*
-- *Unfinished:* 晾衣杆旁，还有人把嗑干净的湿壳塞回别人兜里。 / *By the washing pole, someone is still putting empty shells back into pockets.*
-
-## Checked and unsure of
-
-- **Checked:** `node docs/manor-horror/sim/pool-check.js docs/manor-horror/task-pool /tmp/toomany-tasks.js` reports `No faults.` across all 6 stories (60 tasks), with zero shared `(last.place, last.do)` pairs.
-- **Unsure of:** Four of Story 6's last moments sit under yard trees (`treeE`, `treeSW`, `treeSE`, `treeNW`); we will explicitly audit them side by side in B4's `task-pool-self-check.md` and differentiate or swap any that feel too similar.
+Not finished: 它替你把壳收着呢。它从不忘记谁。 / *It has kept your shells for you. It never forgets anybody.*
