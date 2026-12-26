@@ -92,7 +92,9 @@ export function createPunishment(g, id) {
   /* a finger on the glass: { x, y } from 0 to 1, y upwards. onTouch: what the scene does with it */
   let onTouch = null; const touch = e => { if (onTouch && !(e.target.closest && e.target.closest('button'))) onTouch(e.clientX / innerWidth, 1 - e.clientY / innerHeight); }; let down = false; const lift = () => { down = false; }, press = e => { down = true; touch(e); }; window.addEventListener('pointerdown', press, true); window.addEventListener('pointerup', lift, true); window.addEventListener('pointercancel', lift, true);
   /* a thing of the room that is moved, and goes back when it is over */
-  const parts0 = new Map(), told = {}, move = (k, to, ms) => { const now = H.room && H.room.states.get(k); if (!now || told[k] === to) return; if (!parts0.has(k)) parts0.set(k, now.leaf); told[k] = to; H.room.set(k, to, Math.max(20, ms)); };
+  const parts0 = new Map(), told = {}, move = (k, to, ms) => { const now = H.room && H.room.states.get(k); if (!now) return; const T = performance.now();
+    if (told[k] && told[k].to === to) { if (told[k].by && T > told[k].by) { told[k].by = 0; H.room.set(k, to, 20); } return; }      // a slow phone moves things slower than the scene goes: when its time is over, the thing is there
+    if (!parts0.has(k)) parts0.set(k, now.leaf); ms = Math.max(20, ms); told[k] = { to, by: T + ms }; H.room.set(k, to, ms); };
   const black = k => { theatre.W.black = clamp(k, 0, 1); }, seen = (x, y) => Math.abs(wrap(Math.atan2(x - me.x, y - me.y) - cam.yaw)) < Math.atan(Math.tan(cam.fov * PI / 360) * H.camera.aspect) + 0.16, noise = (s, k) => 0.6 * Math.sin(s * 47 + k) + 0.4 * Math.sin(s * 71 + k * 3);
   const others = k => { for (let i = 1; i < L.length; i++) if (i !== k) L[i].w = 0; }, hide = () => { held.forEach(({ f, own }) => f.on && own.hide()); g.spook.on = false; };
   /* ---- sounds that only this has: hands that clap, one or many */
@@ -179,7 +181,7 @@ export function createPunishment(g, id) {
       eye(X0, Y0, Z0, PI / 2, 0, 0.98 - 0.12 * turn); H.post.uFear.value = 0.15 + 0.2 * ss(8, 16, s) + 0.5 * wail; H.post.uBlack.value = 0;
       /* the head on the pillow: the picture's up is where your crown is */
       aim(qa, lerp(-0.10, 0.30, ss(SHUT - 1.5, SHUT + 1.5, s)), 0.95, 0); aim(qb, 0.02, -0.04, 1); q0.copy(qa).slerp(qb, turn); const h = new THREE.Quaternion().setFromEuler(new THREE.Euler(look.y + 0.012 * Math.sin(s * 1.5) + 0.02 * shake + 0.008 * wail * noise(s, 2), -look.x + 0.008 * wail * noise(s, 1), 0, 'YXZ')); H.camera.quaternion.copy(q0).multiply(h); H.camera.updateMatrixWorld();
-      if (s < 2.4) move('hall.coffin', 'open', 0); else if (s < SHUT + 1) { if (!frozen) move('hall.coffin', 'shut', 4000); else move('hall.coffin', s > SHUT ? 'shut' : 'open', 0); }
+      if (s < 2.4) move('hall.coffin', 'open', 0); else move('hall.coffin', frozen === null || s > SHUT ? 'shut' : 'open', frozen === null ? 4000 : 0);
       /* your lantern lies on your chest and burns down; over the rim there is a poor light while the lid is open */
       const burn = 1 - 0.80 * ss(11, 16.5, s), flick = 0.9 + 0.07 * Math.sin(s * 9.1) + 0.05 * Math.sin(s * 14.7), dip = ss(COMES - 0.4, COMES, s) * (1 - ss(COMES + 0.5, COMES + 1.0, s)); others(-1); L[0].set(X0 + 0.42, Z0 + 0.10, -(Y0 + 0.05), 0.30 * burn * flick * (1 - 0.97 * dip) * (1 - 0.35 * shake)); L[1].set(X0 - 0.1, 2.75, -(Y0 + 0.1), 2.0 * ss(0.3, 1.6, s) * (1 - ss(SHUT - 1.2, SHUT - 0.1, s)));
       if (turn > 0) L[0].set(lerp(X0 + 0.42, X0 + 0.20, turn), Z0 + lerp(0.10, 0.12, turn), -(Y0 + 0.02 * turn), 0.13 * lerp(burn / 0.2, 1, turn) * flick * (1 + 0.15 * wail * noise(s, 5)));
