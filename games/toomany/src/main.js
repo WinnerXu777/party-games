@@ -15,6 +15,8 @@ import { crew as puppets, leather } from './acts.js';
 import { createEnding } from './endings.js';
 import { createMinimap } from './minimap.js';
 import { createApproach } from './approach.js';
+import { createCalm } from './calm.js';
+import { placeOf as soundsOf } from './places.js';
 import { signs, finds, thing, burner, decor, closet, severed, signPicture } from './props.js';
 import { createBar, places, meant } from './gate.js';
 import { createAnswers } from './answers.js';
@@ -111,7 +113,7 @@ const stuck = () => { const e = v.errand; return v.out[me] || !!e && K.TASKS[e.t
 function mapping() {
   const on = inside && !!v && me !== null && !scene && !over && ['search', 'home', 'gate'].includes(phase); if ($('map').hidden === on) { $('map').hidden = !on; body.classList.toggle('map', on); if (!on && map) map.setBig(false); } if (!map) { map = createMinimap({ button: $('map'), H, K, t: T, onSize: mapWord }); mapWord(); }
   if (on) { map.step(now(), { me: { x: my.x, y: my.y, a: cam.yaw }, region: region(), asks: asks(), gate: phase === 'search' ? null : K.door(region(), 'stage') || { x: 0, y: phase === 'home' ? -9.6 : -12.6 } }); $('map').classList.toggle('called', now() - calledAt < 5000 && calledAt > 0); }
-  const b = $('ask'), can = on && phase === 'search' && now() >= doorBusy; b.hidden = !can; if (!can) return; const a = v.asks[me], s = a ? Math.max(0, Math.ceil((a.again - serverNow()) / 1000)) : 0, w = s ? T('waitS', { n: s }) : T('ask'); if (b._w !== w) { b._w = w; b.innerHTML = `${ICONS.ask}<span>${esc(w)}</span>`; } b.disabled = !!s; b.classList.toggle('show', !s && stuck());
+  const b = $('ask'), can = on && phase === 'search' && now() >= doorBusy; b.hidden = !can; if (!can) return; const a = v.asks[me], s = a ? Math.max(0, Math.ceil((a.again - serverNow()) / 1000)) : 0, w = s ? T('waitS', { n: s }) : T('ask'); if (b._w !== w) { b._w = w; b.innerHTML = `${ICONS.ask}<span>${esc(w)}</span>`; } b.disabled = !!s; stuck.now = !s && stuck(); b.classList.toggle('show', stuck.now);
 }
 $('ask').addEventListener('click', () => { send(); act({ type: 'ask' }); });
 
@@ -126,7 +128,13 @@ function frame(dt, t) {
   hand.step(dt, t); if (gate) { doorLamps(); gate.step(dt); } if (cards) cards.step(eye); if (about) about.step(dt, t, eye, cam.yaw); if (marks) { marks.step(dt, t, H.camera); things.step(dt, t, eye); incense.set(v.hunting ? left() / v.long : 1); incense.step(dt, t); } if (scene) scene(sceneTime(), dt, t);
   const u = H.post, near = live(ghost) ? gap(ghost, my.x, my.y) : 99, dark = mineOut(); u.uFear.value += (clamp((dark ? 0.75 : 0) + (near < 3 && v.hunting ? 0.22 : 0) + (v && v.haunted ? 0.16 : 0), 0, 1) - u.uFear.value) * Math.min(1, dt * 1.5); LIGHT.dim.value += ((dark ? 1.9 : 1) - LIGHT.dim.value) * Math.min(1, dt * 0.8);
   if (now() > moodAt && !scene) { moodAt = now() + 900; const late = v && v.hunting ? clamp(1 - left() / 90000, 0, 1) : 0, base = { book: 0.1, gate: 0.2, search: 0.38 + 0.09 * (v && v.watch || 0), home: 0.6, choice: 0.75, fall: 0.8 }[phase] || 0.15; sound.mood(clamp(base + 0.25 * late + (dark ? 0.35 : 0), 0, 1), near < 5.5 || spook.on || dark ? 0 : 1); sound.heart(hush > 0.12 ? 0 : Math.max(dark ? 0.8 : phase === 'choice' ? 0.5 : late > 0.6 ? 0.35 : 0)); }
-  eastward(); atBar(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); answering(); hints(); context(); holdOn(); calling(); lessons(); showWay(); mapping(); timer(); send();
+  eastward(); atBar(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); answering(); hints(); context(); holdOn(); calling(); lessons(); showWay(); mapping(); timer(); send(); calmed();
+}
+/* the screen clears itself while you search, but never while there is something to read or to press at the top */
+const calm = createCalm({ body, now });
+function calmed() {
+  const m = my, r = region(); sound.place(phase === 'search' && !scene ? soundsOf(r, K.area(r, m.x, m.y)) : 'stage');
+  calm.step({ may: phase === 'search' && !scene && !over && !helpOpen && !(map && map.big) && left() > 30000 && now() - calledAt > 8000, near: hush, news: [$('task').querySelector('b')?.textContent, v && v.out.join(), v && v.watch, stuck.now, room].join('|') });
 }
 /* as soon as this phone has the other rooms, the family house and the way over the east bridge are open to it. The Counting House and the cellar open with the second watch, the rockery and the Apothecary at midnight */
 function eastward() {
