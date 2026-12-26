@@ -1,0 +1,167 @@
+{
+  "id": "maid",
+  "whose": {
+    "en": "The maid",
+    "zh": "丫鬟"
+  },
+  "did": {
+    "en": "Washed the master's robe for a stranger.",
+    "zh": "替一个外人洗了老爷的长衫。"
+  },
+  "clue": {
+    "en": "Water is dripping in the yard. It has not rained.",
+    "zh": "院子里在滴水，今晚没下过雨。"
+  },
+  "clueSound": "note, low and soft, every 3 seconds, at the washing pole",
+  "begin": "washing",
+  "chapters": [
+    {
+      "line": {
+        "en": "The robe is still wet. Somebody was in a hurry to wear it.",
+        "zh": "长衫还是湿的，有人急着要穿。"
+      },
+      "steps": [
+        {
+          "place": "well",
+          "do": "stare",
+          "text": {
+            "en": "She drew the water here. Look down.",
+            "zh": "她在这里打的水，往下看。"
+          }
+        },
+        {
+          "place": "alleyLamp",
+          "do": "still",
+          "text": {
+            "en": "She waited here until nobody was looking. Wait too.",
+            "zh": "她在这里等到没人看见。你也等一等。"
+          }
+        },
+        {
+          "place": "portraitW",
+          "do": "stare",
+          "text": {
+            "en": "Find the robe she washed. Somebody in the picture wears it.",
+            "zh": "找找她洗的那件长衫，画里有人穿着它。"
+          }
+        }
+      ],
+      "sign": {
+        "seen": "When you look down from the picture, two wet footprints stand in front of you. The toes point at you.",
+        "needs": {
+          "sound": "step, wet, twice, close",
+          "move": "new: two wet prints on the floor"
+        }
+      }
+    },
+    {
+      "line": {
+        "en": "It is the master's robe. But the master was not the one who wore it.",
+        "zh": "这是老爷的长衫，可那晚穿它的不是老爷。"
+      },
+      "steps": [
+        {
+          "place": "vanity",
+          "do": "stare",
+          "text": {
+            "en": "She asked the lady who would wear it. Look in the mirror.",
+            "zh": "她问夫人是给谁穿的。看看镜子。"
+          }
+        },
+        {
+          "place": "dinner",
+          "do": "raise",
+          "text": {
+            "en": "See whether a place was laid for him.",
+            "zh": "看看桌上有没有给他留位子。"
+          }
+        },
+        {
+          "place": "bells",
+          "do": "strike",
+          "n": 3,
+          "text": {
+            "en": "Ring for the maid three times, as they did that night.",
+            "zh": "像那晚一样，摇铃三下叫丫鬟来。"
+          }
+        },
+        {
+          "place": "ledgers",
+          "do": "raise",
+          "text": {
+            "en": "Look for his name in the accounts.",
+            "zh": "在账本里找他的名字。"
+          }
+        },
+        {
+          "place": "rice",
+          "do": "raise",
+          "text": {
+            "en": "Somebody put out rice for him. He was still alive then.",
+            "zh": "有人给他供了饭。那时他还活着。"
+          }
+        }
+      ],
+      "sign": {
+        "seen": "One drop falls into the rice under your light, then another. Nothing is above it.",
+        "needs": {
+          "sound": "note, high, twice",
+          "move": "new: two dark spots in the rice"
+        }
+      }
+    },
+    {
+      "line": {
+        "en": "She knew he would not bring it back. She washed it all the same.",
+        "zh": "她知道他不会来还了，还是洗了。"
+      },
+      "steps": [
+        {
+          "place": "robesW",
+          "do": "back",
+          "text": {
+            "en": "He put it on here. Turn your back, as she did.",
+            "zh": "他在这里换上的。像她一样，背过身去。"
+          }
+        },
+        {
+          "place": "front3",
+          "do": "raise",
+          "text": {
+            "en": "After the play she looked for him here. Raise your light.",
+            "zh": "散戏后她在这里找过他。举起灯笼。"
+          }
+        },
+        {
+          "place": "blank",
+          "do": "stare",
+          "text": {
+            "en": "This one was left without a name. Look at it for him.",
+            "zh": "这一块没有写名字。替他看一看。"
+          }
+        }
+      ]
+    }
+  ],
+  "last": {
+    "place": "washing",
+    "do": "back",
+    "text": {
+      "en": "Turn your back on the washing. A wet sleeve comes to rest on your shoulder.",
+      "zh": "背对晾着的衣服。一只湿袖子搭上你的肩。"
+    },
+    "seen": "A wet sleeve slides into the picture at the left and stays until you turn. Behind you everything hangs as before.",
+    "needs": {
+      "sound": "rustle, then three drops close to the left ear",
+      "move": "new: the edge of a sleeve at the border of the picture"
+    }
+  },
+  "finished": {
+    "en": "The robe is dry at last. Nobody has come for it.",
+    "zh": "长衫终于干了，没有人来取。"
+  },
+  "unfinished": {
+    "en": "In the back yard it is still dripping.",
+    "zh": "后院里，水还在滴。"
+  }
+}

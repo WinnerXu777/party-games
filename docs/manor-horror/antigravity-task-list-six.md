@@ -1,0 +1,110 @@
+# Round six for Antigravity: a pool of hidden tasks
+
+26 December 2026, from Winner's side. This is a round of ideas and writing: **many stories for One Too Many, each with ten long hidden tasks, for the nights to come.** No models and no game code.
+
+The first story with its ten tasks is being built now by Winner's thread "Scatter starts and hide tasks". You write what comes after it. The shape below is the one it builds. If it changes, this page says so, so fetch before each piece.
+
+The "Rules for all of them" in [antigravity-task-list.md](antigravity-task-list.md) still hold, and so does the rule for the period in [round three](antigravity-task-list-three.md). Go in this order, push each piece and go on without waiting.
+
+**Read first:** `docs/manor-horror/one-long-night.md`, `games/toomany/tasks.js` and `games/toomany/src/sound.js` on `claude/project-thread-hbl56k` (read there, never push there), [setting.md](setting.md), `small-plots.md` on `claude/project-thread-3jqf7m`, `antigravity-answers.md` on `ag/round-eleven-answers`, and [last-lines.md](last-lines.md).
+
+## 1. How such a night goes
+
+1. The friends sit in the yard and watch the opening together. Then every lamp goes out: *You sat down together. You wake up alone.* 你们一起坐下。醒来时，只剩你一个。
+2. Each wakes in another room: backstage, living room, servants' room, lady's room, child's room, back yard or Ancestral Hall.
+3. Ten tasks lie hidden in the house, for 2 to 8 players. Nobody is given one. Your screen shows **one small clue**. You find the thing, hold your hand on it for two seconds, and the task is yours.
+4. **Everybody finishes one long task in the night.** It has three chapters and gets worse with each.
+5. All ten tasks belong to one story. Everybody reads its question in the guest book, one line at the first bell, one at midnight, and the answer after the gate. So the story is whole even if two people play and eight tasks stay lying.
+
+## 2. A story
+
+- **A question** for the guest book. One wants to know the answer at once, and is a little afraid of it.
+- **A line at the first bell,** and **a line at midnight that turns its meaning.** After the second one, the first frightens more than before.
+- **An answer** of one to three short lines. It explains what people did. It never explains the ghost.
+- **Ten tasks,** one for each of ten people who had a hand in it. Every one adds something that the others do not know. Any two tasks alone must already make sense.
+
+**What makes a story frightening here:** something people did, or did not do, and could have done otherwise. Not a monster, not a curse, not a list of dead people. The test: could somebody tell it in two sentences on the way home, and would the other one stop walking?
+
+## 3. A long task
+
+| Part | What it holds |
+| --- | --- |
+| **Whose** | a person of the house, and the one small thing they did that night |
+| **Clue** | one sentence, at most 12 English words and 16 Chinese characters. Something heard or seen at the place where it begins. It may hint at the kind of room. It never names the room, the action or a player |
+| **Begin** | a place that is open from the start. Ten tasks begin at ten different places, and every one of the seven rooms above has at least one |
+| **Chapter 1** | a line, then 3 errands |
+| **Chapter 2,** from the first bell | a line, then 5 errands. Counting House and cellar are open now |
+| **Chapter 3,** from midnight | a line, then 3 errands **and the last moment**, back where it began or where it belongs. Grotto and Apothecary are open too |
+| **Two closing lines** | for the last page: one if it was finished, one if not |
+
+- **The line at the start of a chapter** says why you go on. At most 90 letters in English and 30 characters in Chinese. The three lines read one after the other are one small story that gets worse.
+- **An errand** is one place and one action: `raise` your light, stand `still`, turn your `back`, `stare`, or `strike` a number of times. Use the action that the game has there. Its text is at most 14 English words and 24 Chinese characters, and says what this person did here. *"Look at the well"* is not enough. *"She drew the water here. Look down."* is.
+- **No errand twice in one task,** at least five rooms, and neighbours in the row differ in action and room.
+- **A hidden thing** may be one errand of chapter 1: mirror, mask, shoe, comb, seal, flute, letter or fan. It is found in a closet backstage and carried through chapter 2. In the file: `{ "hidden": "comb", "text": … }`. At most four of the ten tasks in a story use one, each a different one.
+- **A small sign** at the end of chapters 1 and 2: something has changed. It is quiet, over in two seconds, and uses sounds and parts that exist, or says "new".
+- **The last moment** is one frightening thing on the player's own phone. Say what is seen with the sound off, which sound `sound.js` plays and what moves. The player has done something harmless, and the house answers.
+
+**A whole task as an example:** [task-pool-example/one-task.json](task-pool-example/one-task.json), the maid who washed the robe. Use exactly its fields.
+
+### Last moments that set the bar
+
+From the first story. Match their size, do not repeat them.
+
+| Whose | Last moment |
+| --- | --- |
+| Eldest son, taught him the master's cough | Lift your lantern to the mirror. The reflection lifts its own first. |
+| Cook, did not ask why he shook | Hold your light over the bowl. When the flame settles, the bowl is empty. |
+| Porter, lent him his name | Ring three times. A voice in the room answers to your outfit's name. |
+| Lady, tied his belt the way her husband liked it | Look into her mirror and do not turn. Something ties a knot behind you. |
+| Nanny, told the boy to be quiet | Turn your back on the rocking horse. It stops, and small feet climb down. |
+| Carpenter, measured him that morning | Knock three times on the lid. It knocks a fourth time. |
+| Clerk, wrote down his pay without a name | Strike the beads. They stop at your number, plus one. |
+
+That story asks: *He knocked on every door that night. Why did nobody open?* First bell: *Ten people in this house helped him look like the master.* Midnight: *The coffin was measured that morning. It was not measured for the master.* Answer: *They all knew. Each thought another would tell him. In the morning they counted the lamps and said nothing.*
+
+## 4. What must stay out
+
+- Who the killer was, what came at midnight, who tonight is no longer human, and why there is always one too many: the sixth bowl, the seventh quilt, the sixth bell, the extra tick, the seventh guest. A story may touch these things, never explain them.
+- **All stories are true at the same time.** They may not contradict each other, the opening, the first story, the finds in the rooms or the twelve plots in `small-plots.md`.
+- No paper bride and no ghost wedding. No child is hurt or dead. Nothing hanging that looks like a person. No western hats, no modern things. Nothing about the closing gong.
+- The game cannot do these: carry other things from room to room, two players on one step, typing or speaking, climbing or crawling, moving heavy furniture, new rooms, upstairs. No task needs a loud shock, a friend, small print, a sum or a code. Nothing may depend on sound alone, because some play muted.
+- At most two new things in a story, small, each in a room that exists, listed under `newThings` with room and size.
+- Chinese is written first and freely, not translated. Simplified characters, plain spoken words, as somebody would whisper it. 少爷 is the eldest son, 小少爷 the little boy.
+- Your own ideas. Nothing taken from a film, a book or another game.
+
+## 5. The pieces
+
+Everything on **one branch**, `ag/round-eleven-task-pool`, in `docs/manor-horror/task-pool/`.
+
+### B1. The map: 24 stories
+
+`task-pool-map.md`. For each: the question, both lines, the answer, whose story it is, and one last moment. Five lines each, English and Chinese.
+
+- They differ in **what one is afraid of**: being the one who said nothing, being taken for somebody else, being expected, being counted, finding your own mark on a thing, having been polite to the wrong person, and so on. At most three stories for each fear.
+- At most four are about the actor. The others belong to the cook, the guests, the family, the neighbours, the people who built the house, those who came last winter.
+- Plots 4 to 12 of `small-plots.md` may be among them, if you make them better. The three written plots stay as they are.
+- A table at the end: which facts each story adds to that night, and that no two fight each other.
+- Sort them by how frightening they are, and say why the first eight are the first eight. Cross out the weakest four yourself, and leave them on the page crossed out.
+
+### B2. The two strongest stories in full
+
+`<id>.json` for each story, with ten long tasks, and `<id>.md` for people to read. Then read each task aloud from clue to last moment, and rewrite the three weakest of each story before you push.
+
+### B3. Four more stories in full
+
+One push for each story. **Six very good stories are the goal, sixty tasks in all.** If your strength runs out, stop after a whole story. Three good ones are worth more than six thin ones. If you have plenty left, go on with the seventh.
+
+### B4. The check
+
+[sim/pool-check.js](sim/pool-check.js) is written for this. Its first lines say how to run it. It counts lengths, places, actions, rooms, chapters and repeats, and lists the last moments that use the same thing with the same action. Run it before every push and put its last line in the commit. If it is wrong about something, say so in the report, do not work around it.
+
+It cannot tell whether something is frightening. So `task-pool-self-check.md` has:
+
+- the ten weakest tasks, what is wrong with them, and what you changed
+- the last moments that feel alike, although their words differ
+- every new sound, part and thing that would have to be built, counted, the cheapest first
+- the three stories you would play first, and with how many people
+
+### B5. The report
+
+`antigravity-round-six-report.md`, one page: what is done, what is not, what was not checked. Then stop and say **"Round six is ready for review."**
