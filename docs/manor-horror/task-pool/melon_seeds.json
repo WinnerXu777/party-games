@@ -47,8 +47,8 @@
         "zh": "每天傍晚抓一把瓜子，送出去给一个人。"
       },
       "clue": {
-        "en": "Low on the wall, somebody has drawn a man in a wide hat.",
-        "zh": "墙上低低的地方，画着个戴大帽子的人。"
+        "en": "Low on the wall, somebody has drawn a wide hat.",
+        "zh": "墙上低低的地方，画着一顶大帽子。"
       },
       "clueSound": "scrape, very soft, twice, like chalk",
       "begin": "drawing",
@@ -1282,7 +1282,7 @@
         "zh": "怕孩子哭，天天把门边的小碟添满。"
       },
       "clue": {
-        "en": "A small dish is set down where only painted eyes can see it.",
+        "en": "A small dish is set down where only painted eyes see.",
         "zh": "有人放下一只小碟，只有画里的人看见。"
       },
       "clueSound": "clap, very soft, once; then scrape, short",

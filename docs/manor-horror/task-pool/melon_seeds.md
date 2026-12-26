@@ -16,7 +16,7 @@ The second story, chosen by Winner on 26 December 2026. First written by Antigra
 
 每天傍晚抓一把瓜子，送出去给一个人。 / *Took a handful out to somebody every evening.*
 
-- **Clue** at `drawing` (scrape, very soft, twice, like chalk): 墙上低低的地方，画着个戴大帽子的人。 / *Low on the wall, somebody has drawn a man in a wide hat.*
+- **Clue** at `drawing` (scrape, very soft, twice, like chalk): 墙上低低的地方，画着一顶大帽子。 / *Low on the wall, somebody has drawn a wide hat.*
 
 **Chapter 1.** 他不爱嗑瓜子，却天天抓一把。看看他从哪儿拿的。 / *He hates melon seeds. Every evening he took a handful. See where he got them.*
 
@@ -280,7 +280,7 @@ Not finished: 后台还有人在应着你，一声接一声。 / *Somebody backs
 
 怕孩子哭，天天把门边的小碟添满。 / *Filled the saucer by the door so that the boy would not cry.*
 
-- **Clue** at `portraitE` (clap, very soft, once; then scrape, short): 有人放下一只小碟，只有画里的人看见。 / *A small dish is set down where only painted eyes can see it.*
+- **Clue** at `portraitE` (clap, very soft, once; then scrape, short): 有人放下一只小碟，只有画里的人看见。 / *A small dish is set down where only painted eyes see.*
 
 **Chapter 1.** 门边的小碟一空，孩子就哭。找找她为这事写的信。 / *Her boy cried when the dish by the door was empty. Find the letter she wrote about it.*
 

@@ -13,7 +13,7 @@ const story = {
 };
 const TASK = [
   { id: "boy", who: T("The little boy", "小少爷"), did: T("Took a handful out to somebody every evening.", "每天傍晚抓一把瓜子，送出去给一个人。"), begin: "drawing", thing: "flute",
-    clue: T("Low on the wall, somebody has drawn a man in a wide hat.", "墙上低低的地方，画着个戴大帽子的人。"), sound: "scrape, very soft, twice, like chalk",
+    clue: T("Low on the wall, somebody has drawn a wide hat.", "墙上低低的地方，画着一顶大帽子。"), sound: "scrape, very soft, twice, like chalk",
     parts: [
       [T("He hates melon seeds. Every evening he took a handful. See where he got them.", "他不爱嗑瓜子，却天天抓一把。看看他从哪儿拿的。"),
         ["dinner", "He stood on tiptoe for the bowl. Hold your light over it.", "他踮着脚够这只碗。举灯照照。"], ["table", "He waited here until nobody was looking. Wait too.", "他在这儿等到没人看他。你也等一等。"], ["flute", "He played to tell his friend that he was coming.", "他吹笛子，告诉朋友他来了。"]],
@@ -117,7 +117,7 @@ const TASK = [
     fin: T("You did not crack a single seed. They all waited for you.", "你一粒也没嗑。他们都在等你先嗑。"), not: T("Somebody backstage is still keeping time with you.", "后台还有人在应着你，一声接一声。") },
 
   { id: "mother", who: T("The lady of the house", "太太"), did: T("Filled the saucer by the door so that the boy would not cry.", "怕孩子哭，天天把门边的小碟添满。"), begin: "portraitE", thing: "letter",
-    clue: T("A small dish is set down where only painted eyes can see it.", "有人放下一只小碟，只有画里的人看见。"), sound: "clap, very soft, once; then scrape, short",
+    clue: T("A small dish is set down where only painted eyes see.", "有人放下一只小碟，只有画里的人看见。"), sound: "clap, very soft, once; then scrape, short",
     parts: [
       [T("Her boy cried when the dish by the door was empty. Find the letter she wrote about it.", "门边的小碟一空，孩子就哭。找找她为这事写的信。"),
         ["dinner", "She filled the dish from this bowl every evening.", "她天天从这碗里舀一勺，倒进小碟。"], ["letter", "She wrote to her mother: the boy has a friend. She never sent it.", "她给娘写信：孩子交了个朋友。没有寄出去。"], ["vanity", "She told herself in this glass that all children are like that.", "她对着镜子跟自己说：小孩都这样。"]],

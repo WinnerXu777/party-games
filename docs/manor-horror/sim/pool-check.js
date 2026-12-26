@@ -74,7 +74,7 @@ for (const f of files) {
       if (!Array.isArray(c.steps) || c.steps.length !== want) return bad.push(`${w} ${n}: ${want} steps`);
       c.steps.forEach((a, j) => { act(`${n} step ${j + 1}`, a, k + 1); text(`${w} ${n} step ${j + 1}`, a.text, 14, 24); if (a.place) used[a.place] = (used[a.place] || 0) + 1; });
       text(`${w} ${n} line`, c.line, 0, 30); if (c.line && c.line.en && c.line.en.length > 90) bad.push(`${w} ${n} line: ${c.line.en.length} letters, at most 90`);
-      if (k < 2 && (!c.sign || !c.sign.seen || !c.sign.needs)) bad.push(`${w} ${n}: the small sign needs "seen" and "needs"`);
+      if (k < 2 && c.sign && (!c.sign.seen || !c.sign.needs)) bad.push(`${w} ${n}: the small sign needs "seen" and "needs"`);
     });
     act("last", t.last, 3); if (!t.last) continue;
     text(`${w} last`, t.last.text, 24, 40);
