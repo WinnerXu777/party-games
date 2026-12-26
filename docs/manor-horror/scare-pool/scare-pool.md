@@ -507,7 +507,51 @@
 - **Why it frightens:** Sudden backstage violence in the narrow shadowed wing beside the costume racks.
 - **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the east wing vase visibly breaks into shards and the battle flags jerk forward. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, gentle flag rustle, and a mild lantern dip.
 
+## 12. Back Yard & Servants' Alley 后院与备弄 (3 scares)
+
+- **Where one comes in:** North out of the Opera Stage back doors (`house.yard.stageDoorE/W`, x 2.85, y 11.05) into `backyard`, up onto `veranda` (y 21.55), or out the rear doors of the five family bedrooms into `alley` (y 29.4–31.8).
+- **What one looks at:** The stone well (`house.yard.well`, open east lid `wellLidE`, `winch`), washing pole (`house.yard.pole`), water vat (`house.yard.vat`), chopping axe (`house.yard.axe`), and along the narrow alley four wall oil lamps (`house.alley.lamp1..4`) and dark closets (`house.alley.closetE/W`).
+- **What one has at one's back:** The blank back wall of the stage (`house.yard.stageDoorE/W`), the bolted veranda gate (`house.veranda.gate`), and the locked bedroom rear doors lining the cramped alley.
+- **Unused movable parts tapped here:** `house.yard.axe` + `house.yard.vat.lid` (`slide`), `house.yard.wellLidE` (`open`→`shut`), `house.alley.lamp2` (`lit`→`broken`) + `house.alley.closetW` (`open`).
+
+### `outside.missing_axe` — Missing chopping axe 柴堆边不见的劈柴斧 (`quiet`) **[BEST]**
+
+- **What happens:** 你刚背对后院柴堆，地上的劈柴斧悄无声息不见了，旁边水缸盖轻轻滑开一线。 / While your back is turned in the back yard, the wood-chopping axe quietly vanishes and the vat lid slides slightly ajar.
+- **See & hear:** One soft wood tap and a slow lid scrape sound behind you in the yard; turning round, the chopping axe is gone from the woodpile and the water vat lid sits slightly ajar.
+- **What sets it off:** Area `backyard`, within 3.5 m of `house.yard.axe`, back turned. Lasts 4.5 s; afterwards: `stay`.
+- **Why it frightens:** Just like the cook's missing knife roll indoors, realizing a sharp tool just vanished behind you spikes pure survival dread.
+
+### `outside.well_lid_closes_alone` — Well lid pulls itself shut 自行合死的半扇井盖 (`alone`)
+
+- **What happens:** 只在你眼里，敞着的东半扇井盖吱呀一声自己从里头合死，朋友却见井口照旧敞开。 / Only on your phone, the open east half of the well cover creaks slowly shut from inside—yet your friend still sees the well open.
+- **See & hear:** As you look toward the well, the open east wooden cover creaks steadily downward and settles shut as if pulled from below—yet your friend standing beside you still sees the well half-open.
+- **What sets it off:** Area `backyard`, within 4 m of `house.yard.wellLidE`, looking at it, with a friend in the room. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Reverses the usual horror trope (opening lids): something down in the well wants to hide itself from you.
+
+### `outside.alley_lamp_shatters` — Exploding alley lamp and closet 闪亮炸碎的备弄油灯 (`loud`) **[WEAKEST]**
+
+- **What happens:** 窄暗的备弄里，身后油灯忽地亮了一瞬随即哗啦炸碎，西侧壁橱门悄然弹开。 / Behind you in the narrow alley, the second wall lamp flashes bright and shatters violently as the west closet door swings open.
+- **See & hear:** In the cramped servants' alley behind you, the dead wall lamp flares briefly and bursts into shards with a fright sting while the dark west closet door swings open and your lantern dims. Classic loud scare, slightly less eerie than the missing axe.
+- **What sets it off:** Area `alley`, within 3.5 m of `house.alley.lamp2`, back turned. Lasts 7.5 s; afterwards: `stay`.
+- **Why it frightens:** Tight corridor flash-and-shatter right behind your shoulder where there is no room to sidestep.
+- **Muted / Shocks off:** *Muted:* The alley wall lamp visibly flashes and breaks into shards while the west closet door swings open and your lantern drops dim. · *Shocks off (`soft`):* No `flare`, `shatter`, or `fright`; a single dry `clap`, slow closet-door creak, and gentle lantern dip.
+
+## Ten scares to build first (and why)
+
+| # | ID | Room | Kind | Why build first |
+| --- | --- | --- | --- | --- |
+| 1 | `hall.knelt_beside` | Ancestral Hall | `quiet` | Single-pose swap (`cushion2` → `1`) right in front of the player's eyes—zero violence, huge chill. |
+| 2 | `apothecary.silver_turns_black` | Apothecary | `quiet` | One-state swap (`silver_needle` → `1`) rooted in real Chinese poison folklore; makes the room's air feel instantly lethal. |
+| 3 | `child.ball_rolls_to_you` | Child's Bedroom | `quiet` | Pure polite invitation to play using a single slide animation, completely respecting the no-hurt-child rule. |
+| 4 | `counting.unrolled_mat` | Counting House | `quiet` | Combines 'someone just got up' (`sleeping_mat` → `1`) with 'something is missing' (`folded_robe` hidden) in two lines of cues. |
+| 5 | `grotto.boat_hat_gone` | Rockery Grotto | `quiet` | Hides `grotto.hat` and tips the boat seat—invokes the wide-hatted guest without rendering a single extra polygon. |
+| 6 | `cellar.loose_brick_pushed` | Stage Cellar | `alone` | Claustrophobic friend-split scare: one brick slides out of solid masonry only on one phone. |
+| 7 | `living.fresh_pillar_cut` | Living Room | `alone` | Uses the already-built `pillar_cuts` (`2`) and `height_knife` (`1`) states to measure the player while their back is turned. |
+| 8 | `servants.missing_knife_roll` | Servants' Room | `quiet` | One `show: false` cue removes the cook's knife roll from six wall pegs—highest dread-per-byte in the pool. |
+| 9 | `stage.gavel_raps_alone` | Stage / Backstage | `alone` | Both judge's candles light and the wooden gavel strikes once on one phone only—iconic Midnight Manor atmosphere. |
+| 10 | `counting.loft_hatch_slams` | Counting House | `loud` | Best loud scare in the pool: an open ceiling hatch slams violently from inside the loft overhead, with a clean quiet `soft` fallback. |
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 58 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 61 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.

@@ -2857,5 +2857,164 @@
         "ms": 650
       }
     ]
+  },
+  {
+    "id": "outside.missing_axe",
+    "room": "backyard",
+    "kind": "quiet",
+    "at": "house.yard.axe",
+    "near": 3.5,
+    "turned": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "你刚背对后院柴堆，地上的劈柴斧悄无声息不见了，旁边水缸盖轻轻滑开一线。",
+    "en": "While your back is turned in the back yard, the wood-chopping axe quietly vanishes and the vat lid slides slightly ajar.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "clap",
+        "vel": 0.25
+      },
+      {
+        "at": 500,
+        "part": "house.yard.axe",
+        "show": false
+      },
+      {
+        "at": 1200,
+        "sound": "scrape",
+        "vel": 0.28
+      },
+      {
+        "at": 1300,
+        "part": "house.yard.vat.lid",
+        "slide": 0.25,
+        "ms": 850
+      }
+    ]
+  },
+  {
+    "id": "outside.well_lid_closes_alone",
+    "room": "backyard",
+    "kind": "alone",
+    "at": "house.yard.wellLidE",
+    "near": 4,
+    "look": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，敞着的东半扇井盖吱呀一声自己从里头合死，朋友却见井口照旧敞开。",
+    "en": "Only on your phone, the open east half of the well cover creaks slowly shut from inside—yet your friend still sees the well open.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "creak",
+        "vel": 0.45
+      },
+      {
+        "at": 450,
+        "set": "house.yard.wellLidE",
+        "to": "shut",
+        "ms": 1300
+      },
+      {
+        "at": 1750,
+        "sound": "lid",
+        "vel": 0.4
+      }
+    ]
+  },
+  {
+    "id": "outside.alley_lamp_shatters",
+    "room": "alley",
+    "kind": "loud",
+    "at": "house.alley.lamp2",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "窄暗的备弄里，身后油灯忽地亮了一瞬随即哗啦炸碎，西侧壁橱门悄然弹开。",
+    "en": "Behind you in the narrow alley, the second wall lamp flashes bright and shatters violently as the west closet door swings open.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 350,
+        "set": "house.alley.lamp2",
+        "to": "lit"
+      },
+      {
+        "at": 350,
+        "sound": "flare",
+        "vel": 0.65
+      },
+      {
+        "at": 850,
+        "set": "house.alley.lamp2",
+        "to": "broken"
+      },
+      {
+        "at": 850,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 890,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 920,
+        "lantern": 0.18,
+        "ms": 850
+      },
+      {
+        "at": 1150,
+        "sound": "creak",
+        "vel": 0.6
+      },
+      {
+        "at": 1200,
+        "set": "house.alley.closetW",
+        "to": "open",
+        "ms": 550
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 500,
+        "set": "house.alley.lamp2",
+        "to": "broken"
+      },
+      {
+        "at": 500,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 900,
+        "sound": "creak",
+        "vel": 0.35
+      },
+      {
+        "at": 1000,
+        "set": "house.alley.closetW",
+        "to": "open",
+        "ms": 900
+      },
+      {
+        "at": 1100,
+        "lantern": 0.38,
+        "ms": 700
+      }
+    ]
   }
 ]
