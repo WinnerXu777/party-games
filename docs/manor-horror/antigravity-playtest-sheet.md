@@ -15,7 +15,7 @@ Two self-contained one-page sheets (English first, Chinese second). Print or sen
 3. **Check every phone:** battery > 40%, auto-lock >= 5 min, screen brightness ~70%, Do Not Disturb on, silent switch off, **headphones on** (~70% volume).
 4. **Allow motion access** if the browser asks when you join.
 5. **Set the room:** turn off the lights, sit far enough apart that nobody can see another screen, and agree on one rule: **once everybody signs the guest book, no talking** (gasping is fine) and **never say which outfit is yours**.
-6. **Play one long night** (about 10 minutes plus the short opening). One person watches silently and does not explain buttons unless someone is stuck for over 45 seconds.
+6. **Play one long night** (about 13 minutes, up to 20 the first time, plus the short opening). One person watches silently and does not explain buttons unless someone is stuck for over 45 seconds.
 
 ## 2. After the night (ask players — open answers)
 
@@ -48,7 +48,7 @@ Two self-contained one-page sheets (English first, Chinese second). Print or sen
 > | **Easiest** (`best`, 3.0 s) | 90 / 100 | *"You saw through somebody who was no longer human."* | | |
 > | **Easy** (`easy`, 3.5 s) | 85 / 100 | *"You trusted somebody alive."* **or** *"You found your own kind."* | | |
 > | **Alone** (`alone`, 5.5 s) | 60 / 100 | *"You trusted nobody."* **or** *"Your task was not finished."* | | |
-> | **Converted** (`cold`, 8.0 s, 9.5 s with 4 or more players) | 35 / 100 (25 with 4 or more players) | *"You were no longer human, and found nobody of your kind."* | | |
+> | **Converted** (`cold`, 8.0 s, 10.2 s with 4 or more players) | 35 / 100 (20 with 4 or more players) | *"You were no longer human, and found nobody of your kind."* | | |
 > | **Hardest** (`hard`, 11.0 s) | 15 / 100 | *"You accused somebody alive, and made the ghost angry."* **or** *"They saw through you."* | | |
 
 ---
@@ -64,7 +64,7 @@ Two self-contained one-page sheets (English first, Chinese second). Print or sen
 3. **逐台检查手机**：电量 > 40%、自动锁屏 >= 5 分钟、亮度约 70%、开勿扰、关静音开关、**戴上耳机**（媒体音量约 70%）。
 4. **允许动作权限**：进房时浏览器若询问动作/方向权限，请点**允许**。
 5. **布置房间**：关灯，彼此拉开距离确保看不到别人屏幕，并约好一条规矩：**签完名册后不要说话**（吓出声没关系），也**绝不要说出自己是什么装扮**。
-6. **玩一整夜**（约 10 分钟加片头）。安排一人旁观记录，除非有人卡住超过 45 秒，否则不要出声帮忙。
+6. **玩一整夜**（约 13 分钟，第一次玩可能要 20 分钟，另加片头）。安排一人旁观记录，除非有人卡住超过 45 秒，否则不要出声帮忙。
 
 ## 二、玩完后访谈（请玩家直接聊）
 
@@ -97,7 +97,7 @@ Two self-contained one-page sheets (English first, Chinese second). Print or sen
 > | **最易**（`best`，3.0 秒） | 90 / 100 | 「你看穿了一个已经不是人的东西。」 | | |
 > | **容易**（`easy`，3.5 秒） | 85 / 100 | 「你信对了人。」**或**「你找到了同类。」 | | |
 > | **独行**（`alone`，5.5 秒） | 60 / 100 | 「你谁也不信。」**或**「你的事没有做完。」 | | |
-> | **被转化**（`cold`，8.0 秒，4 人以上 9.5 秒） | 35 / 100（4 人以上 25）| 「你已经不是人，也没找到同类。」 | | |
+> | **被转化**（`cold`，8.0 秒，4 人以上 10.2 秒） | 35 / 100（4 人以上 20）| 「你已经不是人，也没找到同类。」 | | |
 > | **最难**（`hard`，11.0 秒） | 15 / 100 | 「你冤枉了活人，惹怒了鬼。」**或**「他们看穿了你。」 | | |
 
 ---
