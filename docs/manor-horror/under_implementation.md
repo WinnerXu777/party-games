@@ -65,5 +65,6 @@ The game thread: test site, merging the live courtyard, the Ancestral Hall as th
 | Sutra Pavilion 藏经阁 | `round-eleven-sutra-pavilion` | `.../blender/sutra_pavilion/` | beside the passage from the grotto to the family house |
 | Tea Room 茶室 | `round-eleven-tea-room` | `.../blender/tea_room/` | at the pond |
 | Star Tower 观星楼 | `round-eleven-star-tower` | `.../blender/star_tower/` | ask first, it may be too much for phones |
+| Winner's Claude thread "Take over the game from Caleb" | Joining the cellar 台下地窖 (465c6e2) and the Counting House 账房 (105b7cb) to the game: loading, ground, doors, errands there. Touches the Opera Stage deck and the back yard where the cellar opens | `claude/project-thread-hbl56k` | `experiments/manor-stage-3d/live/`, `web/`, `tools/toomany-ground.js`, `games/toomany/` without the character files | in progress | 2026-12-26 | |
 
 For anything else from [roadmap.md](roadmap.md), ask Caleb before you start.
