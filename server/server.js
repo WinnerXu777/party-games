@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Party Games room server: lets friends play the same game from their own phones.
 
-   Zero dependencies (Node 18+). Run:  node server/server.js            (PORT, ALLOWED_ORIGIN, NOINDEX=1, LOG_REQUESTS=1, CLOSED_GAMES, OPEN_CHECK=1 optional)
+   Zero dependencies (Node 18+). Run:  node server/server.js            (PORT, ALLOWED_ORIGIN, NOINDEX=1, LOG_REQUESTS=1, CLOSED_GAMES, OPEN_CHECK=1, AUTO_CLOSE=1 optional)
    It does two jobs, so one small host is enough:
      1. a JSON + Server-Sent-Events API under /api  (rooms, seats, moves)
      2. serves the static site from the repo root   (so http://localhost:8787 is the whole thing)
@@ -56,10 +56,18 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 /* CLOSED_GAMES=toomany (folder names, commas between): a game that must not be opened for now. Its folder answers with a short page, its rules are not loaded,
    so no room can pick it. The horror game also closes the 3D rooms' folder, whose own pages load the same models. */
 const CLOSED_GAMES = String(process.env.CLOSED_GAMES || "").split(",").map(x => x.trim()).filter(x => /^[a-z0-9-]{1,24}$/.test(x));
-const CLOSED_PATHS = CLOSED_GAMES.map(g => "/games/" + g).concat(CLOSED_GAMES.includes("toomany") ? ["/experiments/manor-stage-3d"] : []);
+const closedPaths = ids => ids.map(g => "/games/" + g).concat(ids.includes("toomany") ? ["/experiments/manor-stage-3d"] : []);
+let CLOSED_PATHS = closedPaths(CLOSED_GAMES);
+/* AUTO_CLOSE=1: a phone whose browser closed the horror game (games/toomany/src/trail.js posts this) closes the game's page for everybody who opens it after that, until the server
+   starts again. Rooms that are already playing go on: their files stay open. Set CLOSED_GAMES to keep it closed for good. */
+let tripped = false;
+function trip(pathname) {
+  if (tripped || process.env.AUTO_CLOSE !== "1" || !/^\/api\/toomany-closed\/[\w-]+$/.test(pathname)) return;
+  tripped = true; CLOSED_PATHS = closedPaths([...new Set(CLOSED_GAMES.concat("toomany"))]); console.log("AUTO_CLOSE: a phone reported", pathname, "- the game is closed until the server restarts");
+}
 /* OPEN_CHECK=1 with it: the closed game's own page opens only as /games/<id>/?check (one phone, no room), with the files it asks for. Every other page there stays closed. */
 const OPEN_CHECK = process.env.OPEN_CHECK === "1";
-const checkMay = (low, u) => OPEN_CHECK && (CLOSED_GAMES.some(g => (low === "/games/" + g || low === "/games/" + g + "/index.html") && u.query.check !== undefined) || (/\.[a-z0-9]+$/.test(low) && !/\.html?$/.test(low)));
+const checkMay = (low, u) => (OPEN_CHECK || tripped) && (CLOSED_PATHS.some(c => c.startsWith("/games/") && (low === c || low === c + "/index.html") && u.query.check !== undefined) || (/\.[a-z0-9]+$/.test(low) && !/\.html?$/.test(low)));
 const CLOSED_PAGE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Being repaired</title>' +
   '<body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:#0a0709;color:#F1E8D8;font:18px/1.5 system-ui,sans-serif">' +
   '<h1 style="margin:0;font-size:26px">This game is being repaired</h1><p style="margin:0">It is closed for now, so that it cannot crash your phone.</p><p style="margin:0" lang="zh">游戏正在修理，暂时关闭。</p>' +
@@ -580,6 +588,7 @@ const server = http.createServer((req, res) => {
   if (process.env.NOINDEX === "1") res.setHeader("X-Robots-Tag", "noindex, nofollow");      // a private test site: search engines should not list it
   const u = url.parse(req.url, true);
   if (process.env.LOG_REQUESTS === "1") logRequest(req, res, u);
+  if (req.method === "POST") trip(u.pathname);
   if (u.pathname.startsWith("/api/")) return handleApi(req, res, u);
   serveStatic(req, res, u);
 });
