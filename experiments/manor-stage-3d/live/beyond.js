@@ -87,3 +87,10 @@ export async function joinApothecary(room, { base, look }) {
   });
   return { zone: Z, get isOpen() { return open; }, open() { if (open) return; open = true; room.set('apothecary.lane_door', 'open', 900); room.set('apothecary.curtain', 'open'); } };
 }
+
+/* The cellar under the stage (web/cellar). It is not joined to the stage above it: it lies 60 metres further north, by itself, and whoever goes through the trapdoor is put there. So nothing of it is ever seen from outside, nor the other way round. */
+export async function joinCellar(room, { base, look }) {
+  const NORTH = 60, before = room.zones.slice(), Z = await room.join({ base, light: look.light, keep: true, place: [0, 0, -NORTH], area: [-4.4, NORTH + 5, 4.4, NORTH + 11], add: base + 'add/', sharp: 128, moonSize: 512 });
+  room.sights.push(p => { const inside = -p.z > NORTH; for (const b of Z.blocks) b.visible = inside; if (inside) for (const z of before) for (const b of z.blocks) b.visible = false; });
+  return { zone: Z };
+}

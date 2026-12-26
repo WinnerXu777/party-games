@@ -20,6 +20,7 @@ import { createBar, places, meant } from './gate.js';
 import { createAnswers } from './answers.js';
 import book from './answers.json';
 import { lastLine } from './last.js';
+import { createHatch } from './hatch.js';
 import { guest, ICONS } from './icons.js';
 
 const E = window.GameEngine, P = E.PLACE, K = window.TooManyTasks, S = window.TooManyScares, W = window.TooManyWords, L = window.PGLang, $ = id => document.getElementById(id), body = document.body;
@@ -38,7 +39,7 @@ const zh = () => !!L && L.get() === 'zh'; let skew = 0; const serverNow = () => 
 /* ---------------------------------------------------------------- the picture of the house */
 try { house = createHouse({ canvas: $('c'), scene: operaStage }); } catch (e) { $('fsay').textContent = T('noGl'); $('meter').hidden = true; throw e; }
 const H = house, cam = H.view, my = H.me;
-let wept = 0; const door = { shut: true, x0: -2.1, y0: -11.42, x1: 2.1, y1: -11.1 }; const east = { shut: true, x0: 9.95, y0: 0.5, x1: 11, y1: 3 }; const back = { shut: true, x0: -3.6, y0: 10.35, x1: 3.6, y1: 10.9 }; let loaded = false, eastTold = false, backTold = false, caveTold = false; const side = { shut: true, x0: 44.3, y0: 6.95, x1: 45.8, y1: 7.6 }, mouth = { shut: true, x0: 47.9, y0: 7.4, x1: 48.3, y1: 9.4 }; let deskTold = false;      // the way over the bridge to the Ancestral Hall: loaded, once this phone has the rooms there
+let wept = 0; const door = { shut: true, x0: -2.1, y0: -11.42, x1: 2.1, y1: -11.1 }; const east = { shut: true, x0: 9.95, y0: 0.5, x1: 11, y1: 3 }; const back = { shut: true, x0: -3.6, y0: 10.35, x1: 3.6, y1: 10.9 }; let loaded = false, eastTold = false, backTold = false, caveTold = false; const side = { shut: true, x0: 44.3, y0: 6.95, x1: 45.8, y1: 7.6 }, mouth = { shut: true, x0: 47.9, y0: 7.4, x1: 48.3, y1: 9.4 }; let deskTold = false, cellarTold = 0, climbing = 0; const hatch = createHatch(K.HATCH.down.at, 1.02);      // the way over the bridge to the Ancestral Hall: loaded, once this phone has the rooms there
 H.gates.push(door, east, back, side, mouth, { shut: true, x0: -11, y0: 0.5, x1: -9.95, y1: 3 });
 const lampAt = new THREE.Vector3(), green = {}, greenOf = i => i !== null && green[i] > now(), paperOf = i => (greenOf(i) ? '#3dff6a' : '#ff8a35');
 const shiver = {}, tremor = i => (shiver[i] > now() ? clamp(0.62 + 0.30 * Math.sin(now() / 31 + i * 2) + 0.24 * Math.sin(now() / 19 + i) + 0.16 * Math.sin(now() / 11), 0.18, 1.1) : 1);      // near the ghost a living flame trembles. One that burns on without a movement belongs to somebody who is no longer alive
@@ -128,9 +129,10 @@ function frame(dt, t) {
 /* once every phone has the rooms beyond the bridge (engine.js WIDE), the way there is open */
 function eastward() {
   if (back.shut && loaded && v && v.wide && v.watch > 0) { back.shut = false; H.family.open(); } if (loaded && v && v.weeps && H.family) { if (!wept) wept = now(); H.family.weep(now() - wept); }
-  if (side.shut && loaded && v && v.wide && v.watch > 0) { side.shut = false; H.desk.open(); } if (mouth.shut && loaded && v && v.wide && v.watch > 1) { mouth.shut = false; H.cave.open(); H.cure.open(); }
+  if (side.shut && loaded && v && v.wide && v.watch > 0) { side.shut = false; H.desk.open(); drawList(); } if (mouth.shut && loaded && v && v.wide && v.watch > 1) { mouth.shut = false; H.cave.open(); H.cure.open(); }
   if (!mouth.shut && !caveTold && phase === 'search' && !scene && now() - phaseAt > 16000 && now() > sayUntil + 400) { caveTold = true; say(T('grottoOpen'), 6000); sound.creak({ x: 48, y: 8.5 }, 1.2); }
   if (!side.shut && mouth.shut && backTold && !deskTold && phase === 'search' && !scene && now() > sayUntil + 6000) { deskTold = true; say(T('deskOpen'), 6000); sound.creak({ x: 45, y: 7.2 }, 1.2); }
+  if (deskTold && !cellarTold && phase === 'search' && !scene && now() > sayUntil + 6000) { cellarTold = 1; say(T('cellarOpen'), 6000); sound.lid({ x: 0, y: 7.2 }, 1.2); }
   if (!back.shut && !backTold && phase === 'search' && !scene && now() - phaseAt > 16000 && now() > sayUntil + 400) { backTold = true; say(T('houseOpen'), 6000); sound.creak({ x: 0, y: 11 }, 1.6); }
   if (east.shut && loaded && v && v.wide) east.shut = false; if (east.shut || eastTold || phase !== 'search' || scene || now() - phaseAt < 9000 || now() < sayUntil + 400) return;
   eastTold = true; say(T('wideOpen'), 5500); sound.creak({ x: 10.4, y: 1.8 }, 1.3);
@@ -258,14 +260,20 @@ function aiming() {                                                             
   const el = $('aim'), a = aimed && !scene && phase === 'search' ? aimed : null; if (phase === 'choice') return; el.hidden = !a; if (!a) return; el.querySelector('p').textContent = T('aimAt', { name: a[0] === 'ghost' ? name(v.copyAs) : name(a[0]) }) + (v.n > 2 && a[1] === 0 ? (zh() ? '。' : '. ') + T('aimMore') : ''); $('aimring').style.strokeDashoffset = String(1 - a[1]);
 }
 function drawList() {
-  H.live.length = 0; if (peeking) return void H.live.push(box.sc); if (gate) H.live.push(gate.sc); if (bar && ['home', 'choice', 'fall'].includes(phase)) H.live.push(bar.sc); if (cards) H.live.push(cards.sc); if (about) H.live.push(about.sc); if (incense) H.live.push(incense.sc, things.sc); for (const f of people) if (f.on) H.live.push(f.sc); if (ghost.on) H.live.push(ghost.sc); if (front.on) H.live.push(front.sc); if (spook.on) H.live.push(spook.sc); if (marks) H.live.push(marks.sc); H.live.push(hand.sc);
+  H.live.length = 0; if (peeking) return void H.live.push(box.sc); if (gate) H.live.push(gate.sc); if (bar && ['home', 'choice', 'fall'].includes(phase)) H.live.push(bar.sc); if (cards) H.live.push(cards.sc); if (about) H.live.push(about.sc); if (!side.shut) H.live.push(hatch.sc); if (incense) H.live.push(incense.sc, things.sc); for (const f of people) if (f.on) H.live.push(f.sc); if (ghost.on) H.live.push(ghost.sc); if (front.on) H.live.push(front.sc); if (spook.on) H.live.push(spook.sc); if (marks) H.live.push(marks.sc); H.live.push(hand.sc);
 }
 
 /* ---------------------------------------------------------------- what you can do here: the buttons over the joystick */
 let doKey = '', litSince = 0;
 const act = a => { if (game) game.act(me, a); };
 const btn = (a, text, small, wait, kind = 'main') => `<button class="btn ${kind}" data-do='${JSON.stringify(a)}'${wait ? ' disabled' : ''}>${esc(text)}${small ? `<small>${esc(small)}</small>` : ''}</button>`;
-$('do').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) act(JSON.parse(b.dataset.do)); });
+$('do').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const a = JSON.parse(b.dataset.do); if (a.type === 'climb') climb(a.way); else act(a); });
+/* through the trapdoor, one way or the other: a moment in the dark, and you stand on the other side */
+const nearHatch = () => (side.shut || climbing ? null : ['down', 'up'].find(k => K.HATCH[k].region === region() && gap({ x: K.HATCH[k].at[0], y: K.HATCH[k].at[1] }, my.x, my.y) < K.HATCH.r)) || null;
+function climb(way) {
+  if (climbing || nearHatch() !== way) return; climbing = now(); const h = K.HATCH[way], black = document.createElement('div'); black.style.cssText = 'position:fixed;inset:0;z-index:4;background:#050304;opacity:0;transition:opacity .4s;pointer-events:none'; body.appendChild(black); sound.lid(null, 1); setTimeout(() => sound.creak(null, 0.6), 300); requestAnimationFrame(() => { black.style.opacity = 1; });
+  setTimeout(() => { if (phase === 'search' || phase === 'home') { my.x = h.to[0]; my.y = h.to[1]; my.vx = my.vy = 0; my.glide = null; cam.yaw = h.face; cam.pitch = 0; send(); } }, 480); setTimeout(() => { black.style.opacity = 0; climbing = 0; if (way === 'down' && cellarTold < 2) { cellarTold = 2; say(T('noSignal'), 4000); } }, 1000); setTimeout(() => black.remove(), 1500);
+}
 const closetWords = id => T(id.startsWith('chest') ? 'openChest' : id.startsWith('robes') ? 'openRobes' : 'openJudge'), here = (id, less = 0.1) => gap({ x: K.PLACES[id].at[0], y: K.PLACES[id].at[1] }, my.x, my.y) < K.PLACES[id].r - less;
 function context() {
   if (phase === 'choice' && !scene) return; if (!v || me === null || scene || !inside || !v.hunting || v.sniff || now() < doorBusy) return show(''); let h = '', more = ''; const out = v.out[me], e = v.errand;
@@ -273,7 +281,7 @@ function context() {
   const hit = !out && mineNow().find(z => K.TASKS[z.task].steps[z.step] === 'strike' && gap(z, my.x, my.y) < E.REACH);
   if (f) h += btn({ type: 'relight', target: f.seat }, T('relight', { name: name(f.seat) }));
   if (hit) { const id = K.TASKS[hit.task].on.find(id => here(id)); if (id) h += btn({ type: 'touch', place: id }, T('btn_strike' + (W['btn_strike_' + hit.task] ? '_' + hit.task : ''))); }
-  if (shut) h += btn({ type: 'touch', place: shut }, closetWords(shut));
+  if (shut) h += btn({ type: 'touch', place: shut }, closetWords(shut)); const way = nearHatch(); if (way) h += btn({ type: 'climb', way }, T(way === 'down' ? 'goDown' : 'goUp'));
   if (!v.stoked && gap(P.burner, my.x, my.y) < P.burner.r - 0.1) more = btn({ type: 'stoke' }, T('stoke'), '+' + E.STOKE / 1000 + (zh() ? ' 秒' : ' s'), 0, '');
   show(h + (v.haunted ? evil(more) : more));
 }
@@ -434,7 +442,7 @@ function event(e) {
   if (e.type === 'doorOpens') { doorBusy = now() + 5200; task('', ''); setTimeout(setTask, 5300); say(T('gateOpens'), 3600); sound.silence(0.3); const l = gate.lamps[gate.lamps.length - 1]; gate.lamps.forEach(x => { if (x !== l) x.to = 1; }); setTimeout(() => { l.to = 1; sound.flare({ x: 0, y: -11.4 }, 1); }, 1100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.5 }, false, 2), 2100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.0 }, false, 2.4), 2700); setTimeout(() => { gate.to = 1; sound.creak({ x: 0, y: -11.2 }, 1.3); }, 3000); setTimeout(() => { door.shut = false; }, 4600); }
   if (e.type === 'opened') { const [x, y] = K.PLACES[e.place].at; if (!mine) e.place.startsWith('chest') ? sound.lid({ x, y }, 1.3) : sound.rustle({ x, y }, 1.3); else if (!scene) { const p = e.found && v.props.find(z => z.place === e.place); peek(e.place, e.bust ? 'splinters' : p ? p.prop : null, !!p && !!pv && !!pv.errand && pv.errand.step === 0 && !!v.errand && v.errand.step > 0 && v.errand.task === pv.errand.task); } }
   const late = e.type === 'strike' || e.type === 'mark' ? struck(e, mine) : 0;
-  if (e.type === 'strike') { const at = mine ? null : near, k = mine ? 1 : 1.7; if (e.task === 'drum') sound.drum(at, k); else if (e.task === 'gong') sound.gong(at, k * 1.2); else if (e.task === 'zither') sound.pluck([1, 4, 7][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'abacus') { for (const i of [0, 1, 2]) setTimeout(() => sound.clap(at, k * (0.5 - i * 0.12)), i * 75); } else if (e.task === 'chimes') sound.pluck([6, 8, 10][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'bells') sound.bell(at, k * 1.4); else if (e.task === 'bell') { sound.bell(at, k * 1.4); sound.gong(at, k * 0.35); } else sound.knock(at, 1, k); }
+  if (e.type === 'strike') { const at = mine ? null : near, k = mine ? 1 : 1.7; if (e.task === 'drum') sound.drum(at, k); else if (e.task === 'gong') sound.gong(at, k * 1.2); else if (e.task === 'zither') sound.pluck([1, 4, 7][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'abacus') { for (const i of [0, 1, 2]) setTimeout(() => sound.clap(at, k * (0.5 - i * 0.12)), i * 75); } else if (e.task === 'sluice') sound.scrape(at, k); else if (e.task === 'chimes') sound.pluck([6, 8, 10][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'bells') sound.bell(at, k * 1.4); else if (e.task === 'bell') { sound.bell(at, k * 1.4); sound.gong(at, k * 0.35); } else sound.knock(at, 1, k); }
   if (e.type === 'mark') { const paid = !!(v.owed && pv && !pv.owed); setTimeout(() => sound.seal(near, 1), late); setTimeout(() => { if (phase === 'search' && !scene) say(!mine ? T(paid ? 'owed' : 'doneOther', { name: name(e.seat) }) : T(v.task.done ? 'taskDone' : v.task.waits ? 'taskWait' : 'nextOne'), 3200); }, late || (mine ? 0 : 300)); }
   if (e.type === 'lured') { sound.scrape(near, 1.2); if (mine) { say(T('lured'), 5500); sound.whisper({ side: 1 }, 0.9, 10); } }
   if (e.type === 'shattered') { sound.shatter(near, 1.6); const z = 1.3 + H.floorZ(e.x, e.y); things.shatter(e.x, e.y, z, H.floorZ(e.x, e.y), e.task); const lost = mine; setTimeout(() => say(T(lost ? 'shatteredMine' : 'shattered'), lost ? 6000 : 3500), 500); }

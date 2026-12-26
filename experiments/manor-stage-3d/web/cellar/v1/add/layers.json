@@ -1,0 +1,14 @@
+{
+ "shared": {
+  "col": 36,
+  "art": 19
+ },
+ "col": [
+  "cellar_flat",
+  "cellar_traces"
+ ],
+ "art": [
+  "cellar_flat",
+  "cellar_traces"
+ ]
+}
