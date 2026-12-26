@@ -1,0 +1,1718 @@
+{
+  "id": "unopened_packets",
+  "title": {
+    "en": "The Seven Unopened Packets",
+    "zh": "没拆开的七包药"
+  },
+  "question": {
+    "en": "Why did the master never open the doctor's seven packets?",
+    "zh": "老爷床头那七包药，为什么一包都没拆？"
+  },
+  "firstBell": {
+    "en": "Fearing poison, the master locked all seven sleeping packets away.",
+    "zh": "老爷怕郎中下毒，把七包安神药全锁在床头，一口没喝。"
+  },
+  "midnight": {
+    "en": "There was no poison inside. Only rock sugar for his cough.",
+    "zh": "纸包里装的根本不是毒药，只是压咳嗽的陈皮和冰糖。"
+  },
+  "answer": [
+    {
+      "en": "Distrusting the doctor, he hid behind his bed and coughed dryly.",
+      "zh": "老爷疑心青竹郎中，宁可躲在床后干咳，也不肯拆一包。"
+    },
+    {
+      "en": "The doctor packed plain sugar so he would see no harm.",
+      "zh": "郎中看出他怕害，只包了冰糖，等他拆开就明白。"
+    },
+    {
+      "en": "He never opened one. At midnight, something stopped outside his cough.",
+      "zh": "他死活没拆。子时门外走过，正听见床后那一声咳。"
+    }
+  ],
+  "newThings": {},
+  "tasks": [
+    {
+      "id": "doctor_qingzhu",
+      "whose": {
+        "en": "Doctor Qingzhu",
+        "zh": "青竹郎中"
+      },
+      "did": {
+        "en": "Packed plain sugar to calm the master's fear, yet never told him aloud.",
+        "zh": "看出老爷多疑，只包了冰糖陈皮，却碍于面子没明说。"
+      },
+      "clue": {
+        "en": "Sweet tangerine peel lingers faintly beside a cold stone bench.",
+        "zh": "冷石桌旁，飘着一丝极淡的陈皮甜香。"
+      },
+      "clueSound": "rustle, neat medicine paper folding, every 5 seconds, at table two",
+      "begin": "table2",
+      "chapters": [
+        {
+          "line": {
+            "en": "Seven days before the play, Old Master Shen's dry cough shook every wall.",
+            "zh": "开戏前七天，沈老爷的干咳声隔着三间屋都听得见。"
+          },
+          "steps": [
+            {
+              "hidden": "seal",
+              "text": {
+                "en": "He stamped every white paper packet with his mark. Find the seal backstage.",
+                "zh": "他在七包药纸上都盖了章，去台后找出铜印。"
+              }
+            },
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "He saw the master refuse even hot soup at dinner. Lift your light.",
+                "zh": "他见老爷连热汤都不敢沾，举灯照照饭桌。"
+              }
+            },
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "Examining his pulse, the doctor felt eyes watching from behind the bed.",
+                "zh": "把脉时他觉出床后有眼睛盯着，背过身去。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A dry, pinched cough echoes softly behind the headboard as your flame steadies.",
+            "needs": {
+              "sound": "breath (short choked cough) behind the bed wall",
+              "move": "master.bolster rises slightly and settles"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Knowing the old man feared poison, he wrapped plain rock sugar and peel.",
+            "zh": "他看出老爷疑心有人下毒，故意只包了最平常的陈皮和冰糖。"
+          },
+          "steps": [
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "He washed his hands at the well so no bitter herb remained.",
+                "zh": "他在井边把药手洗得干干净净，一点苦味不留。"
+              }
+            },
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He charged only three copper coins—sure the low fee would bring trust.",
+                "zh": "他只收了三文诊金，以为便宜就能叫老爷安心。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He paused in the alley, waiting to hear a wrapper torn open.",
+                "zh": "他在备弄灯下等了半晌，盼着里头响起拆纸声。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "Passing the cellar steps, he heard a twin cough practise below stage.",
+                "zh": "经过台下时，他听见底下有人正练老爷那声咳。"
+              }
+            },
+            {
+              "place": "tablets",
+              "do": "stare",
+              "text": {
+                "en": "He looked into the hall, thinking pride kept him from speaking plain.",
+                "zh": "他望着祠堂牌位，终究抹不开郎中脸面明说。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Seven neat white paper corners flash briefly beside the incense burner before vanishing.",
+            "needs": {
+              "sound": "rustle (paper packet sliding across lacquer)",
+              "move": "hall.tablets candle flickers once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Pride kept him silent. At midnight, only one real cough broke the dark.",
+            "zh": "他等着老爷自己拆开看，可直到子时，门后只传出一声压不住的干咳。"
+          },
+          "steps": [
+            {
+              "place": "chimes",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped three stones in the grotto as midnight bells began.",
+                "zh": "子时钟响起时，他在假山轻敲三声石磬叹气。"
+              }
+            },
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "Crossing the back yard, he heard footsteps stop outside the master's door.",
+                "zh": "穿过后院时，他听见外头脚步猛停在老爷门前。"
+              }
+            },
+            {
+              "place": "portraitW",
+              "do": "stare",
+              "text": {
+                "en": "He stared at the hall wall, knowing all seven packets still lay shut.",
+                "zh": "他盯着堂屋画像，心里知道那七包糖一包没拆。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "needle",
+        "do": "raise",
+        "text": {
+          "en": "Raise your lantern over the silver needle. It gleams spotless—yet a dry, choked cough answers from behind the drawer beside your ear.",
+          "zh": "举灯照向试毒银针。针身亮得一丝不黑，可你耳边药屉后头，猛地响起一声压不住的干咳。"
+        },
+        "seen": "The silver needle glints pure white under your flame while the scraped medicine drawer behind it shudders once from a sharp rattle inside.",
+        "needs": {
+          "sound": "silence (s 0.25), then short choked cough (breath, harsh) 0.4 m beside ear",
+          "move": "apothecary.drawer trembles 2 cm and settles"
+        }
+      },
+      "finished": {
+        "en": "After that night, Doctor Qingzhu always tastes every packet in front of the sick.",
+        "zh": "打那夜起，青竹郎中每次开药，都要当着病人的面先尝一口。"
+      },
+      "unfinished": {
+        "en": "Beside the silver needle, seven clean paper packets still wait untouched.",
+        "zh": "试毒银针旁边，七包干净的药纸还是原封未动。"
+      }
+    },
+    {
+      "id": "apothecary_boy",
+      "whose": {
+        "en": "The apothecary apprentice",
+        "zh": "药房抓药学徒"
+      },
+      "did": {
+        "en": "Weighed seven squares of rock sugar and scraped the drawer label clean.",
+        "zh": "亲手称了七包冰糖，照吩咐刮掉了药屉上的字。"
+      },
+      "clue": {
+        "en": "Wet stone smells faintly of sweet cane instead of bitter root.",
+        "zh": "湿石井沿不带苦药味，倒飘着淡淡甜气。"
+      },
+      "clueSound": "scrape, small wood chisel on paint, every 5 seconds, at the well",
+      "begin": "well",
+      "chapters": [
+        {
+          "line": {
+            "en": "Doctor Qingzhu told him to wash the mortar clean of every bitter herb.",
+            "zh": "青竹郎中叫他把药钵刷得一点药渣不剩，连味儿都冲净。"
+          },
+          "steps": [
+            {
+              "place": "front1",
+              "do": "raise",
+              "text": {
+                "en": "He carried the white sugar jar past the yard seats at dusk.",
+                "zh": "黄昏时他抱着白糖罐穿院而过，举灯照照路。"
+              }
+            },
+            {
+              "place": "curtainE",
+              "do": "back",
+              "text": {
+                "en": "Someone coughed behind the stage curtain; he kept walking without looking.",
+                "zh": "戏台幕后有人干咳一声，他背对着快步走过。"
+              }
+            },
+            {
+              "place": "bowlBell",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped the altar bowl three times, confused by the master's secret.",
+                "zh": "他轻敲三下铜磬，搞不懂老爷为什么怕成这样。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Three pale white grains glint like salt beside the bronze bowl before melting away.",
+            "needs": {
+              "sound": "clap, three tiny crystal taps on wood",
+              "move": "hall.bowlBell hums faintly"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "The master's servant paid triple silver for candy, and ordered the label scraped off.",
+            "zh": "老爷派人付了三倍银子买这七包糖，还硬叫他把药屉名刮花。"
+          },
+          "steps": [
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "He checked the apothecary tally—the clerk had written only seven packets.",
+                "zh": "他举灯对账架，账房只敢写「安神药七剂」。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "Down in the cellar he stared at a face scraped blank like his drawer.",
+                "zh": "台下那张刮净的皮影脸，像极了他刮掉字的屉。"
+              }
+            },
+            {
+              "place": "horse",
+              "do": "back",
+              "text": {
+                "en": "He delivered one stray sugar lump past the nursery without turning.",
+                "zh": "他路过小孩房，背对木马没敢吵醒小少爷。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He waited in the dark alley while the master locked his cabinet.",
+                "zh": "听见老爷上锁的咔嗒声，他在备弄灯下停住。"
+              }
+            },
+            {
+              "place": "clock",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped the hall clock three times, wishing midnight would pass.",
+                "zh": "他拨了三下座钟，只盼今晚早点过去。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Fine wood shavings curl freshly onto the side table, as if someone scraped another name clean.",
+            "needs": {
+              "sound": "scrape, blade shaving dry wood, 1 second",
+              "move": "living.clock hands shudder once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Next morning all seven wrappers lay sealed—and ants never touched a single one.",
+            "zh": "天亮收药盒时七包全封得死死的，连一只蚂蚁都没爬上去。"
+          },
+          "steps": [
+            {
+              "place": "gogame",
+              "do": "still",
+              "text": {
+                "en": "He paused in the grotto stone passage, chewing one piece to be sure.",
+                "zh": "他在假山石桌边停脚，自己嚼了块糖，明明是甜的。"
+              }
+            },
+            {
+              "place": "doorOut",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He knocked at the stage exit, wondering who else coughed that night.",
+                "zh": "他敲三下出将门，纳闷夜里到底是谁在咳。"
+              }
+            },
+            {
+              "place": "servantBoy",
+              "do": "back",
+              "text": {
+                "en": "Passing the hall paper boy, he backed away still holding the box.",
+                "zh": "经过祠堂纸童时，他抱着药盒背身退开。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "drawer",
+        "do": "stare",
+        "text": {
+          "en": "Stare at the scraped medicine drawer. It eases out a finger's width by itself, and three white sugar crystals click onto the dark floor.",
+          "zh": "盯住刮掉字的药屉。抽屉自己滑开一指宽，三粒白冰糖当啷滚落到黑地板上。"
+        },
+        "seen": "The blank wooden drawer slides open 2 cm under your light; three pale crystals drop cleanly to the stone and sit gleaming.",
+        "needs": {
+          "sound": "scrape (wood drawer sliding 600 ms), then three tiny sharp crystal clinks (clap soft)",
+          "move": "apothecary.drawer slides open 2 cm"
+        }
+      },
+      "finished": {
+        "en": "The apprentice never scraped another drawer name clean after leaving Shen Manor.",
+        "zh": "离开沈宅后，学徒再也没肯替人刮掉药屉上的名字。"
+      },
+      "unfinished": {
+        "en": "Inside the blank drawer, seven square packets still smell of sweet peel.",
+        "zh": "无字药屉里，那七包方纸还透着甜丝丝的陈皮香。"
+      }
+    },
+    {
+      "id": "medicine_maid",
+      "whose": {
+        "en": "The herb-boiling maid",
+        "zh": "煎药的小丫鬟"
+      },
+      "did": {
+        "en": "Boiled plain ginger water each dusk to fake the smell of medicine.",
+        "zh": "每天黄昏只煎白姜水充数，把七包真药全塞进了床头。"
+      },
+      "clue": {
+        "en": "Damp steam clings to an alley lamp where bitter smoke once rose.",
+        "zh": "备弄灯旁水汽未散，早年总飘着煎药烟。"
+      },
+      "clueSound": "puff, soft simmering kettle hiss, every 5 seconds, at the alley lamp",
+      "begin": "alleyLamp",
+      "chapters": [
+        {
+          "line": {
+            "en": "The master ordered her to boil bitter dregs so the whole house smelled of herbs.",
+            "zh": "老爷命她每天煎些苦药渣，叫满宅子都闻见他在吃药。"
+          },
+          "steps": [
+            {
+              "hidden": "comb",
+              "text": {
+                "en": "Her wooden comb slipped from her braid behind the stage. Find it.",
+                "zh": "她端药经过台后时掉了木梳，替她寻出来。"
+              }
+            },
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "She dumped the steaming fake broth in the yard with her back turned.",
+                "zh": "她把滚烫的假药汤倒进后院沟里，背过身去。"
+              }
+            },
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "She carried an empty covered bowl past the hall table to fool the guests.",
+                "zh": "她端着空盖碗走过堂屋糊弄客人，举灯照照。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A faint ribbon of grey steam curls out from under the sixth bowl's lid, though the bowl is dry.",
+            "needs": {
+              "sound": "puff, quiet kettle sigh",
+              "move": "living.dinner lid trembles slightly"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Every night she tucked the sealed packet untouched into his bedside drawer.",
+            "zh": "夜夜她都把没拆封的新药包悄悄锁进老爷床头柜。"
+          },
+          "steps": [
+            {
+              "place": "vanity",
+              "do": "stare",
+              "text": {
+                "en": "She asked the lady's mirror if she looked pale from keeping his secret.",
+                "zh": "她偷照太太镜子，怕自己替老爷瞒事露了怯。"
+              }
+            },
+            {
+              "place": "sluice",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She poured the seventh bitter brew into the cellar drain and tapped iron.",
+                "zh": "第七碗苦水倒进台下暗沟，她敲了三下铁轮。"
+              }
+            },
+            {
+              "place": "table3",
+              "do": "still",
+              "text": {
+                "en": "She stood still in the yard when she heard his real cough break out.",
+                "zh": "院里听见老爷压不住的干咳，她在桌边僵住。"
+              }
+            },
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She told the clerk all seven doses had been drunk and clicked his beads.",
+                "zh": "她瞒着账房说七服全喝光了，手心全是汗。"
+              }
+            },
+            {
+              "place": "rice",
+              "do": "raise",
+              "text": {
+                "en": "She lifted her lamp at the altar, praying the master would open just one.",
+                "zh": "她在祠堂举灯暗祷，求老爷哪怕拆开一包。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Paper crinkles softly behind the altar cloth, as if dry fingers pinched a sealed packet.",
+            "needs": {
+              "sound": "rustle, dry paper folding once close behind",
+              "move": "lantern dips 20% for 500 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "She smelled the sweet sugar on the seventh night—and dared not say a word.",
+            "zh": "第七夜她明明闻出包里是甜冰糖，却吓得半个字也不敢多嘴。"
+          },
+          "steps": [
+            {
+              "place": "horse",
+              "do": "back",
+              "text": {
+                "en": "Passing the child room, she turned her back on the wooden horse.",
+                "zh": "路过孩子房时，她背对木马快步赶往药房。"
+              }
+            },
+            {
+              "place": "blank",
+              "do": "stare",
+              "text": {
+                "en": "She glanced at the blank stone, terrified of what heard him cough.",
+                "zh": "她盯着假山无名碑，不敢想夜里谁听见了咳声。"
+              }
+            },
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She pulled the bell cord three times when midnight fell silent.",
+                "zh": "子时万籁俱寂，她慌忙摇了三下下房铜铃。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "figure",
+        "do": "back",
+        "text": {
+          "en": "Turn your back on the bronze figure. Steam hisses behind you, smelling of sweet sugar as paper slides under your heel.",
+          "zh": "背对药房铜人。身后冷药罐嗤地冒出一股甜冰糖汽，一张没拆的方药纸滑到你脚跟底。"
+        },
+        "seen": "Pale steam curls past your shoulder from an unlit shelf while a neat square white wrapper slides out beneath your heel.",
+        "needs": {
+          "sound": "puff (steaming pot hiss 700 ms), then rustle (neat paper sliding on stone)",
+          "move": "apothecary.figure stays still; lantern dips 20%"
+        }
+      },
+      "finished": {
+        "en": "The maid still cannot bear the smell of dried orange peel at night.",
+        "zh": "打那以后，小丫鬟一到晚上闻见陈皮味就心慌。"
+      },
+      "unfinished": {
+        "en": "In the dark alley, a pot of bitter water is still boiling for nobody.",
+        "zh": "黑备弄里，那罐假苦药还在替没人喝的人熬着。"
+      }
+    },
+    {
+      "id": "old_master",
+      "whose": {
+        "en": "Old Master Shen",
+        "zh": "沈老爷"
+      },
+      "did": {
+        "en": "Locked seven sugar packets away as poison, then coughed behind his bed.",
+        "zh": "当成毒药锁起七包糖，子时躲在床后却压不住干咳。"
+      },
+      "clue": {
+        "en": "A stopped pendulum shivers as if someone held back a cough.",
+        "zh": "停住的钟摆轻颤，像谁死死憋着一口咳。"
+      },
+      "clueSound": "breath, tight held-in gasp, every 5 seconds, by the hall clock",
+      "begin": "clock",
+      "chapters": [
+        {
+          "line": {
+            "en": "Convinced Doctor Qingzhu wanted him dead, he locked every packet out of sight.",
+            "zh": "他认定青竹郎中要害自己，来一包锁一包，连纸角都没碰。"
+          },
+          "steps": [
+            {
+              "place": "front2",
+              "do": "raise",
+              "text": {
+                "en": "At dusk he checked the yard lamps, throat burning dry as ash.",
+                "zh": "黄昏他举灯巡院，喉咙干得像吞了一把灰。"
+              }
+            },
+            {
+              "place": "portraitE",
+              "do": "stare",
+              "text": {
+                "en": "He stared at the hall portrait, suspecting every guest who arrived.",
+                "zh": "他盯着堂屋画像，看哪个客人进门都像来害他。"
+              }
+            },
+            {
+              "place": "doorIn",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He knocked thrice backstage to make sure his stand-in stayed hidden.",
+                "zh": "他敲三下入相门，叮嘱替身千万别提前露脸。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Dust shakes lightly off the door lintel as a muffled cough answers from the dark stage.",
+            "needs": {
+              "sound": "breath (soft hollow cough) behind doorIn",
+              "move": "stage.doorIn vibrates briefly"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Behind three bolts his throat burned raw—yet he swore he would never open a packet.",
+            "zh": "插死三道门闩躲到床后，喉咙痒得钻心，他还是死活不拆药包。"
+          },
+          "steps": [
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "He crept onto the narrow mat behind his bed facing the plaster.",
+                "zh": "他缩进床后窄席，背对床帐死死捂住嘴。"
+              }
+            },
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "Earlier he had checked the doctor's bills, hunting for any poison bought.",
+                "zh": "早前他翻遍账房药单，一心想揪出毒药名目。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "He feared the faceless shape under the stage more than his own lungs.",
+                "zh": "他盯着台下无面影，宁可憋死也不敢出声。"
+              }
+            },
+            {
+              "place": "servantGirl",
+              "do": "back",
+              "text": {
+                "en": "Earlier he had backed out of the hall, unable to swallow without coughing.",
+                "zh": "祭祖时他怕咳出声，背对纸丫鬟提前退了出去。"
+              }
+            },
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He checked the bell cords so nobody could summon him after dark.",
+                "zh": "他拨过三下铜铃，传话入夜后谁也不许叫他。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your flame dips sharply; on the floorboards, two footsteps pause right outside the nearest doorway.",
+            "needs": {
+              "sound": "step (wood true) twice, then sudden dead silence (s 0.5)",
+              "move": "lantern dips to 18% and holds 800 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He bit his silk sleeve until it tore. One dry cough escaped—and the steps outside stopped.",
+            "zh": "他把袖子咬破也没忍住，一声干咳漏出门缝，外头脚步戛然而止。"
+          },
+          "steps": [
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "Next dawn he finally saw the silver pin stay bright on sugar.",
+                "zh": "天亮他才举灯看见，银针扎进包里一丝没黑。"
+              }
+            },
+            {
+              "place": "dressing",
+              "do": "back",
+              "text": {
+                "en": "He turned his back on the grotto mirror, ashamed of his own terror.",
+                "zh": "他背对假山暗镜，回想昨夜门外停住的那一步。"
+              }
+            },
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "He stared into the well before fleeing the house with all seven packets left.",
+                "zh": "临搬家前他望了一眼井口，七包糖一包没带走。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "clock",
+        "do": "strike",
+        "n": 3,
+        "text": {
+          "en": "Wind the hall clock three times. Between the third tick and the fourth, a choking muffled cough bursts straight through the bedroom wall.",
+          "zh": "拧三下堂屋座钟。第三声和第四声咔嗒之间，卧室墙后猛地漏出一声憋不住的干咳。"
+        },
+        "seen": "The clock pendulum halts mid-swing while dust trembles down the wall toward the master's bedroom door.",
+        "needs": {
+          "sound": "clap (3 dry clock ticks), then harsh muffled cough (breath) behind east wall, then silence",
+          "move": "living.clock pendulum freezes mid-swing"
+        }
+      },
+      "finished": {
+        "en": "All his life after, Old Master Shen carried rock sugar in both sleeves.",
+        "zh": "往后余生，沈老爷两边袖兜里总揣满冰糖块。"
+      },
+      "unfinished": {
+        "en": "Behind the bolted bedroom wall, someone is still biting a sleeve to stay quiet.",
+        "zh": "插着闩的卧室墙后，还有人咬着袖口死死忍咳。"
+      }
+    },
+    {
+      "id": "lady_shen",
+      "whose": {
+        "en": "Lady Shen",
+        "zh": "沈太太"
+      },
+      "did": {
+        "en": "Smelled sweet tangerine peel in the packets yet stayed quiet to avoid a row.",
+        "zh": "闻出药包里是甜陈皮冰糖，怕惹老爷发火却没敢拆破。"
+      },
+      "clue": {
+        "en": "Cloth slips over pale glass beside a sweet trace of dried peel.",
+        "zh": "镜布滑开一角，飘着陈皮甜气。"
+      },
+      "clueSound": "rustle, fine silk cloth shifting, every 5 seconds, at the vanity",
+      "begin": "vanity",
+      "chapters": [
+        {
+          "line": {
+            "en": "Dusting his bedside chest, she caught the clean scent of candied peel.",
+            "zh": "擦床头药盒时，她隔着纸包闻出了冰糖和陈皮的甜味。"
+          },
+          "steps": [
+            {
+              "hidden": "letter",
+              "text": {
+                "en": "Doctor Qingzhu left a short note on keeping a dry throat quiet. Find it.",
+                "zh": "青竹郎中留过张嘱咐润喉的条子，去台后找找。"
+              }
+            },
+            {
+              "place": "tablets",
+              "do": "stare",
+              "text": {
+                "en": "She looked at the ancestral tablets, wishing her husband still trusted people.",
+                "zh": "她望着祠堂牌位发愁，叹老爷如今谁也不信。"
+              }
+            },
+            {
+              "place": "front3",
+              "do": "raise",
+              "text": {
+                "en": "She lifted a lantern toward the yard where the doctor sat politely waiting.",
+                "zh": "她举灯望向前排，青竹郎中正安安静静坐着等。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A crisp white medicine slip flutters once across the front bench and disappears beneath it.",
+            "needs": {
+              "sound": "rustle, light folded paper skimming wood",
+              "move": "yard.front3 cup shifts slightly"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "She knew it was plain sugar—yet one word of protest would make him suspect her too.",
+            "zh": "她明知包里只是冰糖，可一开口劝，老爷连她也要一起疑心。"
+          },
+          "steps": [
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "She walked past the cellar hatch with her back straight and lips shut.",
+                "zh": "经过台下暗口时，她背对立箱紧抿着嘴没作声。"
+              }
+            },
+            {
+              "place": "brush",
+              "do": "stare",
+              "text": {
+                "en": "She saw the doctor's gentle script beside the unused seventh brush.",
+                "zh": "她在账桌看见郎中清秀的字，心里更发酸。"
+              }
+            },
+            {
+              "place": "drawing",
+              "do": "raise",
+              "text": {
+                "en": "She held her lamp in the child's room so her boy would sleep calm.",
+                "zh": "她举灯看小儿子房壁画，只盼孩子安稳睡着。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "In the alley she heard her husband choking back a cough and stood frozen.",
+                "zh": "备弄里听见老爷墙后死命忍咳，她僵在灯下。"
+              }
+            },
+            {
+              "place": "drum",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "The opera drum drowned his cough for a moment—then fell dead quiet.",
+                "zh": "台上的鼓点刚盖住咳声，拍了三下忽然断了。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your lantern steadies after a sharp dip; from the house wing comes one thin unmistakable cough.",
+            "needs": {
+              "sound": "silence (s 0.3), then distant dry cough (breath) toward house",
+              "move": "lantern dips 35% and returns"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "She gripped her bent hairpin behind her door and prayed he would open one packet.",
+            "zh": "她在自己门后攥着弯银簪，默默求他拆开哪怕一包糖。"
+          },
+          "steps": [
+            {
+              "place": "drawer",
+              "do": "stare",
+              "text": {
+                "en": "Next morning she stood before the scraped drawer and wept quietly.",
+                "zh": "次日她站在刮花的药屉前，一句话说不出来。"
+              }
+            },
+            {
+              "place": "gogame",
+              "do": "still",
+              "text": {
+                "en": "She rested a minute in the cold rock passage before ordering the flight.",
+                "zh": "她在假山石桌边站了片刻，下定决心连夜搬家。"
+              }
+            },
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "She left all seven unopened packets beside his bed and never looked back.",
+                "zh": "她把七包没拆的糖留在床头，背对着走出了屋。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "vanity",
+        "do": "stare",
+        "text": {
+          "en": "Stare into the lady's mirror. The cloth slips aside, warm mist fogs the glass—then breaks off into a sharp, choked cough right behind you.",
+          "zh": "盯住太太的梳妆镜。镜布自己滑开，镜面蒙上一团热雾，紧接着你脑后猛地呛出一声干咳。"
+        },
+        "seen": "The mirror cloth drops away; pale fog blooms on the cold glass from behind your shoulder, then vanishes as the bedroom curtain behind you shudders.",
+        "needs": {
+          "sound": "rustle (cloth drop), breath (warm fogging glass), then choked cough close behind",
+          "move": "lady.dressing_table.mirror_cloth opens; lady bed curtain trembles"
+        }
+      },
+      "finished": {
+        "en": "Lady Shen broke the silence only once they were ten miles from the manor.",
+        "zh": "走出十里地，沈太太才轻声告诉老爷，那七包全是冰糖。"
+      },
+      "unfinished": {
+        "en": "Behind the covered glass, someone is still waiting for a packet to tear open.",
+        "zh": "蒙布的镜子里，还有人在等那包纸被撕开。"
+      }
+    },
+    {
+      "id": "eldest_son",
+      "whose": {
+        "en": "The eldest son",
+        "zh": "大少爷"
+      },
+      "did": {
+        "en": "Begged his father to take one sugar lump, then stopped when struck.",
+        "zh": "劝爹含一块冰糖压咳，被一把推开后便再没多劝。"
+      },
+      "clue": {
+        "en": "Stage silk hangs dusty where a dry cough was practised all day.",
+        "zh": "暗处戏服挂着，这里练过一天咳。"
+      },
+      "clueSound": "breath, practised dry cough twice, every 6 seconds, at the east robes",
+      "begin": "robesE",
+      "chapters": [
+        {
+          "line": {
+            "en": "He spent all afternoon teaching the actor his father's exact dry cough.",
+            "zh": "他教了戏子一下午，专学沈老爷那声断续的干咳。"
+          },
+          "steps": [
+            {
+              "hidden": "flute",
+              "text": {
+                "en": "He brought a bamboo flute to cover any stray cough from indoors. Find it.",
+                "zh": "他备了支竹笛想帮屋里盖住咳声，去台后找出来。"
+              }
+            },
+            {
+              "place": "zither",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He plucked three sharp notes to test whether noise carried from the bedrooms.",
+                "zh": "他拨响三声古琴，试着看能盖住卧室动静不能。"
+              }
+            },
+            {
+              "place": "portraitW",
+              "do": "stare",
+              "text": {
+                "en": "He checked his father's pale face beneath the hall portrait at dusk.",
+                "zh": "黄昏他在画像下看见爹脸色惨白，喉头直发紧。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "The west portrait shifts slightly as if someone leaned a shoulder against the other side of the wall.",
+            "needs": {
+              "sound": "scrape, small wood knock behind plaster",
+              "move": "living.portraitW shifts 3 deg"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Before locking his father's door, he offered one packet; the old man slapped it away.",
+            "zh": "落闩前他递上一包药求爹含两粒，反被老爷一巴掌打掉。"
+          },
+          "steps": [
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "Angry and hurt, he walked into the back yard without looking back.",
+                "zh": "他心里委屈，走到后院晾杆旁背对着生闷气。"
+              }
+            },
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He heard the clerk count the doctor's cheap fee—only three copper coins.",
+                "zh": "他听见账房拨算盘，那七包药一共才算三文钱。"
+              }
+            },
+            {
+              "place": "passageLamp",
+              "do": "still",
+              "text": {
+                "en": "He realized poison never cost three coins, and stopped dead in the lane.",
+                "zh": "他猛地反应过来毒药怎会卖三文，僵在暗道灯下。"
+              }
+            },
+            {
+              "place": "sluice",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He ran back past the cellar wheel, too late to reach the bolted door.",
+                "zh": "他急忙往回赶，敲响台下铁轮却已经晚了。"
+              }
+            },
+            {
+              "place": "front4",
+              "do": "raise",
+              "text": {
+                "en": "From the yard he heard two identical coughs: one on stage, one indoors.",
+                "zh": "在院里他听见两声一模一样的咳：一声台上，一声屋里。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Two lantern shadows cross your front bench at the same instant—one moving stageward, one houseward.",
+            "needs": {
+              "sound": "breath (cough from stage), pause 250 ms, identical cough from house",
+              "move": "lantern flickers twice rapidly"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "His father had slapped away the one thing that would have kept him silent.",
+            "zh": "老爷亲手打掉了唯一能保他不出声的那包冰糖。"
+          },
+          "steps": [
+            {
+              "place": "figure",
+              "do": "back",
+              "text": {
+                "en": "He stood in the apothecary with his back to the bronze figure, shivering.",
+                "zh": "他在药房背对铜人站着，手脚冰凉。"
+              }
+            },
+            {
+              "place": "chimes",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He struck the chimes three times, trying to drown the house in sound.",
+                "zh": "他敲响三声石磬，恨不得把满宅的咳声全盖住。"
+              }
+            },
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "At dawn he stared down the well, holding the fallen unopened packet.",
+                "zh": "天亮他攥着那包掉地上的糖，对着井口发呆。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "robesE",
+        "do": "back",
+        "text": {
+          "en": "Turn your back on the east costumes. Silk rustles up beside your ear as an empty sleeve presses hard over a muffled cough.",
+          "zh": "背对东侧戏服架。绸布贴着耳后猛地一皱，像只空袖子死死捂住了一口闷咳。"
+        },
+        "seen": "When you turn back, one silk sleeve hangs bunched inward toward the collar, damp right where a mouth would press.",
+        "needs": {
+          "sound": "rustle (tight cloth bunched 400 ms), then muffled choked cough (breath) close behind",
+          "move": "stage.robeE2 swings inward 10 deg and settles"
+        }
+      },
+      "finished": {
+        "en": "The eldest son never raised his hand to argue with his father again.",
+        "zh": "从此以后，大少爷再也没和老爷红过一次脸。"
+      },
+      "unfinished": {
+        "en": "Behind the east robes, an empty sleeve still muffles a dry cough.",
+        "zh": "东侧戏服架上，空袖口还死死捂着一声干咳。"
+      }
+    },
+    {
+      "id": "steward",
+      "whose": {
+        "en": "The old steward",
+        "zh": "老管家"
+      },
+      "did": {
+        "en": "Proved the packets clean with the silver needle, yet locked the apothecary anyway.",
+        "zh": "银针试出全是糖，却照老爷话锁死了药房。"
+      },
+      "clue": {
+        "en": "Cedar wood smells cold where a careful keeper checked every lock.",
+        "zh": "老杉木发寒，管家挨个查过锁。"
+      },
+      "clueSound": "knock (n 1), neat testing knuckle tap, every 5 seconds, at the coffin",
+      "begin": "coffin",
+      "chapters": [
+        {
+          "line": {
+            "en": "Old Master Shen ordered him to test every packet the doctor brought.",
+            "zh": "沈老爷叫他每收一包药，都背着人拿银针细细试过。"
+          },
+          "steps": [
+            {
+              "place": "table4",
+              "do": "still",
+              "text": {
+                "en": "He watched Doctor Qingzhu cross the yard with only a light cloth satchel.",
+                "zh": "他在院桌旁静静看青竹郎中进门，药箱轻得很。"
+              }
+            },
+            {
+              "place": "rice",
+              "do": "raise",
+              "text": {
+                "en": "He checked the hall bowl so nobody tampered with the house offerings.",
+                "zh": "他举灯照过祠堂供碗，防着外人动任何手脚。"
+              }
+            },
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "He inspected the well water himself before boiling a single kettle.",
+                "zh": "连井水他都亲自低头查过，才敢叫厨子烧水。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "The well water gleams flat silver for a moment, reflecting an unopened white square packet.",
+            "needs": {
+              "sound": "bell (single faint silver chime, vel 0.25)",
+              "move": "backyard.well rope shifts 2 cm"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "The silver needle stayed bright as frost on every single packet—pure sugar.",
+            "zh": "七包药他拿银针一包包扎过，针头亮得发白，全是好冰糖。"
+          },
+          "steps": [
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "He logged all seven safe tests cleanly in the house accounts.",
+                "zh": "他举灯把七次试银无毒全记进了账本。"
+              }
+            },
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "When he told the master it was clean, the master ordered him out.",
+                "zh": "禀报无毒反挨了一顿斥骂，他背对床帐退了出来。"
+              }
+            },
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He rang three times telling servants to lock the apothecary until dawn.",
+                "zh": "他摇铃三下，照老爷话传令把药房锁到天亮。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "Below stage he saw the stand-in's throat already raw from mimicking.",
+                "zh": "台下那位学咳嗽学哑了嗓子，他也只看了一眼。"
+              }
+            },
+            {
+              "place": "servantBoy",
+              "do": "back",
+              "text": {
+                "en": "He locked the side gate past the paper boy and pocketed the brass key.",
+                "zh": "他锁好边门，背对纸童把铜钥匙揣进怀里。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A small brass key clinks softly in shadow as the paper boy's painted eyes drift toward the apothecary path.",
+            "needs": {
+              "sound": "bell (tiny brass key clink, vel 0.3)",
+              "move": "hall.servantBoy turns 6 deg"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Obeying a frightened master was easier than making him swallow one sweet lump.",
+            "zh": "顺着惊慌的老爷上锁容易，硬劝他吃一颗糖却难。"
+          },
+          "steps": [
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "At dawn he laid the spotless needle beside the seven sealed squares.",
+                "zh": "天亮他把亮晶晶的银针摆在七包原封药旁。"
+              }
+            },
+            {
+              "place": "gogame",
+              "do": "still",
+              "text": {
+                "en": "He waited in the rock passage, listening to the master's harsh breathing.",
+                "zh": "他在石桌边站定，听着前院老爷嘶哑的喘气声。"
+              }
+            },
+            {
+              "place": "doorOut",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He knocked thrice backstage to check that nobody was left behind.",
+                "zh": "他敲三下出将门，确认台后已经空无一人。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "brush",
+        "do": "stare",
+        "text": {
+          "en": "Stare at the unused seventh brush. Dry paper whispers beside the inkstone as seven wet ticks appear—each marked unopened.",
+          "zh": "盯住那支闲置的七号毛笔。砚台边纸页沙沙轻响，七道墨勾依次浮出，道道标着「未拆」。"
+        },
+        "seen": "The seventh brush tips forward on its rack; seven wet black tally strokes darken one after another down the open slip beside it.",
+        "needs": {
+          "sound": "rustle (paper slide), then seven tiny soft brush scratches (scrape, faint)",
+          "move": "counting.brush rocks on rack; new: 7 dark marks fade onto slip"
+        }
+      },
+      "finished": {
+        "en": "The steward's ledger still shows seven doses paid and seven doses shut.",
+        "zh": "老管家的账本上，至今记着收药七剂、未启七剂。"
+      },
+      "unfinished": {
+        "en": "At the counting desk, the seventh tally mark is still drying wet.",
+        "zh": "账桌边，第七道「未拆」的墨痕还没干透。"
+      }
+    },
+    {
+      "id": "nanny",
+      "whose": {
+        "en": "The little boy's nanny",
+        "zh": "照看小少爷的奶娘"
+      },
+      "did": {
+        "en": "Heard the master cough behind the shared wall and footsteps halt outside.",
+        "zh": "听见隔墙老爷猛咳一声，紧接着门外脚步死死停住。"
+      },
+      "clue": {
+        "en": "Paper shadows tremble on a tiny screen against the bedroom wall.",
+        "zh": "贴墙小皮影布轻颤，像隔墙在咳。"
+      },
+      "clueSound": "rustle, tiny cloth screen vibrating, every 5 seconds, at the puppets",
+      "begin": "puppets",
+      "chapters": [
+        {
+          "line": {
+            "en": "Her mat lay against the thin plaster wall shared with the master's bed.",
+            "zh": "她的地铺紧挨着隔墙，墙那边正是沈老爷藏身的窄席。"
+          },
+          "steps": [
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "She fetched warm water for the boy's room before the doors were bolted.",
+                "zh": "落闩前她举灯经过堂屋，给孩子端了壶温水。"
+              }
+            },
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "She gathered dry quilts off the yard pole without looking at the dark.",
+                "zh": "她在后院收完干被单，背对晾杆匆匆回屋。"
+              }
+            },
+            {
+              "place": "table1",
+              "do": "still",
+              "text": {
+                "en": "She heard Doctor Qingzhu warn the steward to keep the master's throat wet.",
+                "zh": "她在院桌边站定，亲耳听郎中嘱咐务必润喉。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A dry flake of wall plaster drops beside your shoe as though someone pressed hard on the next room's wall.",
+            "needs": {
+              "sound": "knock (n 1), dull thump against plaster wall",
+              "move": "lantern dims 20% and returns"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "At midnight a sharp dry cough rattled the wall—and footsteps stopped outside the bolts.",
+            "zh": "子时刚至，隔墙一声憋不住的干咳震得灰落，门外脚步瞬间停死。"
+          },
+          "steps": [
+            {
+              "place": "vanity",
+              "do": "stare",
+              "text": {
+                "en": "Earlier she saw the lady staring into her covered mirror, white as chalk.",
+                "zh": "早先她见太太盯着蒙布镜发白，就知道事不妙。"
+              }
+            },
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She tapped three beads in her prayers while clutching the little boy.",
+                "zh": "她抱着小少爷连拨三下念珠，求外头快走开。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "She had hated walking past the cellar hatch all week. Turn away.",
+                "zh": "这七天她路过台下暗口就发怵，背过身去。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "Through the crack she heard something linger by the alley lamp, listening.",
+                "zh": "隔着门缝，她听见外头那东西停在备弄灯下细听。"
+              }
+            },
+            {
+              "place": "front5",
+              "do": "raise",
+              "text": {
+                "en": "Only when the stage fell silent did the heavy steps move toward the yard.",
+                "zh": "直到戏台彻底静下来，门外沉步才慢慢挪向院子。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Two heavy steps drag away across stone toward the courtyard, leaving the air dead still.",
+            "needs": {
+              "sound": "step (wood false) twice receding, then silence (s 0.4)",
+              "move": "yard.front5 bench shadow shifts slightly"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "She never told the boy how close his father's cough had come to bringing it in.",
+            "zh": "她从未告诉小少爷，那夜爹的一声咳险些把外头招进屋来。"
+          },
+          "steps": [
+            {
+              "place": "drawer",
+              "do": "stare",
+              "text": {
+                "en": "She peered into the apothecary drawer and realized it held sweet sugar.",
+                "zh": "次日她瞥见药屉里的白糖块，背心一阵发凉。"
+              }
+            },
+            {
+              "place": "chimes",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She tapped the chimes three times to calm her own racing pulse.",
+                "zh": "她轻敲三声石磬，好让自己狂跳的心稳下来。"
+              }
+            },
+            {
+              "place": "rice",
+              "do": "raise",
+              "text": {
+                "en": "She lifted her lamp in the hall, giving thanks that the bolts held.",
+                "zh": "她在祠堂举灯磕头，谢老天三道门闩没开。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "horse",
+        "do": "back",
+        "text": {
+          "en": "Turn your back on the horse. Heavy boots drag past the door, stop dead at the crack, and one nail scratches wood.",
+          "zh": "背对摇木马。门外沉重靴声拖到门缝猛地停死，一根指甲在木板外头极轻地刮了一下。"
+        },
+        "seen": "A dark shadow settles flat beneath the nursery door crack while the rocking horse freezes half-tilted toward the threshold.",
+        "needs": {
+          "sound": "step (wood true) twice stopping dead, pause 500 ms, single fingernail scrape on door",
+          "move": "child.rocking_horse tilts to pose 1 and freezes"
+        }
+      },
+      "finished": {
+        "en": "The nanny still sleeps with her ear pressed against the plaster wall.",
+        "zh": "奶娘往后睡觉，总习惯把耳朵贴着墙根听动静。"
+      },
+      "unfinished": {
+        "en": "Outside the nursery bolts, heavy steps are still paused, waiting for one cough.",
+        "zh": "孩子房门闩外头，那双沉脚还停着，只等里面再咳一声。"
+      }
+    },
+    {
+      "id": "cook",
+      "whose": {
+        "en": "The manor cook",
+        "zh": "灶房老厨子"
+      },
+      "did": {
+        "en": "Left stewed pears by the master's door that stayed cold and untouched till dawn.",
+        "zh": "在老爷门口放了碗冰糖炖梨，直到天亮原封不动凉透。"
+      },
+      "clue": {
+        "en": "Painted eyes glance toward the east wall where sweet pears grew cold.",
+        "zh": "画眼斜向东墙，墙根炖梨早凉。"
+      },
+      "clueSound": "scrape, porcelain lid settling cold, every 5 seconds, by the east portrait",
+      "begin": "portraitE",
+      "chapters": [
+        {
+          "line": {
+            "en": "Hearing the master wheeze all week, he stewed sweet pears with rock sugar.",
+            "zh": "听老爷干咳了一礼拜，他熬了一盅润肺的冰糖炖梨。"
+          },
+          "steps": [
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "He drew the cleanest well water so the broth would look clear as glass.",
+                "zh": "他挑最清的井水炖梨，汤水清得能照见底。"
+              }
+            },
+            {
+              "place": "gong",
+              "do": "strike",
+              "n": 1,
+              "text": {
+                "en": "Carrying the tray past the stage, his elbow rang the brass gong once.",
+                "zh": "端汤过戏台时手肘碰响铜锣，吓得撒了半勺。"
+              }
+            },
+            {
+              "place": "front1",
+              "do": "raise",
+              "text": {
+                "en": "He held his lamp up in the yard—the doctor smiled and nodded approval.",
+                "zh": "他在前排举灯照路，青竹郎中见了微笑点头。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Warm pear steam lifts briefly in your lantern glow, then turns icy cold in an instant.",
+            "needs": {
+              "sound": "puff, soft warm steam cutting abruptly cold",
+              "move": "lantern flickers 400 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "The master refused the pears too—convinced the cook was in league with the doctor.",
+            "zh": "老爷连梨盅也不肯碰，认定厨子早跟郎中串通好了。"
+          },
+          "steps": [
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "He set the steaming bowl outside the master's sill and walked away.",
+                "zh": "他只好把热梨盅搁在老爷门槛外，背身离开。"
+              }
+            },
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "He noticed the kitchen sugar jar had not dropped by a single spoon.",
+                "zh": "他举灯对灶房账，老爷房里的糖罐一勺没少。"
+              }
+            },
+            {
+              "place": "sluice",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "At midnight he heard choking upstairs while checking the cellar drain.",
+                "zh": "子时查水沟敲完三下铁轮，听见上头闷声干咳。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He stood motionless by the alley lamp until the footsteps left the porch.",
+                "zh": "他在备弄灯下大气不敢喘，等廊下脚步走远。"
+              }
+            },
+            {
+              "place": "tablets",
+              "do": "stare",
+              "text": {
+                "en": "He looked in the hall at dawn, realizing fear had starved his master.",
+                "zh": "天亮望向祠堂牌位，他叹疑心比毒药还害人。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A thin ring of sweet syrup dries in a circle on the stone before the tablets.",
+            "needs": {
+              "sound": "scrape, small porcelain bowl set down gently",
+              "move": "hall.tablets lantern dims 20% and returns"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "At dawn the pear bowl stood frozen solid on the porch—its lid lifted just once.",
+            "zh": "天亮收碗时梨汤早冻成了冰，只有碗盖被人轻轻掀偏过半寸。"
+          },
+          "steps": [
+            {
+              "place": "figure",
+              "do": "back",
+              "text": {
+                "en": "He returned the empty tray past the apothecary with his back turned.",
+                "zh": "他路过药房收碗，背对铜人不敢多看里面。"
+              }
+            },
+            {
+              "place": "blank",
+              "do": "stare",
+              "text": {
+                "en": "He stared at the blank stone, wondering who had tasted the cold pears.",
+                "zh": "他盯着无名碑琢磨，半夜究竟是谁掀过梨盖。"
+              }
+            },
+            {
+              "place": "drum",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped the drum three times to summon the kitchen hands to pack.",
+                "zh": "他拍三下鼓招呼帮工收拾，全宅准备连夜走。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "portraitE",
+        "do": "stare",
+        "text": {
+          "en": "Stare at the east portrait. Its painted eyes slide toward the master's wall as a dry, rattling wheeze drags slowly behind the plaster.",
+          "zh": "盯住东侧画像。画中眼珠缓缓斜向老爷房墙，粉墙里头拖出一声干哑拉风箱般的喘咳。"
+        },
+        "seen": "The east portrait tilts slightly toward the master's bedroom while a faint shadow lifts a porcelain lid and sets it crooked on the side table.",
+        "needs": {
+          "sound": "breath (long dry rattling wheeze inside wall), then soft ceramic lid clink (clap)",
+          "move": "living.portraitE tilts 5 deg toward master room"
+        }
+      },
+      "finished": {
+        "en": "The cook left the frozen pear bowl on the step when the family fled.",
+        "zh": "搬走那天，老厨子把那盅冻硬的冰糖梨原样留在了台阶上。"
+      },
+      "unfinished": {
+        "en": "Outside the bedroom sill, a cold pear bowl still has its lid crooked.",
+        "zh": "卧室门槛外头，那盅凉透的冰糖梨盖子还歪着。"
+      }
+    },
+    {
+      "id": "secretary_bai",
+      "whose": {
+        "en": "Secretary Bai, the dinner guest",
+        "zh": "赴宴的白师爷"
+      },
+      "did": {
+        "en": "Saw the doctor buy rock sugar and stayed silent to watch him squirm.",
+        "zh": "亲眼见郎中买冰糖入药，却存心不点破，想看老爷笑话。"
+      },
+      "clue": {
+        "en": "Red stage cloth sways near a guest who knew every secret.",
+        "zh": "红幕轻晃，知情客人曾站在这。"
+      },
+      "clueSound": "whisper (len 4), amused and soft, every 6 seconds, at the west curtain",
+      "begin": "curtainW",
+      "chapters": [
+        {
+          "line": {
+            "en": "Two days before dinner, he watched Doctor Qingzhu buy a pound of sweet sugar.",
+            "zh": "开席前两天，他在街口亲眼看见青竹郎中称了一斤冰糖。"
+          },
+          "steps": [
+            {
+              "place": "table3",
+              "do": "still",
+              "text": {
+                "en": "He sat calmly at the yard table, amused by how pale his host looked.",
+                "zh": "他稳坐院桌旁，暗笑东家疑神疑鬼吓白了脸。"
+              }
+            },
+            {
+              "place": "portraitW",
+              "do": "stare",
+              "text": {
+                "en": "He studied the hall portrait, enjoying knowing a secret the master did not.",
+                "zh": "他盯着堂屋画像，得意自己比老爷多知道内情。"
+              }
+            },
+            {
+              "place": "coffin",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He rapped the hall wood three times, joking that fear kills faster than poison.",
+                "zh": "他轻叩三下祠堂木，暗笑心病比毒药更要命。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A dry chuckle seems to vibrate in the dark wood before cutting off sharp as your flame shrinks.",
+            "needs": {
+              "sound": "knock (n 1), crisp, inside wood, then silence (s 0.3)",
+              "move": "lantern dips 25% for 500 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He could have whispered one sentence to save the old man—and chose to laugh instead.",
+            "zh": "他只需悄悄递一句话就能点醒老爷，偏存心憋着看戏。"
+          },
+          "steps": [
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "At dinner he raised his cup, watching the host choke back every cough.",
+                "zh": "席上他举杯照看，瞧着老爷红着脸死命忍咳。"
+              }
+            },
+            {
+              "place": "brush",
+              "do": "stare",
+              "text": {
+                "en": "He peeked at the clerks' desk and saw all seven packets logged unopened.",
+                "zh": "他瞥见账桌记着七包药原封未拆，仍旧没吱声。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "When the play began he heard a harsh cough below and stopped smiling.",
+                "zh": "开戏后听见台下传来一样的咳声，他笑不出来了。"
+              }
+            },
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "When the house bells jittered on their own, his pale hands began to shake.",
+                "zh": "下房铜铃自己乱响时，白师爷的手也开始发抖。"
+              }
+            },
+            {
+              "place": "passageLamp",
+              "do": "still",
+              "text": {
+                "en": "He froze behind the altar as footsteps walked straight toward the cough.",
+                "zh": "听见脚步循着咳声摸过去，他僵死在暗道灯下。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "The little passage lamp gutters low as a dry cough echoes right beside your own shoulder.",
+            "needs": {
+              "sound": "breath (dry cough right at shoulder), then step (wood false) stopping close",
+              "move": "hall.passageLamp flickers low for 900 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He slipped out before dawn without saying goodbye—his own joke turned icy.",
+            "zh": "天没亮白师爷就悄悄溜了，那场没说破的笑话叫他冷了一辈子。"
+          },
+          "steps": [
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "He glanced into the apothecary once and saw the clean silver needle.",
+                "zh": "临走他举灯瞥了眼药房银针，亮得刺眼。"
+              }
+            },
+            {
+              "place": "robesW",
+              "do": "back",
+              "text": {
+                "en": "He fled past the empty stage robes with his hand clamped over his mouth.",
+                "zh": "他捂着嘴背对空戏服往外跑，生怕自己也咳一声。"
+              }
+            },
+            {
+              "place": "puppets",
+              "do": "stare",
+              "text": {
+                "en": "Through the nursery crack he saw the shadow with the hat standing still.",
+                "zh": "路过孩子房缝隙，他瞥见戴大帽子的影子定在那。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "chimes",
+        "do": "strike",
+        "n": 3,
+        "text": {
+          "en": "Strike the stone chimes three times. The third clear ring breaks off dead—as if a cold palm clamped over it to silence your throat.",
+          "zh": "敲三声假山石磬。第三声清音刚起便猛地闷断，像一只冰冷手掌死死捂住了你的喉咙。"
+        },
+        "seen": "The third hanging stone swings wide, then jerks to a dead halt mid-air as if gripped tight by an unseen hand.",
+        "needs": {
+          "sound": "pluck (i 6, i 8, i 10), third note cuts abrupt to silence (s 0.05) + close breath at neck",
+          "move": "grotto.chime3 swings 18 deg then freezes dead mid-swing"
+        }
+      },
+      "finished": {
+        "en": "Secretary Bai never laughed at another man's fear after that night.",
+        "zh": "打那夜起，白师爷再也没拿旁人的心病取过乐。"
+      },
+      "unfinished": {
+        "en": "In the dark rock passage, a third stone chime waits to be silenced.",
+        "zh": "黑石洞里，第三片石磬还悬着，等着被一只手捂哑。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1717 @@
+{
+  "id": "thirty_taels",
+  "title": {
+    "en": "The Thirty Taels",
+    "zh": "寄不出去的三十两"
+  },
+  "question": {
+    "en": "Who took the thirty taels paid for the actor?",
+    "zh": "雇戏子那三十两银子，后来交给了谁？"
+  },
+  "firstBell": {
+    "en": "The ledger shows thirty taels paid, no name, still locked away.",
+    "zh": "账房记着支银三十两，没写姓名，银子一直锁在抽屉里。"
+  },
+  "midnight": {
+    "en": "Before they fled, the silver was gone. A receipt was thumbprinted.",
+    "zh": "沈家搬走前点箱子，三十两不见了，收条却摁了手印。"
+  },
+  "answer": [
+    {
+      "en": "The master ordered payment after the play, with no address asked.",
+      "zh": "老爷怕露馅，吩咐账房演完戏再给钱，别问他住哪儿。"
+    },
+    {
+      "en": "Next morning nobody went backstage. The clerk left the pouch outside.",
+      "zh": "第二天谁也没敢去台后，账房就把银袋摆在柜台上。"
+    },
+    {
+      "en": "By dusk it was gone, leaving a receipt with a wet print.",
+      "zh": "傍晚银袋没了，桌上多张收条，指印又湿又凉。"
+    }
+  ],
+  "newThings": {},
+  "tasks": [
+    {
+      "id": "head_clerk",
+      "whose": {
+        "en": "Clerk Chen of the Counting House",
+        "zh": "账房陈先生"
+      },
+      "did": {
+        "en": "Weighed thirty taels with no name and left the pouch on the counter.",
+        "zh": "称出三十两不记姓名，次日不敢送去台后，径直摆在柜台。"
+      },
+      "clue": {
+        "en": "Silver scale dust glints beneath an ancestral hall portrait.",
+        "zh": "堂屋画框底下，闪着一点称银子的碎星。"
+      },
+      "clueSound": "bell, tiny silver ingot clink, every 5 seconds, by west portrait",
+      "begin": "portraitW",
+      "chapters": [
+        {
+          "line": {
+            "en": "Old Master Shen ordered thirty taels weighed out, with no name entered.",
+            "zh": "沈老爷吩咐称三十两纹银，严令账上绝不许写对方姓名。"
+          },
+          "steps": [
+            {
+              "hidden": "seal",
+              "text": {
+                "en": "He stamped the blank hire receipt with his red seal. Find it backstage.",
+                "zh": "他给没名字的雇契盖了红印，去台后找出铜印。"
+              }
+            },
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "He held his lamp over the hall table, checking the master's signature.",
+                "zh": "他举灯核对老爷亲笔批条，上头只写雇替角一名。"
+              }
+            },
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "He washed red ink off his thumb at the well before locking the chest.",
+                "zh": "锁银匣前他在井边洗净指头印泥，低头看一眼。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A single bright silver coin flashes at the bottom of the dark well, then sinks out of view.",
+            "needs": {
+              "sound": "bell (single dull silver splash-clink)",
+              "move": "backyard.well rope quivers once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Next morning nobody dared walk backstage, so he laid the blue pouch on the counter.",
+            "zh": "第二天全府没人敢进台后，他只好把蓝布银袋摆在柜台面上。"
+          },
+          "steps": [
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He counted thirty taels three times to prove not one grain was short.",
+                "zh": "他在算盘上连打三遍，证明纹银三十两一厘不差。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He waited by the alley lamp hoping a messenger would come to claim it.",
+                "zh": "他在备弄灯下等了半天，盼着有人来把银子领走。"
+              }
+            },
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "At dusk the blue pouch was gone—and the open ledger showed a wet thumbprint.",
+                "zh": "傍晚举灯一照，银袋没了，账页上多出个湿手印。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "He heard silver clink softly under the stage and turned his back.",
+                "zh": "听见台下传来银锭轻碰声，他背对立箱不敢细查。"
+              }
+            },
+            {
+              "place": "tablets",
+              "do": "stare",
+              "text": {
+                "en": "He stared at the hall tablets, glad the debt was settled—by whoever took it.",
+                "zh": "他盯着祠堂牌位，只盼银货两讫，别再缠着沈家。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your lantern flickers as a faint silver chime rolls smoothly across the wooden floor behind you.",
+            "needs": {
+              "sound": "bell (soft silver rolling coin), behind player",
+              "move": "lantern dips 25% for 500 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He closed the ledger marked paid in full, though his ink refused to dry over the print.",
+            "zh": "他在账尾批了「已讫」合上册子，可那枚湿指印至今没干透。"
+          },
+          "steps": [
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "He held a lamp to the needle, remembering that cold silver shine.",
+                "zh": "他举灯照过药房银针，想起银袋凉得一模一样。"
+              }
+            },
+            {
+              "place": "gogame",
+              "do": "still",
+              "text": {
+                "en": "He rested in the grotto passage, counting thirty beats in his head.",
+                "zh": "他在石桌旁站定，脑子里一遍遍默数到三十。"
+              }
+            },
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "He told the master the debt was paid and backed out before questions came.",
+                "zh": "他背对老爷床帐回禀账已结清，转身匆匆离开。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "portraitW",
+        "do": "stare",
+        "text": {
+          "en": "Stare at the west portrait. Thirty small silver glints spill along the dark sill beneath it—then sweep cleanly back into shadow.",
+          "zh": "盯住西侧画像。画框底下的黑台面哗啦滚出三十点银光，随即像被人一袖扫进了暗处。"
+        },
+        "seen": "A row of pale silver reflections scatters across the wainscot beneath the portrait, then slides backward together as the frame tilts.",
+        "needs": {
+          "sound": "bell (cascade of metallic silver clinks 900 ms), then cloth sweep (rustle)",
+          "move": "living.portraitW tilts 4 deg; lantern flickers"
+        }
+      },
+      "finished": {
+        "en": "The account reads paid in full, yet thirty taels still clink after dark.",
+        "zh": "账本上写着两清，可天一黑，柜台里还响着银子声。"
+      },
+      "unfinished": {
+        "en": "On the counting shelf, an unmarked pouch is still waiting to be claimed.",
+        "zh": "账房柜台上，那袋没写名字的银子还等着人来取。"
+      }
+    },
+    {
+      "id": "junior_clerk",
+      "whose": {
+        "en": "The young counting-house clerk",
+        "zh": "账房小伙计"
+      },
+      "did": {
+        "en": "Felt the thumbprint was cold water without ridges and hid the receipt.",
+        "zh": "摸出收条手印是没指纹的冷水，吓得悄悄塞进了账底。"
+      },
+      "clue": {
+        "en": "Wet paper sticks to plaster beside a flickering alley wick.",
+        "zh": "备弄暗灯边，粉墙上粘着张湿纸角。"
+      },
+      "clueSound": "rustle, damp receipt paper peeling, every 5 seconds, at the alley lamp",
+      "begin": "alleyLamp",
+      "chapters": [
+        {
+          "line": {
+            "en": "He locked the counting house shutter at dusk with the blue silver pouch inside.",
+            "zh": "黄昏他亲手关上账房窗，那袋三十两蓝布银子还在桌上。"
+          },
+          "steps": [
+            {
+              "hidden": "letter",
+              "text": {
+                "en": "He tucked the damp thumbprinted receipt backstage in panic. Find it.",
+                "zh": "他吓得把按了湿手印的收条藏去了台后，找出来。"
+              }
+            },
+            {
+              "place": "front3",
+              "do": "raise",
+              "text": {
+                "en": "Walking back past the yard, he shone his lamp looking for the actor.",
+                "zh": "路过前排时他举灯四处照，想看看戏子还在不在。"
+              }
+            },
+            {
+              "place": "clock",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "When the hall clock ticked three times, he went back to lock the books.",
+                "zh": "堂屋钟响三下，他折回账房准备收账本。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A wet oval mark darkens the lacquer beside the clock and evaporates before your eyes.",
+            "needs": {
+              "sound": "step (wood false, tiny damp press)",
+              "move": "living.clock pendulum swings once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "The silver was gone. On the receipt sat a wet thumbprint—smooth, with no skin lines.",
+            "zh": "银子不见了，收条上留着个湿漉漉的指印，光溜溜连纹路都没有。"
+          },
+          "steps": [
+            {
+              "place": "brush",
+              "do": "stare",
+              "text": {
+                "en": "The ink dish was bone dry, yet the print glistened cold as ice.",
+                "zh": "他盯着干透的砚台和笔，那指印根本不是红印泥。"
+              }
+            },
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "He ran to the yard to scrub his fingers, back turned away.",
+                "zh": "摸过那道冷指印后，他冲进后院拼命搓手。"
+              }
+            },
+            {
+              "place": "sluice",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "Water dripped from the stage cellar matching the cold wet print.",
+                "zh": "台下地窖渗着一样的冰水，他敲三下铁轮试探。"
+              }
+            },
+            {
+              "place": "vanity",
+              "do": "stare",
+              "text": {
+                "en": "Peeking past the lady's door, he checked if his own thumb still had lines.",
+                "zh": "路过太太镜前，他对着镜子直瞅自己的大拇指。"
+              }
+            },
+            {
+              "place": "servantBoy",
+              "do": "back",
+              "text": {
+                "en": "He hid the receipt under the ledger stack and backed out past the hall.",
+                "zh": "他把收条压在最底，背对祠堂纸童头也不回跑了。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your own shadow's thumb presses flat against the paper boy's collar, leaving a dark wet blot.",
+            "needs": {
+              "sound": "rustle (paper pressed flat), then cold breath behind hand",
+              "move": "hall.servantBoy shifts 5 deg"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He never told Clerk Chen the print had no whorls—he just quit the next morning.",
+            "zh": "他没敢告诉陈先生那指印没指纹，天一亮就卷铺盖辞工了。"
+          },
+          "steps": [
+            {
+              "place": "drawer",
+              "do": "stare",
+              "text": {
+                "en": "Before leaving he stared into the blank medicine drawer, hands numb.",
+                "zh": "走前他望了一眼无字药屉，手指还冻得发木。"
+              }
+            },
+            {
+              "place": "chimes",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped the stones three times, swearing never to touch unmarked pay.",
+                "zh": "他敲三声石磬发誓，往后绝不经手无名银钱。"
+              }
+            },
+            {
+              "place": "horse",
+              "do": "back",
+              "text": {
+                "en": "Cutting past the child's room, he turned his back on the rocking horse.",
+                "zh": "匆匆路过孩子房，他背对木马直奔大门。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "judge",
+        "do": "stare",
+        "text": {
+          "en": "Stare at the judge's table. A damp receipt eases out from under the red cloth, and a smooth, wet thumbprint blooms beside your hand.",
+          "zh": "盯住后台公案桌。红桌布底下缓缓滑出一张湿收条，你手边慢慢渗出一枚光溜溜的冷指印。"
+        },
+        "seen": "The red cloth edge lifts a breath; a pale slip slides onto the dark wood and a glistening round wet thumbprint spreads without skin ridges.",
+        "needs": {
+          "sound": "rustle (damp paper sliding out 700 ms), then soft wet press (step wood false, quiet)",
+          "move": "new: damp receipt slip slides 6 cm from under stage.judge cloth"
+        }
+      },
+      "finished": {
+        "en": "The young clerk still checks the ridges on his own thumb before signing his name.",
+        "zh": "小伙计从此每次摁手印前，总要低头先看看自己的指纹还在不在。"
+      },
+      "unfinished": {
+        "en": "Under the red cloth, a cold wet receipt is still waiting for a name.",
+        "zh": "红桌布底下，那张冰凉的收条还空着名字。"
+      }
+    },
+    {
+      "id": "shopkeeper_jin",
+      "whose": {
+        "en": "Shopkeeper Jin, the merchant guest",
+        "zh": "赴宴的金掌柜"
+      },
+      "did": {
+        "en": "Bit the silver ingots from habit, saw thirty-year-old marks, and put them back.",
+        "zh": "顺手验银，见是三十年前旧戳，默声放回。"
+      },
+      "clue": {
+        "en": "Cold lacquer bears thirty tiny silver tooth-marks in the dark.",
+        "zh": "黑漆院桌边，留着银锭磕出的浅印。"
+      },
+      "clueSound": "bell, sharp silver ring tested by teeth, every 5 seconds, at table two",
+      "begin": "table2",
+      "chapters": [
+        {
+          "line": {
+            "en": "Shopkeeper Jin never trusted another man's scales, even at a friend's dinner.",
+            "zh": "金掌柜一辈子只信自己的秤，来沈家赴宴也爱手痒掂掂银两。"
+          },
+          "steps": [
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "Hearing the master brag of a thirty-tael hire, he lifted his lantern amused.",
+                "zh": "听老爷说花三十两雇角儿，他举灯笑道太贵了。"
+              }
+            },
+            {
+              "place": "doorOut",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He rapped backstage three times, eager to judge whether the actor was worth it.",
+                "zh": "他敲三下出将门，想瞧瞧什么戏子值三十两。"
+              }
+            },
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "Stepping into the back yard for air, he stared down the dark well.",
+                "zh": "去后院醒酒时，他顺手望了一眼黑井口。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Two dull silver ripples widen across the well water though nothing fell in.",
+            "needs": {
+              "sound": "bell (two muted metallic rings below)",
+              "move": "backyard.well winch shudders once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Slipping into the counting room, he weighed the pouch—two ingots were burial silver.",
+            "zh": "他溜进账房悄悄掂那袋银子，竟摸出两锭带旧坟印的陪葬银。"
+          },
+          "steps": [
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He ran the iron beads twice: thirty taels exact, yet two weighed too light.",
+                "zh": "他拨了两遍铁算盘，足足三十两，可两锭轻得发空。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "He glanced below stage and recognized the cold cellar tang on the metal.",
+                "zh": "他往台下一瞧，银子上的土腥味正和底下一样。"
+              }
+            },
+            {
+              "place": "robesE",
+              "do": "back",
+              "text": {
+                "en": "Somebody stepped behind the east robes; he dropped the pouch and turned away.",
+                "zh": "东戏服后忽然脚步一响，他赶紧丢回银袋背过身。"
+              }
+            },
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "By lamplight the ingots bore a stamp out of use for thirty years.",
+                "zh": "举灯细看，银底竟打着三十年前早就废掉的官戳。"
+              }
+            },
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He rang the house bells to hurry dinner along so he could leave early.",
+                "zh": "他摇铃催菜，满心只想早点散席脱身。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your flame shrinks; one heavy silver ingot rolls out from beneath the cabinet and stops flat.",
+            "needs": {
+              "sound": "bell (dull silver thud on wood), close",
+              "move": "servants.bell5 swings once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He wiped his tongue, buttoned the pouch back up, and never warned Old Master Shen.",
+            "zh": "他赶紧擦干嘴角把银袋系回原样，半字没告诉沈老爷，匆匆告辞。"
+          },
+          "steps": [
+            {
+              "place": "blank",
+              "do": "stare",
+              "text": {
+                "en": "He glanced at the blank stone, knowing silver like that buys no living man.",
+                "zh": "他盯着无名碑暗惊，那号旧银子根本不是给活人的。"
+              }
+            },
+            {
+              "place": "figure",
+              "do": "back",
+              "text": {
+                "en": "He passed the apothecary with his back stiff, spitting the bitter copper taste.",
+                "zh": "路过药房他背对铜人连吐两口唾沫，满嘴发涩。"
+              }
+            },
+            {
+              "place": "rice",
+              "do": "raise",
+              "text": {
+                "en": "He raised his lamp in the hall, swearing never to touch strange silver.",
+                "zh": "他在祠堂举灯暗誓，往后再不乱摸旁人的银钱。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "table2",
+        "do": "still",
+        "text": {
+          "en": "Stand still beside yard table two. Silver ingots drop onto the lacquer—thirty clean rings, then a thirty-first dull thud by your wrist.",
+          "zh": "静静站在二号院桌旁。漆桌上叮当落下三十声清脆银响，紧接着你手腕边咚地掉下第三十一块。"
+        },
+        "seen": "Your lantern shakes as thirty pale glints flash in quick succession across the dark tabletop; a heavy tarnished shadow settles beside your sleeve.",
+        "needs": {
+          "sound": "bell (rapid counting silver clinks), pause 500 ms, heavy dull knock (n 1) right beside wrist",
+          "move": "yard.table2 stool shifts 5 cm"
+        }
+      },
+      "finished": {
+        "en": "Shopkeeper Jin still counts every pouch twice, and never bites an old ingot.",
+        "zh": "金掌柜至今收钱还是数两遍，只是再不敢拿牙咬老银子。"
+      },
+      "unfinished": {
+        "en": "On the second yard table, thirty-one silver pieces are still being tallied.",
+        "zh": "二号院桌上，三十一锭银子还在叮叮当当数着。"
+      }
+    },
+    {
+      "id": "old_master",
+      "whose": {
+        "en": "Old Master Shen",
+        "zh": "沈老爷"
+      },
+      "did": {
+        "en": "Paid ten taels extra to keep the actor nameless and untraceable.",
+        "zh": "特意多加十两银子不问姓名住址，以为无名债就找不上门。"
+      },
+      "clue": {
+        "en": "Heavy silver jingles faintly inside a bolster turned to the wall.",
+        "zh": "面墙的长枕里头，隐隐传来碎银轻撞声。"
+      },
+      "clueSound": "bell, muffled cloth-wrapped silver, every 5 seconds, at the master bed",
+      "begin": "sleeper",
+      "chapters": [
+        {
+          "line": {
+            "en": "Twenty taels was already generous; he added ten more so nobody would record a name.",
+            "zh": "二十两本已丰厚，他又硬加十两，只求账上别留半个名字。"
+          },
+          "steps": [
+            {
+              "place": "front4",
+              "do": "raise",
+              "text": {
+                "en": "He lifted his lamp at the stage edge, pleased the stranger asked no questions.",
+                "zh": "他在台前举灯打量，暗喜这戏子拿钱多话却少。"
+              }
+            },
+            {
+              "place": "zither",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He struck three flat notes to summon the steward with the contract.",
+                "zh": "他拨了三下琴弦，唤管家把无名契书拿进来。"
+              }
+            },
+            {
+              "place": "portraitE",
+              "do": "stare",
+              "text": {
+                "en": "Under the portraits he told himself silver could buy off even midnight.",
+                "zh": "他盯着画像宽慰自己，只要肯花钱，子时也能买通。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A crisp red receipt strip flutters down from behind the portrait frame and turns blank.",
+            "needs": {
+              "sound": "rustle, crisp paper slipping from wood",
+              "move": "living.portraitE shifts 2 deg"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Without a village or kin, nobody could send the silver after the play ended.",
+            "zh": "戏唱完了人不见了，没留姓氏也没留乡里，这三十两竟无处可寄。"
+          },
+          "steps": [
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "He stared at the blank name line in the ledger and began to sweat.",
+                "zh": "他举灯照着账上空出来的姓名栏，额头直冒冷汗。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "He refused to look inside the cellar trunk where the actor's rags lay.",
+                "zh": "他背对台下立箱，死活不肯让人翻戏子的旧包袱。"
+              }
+            },
+            {
+              "place": "puppets",
+              "do": "stare",
+              "text": {
+                "en": "His little son asked why the uncle had left his silver behind.",
+                "zh": "小少爷对着皮影问他，那位叔叔怎么没拿工钱。"
+              }
+            },
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He rang three times telling the clerk to leave the silver outside.",
+                "zh": "他摇铃三下传话账房，把银子摆在明处谁也别守。"
+              }
+            },
+            {
+              "place": "passageLamp",
+              "do": "still",
+              "text": {
+                "en": "That night he heard coins counted slowly through the house wall.",
+                "zh": "当夜他在暗道灯下僵住，听见隔墙叮叮当当在点银子。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your lamp steadies as three slow silver clinks echo from directly behind the hall altar.",
+            "needs": {
+              "sound": "bell (3 slow heavy silver clinks behind wall)",
+              "move": "hall.passageLamp flickers once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "When the pouch vanished by dusk, he realized an unpaid actor always collects in person.",
+            "zh": "傍晚听说银袋自己没了，老爷才明白，没写住址的人只会亲自来取。"
+          },
+          "steps": [
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "He checked the apothecary silver tray—not a coin was missing except the thirty.",
+                "zh": "他举灯细查药房银托，满宅银钱只少了那三十两。"
+              }
+            },
+            {
+              "place": "dressing",
+              "do": "back",
+              "text": {
+                "en": "He kept his back to the glass, afraid who held the pouch.",
+                "zh": "他背对假山暗镜退开，怕镜里有人正拎着蓝银袋。"
+              }
+            },
+            {
+              "place": "table3",
+              "do": "still",
+              "text": {
+                "en": "He stood silent in the yard, ordering the carriages brought round at once.",
+                "zh": "他在院桌边愣了半晌，下令天一亮全家立刻搬走。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "coffin",
+        "do": "strike",
+        "n": 3,
+        "text": {
+          "en": "Knock three times on the coffin lid. Inside the dark cedar, thirty silver ingots rattle slowly one after another as someone counts their pay.",
+          "zh": "叩三下祠堂棺盖。黑杉木里头叮当响起三十声碎银碰撞，像有人正慢慢点清自己的工钱。"
+        },
+        "seen": "The cedar lid shivers faintly with each muffled metallic shift inside; dust shakes down the seam in a neat rhythm.",
+        "needs": {
+          "sound": "knock (n 3), pause 400 ms, muffled rattling silver coins (bell soft, irregular x 6) inside wood",
+          "move": "hall.coffin lid vibrates 1 cm"
+        }
+      },
+      "finished": {
+        "en": "Old Master Shen never paid a single worker without writing their full name again.",
+        "zh": "往后沈老爷雇任何人，都非得先把祖籍姓名写满三遍才肯给钱。"
+      },
+      "unfinished": {
+        "en": "Inside the dark cedar box, thirty silver taels are still being counted.",
+        "zh": "黑杉木棺材里头，那三十两银子还没点完。"
+      }
+    },
+    {
+      "id": "steward",
+      "whose": {
+        "en": "The old steward",
+        "zh": "老管家"
+      },
+      "did": {
+        "en": "Left the counting-house window cracked wide so nobody had to hand it over.",
+        "zh": "偷偷把账房窗留了一巴掌宽的缝，免得自己亲手去交银子。"
+      },
+      "clue": {
+        "en": "A wooden latch scrapes gently near the silent family tablets.",
+        "zh": "牌位旁木窗闩轻响，曾特意留过一掌缝。"
+      },
+      "clueSound": "creak, tiny unlatched wooden shutter, every 5 seconds, by tablets",
+      "begin": "tablets",
+      "chapters": [
+        {
+          "line": {
+            "en": "Ordered to deliver the thirty taels backstage, his knees gave out at the steps.",
+            "zh": "老爷命他把三十两送去台后，他走到戏台阶下两腿发软。"
+          },
+          "steps": [
+            {
+              "hidden": "mask",
+              "text": {
+                "en": "The actor's blank white mask sat waiting where the pouch should go. Find it.",
+                "zh": "戏子的白面具留在台后，像在等他交银子，找出来。"
+              }
+            },
+            {
+              "place": "clock",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He stalled beside the hall clock, hoping dusk would bring courage.",
+                "zh": "他在座钟旁磨蹭到三响，始终没敢掀幕布进去。"
+              }
+            },
+            {
+              "place": "drawing",
+              "do": "raise",
+              "text": {
+                "en": "Passing the child's wall, he lifted his light and saw the wide hat drawn.",
+                "zh": "经过孩子房举灯一照，墙上大帽看得他直哆嗦。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A wooden latch clicks softly open somewhere nearby though no hand touched the window.",
+            "needs": {
+              "sound": "lid (short latch click), close",
+              "move": "lantern dips 20% for 400 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "So he set the pouch by the counting-house sill and left the window unlatched a hand wide.",
+            "zh": "他索性把银袋放在账房窗台，悄悄把木窗留了一巴掌宽的缝。"
+          },
+          "steps": [
+            {
+              "place": "brush",
+              "do": "stare",
+              "text": {
+                "en": "He set a clean blank receipt right beside the pouch and the spare brush.",
+                "zh": "他在银袋旁摆好空白收条和毛笔，等着外头来签。"
+              }
+            },
+            {
+              "place": "curtainW",
+              "do": "back",
+              "text": {
+                "en": "He backed away from the stage curtain, muttering come take what is owed.",
+                "zh": "他背对西戏幕低声嘀咕：该你的自己来拿吧。"
+              }
+            },
+            {
+              "place": "sluice",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "Below stage the sluice rattled three times as if somebody heard his offer.",
+                "zh": "台下铁轮忽然连震三下，像底下听见了他的话。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He waited in the alley until the shutter softly scraped shut on its own.",
+                "zh": "他在备弄灯下死等，直到听见账房窗自己吱呀合上。"
+              }
+            },
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "Hurrying indoors, he found the silver gone and wet sleeve-marks on the sill.",
+                "zh": "举灯进去一看，银袋早没了，窗台沾着一截湿袖印。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Wet marks the width of two cuffs darken the edge of the table under your light.",
+            "needs": {
+              "sound": "creak (shutter closing softly), then wet rustle",
+              "move": "living.dinner cloth corner twitches"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He bolted the window shut—yet forgot that a window opened once stays remembered.",
+            "zh": "他赶紧插死窗栓，却忘了亲手留过的那巴掌宽门路，外头再也不会忘。"
+          },
+          "steps": [
+            {
+              "place": "blank",
+              "do": "stare",
+              "text": {
+                "en": "He stared at the blank grotto stone, praying the transaction was finished.",
+                "zh": "他盯着无名碑暗祷，钱货两清千万别再进屋。"
+              }
+            },
+            {
+              "place": "figure",
+              "do": "back",
+              "text": {
+                "en": "He backed out of the apothecary, locking every shutter on the estate.",
+                "zh": "他背对药房铜人退出，把满宅窗户全上了死闩。"
+              }
+            },
+            {
+              "place": "front5",
+              "do": "raise",
+              "text": {
+                "en": "By lantern light, a single blue pouch thread lay on seat five.",
+                "zh": "举灯照过前排空凳，五号座上留着根蓝布袋线头。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "bowlBell",
+        "do": "strike",
+        "n": 3,
+        "text": {
+          "en": "Strike the altar bowl three times. Its ring turns pure silver, and a heavy wet pouch drops behind the curtain.",
+          "zh": "敲三声祠堂铜磬。磬声清越如银，神龛幔布后头咚地掉下一袋沉甸甸的湿银子。"
+        },
+        "seen": "The altar curtain bulges inward near the floor as though a heavy cloth bundle landed directly behind it, staining the base damp.",
+        "needs": {
+          "sound": "bell (3 bright bronze-silver rings), pause 500 ms, heavy wet sack thud (knock + bell soft)",
+          "move": "hall.bowlBell trembles; altar cloth bulges at base"
+        }
+      },
+      "finished": {
+        "en": "The steward checks every window latch twice before dusk, even in summer.",
+        "zh": "哪怕大伏天，老管家黄昏前也要把每扇窗栓查上两遍。"
+      },
+      "unfinished": {
+        "en": "At the counting-house sill, one wooden shutter still stands a hand wide.",
+        "zh": "账房窗台边，那扇木窗还留着一巴掌宽的缝。"
+      }
+    },
+    {
+      "id": "lady_shen",
+      "whose": {
+        "en": "Lady Shen",
+        "zh": "沈太太"
+      },
+      "did": {
+        "en": "Saw the silver pouch vanish inside a bolted room between two blinks.",
+        "zh": "眨眼见锁着门的柜台空了，当即吩咐全家走人。"
+      },
+      "clue": {
+        "en": "Blue pouch lint rests beside a silver comb on dark wood.",
+        "zh": "深木妆台银梳旁，落着几丝蓝布银袋毛。"
+      },
+      "clueSound": "puff, quick lamp-blink sigh, every 5 seconds, at the vanity",
+      "begin": "vanity",
+      "chapters": [
+        {
+          "line": {
+            "en": "Passing the counting-house window, she paused to check if the thirty taels sat safe.",
+            "zh": "路过账房窗外时，她顺眼往里瞧那袋三十两银子还在不在。"
+          },
+          "steps": [
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "She lifted her hand lantern through the corridor as dusk thickened.",
+                "zh": "天色渐黑，她举着提灯穿过安静的大堂。"
+              }
+            },
+            {
+              "place": "table4",
+              "do": "still",
+              "text": {
+                "en": "She stood still by the yard table watching the counting-house door stay shut.",
+                "zh": "她在院桌边停住脚，眼见账房门从里外都锁着。"
+              }
+            },
+            {
+              "place": "robesE",
+              "do": "back",
+              "text": {
+                "en": "A chill draft swept out from backstage; she turned her back quickly.",
+                "zh": "台后刮来一阵阴风，她背对戏服裹紧了披肩。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your flame blinks off for one instant; when it returns, the nearest stool stands closer to the door.",
+            "needs": {
+              "sound": "puff (quick flame blink), then tiny clink (bell vel 0.2)",
+              "move": "lantern blinks to 5% for 250 ms and returns"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Her flame dipped once. When it brightened, the locked counter stood bare except for paper.",
+            "zh": "灯火只晃暗了一瞬。再亮起时，锁死门的柜台已经空了，只剩张白纸。"
+          },
+          "steps": [
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "She pressed her lantern to the lattice—no footsteps, yet the silver was gone.",
+                "zh": "她把灯贴在窗格上细照，无人进出，银袋凭空没了。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "Below stage the faceless puppet sat tilted toward the counting room.",
+                "zh": "台下无面皮影歪着头，正朝向账房的方向。"
+              }
+            },
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She rang three times summoning every servant to drop their work.",
+                "zh": "她连摇三下铜铃，把全府下人全都喊了出来。"
+              }
+            },
+            {
+              "place": "horse",
+              "do": "back",
+              "text": {
+                "en": "She gathered her boy from the nursery, turning her back on the dark window.",
+                "zh": "她冲进孩子房抱起小儿子，背对黑窗再不敢瞧。"
+              }
+            },
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "Looking past the yard well, she heard a blue cloth pouch jingle on stone.",
+                "zh": "望过井口时，暗处传来布袋银锭轻碰青石的声。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A crisp silver coin glints for half a second on the well rim before vanishing into shadow.",
+            "needs": {
+              "sound": "bell (single bright coin set on stone)",
+              "move": "backyard.well winch stays still; lantern flickers"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "She told the clerks to abandon every trunk—nothing left in this house was theirs anymore.",
+            "zh": "她立刻吩咐账房连箱笼都别带，这宅里的东西早已不算沈家的了。"
+          },
+          "steps": [
+            {
+              "place": "chimes",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "Three stone notes sounded like coins falling into an empty purse.",
+                "zh": "三声石磬清脆，像银子落进空钱袋的声儿。"
+              }
+            },
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "She glanced into the apothecary, leaving even her jewel box behind.",
+                "zh": "路过药房举灯一扫，她连妆匣首饰也全丢下了。"
+              }
+            },
+            {
+              "place": "tablets",
+              "do": "stare",
+              "text": {
+                "en": "She bowed once to the ancestral tablets before leading her family out.",
+                "zh": "临行前她凝望牌位拜了拜，领着全家空手出门。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "curtainE",
+        "do": "back",
+        "text": {
+          "en": "Turn your back on the east curtain. Silver clinks inside an unseen sleeve brushing past, and one icy coin drops behind your heel.",
+          "zh": "背对东侧戏幕。一阵衣袖带着沉甸甸的银响擦身掠过，一枚冰冷的碎银当啷落在你脚跟后。"
+        },
+        "seen": "The east curtain sweeps outward as if brushed by a weighted sleeve; behind your boot a single bright wet silver glint rests on the wood.",
+        "needs": {
+          "sound": "rustle + soft silver jingle passing close behind, then single coin drop (bell vel 0.45)",
+          "move": "stage.curtainE swings 12 deg"
+        }
+      },
+      "finished": {
+        "en": "Lady Shen never kept silver in a locked chest again; she gives change straight into hands.",
+        "zh": "沈太太往后再不锁存银箱，该给谁的钱总要当面交到手心。"
+      },
+      "unfinished": {
+        "en": "Behind the locked counting window, a blue pouch vanishes every time a lamp blinks.",
+        "zh": "锁死的账房窗里，灯火一暗，那袋蓝布银子就不见了。"
+      }
+    },
+    {
+      "id": "porter",
+      "whose": {
+        "en": "The gate porter",
+        "zh": "看大门的门房"
+      },
+      "did": {
+        "en": "Swore nobody entered the counting house, then swept river-mud off the clerk's stool.",
+        "zh": "发誓整日没人进过账房，却从账凳底下扫出了三块河泥。"
+      },
+      "clue": {
+        "en": "Dark river silt clings to wet stone around the well curb.",
+        "zh": "黑井沿青石上，粘着几块湿河泥。"
+      },
+      "clueSound": "scrape, stiff broom sweeping wet silt, every 5 seconds, at the well",
+      "begin": "well",
+      "chapters": [
+        {
+          "line": {
+            "en": "He sat by the gate all day watching for the actor to come back for his thirty taels.",
+            "zh": "他整天守着大门，等着那无名戏子回来领三十两工钱。"
+          },
+          "steps": [
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "He checked the back yard line first—no stranger had slipped over the wall.",
+                "zh": "他先巡过后院，背对晾杆确认没人翻墙进来。"
+              }
+            },
+            {
+              "place": "front2",
+              "do": "raise",
+              "text": {
+                "en": "He raised his pole lantern across the yard: the gate bolt had never moved.",
+                "zh": "他举灯照前院，大门铁闩一整天纹丝未动。"
+              }
+            },
+            {
+              "place": "doorIn",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He knocked at the stage door calling out that the silver was ready.",
+                "zh": "他敲三下入相门喊话，说银子在账房备好了。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Three dark smears of wet river mud appear on the wooden sill right under your boot.",
+            "needs": {
+              "sound": "step (wood false, wet), twice inside door",
+              "move": "stage.doorIn trembles slightly"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He swore nobody entered—yet wet river mud lay under the clerk's stool.",
+            "zh": "银子不见时他赌咒没人进门，却在账房凳底下扫出三块湿河泥。"
+          },
+          "steps": [
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He froze in the alley; wet prints came from stage, not gate.",
+                "zh": "他在备弄灯下停住——湿脚印是从戏台走来的。"
+              }
+            },
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped the abacus edge with his broom handle, staring at the muddy floor.",
+                "zh": "他拿扫帚柄敲着算盘桌边，盯着满地泥点发愣。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "He peered under the stage and backed away fast from the dripping trunk.",
+                "zh": "他下台望见滴水的立箱，背过身赶紧爬回上面。"
+              }
+            },
+            {
+              "place": "portraitE",
+              "do": "stare",
+              "text": {
+                "en": "He glanced indoors—nobody else had seen the river silt yet.",
+                "zh": "他偷看堂屋，好在主仆谁还没瞧见这串河泥。"
+              }
+            },
+            {
+              "place": "rice",
+              "do": "raise",
+              "text": {
+                "en": "He held his lamp in the hall and swept mud out unseen.",
+                "zh": "他趁黑举灯经过祠堂，悄悄把河泥扫出了门外。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Two fresh wet prints appear cleanly on the stone you just swept bare.",
+            "needs": {
+              "sound": "step (wood false, wet), twice right behind your broom",
+              "move": "lantern dips 25% for 600 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Afraid of blame for sleeping on watch, he swept away the payee's tracks.",
+            "zh": "怕老爷怪他打盹放进了外人，他亲手扫净了领钱人留下的脚印。"
+          },
+          "steps": [
+            {
+              "place": "drawer",
+              "do": "stare",
+              "text": {
+                "en": "He checked the apothecary step for stray mud before shutting the doors.",
+                "zh": "关门前他盯着药房台阶，生怕漏扫了半点泥痕。"
+              }
+            },
+            {
+              "place": "gogame",
+              "do": "still",
+              "text": {
+                "en": "Standing in the grotto, he heard silver clink beyond the garden wall.",
+                "zh": "站在假山棋桌旁，墙外忽传来一声清脆银响。"
+              }
+            },
+            {
+              "place": "servantGirl",
+              "do": "back",
+              "text": {
+                "en": "He hurried back past the paper maid and bolted the main gate double.",
+                "zh": "他背对纸丫鬟快步走开，把大门拴了两道死闩。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "treeW",
+        "do": "stare",
+        "text": {
+          "en": "Stare at the west tree. Wet river-mud tracks rise fresh from the roots and walk straight back toward the clerks.",
+          "zh": "盯住倒过河泥的西树根。湿黑河泥脚印一个个从树根浮起，笔直踩回账房门前。"
+        },
+        "seen": "Fresh dark wet footprints appear one after another across the dry stone from the tree roots heading directly toward the counting house.",
+        "needs": {
+          "sound": "step (wood false, wet, 4 slow squelching steps moving away toward counting house)",
+          "move": "yard.treeW dead lantern sways; new: 4 wet mud prints fade in sequentially"
+        }
+      },
+      "finished": {
+        "en": "The porter kept his broom hidden; he swore nobody ever crossed his gate.",
+        "zh": "门房咬死一整天没人进过大门，只是再也不敢用那把扫帚。"
+      },
+      "unfinished": {
+        "en": "Under the clerk's stool, fresh river silt still dries into silver dust.",
+        "zh": "账房凳子底下，新踩上的湿河泥还泛着冷光。"
+      }
+    },
+    {
+      "id": "eldest_son",
+      "whose": {
+        "en": "The eldest son",
+        "zh": "大少爷"
+      },
+      "did": {
+        "en": "Promised to send the silver home, then realized he knew no address.",
+        "zh": "答应替戏子寄银回家，天亮才觉从未问过乡里。"
+      },
+      "clue": {
+        "en": "A torn paper fan hangs tucked inside empty stage silk.",
+        "zh": "空戏服袖里，塞着把破纸扇。"
+      },
+      "clueSound": "rustle, torn fan paper fluttering, every 5 seconds, at west robes",
+      "begin": "robesW",
+      "chapters": [
+        {
+          "line": {
+            "en": "While rehearsing the cough, the actor asked quietly where his thirty taels would go.",
+            "zh": "练咳嗽歇气时，戏子轻声问他，要是自己回不去，三十两寄给谁。"
+          },
+          "steps": [
+            {
+              "hidden": "fan",
+              "text": {
+                "en": "The actor left his worn paper fan backstage in pledge. Find it.",
+                "zh": "戏子把随身旧折扇留在台后作凭，找出来。"
+              }
+            },
+            {
+              "place": "front5",
+              "do": "raise",
+              "text": {
+                "en": "The eldest son promised brightly he would send every tael home himself.",
+                "zh": "大少爷举灯满口答应，说定会亲手把银子送到他家。"
+              }
+            },
+            {
+              "place": "tablets",
+              "do": "stare",
+              "text": {
+                "en": "Yet he obeyed his father's rule and never asked the actor's surname.",
+                "zh": "可他遵着爹的规矩，始终没问戏子姓什么住哪儿。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A dry crease snaps open on the ground like a folding fan laid flat before your shoes.",
+            "needs": {
+              "sound": "clap (fan snapping open once), close",
+              "move": "hall.tablets candle flickers"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "At dawn he held the blue pouch and realized he had no name, no town, and no address.",
+            "zh": "天亮捧着那袋银子，他才如梦初醒：没姓、没名、没乡里，往哪寄？"
+          },
+          "steps": [
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "He dared not wake his father to ask who had hired the stranger.",
+                "zh": "他背对老爷床门，不敢问这无名戏子是从哪请来的。"
+              }
+            },
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "He searched every page of the accounts—not one hometown was written.",
+                "zh": "他举灯翻遍账房每页账，半个地名也没留下。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "He climbed below stage and stared at the blank puppet, throat tight.",
+                "zh": "他下台盯着无面皮影，喉头堵得说不出话。"
+              }
+            },
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He questioned every servant at the bell board; none had heard a name.",
+                "zh": "他摇铃叫来所有下人打听，谁也不知戏子来历。"
+              }
+            },
+            {
+              "place": "table1",
+              "do": "still",
+              "text": {
+                "en": "He sat silent in the yard, leaving the actor's torn fan beside the silver.",
+                "zh": "他在院桌旁静坐许久，把那把破扇放在了银袋边。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A paper fan folds itself shut in the dark with a dry snap, and cold silver shifts nearby.",
+            "needs": {
+              "sound": "clap (fan snapping shut), then soft silver jingle (bell vel 0.25)",
+              "move": "yard.table1 stool turns slightly"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "When the silver vanished, the actor's torn fan stayed behind—folded neat as a thank-you.",
+            "zh": "银袋不见后，那把破折扇却叠得整整齐齐留在原处，像替谁道了谢。"
+          },
+          "steps": [
+            {
+              "place": "figure",
+              "do": "back",
+              "text": {
+                "en": "He walked past the apothecary bronze figure with his head bowed low.",
+                "zh": "他背对药房铜人低头走过，心里沉得喘不过气。"
+              }
+            },
+            {
+              "place": "blank",
+              "do": "stare",
+              "text": {
+                "en": "He stared at the blank grotto stone, wishing he had asked one single name.",
+                "zh": "他望着无名碑发怔，恨自己当初没多问一句姓名。"
+              }
+            },
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "He left past the back yard without daring to glance at stage.",
+                "zh": "临走他背对后院晾杆出门，再不敢回头看戏台。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "drum",
+        "do": "strike",
+        "n": 3,
+        "text": {
+          "en": "Strike the drum three times. After your third beat, a heavy pouch lands flat on the leather with a wet silver jingle.",
+          "zh": "敲三下戏台大鼓。第三声刚落，鼓面咚地落下沉重布袋，里头湿银子闷闷一响。"
+        },
+        "seen": "The taut drumskin dips visibly under an unseen heavy weight and rebounds as faint wet rings darken the leather.",
+        "needs": {
+          "sound": "drum (3 beats), pause 400 ms, heavy muffled thud + damp coin jingle (drum soft + bell vel 0.35)",
+          "move": "stage.drum vibrates hard; lantern dims 20%"
+        }
+      },
+      "finished": {
+        "en": "Every year at winter solstice, the eldest son burns thirty paper ingots without a name.",
+        "zh": "往后每逢冬至，大少爷总要烧三十锭不写姓名的纸银子。"
+      },
+      "unfinished": {
+        "en": "On the taut drumhead, thirty taels are still waiting for an address.",
+        "zh": "大鼓皮面上，三十两银子还在等一个寄信的地址。"
+      }
+    },
+    {
+      "id": "captain_lan",
+      "whose": {
+        "en": "Captain Lan, the escort guest",
+        "zh": "赴宴的蓝镖头"
+      },
+      "did": {
+        "en": "Hefted the freezing pouch, joked it was funeral pay, and said nothing.",
+        "zh": "掂出那袋银子凉得像坟石，顺口打趣像买命钱，却没拦着。"
+      },
+      "clue": {
+        "en": "Frost rings an empty front bench where a scarred guest sat.",
+        "zh": "前座泛冷霜，带疤镖头曾此歇脚。"
+      },
+      "clueSound": "scrape, heavy leather boot heel turning, every 5 seconds, at front seat one",
+      "begin": "front1",
+      "chapters": [
+        {
+          "line": {
+            "en": "Accustomed to guarding silver carts, Captain Lan lifted the blue pouch out of habit.",
+            "zh": "押惯了银镖，蓝镖头进账房一眼瞅见蓝布袋，顺手掂了掂分量。"
+          },
+          "steps": [
+            {
+              "place": "treeE",
+              "do": "stare",
+              "text": {
+                "en": "First he surveyed the dark yard trees like a captain checking an ambush.",
+                "zh": "他先盯着东树暗影打量，职业毛病防着埋伏。"
+              }
+            },
+            {
+              "place": "doorOut",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He thumped the stage door thrice, scoffing at how flimsy the lock was.",
+                "zh": "他敲三下出将门，嗤笑这戏台门闩太不结实。"
+              }
+            },
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "He lifted his wine bowl in the hall, joking about paying ghosts thirty taels.",
+                "zh": "他在堂屋举杯笑称，三十两银子怕不是给鬼花的买路钱。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Cold frost spreads an inch across the lacquer where your lantern light touches the rim.",
+            "needs": {
+              "sound": "bell (cold metallic ring, single)",
+              "move": "living.dinner cup shudders once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Even beside a blazing brazier, the thirty-tael pouch stayed freezing as river ice.",
+            "zh": "明明摆在炭盆边上，那袋三十两银子却冻得像刚从冰河里捞出来。"
+          },
+          "steps": [
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He smacked the iron abacus three times, warning the clerk to seal it fast.",
+                "zh": "他拍响三下铁算盘，叫账房趁早把这冷袋子封严。"
+              }
+            },
+            {
+              "place": "vanity",
+              "do": "stare",
+              "text": {
+                "en": "Passing the lady's room, he caught his own scarred face frowning in glass.",
+                "zh": "路过太太门前瞥见镜子，自己脸上难得起了愁容。"
+              }
+            },
+            {
+              "place": "sluice",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He checked below the stage and felt the same bone-cold draft by the wheel.",
+                "zh": "他下台摸了摸铁水轮，寒气跟银袋一模一样。"
+              }
+            },
+            {
+              "place": "servantBoy",
+              "do": "back",
+              "text": {
+                "en": "He muttered that he escorted living silver only, and backed out of the hall.",
+                "zh": "他嘟囔自己只押活人镖，背对纸童退出祠堂。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He stopped dead in the alley when silver clinked right behind him.",
+                "zh": "听见身后碎银轻响，他猛地停在备弄灯下。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your lantern dims; the passage behind you stays empty while heavy silver drags once across stone.",
+            "needs": {
+              "sound": "scrape + muffled coin clink dragging behind player",
+              "move": "hall.passageLamp flickers 700 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Even Captain Lan kept his hand on his hilt until the manor vanished behind him.",
+            "zh": "连胆大包天的蓝镖头也一直按着刀柄，直到走出沈宅半里地才松手。"
+          },
+          "steps": [
+            {
+              "place": "chimes",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He struck the grotto stones three times—cold as the ingots he had hefted.",
+                "zh": "他敲三声石磬，凉得像刚才掂过的冷银子。"
+              }
+            },
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "He checked his palm by the apothecary light; a blue frost-ring lingered there.",
+                "zh": "他在药房举灯看掌心，虎口竟印了道青白冻痕。"
+              }
+            },
+            {
+              "place": "curtainW",
+              "do": "back",
+              "text": {
+                "en": "He kept his back straight past the curtain and never made that joke again.",
+                "zh": "他背对西戏幕大步离开，再没开过买命钱的玩笑。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "front1",
+        "do": "raise",
+        "text": {
+          "en": "Raise your light at front seat one. A heavy blue pouch lands wet on the bench—clinking cold with thirty river-iced ingots.",
+          "zh": "举灯照向一号前座。一只湿沉蓝布袋咚地落上长凳，里头三十两冰冷河银哗啦一响。"
+        },
+        "seen": "The dark bench shudders under an unseen heavy drop; cold mist curls off wet blue cloth marks spreading across the wood.",
+        "needs": {
+          "sound": "knock (n 1, heavy wet pouch drop) + bell (30 cold silver ingots clinking inside cloth)",
+          "move": "yard.front1 bench shivers; lantern dims 25%"
+        }
+      },
+      "finished": {
+        "en": "Captain Lan refuses every escort job paid in unmarked cloth pouches now.",
+        "zh": "打那夜起，蓝镖头凡遇没写字号的无名银镖，给多少钱也不接。"
+      },
+      "unfinished": {
+        "en": "On the first front bench, thirty cold rings of frost are still waiting.",
+        "zh": "一号前排凳上，三十道银锭霜印还没化开。"
+      }
+    },
+    {
+      "id": "nanny",
+      "whose": {
+        "en": "The little boy's nanny",
+        "zh": "照看小少爷的奶娘"
+      },
+      "did": {
+        "en": "Found one icy silver ingot in the toy chest and threw it away.",
+        "zh": "搬家前在玩具箱底摸出一锭冰冷碎银，偷偷扔进了池塘。"
+      },
+      "clue": {
+        "en": "Chalk figures crowd the wall beside a cold toy chest.",
+        "zh": "粉墙画满小人，旁边玩具箱里凉得刺手。"
+      },
+      "clueSound": "bell, single small silver coin rattling in wood, every 5 seconds, by drawing",
+      "begin": "drawing",
+      "chapters": [
+        {
+          "line": {
+            "en": "Packing the boy's wooden toys at dawn, her fingers struck something freezing cold.",
+            "zh": "天亮帮小少爷收玩具箱，她手刚伸进去就摸到块冰疙瘩。"
+          },
+          "steps": [
+            {
+              "place": "puppets",
+              "do": "stare",
+              "text": {
+                "en": "Wrapped inside the shadow-puppet cloth sat a single shiny silver ingot.",
+                "zh": "皮影布里竟整整齐齐包着一锭亮晃晃的碎银。"
+              }
+            },
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "She passed the master's room; the boy said hat-uncle gave him change.",
+                "zh": "路过老爷门前她背身快走，孩子还念叨叔叔给的钱。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "She gripped the icy silver in the alley, terrified to show Lady Shen.",
+                "zh": "她在备弄灯下死攥着冰银子，吓得不敢告诉太太。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your lamp dips; a tiny childlike giggle rings briefly before the alley falls dead quiet.",
+            "needs": {
+              "sound": "bell (single bright coin tinkle), then silence (s 0.4)",
+              "move": "servants.alleyLamp flickers once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Her palm turned numb holding it—this was no play coin, it was one of the thirty taels.",
+            "zh": "那锭银子凉得掌心发木，上面印着账房戳，正是那三十两里的一锭。"
+          },
+          "steps": [
+            {
+              "place": "brush",
+              "do": "stare",
+              "text": {
+                "en": "She peeked into the counting house—the blue pouch was already gone.",
+                "zh": "她探头盯住账桌，那袋蓝布银子早就不见了。"
+              }
+            },
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "She hid the ingot in her apron and walked fast past the back yard.",
+                "zh": "她把银子裹进围裙，背对晾衣杆匆匆往外走。"
+              }
+            },
+            {
+              "place": "coffin",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "Passing the hall she knocked thrice asking the ancestors to keep the boy safe.",
+                "zh": "过祠堂时她轻叩三下木头，求祖宗护住小少爷。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "The silver felt heavier near the stage hatch; she turned away fast.",
+                "zh": "走近台下暗口，手里银子越发沉，她赶紧背身。"
+              }
+            },
+            {
+              "place": "front4",
+              "do": "raise",
+              "text": {
+                "en": "At the yard edge she lifted her light, looking for the deepest pond water.",
+                "zh": "她在院边举灯张望，找最深的池水想扔掉它。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Cold mist curls off your palm as a wet silver glint sinks slowly through the dark.",
+            "needs": {
+              "sound": "puff (small splash), then one faint bell tone below",
+              "move": "lantern dips 25% for 500 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "She flung the silver deep into the pond and told the boy he had dreamed the whole thing.",
+            "zh": "她狠心把碎银甩进深塘，哄小少爷说那只是做了场梦。"
+          },
+          "steps": [
+            {
+              "place": "drawer",
+              "do": "stare",
+              "text": {
+                "en": "She checked the medicine room for warming salve; her fingers stayed pale.",
+                "zh": "她去药房盯着抽屉找暖手膏，指尖一直发白。"
+              }
+            },
+            {
+              "place": "gogame",
+              "do": "still",
+              "text": {
+                "en": "She stood still by the stone board, listening to the quiet water.",
+                "zh": "她在假山棋桌边站定，听着池水再没半点波纹。"
+              }
+            },
+            {
+              "place": "robesE",
+              "do": "back",
+              "text": {
+                "en": "She hurried past the empty stage robes and lifted the boy into the carriage.",
+                "zh": "她背对空戏服快步出去，把小少爷抱上了马车。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "gong",
+        "do": "strike",
+        "n": 1,
+        "text": {
+          "en": "Strike the brass gong once. While the brass hums, one tiny wet silver coin spins wildly at your toes and slaps flat.",
+          "zh": "敲响一下大铜锣。余音未散，一枚湿银钱在你靴尖前滴溜溜狂转，啪地拍平在木板上。"
+        },
+        "seen": "The brass gong hums steadily as a bright wet silver disc whirls at your feet on the boards and drops dead flat.",
+        "needs": {
+          "sound": "gong (vel 0.8), pause 600 ms, spinning coin whine (bell high rapid) ending in dry clap",
+          "move": "stage.gong swings; new: small silver glint spins and stops at boot"
+        }
+      },
+      "finished": {
+        "en": "The boy still remembers his hat-uncle's silver, though the nanny swears it was a pebble.",
+        "zh": "小少爷还记得叔叔给过银子，奶娘却一口咬定那是块白石子。"
+      },
+      "unfinished": {
+        "en": "At the bottom of the toy chest, one icy tael of change is still waiting.",
+        "zh": "玩具箱最底下，那锭冰凉的找零还在等着谁去摸。"
+      }
+    }
+  ]
+}

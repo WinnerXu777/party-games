@@ -1,0 +1,3020 @@
+[
+  {
+    "id": "hall.tidied_paper",
+    "room": "altar",
+    "kind": "quiet",
+    "at": "hall.paperHeap1",
+    "near": 3.5,
+    "turned": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "你背对火盆时，散落一地的纸钱堆悄无声息自己扫拢成整齐几堆。",
+    "en": "While your back is turned near the brazier, scattered heaps of spirit money sweep themselves into neat piles.",
+    "cues": [
+      {
+        "at": 200,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 400,
+        "set": "hall.paperHeap1",
+        "to": "1"
+      },
+      {
+        "at": 1100,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 1300,
+        "set": "hall.paperHeap2",
+        "to": "1"
+      },
+      {
+        "at": 2100,
+        "set": "hall.paperHeap3",
+        "to": "1"
+      },
+      {
+        "at": 2800,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 3000,
+        "set": "hall.paperHeap4",
+        "to": "1"
+      }
+    ]
+  },
+  {
+    "id": "hall.missing_bun",
+    "room": "altar",
+    "kind": "quiet",
+    "at": "hall.bun1",
+    "near": 3,
+    "turned": true,
+    "ms": 4000,
+    "after": "stay",
+    "zh": "刚转过身，供盘里最顶上那只白馒头悄无声息少了一个。",
+    "en": "The moment you look away from the offering dish, the top steamed bun quietly disappears.",
+    "cues": [
+      {
+        "at": 400,
+        "sound": "rustle",
+        "vel": 0.28
+      },
+      {
+        "at": 700,
+        "part": "hall.bun1",
+        "show": false
+      },
+      {
+        "at": 1400,
+        "part": "hall.bun2",
+        "move": [
+          0,
+          0,
+          -0.02
+        ],
+        "ms": 400
+      }
+    ]
+  },
+  {
+    "id": "hall.knelt_beside",
+    "room": "altar",
+    "kind": "quiet",
+    "at": "hall.cushion2",
+    "near": 3.5,
+    "look": true,
+    "ms": 6000,
+    "after": "stay",
+    "zh": "正望着拜垫，正中那只蒲团慢悠悠塌陷下去，像有双看不见的膝盖跪在你身旁。",
+    "en": "As you watch, the centre kneeling cushion sinks slowly as if invisible knees settled beside you.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 700,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 800,
+        "set": "hall.cushion2",
+        "to": "1",
+        "ms": 1400
+      },
+      {
+        "at": 2400,
+        "sound": "breath",
+        "vel": 0.3
+      }
+    ]
+  },
+  {
+    "id": "hall.register_opens",
+    "room": "altar",
+    "kind": "alone",
+    "at": "hall.register",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，合着的宗谱册子在背后沙沙翻开，像谁正翻找你的名字。",
+    "en": "On your phone alone, the shut clan register flips open behind you as if checking your name.",
+    "cues": [
+      {
+        "at": 400,
+        "sound": "rustle",
+        "vel": 0.5
+      },
+      {
+        "at": 600,
+        "set": "hall.register",
+        "to": "open"
+      },
+      {
+        "at": 1500,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 1700,
+        "part": "hall.inkBrush",
+        "turn": 0.25,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "hall.slashed_scroll",
+    "room": "court2",
+    "kind": "alone",
+    "at": "hall.portraitB",
+    "near": 4,
+    "turned": true,
+    "friend": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你回头再看，墙上那幅完好的先人挂轴竟被人划破，可朋友眼里它完好无损。",
+    "en": "When you turn back, the middle ancestor scroll hangs slashed open—though your friend still sees it whole.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.55
+      },
+      {
+        "at": 500,
+        "set": "hall.portraitB",
+        "to": "broken"
+      },
+      {
+        "at": 1200,
+        "lantern": 0.35,
+        "ms": 600
+      }
+    ]
+  },
+  {
+    "id": "hall.dead_lantern_lights",
+    "room": "behind",
+    "kind": "alone",
+    "at": "hall.lanternE",
+    "near": 4,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "熄着的东灯笼自己亮起微光，后廊帷幔客气地撩开一角等你往里走。",
+    "en": "The unlit east lantern glows faintly on its own while the passage curtain ties itself back politely.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "set": "hall.lanternE",
+        "to": "lit"
+      },
+      {
+        "at": 1400,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 1500,
+        "set": "hall.curtainE",
+        "to": "open"
+      },
+      {
+        "at": 5200,
+        "set": "hall.curtainE",
+        "to": "shut"
+      },
+      {
+        "at": 5500,
+        "set": "hall.lanternE",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "hall.vase_shatters",
+    "room": "altar",
+    "kind": "loud",
+    "at": "hall.vaseW",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "供桌西侧瓷瓶在你身后哗啦炸碎，枯枝散落满台。",
+    "en": "Behind you, the west altar vase shatters violently and its dry branches drop across the table.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 500,
+        "set": "hall.vaseW",
+        "to": "broken"
+      },
+      {
+        "at": 500,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 540,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 600,
+        "lantern": 0.25,
+        "ms": 700
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "hall.vaseW",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.45
+      },
+      {
+        "at": 700,
+        "lantern": 0.35,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "hall.sash_drops",
+    "room": "behind",
+    "kind": "loud",
+    "at": "hall.sash",
+    "near": 4,
+    "look": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "头顶横梁上的素白供幡猛地挣脱垂落，啪地摔平在你身前石板上。",
+    "en": "Overhead behind the altar, the ceremonial beam sash tears loose and whips flat onto the stone ahead.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 500,
+        "sound": "rustle",
+        "vel": 1.1
+      },
+      {
+        "at": 650,
+        "set": "hall.sash",
+        "to": "1"
+      },
+      {
+        "at": 680,
+        "sound": "clap",
+        "vel": 1
+      },
+      {
+        "at": 700,
+        "sound": "fright",
+        "vel": 0.65
+      },
+      {
+        "at": 750,
+        "lantern": 0.2,
+        "ms": 800
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "sound": "rustle",
+        "vel": 0.5
+      },
+      {
+        "at": 800,
+        "set": "hall.sash",
+        "to": "1"
+      },
+      {
+        "at": 850,
+        "lantern": 0.35,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "counting.seal_box_opens",
+    "room": "counter",
+    "kind": "quiet",
+    "at": "counting.seal_paste_box",
+    "near": 3,
+    "look": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "你刚看向账桌，印泥盒盖自己缓缓滑开，旁边宅印轻轻一偏，像等你落印。",
+    "en": "As you look at the head desk, the red paste box slides smoothly open and the house seal tilts toward your hand.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.3
+      },
+      {
+        "at": 400,
+        "set": "counting.seal_paste_box",
+        "to": "open",
+        "ms": 900
+      },
+      {
+        "at": 1500,
+        "sound": "clap",
+        "vel": 0.2
+      },
+      {
+        "at": 1600,
+        "part": "counting.house_seal",
+        "turn": 0.22,
+        "ms": 600
+      }
+    ]
+  },
+  {
+    "id": "counting.tidied_sheets",
+    "room": "clerks",
+    "kind": "quiet",
+    "at": "counting.fallen_open_book",
+    "near": 3.5,
+    "turned": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "你背过身时，地上散落的账页一张张自己收进桌底，像伙计刚收拾干净。",
+    "en": "Behind your back, scattered loose ledger sheets gather themselves neatly out of sight as if a clerk tidied the floor.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 600,
+        "part": "counting.loose_sheet_1",
+        "show": false
+      },
+      {
+        "at": 1100,
+        "part": "counting.loose_sheet_2",
+        "show": false
+      },
+      {
+        "at": 1600,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 1800,
+        "part": "counting.loose_sheet_3",
+        "show": false
+      },
+      {
+        "at": 2300,
+        "part": "counting.loose_sheet_4",
+        "show": false
+      },
+      {
+        "at": 2700,
+        "part": "counting.fallen_open_book",
+        "move": [
+          0.12,
+          0,
+          0
+        ],
+        "ms": 600
+      }
+    ]
+  },
+  {
+    "id": "counting.unrolled_mat",
+    "room": "bamboo",
+    "kind": "quiet",
+    "at": "counting.sleeping_mat",
+    "near": 3.5,
+    "turned": true,
+    "ms": 6000,
+    "after": "stay",
+    "zh": "你背对后间时，草席自己铺开，叠好的长衫却不见了，像守夜伙计刚起身穿走。",
+    "en": "Behind you near the loft, the clerk's sleeping mat unrolls itself and the neatly folded robe vanishes.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.5
+      },
+      {
+        "at": 500,
+        "set": "counting.sleeping_mat",
+        "to": "1",
+        "ms": 1200
+      },
+      {
+        "at": 1900,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 2100,
+        "part": "counting.folded_robe",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "counting.silver_missing",
+    "room": "bamboo",
+    "kind": "alone",
+    "at": "counting.strongbox_silver_1",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "只在你眼里，银箱里的三锭银子悄声不见了，可朋友走近看时银子仍摆在原处。",
+    "en": "On your phone alone, all three silver ingots vanish with a faint clink while your friend still sees them gleaming.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "bell",
+        "vel": 0.25
+      },
+      {
+        "at": 500,
+        "part": "counting.strongbox_silver_1",
+        "show": false
+      },
+      {
+        "at": 1000,
+        "sound": "bell",
+        "vel": 0.22
+      },
+      {
+        "at": 1200,
+        "part": "counting.strongbox_silver_2",
+        "show": false
+      },
+      {
+        "at": 1800,
+        "part": "counting.strongbox_silver_3",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "counting.warm_brazier",
+    "room": "bamboo",
+    "kind": "alone",
+    "at": "counting.brazier",
+    "near": 3.5,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "熄透的炭盆只在你眼里泛起暗红余温，旁边竹斗笠轻轻抬起一指又落下。",
+    "en": "Only to your eyes, the cold brazier glows faintly warm while the bamboo hat beside it lifts a hair and settles.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.4
+      },
+      {
+        "at": 500,
+        "set": "counting.brazier",
+        "to": "lit"
+      },
+      {
+        "at": 1600,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 1700,
+        "part": "counting.bamboo_hat",
+        "move": [
+          0,
+          0,
+          0.04
+        ],
+        "ms": 900
+      },
+      {
+        "at": 3200,
+        "part": "counting.bamboo_hat",
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "ms": 700
+      },
+      {
+        "at": 5200,
+        "set": "counting.brazier",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "counting.head_chair_turns",
+    "room": "clerks",
+    "kind": "alone",
+    "at": "counting.head_chair",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 6000,
+    "after": "stay",
+    "zh": "只在你眼里，大掌柜太师椅在背后缓缓退开，台灯闪亮一瞬又熄灭。",
+    "en": "Only on your phone, the head clerk's chair pushes back behind you as the desk lamp flashes once and dies.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.45
+      },
+      {
+        "at": 400,
+        "set": "counting.head_chair",
+        "to": "1",
+        "ms": 1000
+      },
+      {
+        "at": 1700,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 1800,
+        "set": "counting.desk_lamp",
+        "to": "lit"
+      },
+      {
+        "at": 3300,
+        "set": "counting.desk_lamp",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "counting.teacup_shatters",
+    "room": "counter",
+    "kind": "loud",
+    "at": "counting.tea_cup",
+    "near": 3,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "账桌上的茶杯在你身后啪地炸成碎瓷，灯火骤暗。",
+    "en": "Behind you on the head desk, the porcelain teacup bursts suddenly into shards as your lantern dips.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "counting.tea_cup",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.15
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.22,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "counting.tea_cup",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "counting.loft_hatch_slams",
+    "room": "bamboo",
+    "kind": "loud",
+    "at": "counting.loft_hatch",
+    "near": 4,
+    "look": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "你刚抬头看阁楼梯，敞着的顶棚暗门轰然从上头拍死。",
+    "en": "As you look toward the loft ladder, the open ceiling hatch slams violently shut from above.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 500,
+        "sound": "creak",
+        "vel": 0.7
+      },
+      {
+        "at": 900,
+        "set": "counting.loft_hatch",
+        "to": "shut",
+        "ms": 160
+      },
+      {
+        "at": 1020,
+        "sound": "knock",
+        "n": 1,
+        "vel": 1.4
+      },
+      {
+        "at": 1060,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 1100,
+        "lantern": 0.2,
+        "ms": 850
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "sound": "lid",
+        "vel": 0.55
+      },
+      {
+        "at": 900,
+        "set": "counting.loft_hatch",
+        "to": "shut",
+        "ms": 700
+      },
+      {
+        "at": 1100,
+        "lantern": 0.38,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "grotto.makeup_box_shuts",
+    "room": "dressing",
+    "kind": "quiet",
+    "at": "grotto.makeupBox",
+    "near": 3,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你刚背对暗间妆台，敞着的脂粉盒盖轻轻合上，画眉笔也没了踪影。",
+    "en": "The moment you turn away in the hidden dressing alcove, the open makeup box closes neatly and the paint brush disappears.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "lid",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "set": "grotto.makeupBox",
+        "to": "shut",
+        "ms": 700
+      },
+      {
+        "at": 1500,
+        "sound": "rustle",
+        "vel": 0.25
+      },
+      {
+        "at": 1700,
+        "part": "grotto.brush",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "grotto.boat_hat_gone",
+    "room": "cave",
+    "kind": "quiet",
+    "at": "grotto.hat",
+    "near": 4,
+    "turned": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "背过身再看暗河小船，船舱里那顶竹斗笠凭空不见了，船板轻轻一沉。",
+    "en": "When you look back at the cave boat, the wide bamboo hat inside has vanished and the seat plank settles softly.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 500,
+        "part": "grotto.hat",
+        "show": false
+      },
+      {
+        "at": 1100,
+        "sound": "creak",
+        "vel": 0.3
+      },
+      {
+        "at": 1200,
+        "set": "grotto.boatSeat",
+        "to": "open",
+        "ms": 800
+      }
+    ]
+  },
+  {
+    "id": "grotto.tidied_script",
+    "room": "dressing",
+    "kind": "quiet",
+    "at": "grotto.script",
+    "near": 2.8,
+    "look": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你盯着妆台时，旧戏本自己往你手边滑近两寸，胭脂碟排得整整齐齐。",
+    "en": "As you look at the dressing table, the opera script glides two inches closer while the rouge dish aligns neatly beside it.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 400,
+        "part": "grotto.script",
+        "move": [
+          0,
+          -0.06,
+          0
+        ],
+        "ms": 900
+      },
+      {
+        "at": 1600,
+        "sound": "clap",
+        "vel": 0.18
+      },
+      {
+        "at": 1700,
+        "part": "grotto.trayRouge",
+        "move": [
+          0.03,
+          0,
+          0
+        ],
+        "ms": 500
+      }
+    ]
+  },
+  {
+    "id": "grotto.river_lamps_chain",
+    "room": "cave",
+    "kind": "alone",
+    "at": "grotto.riverLamp1",
+    "near": 5,
+    "look": true,
+    "friend": true,
+    "ms": 7000,
+    "after": "home",
+    "zh": "只在你眼里，暗河上六盏河灯顺着水流一盏接一盏自己亮起，又齐齐熄灭。",
+    "en": "Only on your phone, all six dark river lamps ignite one after another across the cave water, then snuff out together.",
+    "cues": [
+      {
+        "at": 200,
+        "sound": "puff",
+        "vel": 0.3
+      },
+      {
+        "at": 300,
+        "set": "grotto.riverLamp1",
+        "to": "lit"
+      },
+      {
+        "at": 900,
+        "set": "grotto.riverLamp2",
+        "to": "lit"
+      },
+      {
+        "at": 1500,
+        "set": "grotto.riverLamp3",
+        "to": "lit"
+      },
+      {
+        "at": 2100,
+        "sound": "puff",
+        "vel": 0.3
+      },
+      {
+        "at": 2200,
+        "set": "grotto.riverLamp4",
+        "to": "lit"
+      },
+      {
+        "at": 2800,
+        "set": "grotto.riverLamp5",
+        "to": "lit"
+      },
+      {
+        "at": 3400,
+        "set": "grotto.riverLamp6",
+        "to": "lit"
+      },
+      {
+        "at": 5400,
+        "sound": "puff",
+        "vel": 0.45
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp1",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp2",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp3",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp4",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp5",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp6",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "grotto.mallet_missing",
+    "room": "passage",
+    "kind": "alone",
+    "at": "grotto.mallet",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "只在你眼里，石磬架旁的木槌悄声不见了，像有人就在你背后拿在了手里。",
+    "en": "On your phone alone, the stone-chime mallet vanishes behind you with a faint tap—while your friend still sees it lying there.",
+    "cues": [
+      {
+        "at": 400,
+        "sound": "clap",
+        "vel": 0.25
+      },
+      {
+        "at": 600,
+        "part": "grotto.mallet",
+        "show": false
+      },
+      {
+        "at": 1400,
+        "sound": "breath",
+        "vel": 0.28
+      }
+    ]
+  },
+  {
+    "id": "grotto.robe_sleeve_reaches",
+    "room": "dressing",
+    "kind": "alone",
+    "at": "grotto.robe",
+    "near": 2.8,
+    "turned": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "狭窄暗间里，挂着的旧戏袍左袖悄悄朝你肩头抬起，回头便定在半空。",
+    "en": "In the narrow alcove, the left sleeve of the hanging robe lifts quietly toward your shoulder and freezes when you turn.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "part": "grotto.robe.sleeveLeft",
+        "turn": 0.4,
+        "ms": 1100
+      },
+      {
+        "at": 1900,
+        "sound": "silence",
+        "s": 0.3
+      }
+    ]
+  },
+  {
+    "id": "grotto.mask_shatters",
+    "room": "cave",
+    "kind": "loud",
+    "at": "grotto.mask",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "石棋桌旁的白戏面具在你身后啪地裂成五瓣，寒声回荡洞壁。",
+    "en": "Behind you beside the stone Go table, the white opera mask bursts loudly into five jagged pieces.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "grotto.mask",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.15
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.22,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "grotto.mask",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.45
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "grotto.mirror_cracks",
+    "room": "dressing",
+    "kind": "loud",
+    "at": "grotto.mirror",
+    "near": 2.8,
+    "look": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "你正照向暗间妆镜，镜面猛地在眼前崩成七块碎裂。",
+    "en": "As you gaze at the dressing alcove mirror, its face splits violently into seven shards right before your eyes.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 600,
+        "set": "grotto.mirror",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "shatter",
+        "vel": 1.25
+      },
+      {
+        "at": 640,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 700,
+        "lantern": 0.18,
+        "ms": 800
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "grotto.mirror",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.45
+      },
+      {
+        "at": 700,
+        "lantern": 0.35,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "cellar.valve_key_missing",
+    "room": "under",
+    "kind": "quiet",
+    "at": "cellar.valve_key",
+    "near": 3.5,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你刚转开眼，水闸旁的铁钥匙悄声不见了，闸板轻轻下沉半寸。",
+    "en": "The moment you turn away from the pond valve, the heavy iron key vanishes and the sluice board sinks slightly.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "bell",
+        "vel": 0.25
+      },
+      {
+        "at": 500,
+        "part": "cellar.valve_key",
+        "show": false
+      },
+      {
+        "at": 1200,
+        "sound": "scrape",
+        "vel": 0.3
+      },
+      {
+        "at": 1300,
+        "part": "cellar.pond_valve.board",
+        "slide": 0.2,
+        "ms": 900
+      }
+    ]
+  },
+  {
+    "id": "cellar.warm_brazier",
+    "room": "under",
+    "kind": "quiet",
+    "at": "cellar.floor_brazier",
+    "near": 3.5,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "地窖冷炭盆自己亮起微弱红火，旁边旧幕布卷悄悄滚开一截，炭火随即熄灭。",
+    "en": "The cold cellar brazier glows briefly warm while the rolled backdrop eases sideways, then the embers die back dead.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.4
+      },
+      {
+        "at": 500,
+        "set": "cellar.floor_brazier",
+        "to": "lit"
+      },
+      {
+        "at": 1500,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 1600,
+        "part": "cellar.backdrop_roll",
+        "slide": 0.3,
+        "ms": 1000
+      },
+      {
+        "at": 5000,
+        "set": "cellar.floor_brazier",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "cellar.hat_crate_peeks",
+    "room": "under",
+    "kind": "quiet",
+    "at": "cellar.crate_hats",
+    "near": 3,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你背对戏帽箱时，箱盖悄悄掀开一条缝，像里头正偷看你的背影。",
+    "en": "Behind your back, the lid of the costume hat crate eases open a quiet crack and holds still.",
+    "cues": [
+      {
+        "at": 350,
+        "sound": "lid",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "set": "cellar.crate_hats",
+        "to": "open",
+        "ms": 950
+      },
+      {
+        "at": 1800,
+        "sound": "silence",
+        "s": 0.3
+      }
+    ]
+  },
+  {
+    "id": "cellar.loose_brick_pushed",
+    "room": "under",
+    "kind": "alone",
+    "at": "cellar.loose_brick",
+    "near": 3,
+    "look": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，墙角那块松砖被人从砖墙里头慢慢顶了出来，可朋友看着墙面严严实实。",
+    "en": "Only on your phone, the loose brick in the cellar wall slides slowly outward as if pushed from inside the masonry.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.45
+      },
+      {
+        "at": 450,
+        "set": "cellar.loose_brick",
+        "to": "open",
+        "ms": 1300
+      },
+      {
+        "at": 2100,
+        "sound": "breath",
+        "vel": 0.3
+      }
+    ]
+  },
+  {
+    "id": "cellar.mirror_splits_alone",
+    "room": "under",
+    "kind": "alone",
+    "at": "cellar.cracked_mirror",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "你背对台下裂镜时只听一声脆响，回头镜面已彻底碎裂，朋友眼里却照旧完整。",
+    "en": "Behind you, a single sharp crack leaves the cellar mirror shattered—though your friend still sees it whole.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 450,
+        "set": "cellar.cracked_mirror",
+        "to": "broken"
+      },
+      {
+        "at": 650,
+        "lantern": 0.32,
+        "ms": 600
+      }
+    ]
+  },
+  {
+    "id": "cellar.sconces_answer",
+    "room": "under",
+    "kind": "alone",
+    "at": "cellar.sconce_w",
+    "near": 4,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "墙上两盏熄了的油灯盏与台灯依次闪亮，照见暗拱门后又齐齐灭掉。",
+    "en": "Both dead wall sconces and the stage lamp blink lit in sequence toward the arch door, then drop you back to dark.",
+    "cues": [
+      {
+        "at": 200,
+        "sound": "puff",
+        "vel": 0.3
+      },
+      {
+        "at": 300,
+        "set": "cellar.sconce_w",
+        "to": "lit"
+      },
+      {
+        "at": 1200,
+        "set": "cellar.sconce_e",
+        "to": "lit"
+      },
+      {
+        "at": 2100,
+        "set": "cellar.stage_lamp",
+        "to": "lit"
+      },
+      {
+        "at": 4500,
+        "sound": "puff",
+        "vel": 0.4
+      },
+      {
+        "at": 4700,
+        "set": "cellar.sconce_w",
+        "to": "out"
+      },
+      {
+        "at": 4700,
+        "set": "cellar.sconce_e",
+        "to": "out"
+      },
+      {
+        "at": 4700,
+        "set": "cellar.stage_lamp",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "cellar.paint_jar_shatters",
+    "room": "under",
+    "kind": "loud",
+    "at": "cellar.paint_jar",
+    "near": 3,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "道具桌上的颜料陶罐在你身后猛地炸碎，灯火骤沉。",
+    "en": "Behind you on the prop table, the ceramic paint jar shatters suddenly with a sharp sting as your flame drops.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "cellar.paint_jar",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.2,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "cellar.paint_jar",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "cellar.sump_grate_slams",
+    "room": "under",
+    "kind": "loud",
+    "at": "cellar.sump_grate",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "脚跟后的铁地漏猛地翻起又重重拍回石面，像暗水里有什么刚钻出来。",
+    "en": "Right behind your heels, the iron floor sump grate flips upward and slams back down onto the stone.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 450,
+        "sound": "creak",
+        "vel": 0.8
+      },
+      {
+        "at": 500,
+        "set": "cellar.sump_grate",
+        "to": "open",
+        "ms": 350
+      },
+      {
+        "at": 950,
+        "set": "cellar.sump_grate",
+        "to": "shut",
+        "ms": 120
+      },
+      {
+        "at": 1050,
+        "sound": "gong",
+        "vel": 0.9
+      },
+      {
+        "at": 1080,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 1120,
+        "lantern": 0.18,
+        "ms": 850
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 550,
+        "sound": "creak",
+        "vel": 0.45
+      },
+      {
+        "at": 650,
+        "set": "cellar.sump_grate",
+        "to": "open",
+        "ms": 900
+      },
+      {
+        "at": 1200,
+        "lantern": 0.35,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "apothecary.silver_turns_black",
+    "room": "medicine",
+    "kind": "quiet",
+    "at": "apothecary.silver_needle",
+    "near": 3,
+    "look": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "你刚望向药柜银针，亮白的针身当着你面悄然变黑，灯火微暗。",
+    "en": "Right as you look at the silver poison needle, its bright shaft turns pitch-black in silence.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "lantern": 0.45,
+        "ms": 700
+      },
+      {
+        "at": 900,
+        "set": "apothecary.silver_needle",
+        "to": "1"
+      },
+      {
+        "at": 1000,
+        "sound": "puff",
+        "vel": 0.3
+      }
+    ]
+  },
+  {
+    "id": "apothecary.missing_packet",
+    "room": "medicine",
+    "kind": "quiet",
+    "at": "apothecary.shelf.packet1",
+    "near": 3,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "背对药架片刻，架上包好的第一服纸包不见了，铜秤盘轻轻一歪。",
+    "en": "While your back is turned to the herb shelf, the first wrapped packet vanishes and the brass scale dips slightly.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 500,
+        "part": "apothecary.shelf.packet1",
+        "show": false
+      },
+      {
+        "at": 1200,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 1300,
+        "part": "apothecary.scale",
+        "turn": 0.18,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "apothecary.warm_stove_pot",
+    "room": "medicine",
+    "kind": "quiet",
+    "at": "apothecary.stove.fire",
+    "near": 3.5,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "冷药灶自己泛起微弱红炭，砂锅盖轻轻滑开一条缝吐出一口药汽，又归于冰冷。",
+    "en": "The cold herb stove glows faintly warm and the earthenware pot lid slides ajar with a soft hiss before going cold again.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 450,
+        "set": "apothecary.stove.fire",
+        "to": "lit"
+      },
+      {
+        "at": 1300,
+        "sound": "scrape",
+        "vel": 0.3
+      },
+      {
+        "at": 1400,
+        "set": "apothecary.stove.pot",
+        "to": "open",
+        "ms": 900
+      },
+      {
+        "at": 2600,
+        "sound": "puff",
+        "vel": 0.4
+      },
+      {
+        "at": 4700,
+        "set": "apothecary.stove.pot",
+        "to": "shut",
+        "ms": 700
+      },
+      {
+        "at": 5200,
+        "set": "apothecary.stove.fire",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "apothecary.book_opens_alone",
+    "room": "medicine",
+    "kind": "alone",
+    "at": "apothecary.prescription_book",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，合着的药方簿在背后沙沙翻开，碾药船轮轻轻滚了一格。",
+    "en": "On your phone alone, the shut prescription book flips open behind you while the iron herb grinder wheel rolls once.",
+    "cues": [
+      {
+        "at": 350,
+        "sound": "rustle",
+        "vel": 0.48
+      },
+      {
+        "at": 500,
+        "set": "apothecary.prescription_book",
+        "to": "open"
+      },
+      {
+        "at": 1500,
+        "sound": "scrape",
+        "vel": 0.35
+      },
+      {
+        "at": 1650,
+        "set": "apothecary.mortar.wheel",
+        "to": "1",
+        "ms": 900
+      }
+    ]
+  },
+  {
+    "id": "apothecary.missing_acupuncture",
+    "room": "medicine",
+    "kind": "alone",
+    "at": "apothecary.bronze_figure.needle1",
+    "near": 3,
+    "turned": true,
+    "friend": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "只在你眼里，铜人身上插着的三根针悄然全拔空了，朋友看去却三根都在。",
+    "en": "Only to your eyes, all three acupuncture needles vanish from the bronze figure with three faint pings while your friend still sees them.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 450,
+        "part": "apothecary.bronze_figure.needle1",
+        "show": false
+      },
+      {
+        "at": 1000,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 1150,
+        "part": "apothecary.bronze_figure.needle2",
+        "show": false
+      },
+      {
+        "at": 1700,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 1850,
+        "part": "apothecary.bronze_figure.needle3",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "apothecary.bolt_slides_alone",
+    "room": "steps",
+    "kind": "alone",
+    "at": "apothecary.lane_door.innerBolt1",
+    "near": 3,
+    "look": true,
+    "ms": 6000,
+    "after": "home",
+    "zh": "走下药房石阶时，门后木闩只在你眼里缓缓滑出半截，随即又退回原位。",
+    "en": "On the entrance stair, the inner door bolt slides halfway across as if locking you in, then eases smoothly back open.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.4
+      },
+      {
+        "at": 450,
+        "part": "apothecary.lane_door.innerBolt1",
+        "slide": 0.5,
+        "ms": 1000
+      },
+      {
+        "at": 2800,
+        "sound": "scrape",
+        "vel": 0.3
+      },
+      {
+        "at": 3000,
+        "part": "apothecary.lane_door.innerBolt1",
+        "slide": 0,
+        "ms": 1000
+      }
+    ]
+  },
+  {
+    "id": "apothecary.cup_shatters",
+    "room": "medicine",
+    "kind": "loud",
+    "at": "apothecary.cups.cup2",
+    "near": 3,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "柜台上那只药碗在你身后猛地炸碎，灯火骤沉。",
+    "en": "Behind you on the medicine counter, the second herbal cup bursts violently into shards as your lantern shrinks.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "apothecary.cups.cup2",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.2,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "apothecary.cups.cup2",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "apothecary.water_jar_slams",
+    "room": "medicine",
+    "kind": "loud",
+    "at": "apothecary.water_jar",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "身后大水缸盖猛地掀开又重重拍死，里间布帘哗地自己撩开。",
+    "en": "Behind your shoulder, the heavy water-jar lid lifts and slams violently shut while the inner curtain snaps open.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 450,
+        "sound": "lid",
+        "vel": 0.85
+      },
+      {
+        "at": 500,
+        "set": "apothecary.water_jar",
+        "to": "open",
+        "ms": 350
+      },
+      {
+        "at": 950,
+        "set": "apothecary.water_jar",
+        "to": "shut",
+        "ms": 130
+      },
+      {
+        "at": 1050,
+        "sound": "knock",
+        "n": 1,
+        "vel": 1.35
+      },
+      {
+        "at": 1080,
+        "set": "apothecary.curtain",
+        "to": "open"
+      },
+      {
+        "at": 1100,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 1150,
+        "lantern": 0.2,
+        "ms": 800
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 550,
+        "sound": "lid",
+        "vel": 0.45
+      },
+      {
+        "at": 650,
+        "set": "apothecary.water_jar",
+        "to": "open",
+        "ms": 850
+      },
+      {
+        "at": 1400,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 1500,
+        "set": "apothecary.curtain",
+        "to": "open"
+      },
+      {
+        "at": 1600,
+        "lantern": 0.38,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "living.warm_footwarmer",
+    "room": "living",
+    "kind": "quiet",
+    "at": "living.footwarmer",
+    "near": 3.5,
+    "look": true,
+    "ms": 6000,
+    "after": "home",
+    "zh": "老爷椅下的铜脚炉盖自己滑开一线，冷炭盆泛起暗红余温又悄悄熄灭。",
+    "en": "Under the master's chair, the brass footwarmer lid slides gently open as dead brazier embers glow warm and fade.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.28
+      },
+      {
+        "at": 450,
+        "set": "living.footwarmer",
+        "to": "open",
+        "ms": 850
+      },
+      {
+        "at": 1400,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 1500,
+        "set": "living.brazier.coals",
+        "to": "lit"
+      },
+      {
+        "at": 4600,
+        "set": "living.brazier.coals",
+        "to": "out"
+      },
+      {
+        "at": 4900,
+        "set": "living.footwarmer",
+        "to": "shut",
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "living.fresh_pillar_cut",
+    "room": "living",
+    "kind": "alone",
+    "at": "living.pillar_cuts",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，身后柱子上咯吱新刻了一道齐眉高的刀痕，小刀尖沾着白木屑。",
+    "en": "On your phone alone, a blade scrapes the pillar behind you—leaving a fresh eye-level notch while your friend sees only the old row.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.5
+      },
+      {
+        "at": 600,
+        "set": "living.pillar_cuts",
+        "to": "2"
+      },
+      {
+        "at": 650,
+        "set": "living.height_knife",
+        "to": "1"
+      },
+      {
+        "at": 1500,
+        "sound": "breath",
+        "vel": 0.28
+      }
+    ]
+  },
+  {
+    "id": "living.vase_shatters",
+    "room": "living",
+    "kind": "loud",
+    "at": "living.vase",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "条案上的梅花瓷瓶在你身后哗啦炸碎，残枝折断。",
+    "en": "Behind you on the side table, the porcelain plum vase shatters violently and its plum branch snaps.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "living.vase",
+        "to": "broken"
+      },
+      {
+        "at": 570,
+        "set": "living.plum",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.22,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "living.vase",
+        "to": "broken"
+      },
+      {
+        "at": 620,
+        "set": "living.plum",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.42
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "master.hiding_pillow_fills",
+    "room": "master",
+    "kind": "quiet",
+    "at": "master.mat_pillow",
+    "near": 3,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "床后窄席那只压扁的枕头悄然弹回饱满，旁边蜜蜡耳塞不见了，像藏着的人刚摘掉耳塞起身。",
+    "en": "Behind the bed, the dented mat pillow puffs back full and the beeswax ear plugs vanish—as if whoever hid there just stood up to listen.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 500,
+        "set": "master.mat_pillow",
+        "to": "full"
+      },
+      {
+        "at": 1200,
+        "part": "master.wax_plug",
+        "show": false
+      },
+      {
+        "at": 1800,
+        "sound": "breath",
+        "vel": 0.25
+      }
+    ]
+  },
+  {
+    "id": "master.spectacles_boxed",
+    "room": "master",
+    "kind": "alone",
+    "at": "master.spectacles",
+    "near": 3,
+    "turned": true,
+    "friend": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "只在你眼里，老花镜凭空不见，眼镜盒啪嗒弹开空着，朋友却看见眼镜还好端端摆在桌上。",
+    "en": "On your phone alone, the master's spectacles vanish and their case snaps open empty—while your friend still sees them on the table.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "lid",
+        "vel": 0.35
+      },
+      {
+        "at": 500,
+        "part": "master.spectacles",
+        "show": false
+      },
+      {
+        "at": 550,
+        "set": "master.spectacle_case",
+        "to": "open",
+        "ms": 400
+      }
+    ]
+  },
+  {
+    "id": "master.medicine_bowl_shatters",
+    "room": "master",
+    "kind": "loud",
+    "at": "master.medicine_bowl",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "身后药碗啪地炸碎，床边防人进屋的警戒小铃哗啦乱响。",
+    "en": "Behind you, the medicine bowl shatters violently and the master's bedside trip bells jingle hard.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "master.medicine_bowl",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 600,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.2,
+        "ms": 800
+      },
+      {
+        "at": 1000,
+        "sound": "bell",
+        "vel": 0.9
+      },
+      {
+        "at": 1050,
+        "part": "master.trip_bells",
+        "turn": 0.35,
+        "ms": 600
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "master.medicine_bowl",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 900,
+        "sound": "bell",
+        "vel": 0.35
+      },
+      {
+        "at": 950,
+        "part": "master.trip_bells",
+        "turn": 0.18,
+        "ms": 600
+      },
+      {
+        "at": 1000,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "child.ball_rolls_to_you",
+    "room": "child",
+    "kind": "quiet",
+    "at": "child.ball",
+    "near": 3.5,
+    "look": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你刚看向屋地，墙角那只彩球自己慢悠悠滚到你脚边停住，像等着你踢回去。",
+    "en": "As you look across the floor, the painted toy ball rolls slowly to a gentle stop near your boots, waiting to be rolled back.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 400,
+        "part": "child.ball",
+        "slide": 0.7,
+        "ms": 1600
+      },
+      {
+        "at": 2100,
+        "sound": "silence",
+        "s": 0.35
+      }
+    ]
+  },
+  {
+    "id": "child.nanny_bed_indented",
+    "room": "child",
+    "kind": "alone",
+    "at": "child.nanny_quilt",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，门边奶娘卷好的铺盖自己摊平，枕心压出个深窝，朋友却见它卷得齐整。",
+    "en": "On your phone alone, the nanny's rolled door mat spreads itself flat with a deep hollow in the pillow—though your friend sees it rolled neat.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "set": "child.nanny_quilt",
+        "to": "spread"
+      },
+      {
+        "at": 1300,
+        "set": "child.nanny_pillow",
+        "to": "hollow"
+      },
+      {
+        "at": 1500,
+        "sound": "breath",
+        "vel": 0.25
+      }
+    ]
+  },
+  {
+    "id": "child.screen_rips",
+    "room": "child",
+    "kind": "loud",
+    "at": "child.screen",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "身后皮影小戏布嗤啦一声裂开，旁边的拨浪鼓跟着猛敲两下。",
+    "en": "Behind you, the little shadow-puppet screen rips loudly open while the rattle drum snaps twice.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 500,
+        "sound": "rustle",
+        "vel": 1.15
+      },
+      {
+        "at": 600,
+        "set": "child.screen",
+        "to": "broken"
+      },
+      {
+        "at": 640,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 680,
+        "lantern": 0.22,
+        "ms": 750
+      },
+      {
+        "at": 1050,
+        "sound": "clap",
+        "vel": 0.9
+      },
+      {
+        "at": 1050,
+        "part": "child.rattle_drum",
+        "turn": 0.5,
+        "ms": 200
+      },
+      {
+        "at": 1300,
+        "sound": "clap",
+        "vel": 0.85
+      },
+      {
+        "at": 1300,
+        "part": "child.rattle_drum",
+        "turn": -0.5,
+        "ms": 200
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 550,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 650,
+        "set": "child.screen",
+        "to": "broken"
+      },
+      {
+        "at": 1000,
+        "sound": "clap",
+        "vel": 0.3
+      },
+      {
+        "at": 1050,
+        "part": "child.rattle_drum",
+        "turn": 0.2,
+        "ms": 400
+      },
+      {
+        "at": 1100,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "servants.missing_knife_roll",
+    "room": "servants",
+    "kind": "quiet",
+    "at": "servants.knife_roll",
+    "near": 3.5,
+    "turned": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "你刚背对墙上六个木挂钩，厨子那卷厨刀布包悄无声息不见了，只剩一个空钩。",
+    "en": "While your back is turned to the six wall pegs, the cook's canvas knife roll quietly vanishes, leaving an empty peg.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 450,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 600,
+        "part": "servants.knife_roll",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "servants.six_pillows_dent",
+    "room": "servants",
+    "kind": "alone",
+    "at": "servants.bed.pillow3",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，长炕上齐齐整整的几只枕头依次压出深头窝，朋友看去却个个饱满。",
+    "en": "On your phone alone, three neat pillows along the long brick bed sink into deep head hollows one by one—yet your friend sees them untouched.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 500,
+        "set": "servants.bed.pillow2",
+        "to": "hollow"
+      },
+      {
+        "at": 1300,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 1500,
+        "set": "servants.bed.pillow3",
+        "to": "hollow"
+      },
+      {
+        "at": 2300,
+        "set": "servants.bed.pillow4",
+        "to": "hollow"
+      },
+      {
+        "at": 2500,
+        "sound": "breath",
+        "vel": 0.25
+      }
+    ]
+  },
+  {
+    "id": "servants.teapot_shatters",
+    "room": "servants",
+    "kind": "loud",
+    "at": "servants.teapot",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "矮桌那把补过的旧茶壶在你身后啪地炸裂，炕底灶门随之猛地弹开。",
+    "en": "Behind you on the low table, the mended teapot shatters violently while the brick-bed stove door snaps open.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "servants.teapot",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.2,
+        "ms": 800
+      },
+      {
+        "at": 950,
+        "sound": "lid",
+        "vel": 0.8
+      },
+      {
+        "at": 1000,
+        "set": "servants.stove_opening",
+        "to": "open",
+        "ms": 250
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "servants.teapot",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.42
+      },
+      {
+        "at": 950,
+        "sound": "lid",
+        "vel": 0.4
+      },
+      {
+        "at": 1000,
+        "set": "servants.stove_opening",
+        "to": "open",
+        "ms": 800
+      },
+      {
+        "at": 1100,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "lady.hairpin_missing",
+    "room": "lady",
+    "kind": "quiet",
+    "at": "lady.hairpin",
+    "near": 3,
+    "turned": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "你刚背对妆台，脂粉盒盖自己轻轻滑开，旁边那支弯尖银簪却不见了。",
+    "en": "The moment you turn away from the dressing table, the powder box slides open and the bent silver hairpin disappears.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 450,
+        "set": "lady.powder_box",
+        "to": "open",
+        "ms": 700
+      },
+      {
+        "at": 1200,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 1300,
+        "part": "lady.hairpin",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "lady.shrine_scroll_changes",
+    "room": "lady",
+    "kind": "alone",
+    "at": "lady.shrine_scroll",
+    "near": 3.5,
+    "look": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，香案挂画悄无声息换了模样，小神像微微偏过身去，朋友却见画轴照旧。",
+    "en": "On your phone alone, the shrine scroll shifts silently to its other picture while the tiny statue turns away—yet your friend sees nothing changed.",
+    "cues": [
+      {
+        "at": 250,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "lantern": 0.4,
+        "ms": 650
+      },
+      {
+        "at": 850,
+        "set": "lady.shrine_scroll",
+        "to": "1"
+      },
+      {
+        "at": 1300,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 1400,
+        "part": "lady.shrine_statue",
+        "turn": 0.45,
+        "ms": 900
+      }
+    ]
+  },
+  {
+    "id": "lady.chest_slams_and_cup",
+    "room": "lady",
+    "kind": "loud",
+    "at": "lady.chest",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "身后樟木衣箱盖猛地掀开又重重拍死，茶盘里那只细瓷杯应声炸裂。",
+    "en": "Behind you, the camphor clothes chest lid flies up and slams shut as a teacup on the tray shatters.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 450,
+        "sound": "lid",
+        "vel": 0.85
+      },
+      {
+        "at": 500,
+        "set": "lady.chest",
+        "to": "open",
+        "ms": 320
+      },
+      {
+        "at": 920,
+        "set": "lady.chest",
+        "to": "shut",
+        "ms": 120
+      },
+      {
+        "at": 1020,
+        "sound": "knock",
+        "n": 1,
+        "vel": 1.35
+      },
+      {
+        "at": 1060,
+        "set": "lady.cup1",
+        "to": "broken"
+      },
+      {
+        "at": 1060,
+        "sound": "shatter",
+        "vel": 1
+      },
+      {
+        "at": 1090,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 1120,
+        "lantern": 0.2,
+        "ms": 800
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 550,
+        "sound": "lid",
+        "vel": 0.45
+      },
+      {
+        "at": 650,
+        "set": "lady.chest",
+        "to": "open",
+        "ms": 850
+      },
+      {
+        "at": 1500,
+        "set": "lady.cup1",
+        "to": "broken"
+      },
+      {
+        "at": 1500,
+        "sound": "clap",
+        "vel": 0.38
+      },
+      {
+        "at": 1550,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "stage.cake_missing",
+    "room": "tables",
+    "kind": "quiet",
+    "at": "stage.table2.cake1",
+    "near": 3.5,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你刚背对二号院桌，盘里少了一块点心，熄着的桌烛闪亮一瞬便又吹灭。",
+    "en": "While your back is turned to yard table two, a pastry vanishes off the plate and the dead table candle blinks lit and out.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.28
+      },
+      {
+        "at": 500,
+        "part": "stage.table2.cake1",
+        "show": false
+      },
+      {
+        "at": 1200,
+        "sound": "puff",
+        "vel": 0.3
+      },
+      {
+        "at": 1300,
+        "set": "stage.table2.candle1",
+        "to": "lit"
+      },
+      {
+        "at": 2600,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 2800,
+        "set": "stage.table2.candle1",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "stage.gavel_raps_alone",
+    "room": "deck",
+    "kind": "alone",
+    "at": "stage.judge.gavel",
+    "near": 3.5,
+    "look": true,
+    "friend": true,
+    "ms": 6000,
+    "after": "home",
+    "zh": "只在你眼里，公案桌两支蜡烛齐齐亮起，惊堂木自己抬起啪地一拍，朋友却见台面全黑。",
+    "en": "On your phone alone, both judge's candles ignite and the wooden gavel lifts and raps once—while your friend sees a dark, still table.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 450,
+        "set": "stage.judge.candleW",
+        "to": "lit"
+      },
+      {
+        "at": 450,
+        "set": "stage.judge.candleE",
+        "to": "lit"
+      },
+      {
+        "at": 1300,
+        "part": "stage.judge.gavel",
+        "move": [
+          0,
+          0,
+          0.08
+        ],
+        "ms": 350
+      },
+      {
+        "at": 1700,
+        "part": "stage.judge.gavel",
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "ms": 120
+      },
+      {
+        "at": 1820,
+        "sound": "clap",
+        "vel": 0.75
+      },
+      {
+        "at": 4500,
+        "set": "stage.judge.candleW",
+        "to": "out"
+      },
+      {
+        "at": 4500,
+        "set": "stage.judge.candleE",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "stage.vase_shatters_deck",
+    "room": "right",
+    "kind": "loud",
+    "at": "stage.vaseE",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "台后东侧瓷瓶在你身后哗啦炸碎，靠墙的戏台靠旗猛地往前一甩。",
+    "en": "Behind you in the east wing, the tall stage vase bursts into shards while the opera battle flags whip forward.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "stage.vaseE",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.22,
+        "ms": 750
+      },
+      {
+        "at": 750,
+        "sound": "rustle",
+        "vel": 0.85
+      },
+      {
+        "at": 750,
+        "part": "stage.flagsE.flag1",
+        "turn": 0.35,
+        "ms": 400
+      },
+      {
+        "at": 820,
+        "part": "stage.flagsE.flag2",
+        "turn": 0.3,
+        "ms": 400
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "stage.vaseE",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.42
+      },
+      {
+        "at": 850,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 850,
+        "part": "stage.flagsE.flag1",
+        "turn": 0.15,
+        "ms": 600
+      },
+      {
+        "at": 900,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "outside.missing_axe",
+    "room": "backyard",
+    "kind": "quiet",
+    "at": "house.yard.axe",
+    "near": 3.5,
+    "turned": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "你刚背对后院柴堆，地上的劈柴斧悄无声息不见了，旁边水缸盖轻轻滑开一线。",
+    "en": "While your back is turned in the back yard, the wood-chopping axe quietly vanishes and the vat lid slides slightly ajar.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "clap",
+        "vel": 0.25
+      },
+      {
+        "at": 500,
+        "part": "house.yard.axe",
+        "show": false
+      },
+      {
+        "at": 1200,
+        "sound": "scrape",
+        "vel": 0.28
+      },
+      {
+        "at": 1300,
+        "part": "house.yard.vat.lid",
+        "slide": 0.25,
+        "ms": 850
+      }
+    ]
+  },
+  {
+    "id": "outside.well_lid_closes_alone",
+    "room": "backyard",
+    "kind": "alone",
+    "at": "house.yard.wellLidE",
+    "near": 4,
+    "look": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，敞着的东半扇井盖吱呀一声自己从里头合死，朋友却见井口照旧敞开。",
+    "en": "Only on your phone, the open east half of the well cover creaks slowly shut from inside—yet your friend still sees the well open.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "creak",
+        "vel": 0.45
+      },
+      {
+        "at": 450,
+        "set": "house.yard.wellLidE",
+        "to": "shut",
+        "ms": 1300
+      },
+      {
+        "at": 1750,
+        "sound": "lid",
+        "vel": 0.4
+      }
+    ]
+  },
+  {
+    "id": "outside.alley_lamp_shatters",
+    "room": "alley",
+    "kind": "loud",
+    "at": "house.alley.lamp2",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "窄暗的备弄里，身后油灯忽地亮了一瞬随即哗啦炸碎，西侧壁橱门悄然弹开。",
+    "en": "Behind you in the narrow alley, the second wall lamp flashes bright and shatters violently as the west closet door swings open.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 350,
+        "set": "house.alley.lamp2",
+        "to": "lit"
+      },
+      {
+        "at": 350,
+        "sound": "flare",
+        "vel": 0.65
+      },
+      {
+        "at": 850,
+        "set": "house.alley.lamp2",
+        "to": "broken"
+      },
+      {
+        "at": 850,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 890,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 920,
+        "lantern": 0.18,
+        "ms": 850
+      },
+      {
+        "at": 1150,
+        "sound": "creak",
+        "vel": 0.6
+      },
+      {
+        "at": 1200,
+        "set": "house.alley.closetW",
+        "to": "open",
+        "ms": 550
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 500,
+        "set": "house.alley.lamp2",
+        "to": "broken"
+      },
+      {
+        "at": 500,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 900,
+        "sound": "creak",
+        "vel": 0.35
+      },
+      {
+        "at": 1000,
+        "set": "house.alley.closetW",
+        "to": "open",
+        "ms": 900
+      },
+      {
+        "at": 1100,
+        "lantern": 0.38,
+        "ms": 700
+      }
+    ]
+  }
+]
