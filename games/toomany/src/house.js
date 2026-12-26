@@ -309,6 +309,7 @@ function blocked(x, y) {
   }
   return false;
 }
+const solid = (x, y) => !WALK.walkable.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) || WALK.colliders.some(c => (c.t === 'c' ? Math.hypot(x - c.x, y - c.y) < c.r : x > Math.min(c.x0, c.x1) && x < Math.max(c.x0, c.x1) && y > Math.min(c.y0, c.y1) && y < Math.max(c.y0, c.y1))) || gates.some(g => g.shut && x > g.x0 && x < g.x1 && y > g.y0 && y < g.y1);      // inside a wall or a piece of furniture, not only close to it
 const standable = (x, y) => inWalk(x, y) && !blocked(x, y);
 function floorZ(x, y) {
   let z = 0;
@@ -412,5 +413,5 @@ async function begin(progress) {
 async function further(gate) {
   if (!yard || !scene.beyond) return false; const more = await Promise.all([scene.beyond.walk, scene.beyond.houseWalk, scene.beyond.grottoWalk, scene.beyond.roomsWalk].map(f => fetch(f).then(r => { if (!r.ok) throw new Error('no ' + f); return r.json(); }))); for (const m of more) WALK.heights.push(...m.heights); busy = true; try { await yard.further(gate); } finally { busy = false; lastT = performance.now(); } for (const k of ['walkable', 'colliders']) for (const m of more) WALK[k].push(...m[k]); return true;
 }
-return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, further, ahead, run: () => { running = true; lastT = performance.now(); requestAnimationFrame(frame); }, stop: () => { running = false; }, advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, get family() { return yard && yard.house; }, get cave() { return yard && yard.cave; }, get desk() { return yard && yard.desk; }, get cure() { return yard && yard.cure; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
+return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, further, ahead, run: () => { running = true; lastT = performance.now(); requestAnimationFrame(frame); }, stop: () => { running = false; }, advance, draw, glide, standable, solid, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, get family() { return yard && yard.house; }, get cave() { return yard && yard.cave; }, get desk() { return yard && yard.desk; }, get cure() { return yard && yard.cure; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
 }
