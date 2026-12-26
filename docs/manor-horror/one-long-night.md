@@ -45,6 +45,26 @@ Winner's idea: watch the opening together, wake up in different places, find the
 - **Whoever has found nothing by the drum** loses nothing: the whole task is still there to do. In the short night, without the other rooms, the drum gives them the task of their clue.
 - **Pace.** Looking for the task makes the first watch longer, so the later ones are a smaller multiple of it (`WATCH.pace`).
 
+## Letters and notes, and the choice at the end (Winner, 26 December)
+
+Winner's idea: papers across the house tell the story, in other places and with other contents every night. Everybody can get the whole story alone, the ghost can come while one reads, and reading helps with the task. Nothing needs a paper: without it everything is only slower and louder.
+
+- **Twelve papers a night** out of 30 spots (`papers.js`): eight in rooms that are open from the start, two more from the second watch, two from midnight. The night's seed draws them, so all phones have the same ones. None lies beside a task, a waking place or one of the bloody finds (`test-tasks.js` measures it).
+- **Any six tell the whole story in order.** Whichever paper somebody opens shows their own next piece: letter, account, drawing or diary, in the words `paper_<story>_<number>`. Everybody has their own six. The help page (?) keeps what one has read, and the last page shows the pieces one did not find.
+- **It covers the middle of the screen only.** A tap or two steps close it, and so does the ghost when it stands beside you.
+- **The last line, in another hand, is about the reader's own task** (`tip` in `engine.js`, only on their phone). In this order, whatever is still of use: the room where the task of their clue lies; the closet with the hidden thing; the right choice at the end; a warning (`warn_1` to `warn_5`, all of them true rules).
+- **The choice** (`CHOICE`). Before the last errand of the long task one question with three answers (`ask_`, `pick_`, `tip_<story>`). The right one is drawn anew for each player and night. Right at the first try: the last step takes 3 seconds instead of 18, or one stroke instead of three. Wrong: the ghost hears it, and one waits nine seconds. After two wrong ones only the right one is left.
+- A phone without the other rooms has only the papers of the courtyard, often fewer than six. The last page tells the rest.
+
+| 90 nights each, 4 players | nobody reads | everybody reads |
+| --- | --- | --- |
+| Minutes of searching | 12.5 | 13.9 |
+| Humans who finish, of 100 | 78 | 95 |
+| Humans who get home, of 100 | 80 | 81 |
+| First night ever: minutes, finish, home | 17.2, 79, 73 | 17.4, 85, 71 |
+
+With 24 to 40 nights for the other sizes, readers finish more often too: 99 to 95 with two, 91 to 83 with six, 90 to 80 with eight. In the simulation all readers find six papers, because they see every one within 12 metres. Real people will find fewer. `READ=1 node sim/long-night.js` repeats it.
+
 ## The three rooms of 26 December
 
 | Room | Opens | Errands | The way in |

@@ -2,15 +2,15 @@
 // Nothing here goes over the network. Every phone plays only what belongs to its own player, and `others` for the loud errands of the rest.
 const NEAR = 6, TRIES = 2;                                           // metres: further off, whatever has changed goes back. How often one hold may answer
 
-/* book: the JSON. sound: createSound(). room(): the live room (H.room), or null. soft(): loud shocks are off. place(id): PLACES[id].at */
-export function createAnswers({ book, sound, room, soft, place, now = () => performance.now() }) {
+/* book: the JSON. sound: createSound(). room(): the live room (H.room), or null. soft(): loud shocks are off. place(id): PLACES[id].at. fright(vel, kind): a shock, as the rest of the game knows it */
+export function createAnswers({ book, sound, room, soft, place, fright = () => {}, now = () => performance.now() }) {
   let run = null, dim = null, key = '', tries = 0; const later = [], touched = new Map();      // touched: what has been moved, and where the player has to be far from
   const pick = (v, id) => (v && typeof v === 'object' && !Array.isArray(v) && id in v ? v[id] : v);
   const where = (from, me, friend, id) => {
     if (from === 'friend') return friend || at({ behind: 1 }, me); from = pick(from, id); if (!from) return null; if (from === 'place') { const [x, y] = place(id); return { x, y }; }
     if (from.part) { const p = room() && room().part(from.part); if (p) return { x: p.at.x, y: -p.at.z }; const [x, y] = place(id); return { x, y }; } return at(from, me);
   }, at = (f, me) => (f.behind ? { x: me.x - Math.sin(me.yaw) * f.behind, y: me.y - Math.cos(me.yaw) * f.behind } : f);
-  const SAY = { step: (a, c) => sound.step(a, c.wood, c.vel), knock: (a, c) => sound.knock(a, c.n, c.vel), whisper: (a, c) => sound.whisper(a, c.vel, c.len), pluck: (a, c) => sound.pluck(c.i, a, c.vel), shock: (a, c) => sound.shock(c.vel, c.kind), silence: (a, c) => sound.silence(c.s) };
+  const SAY = { step: (a, c) => sound.step(a, c.wood, c.vel), knock: (a, c) => sound.knock(a, c.n, c.vel), whisper: (a, c) => sound.whisper(a, c.vel, c.len), pluck: (a, c) => sound.pluck(c.i, a, c.vel), shock: (a, c) => sound.shock(c.vel, c.kind), fright: (a, c) => fright(c.vel, c.kind), silence: (a, c) => sound.silence(c.s) };
   function cue(c, r, me, friend) {
     if (friend && c.beside) c = { ...c, ...c.beside }; if (soft() && c.soft !== undefined) { if (c.soft === false) return; c = { ...c, ...c.soft }; }
     if (c.sound) return void (SAY[c.sound] || ((a, q) => sound[q.sound](a, q.vel)))(where(c.from, me, friend, r.place), c); if (c.lantern !== undefined) { dim = { t: now(), to: c.lantern, ms: c.ms }; return; }
@@ -41,6 +41,10 @@ export function createAnswers({ book, sound, room, soft, place, now = () => perf
     },
     /* the last stroke of the own errand: e as above. Gives back how long the answer takes, ms */
     struck(e) { const a = find(e); if (run) stop(); if (!a) return 0; start(a, e.place, false); this.log.push(e.task); return a.ms; },
+    /* one of haunts.js: something the room does by itself, at x, y */
+    haunt(h, x, y) { if (run) stop(); run = { ...h, place: '', x, y, hold: false, t: now(), left: h.cues.map(c => (c.sound && !c.from ? { ...c, from: { x, y } } : c)).sort((p, q) => p.at - q.at) }; },
+    /* whether something has been moved here and has not gone back yet */
+    moved(id) { const p = room() && room().part(id); return touched.has(id) || !!p && touched.has(p.spec.thing); },
     /* somebody else has struck a loud errand for the last time */
     heard(task, id) { const a = book.others[task]; if (!a) return; const [x, y] = place(id); for (const c of a.cues) later.push({ t: now() + c.at, c, place: id, x, y, after: 'home' }); later.sort((p, q) => p.t - q.t); },
     /* how much of the own light is left, 0 to 1: one more factor beside dying() */

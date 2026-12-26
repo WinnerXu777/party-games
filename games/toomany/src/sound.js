@@ -72,10 +72,10 @@ export function createSound() {
     mood(tension, crickets, s = 2) { said = [tension, crickets]; if (!ctx) return; ramp(music.gain, 0.34 * tuneTo * air * air * place.song, s); crickets *= air * place.cric; ramp(wind.gain, (0.10 + 0.10 * tension) * (0.12 + 0.88 * air) * place.wind, s); ramp(droneG.gain, (0.012 + 0.16 * tension * tension) * air, s); ramp(cric.gain, crickets * 0.028, crickets ? s : 0.12); },
     silence(s = 0.05) { if (!ctx) return; [wind, droneG, cric, music].forEach(g => ramp(g.gain, 0, s)); beat = 0; },
     heart(v) { beat = v; },
-    /* a recorded sound. fade: after so many seconds it is taken away. Gives back a function that stops it. load: only fetch it, for later */
-    file(url, fade = 0, load = false) {
+    /* a recorded sound. fade: after so many seconds it is taken away. from: where in it to begin, s. Gives back a function that stops it. load: only fetch it, for later */
+    file(url, fade = 0, load = false, from = 0) {
       const get = files[url] || (files[url] = fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); }).catch(() => null)); if (load) return () => {}; let s = null, g = null, over = false;
-      get.then(b => { if (!b || over || !ok()) return; const start = q => { files[url] = Promise.resolve(q); if (over) return; s = ctx.createBufferSource(); g = ctx.createGain(); s.buffer = q; s.connect(g); g.connect(dry); s.start(); if (fade) { g.gain.setValueAtTime(1, now() + fade); g.gain.linearRampToValueAtTime(0, now() + fade + 0.6); } }; if (b instanceof AudioBuffer) start(b); else ctx.decodeAudioData(b).then(start, () => {}); });
+      get.then(b => { if (!b || over || !ok()) return; const start = q => { files[url] = Promise.resolve(q); if (over) return; s = ctx.createBufferSource(); g = ctx.createGain(); s.buffer = q; s.connect(g); g.connect(dry); s.start(0, from); if (fade) { g.gain.setValueAtTime(1, now() + fade); g.gain.linearRampToValueAtTime(0, now() + fade + 0.6); } }; if (b instanceof AudioBuffer) start(b); else ctx.decodeAudioData(b).then(start, () => {}); });
       return () => { over = true; if (s && g) { g.gain.cancelScheduledValues(0); ramp(g.gain, 0, 0.1); s.stop(now() + 0.6); } };
     },
     drum(at, vel = 1, when = 0) { if (!ok()) return; const t = now() + when + 0.01, o = hear(at, vel * 1.1); tone(o, t, 'sine', 128, 58, 0.55, 1); tone(o, t, 'triangle', 210, 90, 0.10, 0.4); hiss(o, t, 'lowpass', 900, 200, 0.7, 0.07, 0.5); },
