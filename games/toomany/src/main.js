@@ -10,6 +10,7 @@ import { createBreath } from './breath.js';
 import { createTheatre, SEAT } from './theatre.js';
 import { createPlaybill } from './playbill.js';
 import { createOpening, FILM } from './opening.js';
+import { createLesson } from './rules.js';
 import { filmSounds, player, openingScore } from './score.js';
 import { crew as puppets, leather } from './acts.js';
 import { createEnding } from './endings.js';
@@ -437,8 +438,9 @@ function verdict() {
   const [title, line] = bad.length ? [T('endMany'), T('endManyLine', { name: [...(bad.includes(me) ? [zh() ? '你' : 'You'] : []), ...bad.filter(i => i !== me).map(name)].join(zh() ? '、' : ', ') })] : r.why === 'both' ? [T('endBoth'), T('endBothLine')] : r.why === 'time' ? [T('endTime'), T('endTimeLine')] : r.left.length ? [me === null || home ? T('endSome') : T('endStay'), T('endSomeLine', { name: list(r.left) })] : [T('endWon'), T('endWonLine', { n: v.away.filter(x => !x).length })];
   return { title, line, mine };
 }
+const both = i => `${name(i)} (${wearName(i)})`;      // on the last page: the night knew only the outfits
 function truth() {
-  const r = v.result, rows = r.story.filter(x => W['t_' + x.k]).map(x => `<li><i>${clock(x.t)}</i><span>${esc(T(x.k === 'break' && !(x.by >= 0) ? 't_housebreak' : 't_' + x.k, { a: x.seat === null ? '' : name(x.seat), b: x.by >= 0 ? name(x.by) : '', thing: x.task ? T('thing_' + x.task) : '' }))}</span></li>`); if (!r.ever.some(Boolean)) rows.unshift(`<li><i></i><span>${T('calm')}</span></li>`);
+  const r = v.result, rows = r.story.filter(x => W['t_' + x.k]).map(x => `<li><i>${clock(x.t)}</i><span>${esc(T(x.k === 'break' && !(x.by >= 0) ? 't_housebreak' : 't_' + x.k, { a: x.seat === null ? '' : both(x.seat), b: x.by >= 0 ? both(x.by) : '', thing: x.task ? T('thing_' + x.task) : '' }))}</span></li>`); if (!r.ever.some(Boolean)) rows.unshift(`<li><i></i><span>${T('calm')}</span></li>`);
   return `<div class="page truth"><ul class="cast">${worn().map(i => `<li>${guest(wear(i))}<div><b>${esc(name(i))}${i === me ? ' ' + esc(T('thatsYou')) : ''}</b><small>${esc(wearName(i))}</small></div><span class="fate">${v.away[i] ? '' : (r.haunted.includes(i) ? `<u>${esc(T('fate_dead'))}</u>` : '') + esc(T(r.left.includes(i) ? 'fate_in' : 'fate_out'))}</span></li>`).join('')}</ul><h2>${T('truth')}</h2><ul class="log">${rows.join('')}</ul><p>${v.names.map((_, a) => (v.away[a] ? '' : esc(T('look', { a: name(a), b: name(r.wears[a]) })))).filter(Boolean).join('<br>')}</p></div>`;
 }
 /* What this phone sees of the end, and then the truth on the old stage (endings.js). what: only for the test page */
@@ -459,7 +461,7 @@ async function theEnd(replay) {
 }
 
 /* ---------------------------------------------------------------- every change that comes from the server */
-let doorBusy = 0, pv = null;
+let doorBusy = 0, pv = null, toldOut = false;      // toldOut: this phone has said once what a dark lantern means
 function setTask() {
   if (scene || !v || over) return; if (now() < doorBusy) return task('', ''); if (phase === 'gate') return task('', T('gateTask'), T('gateRule')); const short = left() < 60000, top = [T('watch_' + v.watch), clock(left()), short];
   if (phase === 'home') return task(['', clock(left()), short], T('homeTask'), T('homeRule')); if (phase === 'choice') return task(['', clock(left()), left() < 10000], T('gate_prompt'), me === null ? '' : v.haunted ? T(v.kin ? 'gate_kin' : 'gate_lone') : T(v.task && !v.task.done ? 'gate_unfinished' : 'gate_ready')); if (phase !== 'search' || me === null || !v.task) return task('', ''); const evil = v.haunted ? T('evilTask') : '';
@@ -486,7 +488,7 @@ function enter(p, first) {                                                      
   if ((p === 'search' || p === 'home') && !was && resume && me !== null) { sleep(resume); } if (was) resume = null;
   if (p === 'search' && me !== null && was !== 'search') { const s = T('tonightYou', { who: wearName(me) }), at = () => (scene || film || now() < sayUntil + 600 ? setTimeout(at, 500) : phase === 'search' && say(s, 6000)); setTimeout(at, 11500); }
   if (p === 'home') { if (scene) endScene(); door.shut = true; gate.to = gate.open = 0; if (was) { say(T('gate_bell'), 6000); sound.bell({ x: 0, y: -11 }, 2); sound.gong({ x: 0, y: -11 }, 1.6); setTimeout(() => sound.gong({ x: 0, y: -11 }, 1.2), 1600); } drawList(); }
-  body.classList.toggle('choosing', p === 'choice'); body.classList.toggle('crowd', v.names.length > 4); body.classList.toggle('fate', p === 'fall'); if (p === 'choice') { if (scene) endScene(); gather(); } if (p === 'fall') rise(first || !was); if (p === 'over') { if (scene) endScene(); theEnd(first || !was); }
+  body.classList.toggle('choosing', p === 'choice'); body.classList.toggle('crowd', v.names.length > 4); body.classList.toggle('fate', p === 'fall'); if (p === 'choice') { if (scene) endScene(); gather(); teach(); } else if (lesson) lesson.end(); if (p === 'fall') rise(first || !was); if (p === 'over') { if (scene) endScene(); theEnd(first || !was); }
 }
 function refresh(events, first) {
   pv = v; v = game.view(); me = game.watching ? null : game.me; crew = v.names.map((_, i) => ({ color: wear(i).ui, cloth: wear(i).cloth })); soft = v.options.scares === 'soft';
@@ -553,7 +555,7 @@ function event(e) {
   if (e.type === 'asked') { sound.bell(mine ? null : near, mine ? 0.5 : 1.3); if (!mine) { calledAt = now(); $('map').style.setProperty('--from', crew[e.seat].color); } if (!scene) say(mine ? T('askedMine') : T('asked', { name: name(e.seat), place: T('area_' + K.area(E.regionOf(near), near.x, near.y)) }), mine ? 3500 : 5000); }
   if (e.type === 'burn') { incense.flare(); sound.flare(P.burner, 2.4); say(T('lessTime'), 5000); } if (e.type === 'stoke') { sound.flare(P.burner, 1.2); if (!mine) say(T('stoked', { name: name(e.seat) }), 3500); }
   if (e.type === 'sent') { if (ghost.on) { sound.puff(ghost, 1.8); things.smoke(ghost.x, ghost.y, ghost.z + 1.2, null); ghost.hide(); drawList(); } sound.whisper({ side: 1 }, 0.7, 10); say(T('sentAway'), 5000); }
-  if (e.type === 'lanternOut') { sound.puff(mine ? null : f, 1.2); if (mine) { things.smoke(lampAt.x, -lampAt.z, lampAt.y, e.dir); setRaise(false); jolt(120); setTimeout(() => { if (v.out[me]) sound.breath({ side: 1 }, 0.9); }, 6000); setTimeout(() => { if (v.out[me]) sound.whisper({ side: -1 }, 0.8, 12); }, 13000); } else if (f) { things.smoke(f.x + Math.sin(f.a) * 0.45, f.y + Math.cos(f.a) * 0.45, f.z + 1.0, e.dir); setTimeout(() => { if (v.out[e.seat] && !scene) say(T('outOther', { name: name(e.seat) }), 5000); }, 700); } }
+  if (e.type === 'lanternOut') { sound.puff(mine ? null : f, 1.2); if (mine) { things.smoke(lampAt.x, -lampAt.z, lampAt.y, e.dir); setRaise(false); jolt(120); setTimeout(() => { if (v.out[me]) sound.breath({ side: 1 }, 0.9); }, 6000); setTimeout(() => { if (v.out[me]) sound.whisper({ side: -1 }, 0.8, 12); }, 13000); } else if (f) { things.smoke(f.x + Math.sin(f.a) * 0.45, f.y + Math.cos(f.a) * 0.45, f.z + 1.0, e.dir); setTimeout(() => { if (v.out[e.seat] && !scene) { say(T(toldOut || v.haunted ? 'outOther' : 'outFirst', { name: name(e.seat) }), toldOut ? 5000 : 7500); toldOut = true; } }, 700); } }
   if (e.type === 'relit' && !(mine && catching)) { sound.flare(mine ? null : f, 0.9); if (mine) say(e.by === null ? T('glow') : T('relit', { by: name(e.by) })); }
   if (e.type === 'away') say(T('left', { name: name(e.seat) })); if (e.type === 'back' && !mine) say(T('came', { name: name(e.seat) }));
 }
@@ -572,6 +574,8 @@ function stand() { const l = ring(); for (const q of l) { if (q.seat === me) { m
 function gather() {
   door.shut = true; gate.to = gate.open = 0; if (ghost.on) ghost.hide(); my.still = true; $('say').classList.remove('on'); my.stride = 0; facing = null; raised = false; $('raise').classList.remove('on'); stand(); cam.yaw = stood ? stood.a : Math.PI; cam.pitch = LOOK; bar.lay(); sound.knock({ x: 0, y: -11 }, 1, 2); sound.silence(0.5); drawList(); chips();
 }
+/* on the first night: what trust and mistrust do, shown when it is needed. A phone that comes late joins in where the others are */
+let lesson = null; const teach = () => { const more = left() - E.GATE.settle - E.GATE.choose; if (lesson || me === null || v.options.level || more < 2000) return; lesson = createLesson($('lesson'), { t: T, still: breath.sensor, since: Math.max(0, E.GATE.lesson - more), onEnd: () => { lesson = null; } }); };
 function chips() {
   if (me === null) return show(''); const c = v.choice, others = ring().filter(q => q.seat !== me), m = others.length + 1;
   const chip = (seat, picture, text) => `<button class="btn${facing === seat ? ' at' : ''}${c && !c.trust ? ' no' : ''}" data-look="${seat}" aria-pressed="${!!c && c.seat === seat}">${picture}${esc(text)}</button>`;

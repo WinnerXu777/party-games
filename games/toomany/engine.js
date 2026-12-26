@@ -33,9 +33,9 @@
   /* tale: how long the opening film may last (tale.js), on the first night and on the later ones. It shows the way in through the gate, so the search begins right after it. 0: there is no film, and everybody meets at the gate first.
      work: a quiet step beside a friend's light, and `alone` times as long without. breaks: how many things may be broken or undone in one night. dark: when every lantern is out, one glows again */
   const NIGHT = { tale: [FILM.long, FILM.short, FILM.short], work: 9000, alone: 2, breaks: { 2: 1, 3: 2, 4: 4, 5: 5, 6: 7, 7: 8, 8: 9 }, light: 3.6, raised: 5.2, laden: 2.3, sight: 14, gather: 45000, relight: 45000, dark: 8000, wind: [60000, 95000] };
-  /* The gate, "trust or mistrust" (docs/manor-horror/one-long-night.md). settle: everybody takes their place; choose: how long they have; locked: what is left once all have chosen; fall: what each phone shows of its own choice.
+  /* The gate, "trust or mistrust" (docs/manor-horror/one-long-night.md). lesson: on the first night each phone shows first what trust and mistrust do (createLesson in src/rules.js); settle: everybody takes their place; choose: how long they have; locked: what is left once all have chosen; fall: what each phone shows of its own choice.
      Then the ghost stands beside whoever has to face it: best, easy, alone, cold, colder, hard: for how long (meant for about 90, 85, 60, 35, 20 and 15 of 100; colder: cold from 4 players on, so that hiding without sabotage is not the best way; the page makes the longer ones harder too), grace: before it listens */
-  const GATE = { settle: 3000, choose: 30000, locked: 3000, fall: 9000, best: 3000, easy: 3500, alone: 5500, cold: 8000, colder: 10200, hard: 11000, grace: 1500, after: 1200 };
+  const GATE = { lesson: 16000, settle: 3000, choose: 30000, locked: 3000, fall: 9000, best: 3000, easy: 3500, alone: 5500, cold: 8000, colder: 10200, hard: 11000, grace: 1500, after: 1200 };
   /* how it ends for somebody, and the trial that goes with it. home: none, they are out; lost: none, they stay. It is colder for a converted player who has nobody (apart) than for a human who goes alone: nobody should wish to be caught (Winner, 25 December) */
   const ENDS = { together: "easy", right: "best", ally: "easy", alone: "alone", late: "alone", apart: "cold", wrong: "hard", spotted: "hard", tasks: "home", fooled: "lost" };
   /* first: after waking up alone nobody is hunted for a while. The ghost: it comes for whoever is most alone, and walks only while nobody looks at it. A look holds it for a few seconds; then it is gone, and comes from somewhere else.
@@ -201,7 +201,7 @@
       else if (t === "woke" && s.phase === "dark") search(s, events, rng);
       else if (t === "doorOpens" && s.phase === "gate") { events.push({ type: "doorOpens" }); dark(s, events, rng); }
       else if (t === "watch" && s.phase === "search") drum(s, events, rng);
-      else if (t === "gather" && s.phase === "home") { s.phase = "choice"; s.choice.fill(null); s.ends = s.clock + GATE.settle + GATE.choose; events.push({ type: "phase", phase: "choice" }); }      // whoever is still on the way is brought to the gate: nobody is shut out for being slow
+      else if (t === "gather" && s.phase === "home") { s.phase = "choice"; s.choice.fill(null); s.ends = s.clock + (s.options.level ? 0 : GATE.lesson) + GATE.settle + GATE.choose; events.push({ type: "phase", phase: "choice" }); }      // whoever is still on the way is brought to the gate: nobody is shut out for being slow
       else if (t === "fall" && s.phase === "choice") fall(s, events);
       else if (t === "heard" && s.phase === "fall" && who && s.fates[q] === "ghost") { s.fates[q] = "stays"; s.trial[q] = 0; events.push({ type: "scream" }); }      // alone with the ghost, and it has heard something
       else if (t === "scream" && s.phase === "fall") events.push({ type: "scream" });      // somebody has trusted the wrong one. Nobody is told who screams
