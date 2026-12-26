@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The new rules in three pictures · 三图明规</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0709;
+    --ink: #F4EBD9;
+    --muted: #b5a68e;
+    --gold: #D9A441;
+    --red: #B3261E;
+    --line: rgba(217, 164, 65, 0.24);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: "Crimson Pro", "Noto Serif SC", Georgia, serif;
+    overflow-x: hidden;
+  }
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  button {
+    font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+    min-height: 44px; min-width: 44px;
+  }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    border-bottom: 1px solid rgba(217, 164, 65, 0.14);
+    gap: 8px; flex-shrink: 0;
+  }
+  .brand { font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+  .lang-btn {
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 0 12px; font-size: 15px; color: var(--gold);
+    background: rgba(217, 164, 65, 0.06);
+  }
+
+  main {
+    flex: 1; display: flex; flex-direction: column;
+    width: 100%; max-width: 560px; margin: 0 auto;
+  }
+
+  .stage-wrap {
+    width: 100%; aspect-ratio: 1000 / 840;
+    background: #070405; position: relative; overflow: hidden;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .stage-wrap canvas {
+    display: block; width: 100%; height: 100%;
+    transition: opacity 0.4s ease;
+  }
+  .stage-wrap.fading canvas { opacity: 0.08; }
+
+  .caption-box {
+    padding: 16px 18px 10px; flex: 1;
+    display: flex; flex-direction: column; justify-content: flex-start;
+  }
+  .step-tag {
+    font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--gold); opacity: 0.88; margin-bottom: 6px;
+  }
+  .caption-text {
+    margin: 0; font-size: 24px; line-height: 1.42; color: var(--ink);
+  }
+
+
+  .nav-bar {
+    display: flex; gap: 10px;
+    padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+    align-items: center; flex-shrink: 0;
+  }
+  .btn-back {
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 0 16px; min-height: 48px; color: var(--muted); font-size: 16px;
+  }
+  .btn-next {
+    flex: 1; background: var(--gold); color: #0a0709; font-weight: 600;
+    border-radius: 8px; min-height: 48px; padding: 0 18px; font-size: 18px;
+  }
+  .tap-hint {
+    text-align: center; font-size: 13px; color: var(--muted); opacity: 0.72;
+    padding: 0 16px max(10px, env(safe-area-inset-bottom)); margin-top: -6px;
+  }
+
+
+  .hidden { display: none !important; }
+
+  /* Contact sheet mode (?sheet=1) */
+  body.sheet-mode { display: block; background: #0a0709; padding: 24px; }
+  .sheet-head {
+    font-size: 26px; color: var(--gold); margin: 0 0 18px; font-weight: 600;
+  }
+  .sheet-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  }
+  .sheet-cell {
+    background: #120c0e; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .sheet-cell canvas { width: 100%; height: auto; display: block; }
+  .sheet-cap { padding: 12px 14px 14px; }
+  .sheet-cap .k { font-size: 12px; color: var(--gold); margin-bottom: 5px; }
+  .sheet-cap .en { font-size: 17px; line-height: 1.35; color: var(--ink); margin: 0 0 5px; }
+  .sheet-cap .zh { font-size: 16px; line-height: 1.35; color: var(--muted); margin: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage-wrap canvas { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="brand" id="brand"></div>
+  <div class="top-actions">
+    <button class="lang-btn" id="langBtn" type="button"></button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- Picture slide view -->
+  <section id="viewSlide" style="display:flex;flex-direction:column;flex:1">
+    <div class="stage-wrap" id="stageWrap" role="button" tabindex="0" aria-label="Next rule picture">
+      <canvas id="stage" width="1000" height="840"></canvas>
+    </div>
+    <div class="caption-box">
+      <div class="step-tag" id="stepTag"></div>
+      <p class="caption-text" id="captionText"></p>
+    </div>
+    <div class="nav-bar">
+      <button class="btn-back" id="btnBack" type="button"></button>
+      <button class="btn-next" id="btnNext" type="button"></button>
+    </div>
+    <div class="tap-hint" id="tapHint"></div>
+  </section>
+
+</main>
+
+<div id="sheetRoot" class="hidden"></div>
+
+<script>
+"use strict";
+
+/* ============================================================================
+   1. SHADOW-PLAY ENGINE (matches puppets.js + player-look.md outfits)
+   ============================================================================ */
+const CW = 1000, CH = 840, GROUND = 745;
+const INK = '#160908';
+const ROBE_DARK = 'rgba(23,22,26,.95)';
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const OUTFIT = {
+  red:    { hex: '#C4161C', ui: '#E8483A' },
+  yellow: { hex: '#E8B416', ui: '#E8B416' },
+  green:  { hex: '#2FB8D8', ui: '#3FC2A4' },
+  purple: { hex: '#6A2FC0', ui: '#B07CF0' },
+};
+
+function seeded(seed) {
+  let s = seed | 0;
+  return () => { s = (s * 1664525 + 1013904223) | 0; return (s >>> 0) / 4294967296; };
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+function path(c, pts) {
+  c.beginPath(); c.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+  c.closePath();
+}
+function poly(c, pts) {
+  c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+  c.closePath();
+}
+function leather(c, col, w = 4.5) {
+  c.fillStyle = col; c.fill();
+  c.strokeStyle = INK; c.lineWidth = w; c.lineJoin = 'round'; c.stroke();
+}
+function cut(c, fn) {
+  c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.72;
+  c.strokeStyle = '#000'; c.fillStyle = '#000'; fn(); c.restore();
+}
+
+/* Cloth texture */
+let clothBase = null;
+function getCloth() {
+  if (clothBase) return clothBase;
+  clothBase = mk(CW, CH);
+  const c = clothBase.getContext('2d'), r = seeded(9);
+  c.fillStyle = '#e9d3a2'; c.fillRect(0, 0, CW, CH);
+  for (let i = 0; i < 6500; i++) {
+    c.fillStyle = r() < .5 ? 'rgba(80,40,10,.05)' : 'rgba(255,240,200,.06)';
+    if (r() < .5) c.fillRect(r() * CW, r() * CH, 20 + r() * 90, 1);
+    else c.fillRect(r() * CW, r() * CH, 1, 20 + r() * 90);
+  }
+  for (let i = 0; i < 14; i++) {
+    const x = r() * CW, y = r() * CH, q = 30 + r() * 120;
+    const g = c.createRadialGradient(x, y, q * .5, x, y, q);
+    g.addColorStop(0, 'rgba(110,60,20,.05)'); g.addColorStop(.86, 'rgba(110,55,20,.13)'); g.addColorStop(1, 'rgba(110,60,20,0)');
+    c.fillStyle = g; c.fillRect(x - q, y - q, q * 2, q * 2);
+  }
+  c.strokeStyle = 'rgba(80,40,20,.28)'; c.lineWidth = 3;
+  for (const x of [CW * .335, CW * .668]) {
+    c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 4, CH); c.stroke();
+    c.setLineDash([7, 9]); c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(x + 7, 0); c.lineTo(x + 11, CH); c.stroke();
+    c.setLineDash([]); c.lineWidth = 3;
+  }
+  c.lineWidth = 16; c.strokeStyle = 'rgba(70,30,16,.35)'; c.strokeRect(0, 0, CW, CH);
+  return clothBase;
+}
+
+function drawGround(c) {
+  c.fillStyle = 'rgba(26,12,8,.92)';
+  c.fillRect(0, GROUND, CW, CH - GROUND);
+  c.strokeStyle = INK; c.lineWidth = 5;
+  c.beginPath(); c.moveTo(0, GROUND); c.lineTo(CW, GROUND); c.stroke();
+}
+
+function drawLantern(c, x, y, s = 1, glow = true) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  if (glow) {
+    const g = c.createRadialGradient(0, 26, 4, 0, 26, 78);
+    g.addColorStop(0, 'rgba(255,214,104,.65)');
+    g.addColorStop(0.55, 'rgba(255,165,52,.22)');
+    g.addColorStop(1, 'rgba(255,140,32,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 26, 78, 0, 7); c.fill();
+  }
+  // Pole & hook
+  c.strokeStyle = INK; c.lineWidth = 4;
+  c.beginPath(); c.moveTo(-26, -12); c.lineTo(0, -12); c.lineTo(0, 6); c.stroke();
+  // Oval oiled-paper lantern body
+  c.fillStyle = '#f2b850'; c.strokeStyle = INK; c.lineWidth = 4;
+  c.beginPath(); c.ellipse(0, 28, 17, 22, 0, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = INK;
+  c.fillRect(-10, 4, 20, 6);
+  c.fillRect(-9, 48, 18, 5);
+  c.strokeStyle = '#8a1c14'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(0, 53); c.lineTo(0, 68); c.stroke();
+  c.restore();
+}
+
+function bentArm(c, sx, sy, ex, ey, hx, hy, palm = 'open') {
+  c.save();
+  const drawSeg = (x0, y0, x1, y1, w0, w1) => {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L, ny = dx / L;
+    c.beginPath();
+    c.moveTo(x0 + nx * w0, y0 + ny * w0);
+    c.lineTo(x1 + nx * w1, y1 + ny * w1);
+    c.lineTo(x1 - nx * w1, y1 - ny * w1);
+    c.lineTo(x0 - nx * w0, y0 - ny * w0);
+    c.closePath();
+    leather(c, ROBE_DARK, 4);
+  };
+  drawSeg(sx, sy, ex, ey, 14, 15);
+  drawSeg(ex, ey, hx, hy, 16, 12);
+  const ang = Math.atan2(hy - ey, hx - ex);
+  c.save(); c.translate(hx, hy); c.rotate(ang);
+  c.fillStyle = 'rgba(215,175,125,.82)'; c.strokeStyle = INK; c.lineWidth = 3.5;
+  c.beginPath(); c.ellipse(8, 0, 10, 7.5, 0, 0, 7); c.fill(); c.stroke();
+  c.restore();
+  c.restore();
+}
+
+/* Veiled player puppet matching player-look.md:
+   - Same dark robe (#17161A) for all
+   - Coloured cloth over the WHOLE face (no eyes, no face, no name!)
+   - Matching coloured sash with hanging end
+   - Either general's long curving pheasant feathers ('feathers') or scholar's winged hat ('wings') */
+function playerPuppet(c, o) {
+  const col = OUTFIT[o.outfit || 'red'].hex;
+  c.save();
+  c.translate(o.x, o.y ?? GROUND);
+  const dir = o.dir || 1;
+  c.scale((o.s || 1) * dir, o.s || 1);
+  if (o.lean) c.rotate(o.lean);
+
+  // Puppet rod
+  c.strokeStyle = 'rgba(60,34,20,.28)'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(-14, -240); c.lineTo(-40, 140); c.stroke();
+
+  // Boots
+  for (const s of [1, -1]) {
+    const q = Math.sin(o.walk || 0) * s;
+    c.save(); c.translate(-4 + q * 22 * (o.amp || 0), 0);
+    path(c, [-12,-42,-11,-12,-13,0,22,0,24,-9,9,-12,8,-42]);
+    leather(c, INK, 3.5);
+    c.restore();
+  }
+
+  // Far arm
+  if (o.farArm) bentArm(c, -6, -246, ...o.farArm);
+  else bentArm(c, -6, -246, -22, -192, -16, -138);
+
+  // Dark robe skirt (#17161A)
+  path(c, [-32,-168,-40,-108,-54,-24,-34,-14,-12,-22,12,-14,34,-22,50,-26,42,-88,30,-168]);
+  leather(c, ROBE_DARK, 4.5);
+  cut(c, () => {
+    c.lineWidth = 2.6;
+    for (const [x0, x1] of [[-16, -30], [0, -4], [14, 24]]) {
+      c.beginPath(); c.moveTo(x0, -152); c.quadraticCurveTo(x0 * 1.05, -96, x1, -44); c.stroke();
+    }
+  });
+
+  // Dark robe torso (#17161A)
+  path(c, [-32,-164,-38,-238,-32,-264,-20,-276,20,-276,32,-264,38,-238,30,-164]);
+  leather(c, ROBE_DARK, 4.5);
+
+  // Coloured sash + hanging sash end (wide enough to read clearly!)
+  c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = 4;
+  c.beginPath(); c.rect(-34, -184, 68, 22); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(8, -164); c.lineTo(28, -90); c.lineTo(6, -84); c.lineTo(-4, -164); c.closePath();
+  c.fill(); c.stroke();
+
+  // Head + FULL coloured face veil (NO eyes, NO nose, NO mouth!)
+  c.save(); c.translate(0, -276);
+  // Dark hood/crown behind
+  c.fillStyle = ROBE_DARK; c.strokeStyle = INK; c.lineWidth = 4;
+  c.beginPath(); c.ellipse(-6, -36, 30, 36, 0, 0, 7); c.fill(); c.stroke();
+
+  // Coloured hanging veil covering the whole front face down to collar (or lifted if o.liftVeil)
+  c.save();
+  if (o.liftVeil) { c.translate(22, -48); c.rotate(-0.85); c.translate(-22, 48); }
+  c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = 4;
+  c.beginPath();
+  c.moveTo(-26, -64);
+  c.quadraticCurveTo(6, -70, 28, -60);
+  c.lineTo(36, 12);
+  c.quadraticCurveTo(10, 20, -24, 14);
+  c.closePath();
+  c.fill(); c.stroke();
+  // Soft vertical cloth fold line on veil
+  c.strokeStyle = 'rgba(20,8,8,.32)'; c.lineWidth = 2.4;
+  c.beginPath(); c.moveTo(8, -56); c.quadraticCurveTo(12, -22, 10, 10); c.stroke();
+  c.restore();
+
+  // Headdress (dark, no player colour): 'feathers' (翎子) or 'wings' (纱帽)
+  c.fillStyle = '#141013'; c.strokeStyle = INK; c.lineWidth = 4;
+  if (o.hat === 'feathers') {
+    // Low dark opera crown
+    c.beginPath(); c.moveTo(-34, -56); c.lineTo(-28, -90); c.quadraticCurveTo(0, -100, 26, -88); c.lineTo(30, -56); c.closePath();
+    c.fill(); c.stroke();
+    // Two long curving pheasant feathers (翎子), wider than shoulders!
+    for (const [dx, dy, cx1, cy1, ex, ey] of [
+      [-6, -86, -42, -165, -108, -148],
+      [6, -86, -12, -176, -82, -178],
+    ]) {
+      c.strokeStyle = '#181014'; c.lineWidth = 6.5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(dx, dy); c.quadraticCurveTo(cx1, cy1, ex, ey); c.stroke();
+      // Subtle gold-tan pheasant feather bands along the curve
+      c.strokeStyle = 'rgba(220,185,120,.55)'; c.lineWidth = 2.5; c.setLineDash([5, 9]);
+      c.beginPath(); c.moveTo(dx, dy); c.quadraticCurveTo(cx1, cy1, ex, ey); c.stroke();
+      c.setLineDash([]);
+    }
+  } else {
+    // Scholar's winged hat (纱帽): a band round the head, a square crown that is higher at the back, no brim.
+    // The two wings leave the crown above the band on thin wires, so that head and hat show below them.
+    for (const s of [-1, 1]) {
+      const x0 = s < 0 ? -32 : 24, x1 = x0 + s * 26, x2 = x1 + s * 62;
+      c.strokeStyle = '#141013'; c.lineWidth = 6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x0, -88); c.lineTo(x1, -90); c.stroke();
+      c.beginPath(); c.moveTo(x1 - s * 4, -90); c.quadraticCurveTo(x1 + s * 12, -101, x2 - s * 10, -100);
+      c.quadraticCurveTo(x2 + s * 4, -91, x2 - s * 10, -82); c.quadraticCurveTo(x1 + s * 12, -80, x1 - s * 4, -90); c.closePath();
+      c.fillStyle = '#141013'; c.fill();
+    }
+    c.strokeStyle = INK; c.lineWidth = 4; c.lineCap = 'butt';
+    path(c, [-37,-52, -38,-122, -4,-122, 0,-96, 27,-94, 31,-52]); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(214,170,100,.5)'; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(-35, -66); c.lineTo(29, -66); c.moveTo(-3, -96); c.lineTo(-36, -96); c.stroke();
+  }
+  c.restore();
+
+  // Near arm
+  if (o.nearArm) bentArm(c, 8, -244, ...o.nearArm);
+  else bentArm(c, 8, -244, 46, -214, 78, -234);
+
+  // Hand lantern if carried
+  if (o.lantern) {
+    const [lx, ly] = o.lantern;
+    drawLantern(c, lx, ly, 0.92, true);
+  }
+  c.restore();
+}
+
+/* Headless ghost silhouette */
+function headless(c, o) {
+  const r = seeded(77); c.save();
+  c.translate(o.x, o.y ?? GROUND);
+  c.scale((o.s || 1.18) * (o.dir || 1), o.s || 1.18);
+  const K = 'rgba(16,5,6,.96)'; c.fillStyle = c.strokeStyle = K; c.lineCap = c.lineJoin = 'round';
+  const drawRaggedArm = (sx, sy, ex, ey, hx, hy) => {
+    c.lineWidth = 14; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
+    c.lineWidth = 9; c.beginPath(); c.moveTo(ex, ey); c.lineTo(hx, hy); c.stroke();
+    c.beginPath(); c.moveTo(sx - 10, sy - 8); c.lineTo(ex + 4, ey - 6);
+    for (let i = 0; i < 6; i++) c.lineTo(lerp(ex, sx, i / 5) + (r() - .5) * 8, lerp(ey, sy, i / 5) + 20 + (i % 2) * 26 + r() * 10);
+    c.closePath(); c.fill();
+    const base = Math.atan2(hy - ey, hx - ex);
+    for (let i = 0; i < 5; i++) {
+      const q = base + (i - 2) * 0.24, l = 22 + (i % 3) * 5;
+      const x1 = hx + Math.cos(q) * l, y1 = hy + Math.sin(q) * l;
+      const q2 = q + 0.55 * (o.grip ?? 0.5), x2 = x1 + Math.cos(q2) * l * .85, y2 = y1 + Math.sin(q2) * l * .85;
+      c.lineWidth = 4.5; c.beginPath(); c.moveTo(hx, hy); c.lineTo(x1, y1);
+      c.lineWidth = 3.5; c.lineTo(x2, y2); c.stroke();
+    }
+  };
+  if (o.farPts) drawRaggedArm(-4, -262, ...o.farPts);
+  else drawRaggedArm(-4, -262, -22, -182, -16, -108);
+  c.beginPath(); c.moveTo(-24, -282); c.quadraticCurveTo(-46, -262, -36, -200); c.quadraticCurveTo(-46, -110, -64, -40);
+  for (let i = 0; i <= 11; i++) c.lineTo(-64 + i * 11.4, -((i % 2) * 32 + r() * 20) + 6);
+  c.quadraticCurveTo(46, -110, 32, -200); c.quadraticCurveTo(42, -262, 22, -282); c.closePath(); c.fill();
+  c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = .62; c.lineWidth = 4;
+  for (let i = 0; i < 6; i++) {
+    const y = -262 + i * 14, w = 24 - Math.abs(i - 2) * 2.5;
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 4, y); c.quadraticCurveTo(s * w, y - 2, s * w * .92, y + 10); c.stroke(); }
+  }
+  c.restore();
+  c.fillStyle = K; c.fillRect(-7, -300, 14, 24);
+  c.fillStyle = '#7d0f0a'; c.beginPath(); c.ellipse(0, -300, 9, 4.5, 0, 0, 7); c.fill();
+  c.fillStyle = K;
+  if (o.nearPts) drawRaggedArm(6, -260, ...o.nearPts);
+  else drawRaggedArm(6, -260, 48, -238, 92, -252);
+  c.restore();
+}
+
+/* ============================================================================
+   2. THE THREE RULE PICTURES
+   ============================================================================ */
+const SCENES = {
+  // RULE 1: One three-part task before the final bell (3 stations + hanging bronze bell)
+  r1(c) {
+    drawGround(c);
+
+    // Three-part stone path stepping markers on ground (1, 2, 3 stations — no text!)
+    // Station 1 (left): Open opera prop chest with warm glint
+    c.save();
+    c.fillStyle = 'rgba(72,34,18,.94)'; c.strokeStyle = INK; c.lineWidth = 5;
+    c.fillRect(102, 650, 118, 95); c.strokeRect(102, 650, 118, 95);
+    poly(c, [[100,650],[114,606],[226,606],[220,650]]); c.fill(); c.stroke();
+    // Warm glow inside chest
+    const g1 = c.createRadialGradient(162, 636, 4, 162, 636, 56);
+    g1.addColorStop(0, 'rgba(255,222,124,.80)'); g1.addColorStop(1, 'rgba(255,165,50,0)');
+    c.fillStyle = g1; c.beginPath(); c.arc(162, 636, 56, 0, 7); c.fill();
+
+    // Station 2 (middle): Family altar table with incense bowl & tablet
+    c.fillStyle = 'rgba(66,28,16,.94)';
+    c.fillRect(422, 622, 166, 22); c.strokeRect(422, 622, 166, 22);
+    c.fillRect(436, 644, 18, 101); c.strokeRect(436, 644, 18, 101);
+    c.fillRect(556, 644, 18, 101); c.strokeRect(556, 644, 18, 101);
+    // Wooden spirit tablet on altar
+    c.fillStyle = 'rgba(96,52,24,.94)';
+    c.fillRect(492, 552, 26, 70); c.strokeRect(492, 552, 26, 70);
+    c.fillStyle = '#c48d32'; c.beginPath(); c.ellipse(505, 612, 22, 11, 0, 0, 7); c.fill(); c.stroke();
+
+    // Station 3 (top right): Great hanging bronze manor bell ringing!
+    c.strokeStyle = INK; c.lineWidth = 8;
+    c.beginPath(); c.moveTo(760, 115); c.lineTo(960, 115); c.stroke();
+    c.fillStyle = 'rgba(66,28,16,.95)'; c.fillRect(928, 115, 28, GROUND - 115); c.strokeRect(928, 115, 28, GROUND - 115);
+    // Hanging bronze bell at (848, 225)
+    c.strokeStyle = INK; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(848, 115); c.lineTo(848, 162); c.stroke();
+    c.fillStyle = '#9a7a38';
+    poly(c, [[824,166],[872,166],[892,262],[904,282],[792,282],[804,262]]);
+    c.fill(); c.stroke();
+    // Three ringing bell sound arcs (3 watches / final bell!)
+    c.strokeStyle = 'rgba(217,164,65,.88)'; c.lineWidth = 5; c.lineCap = 'round';
+    for (const r of [76, 106, 136]) {
+      c.beginPath(); c.arc(848, 240, r, 2.55, 3.65); c.stroke();
+    }
+    // Subtle dotted stepping trail connecting 1 -> 2 -> 3
+    c.strokeStyle = 'rgba(217,164,65,.55)'; c.lineWidth = 4; c.setLineDash([10, 10]);
+    c.beginPath(); c.moveTo(235, 520); c.quadraticCurveTo(340, 445, 430, 505); c.stroke();
+    c.beginPath(); c.moveTo(590, 490); c.quadraticCurveTo(690, 415, 760, 465); c.stroke();
+    c.setLineDash([]);
+    c.restore();
+
+    // Three veiled players progressing through the three parts (no faces, no names!)
+    // Player 1 (red feathers) opening chest on left
+    playerPuppet(c, { outfit: 'red', hat: 'feathers', x: 266, dir: -1, s: 0.86, lean: 0.08,
+      nearArm: [44, -200, 88, -172], farArm: [-32, -206, -54, -236], lantern: [-74, -238] });
+    // Player 2 (green wings) raising lantern at middle altar
+    playerPuppet(c, { outfit: 'green', hat: 'wings', x: 525, dir: -1, s: 0.88,
+      nearArm: [48, -220, 92, -252], farArm: [-24, -196, -34, -148], lantern: [112, -254] });
+    // Player 3 (yellow feathers) hurrying right toward final bell
+    playerPuppet(c, { outfit: 'yellow', hat: 'feathers', x: 785, dir: 1, s: 0.90, walk: 1.2, amp: 1.0, lean: 0.06,
+      nearArm: [46, -214, 86, -242], farArm: [-34, -194, -56, -152], lantern: [108, -244] });
+  },
+
+  // RULE 2: Ghost may take one over — looks the same, sabotage leaves wet footprints + thread/feather trace
+  r2(c) {
+    drawGround(c);
+
+    // Left: Headless ghost quietly stepping behind Red Feathers (taking them over!)
+    headless(c, { x: 168, dir: 1, s: 1.12, grip: 0.65, nearPts: [62, -258, 114, -284], farPts: [42, -226, 86, -228] });
+
+    // Center-left: Red Feathers (taken over — looks completely identical!) walking away from broken pot
+    playerPuppet(c, { outfit: 'red', hat: 'feathers', x: 342, dir: 1, s: 0.98, walk: 0.9, amp: 0.8,
+      nearArm: [46, -214, 84, -238], farArm: [-30, -194, -48, -146], lantern: [106, -240] });
+
+    // Center-right: Shattered celadon vase + wet glowing footprints + single torn red thread on the floor!
+    c.save();
+    // Warm floor pool highlighting the evidence
+    const ge = c.createRadialGradient(575, GROUND - 10, 12, 575, GROUND - 10, 145);
+    ge.addColorStop(0, 'rgba(255,212,110,.45)'); ge.addColorStop(1, 'rgba(255,160,40,0)');
+    c.fillStyle = ge; c.beginPath(); c.arc(575, GROUND - 10, 145, 0, 7); c.fill();
+
+    // Shattered porcelain shards at x=545
+    c.fillStyle = '#9bb0a0'; c.strokeStyle = INK; c.lineWidth = 4;
+    poly(c, [[512,GROUND],[538,GROUND-36],[566,GROUND-14],[558,GROUND]]); c.fill(); c.stroke();
+    poly(c, [[558,GROUND],[576,GROUND-28],[604,GROUND-8],[596,GROUND]]); c.fill(); c.stroke();
+    poly(c, [[488,GROUND],[504,GROUND-18],[518,GROUND]]); c.fill(); c.stroke();
+    // Sound crack lines above broken pot
+    c.strokeStyle = 'rgba(244,235,217,.72)'; c.lineWidth = 3.5; c.lineCap = 'round';
+    for (const [x0, y0, x1, y1] of [[530,686,514,658],[554,678,554,644],[580,686,598,660]]) {
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    }
+
+    // Wet dark glistening footprints leading left from broken pot toward Red Feathers!
+    for (const [fx, fy] of [[498, 756], [462, 768], [424, 754], [386, 766]]) {
+      c.fillStyle = 'rgba(130,210,235,.55)'; c.strokeStyle = INK; c.lineWidth = 2.5;
+      c.beginPath(); c.ellipse(fx, fy, 15, 7, -0.1, 0, 7); c.fill(); c.stroke();
+    }
+
+    // Single torn red thread curled beside the shards (evidence fitting 2+ red players!)
+    c.strokeStyle = OUTFIT.red.ui; c.lineWidth = 6; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(604, 738);
+    c.quadraticCurveTo(626, 718, 642, 736);
+    c.quadraticCurveTo(658, 752, 676, 730);
+    c.stroke();
+    c.restore();
+
+    // Far right: Second Red player (Red Wings!) shining lantern down at the shards & red thread
+    // (visually shows why red thread fits TWO people and players look alike!)
+    playerPuppet(c, { outfit: 'red', hat: 'wings', x: 790, dir: -1, s: 0.98, lean: 0.10,
+      nearArm: [56, -206, 108, -172], farArm: [-24, -196, -34, -148], lantern: [130, -172] });
+  },
+
+  // RULE 3: At the gate — trust one (take hand), mistrust one (pull off veil), or go alone (face ghost)
+  r3(c) {
+    drawGround(c);
+
+    // Tall Chinese manor gate arch spanning the background
+    c.save();
+    c.fillStyle = 'rgba(62,22,14,.92)'; c.strokeStyle = INK; c.lineWidth = 6;
+    // Left & right gate piers + heavy lintel beam + tiled eaves cap
+    c.fillRect(34, 150, 56, GROUND - 150); c.strokeRect(34, 150, 56, GROUND - 150);
+    c.fillRect(910, 150, 56, GROUND - 150); c.strokeRect(910, 150, 56, GROUND - 150);
+    c.fillRect(16, 110, 968, 52); c.strokeRect(16, 110, 968, 52);
+    poly(c, [[0,114],[60,54],[940,54],[1000,114]]); leather(c, 'rgba(28,14,12,.96)', 6);
+    // Dark shadow vignette on the far right ("Go alone" into the dark!)
+    const gd = c.createRadialGradient(850, 590, 30, 850, 590, 190);
+    gd.addColorStop(0, 'rgba(8,3,4,.68)'); gd.addColorStop(1, 'rgba(8,3,4,0)');
+    c.fillStyle = gd; c.fillRect(650, 162, 260, GROUND - 162);
+    c.restore();
+
+    // CHOICE 1 (Left): TRUST — Green Wings and Yellow Feathers taking hands together!
+    playerPuppet(c, { outfit: 'green', hat: 'wings', x: 142, dir: 1, s: 0.80,
+      nearArm: [44, -206, 94, -214], farArm: [-24, -196, -34, -148] });
+    playerPuppet(c, { outfit: 'yellow', hat: 'feathers', x: 280, dir: -1, s: 0.80,
+      nearArm: [44, -206, 94, -214], farArm: [-24, -196, -34, -148] });
+    // Warm golden glow right over their joined hands
+    c.save();
+    const gt = c.createRadialGradient(211, 572, 4, 211, 572, 58);
+    gt.addColorStop(0, 'rgba(255,222,126,.78)'); gt.addColorStop(1, 'rgba(255,170,50,0)');
+    c.fillStyle = gt; c.beginPath(); c.arc(211, 572, 58, 0, 7); c.fill();
+    c.restore();
+
+    // CHOICE 2 (Center): MISTRUST — Purple Feathers pulling the veil off Red Wings!
+    playerPuppet(c, { outfit: 'purple', hat: 'feathers', x: 450, dir: 1, s: 0.80, lean: 0.08,
+      nearArm: [56, -242, 118, -304], farArm: [-24, -196, -34, -148] });
+    playerPuppet(c, { outfit: 'red', hat: 'wings', x: 584, dir: -1, s: 0.80, lean: -0.06, liftVeil: true,
+      nearArm: [32, -204, 54, -244], farArm: [-24, -196, -34, -148] });
+
+    // CHOICE 3 (Right): GO ALONE — Green Feathers, small and far off, facing the ghost in the dark!
+    playerPuppet(c, { outfit: 'green', hat: 'feathers', x: 750, y: GROUND - 6, dir: 1, s: 0.56,
+      nearArm: [34, -208, 62, -234], farArm: [-24, -196, -34, -148], lantern: [82, -236] });
+    headless(c, { x: 874, y: GROUND - 6, dir: -1, s: 0.62, grip: 0.6, nearPts: [52, -252, 86, -274], farPts: [-18, -186, -24, -124] });
+  },
+};
+
+function renderScene(canvas, key, mode = 'warm', t = 0) {
+  const ctx = canvas.getContext('2d');
+  const buf = mk(CW, CH), b = buf.getContext('2d');
+  SCENES[key](b);
+
+  ctx.clearRect(0, 0, CW, CH);
+  ctx.drawImage(getCloth(), 0, 0);
+
+  ctx.save(); ctx.globalAlpha = 0.34; ctx.filter = 'blur(2.5px)';
+  ctx.drawImage(buf, -5, 7); ctx.restore();
+
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(buf, 0, 0); ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.88; ctx.drawImage(buf, 0, 0); ctx.restore();
+
+  const flicker = REDUCED ? 1.0 : (0.96 + 0.025 * Math.sin(t * 7.2) + 0.015 * Math.sin(t * 16.4));
+  const grad = ctx.createRadialGradient(CW * 0.5, CH * 0.48, 50, CW * 0.5, CH * 0.50, 680);
+  grad.addColorStop(0.00, `rgba(255, 232, 168, ${0.14 * flicker})`);
+  grad.addColorStop(0.45, 'rgba(210, 128, 48, 0.09)');
+  grad.addColorStop(0.78, 'rgba(72, 28, 12, 0.52)');
+  grad.addColorStop(1.00, 'rgba(12, 5, 5, 0.90)');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, CW, CH);
+}
+
+/* ============================================================================
+   3. THE THREE PICTURES, ONE LINE EACH (<= 14 EN words, <= 18 ZH chars)
+   ============================================================================ */
+const UI = {
+  en: {
+    brand: "One Too Many · New rules",
+    switchLang: "中文",
+    back: "Back",
+    next: "Next",
+    restart: "Start again",
+    tapHint: "Tap the picture or Next to go on",
+    stepNames: ["Rule 1 · 1 / 3", "Rule 2 · 2 / 3", "Rule 3 · 3 / 3"],
+  },
+  zh: {
+    brand: "多一个人 · 新规三图",
+    switchLang: "English",
+    back: "返回",
+    next: "继续",
+    restart: "从头再看",
+    tapHint: "轻点画面或「继续」往下看",
+    stepNames: ["规矩一 · 1 / 3", "规矩二 · 2 / 3", "规矩三 · 3 / 3"],
+  },
+};
+
+const RULES = [
+  {
+    key: "r1",
+    label: { en: "1. Three-part task", zh: "一、三段差事" },
+    line: { en: "Finish your three-part task before the final bell rings.", zh: "在最后一声钟响前，做完三段差事。" },
+  },
+  {
+    key: "r2",
+    label: { en: "2. Taken over & traces", zh: "二、顶替与留痕" },
+    line: { en: "One of you may be taken. They look the same, but sabotage leaves traces.", zh: "有人被顶替，模样照旧，动手脚会留痕。" },
+  },
+  {
+    key: "r3",
+    label: { en: "3. Trust, mistrust, or alone", zh: "三、大门口抉择" },
+    line: { en: "At the gate, take a hand, pull a veil, or face the dark alone.", zh: "门口：牵手信他、扯纱疑他，或独自走。" },
+  },
+];
+
+let lang = 'en';
+let idx = 0;       // which picture
+
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+
+function renderSheet() {
+  document.body.classList.add('sheet-mode');
+  $('topbar').classList.add('hidden');
+  $('app').classList.add('hidden');
+  const root = $('sheetRoot');
+  root.classList.remove('hidden');
+  root.innerHTML = `<h1 class="sheet-head">The new rules in three pictures · 新规三图</h1><div class="sheet-grid" id="sg"></div>`;
+  const sg = $('sg');
+  RULES.forEach((r, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'sheet-cell';
+    const cv = mk(CW, CH);
+    renderScene(cv, r.key, 'warm', 0);
+    cell.appendChild(cv);
+    const cap = document.createElement('div');
+    cap.className = 'sheet-cap';
+    cap.innerHTML = `<div class="k">${r.label.en} · ${r.label.zh}</div><p class="en">${r.line.en}</p><p class="zh">${r.line.zh}</p>`;
+    cell.appendChild(cap);
+    sg.appendChild(cell);
+  });
+}
+
+function updateUI(fade = false) {
+  const u = UI[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+  $('brand').textContent = u.brand;
+  $('langBtn').textContent = u.switchLang;
+
+  {
+    const r = RULES[idx];
+    $('stepTag').textContent = u.stepNames[idx];
+    $('captionText').textContent = r.line[lang];
+    $('btnBack').textContent = u.back;
+    $('btnBack').disabled = idx === 0;
+    $('btnBack').style.opacity = idx === 0 ? '0.38' : '1';
+    $('btnNext').textContent = idx === RULES.length - 1 ? u.restart : u.next;
+    $('tapHint').textContent = u.tapHint;
+
+    const draw = () => renderScene(stage, r.key, 'warm', performance.now() * 0.001);
+    if (fade && !REDUCED) {
+      $('stageWrap').classList.add('fading');
+      setTimeout(() => { draw(); $('stageWrap').classList.remove('fading'); }, 120);
+    } else {
+      draw();
+    }
+  }
+}
+
+const params = new URLSearchParams(location.search);
+if (params.get('sheet') === '1') {
+  renderSheet();
+} else {
+  $('langBtn').onclick = () => { lang = lang === 'en' ? 'zh' : 'en'; updateUI(false); };
+  $('btnBack').onclick = () => { if (idx > 0) { idx--; updateUI(true); } };
+  $('btnNext').onclick = () => { idx = (idx + 1) % RULES.length; updateUI(true); };
+  $('stageWrap').onclick = () => { idx = (idx + 1) % RULES.length; updateUI(true); };
+  $('stageWrap').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('stageWrap').click(); } };
+  updateUI(false);
+  if (!REDUCED) {
+    let last = 0;
+    const tick = now => {
+      if (idx < RULES.length && now - last > 140) {
+        last = now;
+        renderScene(stage, RULES[idx].key, 'warm', now * 0.001);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+}
+</script>
+</body>
+</html>
