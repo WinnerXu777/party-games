@@ -4,12 +4,12 @@ import * as THREE from 'three';
 import { loadRoom, throws, lampPars, morePars, fogPars, tonePars } from '../../../experiments/manor-stage-3d/live/live.js';
 import { light, step } from './trail.js';
 import { NIGHT as TOUR, wear } from '../../../experiments/manor-stage-3d/live/look.js';
-/* The night of the game is darker than that of the tour (Winner, 26 December): your lantern shows the few metres round you, beyond it there are only shapes. Numbers only, it costs a phone nothing.
+/* The night of the game is darker than that of the tour (Winner, 26 December): your lantern shows the space round you, beyond it there are only shapes. Moon, sky and mist make the dark, lamp only the lantern: Winner wanted the dark kept and the lantern two and a half times as strong as in the first dark version (0.48). Numbers only, it costs a phone nothing.
    LOST: how much more of the moon the eyes find once your own lantern is out, or nobody could walk to a friend. */
-const NIGHT = { ...TOUR, moon: [0.012, 0.018, 0.028], lamp: 0.48, lampColor: [1, 0.50, 0.22], fog: 0.065, fogColor: [0.0007, 0.0010, 0.0017], gain: 0.05, glow: 0.0006, open: 0.006, baked: 1.7 }, LOST = 1.6, eased = d => 1 + (d - 1) * LOST;
+const NIGHT = { ...TOUR, moon: [0.012, 0.018, 0.028], lamp: 1.2, lampColor: [1, 0.50, 0.22], fog: 0.055, fogColor: [0.0007, 0.0010, 0.0017], gain: 0.05, glow: 0.0006, open: 0.006, baked: 1.7 }, LOST = 1.6, eased = d => 1 + (d - 1) * LOST;
 import { CUT, GROUND, joinApothecary, joinCellar, joinCounting, joinGarden, joinGrotto, joinHall, joinHouse } from '../../../experiments/manor-stage-3d/live/beyond.js';
 
-const TOUCH = matchMedia('(pointer:coarse)').matches, OWN = NIGHT.lamp / 5.2, THEIRS = 0.45 / 4.6;      // LIGHT.lamp gives your lantern 5.2 and a friend's 4.6. The room counts the same light in another unit
+const TOUCH = matchMedia('(pointer:coarse)').matches, OWN = NIGHT.lamp / 5.2, THEIRS = 0.72 / 4.6;      // LIGHT.lamp gives your lantern 5.2 and a friend's 4.6. The room counts the same light in another unit
 
 /* The light of the room for everything that is not part of it (LIGHT.glsl, used by cast.js): the moon and your lantern with their shadows, the lanterns of the others, the mist and the film. */
 const GLSL = `${lampPars} ${morePars} ${fogPars} ${tonePars}
