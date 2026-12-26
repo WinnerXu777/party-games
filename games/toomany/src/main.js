@@ -360,7 +360,7 @@ function finale(r, done, what) {
   closing = createEnding({ H, theatre, bill, S: sound, X, t: T, gate, people, spook, front: yardFront, hand, scenes: l => { H.live.length = 0; l.forEach(s => { if (s) H.live.push(s); }); }, here, me, names: v.names.map((_, i) => name(i)), leathers: crew.map(c => leather(c.color)), result: r, soft, green: i => { green[i] = now() + 1200; }, dark: on => { darkUntil = on ? now() + 60000 : 0; } }, what);
   play(t => { if (t > 1500) bill.skip([], false); if (!closing.step()) { closing.stop(); X.hush(); scene = null; closing = null; black(1); done(); } });
 }
-const lastPage = () => { const w = verdict(); $('verdict').innerHTML = `<h1>${esc(w.title)}</h1><p>${esc(w.line)}</p><p class="mine">${esc(w.mine)}</p>${truth()}`; };
+const lastPage = () => { mute(false); const w = verdict(); $('verdict').innerHTML = `<h1>${esc(w.title)}</h1><p>${esc(w.line)}</p><p class="mine">${esc(w.mine)}</p>${truth()}`; };
 async function theEnd(replay) {
   over = true; body.classList.add('idle'); task('', ''); quiet(true); sound.heart(0); show(''); const r = v.result, w = verdict(); if (ghost.on) ghost.hide(); $('life').hidden = $('aim').hidden = $('hold').hidden = true; if (film) { film.stop(); film.X.hush(); film = null; }
   if (!replay) await new Promise(done => finale(r, done));
@@ -383,7 +383,7 @@ function story() {                                                              
 }
 const mute = on => { if (window.RoomShell && RoomShell.secret) RoomShell.secret(on); };
 function enter(p, first) {                                                        // a new part of the night. first: this phone comes in half way
-  const was = phase; phase = p; phaseAt = now(); mute(!['book', 'over'].includes(p));      // no laughing animals from the waiting room while the night runs
+  const was = phase; phase = p; phaseAt = now(); mute(p !== 'book');      // no laughing animals from the waiting room while the night runs
   nextOdd = Math.max(nextOdd, now() + 25000);
   if (p !== 'gate' && p !== 'book' && !was) { door.shut = false; gate.open = gate.to = 1; gate.lamps.forEach(l => { l.to = 1; }); }
   if (p === 'gate' && was === 'book') { shutBook(); body.classList.remove('idle'); learn = 0; learnAt = 0; from = null; }
@@ -442,7 +442,7 @@ let bar = null, facing = null, stood = null, circleKey = ''; const LOOK = innerH
 const ring = () => { const l = v.names.map((_, i) => i).filter(i => !v.away[i]).sort((a, b) => v.outfits[a] - v.outfits[b]), p = places(l.length); return l.map((seat, k) => ({ seat, ...p[k] })); };
 function stand() { const l = ring(); for (const q of l) { if (q.seat === me) { my.x = q.x; my.y = q.y; my.vx = my.vy = 0; my.glide = null; stood = q; continue; } const f = people.find(z => z.seat === q.seat); if (!f) continue; if (!f.on || Math.hypot(f.x - q.x, f.y - q.y) > 0.3 && !scene) { f.on = true; f.fresh = true; } f.move(q.x, q.y, Math.atan2(-q.x, -11 - q.y)); f.tup = 0; } return l; }      // put there, not walked: somebody may still have stood outside the gate that is shut now
 function gather() {
-  door.shut = true; gate.to = gate.open = 0; if (ghost.on) ghost.hide(); my.still = true; my.stride = 0; facing = null; raised = false; $('raise').classList.remove('on'); stand(); cam.yaw = stood ? stood.a : Math.PI; cam.pitch = LOOK; bar.lay(); sound.knock({ x: 0, y: -11 }, 1, 2); sound.silence(0.5); drawList(); chips();
+  door.shut = true; gate.to = gate.open = 0; if (ghost.on) ghost.hide(); my.still = true; $('say').classList.remove('on'); my.stride = 0; facing = null; raised = false; $('raise').classList.remove('on'); stand(); cam.yaw = stood ? stood.a : Math.PI; cam.pitch = LOOK; bar.lay(); sound.knock({ x: 0, y: -11 }, 1, 2); sound.silence(0.5); drawList(); chips();
 }
 function chips() {
   if (me === null) return show(''); const c = v.choice, others = ring().filter(q => q.seat !== me), m = others.length + 1;
