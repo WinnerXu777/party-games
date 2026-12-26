@@ -8,6 +8,9 @@
 
     /* the front page, without a room */
     needRoom: ["A horror game for two to eight friends, each on their own phone. Play it at night, with headphones.", "二到八人的恐怖游戏，每人一部手机。请在夜里玩，戴上耳机。"],
+    elsewhere: ["The game is open on another page of this phone.", "这部手机的另一个页面已经打开了游戏。"], goHere: ["Go on here", "在这里继续"], closedOnce: ["Your browser closed the game. It can start again in a lighter form.", "浏览器关掉了游戏。可以用更轻的画面重新开始。"], goLighter: ["Start again", "重新开始"],
+    area_opening: ["The courtyard", "戏院"], checkIntro: ["This page tries the manor on your phone, one room at a time. You can stop at any point.", "这一页会在你的手机上逐个试开宅子的房间。随时可以停下。"], checkStart: ["Start with the courtyard", "从戏院开始"], checkClosed: ["The browser closed the page. Please stop here, and say that you saw this.", "浏览器关掉了这一页。请先停在这里，并告诉我们你看到了这句话。"],
+    checkLook: ["{n} of {of}: {name}. Look around for a moment.", "{n}／{of}：{name}。请先看一看四周。"], checkNext: ["{n} of {of}: {name} works. {fps} pictures a second.", "{n}／{of}：{name}没问题。每秒 {fps} 帧。"], checkGo: ["Next: {name}", "下一个：{name}"], checkLoad: ["Loading: {name}", "正在载入：{name}"], checkStop: ["Stop", "停下"], checkStopped: ["Stopped. You can close this page.", "已停下。可以关掉这一页了。"], checkDone: ["All eight parts work on this phone. You can close this page.", "八处地方在这部手机上都没问题。可以关掉这一页了。"],
     toRoom: ["Make a room", "创建房间"], alone: ["Look around alone", "一个人先看看"], aloneTask: ["Nobody is here. Walk wherever you like.", "这里没有人。随便走走吧。"],
 
     /* the guest book */

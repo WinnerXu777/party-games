@@ -21,7 +21,8 @@ import { createAnswers } from './answers.js';
 import book from './answers.json';
 import { lastLine } from './last.js';
 import { createHatch } from './hatch.js';
-import { step as trail, lighter } from './trail.js';
+import { step as trail, lighter, closed, only } from './trail.js';
+import { check, checking } from './check.js';
 import { guest, ICONS } from './icons.js';
 
 const E = window.GameEngine, P = E.PLACE, K = window.TooManyTasks, S = window.TooManyScares, W = window.TooManyWords, L = window.PGLang, $ = id => document.getElementById(id), body = document.body;
@@ -139,6 +140,7 @@ function eastward() {
   eastTold = true; say(T('wideOpen'), 5500); sound.creak({ x: 10.4, y: 1.8 }, 1.3);
 }
 async function beyond() {                                                         // a phone that cannot have them stays quiet, and the night is played in the courtyard
+  for (; phase === 'book' || !phase;) await wait(500); await wait(1500); if (gone) return;      // before the book is signed there is only the courtyard
   try { loaded = await H.further(); } catch (e) { console.warn('the rooms beyond the bridge did not load', e); } if (loaded && me !== null && v.phase !== 'over') act({ type: 'far' });
 }
 function doorLamps() {
@@ -535,12 +537,15 @@ document.addEventListener('visibilitychange', () => (document.hidden ? sound.pau
 const face2 = (id, icon, word) => { $(id).innerHTML = `${icon}<span>${esc(T(word))}</span>`; }, fixed = () => { mapWord(); face2('raise', ICONS.raise, 'raise'); face2('snd', ICONS.sound, 'sound'); face2('tilt', ICONS.tilt, 'tilt'); $('rules').textContent = T('helpRules'); $('how').setAttribute('aria-label', T('how')); $('fname').textContent = under('多一个人', 'title'); if (!house._ready) $('fsay').textContent = T('loading'); };
 fixed(); if (L) L.onChange(() => { fixed(); if (game) refresh([], false); if (body.classList.contains('ending')) lastPage(); });
 /* A phone that runs out of memory takes the picture away and leaves a white page. Everything is still there on the server, so starting the page again brings the player back to the same place */
-$('c').addEventListener('webglcontextlost', () => { if (over) return; lighter(); $('front').hidden = false; $('front').classList.remove('gone'); body.classList.add('idle'); $('meter').hidden = true; $('fsay').textContent = T('lostPicture'); document.querySelectorAll('#front .btn').forEach(x => x.remove()); const b = document.createElement('button'); b.className = 'btn main'; b.textContent = T('goIn'); b.onclick = () => location.reload(); $('fsay').after(b); });
+$('c').addEventListener('webglcontextlost', () => { if (over || gone) return; lighter(); $('front').hidden = false; $('front').classList.remove('gone'); body.classList.add('idle'); $('meter').hidden = true; $('fsay').textContent = T('lostPicture'); document.querySelectorAll('#front .btn').forEach(x => x.remove()); const b = document.createElement('button'); b.className = 'btn main'; b.textContent = T('goIn'); b.onclick = () => location.reload(); $('fsay').after(b); });
 
 /* ---------------------------------------------------------------- begin */
 const fonts = document.fonts ? Promise.race([Promise.all(['400 100px "Ma Shan Zheng"', '600 60px "Noto Serif SC"'].map(f => document.fonts.load(f, '梅兰竹菊虚席留座'))).catch(() => {}), wait(3500)]) : null;
+/* the cover with one line and one button, until it is pressed */
+const cover = (line, word) => new Promise(yes => { $('front').hidden = false; $('front').classList.remove('gone'); body.classList.add('idle'); $('meter').hidden = true; $('fsay').textContent = T(line); document.querySelectorAll('#front .btn').forEach(x => x.remove()); if (!word) return; const b = document.createElement('button'); b.className = 'btn main'; b.textContent = T(word); b.onclick = () => { b.remove(); yes(); }; $('fsay').after(b); });
+let gone = false; const giveUp = () => { if (gone) return; gone = true; H.stop(); try { H.renderer.forceContextLoss(); } catch { /* it is gone already */ } };
 async function load(place) {
-  trail('start');
+  await only(() => { giveUp(); cover('elsewhere', 'goHere').then(() => location.reload()); }); if (closed && !checking) { await cover('closedOnce', 'goLighter'); $('meter').hidden = false; $('fsay').textContent = T('loading'); } if (gone) await new Promise(() => {}); trail('start');
   if (place) { const far = place.x > 9.9, inside = place.y > 10.3; my.x = inside ? 2.6 : far ? 9.2 : place.x; my.y = inside ? 9.6 : far ? 1.8 : place.y; cam.yaw = place.a || 0; }      // the hall is not there yet when the page starts again
   try { const maps = await Promise.all(['calm', 'scare'].map(k => picture(`img/face-${k}.webp`))); await fonts; faces = maps; heads = maps.map(severed); front = audience(P.front, maps[0]); spook = stranger(maps); hand = handLantern(); theatre = createTheatre(H, { sheet: map => cloth('#fff', { map }), scare: maps[1].image }); yardFront = audience(P.front.filter(f => f.x), maps[0]); box = closet({ face: maps, head: heads }, (at, w) => { LIGHT.lamp.value[0].set(at.x, at.y, at.z, w); }, () => T(S.LINES[(v.seed + looks) % (S.LINES.length - 1)], { name: name(me === null ? 0 : (me + 1) % v.n) })); await H.begin(x => { $('meter').firstElementChild.style.width = 100 * x + '%'; }); } catch (e) { console.error(e); $('fsay').textContent = T('broken'); $('meter').hidden = true; throw e; }
   if (!H.room) setTimeout(async () => { const near = n => Math.min(...[[0, -14.5], [0.5, -9], [0, -2.5]].map(([x, y]) => Math.hypot(n.p[0] - x, n.p[1] - y)));      // the way of the opening first
@@ -559,9 +564,10 @@ const inRoom = window.RoomShell.boot('toomany', async g => {
 });
 if (!inRoom) {
   $('meter').hidden = true; $('fsay').innerHTML = `<p>${T('needRoom')}</p>`; const a = document.createElement('a'), b = document.createElement('button'); a.className = 'btn main'; a.href = '../../lobby/?game=toomany'; a.textContent = T('toRoom'); b.className = 'btn'; b.textContent = T('alone'); $('fsay').after(a, b);
+  if (checking) { a.remove(); $('fsay').innerHTML = `<p>${T(closed ? 'checkClosed' : 'checkIntro')}</p>`; b.className = closed ? 'btn' : 'btn main'; b.textContent = T('checkStart'); }
   b.onclick = async () => {
     b.remove(); a.remove(); wake(); $('meter').hidden = false; $('fsay').textContent = T('loading'); me = 0; v = { n: 1, watch: 0, outfits: [0], names: [''], guests: 2, out: [false], away: [false], done: [], props: [], opened: [], phase: 'alone', copyAs: null, options: {}, seed: Math.floor(Math.random() * 1e9) };
-    ghost = figure(LAMPS - 1); await load({ x: 0, y: -14.6, a: 0 }); door.shut = false; gate = gateDoor(2); gate.to = 1; furnish(v.seed, 1); phase = 'alone'; inside = true; drawList(); $('front').classList.add('gone'); body.classList.remove('idle'); H.run(); say(T('walkHint'), 6000); task('', T('aloneTask'));
+    ghost = figure(LAMPS - 1); await load({ x: 0, y: -14.6, a: 0 }); door.shut = false; gate = gateDoor(2); gate.to = 1; furnish(v.seed, 1); phase = 'alone'; inside = true; drawList(); $('front').classList.add('gone'); body.classList.remove('idle'); H.run(); if (checking) return check({ T, name: k => T(k === 'courtyard' ? 'area_opening' : 'area_' + k), further: g => H.further(g), stop: giveUp, go: q => { my.x = q.x; my.y = q.y; my.vx = my.vy = 0; cam.yaw = q.a; cam.pitch = 0; if (H.family && q.y > 11) H.family.open(); if (H.desk && q.x > 40) { H.desk.open(); if (H.cave && q.x > 47) H.cave.open(); if (H.cure && q.x > 47) H.cure.open(); } } }); say(T('walkHint'), 6000); task('', T('aloneTask'));
   };
 }
 window.__toomany = { tale, rehearse(r, what) { if (film) { film.stop(); film = null; } if (closing) { closing.stop(); closing = null; } over = true; finale(r, () => {}, what); }, get closing() { return closing; }, get film() { return film; }, get theatre() { return theatre; }, get v() { return v; }, stage(d) { about = decor([Object.assign({ line: "b_one", who: 0, k: 7 }, d)], heads, k => T(k, { name: "Bo" })); drawList(); }, get me() { return me; }, get phase() { return phase; }, play, endScene, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? sceneTime() : -1; }, freeze(t) { if (t === null && frozen !== null) sceneAt = now() - Math.min(frozen, now() - sceneAt); frozen = t; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, H, LIGHT, setRaise, stick, face, peek, box: () => box, sound, get game() { return game; }, get director() { return director; }, get door() { return door; }, breath, holding, answers, get hush() { return hush; }, get seen() { return seen; }, get aimed() { return aimed; }, get peeking() { return peeking; }, get marks() { return marks; }, left, frightened };

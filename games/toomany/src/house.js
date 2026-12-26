@@ -42,7 +42,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.autoClear
 const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000); camera.rotation.order = 'YXZ';
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, depthBuffer: true, samples: 0,
   generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
-const yard = scene.room && chosen() !== 'pictures' ? createYard({ renderer, camera, room: scene.room, beyond: scene.beyond, LIGHT }) : null; if (yard) { rt.samples = light ? 0 : 4; camera.near = 0.06; camera.far = 220; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, light ? 1.2 : 2)); }
+const yard = scene.room && chosen() !== 'pictures' ? createYard({ renderer, camera, room: scene.room, beyond: scene.beyond, LIGHT }) : null; if (yard) { const touch = matchMedia('(pointer:coarse)').matches; rt.samples = touch ? 0 : 4; camera.near = 0.06; camera.far = 220; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? (light ? 1.2 : 1.5) : 2)); }
 
 
 // The geometry: every depth sample becomes its own small tile of surface (a "patch"). Neighbours that belong to the same surface share corners, neighbours across an
@@ -407,9 +407,9 @@ async function begin(progress) {
   if (progress) progress(1);
   resizeFov(); resize(); if (yard) draw(); running = true; lastT = performance.now();      // the first picture is slow (the phone prepares its shaders), so it is drawn behind the curtain
 }
-/* the rest of the manor, while the night is already on: false where there are only pictures of the courtyard. What it brings to walk on counts from then on */
-async function further() {
-  if (!yard || !scene.beyond) return false; const more = await Promise.all([scene.beyond.walk, scene.beyond.houseWalk, scene.beyond.grottoWalk, scene.beyond.roomsWalk].map(f => fetch(f).then(r => { if (!r.ok) throw new Error('no ' + f); return r.json(); }))); busy = true; try { await yard.further(); } finally { busy = false; lastT = performance.now(); } for (const k of ['walkable', 'heights', 'colliders']) for (const m of more) WALK[k].push(...m[k]); return true;
+/* the rest of the manor, while the night is already on: false where there are only pictures of the courtyard. The heights of its floors count at once (the check page stands in rooms before all are there), what can be walked on only at the end */
+async function further(gate) {
+  if (!yard || !scene.beyond) return false; const more = await Promise.all([scene.beyond.walk, scene.beyond.houseWalk, scene.beyond.grottoWalk, scene.beyond.roomsWalk].map(f => fetch(f).then(r => { if (!r.ok) throw new Error('no ' + f); return r.json(); }))); for (const m of more) WALK.heights.push(...m.heights); busy = true; try { await yard.further(gate); } finally { busy = false; lastT = performance.now(); } for (const k of ['walkable', 'colliders']) for (const m of more) WALK[k].push(...m[k]); return true;
 }
-return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, further, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, get family() { return yard && yard.house; }, get cave() { return yard && yard.cave; }, get desk() { return yard && yard.desk; }, get cure() { return yard && yard.cure; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
+return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, further, ahead, run: () => requestAnimationFrame(frame), stop: () => { running = false; }, advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, get family() { return yard && yard.house; }, get cave() { return yard && yard.cave; }, get desk() { return yard && yard.desk; }, get cure() { return yard && yard.cure; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
 }

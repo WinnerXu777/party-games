@@ -80,18 +80,18 @@ const PARTS = `
   mat4 partAt(float id){ int p = int(id + 0.5); vec4 a = texelFetch(tParts, ivec2(0, p), 0), b = texelFetch(tParts, ivec2(1, p), 0), c = texelFetch(tParts, ivec2(2, p), 0); return transpose(mat4(a, b, c, texelFetch(tParts, ivec2(3, p), 0))); }`;
 const VERT = `${PARTS}
   in float aMat, aPart; in vec3 aUvw; in vec4 aNor, aLight, aSide; uniform float uUv, uLightScale, uEmit; uniform vec3 uAmbient; uniform sampler2D tTable;
-  out vec3 vW, vR, vN, vT, vE, vD; out vec2 vEdge; flat out int vMat; flat out float vRnd, vLit;
+  out vec3 vW, vR, vN, vT, vE, vD; out vec2 vEdge; out float vMatter, vRnd, vLit;      // the same at all three corners of a triangle. Not "flat": for such values Safari writes a copy of the numbers of all triangles at every draw (WebKit bug 246335)
   vec3 s8(vec3 v){ v = floor(v * 255.0 + 0.5); return (v - step(127.5, v) * 256.0) / 127.0; }
   void main(){
-    vec4 w = modelMatrix * vec4(position, 1.0); vR = w.xyz; float m = mod(aMat, 256.0); vMat = int(m + 0.5); vRnd = floor(aMat / 256.0) / 255.0; vT = aUvw * uUv; vEdge = aNor.zw; vLit = uEmit;
+    vec4 w = modelMatrix * vec4(position, 1.0); vR = w.xyz; float m = mod(aMat, 256.0), m0 = m; vMatter = m; vRnd = floor(aMat / 256.0) / 255.0; vT = aUvw * uUv; vEdge = aNor.zw; vLit = uEmit;
     vec2 o = s8(vec3(aNor.xy, 0.0)).xy; vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0); vN = n;
     vE = aLight.rgb * aLight.rgb * uLightScale; vD = s8(aSide.xyz) * 2.0;
-    if (aPart > 0.5) { mat4 m = partAt(aPart); float moved = m[3].w; vLit += m[0].w; m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; if (vLit < 0.01 && texelFetch(tTable, ivec2(4, vMat), 0).r > 10.0) w.xyz = m[3].xyz; vN = mat3(m) * vN; vD = mat3(m) * vD * (1.0 - moved); vE = mix(vE, uAmbient, moved); }      // light that was baked where it stood fades out as it moves away; a flame that is out is not drawn
+    if (aPart > 0.5) { mat4 m = partAt(aPart); float moved = m[3].w; vLit += m[0].w; m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; if (vLit < 0.01 && texelFetch(tTable, ivec2(4, int(m0 + 0.5)), 0).r > 10.0) w.xyz = m[3].xyz; vN = mat3(m) * vN; vD = mat3(m) * vD * (1.0 - moved); vE = mix(vE, uAmbient, moved); }      // light that was baked where it stood fades out as it moves away; a flame that is out is not drawn
     vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 const FRAG = `
   precision highp sampler2DArray; precision highp samplerCubeShadow; precision highp sampler2DShadow;
-  in vec3 vW, vR, vN, vT, vE, vD; in vec2 vEdge; flat in int vMat; flat in float vRnd, vLit; layout(location = 0) out vec4 frag;
+  in vec3 vW, vR, vN, vT, vE, vD; in vec2 vEdge; in float vMatter, vRnd, vLit; layout(location = 0) out vec4 frag;
   uniform samplerCube tProbe; uniform vec3 uProbeAt, uBoxLo, uBoxHi; uniform sampler2DArray tCol, tNrm, tArt; uniform sampler2D tTable, tSky; uniform sampler2DShadow tMoon; uniform mat4 uMoonMatrix; uniform vec3 uMoonDir, uMoonColor; uniform float uSkyScale, uSkyGain, uBaked, uEmit, uWet, uOpen; uniform int uView;
   ${lampPars} ${morePars} ${fogPars} ${tonePars} uniform float uPaneShade;
   const vec3 LUM = vec3(0.2126, 0.7152, 0.0722); const float STONE = 0.0, MOSS = 16.0;
@@ -103,7 +103,7 @@ const FRAG = `
   float moonShadow(vec3 w, vec3 n){ vec3 p = (uMoonMatrix * vec4(w + n * 0.03, 1.0)).xyz; if (any(greaterThan(abs(p - 0.5), vec3(0.5)))) return 1.0; float s = 0.0, f = noise(gl_FragCoord.xy) * 6.2831853;
     for (int i = 0; i < 4; i++) { float a = f + float(i) * 1.5707963; s += texture(tMoon, vec3(p.xy + vec2(cos(a), sin(a)) * (0.35 + 0.25 * float(i & 1)) / 1024.0, p.z - 0.0008)); } return s * 0.25; }
   void main(){
-    vec4 m0 = texelFetch(tTable, ivec2(0, vMat), 0), m1 = texelFetch(tTable, ivec2(1, vMat), 0), m2 = texelFetch(tTable, ivec2(2, vMat), 0), m3 = texelFetch(tTable, ivec2(3, vMat), 0), m4 = texelFetch(tTable, ivec2(4, vMat), 0);
+    int vMat = int(vMatter + 0.5); vec4 m0 = texelFetch(tTable, ivec2(0, vMat), 0), m1 = texelFetch(tTable, ivec2(1, vMat), 0), m2 = texelFetch(tTable, ivec2(2, vMat), 0), m3 = texelFetch(tTable, ivec2(3, vMat), 0), m4 = texelFetch(tTable, ivec2(4, vMat), 0);
     vec3 N = normalize(vN), V = cameraPosition - vW; float dist = length(V); V /= dist; if (!gl_FrontFacing) N = -N;
 
     // the surface: which way does it face in its own coordinates? The scan is laid on from that side
@@ -190,13 +190,16 @@ function cutOut({ index, cells, spot, nor, lit, lo, size }, boxes) {
   return { index: new Uint32Array(out), cells: done, spot: more(spot, S), nor: more(nor, N), lit: more(lit, L) };
 }
 
-/* lean: { col, nrm, art }, for a phone. An iPhone closes a page that takes too much memory. So the three sheets get room for that many layers at once and never move (otherwise every joined room makes three new sheets out of the old ones), whatever has reached the graphics chip is forgotten here, and the pictures of the far surroundings are kept at half size.
-   half: true makes the material sheet with the colours half as sharp, for a phone that did not manage even so. The numbers are the layers of loadRoom's own sheets and of all rooms that will be joined. After the picture is lost (webglcontextlost) such a page has to start again. */
+/* lean: { col, nrm, art, half, wants }, for a phone. An iPhone closes a page that takes too much memory, and goes down as a whole when too much is drawn in one go. So:
+   - The three sheets get room for that many layers at once and never move (otherwise every joined room makes three new sheets out of the old ones); their copies in memory are forgotten. half: the colours half as sharp. The numbers are the layers of loadRoom's own sheets and of all rooms that will be joined.
+   - A room's shapes are on the graphics chip only while wants(base, x, y) says so for the place of the camera (x east, y north; base as given to join). A room that is away is not drawn anywhere.
+   - What a room's lacquer mirrors and where the moon throws shadows in it is drawn when the room comes in for the first time, one side in a frame, and only from the shapes that are there: see `jobs`. mirror() and moonShadow() are not for such a page.
+   After the picture is lost (webglcontextlost) such a page has to start again. */
 export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024, keep = false, progress = null, without = [], cut = [], lean = null }) {
   await MeshoptDecoder.ready; const share = [0.35, 0.2, 0.22, 0.18, 0.05], done = share.map(() => 0), tell = i => x => { done[i] = x; if (progress) progress(share.reduce((a, s, k) => a + s * done[k], 0)); }, scan = async (f, i) => { return texture(renderer, basis, await grab(tex + f, tell(i), keep)); };      // the shares are about how big the five files are
   let [room, baked, col, nrm, art, skyT] = await Promise.all([read(base + 'room.bin', tell(0), keep), light ? read(`${base}light_${light}.bin`, tell(1), keep) : null, scan('col.ktx2', 2), scan('nrm.ktx2', 3), scan('art.ktx2', 4), sky ? new THREE.TextureLoader().loadAsync(base + sky) : null]);
   /* a sheet with empty places, and how layers get into it: three.js asks for one layer after the other by its place in the whole sheet, which is never in memory as a whole */
-  const halved = a => { if (lean && lean.half && a.isCompressedTexture && a.mipmaps.length > 2) { a.mipmaps.shift(); a.image.width = a.mipmaps[0].width; a.image.height = a.mipmaps[0].height; } return a; };
+  const smaller = t => { if (lean && t.isCompressedTexture && t.mipmaps.length > 2) { t.mipmaps.shift(); t.image.width = t.mipmaps[0].width; t.image.height = t.mipmaps[0].height; } return t; }, halved = a => { if (lean && lean.half && a.isCompressedTexture && a.mipmaps.length > 2) { a.mipmaps.shift(); a.image.width = a.mipmaps[0].width; a.image.height = a.mipmaps[0].height; } return a; };
   const roomy = lean && col.format !== THREE.RGBAFormat, used = {};
   const fill = (t, b, k) => {
     const n = b.image.depth || 1, at = used[k]; if (at + n > t.image.depth) throw new Error(`lean.${k} is too small: ${at + n}`); if (b.format !== t.format || b.mipmaps.length !== t.mipmaps.length || b.image.width !== t.image.width) throw new Error(`these ${k} layers do not fit the sheet they are added to`);
@@ -204,8 +207,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
     for (let i = 0; i < n; i++) t.addLayerUpdate(at + i); t.needsUpdate = true; renderer.initTexture(t); for (const m of t.mipmaps) m.data = null; b.mipmaps.length = 0; b.dispose(); used[k] = at + n;
   };
   const sheet = (a, k) => { used[k] = 0; const t = new THREE.CompressedArrayTexture(a.mipmaps.map(m => ({ data: null, width: m.width, height: m.height })), a.image.width, a.image.height, lean[k], a.format, a.type); dress(t, k); fill(t, a, k); return t; };
-  const distant = t => { if (!lean) return t; const c = renderer.capabilities, was = c.maxTextureSize; c.maxTextureSize = Math.min(2048, renderer.getContext().getParameter(3379)); t.needsUpdate = true; renderer.initTexture(t); c.maxTextureSize = was; t.source.data = null; return t; };      // 3379: MAX_TEXTURE_SIZE. Bigger pictures are made smaller by three.js on their way
-  const forget = b => { if (lean) b.onUpload(function () { this.array = null; }); return b; };
+  const distant = (t, most = 2048) => { if (!lean) return t; const c = renderer.capabilities, was = c.maxTextureSize; c.maxTextureSize = Math.min(most, renderer.getContext().getParameter(3379)); t.needsUpdate = true; renderer.initTexture(t); c.maxTextureSize = was; t.source.data = null; return t; };      // 3379: MAX_TEXTURE_SIZE. Bigger pictures are made smaller by three.js on their way
   const h = room.head, n = h.vertices, most = renderer.capabilities.getMaxAnisotropy();
   function dress(t, k) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, most); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.colorSpace = k === 'col' ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; }
   if (roomy) { col = sheet(halved(col), 'col'); nrm = sheet(nrm, 'nrm'); art = sheet(art, 'art'); } else { dress(col, 'col'); dress(nrm, 'nrm'); dress(art, 'art'); }
@@ -226,18 +228,20 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   if (h.moonDir) U.uMoonDir.value.set(...h.moonDir).normalize();      // a room that stands turned against the courtyard
   const surface = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, alphaToCoverage: h.materials.some(r => r[0][2] > 2.5) }), depthOnly = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tParts: U.tParts, tTable: { value: tTable } }, vertexShader: `${PARTS} uniform highp sampler2D tTable; in float aPart, aMat; void main(){ if (texelFetch(tTable, ivec2(0, int(mod(aMat, 256.0) + 0.5)), 0).z > 2.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } vec4 w = modelMatrix * vec4(position, 1.0); if (aPart > 0.5) { mat4 m = partAt(aPart); m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; } gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: 'layout(location = 0) out vec4 frag; void main(){ frag = vec4(1.0); }', side: THREE.DoubleSide, colorWrite: false });
   // geometry: one set of vertices for each part of the place, one draw per block of 4 x 4 m
-  const group = new THREE.Group(), blocks = [], inter = (a, k) => new THREE.InterleavedBuffer(a, k), attr = (b, k, o, u) => new THREE.InterleavedBufferAttribute(b, k, o, u);
-  function lay(file, baked, set, material, without, after = 0, cut = [], turn = false, drop = []) {                         // after: how many movable things there were before this part's own
+  const sets = [], group = new THREE.Group(), blocks = [], inter = (a, k) => new THREE.InterleavedBuffer(a, k), attr = (b, k, o, u) => new THREE.InterleavedBufferAttribute(b, k, o, u);
+  function lay(file, baked, set, material, without, after = 0, cut = [], turn = false, drop = [], where0 = '') {                         // after: how many movable things there were before this part's own
     const h = file.head, n = h.vertices; let index = new Uint32Array(h.indices), cells = h.cells; MeshoptDecoder.decodeIndexBuffer(new Uint8Array(index.buffer), h.indices, 4, file.part('idx'));
     let spot = new Uint16Array(unpack(n, 16, file.part('geo')).buffer), norA = unpack(n, 4, file.part('nor')), litA = baked ? unpack(n, 8, baked.part(set)) : new Uint8Array(n * 8).fill(90); if (turn) quarter(n, spot, norA, litA); if (without.length) leaveOut(index, spot, h, without); if (drop.length) for (let i = 0; i < index.length; i += 3) if (drop.includes(spot[index[i] * 8 + 3] % 256)) index[i + 1] = index[i + 2] = index[i]; if (after) for (let i = 7; i < spot.length; i += 8) if (spot[i]) spot[i] += after;
     if (cut.length) ({ index, cells, spot, nor: norA, lit: litA } = cutOut({ index, cells, spot, nor: norA, lit: litA, lo: h.lo, size: h.size }, cut));
     if (!baked) for (let i = 0; i < n * 8; i++) if (i % 8 > 3) litA[i] = 0;
-    const geo = forget(inter(spot, 8)), nor = forget(inter(norA, 4)), lit = forget(inter(litA, 8)), idx = forget(new THREE.BufferAttribute(index, 1)), out = [];
+    const geo = inter(spot, 8), nor = inter(norA, 4), lit = inter(litA, 8), idx = new THREE.BufferAttribute(index, 1), out = [];
     const A = { position: attr(geo, 3, 0, false), aMat: attr(geo, 1, 3, false), aUvw: attr(geo, 3, 4, false), aPart: attr(geo, 1, 7, false), aNor: attr(nor, 4, 0, true), aLight: attr(lit, 4, 0, true), aSide: attr(lit, 4, 4, true) }, place = new THREE.Matrix4().makeScale(h.size / 65535, h.size / 65535, h.size / 65535).setPosition(...h.lo);
     for (const c of cells) { if (!c.count) continue;
       const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(idx); g.setDrawRange(c.start, c.count); const box = new THREE.Box3(new THREE.Vector3(...c.min), new THREE.Vector3(...c.max)); g.boundingBox = box.clone().applyMatrix4(place.clone().invert()); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
       const m = new THREE.Mesh(g, material); m.matrixAutoUpdate = false; m.matrix.copy(place); m.onBeforeRender = (a, b, c, d, now) => { if (now === depthOnly && now.uniforms.tTable.value !== material.uniforms.tTable.value) { now.uniforms.tTable.value = material.uniforms.tTable.value; now.uniformsNeedUpdate = true; } }; Object.assign(m.userData, { box, full: [c.start, c.count], far: c.far || [c.start, c.count], plug: c.plug || false }); group.add(m); blocks.push(m); out.push(m);
     }
+    if (lean && where0) for (const b of out) b.visible = false;
+    sets.push({ base: where0, blocks: out, away: !!lean && !!where0, seen: 0 });
     return { blocks: out, place };
   }
   const first = lay(room, baked, light, surface, without, 0, cut);
@@ -254,18 +258,37 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   }
   const compare = t => { t.format = THREE.DepthFormat; t.compareFunction = THREE.LessEqualCompare; t.minFilter = t.magFilter = THREE.LinearFilter; return t; };
   const cube = new THREE.WebGLCubeRenderTarget(shadow, { generateMipmaps: false, format: THREE.RedFormat }); cube.depthTexture = compare(new THREE.CubeDepthTexture(shadow, THREE.UnsignedIntType)); U.tLamp.value = cube.depthTexture;
-  let count = 0; const drawn = [0, 0, 0, 0, 0, 0], UP = [[0, -1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, -1, 0]], eye = DIR.map(() => new THREE.PerspectiveCamera(90, 1, U.uLampClip.value.x, U.uLampClip.value.y)), v = new THREE.Vector3();
-  const lampShadow = (sides = 6, reach = 11) => { const L = U.uLamp.value, p = v.set(L.x, L.y, L.z).clone(), was = U.uLampAt.value; [0, 1, 2, 3, 4, 5].sort((a, b) => was[b].distanceToSquared(p) - was[a].distanceToSquared(p) || drawn[a] - drawn[b]).slice(0, sides).forEach(i => { const c = eye[i]; was[i].copy(p); drawn[i] = ++count; c.position.copy(p); c.up.set(...UP[i]); c.lookAt(p.x + DIR[i][0], p.y + DIR[i][1], p.z + DIR[i][2]); c.updateMatrixWorld(); depth(cube, i, c, { p, r: reach }); }); };
+  let count = 0; const jobs = [], stale = new Set(), drawn = [0, 0, 0, 0, 0, 0], UP = [[0, -1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, -1, 0]], eye = DIR.map(() => new THREE.PerspectiveCamera(90, 1, U.uLampClip.value.x, U.uLampClip.value.y)), v = new THREE.Vector3();
+  const lampShadow = (sides = 6, reach = 11) => { const L = U.uLamp.value, p = v.set(L.x, L.y, L.z).clone(), was = U.uLampAt.value; [0, 1, 2, 3, 4, 5].sort((a, b) => stale.has(b) - stale.has(a) || was[b].distanceToSquared(p) - was[a].distanceToSquared(p) || drawn[a] - drawn[b]).slice(0, sides).forEach(i => { const c = eye[i]; stale.delete(i); was[i].copy(p); drawn[i] = ++count; c.position.copy(p); c.up.set(...UP[i]); c.lookAt(p.x + DIR[i][0], p.y + DIR[i][1], p.z + DIR[i][2]); c.updateMatrixWorld(); depth(cube, i, c, { p, r: reach }); }); };
+  const dusk = lean ? new THREE.WebGLRenderTarget(4, 4, { format: THREE.RedFormat, depthTexture: compare(new THREE.DepthTexture(4, 4, THREE.UnsignedIntType)) }) : null; if (dusk) renderer.initRenderTarget(dusk);      // no moonlight yet
   // the picture for reflections, taken once from the middle of the place with your own lantern out
   const zones = [], zone = (Z, blocks, size, ground, sharp = 256) => {                                 // a room with walls of its own: what its lacquer mirrors, and where the moon throws shadows in it
     const probe = new THREE.WebGLCubeRenderTarget(sharp, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), moon = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture: compare(new THREE.DepthTexture(size, size, THREE.UnsignedIntType)) });
-    renderer.initRenderTarget(moon); Z.tMoon.value = moon.depthTexture; Z.tProbe.value = blank.texture; const z = { U: Z, blocks, probe, cam: new THREE.CubeCamera(0.1, 120, probe), moon, ground, old: false, gate: null }; zones.push(z); return z;
-  }, all = f => { const hid = blocks.filter(b => !b.visible); hid.forEach(b => { b.visible = true; }); f(); hid.forEach(b => { b.visible = false; }); }, blank = new THREE.WebGLCubeRenderTarget(1), stage = new THREE.Scene(); zone(U, first.blocks, 2048, h.moon || [[0, 2, 2], 24, 15]);      // ground: the piece of it on which the moon throws shadows: its middle, half its width and half its height as the moon sees it
+    if (lean) Z.tMoon.value = dusk.depthTexture; else { renderer.initRenderTarget(moon); Z.tMoon.value = moon.depthTexture; } Z.tProbe.value = blank.texture; const z = { U: Z, blocks, probe, cam: new THREE.CubeCamera(0.1, 120, probe), moon, ground, old: false, gate: null }; zones.push(z); return z;
+  }, all = f => { const out = lean && new Set(sets.filter(q => q.away).flatMap(q => q.blocks)), hid = blocks.filter(b => !b.visible && !(out && out.has(b))); hid.forEach(b => { b.visible = true; }); f(); hid.forEach(b => { b.visible = false; }); }, blank = new THREE.WebGLCubeRenderTarget(1), stage = new THREE.Scene(); zone(U, first.blocks, lean ? 1024 : 2048, h.moon || [[0, 2, 2], 24, 15]);      // ground: the piece of it on which the moon throws shadows: its middle, half its width and half its height as the moon sees it
   const mirror = () => { const up = group.parent, v = U.uView.value, w = U.uLamp.value.w, keep = [renderer.getRenderTarget(), renderer.autoClear]; if (!still) lampShadow(); for (const b of blocks) range(b, 'full'); for (const z of zones) z.U.tProbe.value = blank.texture; U.uView.value = 9; U.uLamp.value.w = 0; stage.add(group); renderer.autoClear = true; all(() => { for (const z of zones) { z.cam.position.copy(z.U.uProbeAt.value); z.cam.update(renderer, stage); } }); U.uView.value = v; U.uLamp.value.w = w; for (const z of zones) z.U.tProbe.value = z.probe.texture; if (up) up.add(group); else stage.remove(group); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; };
+  /* one side of what a room mirrors: from its own shapes and the sky only */
+  const side = (z, i) => {
+    const up = group.parent, v = U.uView.value, w = U.uLamp.value.w, keep = [renderer.getRenderTarget(), renderer.autoClear], was = blocks.map(b => b.visible), own = new Set(z.blocks), away = new Set(sets.filter(q => q.away).flatMap(q => q.blocks)), t = z.probe.texture, pic = z.U.tProbe.value;
+    for (const b of blocks) { b.visible = own.has(b) && !away.has(b); range(b, 'far'); } z.U.tProbe.value = blank.texture; U.uView.value = 9; U.uLamp.value.w = 0; stage.add(group); renderer.autoClear = true; if (z.cam.coordinateSystem !== renderer.coordinateSystem) { z.cam.coordinateSystem = renderer.coordinateSystem; z.cam.updateCoordinateSystem(); }
+    z.cam.position.copy(z.U.uProbeAt.value); z.cam.updateMatrixWorld(true); t.generateMipmaps = i === 5; renderer.setRenderTarget(z.probe, i); renderer.render(stage, z.cam.children[i]); renderer.setRenderTarget(keep[0]); t.generateMipmaps = true;
+    blocks.forEach((b, k) => { b.visible = was[k]; }); U.uView.value = v; U.uLamp.value.w = w; z.U.tProbe.value = i === 5 ? t : pic; if (up) up.add(group); else stage.remove(group); renderer.autoClear = keep[1];
+  };
   const moonOf = z => {
     const d = U.uMoonDir.value, [at, wide, high] = z.ground, mid = new THREE.Vector3(...at), c = new THREE.OrthographicCamera(-wide, wide, high, -high, 1, 90); c.position.copy(mid).addScaledVector(d, 45); c.lookAt(mid); c.updateMatrixWorld(); c.updateProjectionMatrix(); all(() => depth(z.moon, 0, c)); if (shade.length) { const keep = [renderer.getRenderTarget(), renderer.autoClear]; renderer.autoClear = false; renderer.setRenderTarget(z.moon); shade.forEach(q => renderer.render(q, c)); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; }
-    z.U.uMoonMatrix.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse); z.old = false;
+    z.U.tMoon.value = z.moon.depthTexture; z.U.uMoonMatrix.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse); z.old = false;
   }, moonShadow = area => { if (area) zones[0].ground = area; zones.forEach(moonOf); };
+
+  /* for a lean page: which rooms are on the graphics chip. One comes in at a time; one that nobody wants goes after three seconds. Its shapes stay in memory, so it can come back at once */
+  const first3 = 3000, attend = eye => {
+    const t = performance.now(); let came = false;
+    for (const q of sets) { if (!q.base) continue;
+      if (lean.wants(q.base, eye.x, -eye.z)) { q.seen = t; if (q.away && !came) { came = true; q.away = false; still = ''; const z = zones.find(y => y.blocks === q.blocks); if (z && !z.ready) { z.ready = true; prepare(z); } for (const y of zones) if (y.ready && y !== z && y.blocks.some(b => b.userData.box.intersectsBox(q.box ||= q.blocks.reduce((a, b) => a.union(b.userData.box), new THREE.Box3())))) { y.old = moonOld = true; } } }
+      else if (!q.away && t - q.seen > first3) { q.away = true; still = ''; for (const b of q.blocks) b.geometry.dispose(); }
+    }
+    for (const q of sets) if (q.away) for (const b of q.blocks) b.visible = false;
+    if (!came && jobs.length && !stale.size) jobs.shift()();
+  }, prepare = z => { jobs.push(() => moonOf(z)); for (let i = 0; i < 6; i++) jobs.push(() => side(z, i)); };
 
   // another part of the same place, such as the garden behind the walls of the courtyard: made from the same material sheets, lit by the same lamps, drawn by the same shader
   // A room with things and materials of its own, in the same axes, is joined the same way (the Ancestral Hall). add: the folder of its texture layers (layers.json: shared, how many layers at the start of its numbering are the first ones here); its things then answer to part(), set() and pick() like all others.
@@ -279,9 +302,9 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
     const Z = { ...U, tTable: { value: table }, uUv: { value: H.uv }, uLightScale: { value: more.head.scale } }, room = !!H.probe; if (room) Object.assign(Z, { tProbe: { value: null }, tMoon: { value: null }, uMoonMatrix: { value: new THREE.Matrix4() }, uProbeAt: { value: new THREE.Vector3(...H.probe) }, uBoxLo: { value: new THREE.Vector3(...H.box[0]) }, uBoxHi: { value: new THREE.Vector3(...H.box[1]) } });
     const own = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: Z, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, alphaToCoverage: mats.some(r => r[2] > 2.5) }); joined.push(table, own); still = '';
     const list = H.things || []; if (list.length) { parts.push(...list); U.tParts.value = rows(); }
-    const laid = lay({ ...file, head: H, part: k => file.part(k) }, more, set, own, without, after, cut, turn, drop), z = room ? zone(Z, laid.blocks, moonSize, H.moon, sharp) : null; if (z) z.area = area; if (!room) zones[0].blocks.push(...laid.blocks); if (list.length) stir(list, after, laid, z || zones[0]); if (z) z.gate = gate;
+    const laid = lay({ ...file, head: H, part: k => file.part(k) }, more, set, own, without, after, cut, turn, drop, base), z = room ? zone(Z, laid.blocks, lean ? 512 : moonSize, H.moon, sharp) : null; if (z) z.area = area; if (!room) zones[0].blocks.push(...laid.blocks); if (list.length) stir(list, after, laid, z || zones[0]); if (z) z.gate = gate;
     if (opens) for (const b of older) if (b.userData.plug === opens && b.parent) { blocks.splice(blocks.indexOf(b), 1); group.remove(b); for (const q of zones) if (q.blocks.includes(b)) q.blocks.splice(q.blocks.indexOf(b), 1); }
-    if (far) { far.flipY = false; far.wrapS = THREE.RepeatWrapping; far.colorSpace = THREE.NoColorSpace; far.anisotropy = 2; distant(far); joined.push(far); beyond.push({ gate, t: far, at: new THREE.Vector3(...sky.at), top: sky.top || 1, far: sky.far || 45 }); }
+    if (far) { far.flipY = false; far.wrapS = THREE.RepeatWrapping; far.colorSpace = THREE.NoColorSpace; far.anisotropy = 2; distant(far, 1024); joined.push(far); beyond.push({ gate, t: far, at: new THREE.Vector3(...sky.at), top: sky.top || 1, far: sky.far || 45 }); }
     return z || laid;
   }
   // a quarter turn, so that what looked north looks east: x becomes -z, z becomes x
@@ -325,14 +348,14 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
 
   // the far surroundings from more than one place: [{ url, at: [x, y, z], top }], top: how bright the picture's brightest part is. The two nearest are mixed; the first is what loadRoom got as `sky`
   const views = []; async function surroundings(list, far = 45) {
-    U.uSkyFar.value = far; for (const v of list) { const t = await new THREE.TextureLoader().loadAsync(v.url); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 2; distant(t); views.push({ ...v, t, at: new THREE.Vector3(...v.at) }); joined.push(t); }
+    U.uSkyFar.value = far; for (const v of list) { const t = await new THREE.TextureLoader().loadAsync(v.url); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 2; distant(t, views.length ? 1024 : 2048); views.push({ ...v, t, at: new THREE.Vector3(...v.at) }); joined.push(t); }
     const look = p => { const q = views.map(v => ({ v, d: Math.hypot(v.at.x - p.x, v.at.z - p.z) })).sort((a, b) => a.d - b.d), [a, b] = q; U.tSky.value = a.v.t; U.uSkyAt.value.copy(a.v.at); U.uSkyTop.value.x = a.v.top; if (!b) return; U.tSky2.value = b.v.t; U.uSkyAt2.value.copy(b.v.at); U.uSkyTop.value.y = b.v.top; const k = Math.min(1, Math.max(0, (a.d / (a.d + b.d) - 0.36) / 0.14)); U.uSkyMix.value = 0.5 * k * k * (3 - 2 * k); };
     before.unshift(camera => look(camera.position)); look(U.uProbeAt.value); if (lean) { const old = S; S = views[0].t; if (U.tSky2.value === old) U.tSky2.value = S; old.dispose(); }      // the first picture is never looked at again
   }
   const joined = [];
 
   // what is under this point of the picture? x, y from -1 to 1. Gives the part (null: the room itself) and how far away it is
-  const ids = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tParts: U.tParts }, vertexShader: `${PARTS} in float aPart; flat out float vId; out vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); if (aPart > 0.5) { mat4 m = partAt(aPart); m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; } vId = aPart; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: 'flat in float vId; in vec3 vP; layout(location = 0) out vec4 frag; void main(){ float d = clamp(distance(vP, cameraPosition) / 25.0, 0.0, 0.999) * 255.0; frag = vec4(mod(vId, 256.0) / 255.0, floor(vId / 256.0) / 255.0, floor(d) / 255.0, fract(d)); }', side: THREE.DoubleSide }), dot = new THREE.WebGLRenderTarget(1, 1), four = new Uint8Array(4);
+  const ids = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tParts: U.tParts }, vertexShader: `${PARTS} in float aPart; out float vId0; out vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); if (aPart > 0.5) { mat4 m = partAt(aPart); m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; } vId0 = aPart; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: 'in float vId0; in vec3 vP; layout(location = 0) out vec4 frag; void main(){ float vId = floor(vId0 + 0.5); float d = clamp(distance(vP, cameraPosition) / 25.0, 0.0, 0.999) * 255.0; frag = vec4(mod(vId, 256.0) / 255.0, floor(vId / 256.0) / 255.0, floor(d) / 255.0, fract(d)); }', side: THREE.DoubleSide }), dot = new THREE.WebGLRenderTarget(1, 1), four = new Uint8Array(4);
   const pick = (camera, x, y) => {
     const up = group.parent, sc = pick.scene || (pick.scene = new THREE.Scene()), keep = [renderer.getRenderTarget(), renderer.autoClear], K = 4096, aspect = camera.aspect, wide = Math.round(K * aspect); camera.setViewOffset(wide, K, Math.floor((x + 1) / 2 * wide), Math.floor((1 - y) / 2 * K), 1, 1); for (const a of airy) a.visible = false; sc.overrideMaterial = ids; sc.add(group); renderer.autoClear = true; renderer.setRenderTarget(dot); renderer.render(sc, camera); renderer.readRenderTargetPixels(dot, 0, 0, 1, 1, four);      // three.js takes the aspect from these numbers
     camera.aspect = aspect; camera.clearViewOffset(); if (up) up.add(group); else sc.remove(group); for (const a of airy) a.visible = true; renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; const id = four[0] + four[1] * 256, spec = parts[id - 1]; return { part: spec ? byId.get(spec.id) : null, far: (four[2] + four[3] / 255) / 255 * 25 };
@@ -365,15 +388,19 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   return { group, blocks, uniforms: U, parts: byId, part: id => byId.get(id), states, set, step(ms) { for (const p of going) if (!p.step(ms)) going.delete(p); if (!moonOld || U.uMoonColor.value.b <= 0) return; moonOld = false; let one = false; for (const z of zones) if (z.old) { moonOld = true; z.wait = (z.wait || 0) - ms; if (!one && z.wait <= 0 && z.blocks.some(b => b.visible)) { one = true; z.wait = 150; moonOf(z); } } }, casters, airy, shade, before, zones, sights, behind,
     // the numbers of the room this place is in (its moon, its reflections), for people who stand there: x as in the room's axes
     here(x, y = 0) { let z = zones[0], small = Infinity; for (const q of zones) { if (q.gate && x > q.gate.x) z = q; if (q.area) { const [a, b, c, d] = q.area, w = (c - a) * (d - b); if (x > a && x < c && y > b && y < d && w < small) { z = q; small = w; } } } return z.U; },      // the room round this place on the plan (x east, y north)
-    renderer, surface, mirror, moonShadow, lampShadow, join, surroundings, pick, head: h,
+    renderer, surface, mirror, moonShadow, lampShadow, join, smaller, sets, lean, get waiting() { return jobs.length; },
+    /* a lean page: the first room's own reflections and shadows. ground: as in moonShadow() */
+    prepare(ground) { if (ground) { zones[0].ground = ground; zones[0].old = moonOld = true; } if (!zones[0].ready) { zones[0].ready = true; prepare(zones[0]); } },
+     surroundings, pick, head: h,
     // the lanterns of the others: up to four of { x, y, z, w } (w = strength, 0 = out), as in LIGHT.lamp of the game
     others(list) { U.uMore.value.forEach((m, i) => { const l = list[i]; if (l) m.set(l.x, l.y, l.z, l.w); else m.w = 0; }); },
     // a glowing sheet, for example the paper screen of the shadow play. at: its middle; w, h: its size; color: [r, g, b], how bright one patch of it is; turn: radians round the vertical. shade 0..1: the shadows of `uLamp` are used for it as well, for a scene in which the lantern hangs in the middle of the sheet. pane(null) puts it out
     pane(o) { if (!o) { U.uPaneColor.value.setRGB(0, 0, 0); return; } const { at, w, h, color, turn = 0, shade = 0 } = o; U.uPaneAt.value.set(...at); U.uPaneX.value.set(Math.cos(turn) * w / 2, 0, -Math.sin(turn) * w / 2); U.uPaneY.value.set(0, h / 2, 0); U.uPaneColor.value.setRGB(...color); U.uPaneShade.value = shade; },
     // call this before drawing each frame. `sides`: how many of the six sides of the lantern's shadow to draw anew this time (2 is enough on a phone); blocks further than `near` metres are drawn in their rougher version
     update(camera = null, { sides = 6, near = 9 } = {}) {
-      const L = U.uLamp.value, p = v.set(L.x, L.y, L.z); if (!still) { lampShadow(); still = 'yes'; } else if (L.w > 0 && (casters.length || U.uLampAt.value.some(a => a.distanceToSquared(p) > 2.5e-5))) lampShadow(sides);
-      if (camera) { for (const f of before) f(camera); hide(camera.getWorldPosition(eyeAt)); }
+      const L = U.uLamp.value, p = v.set(L.x, L.y, L.z); if (lean) { if (!still) { for (let i = 0; i < 6; i++) stale.add(i); still = 'yes'; } sides = jobs.length && !stale.size ? 1 : Math.min(sides, 2); }      // never many redraws in one picture on a phone
+      if (!still) { lampShadow(); still = 'yes'; } else if (stale.size || L.w > 0 && (casters.length || U.uLampAt.value.some(a => a.distanceToSquared(p) > 2.5e-5))) lampShadow(sides);
+      if (camera) { for (const f of before) f(camera); hide(camera.getWorldPosition(eyeAt)); if (lean) attend(eyeAt); }
       for (const b of blocks) range(b, camera && b.userData.box.distanceToPoint(camera.position) > near ? 'far' : 'full');
     },
     dispose() { joined.forEach(t => t.dispose()); for (const z of zones) { z.moon.dispose(); z.probe.dispose(); } for (const t of [col, nrm, art, ...sheets, tTable, tParts, S, cube, blank, dot]) t.dispose(); ids.dispose(); blocks.forEach(b => b.geometry.dispose()); surface.dispose(); depthOnly.dispose(); shape.dispose(); } };
