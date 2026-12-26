@@ -48,6 +48,7 @@ Both with all textures: about 4 MB. The live rooms ask for about 25,000 triangle
 ### What a figure answers to
 
 - A friend: `move(x, y, a)`, `tup` 0 or 1 (lantern held up), `lit`, `walk` 0 to 1, `slot` (its lamp in `LIGHT.lamp`), `on`, `fresh`, `sc` (its scene), `dress(name, color)`, `step(dt, t, floorZ, eye)`, `hide()`.
+- `solid(x, y)`: give it `H.solid`, and the lantern keeps out of walls (Winner's side, 26 December 2026, with Winner's yes). When something is close in front, the shoulders turn back and the rod swings to the right, or across the body where there is no room beside it. The face stays where it looks, and the figure is drawn with the same triangles as before. The five ways to hold it are `WAYS` in `src/hold.js`; the rest is a few lines in `step()` and `hold()` of `src/people.js`. Without it a figure holds the lantern as before.
 - `unmask(k, bare)`: the head falls and the body stays standing. `k` from 0 to 1 is the fall, `bare = true` shows the body without a head, name or color, `unmask(0)` puts everything back.
 - Still to come with the full set: the front row, `turn(k, eye)`, and the sleeve. Both are still the old ones in `cast.js`.
 - The puppets on the cloth stay exactly as they are (Caleb).

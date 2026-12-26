@@ -1,6 +1,6 @@
 # Current stage
 
-Last updated: 25 December 2026.
+Last updated: 26 December 2026.
 
 ## What works
 
@@ -19,13 +19,49 @@ On `claude/project-thread-hbl56k`, not merged and not on the test site yet: **on
 - Caleb's characters (421293e) are merged there: outfits with two headdresses, up to eight players, the new walk and the catch.
 - **The end has changed (Winner, 25 December, 23:29): "Trust or Mistrust" 信不信 replaces "Hold the Bar".** Everybody secretly trusts one player, mistrusts one, or goes alone. That decides how hard the last trial with the ghost is. Sabotage now leaves evidence: wet footprints, a sound, and from five players a torn thread or a bit of a headdress that fits two or more people. Built in commit da68072, with the eight better stories and 39 clearer lines from round four. Nine whole nights went through on a simulated phone, with 2, 4 and 8 players and nine different endings. In the simulation about 80 of 100 humans and 46 of 100 converted get home; the table is in `one-long-night.md` there. Not tried on a real phone.
 - **Works on a real iPhone 15 (26 December).** b5c1698 ran through the check page (45 to 59 pictures a second in all eight rooms) and through a first short game with two players, over the bridge, without a crash. The iPhone 18 Pro, which crashed with the older versions, has not been tried again, and no whole night has been played on real phones. What was wrong before and the rules for new rooms are in `ROOMS.md` ("Memory and big redraws"). `/games/toomany/?check` tries a phone, one room per tap.
-- **Newest commit: f631953 (Winner's side, 26 December).** It is f9ce7df (below) with 989f24f from `ag/round-eleven-characters` merged, so the figure in the scene "turned" no longer trembles, and at the end of the night the choice begins once everybody stands at the gate. `tools/toomany-newcomer.js` is a test bench to play with pictures and commands on a computer without a graphics chip.
+- **Newest commit: 10ded22 (Winner's side, 26 December).** What Winner found in the first whole night of two players on real phones is built in. Details in `one-long-night.md` on that branch, from "The gate" on.
+  - **The end has new rules** (Winner, 26 December, 19:00 to 19:12). Whoever has not finished at the last bell loses at once. The choices and all results stay secret until everybody is done, and each result follows only from one's own choice. Trusting a human or seeing through a converted player: you walk out. Trusting a converted one: 8 seconds of holding still. Going alone: 11. Mistrusting a human: 15. A converted player whom anybody mistrusts loses.
+  - **Six punishments** for whoever loses, about 40 seconds on their phone only.
+  - **A new last page:** everybody is unmasked one by one, then a page to browse, which each phone keeps for a day.
+  - **Settings** (brightness, how fast the view turns, sound), **the map and a notebook** as two buttons that are always there, five fires that relight a lantern, and far fewer scares.
+  - **Clipping** is mostly gone, see "Clipping" below.
+  - Checked: rule tests, all eleven endings and one whole night with four players on a simulated phone, three of the six punishments in a really lost night, and the memory (208 MB on the graphics chip, about as before). Not tried on a real phone yet.
+- **Before it: f631953 (26 December).** It is f9ce7df (below) with 989f24f from `ag/round-eleven-characters` merged, so the figure in the scene "turned" no longer trembles, and at the end of the night the choice begins once everybody stands at the gate. `tools/toomany-newcomer.js` is a test bench to play with pictures and commands on a computer without a graphics chip.
 - **f9ce7df.** After the film the players wake up in different rooms and find one of ten tasks by a clue. New as well: letters and notes, a choice at the end of each task, a second story (the melon seeds), scares and finds in every room, a darker night with a stronger lantern. A whole night with four players went through on a simulated phone, without the melon seeds; those were tried in a shorter run. Graphics memory is at the level of the version that ran on an iPhone 15 (b5c1698); this one has not run on a real phone yet. **For Caleb's side:** `src/caught.js` has changed: there are now three ways of being caught, which Winner chose. The figures themselves are as they were.
 - **Before it: 28fd4e0 (26 December).** Three more rooms: the Counting House (second watch), the cellar under the stage (second watch, through a trapdoor) and the Apothecary (third watch), with three errands each. See "The three rooms of 26 December" in `one-long-night.md`. The tunnel from the Apothecary to the grotto is barred. The whole night was run on a simulated phone with the first two rooms joined (Counting House and Apothecary); the cellar was tried there by itself.
 - **Before it: 71541bc (26 December).** Longer nights: five errands instead of three in the second and third watch, about 12 to 14 minutes of searching instead of 9 to 10 (16 to 19 on a first night). Whoever lights a friend's quiet step does their own next one in 3 seconds. A call that no friend answers in 30 seconds brings the ghost. Every errand is answered by a sound or a movement. On the first night three pictures after the film tell the rules. The last page has a closing sentence for each story. The new look of all screens is in it too. In the simulation about 79 of 100 humans and 48 of 100 converted get home. Not tried on a real phone.
 - **For Caleb's side, about the characters:** the gate uses your figures as they are: `slip()` when a veil is pulled off a converted player, `tup` for the offered hand, and `hats` and colours for the evidence. No character file was changed.
 - Not tried on a real phone. About 60 MB in all, most of it loaded while people already walk. Memory is the main risk.
 - **For Caleb's side:** no character file was changed. In `src/main.js`, `frame()` also makes a living flame tremble, and there is a figure for every other player, up to seven; the ghost has the last lamp (`LAMPS - 1`). The films show three friends at most.
+
+## Clipping: what was done, and how to check it
+
+On `claude/project-thread-yusqpb`, 26 December 2026, by Winner's thread "Get rid of the clipping". Not on the test site yet, **not tried on a real phone**.
+
+**The check.** Run it after every new room, and after doors or furniture move. It takes about a minute, needs Playwright, and uses geometry only, no pictures:
+
+```bash
+(cd games/toomany && npm i && npm run build)
+NODE_PATH=$(npm root -g) node tools/toomany-clipping.js --list=20
+```
+
+It loads the game, stands on every 10 cm of the ground in all rooms, and lists where a body or the eyes are inside something, with the name of the thing. With `--shapes=FILE` it keeps the rooms' shapes in that file, so that the next run takes seconds; delete the file when a model has changed.
+
+**The repair.** `--fix` (several minutes) adds circles that nobody can walk into to `experiments/manor-stage-3d/solid.json`, and never where they would shut the way to a task, a paper, a waking place or a corner of the ghost. `tools/toomany-ground.js` copies them into the walk files and `ground.js`, so they hold for players and ghost alike. Then build, and run the tests. To take a circle away, delete its line in `solid.json` and run `node tools/toomany-ground.js`.
+
+| | Before | Now |
+| --- | --- | --- |
+| Points of the ground where the body is inside something | 1,720 (2.0%) | 448 (0.6%) |
+| Of those, with the eyes inside it | 1,081 | 277 |
+| Separate spots | 92 | 52 |
+| Your own lantern behind something, of all ways to stand and look | 9.6% | 0.9% |
+| A friend's lantern, the same way | 8.2% | 2.5% |
+
+- **Solid now:** open door leaves, stools, jars, hanging lanterns, where there is room.
+- **Your own lantern** is drawn nearer to the eye and smaller by as much when something is close: it looks the same and does not sink in (`handLantern()` in `src/main.js`, `H.solid()` in `src/house.js`). Its light stays where it was.
+- **Friends' lanterns, in Caleb's files:** `src/people.js` changed, `src/hold.js` is new. See `solid(x, y)` in [characters.md](characters.md).
+- **Left on purpose** (Winner, 26 December): the 52 spots, mostly narrow doorways and a few stools, where more would shut the way.
+- **Not looked at by the check:** players walking through each other, and robes and hair against their own body.
 
 ## On the test site
 
@@ -112,6 +148,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 26 December 2026, Winner's side, `claude/project-thread-hbl56k` (10ded22): **the version after the first real night.** New rules for the end, six punishments, the new last page, settings, notebook, five fires, fewer scares, and the repairs against clipping, merged from the threads `7sva6r`, `quarkz` and `yusqpb`. Tested as written under "The long night" above.
 - 2026-12-26, characters thread, `ag/round-eleven-characters` (989f24f, on top of f9ce7df): **the ghost no longer trembles while its back is turned** in the catch scene `turned`. One fix in `src/people.js`: a figure that is put somewhere in every frame keeps its stance; every new appearance still gets a new one. Winner's side merges it. Tested: walking, standing and the other two catches come out exactly as before, the rule, task, word, scare and position tests, a whole night with three players in a simulated phone (nobody was caught in it). **Not tested:** a real phone.
 - 26 December 2026, `claude/project-thread-8shasj` (a751836): the melon seeds have the choice before the last step of each task (`ask_`, `pick_`, `tip_` in `docs/manor-horror/task-pool/melon_seeds.game.js`). Texts only, not tried in the game.
 - 26 December 2026, `claude/project-thread-8shasj` (7d5d982): the melon seeds have their ten last moments as cues (`docs/manor-horror/task-pool/melon_seeds.answers.json`) and six papers to read (`melon_seeds.game.js`). With them in a scratch copy of `claude/project-thread-3j2m1a`, all 14 tests of `test-tasks.js` pass. Not seen and not heard in the game yet.
