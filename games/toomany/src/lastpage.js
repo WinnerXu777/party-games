@@ -19,7 +19,7 @@ export function people(d, t) {
   const r = d.r, name = i => d.names[i];
   return d.names.map((nm, i) => {
     const caught = r.story.find(x => x.k === 'caught' && x.seat === i), last = r.story.filter(x => x.k === 'ready' && x.seat === i).pop(), dead = r.haunted.includes(i), c = r.choice[i], how = r.how[i], ms = r.trial[i], by = d.names.map((_, j) => j).filter(j => r.choice[j] && r.choice[j].seat === i && !r.choice[j].trust);
-    const choice = d.away[i] ? t('lp_left') : how === 'late' ? t('lp_never') : !c ? t('lp_none') : c.seat < 0 ? t('lp_alone') : t(r.haunted.includes(c.seat) ? (c.trust ? 'lp_trust_dead' : 'lp_mistrust_dead') : c.trust ? 'lp_trust_human' : 'lp_mistrust_human', { a: name(c.seat) });
+    const choice = d.away[i] ? t('lp_left') : how === 'late' ? t('lp_never') : !c ? t(how === 'tasks' ? 'lp_empty_gate' : 'lp_none') : c.seat < 0 ? t('lp_alone') : t(r.haunted.includes(c.seat) ? (c.trust ? 'lp_trust_dead' : 'lp_mistrust_dead') : c.trust ? 'lp_trust_human' : 'lp_mistrust_human', { a: name(c.seat) });
     const test = ms ? t(ms <= 4000 ? 'lp_test_easy' : ms <= 8500 ? 'lp_test_short' : ms <= 12000 ? 'lp_test_hard' : 'lp_test_worst') + t(r.held[i] ? 'lp_held' : 'lp_moved') : '';
     const end = d.away[i] ? '' : test || (how === 'spotted' ? t('lp_seen', { a: by.map(name).join(t('lp_and')) }) : how === 'misled' ? t('lp_misled') : how === 'late' ? t('lp_late') : how === 'tasks' ? t('lp_nobody') : t('lp_straight'));
     return { i, name: nm, away: d.away[i], dead, from: dead && caught ? caught.t : null, ready: r.ready.includes(i) && last ? last.t : r.ready.includes(i) ? -1 : null, out: r.out[i], how, c, choice, end, by };
