@@ -20,14 +20,20 @@ export function createMinimap({ button, H, K, t, onSize }) {
     g.fillStyle = color; g.strokeStyle = '#fff6e0'; g.lineWidth = 1.5 * s; g.beginPath(); g.arc(x, y, 4.2 * s, 0, TAU); g.fill(); g.stroke();
   }
   function word(text, x, y, size, color) { g.font = `600 ${size}px "Crimson Pro", "Noto Serif SC", serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const w = g.measureText(text).width / 2 + 3; x = Math.max(w, Math.min(canvas.clientWidth - w, x)); g.lineWidth = 3; g.strokeStyle = 'rgba(10,6,7,.85)'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); }
+  /* a name on the big map: moved up or down until it lies on no other one */
+  let names = []; function label(text, x, y, color) {
+    g.font = '600 15px "Crimson Pro", "Noto Serif SC", serif'; const w = g.measureText(text).width / 2 + 4; x = Math.max(w, Math.min(canvas.clientWidth - w, x)); const free = y => y > 8 && y < canvas.clientHeight - 8 && !names.some(q => Math.abs(q.x - x) < q.w + w && Math.abs(q.y - y) < 17);
+    const at = [0, 1, -1, 2, -2, 3, -3, 4, -4].map(k => y + k * 9).find(free); if (at === undefined) return; names.push({ x, y: at, w }); word(text, x, at, 15, color);
+  }
   return {
     get big() { return big; }, setBig,
-    /* me: { x, y, a }, region: where I am, asks: [{ x, y, region, name, color }], gate: the way out is wanted now */
-    step(now, { me, region, asks, gate }) {
+    /* me: { x, y, a }, region: where I am, asks: [{ x, y, region, name, color }], gate: the way out is wanted now, fires: [{ x, y }], where a dark lantern can be lit again, open: whether one can go into a region yet */
+    step(now, { me, region, asks, gate, fires = [], open = () => true }) {
       if (now - drawnAt < 60) return; drawnAt = now; const f = floor(region), W = canvas.clientWidth, Hh = canvas.clientHeight; if (!f || !W) return; const dpr = Math.min(3, window.devicePixelRatio || 1), pw = Math.round(W * dpr), ph = Math.round(Hh * dpr); if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh); const k = Math.min(W / f.w, Hh / f.h), ox = (W - f.w * k) / 2, oy = (Hh - f.h * k) / 2, X = x => ox + (x - f.b[0]) * k, Y = y => oy + (f.b[3] - y) * k, s = big ? 1.5 : 1; g.imageSmoothingQuality = 'high'; g.drawImage(f.c, ox, oy, f.w * k, f.h * k);
-      if (big) for (const [id, b] of K.REGIONS[region].areas || []) { const x = X((Math.max(b[0], f.b[0]) + Math.min(b[2], f.b[2])) / 2), y = Y((Math.max(b[1], f.b[1]) + Math.min(b[3], f.b[3])) / 2); if (!asks.some(a => a.region === region && Math.abs(X(a.x) - x) < 70 && Math.abs(Y(a.y) - 9 - y) < 24)) word(t('area_' + id), x, y, 15, '#f1e8d8'); }      // a place where somebody calls is more important than its name
-      if (gate) mark(X(gate.x), Y(gate.y), GOLD, now, s);
+      names = []; if (big) for (const [to, dx, dy] of K.REGIONS[region].doors) if (open(to)) { const x = X(dx), y = Y(dy); g.fillStyle = GOLD; g.beginPath(); g.arc(x, y, 3.5, 0, TAU); g.fill(); label('→ ' + t(to === 'stage' ? 'area_stage' : 'area_' + to), x, y + (y > Hh / 2 ? -14 : 14), GOLD); }      // the ways out, with where they lead: a task may name a place that is not on this map
+      if (big) for (const [id, b] of K.REGIONS[region].areas || []) { const x = X((Math.max(b[0], f.b[0]) + Math.min(b[2], f.b[2])) / 2), y = Y((Math.max(b[1], f.b[1]) + Math.min(b[3], f.b[3])) / 2); if (!asks.some(a => a.region === region && Math.abs(X(a.x) - x) < 70 && Math.abs(Y(a.y) - 9 - y) < 24)) label(t('area_' + id), x, y, '#f1e8d8'); }      // a place where somebody calls is more important than its name
+      for (const f of fires) mark(X(f.x), Y(f.y), '#ff8a3c', now, s); if (gate) mark(X(gate.x), Y(gate.y), GOLD, now, s);
       for (const a of asks) { const d = a.region === region ? a : K.door(region, a.region); if (!d) continue; const x = X(d.x), y = Y(d.y); mark(x, y, a.color, now, s); if (big) word(a.region === region ? a.name : a.name + ' · ' + t('area_' + a.region), x, y - 17, 15, a.color); }
       g.save(); g.translate(X(me.x), Y(me.y)); g.rotate(me.a); g.scale(s, s);                    // you: an arrow that looks where you look, with a little light before it
       const l = g.createRadialGradient(0, 0, 1, 0, 0, 17); l.addColorStop(0, 'rgba(255,225,160,.75)'); l.addColorStop(1, 'rgba(255,225,160,0)'); g.fillStyle = l; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 17, -Math.PI / 2 - 0.6, -Math.PI / 2 + 0.6); g.fill();
