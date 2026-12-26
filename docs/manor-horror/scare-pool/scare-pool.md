@@ -138,7 +138,72 @@
 - **Why it frightens:** Something just pulled the attic lid shut from the inside—trapping whatever is up there with you below.
 - **Muted / Shocks off:** *Muted:* The open ceiling hatch visibly slams shut overhead while your lantern drops dim. · *Shocks off (`soft`):* No heavy `knock` or `fright`; a quiet wooden `lid` sound closes the hatch slowly with a soft lantern dip.
 
+## 3. Rockery Grotto 假山洞 (8 scares)
+
+- **Where one comes in:** From the Ancestral Hall's east lane into `forecourt` (x 48.3, y 8.5), or up the stone stair from the Apothecary (x 49.7, y 10.5).
+- **What one looks at:** The black underground cave pond (`cave`) with its moored boat (`grotto.boat`, `grotto.hat`, `grotto.riverLamp1..6`), the stone Go table (`grotto.table`, `grotto.goBoard`, `grotto.mask`), the blank tablet (`grotto.tablet`), and down the narrow rock `passage` to the stone chimes (`grotto.chime1..5`, `grotto.mallet`) and hidden `dressing` alcove (`grotto.mirror`, `grotto.makeupBox`, `grotto.script`, `grotto.robe`).
+- **What one has at one's back:** The damp rock walls with unlit lamps (`grotto.lamp1..8`), the deep dark `cleft`, trailing roots, and the black pond water behind your heels.
+- **Unused movable parts tapped here:** `grotto.makeupBox` (`open`→`shut`) + `grotto.brush`, `grotto.hat` + `grotto.boatSeat`, `grotto.script` + `grotto.trayRouge`, `grotto.riverLamp1..6` (`lit`/`out`), `grotto.mallet`, `grotto.robe.sleeveLeft`, `grotto.mask` (`broken`), `grotto.mirror` (`broken`).
+
+### `grotto.makeup_box_shuts` — Makeup box closes 合上的脂粉盒 (`quiet`)
+
+- **What happens:** 你刚背对暗间妆台，敞着的脂粉盒盖轻轻合上，画眉笔也没了踪影。 / The moment you turn away in the hidden dressing alcove, the open makeup box closes neatly and the paint brush disappears.
+- **See & hear:** Behind your back in the hidden dressing room, the open lacquer makeup box snaps neatly shut and the eyebrow brush disappears from the table. Somebody just finished putting on a face.
+- **What sets it off:** Area `dressing`, within 3 m of `grotto.makeupBox`, back turned. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** Intimate sign that the alcove was occupied only a heartbeat before you walked in.
+
+### `grotto.boat_hat_gone` — Missing boatman's hat 不见的竹斗笠 (`quiet`) **[BEST]**
+
+- **What happens:** 背过身再看暗河小船，船舱里那顶竹斗笠凭空不见了，船板轻轻一沉。 / When you look back at the cave boat, the wide bamboo hat inside has vanished and the seat plank settles softly.
+- **See & hear:** A soft dry rustle and faint wood creak sound from the dark cave pond; turning back, the wide bamboo hat that lay in the boat is gone while the boat seat settles slightly.
+- **What sets it off:** Area `cave`, within 4 m of `grotto.hat`, back turned. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Uses the iconic wide bamboo hat without showing a single figure—where did the hat go?
+
+### `grotto.tidied_script` — Script offered to you 推到手边的戏本 (`quiet`)
+
+- **What happens:** 你盯着妆台时，旧戏本自己往你手边滑近两寸，胭脂碟排得整整齐齐。 / As you look at the dressing table, the opera script glides two inches closer while the rouge dish aligns neatly beside it.
+- **See & hear:** As you look at the dressing table, the yellowed script glides two inches closer to your hand and the rouge dish taps into line beside it. Everything waits politely for you to read your part.
+- **What sets it off:** Area `dressing`, within 2.8 m of `grotto.script`, looking at it. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** Polite hospitality from an unseen stagehand inside a secret cave room.
+
+### `grotto.river_lamps_chain` — Six river lamps light up 依次点亮的六盏河灯 (`alone`)
+
+- **What happens:** 只在你眼里，暗河上六盏河灯顺着水流一盏接一盏自己亮起，又齐齐熄灭。 / Only on your phone, all six dark river lamps ignite one after another across the cave water, then snuff out together.
+- **See & hear:** With two soft wick puffs, all six unlit river lamps ignite one by one across the black cave pond leading toward the dark cleft, then snuff out together—while your friend sees only dark water.
+- **What sets it off:** Area `cave`, within 5 m of `grotto.riverLamp1`, looking at it, with a friend in the room. Lasts 7.0 s; afterwards: `home`.
+- **Why it frightens:** Eerie beauty that makes two friends standing side by side argue over whether the water just lit up.
+
+### `grotto.mallet_missing` — Stolen chime mallet 背后不见的磬槌 (`alone`)
+
+- **What happens:** 只在你眼里，石磬架旁的木槌悄声不见了，像有人就在你背后拿在了手里。 / On your phone alone, the stone-chime mallet vanishes behind you with a faint tap—while your friend still sees it lying there.
+- **See & hear:** A soft wood click sounds right behind your shoulder in the narrow chime passage, and the wooden striker vanishes from the rack—yet your friend still sees it sitting there.
+- **What sets it off:** Area `passage`, within 3.5 m of `grotto.mallet`, back turned, with a friend in the room. Lasts 4.5 s; afterwards: `stay`.
+- **Why it frightens:** If the mallet is gone right behind your neck, someone is holding it.
+
+### `grotto.robe_sleeve_reaches` — Reaching silk sleeve 抬起的旧戏袍袖 (`alone`) **[WEAKEST]**
+
+- **What happens:** 狭窄暗间里，挂着的旧戏袍左袖悄悄朝你肩头抬起，回头便定在半空。 / In the narrow alcove, the left sleeve of the hanging robe lifts quietly toward your shoulder and freezes when you turn.
+- **See & hear:** Dry silk stirs right behind your collar in the tight dressing alcove; turning round, the hanging robe's left sleeve sits raised slightly toward you. Slightly softer because sleeve movement echoes backstage.
+- **What sets it off:** Area `dressing`, within 2.8 m of `grotto.robe`, back turned. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Claustrophobic proximity in the smallest alcove in the manor.
+
+### `grotto.mask_shatters` — Shattered opera mask 炸裂的白面具 (`loud`)
+
+- **What happens:** 石棋桌旁的白戏面具在你身后啪地裂成五瓣，寒声回荡洞壁。 / Behind you beside the stone Go table, the white opera mask bursts loudly into five jagged pieces.
+- **See & hear:** After a sudden hush, the actor's white mask beside the Go table explodes into five sharp shards behind your back with a fright sting as your lantern dips.
+- **What sets it off:** Area `cave`, within 3.5 m of `grotto.mask`, back turned. Lasts 7.0 s; afterwards: `stay`.
+- **Why it frightens:** The nameless face breaking behind you reverberates through the stone cave.
+- **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the intact white mask visibly breaks into five shards beside the board. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry crack (`clap`), gentler lantern dip, and the mask lies broken.
+
+### `grotto.mirror_cracks` — Splitting alcove mirror 眼前崩裂的暗镜 (`loud`)
+
+- **What happens:** 你正照向暗间妆镜，镜面猛地在眼前崩成七块碎裂。 / As you gaze at the dressing alcove mirror, its face splits violently into seven shards right before your eyes.
+- **See & hear:** Looking into the dressing alcove mirror, a sudden hush breaks into violent glass shattering and a fright sting as the face splits into seven jagged pieces right before your eyes.
+- **What sets it off:** Area `dressing`, within 2.8 m of `grotto.mirror`, looking at it. Lasts 7.0 s; afterwards: `stay`.
+- **Why it frightens:** Happens directly in front of your face in a dead-end room where you cannot step back.
+- **Muted / Shocks off:** *Muted:* Your lantern drops dim as the mirror face visibly fractures into seven jagged pieces right in front of you. · *Shocks off (`soft`):* No `shatter` or `fright`; one crisp crack (`clap`) and gentle lantern dip while the glass breaks.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 16 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 24 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.

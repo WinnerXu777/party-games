@@ -743,5 +743,391 @@
         "ms": 700
       }
     ]
+  },
+  {
+    "id": "grotto.makeup_box_shuts",
+    "room": "dressing",
+    "kind": "quiet",
+    "at": "grotto.makeupBox",
+    "near": 3,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你刚背对暗间妆台，敞着的脂粉盒盖轻轻合上，画眉笔也没了踪影。",
+    "en": "The moment you turn away in the hidden dressing alcove, the open makeup box closes neatly and the paint brush disappears.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "lid",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "set": "grotto.makeupBox",
+        "to": "shut",
+        "ms": 700
+      },
+      {
+        "at": 1500,
+        "sound": "rustle",
+        "vel": 0.25
+      },
+      {
+        "at": 1700,
+        "part": "grotto.brush",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "grotto.boat_hat_gone",
+    "room": "cave",
+    "kind": "quiet",
+    "at": "grotto.hat",
+    "near": 4,
+    "turned": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "背过身再看暗河小船，船舱里那顶竹斗笠凭空不见了，船板轻轻一沉。",
+    "en": "When you look back at the cave boat, the wide bamboo hat inside has vanished and the seat plank settles softly.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 500,
+        "part": "grotto.hat",
+        "show": false
+      },
+      {
+        "at": 1100,
+        "sound": "creak",
+        "vel": 0.3
+      },
+      {
+        "at": 1200,
+        "set": "grotto.boatSeat",
+        "to": "open",
+        "ms": 800
+      }
+    ]
+  },
+  {
+    "id": "grotto.tidied_script",
+    "room": "dressing",
+    "kind": "quiet",
+    "at": "grotto.script",
+    "near": 2.8,
+    "look": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你盯着妆台时，旧戏本自己往你手边滑近两寸，胭脂碟排得整整齐齐。",
+    "en": "As you look at the dressing table, the opera script glides two inches closer while the rouge dish aligns neatly beside it.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 400,
+        "part": "grotto.script",
+        "move": [
+          0,
+          -0.06,
+          0
+        ],
+        "ms": 900
+      },
+      {
+        "at": 1600,
+        "sound": "clap",
+        "vel": 0.18
+      },
+      {
+        "at": 1700,
+        "part": "grotto.trayRouge",
+        "move": [
+          0.03,
+          0,
+          0
+        ],
+        "ms": 500
+      }
+    ]
+  },
+  {
+    "id": "grotto.river_lamps_chain",
+    "room": "cave",
+    "kind": "alone",
+    "at": "grotto.riverLamp1",
+    "near": 5,
+    "look": true,
+    "friend": true,
+    "ms": 7000,
+    "after": "home",
+    "zh": "只在你眼里，暗河上六盏河灯顺着水流一盏接一盏自己亮起，又齐齐熄灭。",
+    "en": "Only on your phone, all six dark river lamps ignite one after another across the cave water, then snuff out together.",
+    "cues": [
+      {
+        "at": 200,
+        "sound": "puff",
+        "vel": 0.3
+      },
+      {
+        "at": 300,
+        "set": "grotto.riverLamp1",
+        "to": "lit"
+      },
+      {
+        "at": 900,
+        "set": "grotto.riverLamp2",
+        "to": "lit"
+      },
+      {
+        "at": 1500,
+        "set": "grotto.riverLamp3",
+        "to": "lit"
+      },
+      {
+        "at": 2100,
+        "sound": "puff",
+        "vel": 0.3
+      },
+      {
+        "at": 2200,
+        "set": "grotto.riverLamp4",
+        "to": "lit"
+      },
+      {
+        "at": 2800,
+        "set": "grotto.riverLamp5",
+        "to": "lit"
+      },
+      {
+        "at": 3400,
+        "set": "grotto.riverLamp6",
+        "to": "lit"
+      },
+      {
+        "at": 5400,
+        "sound": "puff",
+        "vel": 0.45
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp1",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp2",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp3",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp4",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp5",
+        "to": "out"
+      },
+      {
+        "at": 5600,
+        "set": "grotto.riverLamp6",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "grotto.mallet_missing",
+    "room": "passage",
+    "kind": "alone",
+    "at": "grotto.mallet",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "只在你眼里，石磬架旁的木槌悄声不见了，像有人就在你背后拿在了手里。",
+    "en": "On your phone alone, the stone-chime mallet vanishes behind you with a faint tap—while your friend still sees it lying there.",
+    "cues": [
+      {
+        "at": 400,
+        "sound": "clap",
+        "vel": 0.25
+      },
+      {
+        "at": 600,
+        "part": "grotto.mallet",
+        "show": false
+      },
+      {
+        "at": 1400,
+        "sound": "breath",
+        "vel": 0.28
+      }
+    ]
+  },
+  {
+    "id": "grotto.robe_sleeve_reaches",
+    "room": "dressing",
+    "kind": "alone",
+    "at": "grotto.robe",
+    "near": 2.8,
+    "turned": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "狭窄暗间里，挂着的旧戏袍左袖悄悄朝你肩头抬起，回头便定在半空。",
+    "en": "In the narrow alcove, the left sleeve of the hanging robe lifts quietly toward your shoulder and freezes when you turn.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "part": "grotto.robe.sleeveLeft",
+        "turn": 0.4,
+        "ms": 1100
+      },
+      {
+        "at": 1900,
+        "sound": "silence",
+        "s": 0.3
+      }
+    ]
+  },
+  {
+    "id": "grotto.mask_shatters",
+    "room": "cave",
+    "kind": "loud",
+    "at": "grotto.mask",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "石棋桌旁的白戏面具在你身后啪地裂成五瓣，寒声回荡洞壁。",
+    "en": "Behind you beside the stone Go table, the white opera mask bursts loudly into five jagged pieces.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "grotto.mask",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.15
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.22,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "grotto.mask",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.45
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "grotto.mirror_cracks",
+    "room": "dressing",
+    "kind": "loud",
+    "at": "grotto.mirror",
+    "near": 2.8,
+    "look": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "你正照向暗间妆镜，镜面猛地在眼前崩成七块碎裂。",
+    "en": "As you gaze at the dressing alcove mirror, its face splits violently into seven shards right before your eyes.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 600,
+        "set": "grotto.mirror",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "shatter",
+        "vel": 1.25
+      },
+      {
+        "at": 640,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 700,
+        "lantern": 0.18,
+        "ms": 800
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "grotto.mirror",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.45
+      },
+      {
+        "at": 700,
+        "lantern": 0.35,
+        "ms": 700
+      }
+    ]
   }
 ]
