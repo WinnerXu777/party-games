@@ -31,9 +31,9 @@ function hands() {
   S.off = () => l.forEach(([n, f]) => removeEventListener(n, f, true)); return S;
 }
 
-/* g: { H, theatre, bill, score, t(key, values), gate, people, front, hand, extras(), colours: the four puppets, mine, others: names, players, night: 0..2, soft, watching, wait: ms, from: second of the film, seen(): called once when it is over here } */
+/* g: { H, theatre, bill, score, t(key, values), gate, people, front, hand, extras(), colours: the four puppets, which: the question at the end, players, night: 0..2, soft, watching, wait: ms, from: second of the film, seen(): called once when it is over here } */
 export function createOpening(g) {
-  const { H, theatre, bill, t } = g, me = H.me, cam = H.view, tan0 = Math.tan(cam.fov * Math.PI / 360), names = inBlood(g.mine, g.others), own = hands(), lampAt = i => (i < g.players ? 4.5 + i * 0.3 : 6.2); let f = g.from || 0, last = performance.now(), wall = 0, told = false, out = 0, outAt = 0, beat = 0, frozen = false, late = [0, 0], rt = 0, taps = 0; const rules = g.night ? null : createRules(), ruling = () => !!rules && !out && f >= RULES && f < HOLD && rt < rules.length; const there = () => H.ranked().slice(0, 2).every(r => { const a = H.assets.get(r.n.id); return a && a.ready; });      // the film waits for its pictures, before it begins and before the stage lights up, 3 s each time
+  const { H, theatre, bill, t } = g, me = H.me, cam = H.view, tan0 = Math.tan(cam.fov * Math.PI / 360), names = inBlood(g.which), own = hands(), lampAt = i => (i < g.players ? 4.5 + i * 0.3 : 6.2); let f = g.from || 0, last = performance.now(), wall = 0, told = false, out = 0, outAt = 0, beat = 0, frozen = false, late = [0, 0], rt = 0, taps = 0; const rules = g.night ? null : createRules(), ruling = () => !!rules && !out && f >= RULES && f < HOLD && rt < rules.length; const there = () => H.ranked().slice(0, 2).every(r => { const a = H.assets.get(r.n.id); return a && a.ready; });      // the film waits for its pictures, before it begins and before the stage lights up, 3 s each time
   const waited = {};
   g.score.seek(f); own.fresh(); theatre.open(''); H.ahead(SEAT);
   const tall = () => theatre.tall(H.camera.aspect), wide = k => { cam.fov = 2 * Math.atan(k) * 180 / Math.PI; };
