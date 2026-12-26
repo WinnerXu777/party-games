@@ -114,16 +114,16 @@
               "place": "ledgers",
               "do": "raise",
               "text": {
-                "en": "He checked whether their four names had been written already.",
-                "zh": "他举灯翻过账架，想看看四个名字写没写上去。"
+                "en": "Before going down he had checked whether their four names were already written.",
+                "zh": "下台前他举灯翻过账架，看四个名字写没写上去。"
               }
             },
             {
               "place": "alleyLamp",
               "do": "still",
               "text": {
-                "en": "He heard his own voice calling his friends outside. Hold still.",
-                "zh": "他听见外头有人学他嗓子喊朋友，站住别动。"
+                "en": "His friends heard his voice from here. He was already under the stage.",
+                "zh": "朋友在这儿听见他喊走。那时他还在台底下。"
               }
             },
             {
@@ -162,16 +162,16 @@
               "place": "needle",
               "do": "raise",
               "text": {
-                "en": "He checked if his hand shook under the flame. Lift your light.",
-                "zh": "他举灯看自己的手抖不抖，你也举灯看看。"
+                "en": "He had tested his steady hand here before going down. Lift your light.",
+                "zh": "下台前他在这儿举灯看过自己的手，一点没抖。"
               }
             },
             {
               "place": "blank",
               "do": "stare",
               "text": {
-                "en": "He wondered whose name would fill an empty stone. Stare at it.",
-                "zh": "他盯着无名碑想，下面该刻谁。你也看着它。"
+                "en": "No stone was ever cut for him. Stare at the empty one.",
+                "zh": "没有人替他刻过碑。看看这块空的。"
               }
             }
           ]

@@ -67,7 +67,7 @@
               "do": "raise",
               "text": {
                 "en": "On tiptoe he reached for the five-spice bowl by the lamp.",
-                "zh": "他垫着脚举灯去够堂屋桌上的五香瓜子碗。"
+                "zh": "他踮着脚举灯去够堂屋桌上的五香瓜子碗。"
               }
             },
             {
@@ -178,16 +178,16 @@
         }
       ],
       "last": {
-        "place": "front4",
+        "place": "front3",
         "do": "raise",
         "text": {
-          "en": "Raise your lantern at front seat four. Your flame dips, a dry seed cracks beside your knee, and two shells drop onto wood.",
-          "zh": "举灯照向四号前座。灯火一暗，你膝头边咔嚓嗑开一粒瓜子，两瓣新壳落上长凳。"
+          "en": "Raise your lantern at the middle front seat. Your flame dips, a dry seed cracks beside your knee, and two shells drop onto wood.",
+          "zh": "举灯照向前排正中的空座。灯火一暗，你膝头边咔嚓嗑开一粒瓜子，两瓣新壳落上长凳。"
         },
         "seen": "Your flame narrows briefly; two freshly split black seed shells drop cleanly onto the lit wood right where nobody sits.",
         "needs": {
           "sound": "clap (single sharp dry melon-seed crack 0.4 m away), then two tiny shell taps",
-          "move": "yard.front4 lantern dips 30%; new: 2 black shells drop on bench"
+          "move": "yard.front3 lantern dips 30%; new: 2 black shells drop on bench"
         }
       },
       "finished": {
@@ -195,8 +195,8 @@
         "zh": "搬到新宅子后，小少爷还是习惯在门边留一小把瓜子。"
       },
       "unfinished": {
-        "en": "On the fourth front bench, an empty seat is still waiting for dusk.",
-        "zh": "四号前排空凳上，还有位客人等着黄昏那把瓜子。"
+        "en": "On the middle front bench, an empty seat is still waiting for dusk.",
+        "zh": "前排正中的空凳上，还有位客人等着黄昏那把瓜子。"
       }
     },
     {
@@ -1033,8 +1033,8 @@
         "zh": "从那以后，天一擦黑沈小姐再不许小弟独自靠近空窗。"
       },
       "unfinished": {
-        "en": "Behind the east tree trunk, someone is still tossing empty shells toward the house.",
-        "zh": "东树干后头，还有人往堂屋方向轻轻弹瓜子壳。"
+        "en": "In the lady's mirror, a wide hat is still bowing to an empty stool.",
+        "zh": "太太的镜子里，那顶大帽还在朝空矮凳欠身。"
       }
     },
     {
@@ -1474,8 +1474,8 @@
               "place": "passageLamp",
               "do": "still",
               "text": {
-                "en": "She paused behind the altar, ordering every box abandoned on the spot.",
-                "zh": "她在暗道灯下定住神，当即下令满屋细软全不要了。"
+                "en": "She paused behind the altar and told nobody what she had understood.",
+                "zh": "她在暗道灯下定住神，想明白的事一个字也没说。"
               }
             }
           ],
@@ -1539,8 +1539,8 @@
         "zh": "往后哪怕过年团圆，沈太太桌上也再不摆一碟瓜子。"
       },
       "unfinished": {
-        "en": "Beneath the southeast tree, a neat ring of shells is still waiting for dusk.",
-        "zh": "东南老树底下，那一圈整齐的瓜子壳还在等着天黑。"
+        "en": "On the dinner table, the seed bowl is still emptying by the handful.",
+        "zh": "堂屋桌上，那碗瓜子还在一把一把地少。"
       }
     },
     {
@@ -1707,8 +1707,8 @@
         "zh": "洗衣妇把所有冬衣的兜都拿线缝死了，再也没掏过一次。"
       },
       "unfinished": {
-        "en": "Under the northwest tree, someone is still returning empty shells to your pocket.",
-        "zh": "西北老树下，还有人把嗑干净的湿壳悄悄塞进你兜里。"
+        "en": "By the washing pole, someone is still putting empty shells back into pockets.",
+        "zh": "晾衣杆旁，还有人把嗑干净的湿壳塞回别人兜里。"
       }
     }
   ]

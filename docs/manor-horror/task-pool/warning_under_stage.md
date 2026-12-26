@@ -53,8 +53,8 @@
 
 1. **`passageLamp` (still)** 早前他在这盏灯下听过脚步声，你也站一会儿。 / *Earlier he stood by this lamp listening for footsteps. Wait here.*
 2. **`puppet` (stare)** 台下摆着张刮干净脸的皮影，他盯了半晌。 / *Down below he found a face scraped clean. Look closely at it.*
-3. **`ledgers` (raise)** 他举灯翻过账架，想看看四个名字写没写上去。 / *He checked whether their four names had been written already.*
-4. **`alleyLamp` (still)** 他听见外头有人学他嗓子喊朋友，站住别动。 / *He heard his own voice calling his friends outside. Hold still.*
+3. **`ledgers` (raise)** 下台前他举灯翻过账架，看四个名字写没写上去。 / *Before going down he had checked whether their four names were already written.*
+4. **`alleyLamp` (still)** 朋友在这儿听见他喊走。那时他还在台底下。 / *His friends heard his voice from here. He was already under the stage.*
 5. **`sluice` (strike 3)** 他用力敲了三下铁水轮，盼着上面有人听见。 / *He struck the iron wheel hoping someone above would hear.*
 
 > *Sign:* Your lantern dims for a heartbeat; overhead, dust trickles in a straight line from the trapdoor seam. *(sound: creak, quiet, above the player's head; move: new: dust trickle from cellar ceiling hatch)*
@@ -62,8 +62,8 @@
 **Chapter 3:** 上面没人开板。他稳住手，写下了最后一行字。 — *Nobody opened the hatch. He wrote one line with steady fingers.*
 
 1. **`brush` (stare)** 他拿过这支多余的毛笔写条子，瞧瞧笔尖。 / *He had taken this spare brush to write his note. Look at the tip.*
-2. **`needle` (raise)** 他举灯看自己的手抖不抖，你也举灯看看。 / *He checked if his hand shook under the flame. Lift your light.*
-3. **`blank` (stare)** 他盯着无名碑想，下面该刻谁。你也看着它。 / *He wondered whose name would fill an empty stone. Stare at it.*
+2. **`needle` (raise)** 下台前他在这儿举灯看过自己的手，一点没抖。 / *He had tested his steady hand here before going down. Lift your light.*
+3. **`blank` (stare)** 没有人替他刻过碑。看看这块空的。 / *No stone was ever cut for him. Stare at the empty one.*
 
 **Last moment — `trunk` (back):** 背对地窖那口立箱。头顶台板咔嗒扣死，你的脚步声正顺梯子往上走。 / *Turn your back on the cellar trunk. Overhead the hatch clicks shut, and your own stride climbs away.*
 

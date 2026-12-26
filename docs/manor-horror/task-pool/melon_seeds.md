@@ -23,7 +23,7 @@
 
 | # | ID | Whose | Begin | Hidden | Last moment |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `little_boy` | 小少爷 / The youngest Shen boy | `drawing` | flute | `front4` (raise) |
+| 1 | `little_boy` | 小少爷 / The youngest Shen boy | `drawing` | flute | `front3` (raise) |
 | 2 | `nanny` | 照看小少爷的奶娘 / The little boy's nanny | `horse` | shoe | `table3` (still) |
 | 3 | `cook` | 灶房老厨子 / The manor cook | `dinner` | — | `table4` (still) |
 | 4 | `steward` | 老管家 / The old steward | `tablets` | seal | `chestW` (still) |
@@ -44,7 +44,7 @@
 **Chapter 1:** 他嫌瓜子皮扎嘴从来不嗑，每天傍晚却抓满一把带出屋。 — *He hated biting hard shells, yet scooped a warm handful off the table each dusk.*
 
 1. **[hidden: `flute`]** 他把小竹笛藏在台后当玩伴，替他找出来。 / *He traded his little reed flute backstage to stay out past dusk. Find it.*
-2. **`dinner` (raise)** 他垫着脚举灯去够堂屋桌上的五香瓜子碗。 / *On tiptoe he reached for the five-spice bowl by the lamp.*
+2. **`dinner` (raise)** 他踮着脚举灯去够堂屋桌上的五香瓜子碗。 / *On tiptoe he reached for the five-spice bowl by the lamp.*
 3. **`well` (stare)** 他先望一眼井口，确认没人看见他鼓鼓的衣兜。 / *He checked the yard well first so nobody saw his full pockets.*
 
 > *Sign:* Two fresh black melon seed shells float neatly side by side on the still well water. *(sound: clap (tiny crisp seed crack), close; move: backyard.well rope shifts lightly)*
@@ -65,12 +65,12 @@
 2. **`gogame` (still)** 临走前他在假山石桌边停脚，留了三颗好瓜子。 / *He laid three whole seeds beside the black stones before leaving.*
 3. **`bells` (strike 3)** 他轻摇三下铜铃，权当跟院里的朋友道别。 / *He rang the little bells three times to say goodbye to the yard.*
 
-**Last moment — `front4` (raise):** 举灯照向四号前座。灯火一暗，你膝头边咔嚓嗑开一粒瓜子，两瓣新壳落上长凳。 / *Raise your lantern at front seat four. Your flame dips, a dry seed cracks beside your knee, and two shells drop onto wood.*
+**Last moment — `front3` (raise):** 举灯照向前排正中的空座。灯火一暗，你膝头边咔嚓嗑开一粒瓜子，两瓣新壳落上长凳。 / *Raise your lantern at the middle front seat. Your flame dips, a dry seed cracks beside your knee, and two shells drop onto wood.*
 
 - *Seen muted:* Your flame narrows briefly; two freshly split black seed shells drop cleanly onto the lit wood right where nobody sits.
-- *Needs:* sound: clap (single sharp dry melon-seed crack 0.4 m away), then two tiny shell taps · move: yard.front4 lantern dips 30%; new: 2 black shells drop on bench
+- *Needs:* sound: clap (single sharp dry melon-seed crack 0.4 m away), then two tiny shell taps · move: yard.front3 lantern dips 30%; new: 2 black shells drop on bench
 - *Finished:* 搬到新宅子后，小少爷还是习惯在门边留一小把瓜子。 / *Even in the new house, the boy leaves a small handful of seeds by the door.*
-- *Unfinished:* 四号前排空凳上，还有位客人等着黄昏那把瓜子。 / *On the fourth front bench, an empty seat is still waiting for dusk.*
+- *Unfinished:* 前排正中的空凳上，还有位客人等着黄昏那把瓜子。 / *On the middle front bench, an empty seat is still waiting for dusk.*
 
 ### 2. `nanny` — 照看小少爷的奶娘 (The little boy's nanny)
 
@@ -260,7 +260,7 @@
 - *Seen muted:* The mirror cloth lifts slightly; in the dark glass a broad hat silhouette inclines toward a small stool before vanishing, leaving two shells on the wood.
 - *Needs:* sound: rustle (cloth stir), then two crisp dry shell clicks (clap soft) on lacquer · move: lady.dressing_table.mirror_cloth lifts briefly
 - *Finished:* 从那以后，天一擦黑沈小姐再不许小弟独自靠近空窗。 / *Miss Shen never lets her little brother sit near an empty window at dusk.*
-- *Unfinished:* 东树干后头，还有人往堂屋方向轻轻弹瓜子壳。 / *Behind the east tree trunk, someone is still tossing empty shells toward the house.*
+- *Unfinished:* 太太的镜子里，那顶大帽还在朝空矮凳欠身。 / *In the lady's mirror, a wide hat is still bowing to an empty stool.*
 
 ### 7. `porter` — 看大门的门房 (The gate porter)
 
@@ -359,7 +359,7 @@
 2. **`brush` (stare)** 连账房第七支闲笔旁，也端端正正摆着两瓣黑壳。 / *Even the seventh clerk's brush had two black shells neatly placed beside it.*
 3. **`trunk` (back)** 她捂着嘴背对台下立箱退开，一句话说不出来。 / *She backed away from the stage hatch, hands ice-cold over her mouth.*
 4. **`clock` (strike 3)** 座钟响了三下，她才发觉自己养熟了门外哪位客。 / *Three dry ticks struck as she realized what polite guest they fed.*
-5. **`passageLamp` (still)** 她在暗道灯下定住神，当即下令满屋细软全不要了。 / *She paused behind the altar, ordering every box abandoned on the spot.*
+5. **`passageLamp` (still)** 她在暗道灯下定住神，想明白的事一个字也没说。 / *She paused behind the altar and told nobody what she had understood.*
 
 > *Sign:* Your lantern flame bows once politely toward the empty courtyard as dry shells rustle. *(sound: rustle (dry shells settling), then soft breath; move: hall.passageLamp flame dips 35% and returns)*
 
@@ -374,7 +374,7 @@
 - *Seen muted:* Under your lifted flame, dark shadows dip across the seed bowl as if scooped out cleanly while the sixth stool glides back two inches.
 - *Needs:* sound: rustle (dry handful lifted gently), then scrape (wooden stool sliding back) · move: living.stool6 slides 6 cm back
 - *Finished:* 往后哪怕过年团圆，沈太太桌上也再不摆一碟瓜子。 / *Lady Shen still puts no melon seeds on the family table at New Year.*
-- *Unfinished:* 东南老树底下，那一圈整齐的瓜子壳还在等着天黑。 / *Beneath the southeast tree, a neat ring of shells is still waiting for dusk.*
+- *Unfinished:* 堂屋桌上，那碗瓜子还在一把一把地少。 / *On the dinner table, the seed bowl is still emptying by the handful.*
 
 ### 10. `laundress` — 后院洗衣妇 (The manor laundress)
 
@@ -412,7 +412,7 @@
 - *Seen muted:* Your lantern dips as wet linen sways gently behind you; a dark damp stain spreads outward right across your hip pocket edge.
 - *Needs:* sound: rustle (wet cloth fingers tucking shells into pocket 800 ms), then tiny shell clink · move: backyard.washing swings 5 deg; lantern dips 25%
 - *Finished:* 洗衣妇把所有冬衣的兜都拿线缝死了，再也没掏过一次。 / *The laundress sewed up every pocket on her winter coats and never opened them.*
-- *Unfinished:* 西北老树下，还有人把嗑干净的湿壳悄悄塞进你兜里。 / *Under the northwest tree, someone is still returning empty shells to your pocket.*
+- *Unfinished:* 晾衣杆旁，还有人把嗑干净的湿壳塞回别人兜里。 / *By the washing pole, someone is still putting empty shells back into pockets.*
 
 ## Checked and unsure of
 

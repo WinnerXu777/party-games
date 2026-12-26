@@ -139,7 +139,7 @@
 
 1. **`figure` (back)** 她去药房拿安神樟脑，背对铜人不敢久看。 / *She fetched camphor from the apothecary, turning away from the bronze shape.*
 2. **`gogame` (still)** 她在假山石桌边站定，想起外头谁都没应自己。 / *She stood quiet in the rock air, realizing who had answered outside.*
-3. **`clock` (strike 3)** 钟响三下，她立刻写下字条叫全家弃箱快走。 / *She heard three dry ticks as she wrote the order to flee at once.*
+3. **`clock` (strike 3)** 钟响三下，她谁也没问那件袄是谁穿的。 / *She heard three dry ticks and asked nobody whose coat it was.*
 
 **Last moment — `tablets` (stare):** 盯住祠堂牌位。你影边多出个新墨勾，门外传来女儿细声轻唤：娘，我还在楼下呢。 / *Stare at the tablets. One extra ink tick darkens your ledger shadow while a quiet girl's voice outside calls Mother, I am still downstairs.*
 
