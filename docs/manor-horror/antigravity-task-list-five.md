@@ -12,7 +12,7 @@ Nothing in `games/toomany/`, `opera_stage/`, `live/`, `web/` or a finished room 
 
 ## Part A: repairs
 
-**A1. The cellar, second pass** (`round-eleven-cellar`). The seven remarks in part 5 of the review. Put your pictures beside the servants' room and the back yard (`experiments/manor-stage-3d/blender/servants_room/` on `round-eleven-servants-room`, `family_house/` on `round-eleven-family-house`): the cellar must look as if the same people built it.
+**A1. The cellar, second pass** (`round-eleven-cellar`). **Taken over by Winner's Claude thread "Finish the cellar room" (26 December). Antigravity: skip this one and go on with A2.** It was: The seven remarks in part 5 of the review. Put your pictures beside the servants' room and the back yard (`experiments/manor-stage-3d/blender/servants_room/` on `round-eleven-servants-room`, `family_house/` on `round-eleven-family-house`): the cellar must look as if the same people built it.
 
 - Use the house's own wood, iron, clay and plaster, and its tools for wear. The posts get flat worn faces, cracks and a darker foot.
 - The backdrop gets a painted landscape: mountains, water, an empty pavilion, faded, with a tear. No people on it.
