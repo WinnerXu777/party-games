@@ -268,7 +268,72 @@
 - **Why it frightens:** Something just pushed the floor drain open right under your boots and shut it behind itself.
 - **Muted / Shocks off:** *Muted:* The iron floor grate visibly flips up and slams back shut behind your path while your lantern drops dim. · *Shocks off (`soft`):* No metallic boom or `fright`; the grate creaks slowly ajar and stays open with a gentle lantern dip.
 
+## 5. Apothecary 药房 (8 scares)
+
+- **Where one comes in:** Down the recessed stone stair (`steps`, x 49.7, y 10.8) from the Rockery Grotto forecourt into the underground medicine room (`medicine`).
+- **What one looks at:** The tall herb-drawer cabinet (`apothecary.cabinet`), front counter (`apothecary.counter`, `apothecary.prescription_book`, `apothecary.cups.cup1..6`, `apothecary.scale`), the silver poison needle (`apothecary.silver_needle`), the bronze acupuncture figure (`apothecary.bronze_figure`, `needle1..3`), and the herb stove (`apothecary.stove.fire`, `pot`, `cauldron`).
+- **What one has at one's back:** The recessed stair and bolted lane door (`apothecary.lane_door`, `innerBolt1`), the large water jar (`apothecary.water_jar`), inner curtain (`apothecary.curtain`), iron herb grinder (`apothecary.mortar.wheel`), shelves of wrapped packets (`apothecary.shelf.packet1..3`), and the barred tunnel door (`apothecary.tunnel_door`).
+- **Unused movable parts tapped here:** `apothecary.silver_needle` (`0`→`1` black), `apothecary.shelf.packet1` + `apothecary.scale`, `apothecary.stove.fire` (`lit`/`out`) + `apothecary.stove.pot` (`open`/`shut`), `apothecary.prescription_book` (`open`) + `apothecary.mortar.wheel` (`1`), `apothecary.bronze_figure.needle1..3`, `apothecary.lane_door.innerBolt1`, `apothecary.cups.cup2` (`broken`), `apothecary.water_jar` (`open`/`shut`) + `apothecary.curtain` (`open`).
+
+### `apothecary.silver_turns_black` — Silver needle blackens 自行发黑的试毒银针 (`quiet`) **[BEST]**
+
+- **What happens:** 你刚望向药柜银针，亮白的针身当着你面悄然变黑，灯火微暗。 / Right as you look at the silver poison needle, its bright shaft turns pitch-black in silence.
+- **See & hear:** As you look at the silver poison needle, silence falls, your lantern dips slightly, and the gleaming silver shaft turns pitch-black with a faint sigh of air.
+- **What sets it off:** Area `medicine`, within 3 m of `apothecary.silver_needle`, looking at it. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Uses real traditional Chinese folklore—silver turns black in poison—so the player suddenly feels the air around them is lethal.
+
+### `apothecary.missing_packet` — Missing herb packet 少了一服纸包药 (`quiet`)
+
+- **What happens:** 背对药架片刻，架上包好的第一服纸包不见了，铜秤盘轻轻一歪。 / While your back is turned to the herb shelf, the first wrapped packet vanishes and the brass scale dips slightly.
+- **See & hear:** Paper rustles behind your back and the brass scale dips with a faint metallic chime; looking round, the first wrapped medicine packet on the shelf is gone.
+- **What sets it off:** Area `medicine`, within 3 m of `apothecary.shelf.packet1`, back turned. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** Somebody just weighed and took a dose right behind your shoulder.
+
+### `apothecary.warm_stove_pot` — Simmering cold stove 暗红药灶与轻掀锅盖 (`quiet`)
+
+- **What happens:** 冷药灶自己泛起微弱红炭，砂锅盖轻轻滑开一条缝吐出一口药汽，又归于冰冷。 / The cold herb stove glows faintly warm and the earthenware pot lid slides ajar with a soft hiss before going cold again.
+- **See & hear:** With a soft puff, warm coals wake under the dead herb stove and the earthenware pot lid slides ajar to release a hiss of steam before settling back cold.
+- **What sets it off:** Area `medicine`, within 3.5 m of `apothecary.stove.fire`, looking at it. Lasts 6.5 s; afterwards: `home`.
+- **Why it frightens:** Someone is still brewing medicine in an abandoned underground room.
+
+### `apothecary.book_opens_alone` — Open prescription book 自行翻开的药方簿 (`alone`)
+
+- **What happens:** 只在你眼里，合着的药方簿在背后沙沙翻开，碾药船轮轻轻滚了一格。 / On your phone alone, the shut prescription book flips open behind you while the iron herb grinder wheel rolls once.
+- **See & hear:** Crisp pages flip behind you and the iron grinder wheel rolls a notch; turning round, the prescription ledger lies open—yet your friend sees it closed tight.
+- **What sets it off:** Area `medicine`, within 3.5 m of `apothecary.prescription_book`, back turned, with a friend in the room. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Feels as if an unseen physician just opened your personal chart.
+
+### `apothecary.missing_acupuncture` — Pulled bronze-figure needles 凭空拔空的三根针 (`alone`)
+
+- **What happens:** 只在你眼里，铜人身上插着的三根针悄然全拔空了，朋友看去却三根都在。 / Only to your eyes, all three acupuncture needles vanish from the bronze figure with three faint pings while your friend still sees them.
+- **See & hear:** Three tiny metallic pings sound behind you, and all three needles disappear from the bronze figure—while your friend still sees every needle stuck in place.
+- **What sets it off:** Area `medicine`, within 3 m of `apothecary.bronze_figure.needle1`, back turned, with a friend in the room. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** Where did three long needles just go in a dark room behind your neck?
+
+### `apothecary.bolt_slides_alone` — Half-sliding door bolt 滑出半截的门闩 (`alone`) **[WEAKEST]**
+
+- **What happens:** 走下药房石阶时，门后木闩只在你眼里缓缓滑出半截，随即又退回原位。 / On the entrance stair, the inner door bolt slides halfway across as if locking you in, then eases smoothly back open.
+- **See & hear:** On the entrance stairs, the wooden inner bolt scrapes halfway shut as if locking you underground, then eases back so the door stays passable. Milder because it resets to avoid blocking the exit.
+- **What sets it off:** Area `steps`, within 3 m of `apothecary.lane_door.innerBolt1`, looking at it. Lasts 6.0 s; afterwards: `home`.
+- **Why it frightens:** Brief flash of claustrophobia in a subterranean room with only one open stair out.
+
+### `apothecary.cup_shatters` — Shattered medicine cup 炸碎的药碗 (`loud`)
+
+- **What happens:** 柜台上那只药碗在你身后猛地炸碎，灯火骤沉。 / Behind you on the medicine counter, the second herbal cup bursts violently into shards as your lantern shrinks.
+- **See & hear:** Silence falls for a beat, then the second medicine cup on the counter bursts violently into shards behind you with a fright sting as your lantern shrinks.
+- **What sets it off:** Area `medicine`, within 3 m of `apothecary.cups.cup2`, back turned. Lasts 7.0 s; afterwards: `stay`.
+- **Why it frightens:** Sharp ceramic break echoing inside a narrow stone vault.
+- **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the intact medicine cup visibly shatters into pieces on the counter. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, gentler lantern dip, and the cup lies broken.
+
+### `apothecary.water_jar_slams` — Slamming water jar and curtain 拍死的水缸盖与撩开的布帘 (`loud`)
+
+- **What happens:** 身后大水缸盖猛地掀开又重重拍死，里间布帘哗地自己撩开。 / Behind your shoulder, the heavy water-jar lid lifts and slams violently shut while the inner curtain snaps open.
+- **See & hear:** Behind your back, the heavy wooden water-jar lid lifts and slams shut with a sharp blow and fright sting while the inner curtain snaps open to reveal the dark passage.
+- **What sets it off:** Area `medicine`, within 3.5 m of `apothecary.water_jar`, back turned. Lasts 7.5 s; afterwards: `stay`.
+- **Why it frightens:** Double surprise: violent slam behind you plus an open curtain exposing a fresh dark corner.
+- **Muted / Shocks off:** *Muted:* The water-jar lid visibly flips and slams shut while the inner curtain snaps open as your lantern dims. · *Shocks off (`soft`):* No slam or `fright`; the lid creaks slowly open and the curtain rustles back gently with a mild lantern dip.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 32 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 40 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.

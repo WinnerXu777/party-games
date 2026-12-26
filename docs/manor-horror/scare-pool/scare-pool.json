@@ -1484,5 +1484,393 @@
         "ms": 700
       }
     ]
+  },
+  {
+    "id": "apothecary.silver_turns_black",
+    "room": "medicine",
+    "kind": "quiet",
+    "at": "apothecary.silver_needle",
+    "near": 3,
+    "look": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "你刚望向药柜银针，亮白的针身当着你面悄然变黑，灯火微暗。",
+    "en": "Right as you look at the silver poison needle, its bright shaft turns pitch-black in silence.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "lantern": 0.45,
+        "ms": 700
+      },
+      {
+        "at": 900,
+        "set": "apothecary.silver_needle",
+        "to": "1"
+      },
+      {
+        "at": 1000,
+        "sound": "puff",
+        "vel": 0.3
+      }
+    ]
+  },
+  {
+    "id": "apothecary.missing_packet",
+    "room": "medicine",
+    "kind": "quiet",
+    "at": "apothecary.shelf.packet1",
+    "near": 3,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "背对药架片刻，架上包好的第一服纸包不见了，铜秤盘轻轻一歪。",
+    "en": "While your back is turned to the herb shelf, the first wrapped packet vanishes and the brass scale dips slightly.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 500,
+        "part": "apothecary.shelf.packet1",
+        "show": false
+      },
+      {
+        "at": 1200,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 1300,
+        "part": "apothecary.scale",
+        "turn": 0.18,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "apothecary.warm_stove_pot",
+    "room": "medicine",
+    "kind": "quiet",
+    "at": "apothecary.stove.fire",
+    "near": 3.5,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "冷药灶自己泛起微弱红炭，砂锅盖轻轻滑开一条缝吐出一口药汽，又归于冰冷。",
+    "en": "The cold herb stove glows faintly warm and the earthenware pot lid slides ajar with a soft hiss before going cold again.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 450,
+        "set": "apothecary.stove.fire",
+        "to": "lit"
+      },
+      {
+        "at": 1300,
+        "sound": "scrape",
+        "vel": 0.3
+      },
+      {
+        "at": 1400,
+        "set": "apothecary.stove.pot",
+        "to": "open",
+        "ms": 900
+      },
+      {
+        "at": 2600,
+        "sound": "puff",
+        "vel": 0.4
+      },
+      {
+        "at": 4700,
+        "set": "apothecary.stove.pot",
+        "to": "shut",
+        "ms": 700
+      },
+      {
+        "at": 5200,
+        "set": "apothecary.stove.fire",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "apothecary.book_opens_alone",
+    "room": "medicine",
+    "kind": "alone",
+    "at": "apothecary.prescription_book",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，合着的药方簿在背后沙沙翻开，碾药船轮轻轻滚了一格。",
+    "en": "On your phone alone, the shut prescription book flips open behind you while the iron herb grinder wheel rolls once.",
+    "cues": [
+      {
+        "at": 350,
+        "sound": "rustle",
+        "vel": 0.48
+      },
+      {
+        "at": 500,
+        "set": "apothecary.prescription_book",
+        "to": "open"
+      },
+      {
+        "at": 1500,
+        "sound": "scrape",
+        "vel": 0.35
+      },
+      {
+        "at": 1650,
+        "set": "apothecary.mortar.wheel",
+        "to": "1",
+        "ms": 900
+      }
+    ]
+  },
+  {
+    "id": "apothecary.missing_acupuncture",
+    "room": "medicine",
+    "kind": "alone",
+    "at": "apothecary.bronze_figure.needle1",
+    "near": 3,
+    "turned": true,
+    "friend": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "只在你眼里，铜人身上插着的三根针悄然全拔空了，朋友看去却三根都在。",
+    "en": "Only to your eyes, all three acupuncture needles vanish from the bronze figure with three faint pings while your friend still sees them.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 450,
+        "part": "apothecary.bronze_figure.needle1",
+        "show": false
+      },
+      {
+        "at": 1000,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 1150,
+        "part": "apothecary.bronze_figure.needle2",
+        "show": false
+      },
+      {
+        "at": 1700,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 1850,
+        "part": "apothecary.bronze_figure.needle3",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "apothecary.bolt_slides_alone",
+    "room": "steps",
+    "kind": "alone",
+    "at": "apothecary.lane_door.innerBolt1",
+    "near": 3,
+    "look": true,
+    "ms": 6000,
+    "after": "home",
+    "zh": "走下药房石阶时，门后木闩只在你眼里缓缓滑出半截，随即又退回原位。",
+    "en": "On the entrance stair, the inner door bolt slides halfway across as if locking you in, then eases smoothly back open.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.4
+      },
+      {
+        "at": 450,
+        "part": "apothecary.lane_door.innerBolt1",
+        "slide": 0.5,
+        "ms": 1000
+      },
+      {
+        "at": 2800,
+        "sound": "scrape",
+        "vel": 0.3
+      },
+      {
+        "at": 3000,
+        "part": "apothecary.lane_door.innerBolt1",
+        "slide": 0,
+        "ms": 1000
+      }
+    ]
+  },
+  {
+    "id": "apothecary.cup_shatters",
+    "room": "medicine",
+    "kind": "loud",
+    "at": "apothecary.cups.cup2",
+    "near": 3,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "柜台上那只药碗在你身后猛地炸碎，灯火骤沉。",
+    "en": "Behind you on the medicine counter, the second herbal cup bursts violently into shards as your lantern shrinks.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "apothecary.cups.cup2",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.2,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "apothecary.cups.cup2",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
+  },
+  {
+    "id": "apothecary.water_jar_slams",
+    "room": "medicine",
+    "kind": "loud",
+    "at": "apothecary.water_jar",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "身后大水缸盖猛地掀开又重重拍死，里间布帘哗地自己撩开。",
+    "en": "Behind your shoulder, the heavy water-jar lid lifts and slams violently shut while the inner curtain snaps open.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 450,
+        "sound": "lid",
+        "vel": 0.85
+      },
+      {
+        "at": 500,
+        "set": "apothecary.water_jar",
+        "to": "open",
+        "ms": 350
+      },
+      {
+        "at": 950,
+        "set": "apothecary.water_jar",
+        "to": "shut",
+        "ms": 130
+      },
+      {
+        "at": 1050,
+        "sound": "knock",
+        "n": 1,
+        "vel": 1.35
+      },
+      {
+        "at": 1080,
+        "set": "apothecary.curtain",
+        "to": "open"
+      },
+      {
+        "at": 1100,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 1150,
+        "lantern": 0.2,
+        "ms": 800
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 550,
+        "sound": "lid",
+        "vel": 0.45
+      },
+      {
+        "at": 650,
+        "set": "apothecary.water_jar",
+        "to": "open",
+        "ms": 850
+      },
+      {
+        "at": 1400,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 1500,
+        "set": "apothecary.curtain",
+        "to": "open"
+      },
+      {
+        "at": 1600,
+        "lantern": 0.38,
+        "ms": 700
+      }
+    ]
   }
 ]
