@@ -27,7 +27,7 @@
   const FAR = {
     garden: { n: 3, list: [up("pathWords", "writing", 26.4, 1.7, E, [1.7, 0.85]), up("pathDrag", "drag", 28.2, 1.8, E, [0.8, 2.6]), low("pathSkull", "skull", 28.9, 3.1, W), low("pathShoes", "shoes", 27.4, 2.8, S), low("pathBones", "bones", 25.3, 2.7, 0.6)] },
     house: { n: 8, list: [
-      up("livingWords", "writing", 0.3, 23.9, 0, [1.5, 0.75]), wall("yardWords", "writing", 3.95, 14.6, 1.75, W, [2.0, 0.95]), wall("stageBack", "writing", 0, 11.04, 1.95, 0, [1.9, 0.85]), wall("masterWords", "writing", 9.15, 24.3, 1.8, W, [1.2, 0.6]), wall("servantsWords", "writing", -9.45, 27.4, 1.75, W, [1.4, 0.65]), wall("ladyWords", "writing", -9.14, 24.2, 1.75, E, [1.2, 0.6]), wall("childWords", "writing", 9.45, 25.6, 1.75, E, [1.3, 0.6]),
+      wall("yardWords", "writing", 3.95, 14.6, 1.75, W, [2.0, 0.95]), wall("stageBack", "writing", 0, 11.04, 1.95, 0, [1.9, 0.85]), wall("masterWords", "writing", 9.15, 24.3, 1.8, W, [1.2, 0.6]), wall("servantsWords", "writing", -9.45, 27.4, 1.75, W, [1.4, 0.65]), wall("ladyWords", "writing", -9.14, 24.2, 1.75, E, [1.2, 0.6]), wall("childWords", "writing", 9.45, 25.6, 1.75, E, [1.3, 0.6]),
       wall("yardHands", "hand", -3.96, 13.2, 1.6, E, [0.7, 0.9]), wall("wellHands", "hand", -3.96, 18.9, 1.5, E, [0.7, 0.9]), wall("masterHands", "hand", 4.15, 27.6, 1.5, E, [0.6, 0.75]), wall("childHands", "hand", 9.45, 27.0, 1.1, E, [0.5, 0.62]),
       up("yardDrag", "drag", 0.5, 14.3, 0.35, [0.8, 3.2]), up("verandaDrag", "drag", 6.3, 22.3, E, [0.7, 2.8]), up("alleyDrag", "drag", -2.8, 30.6, E, [0.7, 2.8]),
       low("livingSkull", "skull", 3.3, 27.9, S + 0.6), low("verandaSkull", "skull", 13.2, 22.7, S), low("alleySkull", "skull", 1.2, 31.3, S), low("yardBones", "bones", -3.4, 20.4, 0.7), low("alleyBones", "bones", 11.6, 31.0, 2.2),
@@ -40,7 +40,7 @@
     counting: { n: 4, list: [
       wall("bambooWords", "writing", 43.0, 17.13, 2.0, S, [1.8, 0.85]), wall("laneWords", "writing", 42.8, 9.67, 2.0, 0, [1.7, 0.8]), wall("clerksHands", "hand", 47.68, 13.2, 1.85, W, [0.6, 0.78]), up("clerksDrag", "drag", 43.6, 16.4, E, [0.7, 2.6]), low("clerksSkull", "skull", 47.2, 16.8, W), low("clerksShoes", "shoes", 45.3, 16.7, S), low("counterShoes", "shoes", 40.3, 11.6, 0), low("counterHead", "head", 39.0, 10.2, S), low("clerksBones", "bones", 39.3, 16.6, 1.0)] },
     grotto: { n: 4, list: [      // no paint here: the stones of the floor would hide it
-      low("caveSkull", "skull", 54.6, 11.6, S), low("caveSkull2", "skull", 60.6, 6.0, S), low("caveBones", "bones", 53.5, 6.4, 0.7), low("passageShoes", "shoes", 59.6, 11.5, W), low("caveHead", "head", 58.7, 5.8, S), low("forecourtShoes", "shoes", 50.0, 9.3, S)] },
+      low("caveSkull", "skull", 54.6, 11.6, S), low("caveSkull2", "skull", 60.6, 6.0, S), low("caveBones", "bones", 54.8, 7.2, 0.7), low("passageShoes", "shoes", 59.6, 11.5, W), low("caveHead", "head", 58.7, 5.8, S), low("forecourtShoes", "shoes", 50.0, 9.3, S)] },
     cellar: { n: 4, list: [
       up("underWords", "writing", -0.2, 69.0, 0, [1.8, 0.9]), up("underWords2", "writing", 1.3, 67.2, 0, [1.4, 0.7]), up("underDrag", "drag", -1.9, 67.6, 0.5, [0.7, 2.6]), low("underSkull", "skull", -3.2, 65.8, 0.4), low("underBones", "bones", 0.6, 70.3, 2.0), low("underShoes", "shoes", 1.9, 69.3, S), low("underHead", "head", -1.4, 65.6, S), { id: "underHang", kind: "hanging", at: [0.9, 66.0, 0.65], face: S }] },
     apothecary: { n: 2, list: [low("medicineSkull", "skull", 48.6, 14.2, S), low("medicineShoes", "shoes", 49.9, 14.0, 0), up("medicineDrag", "drag", 49.9, 14.6, 0, [0.6, 1.7])] }

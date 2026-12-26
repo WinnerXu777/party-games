@@ -192,7 +192,7 @@ export function decor(list, maps, say) {
   }
   return { sc, step(dt, t, eye, yaw) { for (const f of moving) f(dt, t, eye, yaw); },
     /* gives back the memory of the pictures that were painted for this list. What several things share stays */
-    dispose() { sc.traverse(m => { if (!m.isMesh || m.geometry.type !== 'PlaneGeometry') return; const map = m.material.uniforms && m.material.uniforms.map && m.material.uniforms.map.value; if (map && map.isCanvasTexture && map !== STRANDS && !maps.includes(map)) map.dispose(); m.geometry.dispose(); }); sc.clear(); } };
+    dispose() { sc.traverse(m => { if (!m.isMesh || SKULL && m.geometry === SKULL.g || SHOE && m.geometry === SHOE.g) return; const map = m.material.uniforms && m.material.uniforms.map && m.material.uniforms.map.value; if (map && map.isCanvasTexture && map !== STRANDS && !maps.includes(map)) map.dispose(); m.geometry.dispose(); }); sc.clear(); } };
 }
 
 /* ---------------------------------------------------------------- looking into a closet: what you see with your head right in it. Built before the camera, which it follows. */
