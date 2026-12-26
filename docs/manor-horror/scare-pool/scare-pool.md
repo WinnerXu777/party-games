@@ -420,7 +420,36 @@
 - **Why it frightens:** Something just broke right through the tiny play-stage behind your back.
 - **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the intact shadow screen visibly tears open and the rattle drum flicks twice. · *Shocks off (`soft`):* No loud rip or `fright`; a quiet paper rustle, one light tap on the rattle, and a mild lantern dip.
 
+## 9. Servants' Room 下房 (3 scares)
+
+- **Where one comes in:** From the west end of the south veranda (`x -14.7..-9.3, y 23.05`) or the north door off the servants' alley.
+- **What one looks at:** The long shared brick bed (`servants.bed`) divided by its middle curtain (`servants.middle_curtain`), seven quilts and pillows (`servants.bed.quilt1..7`, `pillow1..7`), the six wall pegs (`servants.pegs`, `servants.knife_roll`, aprons, lantern pole), and the low tea table (`servants.teapot`, `servants.dice`).
+- **What one has at one's back:** The bedroom bell board (`servants.bell_board`), water vat (`servants.water_vat`), under-bed stove opening (`servants.stove_opening`), stove-god print (`servants.stove_god`), and low cupboard.
+- **Unused movable parts tapped here:** `servants.knife_roll` (missing from pegs), `servants.bed.pillow2..4` (`full`→`hollow`), `servants.teapot` (`broken`) + `servants.stove_opening` (`open`).
+
+### `servants.missing_knife_roll` — Missing cook's knife roll 挂钩上不见的厨刀包 (`quiet`) **[BEST]**
+
+- **What happens:** 你刚背对墙上六个木挂钩，厨子那卷厨刀布包悄无声息不见了，只剩一个空钩。 / While your back is turned to the six wall pegs, the cook's canvas knife roll quietly vanishes, leaving an empty peg.
+- **See & hear:** Canvas rustles and steel gives one soft scrape behind you; looking at the six pegs, five ordinary tools still hang—only the cook's knife roll is gone.
+- **What sets it off:** Area `servants`, within 3.5 m of `servants.knife_roll`, back turned. Lasts 4.5 s; afterwards: `stay`.
+- **Why it frightens:** Out of six harmless domestic tools, the one sharp weapon just vanished while your back was turned.
+
+### `servants.six_pillows_dent` — Three pillows sink hollow 依次塌陷的三只枕头 (`alone`) **[WEAKEST]**
+
+- **What happens:** 只在你眼里，长炕上齐齐整整的几只枕头依次压出深头窝，朋友看去却个个饱满。 / On your phone alone, three neat pillows along the long brick bed sink into deep head hollows one by one—yet your friend sees them untouched.
+- **See & hear:** Soft cloth sighs along the brick bed behind you; turning round, three plump pillows now bear deep head-hollows—yet your friend sees all six pillows smooth and untouched. Subtle in dim light.
+- **What sets it off:** Area `servants`, within 3.5 m of `servants.bed.pillow3`, back turned, with a friend in the room. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Feels as though the servants quietly lay back down behind your back.
+
+### `servants.teapot_shatters` — Shattered teapot and stove door 炸裂的旧茶壶与弹开灶门 (`loud`)
+
+- **What happens:** 矮桌那把补过的旧茶壶在你身后啪地炸裂，炕底灶门随之猛地弹开。 / Behind you on the low table, the mended teapot shatters violently while the brick-bed stove door snaps open.
+- **See & hear:** Silence drops, then the mended teapot explodes into shards behind you with a fright sting as the under-bed stove door snaps open and your lantern dims.
+- **What sets it off:** Area `servants`, within 3.5 m of `servants.teapot`, back turned. Lasts 7.5 s; afterwards: `stay`.
+- **Why it frightens:** Breaks the cozy domestic detail right as the dark stove opening yawns open behind your heels.
+- **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the teapot visibly shatters and the stove door swings open. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, slow stove-door creak, and gentle lantern dip.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 49 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 52 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.

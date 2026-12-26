@@ -2331,5 +2331,162 @@
         "ms": 650
       }
     ]
+  },
+  {
+    "id": "servants.missing_knife_roll",
+    "room": "servants",
+    "kind": "quiet",
+    "at": "servants.knife_roll",
+    "near": 3.5,
+    "turned": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "你刚背对墙上六个木挂钩，厨子那卷厨刀布包悄无声息不见了，只剩一个空钩。",
+    "en": "While your back is turned to the six wall pegs, the cook's canvas knife roll quietly vanishes, leaving an empty peg.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 450,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 600,
+        "part": "servants.knife_roll",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "servants.six_pillows_dent",
+    "room": "servants",
+    "kind": "alone",
+    "at": "servants.bed.pillow3",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，长炕上齐齐整整的几只枕头依次压出深头窝，朋友看去却个个饱满。",
+    "en": "On your phone alone, three neat pillows along the long brick bed sink into deep head hollows one by one—yet your friend sees them untouched.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 500,
+        "set": "servants.bed.pillow2",
+        "to": "hollow"
+      },
+      {
+        "at": 1300,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 1500,
+        "set": "servants.bed.pillow3",
+        "to": "hollow"
+      },
+      {
+        "at": 2300,
+        "set": "servants.bed.pillow4",
+        "to": "hollow"
+      },
+      {
+        "at": 2500,
+        "sound": "breath",
+        "vel": 0.25
+      }
+    ]
+  },
+  {
+    "id": "servants.teapot_shatters",
+    "room": "servants",
+    "kind": "loud",
+    "at": "servants.teapot",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "矮桌那把补过的旧茶壶在你身后啪地炸裂，炕底灶门随之猛地弹开。",
+    "en": "Behind you on the low table, the mended teapot shatters violently while the brick-bed stove door snaps open.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "servants.teapot",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.2,
+        "ms": 800
+      },
+      {
+        "at": 950,
+        "sound": "lid",
+        "vel": 0.8
+      },
+      {
+        "at": 1000,
+        "set": "servants.stove_opening",
+        "to": "open",
+        "ms": 250
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "servants.teapot",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.42
+      },
+      {
+        "at": 950,
+        "sound": "lid",
+        "vel": 0.4
+      },
+      {
+        "at": 1000,
+        "set": "servants.stove_opening",
+        "to": "open",
+        "ms": 800
+      },
+      {
+        "at": 1100,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
   }
 ]
