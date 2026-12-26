@@ -13,10 +13,12 @@ Last updated: 25 December 2026.
 
 ## The long night (Winner's side, 25 December 2026)
 
-On `claude/project-thread-hbl56k`, not merged and not on the test site yet: **one long night in three watches with "Hold the Bar" at the gate, and the whole manor joined.** The garden and the Ancestral Hall are open from the start, the family house from the second watch, the Rockery Grotto from the third. 37 errands in eight stories. No names during the night, a colour instead. What it is: `one-long-night.md` on that branch. How the rooms are joined: `experiments/manor-stage-3d/ROOMS.md` there.
+On `claude/project-thread-hbl56k`, not merged and not on the test site yet: **one long night in three watches with "Trust or Mistrust" at the gate, and the whole manor joined.** The garden and the Ancestral Hall are open from the start, the family house from the second watch, the Rockery Grotto from the third. 37 errands in eight stories. No names during the night, a colour instead. What it is: `one-long-night.md` on that branch. How the rooms are joined: `experiments/manor-stage-3d/ROOMS.md` there.
 
 - All five rooms downstairs are approved by Winner and open. The Rockery Grotto has two sizes: the full one for computers, a lighter one for phones, with the same ground and the same things.
 - Caleb's characters (421293e) are merged there: outfits with two headdresses, up to eight players, the new walk and the catch.
+- **The end has changed (Winner, 25 December, 23:29): "Trust or Mistrust" 信不信 replaces "Hold the Bar".** Everybody secretly trusts one player, mistrusts one, or goes alone. That decides how hard the last trial with the ghost is. Sabotage now leaves evidence: wet footprints, a sound, and from five players a torn thread or a bit of a headdress that fits two or more people. Commit a0cf7c7.
+- **For Caleb's side, about the characters:** the gate uses your figures as they are: `slip()` when a veil is pulled off a converted player, `tup` for the offered hand, and `hats` and colours for the evidence. No character file was changed.
 - Not tried on a real phone. About 60 MB in all, most of it loaded while people already walk. Memory is the main risk.
 - **For Caleb's side:** no character file was changed. In `src/main.js`, `frame()` also makes a living flame tremble, and there is a figure for every other player, up to seven; the ghost has the last lamp (`LAMPS - 1`). The films show three friends at most.
 
@@ -29,7 +31,7 @@ On `claude/project-thread-hbl56k`, not merged and not on the test site yet: **on
 
 ## Handed over to Winner's side (Caleb, 25 December 2026)
 
-Caleb hands One Too Many over to Winner's side and keeps only the characters. The end of a night is "Hold the Bar" ([the-gate.md](the-gate.md)). Nothing was merged for this handover, and none of the live 3D has been tried on a real phone.
+Caleb hands One Too Many over to Winner's side and keeps only the characters. The end of a night was "Hold the Bar" ([the-gate.md](the-gate.md)); since 25 December, 23:29 it is "Trust or Mistrust", see above. Nothing was merged for this handover, and none of the live 3D has been tried on a real phone.
 
 | What | Branch | Works | Unfinished or broken | Next step |
 | --- | --- | --- | --- | --- |
@@ -94,7 +96,7 @@ None of this is on `main`.
 
 ## Waiting for Caleb
 
-- **For Caleb to know, nothing to answer:** Winner's side has taken over how a night ends and decided it: Antigravity's "Hold the Bar" 替人开门, with four repairs ([the-gate.md](the-gate.md), at the top). Winner's side also drives everything nobody has claimed. What your threads have claimed stays yours, and so does all game code. Next for the game thread: the clues of the night, then the rules on the stage.
+- **For Caleb to know, nothing to answer:** Winner's side has taken over how a night ends. It is now "Trust or Mistrust" (see "The long night" above). Before that it was Antigravity's "Hold the Bar" 替人开门, with four repairs ([the-gate.md](the-gate.md), at the top). Winner's side also drives everything nobody has claimed. What your threads have claimed stays yours, and so does all game code. Next for the game thread: the clues of the night, then the rules on the stage.
 - On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
 - The look of the Ancestral Hall, and the speed of the live courtyard on a real phone.

@@ -1,5 +1,7 @@
 # The gate: how a night ends
 
+> **Replaced (Winner, 25 December 2026, 23:29).** The night now ends with **Trust or Mistrust**, built on `claude/project-thread-hbl56k`. How it works is in `docs/manor-horror/one-long-night.md` there. "Hold the Bar" and everything below is history.
+
 > **Decided by Winner, 25 December 2026: "Hold the Bar" 替人开门,** Antigravity's idea from `antigravity-gate-review.md` on `ag/round-eleven-gate-review`, with four repairs. Winner took this question over from Caleb once Caleb's ideas and Antigravity's review were in. **Caleb: if you disagree, write it under "Asks" in the row of Winner's Antigravity review thread in [under_implementation.md](under_implementation.md).** Not built. It replaces "The gate" in [one-long-night.md](one-long-night.md). For a few minutes this page said "Do not look back". That no longer counts.
 >
 > 1. The bar of the gate is heavy and falls as soon as you let go. Only a living hand can lift it, and only for somebody else.
