@@ -2659,5 +2659,203 @@
         "ms": 650
       }
     ]
+  },
+  {
+    "id": "stage.cake_missing",
+    "room": "tables",
+    "kind": "quiet",
+    "at": "stage.table2.cake1",
+    "near": 3.5,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你刚背对二号院桌，盘里少了一块点心，熄着的桌烛闪亮一瞬便又吹灭。",
+    "en": "While your back is turned to yard table two, a pastry vanishes off the plate and the dead table candle blinks lit and out.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.28
+      },
+      {
+        "at": 500,
+        "part": "stage.table2.cake1",
+        "show": false
+      },
+      {
+        "at": 1200,
+        "sound": "puff",
+        "vel": 0.3
+      },
+      {
+        "at": 1300,
+        "set": "stage.table2.candle1",
+        "to": "lit"
+      },
+      {
+        "at": 2600,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 2800,
+        "set": "stage.table2.candle1",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "stage.gavel_raps_alone",
+    "room": "deck",
+    "kind": "alone",
+    "at": "stage.judge.gavel",
+    "near": 3.5,
+    "look": true,
+    "friend": true,
+    "ms": 6000,
+    "after": "home",
+    "zh": "只在你眼里，公案桌两支蜡烛齐齐亮起，惊堂木自己抬起啪地一拍，朋友却见台面全黑。",
+    "en": "On your phone alone, both judge's candles ignite and the wooden gavel lifts and raps once—while your friend sees a dark, still table.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 450,
+        "set": "stage.judge.candleW",
+        "to": "lit"
+      },
+      {
+        "at": 450,
+        "set": "stage.judge.candleE",
+        "to": "lit"
+      },
+      {
+        "at": 1300,
+        "part": "stage.judge.gavel",
+        "move": [
+          0,
+          0,
+          0.08
+        ],
+        "ms": 350
+      },
+      {
+        "at": 1700,
+        "part": "stage.judge.gavel",
+        "move": [
+          0,
+          0,
+          0
+        ],
+        "ms": 120
+      },
+      {
+        "at": 1820,
+        "sound": "clap",
+        "vel": 0.75
+      },
+      {
+        "at": 4500,
+        "set": "stage.judge.candleW",
+        "to": "out"
+      },
+      {
+        "at": 4500,
+        "set": "stage.judge.candleE",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "stage.vase_shatters_deck",
+    "room": "right",
+    "kind": "loud",
+    "at": "stage.vaseE",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "台后东侧瓷瓶在你身后哗啦炸碎，靠墙的戏台靠旗猛地往前一甩。",
+    "en": "Behind you in the east wing, the tall stage vase bursts into shards while the opera battle flags whip forward.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "stage.vaseE",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.22,
+        "ms": 750
+      },
+      {
+        "at": 750,
+        "sound": "rustle",
+        "vel": 0.85
+      },
+      {
+        "at": 750,
+        "part": "stage.flagsE.flag1",
+        "turn": 0.35,
+        "ms": 400
+      },
+      {
+        "at": 820,
+        "part": "stage.flagsE.flag2",
+        "turn": 0.3,
+        "ms": 400
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "stage.vaseE",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.42
+      },
+      {
+        "at": 850,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 850,
+        "part": "stage.flagsE.flag1",
+        "turn": 0.15,
+        "ms": 600
+      },
+      {
+        "at": 900,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
   }
 ]

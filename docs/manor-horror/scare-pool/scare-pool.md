@@ -478,7 +478,36 @@
 - **Why it frightens:** Breaks the stillness of the quietest, cleanest bedroom in the house.
 - **Muted / Shocks off:** *Muted:* The camphor chest lid visibly lifts and slams shut while the teacup breaks on the tray and your lantern drops dim. · *Shocks off (`soft`):* No heavy slam or `fright`; the chest lid eases open slowly with a quiet `lid` sound and a tiny ceramic `clap`.
 
+## 11. Backstage, Stage & Courtyard 戏台与前院 (3 scares)
+
+- **Where one comes in:** From the main gate (`gate`, south), the east bridge (`garden`, x 9.9, y 1.8), the house back-yard doors (`x 2.85, y 10.75`), or up the cellar trapdoor (`deck`, x 0, y 7.2).
+- **What one looks at:** The raised opera stage (`deck`) framed by red curtains (`stage.curtainW/E`), painted six-leaf screen (`stage.screen1..6`), judge's red-draped table (`stage.judge`, `gavel`, `candleW/E`), drums, gong, zither, and empty front-row benches (`front1..5`).
+- **What one has at one's back:** The four courtyard guest tables laid with tea and pastries (`tables`, `stage.table1..4`), costume racks and prop chests in both wings (`left`, `right`, `stage.vaseW/E`, `stage.flagsW/E`), and the shut main gate behind you.
+- **Unused movable parts tapped here:** `stage.table2.cake1` + `stage.table2.candle1` (`lit`/`out`), `stage.judge.gavel` + `stage.judge.candleW/E` (`lit`/`out`), `stage.vaseE` (`broken`) + `stage.flagsE.flag1..2` (`turn`).
+
+### `stage.cake_missing` — Missing tea pastry 少了一块茶点 (`quiet`) **[WEAKEST]**
+
+- **What happens:** 你刚背对二号院桌，盘里少了一块点心，熄着的桌烛闪亮一瞬便又吹灭。 / While your back is turned to yard table two, a pastry vanishes off the plate and the dead table candle blinks lit and out.
+- **See & hear:** Behind your back at yard table two, one pastry disappears from the plate while the unlit table candle puffs alight for a beat and is blown out again. Quiet and subtle across an open courtyard.
+- **What sets it off:** Area `tables`, within 3.5 m of `stage.table2.cake1`, back turned. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** A seated guest in the empty courtyard just helped themselves to supper right behind you.
+
+### `stage.gavel_raps_alone` — Judge's gavel raps once 自鸣的惊堂木 (`alone`) **[BEST]**
+
+- **What happens:** 只在你眼里，公案桌两支蜡烛齐齐亮起，惊堂木自己抬起啪地一拍，朋友却见台面全黑。 / On your phone alone, both judge's candles ignite and the wooden gavel lifts and raps once—while your friend sees a dark, still table.
+- **See & hear:** Looking at the judge's table backstage, both dead candles catch light and the wooden gavel rises cleanly and strikes the lacquer once before the candles die—yet your friend sees pitch dark and stillness.
+- **What sets it off:** Area `deck`, within 3.5 m of `stage.judge.gavel`, looking at it, with a friend in the room. Lasts 6.0 s; afterwards: `home`.
+- **Why it frightens:** The stage itself passes judgment on one player alone, fitting the manor's courtroom-opera atmosphere.
+
+### `stage.vase_shatters_deck` — Shattered wing vase and battle flags 炸裂的戏台瓷瓶与甩动靠旗 (`loud`)
+
+- **What happens:** 台后东侧瓷瓶在你身后哗啦炸碎，靠墙的戏台靠旗猛地往前一甩。 / Behind you in the east wing, the tall stage vase bursts into shards while the opera battle flags whip forward.
+- **See & hear:** After a hush, the tall porcelain vase in the east backstage wing bursts into shards behind you with a fright sting as the battle flags whip forward and your flame dips.
+- **What sets it off:** Area `right`, within 3.5 m of `stage.vaseE`, back turned. Lasts 7.0 s; afterwards: `stay`.
+- **Why it frightens:** Sudden backstage violence in the narrow shadowed wing beside the costume racks.
+- **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the east wing vase visibly breaks into shards and the battle flags jerk forward. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, gentle flag rustle, and a mild lantern dip.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 55 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 58 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.
