@@ -38,8 +38,9 @@ function night(n, sk, court) {
   const mins = (W.t - start) / 60000, fin = s.tasks.map(E.finished), bad = s.haunted.slice(), first = s.story.find(q => q.k === "caught"); act(null, { type: "gather" });
   const kin = bad.filter(Boolean).length, P = PASS;
   range(n).forEach(i => {
-    const l = range(n).filter(j => j !== i), p0 = kin0(n); if (bad[i]) { const j = l.map(j => ({ j, v: (bad[j] ? 1 : 0) * 1.5 + bell() })).sort((a, b) => b.v - a.v)[0].j; return act(i, { type: "choose", target: j, trust: true }); }
+    const l = range(n).filter(j => j !== i), p0 = kin0(n); if (bad[i]) { const j = l.map(j => ({ j, v: (bad[j] ? 1 : 0) * (process.env.KNOW ? 99 : 1.5) + bell() })).sort((a, b) => b.v - a.v)[0].j; return act(i, { type: "choose", target: j, trust: true }); }
     const f = l.map(j => { const o = Math.log(p0 / (1 - p0)) + B[i].odds[j] + sk.sense * ((bad[j] ? 0.5 : -0.5) * sk.sense + bell()); return { j, p: 1 / (1 + Math.exp(-o)) }; }).sort((a, b) => a.p - b.p), good = f[0], ill = f[f.length - 1], T = (1 - good.p) * P.easy, M = ill.p * P.best + (1 - ill.p) * P.hard;
+    if (E.UNDONE.accuses && !fin[i]) return act(i, { type: "choose", target: ill.j, trust: false });      // they go alone anyway, so their mistrust costs them nothing
     act(i, Math.max(T, M) < P.alone ? { type: "choose", target: -1 } : { type: "choose", target: T >= M ? good.j : ill.j, trust: T >= M });
   }); act(null, { type: "fall" });
   if (s.phase === "fall") { s.how.forEach((h, i) => { if (s.trial[i] && R() > P[h === "apart" && n > 3 ? "colder" : E.ENDS[h]]) act(null, { type: "heard", target: i }); }); act(null, { type: "dawn" }); } return { how: s.how, clue, n, mins, fin, bad, ready, ev, broken: s.broken, turned: first ? first.t / 60000 : null, home: s.fates ? s.fates.map(f => f === "leaves") : [], why: s.result ? s.result.why : s.phase, touched: s.ever.filter(Boolean).length, weeps: s.weeps };
