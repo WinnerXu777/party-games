@@ -343,7 +343,7 @@ function begin() {
 const list = a => a.map(name).join(zh() ? '、' : ', ');
 function verdict() {
   const r = v.result, bad = r.haunted.filter(i => !r.left.includes(i)), home = me !== null && !r.left.includes(me), h = me === null ? null : r.how[me], mine = !h ? '' : T('mine_' + h) + (zh() || h === 'tasks' || h === 'fooled' ? '' : ' ') + (h === 'tasks' || h === 'fooled' ? '' : T(home ? 'mine_home' : 'mine_stay'));
-  const [title, line] = bad.length ? [T('endMany'), T('endManyLine', { name: list(bad) })] : r.why === 'both' ? [T('endBoth'), T('endBothLine')] : r.why === 'time' ? [T('endTime'), T('endTimeLine')] : r.left.length ? [me === null || home ? T('endSome') : T('endStay'), T('endSomeLine', { name: list(r.left) })] : [T('endWon'), T('endWonLine', { n: v.away.filter(x => !x).length })];
+  const [title, line] = bad.length ? [T('endMany'), T('endManyLine', { name: [...(bad.includes(me) ? [zh() ? '你' : 'You'] : []), ...bad.filter(i => i !== me).map(name)].join(zh() ? '、' : ', ') })] : r.why === 'both' ? [T('endBoth'), T('endBothLine')] : r.why === 'time' ? [T('endTime'), T('endTimeLine')] : r.left.length ? [me === null || home ? T('endSome') : T('endStay'), T('endSomeLine', { name: list(r.left) })] : [T('endWon'), T('endWonLine', { n: v.away.filter(x => !x).length })];
   return { title, line, mine };
 }
 function truth() {
@@ -434,7 +434,7 @@ function goIn(silent) { inside = true; $('front').classList.add('gone'); if (!si
    Everybody stands in a circle just inside. You look at somebody, or press their color, and say Trust or Mistrust; with your back to all of them you go alone. All have the same buttons, also those for whom they change nothing, and nobody else sees what you press. */
 let bar = null, facing = null, stood = null, circleKey = '';
 const ring = () => { const l = v.names.map((_, i) => i).filter(i => !v.away[i]).sort((a, b) => v.outfits[a] - v.outfits[b]), p = places(l.length); return l.map((seat, k) => ({ seat, ...p[k] })); };
-function stand() { const l = ring(); for (const q of l) { if (q.seat === me) { my.x = q.x; my.y = q.y; my.vx = my.vy = 0; my.glide = null; stood = q; continue; } const f = people.find(z => z.seat === q.seat); if (!f) continue; if (!f.on) { f.on = true; f.fresh = true; } f.move(q.x, q.y, Math.atan2(-q.x, -11 - q.y)); f.tup = 0; } return l; }
+function stand() { const l = ring(); for (const q of l) { if (q.seat === me) { my.x = q.x; my.y = q.y; my.vx = my.vy = 0; my.glide = null; stood = q; continue; } const f = people.find(z => z.seat === q.seat); if (!f) continue; if (!f.on || Math.hypot(f.x - q.x, f.y - q.y) > 0.3 && !scene) { f.on = true; f.fresh = true; } f.move(q.x, q.y, Math.atan2(-q.x, -11 - q.y)); f.tup = 0; } return l; }      // put there, not walked: somebody may still have stood outside the gate that is shut now
 function gather() {
   door.shut = true; gate.to = gate.open = 0; if (ghost.on) ghost.hide(); my.still = true; my.stride = 0; facing = null; raised = false; $('raise').classList.remove('on'); stand(); cam.yaw = stood ? stood.a : Math.PI; cam.pitch = 0; bar.lay(); sound.knock({ x: 0, y: -11 }, 1, 2); sound.silence(0.5); drawList(); chips();
 }
