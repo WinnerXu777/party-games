@@ -34,6 +34,15 @@
   };
   /* The trapdoor: from the stage into the cellar and back. The cellar lies under the stage, but its ground is kept 60 metres further north, because the ground here has only one floor. at: where the hatch is on either side; to: where one arrives */
   const HATCH = { down: { region: "stage", at: [0, 7.2], to: [0, 67.75], face: 0 }, up: { region: "cellar", at: [0, 67.2], to: [0, 6.1], face: Math.PI }, r: 1.7 };
+  /* Fire that burns all night. Whoever stands in the dark can light their own lantern at it, slower than a friend does it (FLAME in engine.js). at: where the flame stands, z over the floor of the model; r: how near one has to be.
+     One in every larger part of the manor and none in the cellar, the Apothecary and the garden, so that a friend is still often nearer. */
+  const FLAMES = {
+    burner: { region: "stage", at: [0, -7.4, 0.76], r: 1.6 },                     // the incense burner before the gate
+    coals: { region: "house", at: [-2.04, 26.02, 0.50], r: 1.7 },                 // the charcoal brazier in the living room
+    brazier: { region: "hall", at: [41.42, 3.78, 0.72], r: 1.7 },                 // the brazier beside the altar, for paper money
+    ledgerfire: { region: "counting", at: [47.3, 14.2, 0.76], r: 1.7 },           // the brazier the ledgers were burnt in
+    chimelamp: { region: "grotto", at: [60.86, 11.79, 0.52], r: 1.7 },            // the lamp on the ground by the stone chimes
+  };
   const PLACES = {
     drum: { region: "stage", at: [-7.2, 6.6, 1.9], r: 2.2 }, gong: { region: "stage", at: [-8.9, 6.2, 2.2], r: 2.1 }, zither: { region: "stage", at: [7.3, 6.6, 1.5], r: 2.2 },
     chestW: { region: "stage", at: [-9.3, 9.6, 1.35], r: 1.8, closet: true }, chestE: { region: "stage", at: [9.3, 9.6, 1.35], r: 1.8, closet: true },
@@ -136,6 +145,6 @@
     const first = {}, line = [from]; while (line.length) { const k = line.shift(); for (const [next, x, y] of (REGIONS[k] || {}).doors || []) if (next !== from && !first[next]) { first[next] = first[k] || { x, y }; line.push(next); } } return first[to] || null;
   }
   const area = (region, x, y) => ((REGIONS[region].areas || []).find(([, b]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) || [region])[0];
-  const VERBS = ["open", "raise", "still", "back", "stare", "strike"], api = { REGIONS, HATCH, PLACES, TASKS, STORIES, TALES, STARTS, VERBS, door, area };
+  const VERBS = ["open", "raise", "still", "back", "stare", "strike"], api = { REGIONS, HATCH, FLAMES, PLACES, TASKS, STORIES, TALES, STARTS, VERBS, door, area };
   if (typeof module === "object" && module.exports) module.exports = api; else root.TooManyTasks = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

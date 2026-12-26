@@ -15,5 +15,7 @@ export const ICONS = {
   sound: line('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/>'),
   tilt: line('<path d="M8.2 4.5h7.6v15H8.2z"/><path d="M4.8 8.5 2.5 12l2.3 3.5M19.2 8.5 21.5 12l-2.3 3.5"/>'),
   alone: line('<circle cx="12" cy="7" r="3"/><path d="M6.5 20.5c0-5 2-8 5.5-8s5.5 3 5.5 8"/>'),
+  note: line('<path d="M6 3.8h11.5v16.4H6zM9 3.8v16.4M11.8 8.3h3.4M11.8 11.8h3.4"/>'),
+  gear: line('<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/>'),
   shut: line('<path d="M6 6l12 12M18 6 6 18"/>')
 };

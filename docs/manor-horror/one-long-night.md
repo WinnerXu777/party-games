@@ -1,12 +1,12 @@
 # One long night
 
-**Built on 25 December 2026** by Winner's side on `claude/project-thread-hbl56k`: one long night takes the place of the three short ones, and it ends with "Trust or Mistrust" 信不信. Winner chose that ending on 25 December at 23:29. It replaces "Hold the Bar", which was built the same evening and is gone from the code (commit 663710b still has it). It is tried in tests, in simulations and in a simulated phone browser. Nobody has played it with real people or on a real phone yet. The first plan, with accusing at the gate, is in the history of this file.
+**Built on 25 December 2026** by Winner's side on `claude/project-thread-hbl56k`: one long night takes the place of the three short ones, and it ends with "Trust or Mistrust" 信不信. Winner chose that ending on 25 December at 23:29. It replaces "Hold the Bar", which was built the same evening and is gone from the code (commit 663710b still has it). It is tried in tests, in simulations and in a simulated phone browser, and two people played one whole night on real phones on 26 December. What they found is built in; see "After the first real night" below. The first plan, with accusing at the gate, is in the history of this file.
 
 ## The whole game in three sentences
 
 > 1. **Everybody wakes up alone. Find one of the ten tasks, lay your hand on it, and finish it before the last bell.**
 > 2. **At the gate, trust one player, mistrust one player, or go alone. Everybody chooses at the same moment, in secret.**
-> 3. **If you are right, the last meeting with the ghost is easy. If you trust the wrong one, you stay in the house.**
+> 3. **If you are right, you walk out. If you are wrong or go alone, you must hold still before the ghost. Whoever has not finished at the last bell has lost at once.**
 
 No points, no percentages, nothing to compare.
 
@@ -29,7 +29,7 @@ No points, no percentages, nothing to compare.
 - Up to eight can play. The films show three friends at most.
 
 - **Everything answers.** While you hold still at a place, or after the last stroke, something small moves or sounds there, on your phone only. The last errand of each story has its own moment. See `src/answers.js` and [antigravity-answers.md](antigravity-answers.md).
-- **The last page** ends each player's own story with one sentence (`src/last.js`).
+- **The last page** is described below. It ends each player's own story with one sentence (`src/last.js`).
 - **The first night only:** after the film three pictures on the shadow cloth tell the rules, seven seconds each. A tap goes to the next one (`src/rules.js`).
 
 ## Waking up apart, and ten long tasks (Winner, 26 December)
@@ -124,32 +124,81 @@ Breaking or undoing something takes one press, so that they dare to do it. For 2
 
 ## The gate: Trust or Mistrust
 
-The bell rings, everybody comes to the gate and stands in a circle. Thirty seconds. **Everybody has the same buttons,** also those for whom they change nothing.
+These are Winner's final rules of 26 December, 19:00 to 19:12. They replace the rules with two levels and with trust counted against mistrust. `outcome()`, `ENDS` and `GATE` in `engine.js`.
 
-| A human chooses | They were human | They were converted |
+**The last bell.** A human who has not finished loses at once, wherever they stand, and never comes to the gate. Everybody at the gate is told who is missing.
+
+**The choice.** The others stand in a circle and have thirty seconds. Everybody has the same buttons, chooses in secret and at the same time, and **each result follows only from one's own choice.** The one exception: a converted player whom anybody mistrusts has lost.
+
+| A human who has finished | The other is human | The other is converted |
 | --- | --- | --- |
-| **Trust:** take their hand | you go together, easy trial | they lose: the other one leaves and they stay |
-| **Mistrust:** pull off their veil | the hardest trial | the easiest trial |
-| **Go alone** | hard trial | hard trial |
+| **Trust:** take their hand | you walk out; it does not help the other | light test, 8 seconds |
+| **Mistrust:** pull off their veil | the worst test, 15 seconds | you walk out, and they lose |
+| **Go alone** | hard test, 11 seconds | hard test, 11 seconds |
 
-- A human whose task is not finished goes alone, whatever they press, and their choice counts for nobody.
-
-| A converted player | |
+| A converted player, first line that fits | |
 | --- | --- |
-| **is seen through:** more players mistrust them than trust them | the hardest trial, whatever else is true |
-| not seen through, and at least as many humans have not finished as there are converted players | **home at once** |
-| not seen through, and trusts another converted player | easy trial |
-| none of these | a trial harder than a human's who goes alone |
+| somebody mistrusts them | loses at once |
+| not one human has finished | walks out, whatever they chose |
+| trusts another converted player, and at least as many humans have not finished as there are converted | easy test, 3.5 seconds |
+| trusts another converted player, but too few are unfinished | hard test, 11 seconds |
+| goes alone | hard test, 11 seconds |
+| picks anybody else | loses at once |
 
-- Only the choices for that player count. A tie is not enough. The trust of another converted player protects nobody: whoever gives it gets the easy trial, that is all (Winner, 26 December). Before, converted players who knew each other got home more often than humans.
-- **The trial** is always the same: hold still while the ghost walks round you. Without a motion sensor you follow a drifting ring with a finger. It lasts 3 to 11 seconds, and the longer ones are also less forgiving.
-- **Everybody sees only their own scene,** all at the same time. Then they wait in the dark and hear if somebody screams, not who. Then comes the shared end with the real names: who was converted, who trusted whom, and who got home.
+- Mistrusting blindly is meant to be the worst idea, so that the converted stand a chance (Winner). In the simulation mistrust pays only from about 60% certainty on.
+- **The test** is always the same: hold still while the ghost walks round you. Without a motion sensor you follow a drifting ring with a finger. The longer ones are also less forgiving.
+- If nobody else comes to the gate, going alone is no choice, and the test lasts 5.5 seconds. If fewer than two come, there is nothing to choose and the end begins at once.
+- **Secret until all are done.** Everybody sees only their own scene, at the same time as the others. No scream, no name and no result of anybody else reaches a phone before the last test and the last punishment are over. The server holds it back, not only the page.
 
 test-engine.js compares every possible choice of 2 and 3 players, and 20,000 of 4 to 8, with these tables.
 
+**Settled by the builder, open to change:** the mistrust of a converted player counts too. A converted player who mistrusts anybody has picked wrongly. "Enough" means at least as many as there are converted.
+
 **Being converted is meant to be worse** (Winner, 25 December): nobody should wish to be caught. The places to turn: `GATE`, `TRACE`, `WATCH.pace` and `NIGHT.breaks` in `engine.js`.
 
+## The punishments
+
+Whoever loses, for whatever reason, sees a punishment from the same pool, because "lose is lose" (Winner). Made to be harder than the tests: about 40 seconds, on the loser's phone only.
+
+- Three parts without a cut: a bridge that grows out of how they lost (`late`: not finished, `moved`: did not hold still, `trust`: a converted player's wrong pick, `seen`: a converted player seen through), a dark moment, and one of six scenes.
+- The phone remembers which scenes it has had and shows the one it has not had for longest. Loud shocks can be switched off as everywhere.
+- `punishments.js` has the pool and all its words, `src/punish.js` the pictures. The night waits `PUNISH.ms`, 42 seconds, for the longest one. No scene may tell anything about the other players.
+
+## The last page
+
+Winner chose the design on 26 December. `src/lastpage.js`.
+
+- **The reveal** starts on all phones at the same moment, once nobody is in a test or a punishment any more. One after the other the cloth falls: the name, human or not, the choice, and whether they got out. Each phone can skip it for itself.
+- **Then a page that stays,** with three parts. Everyone: who got out, who was converted and when, what each chose; a tap on a person shows their night. The night: one line for each player, black once converted, with who did what to whom. The story: the papers, also those one did not find.
+- The film on the old stage gives away who was human, so it plays only from a button at the bottom.
+- Each phone keeps the page for a day, also when the room is gone (`window.PGKeep` in `platform/room-shell.js`).
+
+## After the first real night (Winner, 26 December)
+
+Two people played 28 minutes on real phones. What changed:
+
+- **Two buttons at the top left, always there:** the small map and the notebook. They grow dim, but no longer disappear.
+- **The notebook.** Page one is the same for everybody: the step of the task, the clue and story so far, the papers read, and the last sentences said. Page two is what this phone saw the others do from close by. For a converted player it begins with what they need now.
+- **A converted player keeps the old task as a cover,** with the same line at the top as before, so nobody who looks at the phone sees a difference.
+- **Settings** at the top right: brightness, how fast the view turns, sound, tilting the phone, and the way back to the room. The view turns faster than before from the start.
+- **Fewer scares.** The face comes at most once in four minutes for one person, and the wind and a friend's breath mostly only put out the lantern. Before, it came about ten times a night.
+- **Five fires relight a lantern** (`FLAMES` in `tasks.js`): the incense burner in the courtyard, the coals in the living room, the brazier in the Ancestral Hall, and one each in the Counting House and the grotto. Walk up with a dark lantern and hold the button for five seconds. The map marks them while yours is out.
+- From four players on the opening says that more than one may be converted.
+
 ## Tried in the simulation
+
+**With the final rules at the gate** (26 December, 80 nights for 2 players, 60 for 3, 50 for 4, 40 for 5, 30 for 8). It assumes that 85, 60, 35, 15 and 6 of 100 pass the tests of 3.5, 5.5, 8, 11 and 15 seconds. That is a guess.
+
+| Players | 2 | 3 | 4 | 5 | 8 |
+| --- | --- | --- | --- | --- | --- |
+| Humans who get home, of 100 | 85 | 85 | 84 | 74 | 68 |
+| Converted who get home, of 100 | 19 | 16 | 13 | 28 | 33 |
+| Humans not finished at the last bell | 2 | 9 | 14 | 23 | 32 |
+| Converted who are seen through | 30 | 19 | 33 | 26 | 14 |
+
+The real night was slower: two people finished 3 of their 24 steps. So real people will be late far more often than this table says.
+
+Everything below was measured with the older rules of the gate.
 
 **With scattered starts and one long task each** (26 December, `sim/long-night.js`, about 100 nights each for 2 to 4 players, 60 for 6, 40 for 8):
 
@@ -180,7 +229,7 @@ A task is found after 15 to 43 seconds in the middle, and one stays alone for ab
 
 With the three rooms of 26 December (80 nights each, 3, 4, 6 and 8 players): humans 77, 75, 81, 79 and converted 53, 46, 37, 44 of 100, in 12.3 to 13.0 minutes.
 
-**Tried and left out (Winner, 26 December):** the mistrust of a player who has not finished could expose somebody too. Then everybody who was sabotaged accuses for nothing, the converted fall to 21 to 36 of 100, and the best thing they can do is no harm at all. `UNDONE.accuses` in `engine.js` switches it on.
+**Tried and left out (Winner, 26 December):** the mistrust of a player who has not finished could expose somebody too. Then everybody who was sabotaged accuses for nothing, the converted fall to 21 to 36 of 100, and the best thing they can do is no harm at all.
 
 The trials are a guess: 90, 85, 60, 35 (20 from 4 players on) and 15 of 100 are meant to pass the easiest, the easy, the lone, the converted player's and the hardest one. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. `sim/verdict.js` has the first, simpler trial of these rules.
 

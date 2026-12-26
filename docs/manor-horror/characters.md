@@ -54,6 +54,7 @@ Everything in `people/v2/`: about 4.5 MB. The live rooms ask for about 25,000 tr
 
 - A friend: `move(x, y, a)`, `tup` 0 or 1 (lantern held up), `lit`, `walk` 0 to 1, `slot` (its lamp in `LIGHT.lamp`), `on`, `fresh`, `sc` (its scene), `dress(name, color, hat)` (an empty name draws no label; `hat` is `'feathers'`, `'wings'` or nothing), `step(dt, t, floorZ, eye)`, `hide()`.
 - `free(x, y)`: give it `H.standable`, and nobody cuts a corner through a table any more. Without it a figure walks as before.
+- `solid(x, y)`: give it `H.solid`, and the lantern keeps out of walls (Winner's side, 26 December 2026, with Winner's yes). When something is close in front, the shoulders turn back and the rod swings to the right, or across the body where there is no room beside it. The face stays where it looks, and the figure is drawn with the same triangles as before. The five ways to hold it are `WAYS` in `src/hold.js`; the rest is a few lines in `step()` and `hold()` of `src/people.js`. Without it a figure holds the lantern as before.
 - `slip(s)`: the cloth over the face, `s` seconds after it has come loose; 0 puts it back. Only for one who is no friend: there is no face under it.
 - `unmask(k, bare)`: the head falls and the body stays standing. `k` from 0 to 1 is the fall, `bare = true` shows the body without a head, name or color (cloth and headdress go with the head), `unmask(0)` puts everything back.
 - Still to come: `lift(k)`, the cloth lifted from a friend's real face for the reveal. It waits for faces, which are on hold (Caleb).

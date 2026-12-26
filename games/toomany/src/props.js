@@ -144,6 +144,15 @@ export function burner(at) {
   return { sc, set(k) { left = clamp(k, 0, 1.2); }, flare() { blaze = 1; }, step(dt, t) { blaze = Math.max(0, blaze - dt / 5); S.forEach((s, i) => { const h = 0.03 + 0.42 * left; s.m.scale.y += (h - s.m.scale.y) * Math.min(1, dt * 1.5); s.e.position.y = 0.70 + s.m.scale.y; const k = (0.75 + 0.25 * Math.sin(t * 5 + i * 2)) * (1 + 3 * blaze); s.e.material.color.setRGB(k, 0.32 * k, 0.10 * k); s.h.material.opacity = Math.min(1, 0.5 * k); s.h.scale.setScalar(0.22 + 0.5 * blaze); }); } };
 }
 
+/* ---------------------------------------------------------------- the fires of the house, where a dark lantern can be lit again (FLAMES in tasks.js): three tongues and a glow each. list: [{ x, y, z }], z in metres */
+export function fires(list) {
+  const sc = new THREE.Scene(), geo = new THREE.SphereGeometry(1, 10, 8); geo.translate(0, 0.8, 0); const L = list.map((q, j) => {
+    const g = new THREE.Group(); g.position.set(q.x, q.z, -q.y); sc.add(g); const air = halo(0.9); air.position.y = 0.09; g.add(air);
+    return { q, g, air, tongues: [[0, 0, 0.026, 0.085], [0.035, 0.02, 0.018, 0.055], [-0.03, 0.028, 0.017, 0.048]].map(([x, z, w, h], i) => ({ m: put(geo, new THREE.MeshBasicMaterial({ color: i ? '#ff9a3a' : '#ffd890' }), x, 0, z, g), w, h, f: j * 2 + i * 1.7 })) }; });
+  /* gives back the nearest one within sight, with how brightly it flickers now, for the light it throws */
+  return { sc, step(t, eye) { let best = null, d = 11; for (const l of L) { const far = Math.hypot(l.q.x - eye.x, l.q.y - eye.y); l.g.visible = far < 24; if (!l.g.visible) continue; const k = 0.88 + 0.08 * Math.sin(t * 9 + l.q.x) + 0.05 * Math.sin(t * 17.3); l.air.material.opacity = 0.75 * k; for (const n of l.tongues) n.m.scale.set(n.w, n.h * (1 + 0.22 * Math.sin(t * 11 + n.f) + 0.1 * Math.sin(t * 23 + n.f)), n.w); if (far < d) { d = far; best = { x: l.q.x, y: l.q.y, z: l.q.z, k }; } } return best; } };
+}
+
 /* ---------------------------------------------------------------- hidden things that have come to light, splinters, wet footprints and smoke */
 export function finds(maps) {
   let sheet = null;

@@ -150,10 +150,10 @@ function aim(L, h, alpha) {                                                     
 
 // The finishing pass on the whole picture: halation, mist, vignette, grain, and what fear does to the eyes (uFear), the blackouts (uBlack) and the white of a shock (uFlash).
 const postMat = new THREE.ShaderMaterial({ uniforms: { tRT: { value: rt.texture }, uTime: { value: 0 }, uAnim: { value: reduce ? 0 : 1 }, uAspect: { value: 1 }, uTan: { value: 1 },
-    uRot: { value: new THREE.Matrix3() }, uRes: { value: new THREE.Vector2(1, 1) }, uFear: { value: 0 }, uBlack: { value: 0 }, uMist: { value: yard ? 0 : 1 }, uEyes: { value: yard ? 1 : 0 }, uMurder: LIGHT.murder, ...dreadUniforms() },
+    uRot: { value: new THREE.Matrix3() }, uRes: { value: new THREE.Vector2(1, 1) }, uFear: { value: 0 }, uBlack: { value: 0 }, uBright: { value: 1 }, uMist: { value: yard ? 0 : 1 }, uEyes: { value: yard ? 1 : 0 }, uMurder: LIGHT.murder, ...dreadUniforms() },
   vertexShader: `varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tRT; uniform float uTime, uAnim, uAspect, uTan; uniform mat3 uRot; uniform vec2 uRes; uniform float uFear, uBlack, uMist, uEyes, uMurder; varying vec2 vUv;
+    uniform sampler2D tRT; uniform float uTime, uAnim, uAspect, uTan; uniform mat3 uRot; uniform vec2 uRes; uniform float uFear, uBlack, uBright, uMist, uEyes, uMurder; varying vec2 vUv;
     ${DREAD_GLSL}
     const float PI = 3.14159265359;
     float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -174,6 +174,7 @@ const postMat = new THREE.ShaderMaterial({ uniforms: { tRT: { value: rt.texture 
       col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))), uFear * 0.45); col = dreadColor(col, vUv) * (1.0 - uBlack);
       gl_FragColor = vec4(max(col, 0.0), 1.0);
       #include <colorspace_fragment>
+      gl_FragColor.rgb = pow(gl_FragColor.rgb, vec3(uBright));      // the player's own setting: below 1 it lifts the dark, black stays black
       gl_FragColor.rgb += (h21(gl_FragCoord.xy + fract(uTime * uAnim) * 91.0) - 0.5) * (0.018 + 0.03 * uFear) * (1.0 - 0.7 * uBlack);   // film grain, which also dithers away banding
     }`, depthTest: false, depthWrite: false });
 const postScene = new THREE.Scene(); postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat)); postScene.children[0].frustumCulled = false;
@@ -308,6 +309,7 @@ function blocked(x, y) {
   }
   return false;
 }
+const solid = (x, y) => !WALK.walkable.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) || WALK.colliders.some(c => (c.t === 'c' ? Math.hypot(x - c.x, y - c.y) < c.r : x > Math.min(c.x0, c.x1) && x < Math.max(c.x0, c.x1) && y > Math.min(c.y0, c.y1) && y < Math.max(c.y0, c.y1))) || gates.some(g => g.shut && x > g.x0 && x < g.x1 && y > g.y0 && y < g.y1);      // inside a wall or a piece of furniture, not only close to it
 const standable = (x, y) => inWalk(x, y) && !blocked(x, y);
 function floorZ(x, y) {
   let z = 0;
@@ -411,5 +413,5 @@ async function begin(progress) {
 async function further(gate) {
   if (!yard || !scene.beyond) return false; const more = await Promise.all([scene.beyond.walk, scene.beyond.houseWalk, scene.beyond.grottoWalk, scene.beyond.roomsWalk].map(f => fetch(f).then(r => { if (!r.ok) throw new Error('no ' + f); return r.json(); }))); for (const m of more) WALK.heights.push(...m.heights); busy = true; try { await yard.further(gate); } finally { busy = false; lastT = performance.now(); } for (const k of ['walkable', 'colliders']) for (const m of more) WALK[k].push(...m[k]); return true;
 }
-return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, further, ahead, run: () => requestAnimationFrame(frame), stop: () => { running = false; }, advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, get family() { return yard && yard.house; }, get cave() { return yard && yard.cave; }, get desk() { return yard && yard.desk; }, get cure() { return yard && yard.cure; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
+return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, further, ahead, run: () => { running = true; lastT = performance.now(); requestAnimationFrame(frame); }, stop: () => { running = false; }, advance, draw, glide, standable, solid, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, get family() { return yard && yard.house; }, get cave() { return yard && yard.cave; }, get desk() { return yard && yard.desk; }, get cure() { return yard && yard.cure; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
 }

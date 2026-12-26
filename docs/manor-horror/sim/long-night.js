@@ -8,7 +8,7 @@
 "use strict";
 const E = require("../../../games/toomany/engine.js"), T = require("../../../games/toomany/tasks.js"), N = require("../../../games/toomany/papers.js"), READ = +process.env.READ || 0, R = Math.random, range = n => Array.from({ length: n }, (_, i) => i), pick = a => a[Math.floor(R() * a.length)], D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), to = (p, q) => Math.atan2(q.x - p.x, q.y - p.y), DT = 250, CALL = { ask: 0.5, come: 0.45 };
 const SKILL = { first: { hold: 0.6, back: 0.10, walk: 1.2, slow: 3, find: 45, help: 0.15, sense: 1 }, usual: { hold: 0.75, back: 0.17, walk: 1.6, slow: 1.8, find: 28, help: 0.25, sense: 1.3 }, expert: { hold: 0.9, back: 0.26, walk: 1.9, slow: 1, find: 14, help: 0.35, sense: 1.8 } };
-E.NIGHT.tale = 0; const PASS = { best: 0.9, easy: 0.85, alone: 0.6, cold: 0.35, colder: 0.2, hard: 0.15 }, bell = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283 * R());
+E.NIGHT.tale = 0; const PASS = { easy: 0.85, alone: 0.6, cold: 0.35, hard: 0.15, worst: 0.06 }, bell = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283 * R());
 function night(n, sk, court) {
   let s = E.newGame({ players: n, names: [] }, R); const W = { t: 1e6, pos: range(n).map(i => ({ x: i - n / 2, y: -9, a: 0, r: false, h: 0.44 })), trail: range(n).map(() => []), g: null, mem: {} }, ev = {}, ready = []; let noise = null;
   const act = (p, a) => { try { const r = E.act(s, p, Object.assign({ at: W.pos.map(q => ({ x: q.x, y: q.y, a: q.a, r: q.r })), clock: W.t }, a), R); s = r.state; r.events.forEach(e => { ev[e.type] = (ev[e.type] || 0) + 1; if (e.type === "shattered" || e.type === "wiped") noise = { x: e.x, y: e.y, t: W.t }; }); if (a.type === "sniff") ev.sniff = (ev.sniff || 0) + 1; return true; } catch (e) { return false; } };
@@ -27,6 +27,9 @@ function night(n, sk, court) {
       if (evil && !process.env.IDLE) { const v = rest.filter(q => !s.out[q.i]).sort((c, d) => D(p, W.pos[c.i]) - D(p, W.pos[d.i]))[0], hid = (x.s || [])[0], done = s.done.find(d => d.who !== b.i && D(p, d) < 7), prop = s.signs.find(q => q.who !== b.i && q.step && !q.lie && D(p, q) < 7);
         if (s.broken < E.NIGHT.breaks[n] && W.t > s.ready[b.i].wipe) { const t = prop || (hid && { x: hid[0], y: hid[1] }) || done; if (t && R() < 0.8) { goal = t; if (D(p, t) < 1.2) act(b.i, { type: "wipe" }); } } if (v && D(p, W.pos[v.i]) < 2.4) act(b.i, { type: "blow", target: v.i }); if (R() < 0.002) act(b.i, { type: "call" }); if (R() < 0.002) act(b.i, { type: "lie" }); }
       const dark = rest.filter(q => s.out[q.i] && D(p, W.pos[q.i]) < 14)[0]; if (!goal && dark && !s.out[b.i]) { goal = W.pos[dark.i]; if (D(p, goal) < 1.8 && R() < 0.3) act(b.i, { type: "relight", target: dark.i }); }
+      if (!goal && s.out[b.i] && E.FLAME) {                                        // in the dark: to a fire of the house, when one burns in this part of it and no friend is nearer
+        const F = Object.entries(T.FLAMES).filter(([, f]) => f.region === E.regionOf(p)).map(([id, f]) => ({ id, x: f.at[0], y: f.at[1], r: f.r }))[0], c = rest.filter(q => !s.out[q.i]).map(q => D(p, W.pos[q.i])).sort((x, y) => x - y)[0];
+        if (F && !(c < D(p, F) * 0.6)) { goal = F; if (D(p, F) < F.r * 0.8) { stay = true; b.fire = (b.fire || 0) + DT; if (b.fire > E.FLAME.hand + 1000) { b.fire = 0; act(b.i, { type: "kindle", id: F.id }); } } else b.fire = 0; } }
       if (!goal && b.runs && W.t < b.runs.till && !s.out[b.i]) goal = b.runs;
       /* somebody alone at a quiet step calls every second time; whoever is not busy and nearer than 25 m comes 45 times in 100 */
       if (z && b.busy && b.slow > sk.slow && ["still", "back", "stare", "raise"].includes(E.verb(z)) && b.asked !== z.id) { b.asked = z.id; if (R() < CALL.ask && !(s.asks[b.i] && W.t < s.asks[b.i].again) && !rest.some(q => !s.out[q.i] && D(W.pos[q.i], z) < 3.4)) { act(b.i, { type: "ask" }); calls.push({ by: b.i, t: W.t, id: z.id, x: z.x, y: z.y, said: {} }); } }
@@ -53,13 +56,13 @@ function night(n, sk, court) {
   }
   met.read = s.read.map(l => l.length); const mins = (W.t - start) / 60000, fin = s.tasks.map(E.finished), bad = s.haunted.slice(), first = s.story.find(q => q.k === "caught"); act(null, { type: "gather" });
   const kin = bad.filter(Boolean).length, P = PASS;
-  range(n).forEach(i => {
-    const l = range(n).filter(j => j !== i), p0 = kin0(n); if (bad[i]) { const j = l.map(j => ({ j, v: (bad[j] ? 1 : 0) * (process.env.KNOW ? 99 : 1.5) + bell() })).sort((a, b) => b.v - a.v)[0].j; return act(i, { type: "choose", target: j, trust: true }); }
-    const f = l.map(j => { const o = Math.log(p0 / (1 - p0)) + B[i].odds[j] + sk.sense * ((bad[j] ? 0.5 : -0.5) * sk.sense + bell()); return { j, p: 1 / (1 + Math.exp(-o)) }; }).sort((a, b) => a.p - b.p), good = f[0], ill = f[f.length - 1], T = (1 - good.p) * P.easy, M = ill.p * P.best + (1 - ill.p) * P.hard;
-    if (E.UNDONE.accuses && !fin[i]) return act(i, { type: "choose", target: ill.j, trust: false });      // they go alone anyway, so their mistrust costs them nothing
-    act(i, Math.max(T, M) < P.alone ? { type: "choose", target: -1 } : { type: "choose", target: T >= M ? good.j : ill.j, trust: T >= M });
-  }); act(null, { type: "fall" });
-  if (s.phase === "fall") { s.how.forEach((h, i) => { if (s.trial[i] && R() > P[h === "apart" && n > 3 ? "colder" : E.ENDS[h]]) act(null, { type: "heard", target: i }); }); act(null, { type: "dawn" }); } return { meet, met, how: s.how, clue, n, mins, fin, bad, ready, ev, broken: s.broken, turned: first ? first.t / 60000 : null, home: s.fates ? s.fates.map(f => f === "leaves") : [], why: s.result ? s.result.why : s.phase, touched: s.ever.filter(Boolean).length, weeps: s.weeps };
+  const gate = range(n).filter(i => !s.doomed[i]); if (s.phase === "choice") gate.forEach(i => {
+    const l = gate.filter(j => j !== i), p0 = kin0(n); if (bad[i]) {      // converted: the ally they believe in, when that is better than going alone. Everybody else would lose
+      const f = l.map(j => ({ j, v: (bad[j] ? 1 : 0) * (process.env.KNOW ? 99 : 1.5) + bell() })).sort((a, b) => b.v - a.v)[0], sure = kin < 2 ? 0 : Math.min(0.95, (kin - 1) / l.length * 2), many = range(n).filter(q => !bad[q] && !fin[q]).length >= kin; return act(i, { type: "choose", ...(sure * (many ? P.easy : P.hard) > P.hard ? { target: f.j, trust: true } : { target: -1 }) }); }
+    const f = l.map(j => { const o = Math.log(p0 / (1 - p0)) + B[i].odds[j] + sk.sense * ((bad[j] ? 0.5 : -0.5) * sk.sense + bell()); return { j, p: 1 / (1 + Math.exp(-o)) }; }).sort((a, b) => a.p - b.p), good = f[0], ill = f[f.length - 1], T = 1 - good.p + good.p * P.cold, M = ill.p + (1 - ill.p) * P.worst;
+    act(i, Math.max(T, M) < P.hard ? { type: "choose", target: -1 } : { type: "choose", target: T >= M ? good.j : ill.j, trust: T >= M });
+  }); if (s.phase === "choice") act(null, { type: "fall" });
+  if (s.phase === "fall") { s.how.forEach((h, i) => { if (s.trial[i] && R() > P[h === "alone" && gate.length < 2 ? "alone" : E.ENDS[h]]) act(null, { type: "heard", target: i }); }); act(null, { type: "dawn" }); } return { meet, met, how: s.how, clue, n, mins, fin, bad, ready, ev, broken: s.broken, turned: first ? first.t / 60000 : null, home: s.fates ? s.fates.map(f => f === "leaves") : [], why: s.result ? s.result.why : s.phase, touched: s.ever.filter(Boolean).length, weeps: s.weeps };
 }
 /* how likely a human thinks at first that somebody else is converted */
 function kin0(n) { const f = E.TURN.fate[n]; let a = 0; f.forEach((w, c) => { a += w * Math.min(2, c); }); return Math.min(0.6, a / n * 0.8); }
