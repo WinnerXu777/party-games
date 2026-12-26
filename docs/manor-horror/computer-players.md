@@ -78,7 +78,7 @@ The first line that fits is what they do now. `sim/long-night.js` has most of it
 7. **Nothing to do:** stay near somebody and lend their light.
 8. **The bell has rung:** to the gate.
 
-They cannot talk. Asked something aloud at the table, they do not answer. What they can do is what the game has for everybody: call for help, come when called, and hold up the lantern. Winner's rule is that the game is played without talking, so nothing more is planned.
+They cannot talk. Asked something aloud at the table, they do not answer. What they can do is what the game has for everybody: call for help, come when called, and hold up the lantern. The game is meant to be played without talking ([rule.md](rule.md)), so nothing more is planned.
 
 ## The three levels
 
