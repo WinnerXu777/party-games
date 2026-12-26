@@ -25,6 +25,7 @@ import { createAnswers } from './answers.js';
 import { createHaunting } from './haunting.js';
 import book from './answers.json';
 import { lastLine } from './last.js';
+import { createLastPage, nightOf, keep, kept } from './lastpage.js';
 import { createHatch } from './hatch.js';
 import { step as trail, lighter, closed, only } from './trail.js';
 import { check, checking } from './check.js';
@@ -467,14 +468,9 @@ const shutGate = () => { door.shut = true; if (gate) gate.to = gate.open = 0; };
 /* ---------------------------------------------------------------- how it ends, and what really happened */
 const list = a => a.map(name).join(zh() ? '、' : ', ');
 function verdict() {
-  const r = v.result, bad = r.haunted.filter(i => !r.left.includes(i)), home = me !== null && !r.left.includes(me), h = me === null ? null : r.how[me], whole = ['home', 'lost'].includes(E.ENDS[h]), mine = !h ? '' : T('mine_' + h) + (whole ? '' : (zh() ? '' : ' ') + T(home ? 'mine_home' : 'mine_stay'));      // whole: decided without a test
+  const r = v.result, bad = r.haunted.filter(i => !r.left.includes(i)), home = me !== null && !r.left.includes(me);
   const [title, line] = bad.length ? [T('endMany'), T('endManyLine', { name: [...(bad.includes(me) ? [zh() ? '你' : 'You'] : []), ...bad.filter(i => i !== me).map(name)].join(zh() ? '、' : ', ') })] : r.why === 'both' ? [T('endBoth'), T('endBothLine')] : r.why === 'time' ? [T('endTime'), T('endTimeLine')] : r.left.length ? [me === null || home ? T('endSome') : T('endStay'), T('endSomeLine', { name: list(r.left) })] : [T('endWon'), T('endWonLine', { n: v.away.filter(x => !x).length })];
-  return { title, line, mine };
-}
-const both = i => `${name(i)} (${wearName(i)})`;      // on the last page: the night knew only the outfits
-function truth() {
-  const r = v.result, rows = r.story.filter(x => W['t_' + x.k]).map(x => `<li><i>${clock(x.t)}</i><span>${esc(T(x.k === 'break' && !(x.by >= 0) ? 't_housebreak' : 't_' + x.k, { a: x.seat === null ? '' : both(x.seat), b: x.by >= 0 ? both(x.by) : '', thing: x.task ? T('thing_' + x.task) : '' }))}</span></li>`); if (!r.ever.some(Boolean)) rows.unshift(`<li><i></i><span>${T('calm')}</span></li>`);
-  return `<div class="page truth"><ul class="cast">${worn().map(i => `<li>${guest(wear(i))}<div><b>${esc(name(i))}${i === me ? ' ' + esc(T('thatsYou')) : ''}</b><small>${esc(wearName(i))}</small></div><span class="fate">${v.away[i] ? '' : (r.haunted.includes(i) ? `<u>${esc(T('fate_dead'))}</u>` : '') + esc(T(r.left.includes(i) ? 'fate_in' : 'fate_out'))}</span></li>`).join('')}</ul><h2>${T('truth')}</h2><ul class="log">${rows.join('')}</ul><p>${v.names.map((_, a) => (v.away[a] ? '' : esc(T('look', { a: name(a), b: name(r.wears[a]) })))).filter(Boolean).join('<br>')}</p></div>`;
+  return { title, line };
 }
 /* What this phone sees of the end, and then the truth on the old stage (endings.js). what: only for the test page */
 let closing = null;
@@ -485,15 +481,21 @@ function finale(r, done, what) {
   closing = createEnding(sceneTools(r, bill, X), what);
   play(t => { if (t > 1500) bill.skip([], false); if (!closing.step()) { closing.stop(); X.hush(); scene = null; closing = null; black(1); done(); } });
 }
-/* the pieces of the story that this player has not found */
-const unread = () => { const n = readBy().length, l = []; for (let k = n + 1; k <= N.PIECES; k++) l.push(`<li>${paperHtml(k)}</li>`); return l.length ? `<div class="page unread"><h2>${esc(T(n ? 'papersRest' : 'papersAll'))}</h2><ul>${l.join('')}</ul></div>` : ''; };
-const lastPage = () => { mute(false); const w = verdict(), ends = `<p>${esc(plot('plot_end'))} ${esc(plot('plot_end2'))}${v.tale === 'seeds' ? ' ' + esc(T('plot_end3_seeds')) : ''}</p>`, l = me === null ? '' : lastLine(T, v.task); $('verdict').innerHTML = `<h1>${esc(w.title)}</h1><p>${esc(w.line)}</p><p class="mine">${esc(w.mine)}</p>${l ? `<p class="mine">${esc(l)}</p>` : ''}${ends}${truth()}${unread()}`; };
-async function theEnd(replay) {
-  over = true; body.classList.add('idle'); task('', ''); quiet(true); sound.heart(0); show(''); const r = v.result, w = verdict(); if (ghost.on) ghost.hide(); $('life').hidden = $('aim').hidden = $('hold').hidden = true; if (film) { film.stop(); film.X.hush(); film = null; }
-  if (!replay) await new Promise(done => finale(r, done));
-  shutBook(); body.classList.add('ending', 'idle'); $('end').hidden = false; H.pause && H.pause(); sound.setOn(false); lastPage();
-  window.PGFinish.show($('fin'), { game, title: w.title, together: { won: r.won, line: w.line }, quiet: true });
+/* the last page (lastpage.js): the reveal, then everything to talk over. d: a night that this phone has kept. stage: whether the old stage can play it once more */
+let page = null; const again = async () => { const y = body.scrollTop; $('end').hidden = true; body.classList.remove('ending', 'lp'); H.run(); await new Promise(done => finale(v.result, done)); H.stop(); $('end').hidden = false; body.classList.add('ending', 'lp'); sound.setOn(false); body.scrollTop = y; };
+function lastPage(d, { reveal, stage, shown }) {
+  const own = k => T(k + (d.tale === 'master' ? '' : '_' + d.tale)), wearing = i => WEAR.outfit(d.outfits[i], d.n < 5), h = d.me === null || d.away[d.me] ? null : d.r.how[d.me], home = h && d.r.out[d.me], whole = ['home', 'lost'].includes(E.ENDS[h]);
+  page = createLastPage({ el: $('verdict'), d, t: T, zh, wear: wearing, word: i => T(wearing(i).word), now: serverNow, reveal, stage: stage ? again : null, shown, pieces: N.PIECES, paper: k => `<b>${esc(T('paper_' + N.KINDS[d.tale][k - 1]))}</b>${esc(T('paper_' + d.tale + '_' + k))}`,
+    mine: () => (h ? T('mine_' + h) + (whole ? '' : (zh() ? '' : ' ') + T(home ? 'mine_home' : 'mine_stay')) : ''), closing: () => [`${own('plot_end')} ${own('plot_end2')}${d.tale === 'seeds' ? ' ' + T('plot_end3_seeds') : ''}`, ...(d.me === null || !d.task ? [] : [lastLine(T, d.task)])] });
 }
+async function theEnd(replay) {
+  over = true; body.classList.add('idle'); task('', ''); quiet(true); sound.heart(0); show(''); const r = v.result, w = verdict(); if (ghost && ghost.on) ghost.hide(); $('life').hidden = $('aim').hidden = $('hold').hidden = true; if (film) { film.stop(); film.X.hush(); film = null; }
+  const d = nightOf(v, me, game.room.code); keep(d); mute(false); shutBook(); black(0); body.classList.add('ending', 'idle'); $('end').hidden = false; sound.setOn(false); H.stop();      // nobody sees the house now, and the page may stay open for long
+  lastPage(d, { reveal: true, stage: !replay, shown: () => window.PGFinish.show($('fin'), { game, title: w.title, together: { won: r.won, line: w.line }, quiet: true }) });
+}
+/* The server has forgotten the room (it was started again, or everybody has been away for long): the phone still has the page */
+window.PGKeep = code => (kept(code) ? '../toomany/?night=' + encodeURIComponent(code) : null);
+function oldNight(d) { over = true; $('front').hidden = true; body.classList.add('ending', 'idle'); $('end').hidden = false; lastPage(d, { reveal: false, stage: false, shown: () => { $('fin').innerHTML = `<p style="text-align:center">${esc(T('lp_kept'))}</p><a class="btn main" style="width:100%" href="../../lobby/?game=toomany">${esc(T('lp_lobby'))}</a>`; } }); }
 
 /* ---------------------------------------------------------------- every change that comes from the server */
 let doorBusy = 0, pv = null, toldOut = false;      // toldOut: this phone has said once what a dark lantern means
@@ -527,7 +529,8 @@ function enter(p, first) {                                                      
   body.classList.toggle('choosing', p === 'choice'); body.classList.toggle('crowd', v.names.length > 4); body.classList.toggle('fate', p === 'fall'); if (p === 'choice') { if (scene) endScene(); gather(); teach(); } else if (lesson) lesson.end(); if (p === 'fall') rise(first || !was); if (p === 'over') { const end = () => { if (losing && !first) return setTimeout(end, 300); if (scene) endScene(); theEnd(first || !was); }; end(); }
 }
 function refresh(events, first) {
-  pv = v; v = game.view(); me = game.watching ? null : game.me; crew = v.names.map((_, i) => ({ color: wear(i).ui, cloth: wear(i).cloth })); soft = v.options.scares === 'soft';
+  pv = v; v = game.view(); me = game.watching ? null : game.me; if (!house._ready && v.phase === 'over') return;      // the page was loaded again after the night: it shows the last page and needs no house
+  crew = v.names.map((_, i) => ({ color: wear(i).ui, cloth: wear(i).cloth })); soft = v.options.scares === 'soft';
   if (!people.length) { let slot = 1; people = v.names.map((_, i) => i).filter(i => i !== me).map(i => { const f = figure(slot++); f.seat = i; f.free = H.standable; return f; }); ghost = figure(LAMPS - 1); ghost.free = H.standable; ghost.flicker = false; ghost.seat = -1; gate = gateDoor(v.guests); furnish(v.seed, v.n); }
   if (!bar) bar = createBar(); people.forEach(f => f.dress(v.phase === 'over' ? real(f.seat) : '', ...costume(f.seat)));      // no name over anybody's head before the end
   $('raise').classList.toggle('dead', me !== null && v.out[me]); painted(); story();
@@ -687,7 +690,7 @@ $('help').addEventListener('click', e => { if (e.target.closest('#rules')) { hel
 addEventListener('pointerup', () => { if (inside && !over && sound.on && !sound.ready) sound.start(); });      // a phone may stop the sound (a call, the lock screen); the next touch brings it back
 document.addEventListener('visibilitychange', () => (document.hidden ? sound.pause() : sound.resume()));
 const face2 = (id, icon, word) => { $(id).innerHTML = `${icon}<span>${esc(T(word))}</span>`; }, fixed = () => { mapWord(); face2('raise', ICONS.raise, 'raise'); face2('snd', ICONS.sound, 'sound'); face2('tilt', ICONS.tilt, 'tilt'); $('rules').textContent = T('helpRules'); $('gear').innerHTML = ICONS.gear; $('gear').setAttribute('aria-label', T('sets')); $('note').innerHTML = ICONS.note; $('note').setAttribute('aria-label', T('note')); $('room').textContent = T('roomList'); $('bright').previousElementSibling.textContent = T('bright'); $('turn').previousElementSibling.textContent = T('turnSpeed'); $('how').setAttribute('aria-label', T('how')); $('fname').textContent = under('多一个人', 'title'); if (!house._ready) $('fsay').textContent = T('loading'); };
-fixed(); if (L) L.onChange(() => { fixed(); if (game) refresh([], false); if (body.classList.contains('ending')) lastPage(); });
+fixed(); if (L) L.onChange(() => { fixed(); if (game) refresh([], false); if (page) page.draw(); });
 /* A phone that runs out of memory takes the picture away and leaves a white page. Everything is still there on the server, so starting the page again brings the player back to the same place */
 $('c').addEventListener('webglcontextlost', () => { if (over || gone) return; lighter(); $('front').hidden = false; $('front').classList.remove('gone'); body.classList.add('idle'); $('meter').hidden = true; $('fsay').textContent = T('lostPicture'); document.querySelectorAll('#front .btn').forEach(x => x.remove()); const b = document.createElement('button'); b.className = 'btn main'; b.textContent = T('goIn'); b.onclick = () => location.reload(); $('fsay').after(b); });
 
@@ -707,14 +710,15 @@ async function load(place) {
 const SPOTS = { book: [[-0.7, -14.6], [0.7, -14.6], [-0.7, -15.5], [0.7, -15.5], [-1.5, -14.9], [1.5, -14.9], [-1.5, -15.7], [1.5, -15.7]] };
 const inRoom = window.RoomShell.boot('toomany', async g => {
   game = g; g.onError = m => say(m, 3500); v = g.view(); const seat = g.watching ? 0 : g.me; let at = null; try { const s = JSON.parse(sessionStorage.getItem('toomany.at') || 'null'); if (s && s.code === g.room.code && s.game === g.room.snapshot.game) at = s; } catch { /* private mode */ }
+  if (v.phase === 'over') { me = g.watching ? null : g.me; phase = 'over'; inside = true; $('front').hidden = true; g.subscribe(ev => refresh(ev, false)); return theEnd(true); }
   const atGate = v.phase === 'book' || v.phase === 'gate'; if (!at) { const [x, y] = SPOTS.book[seat]; at = atGate ? { x, y, a: 0 } : { x: x * 2, y: -9 - (seat >> 1), a: 0 }; }
   await load(at); refresh([], true); g.subscribe(ev => refresh(ev, false)); g.room.onEvent(heard); H.run(); if (v.phase !== 'over') setTimeout(beyond, 1500);
-  if (v.phase === 'over') { inside = true; $('front').classList.add('gone'); return enter('over', 0); }
+  if (v.phase === 'over') { inside = true; $('front').classList.add('gone'); return enter('over', 0); }      // it ended while this page was loading
   if (me === null) { $('front').classList.add('gone'); wake(); return goIn(); }
   if (v.phase === 'book') { $('front').classList.add('gone'); bookNow(); }
   else { $('meter').hidden = true; $('fsay').textContent = T('back'); const b = document.createElement('button'); b.className = 'btn main'; b.textContent = T('goIn'); b.onclick = () => { b.disabled = true; breath.ask(); wake(); goIn(); }; $('fsay').after(b); }
 });
-if (!inRoom) {
+const old = !inRoom && kept(new URLSearchParams(location.search).get('night') || ''); if (old) oldNight(old); else if (!inRoom) {
   $('meter').hidden = true; $('fsay').innerHTML = `<p>${T('needRoom')}</p>`; const a = document.createElement('a'), b = document.createElement('button'); a.className = 'btn main'; a.href = '../../lobby/?game=toomany'; a.textContent = T('toRoom'); b.className = 'btn'; b.textContent = T('alone'); $('fsay').after(a, b);
   if (checking) { a.remove(); $('fsay').innerHTML = `<p>${T(closed ? 'checkClosed' : 'checkIntro')}</p>`; b.className = closed ? 'btn' : 'btn main'; b.textContent = T('checkStart'); }
   b.onclick = async () => {

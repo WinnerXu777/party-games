@@ -358,19 +358,21 @@ body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar
     room = r; const number = r.snapshot.game, step = snap => { if (snap.status === "lobby") return; if (snap.game !== number) return root.location.reload(); look(snap); if (o && o.board && snap.watching) watchBoard(snap); };
     wire(); r.subscribe(step); step(r.snapshot);
   }
+  /* Where a phone goes when its room is gone. A page that has kept its last result says so with window.PGKeep = code => address or null */
+  const kept = code => { try { return (root.PGKeep && root.PGKeep(code)) || LOBBY; } catch (e) { return LOBBY; } };
   function boot(gameId, onGame) {
     const code = (q.get("room") || "").toUpperCase(); if (!code || !PG) return false;
     (async () => {
       const s = PG.loadSession();
       if (!s || s.code !== code) return goLobby(code);                 // an invite link for a room this phone has not joined: the lobby handles it
       try { room = await PG.resumeRoom({ server: s.server, code: s.code, token: s.token }); }
-      catch (e) { PG.clearSession(); return root.location.replace(LOBBY); }
+      catch (e) { PG.clearSession(); return root.location.replace(kept(code)); }
       const snap0 = room.snapshot; if (snap0.status === "lobby" || snap0.gameId !== gameId) return goLobby(code);
       const game = adapter(room), number = snap0.game, face = s => JSON.stringify([s.view, s.status, s.you, s.host, s.players, s.arcade]); let drawn = "", first = true, seats = "";
       const seat = () => { if (!root.PGCrew || !root.PGCrew.seat) return; const c = game.crew, sig = JSON.stringify(c); if (sig !== seats) { seats = sig; root.PGCrew.seat(c); } };
       seat(); if (root.PGMusic) root.PGMusic.room(game);                 // the tune plays on the host's phone only
       wire();
-      room.onClose(msg => { toast(msg || T("The room closed.")); PG.clearSession(); room = null; setTimeout(() => root.location.replace(LOBBY), 1200); });
+      room.onClose(msg => { toast(msg || T("The room closed.")); PG.clearSession(); room = null; setTimeout(() => root.location.replace(kept(code)), 1200); });
       room.subscribe((snap, events) => {
         if (snap.status === "lobby" || snap.gameId !== gameId) return goLobby(snap.code);
         if (snap.game !== number) return root.location.reload();            // the host played again: the page starts afresh, with nothing left over from the last game
