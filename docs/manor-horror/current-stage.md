@@ -1,6 +1,10 @@
 # Current stage
 
-Last updated: 25 December 2026.
+Last updated: 26 December 2026.
+
+## New on `claude/project-thread-3j2m1a`, not on the test site yet
+
+- **Everybody wakes up in another room after the film, finds one of ten tasks by a small clue, and has one long one.** The tasks tell one story together. Details: "Waking up apart, and ten long tasks" in [one-long-night.md](one-long-night.md). Tried in tests, simulations and a simulated phone browser. **Not tried on a real phone, nor with real people.** Try first on an iPhone: does the page survive waking up in a far room, and how long does the dark last?
 
 ## What works
 

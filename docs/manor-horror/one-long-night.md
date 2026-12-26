@@ -4,7 +4,7 @@
 
 ## The whole game in three sentences
 
-> 1. **Everybody has one task in three parts. Finish it before the last bell.**
+> 1. **Everybody wakes up alone. Find one of the ten tasks, lay your hand on it, and finish it before the last bell.**
 > 2. **At the gate, trust one player, mistrust one player, or go alone. Everybody chooses at the same moment, in secret.**
 > 3. **If you are right, the last meeting with the ghost is easy. If you trust the wrong one, you stay in the house.**
 
@@ -14,14 +14,14 @@ No points, no percentages, nothing to compare.
 
 | Watch | At most | Open | The ghost |
 | --- | --- | --- | --- |
-| First 一更 | 5 minutes | courtyard and Opera Stage, garden, Ancestral Hall | slow. It changes nobody |
-| Second 二更 | 5 to 12 minutes | the family house too: the back yard, all five rooms and the alley. The Counting House across the lane. The cellar under the stage, through a trapdoor | faster. It can take somebody over |
-| Third 三更 | 5 to 12 minutes | the Rockery Grotto too, through the side door of the hall, and the Apothecary at the end of the lane | fastest |
+| First 一更 | 5 minutes | courtyard and Opera Stage, garden, Ancestral Hall, and the family house: the back yard, all five rooms and the alley | stays away for 75 seconds, then slow. It changes nobody |
+| Second 二更 | 4 to 12 minutes | the Counting House across the lane too, and the cellar under the stage, through a trapdoor | faster. It can take somebody over |
+| Third 三更 | 4 to 12 minutes | the Rockery Grotto too, through the side door of the hall, and the Apothecary at the end of the lane | fastest |
 | The gate | about a minute | | |
 
 - A watch ends when its time is over or, nine seconds later, when everybody has finished their part. In the simulation the search takes 12 to 14 minutes this way (16 to 19 on a first night), plus the film and the gate. Until 26 December it was 9 to 10; Winner asked for longer nights, so that friends have time to come and there is more to explore.
 - **The later watches are as long as this group needs:** a little more than what its slowest player took for the first one. So beginners have time, and among quick players something that is broken still matters. (`WATCH.pace` in `engine.js`)
-- **The task** is one of eight stories, a different one for everybody. Three parts, one for each watch: three errands in the first, five in each of the others, spread over the rooms of that watch. The last part opens at midnight for everybody. You start with a thing of your own (mirror, mask, shoe, comb, seal, flute, letter, fan).
+- **The task** is found, not given: see the next part. It has three chapters, one for each watch, of three, five and four errands. The last chapter opens at midnight for everybody.
 - **Your own light shows your own sign only when you stand right at the place.** A friend's light shows it from 3.6 metres, a raised lantern from 5.2. A quiet step takes 18 seconds alone and 9 with a friend's light. Carrying your thing, your light reaches 2.3 metres.
 - **Nobody has a name during the night.** Everybody is an outfit, one of four colours and one of two opera headdresses, dealt at random each night. Up to four players all wear the same headdress; with five to eight there are at least two of each. So an outline in the dark never points at one person. Names come back on the last page. See [player-look.md](player-look.md).
 
@@ -31,6 +31,19 @@ No points, no percentages, nothing to compare.
 - **Everything answers.** While you hold still at a place, or after the last stroke, something small moves or sounds there, on your phone only. The last errand of each story has its own moment. See `src/answers.js` and [antigravity-answers.md](antigravity-answers.md).
 - **The last page** ends each player's own story with one sentence (`src/last.js`).
 - **The first night only:** after the film three pictures on the shadow cloth tell the rules, seven seconds each. A tap goes to the next one (`src/rules.js`).
+
+## Waking up apart, and ten long tasks (Winner, 26 December)
+
+Winner's idea: watch the opening together, wake up in different places, find the tasks by a small clue, more tasks than players, and all of it tied to the story. Then: **one task each, and make it long.**
+
+- **The dark** (`phase: "dark"`, `WAKE` in `engine.js`). After the film every lamp goes out: "You sat down together. You wake up alone." It lasts 6 seconds when every phone has the other rooms, and up to 25 for a phone that is still loading. The page stays black until the pictures of its room are there.
+- **Ten places to wake up** (`STARTS` in `tasks.js`), as far apart as the best of six draws. A phone without the other rooms wakes up in the courtyard, and only hears of tasks there. That also happens when somebody's phone is too slow: no error, and nobody else waits longer.
+- **Rooms open for each phone by itself** (`s.far[seat]`), no longer for all at the same moment. The order of loading has not changed. A page that is loaded again in a far room waits in the dark until it has the rooms, 30 seconds at most, and then stands where it was.
+- **The clue.** One sentence at the top, different for everybody. After 45 seconds the thing can be heard from 14 metres, after 90 the clue names its room. Any free task will do, not only the one of the clue: walk up with your light on and hold the button for two seconds (`take`). If somebody else was quicker, you hear of another one.
+- **Always ten tasks,** for 2 to 8 players. Each belongs to one person who helped the actor look like the master (`STORIES`): eldest son, cook, porter, lady, nanny, maid, carpenter, clerk, stagehand, doctor. Eight of them have a thing to find and carry; the carpenter's and the doctor's have none. The last errand of each has a frightening moment of its own (`last` in `src/answers.json`).
+- **One story for all.** The guest book asks why nobody opened, the second watch and midnight each add a sentence, and the last page answers (`plot_` in `words.js`). So it is complete even when a task is not. It never says who did it.
+- **Whoever has found nothing by the drum** loses nothing: the whole task is still there to do. In the short night, without the other rooms, the drum gives them the task of their clue.
+- **Pace.** Looking for the task makes the first watch longer, so the later ones are a smaller multiple of it (`WATCH.pace`).
 
 ## The three rooms of 26 December
 
@@ -106,6 +119,19 @@ test-engine.js compares every possible choice of 2 and 3 players, and 20,000 of 
 **Being converted is meant to be worse** (Winner, 25 December): nobody should wish to be caught. The places to turn: `GATE`, `TRACE`, `WATCH.pace` and `NIGHT.breaks` in `engine.js`.
 
 ## Tried in the simulation
+
+**With scattered starts and one long task each** (26 December, `sim/long-night.js`, about 100 nights each for 2 to 4 players, 60 for 6, 40 for 8):
+
+| Players | 2 | 3 | 4 | 6 | 8 | 4, first night ever |
+| --- | --- | --- | --- | --- | --- | --- |
+| Minutes of searching | 12.2 | 12.0 | 12.2 | 12.6 | 13.1 | 16.7 |
+| Humans who finish, of 100 | 96 | 88 | 82 | 85 | 78 | 81 |
+| Humans who get home, of 100 | 73 | 79 | 81 | 81 | 74 | 78 |
+| Converted who get home, of 100 | 29 | 52 | 50 | 35 | 49 | 49 |
+
+A task is found after 15 to 43 seconds in the middle, and one stays alone for about 80 seconds with two players, 60 with three, 20 with four, and hardly at all from six on. The simulated players walk through walls and understand every clue at once, so real people will take longer for both. Few are converted in one night (about half a player), so their row can be off by 10 to 15.
+
+**Before that,** with a common start and eight given tasks:
 
 `sim/long-night.js`, on the real rules and the real ground of the manor:
 

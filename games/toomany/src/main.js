@@ -255,7 +255,7 @@ function dropped(list) {
 const ICON = (task, step) => { const t = K.TASKS[task], w = t.steps[step]; return w === 'strike' && t.n === 1 ? 'once' : w; };
 function painted() {
   if (!marks) return; marks.set('s', seen.map(z => ({ id: z.id, x: z.x, y: z.y, z: z.z + (K.TASKS[z.task].prop && z.step ? 0.52 : 0), color: crew[z.who].color, icon: ICON(z.task, z.step), p: z.p, wet: z.wet, mine: z.who === me, size: z.who === me ? 0.72 : 0.6 })));
-  marks.set('b', v.hunting ? offers.map(k => { const [x, y, z] = K.PLACES[K.STORIES[k].begin].at; return { id: k, x, y, z, color: '#efe3c4', icon: 'open', p: taking ? clamp((now() - taking) / E.WAKE.hand, 0, 1) : 0, mine: true, size: 0.5 }; }) : []);
+  marks.set('b', v.hunting ? offers.map(k => { const [x, y, z] = K.PLACES[K.STORIES[k].begin].at; return { id: k, x, y, z, color: '#efe3c4', icon: 'hand', p: taking ? clamp((now() - taking) / E.WAKE.hand, 0, 1) : 0, mine: true, size: 0.5 }; }) : []);
   marks.set('d', v.hunting ? v.done.map(z => ({ id: z.id, x: z.x, y: z.y, z: z.z, color: '#d9a441', icon: 'done', p: 0, size: 0.30 })) : []); things.set(v.hunting ? v.props.map(z => ({ id: z.id, prop: z.prop, x: z.x, y: z.y, z: K.PLACES[z.place].at[2], p: (seen.find(q => q.id === z.id) || { p: 0 }).p, stand: true })) : []);
 }
 const mineNow = () => seen.filter(z => z.who === me);
