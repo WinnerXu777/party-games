@@ -578,7 +578,7 @@ Table.init({ rooms, now, getRoom, seatOf, bad, applyAct, broadcast, bump, send }
 /* LOG_REQUESTS=1, for finding out where a phone stopped loading: one line when a request comes in and one when its answer is through (or cut off).
    Phones are told apart by a short code that changes with every restart. Never logged: addresses, the query (it can hold a player's token), bodies, positions.
    A move is logged as its kind alone, one word of the list below (the moves of One Too Many); anything else is "other". */
-const MOVES = new Set(["sign", "skip", "ask", "flinch", "far", "relight", "touch", "climb", "stoke", "blow", "wipe", "lie", "burn", "call", "back", "choose"]);
+const MOVES = new Set(["sign", "skip", "ask", "flinch", "far", "relight", "touch", "take", "climb", "stoke", "blow", "wipe", "lie", "burn", "call", "back", "choose"]);
 function moveWord(a) { return a && MOVES.has(a.type) ? a.type : "other"; }
 /* and one line for whatever happens in a night of One Too Many: who or what did it (a player's number, or the house), and the events that came of it, each with
    the number of the player it struck. That tells a real catch (sniff, taken) from the wind. Never logged: names, positions, or who chose whom at the gate. */
