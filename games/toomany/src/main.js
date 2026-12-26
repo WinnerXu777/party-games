@@ -262,15 +262,15 @@ function dropped(list) {
   things.drops(list.map(([id, x, y, what]) => ({ id, x, y, z: H.floorZ(x, y), what, color: what.startsWith('hue_') ? WEAR.HUES[+what[4]].cloth : '' }))); for (const [id, x, y, what] of list) if (!found[id] && gap({ x, y }, my.x, my.y) < 3.2 && !scene && !v.haunted) { found[id] = 1; const [kind, k] = what.split('_'); say(kind === 'hue' ? T('drop_thread', { color: T('hue_' + WEAR.HUES[k].id) }) : T('drop_' + WEAR.HATS[k]), 6500); }
 }
 /* letters and pages that tell the story (papers.js). Only its own phone learns which of them a player has read, and what they told */
-const TALE = 'master'; let papers = null, reading = null;
+const plot = k => T(k + (!v || v.tale === 'master' ? '' : '_' + v.tale)); let papers = null, reading = null;
 const readBy = () => (v && v.papers) || [], unreadHere = q => q.from <= v.watch && !readBy().some(k => k.id === q.id), sheetNear = () => (phase === 'search' && papers && !v.out[me] && readBy().length < N.PIECES && papers.find(q => unreadHere(q) && E.regionOf(q) === region() && gap(q, my.x, my.y) < N.NEAR)) || null;
-const paperHtml = k => { const kind = N.KINDS[TALE][k - 1]; return `<b>${esc(T('paper_' + kind))}</b>${esc(T('paper_' + TALE + '_' + k))}`; };
+const paperHtml = k => { const kind = N.KINDS[v.tale][k - 1]; return `<b>${esc(T('paper_' + kind))}</b>${esc(T('paper_' + v.tale + '_' + k))}`; };
 /* the last line of a paper, in another hand: about the reader's own task (engine.js tip) */
 const tipText = q => (q.k === 'begin' ? T('tip_begin', { place: T('area_' + q.area) }) : q.k === 'closet' ? T('tip_closet', { thing: T('thing_' + q.task), place: T('closet_' + q.place) }) : q.k === 'choice' ? T('tip_' + q.story, { it: T('pick_' + q.story + '_' + q.pick) }) : q.k === 'warn' ? T('warn_' + q.n) : ''), tipHtml = q => { const t = tipText(q); return t ? `<i>${esc(t)}</i>` : ''; };
 function scattered() {
   if (!papers && v && v.seed !== undefined) papers = N.tonight(v.seed); if (!papers || !things) return;
   things.papers(phase === 'search' && me !== null && readBy().length < N.PIECES ? papers.filter(q => unreadHere(q) && gap(q, my.x, my.y) < 9 && E.regionOf(q) === region()).map(q => ({ ...q, z: H.floorZ(q.x, q.y) })) : []);
-  if (reading && !reading.shown) { const l = readBy(), k = l.findIndex(q => q.id === reading.id) + 1; if (k) { reading.shown = true; const el = $('paper'); el.className = N.KINDS[TALE][k - 1]; el.innerHTML = paperHtml(k) + tipHtml(l[k - 1]) + `<small>${esc(T('paperOf', { n: k, all: N.PIECES }))}</small>`; el.scrollTop = 0; el.hidden = false; sound.rustle(null, 0.8); } }
+  if (reading && !reading.shown) { const l = readBy(), k = l.findIndex(q => q.id === reading.id) + 1; if (k) { reading.shown = true; const el = $('paper'); el.className = N.KINDS[v.tale][k - 1]; el.innerHTML = paperHtml(k) + tipHtml(l[k - 1]) + `<small>${esc(T('paperOf', { n: k, all: N.PIECES }))}</small>`; el.scrollTop = 0; el.hidden = false; sound.rustle(null, 0.8); } }
   if (reading && (scene || v.sniff || phase !== 'search' || gap(reading, my.x, my.y) > 1.6)) putAway();
 }
 function read(id) { reading = { id, x: my.x, y: my.y }; act({ type: 'read', id }); }
@@ -342,12 +342,14 @@ const told = {}; const once = (k, text, ms) => { if (!told[k]) { told[k] = 1; sa
 function hints() {
   if (!v || !v.hunting || scene || me === null || v.haunted || v.sniff || now() < doorBusy || now() < sayUntil) return; const t = now() - Math.max(phaseAt, doorBusy, takenAt);
   if (!v.task.story) { if (t > 26000) once('s', T('helpSeek'), 7500); return; }
+  const z = mineNow().find(z => gap(z, my.x, my.y) < 3.4), c = z && K.STORIES[v.task.story].parts[v.task.part].indexOf(z.task) + 1, note = c ? 'note_' + v.task.story + '_' + (v.task.part + 1) + '_' + c : ''; if (note && W[note]) once(note, T(note), 5500);      // what this person of the house did here
   if (t > 9000) once('a', T('first1'), 6000); if (t > 18000) once('b', T('first2'), 6000); if (v.task.waits) once('w' + v.watch, T('taskWait2'), 6000); if (v.task.carries) once('c', T('carrying'), 6000);
   if (!v.out[me] && stuck()) { if (!litSince) litSince = now(); else if (now() - litSince > 2600) { litSince = now() + 9000; once('l', T('needLight'), 5500); } } else if (litSince < now()) litSince = 0;
 }
 
 /* the thing of the clue makes itself heard, once somebody has looked for it long enough */
-const SOUNDS = { son: a => sound.breath(a, 1), cook: a => sound.clap(a, 0.5), porter: a => sound.bell(a, 0.8), lady: a => sound.rustle(a, 1), nanny: a => sound.creak(a, 0.9), maid: a => { for (const i of [0, 1, 2]) setTimeout(() => sound.pluck(9, a, 0.35), i * 700); }, carpenter: a => sound.knock(a, 3, 0.9), clerk: a => { for (const i of [0, 1, 2, 3]) setTimeout(() => sound.clap(a, 0.4), i * 330); }, stagehand: a => sound.drum(a, 0.6), doctor: a => sound.breath(a, 1) };
+const SOUNDS = { son: a => sound.breath(a, 1), cook: a => sound.clap(a, 0.5), porter: a => sound.bell(a, 0.8), lady: a => sound.rustle(a, 1), nanny: a => sound.creak(a, 0.9), maid: a => { for (const i of [0, 1, 2]) setTimeout(() => sound.pluck(9, a, 0.35), i * 700); }, carpenter: a => sound.knock(a, 3, 0.9), clerk: a => { for (const i of [0, 1, 2, 3]) setTimeout(() => sound.clap(a, 0.4), i * 330); }, stagehand: a => sound.drum(a, 0.6), doctor: a => sound.breath(a, 1),
+  seeds_boy: a => sound.rustle(a, 0.9), seeds_nanny: a => sound.creak(a, 0.9), seeds_cook: a => sound.clap(a, 0.4), seeds_steward: a => sound.rustle(a, 1), seeds_sweeper: a => { for (const i of [0, 1, 2]) setTimeout(() => sound.rustle(a, 0.8), i * 800); }, seeds_daughter: a => sound.scrape(a, 0.7), seeds_gatekeeper: a => { for (const i of [0, 1]) setTimeout(() => sound.pluck(9, a, 0.35), i * 900); }, seeds_brother: a => { sound.clap(a, 0.5); setTimeout(() => sound.clap(a, 0.3), 650); }, seeds_mother: a => sound.bell(a, 0.4), seeds_laundress: a => { for (const i of [0, 1, 2]) setTimeout(() => sound.pluck(8, a, 0.3), i * 500); } };
 function calling() { if (!calls || scene || !v.task || !v.task.clue || v.sniff || now() < callAt) return; callAt = now() + 6500; SOUNDS[v.task.clue]({ x: calls[0], y: calls[1] }); }
 
 /* ---------------------------------------------------------------- small wrong things, on this phone only */
@@ -448,7 +450,7 @@ function finale(r, done, what) {
 }
 /* the pieces of the story that this player has not found */
 const unread = () => { const n = readBy().length, l = []; for (let k = n + 1; k <= N.PIECES; k++) l.push(`<li>${paperHtml(k)}</li>`); return l.length ? `<div class="page unread"><h2>${esc(T(n ? 'papersRest' : 'papersAll'))}</h2><ul>${l.join('')}</ul></div>` : ''; };
-const lastPage = () => { mute(false); const w = verdict(), plot = `<p>${esc(T('plot_end'))} ${esc(T('plot_end2'))}</p>`, l = me === null ? '' : lastLine(T, v.task); $('verdict').innerHTML = `<h1>${esc(w.title)}</h1><p>${esc(w.line)}</p><p class="mine">${esc(w.mine)}</p>${l ? `<p class="mine">${esc(l)}</p>` : ''}${plot}${truth()}${unread()}`; };
+const lastPage = () => { mute(false); const w = verdict(), ends = `<p>${esc(plot('plot_end'))} ${esc(plot('plot_end2'))}${v.tale === 'seeds' ? ' ' + esc(T('plot_end3_seeds')) : ''}</p>`, l = me === null ? '' : lastLine(T, v.task); $('verdict').innerHTML = `<h1>${esc(w.title)}</h1><p>${esc(w.line)}</p><p class="mine">${esc(w.mine)}</p>${l ? `<p class="mine">${esc(l)}</p>` : ''}${ends}${truth()}${unread()}`; };
 async function theEnd(replay) {
   over = true; body.classList.add('idle'); task('', ''); quiet(true); sound.heart(0); show(''); const r = v.result, w = verdict(); if (ghost.on) ghost.hide(); $('life').hidden = $('aim').hidden = $('hold').hidden = true; if (film) { film.stop(); film.X.hush(); film = null; }
   if (!replay) await new Promise(done => finale(r, done));
@@ -545,7 +547,7 @@ function event(e) {
   if (e.type === 'shattered') { sound.shatter(near, 1.6); const z = 1.3 + H.floorZ(e.x, e.y); things.shatter(e.x, e.y, z, H.floorZ(e.x, e.y), e.task); const lost = mine; setTimeout(() => say(T(lost ? 'shatteredMine' : 'shattered'), lost ? 6000 : 3500), 500); }
   if (e.type === 'lost') setTimeout(() => { if (phase === 'search' && !scene) say(T(mine ? 'shatteredMine' : 'shattered'), 6000); }, scene ? 9000 : 400);
   if (e.type === 'wiped') { sound.scrape(near, 1); setTimeout(() => say(T(mine ? 'wipedMine' : 'wiped'), mine ? 6000 : 4000), 600); }
-  if (e.type === 'watch') { for (let i = 0; i < e.watch + 1; i++) setTimeout(() => { sound.drum({ x: 0, y: -8 }, 1.8); sound.clap({ x: 0, y: -8 }, 1); }, i * 900); if (e.watch === 2) setTimeout(() => sound.gong({ x: 0, y: 8 }, 1.4), 3000); say(T('drum_' + e.watch), 6000); { const w = e.watch, at = () => (scene || now() < sayUntil + 500 ? setTimeout(at, 700) : phase === 'search' && v.watch === w && say(T('plot_' + w), 7000)); setTimeout(at, 16000); } nextOdd = now() + 20000; warned = 0; setTask(); }
+  if (e.type === 'watch') { for (let i = 0; i < e.watch + 1; i++) setTimeout(() => { sound.drum({ x: 0, y: -8 }, 1.8); sound.clap({ x: 0, y: -8 }, 1); }, i * 900); if (e.watch === 2) setTimeout(() => sound.gong({ x: 0, y: 8 }, 1.4), 3000); say(T('drum_' + e.watch), 6000); { const w = e.watch, at = () => (scene || now() < sayUntil + 500 ? setTimeout(at, 700) : phase === 'search' && v.watch === w && say(plot('plot_' + w), 7000)); setTimeout(at, 16000); } nextOdd = now() + 20000; warned = 0; setTask(); }
   if (e.type === 'called') { sound.flare(near, 0.8); sound.whisper(near, 1, 12); }
   if (e.type === 'scream') { if (v.bar && v.bar.fate === 'stays' && trial && !trial.over) heardMe(); else setTimeout(() => sound.cry({ side: rnd(-0.8, 0.8) }, 0.9), 150); }      // whoever waits in the dark hears that somebody has been caught, not who
   if (e.type === 'asked') { sound.bell(mine ? null : near, mine ? 0.5 : 1.3); if (!mine) { calledAt = now(); $('map').style.setProperty('--from', crew[e.seat].color); } if (!scene) say(mine ? T('askedMine') : T('asked', { name: name(e.seat), place: T('area_' + K.area(E.regionOf(near), near.x, near.y)) }), mine ? 3500 : 5000); }
@@ -557,7 +559,7 @@ function event(e) {
 }
 function bookNow() {
   if (inside && phase !== 'book') return; const done = me === null || v.signed[me];
-  bookPage({ lead: T('bookLead') + ' ' + T('plot_ask'), button: done ? '' : T('sign'), fine: done ? T('signed') : T('bookExtra') + ' ' + T('warn') + ('DeviceMotionEvent' in window && DeviceMotionEvent.requestPermission ? ' ' + T('motionNote') : '') });
+  bookPage({ lead: T('bookLead') + ' ' + plot('plot_ask'), button: done ? '' : T('sign'), fine: done ? T('signed') : T('bookExtra') + ' ' + T('warn') + ('DeviceMotionEvent' in window && DeviceMotionEvent.requestPermission ? ' ' + T('motionNote') : '') });
   if ($('sign')) $('sign').onclick = async () => { $('sign').disabled = true; breath.ask(); wake(); goIn(true); game.act(me, { type: 'sign' }); sound.pluck(0, null, 0.8); };
 }
 function goIn(silent) { inside = true; $('front').classList.add('gone'); if (!silent) body.classList.remove('idle'); if (me !== null && v.away[me]) game.act(me, { type: 'back' }); if (v.phase !== phase) enter(v.phase, !silent); setTask(); life(); }

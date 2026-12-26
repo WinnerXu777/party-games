@@ -16,7 +16,7 @@
   "use strict";
 
   /* Metres, x east, y north (towards the stage). The places and the errands are in tasks.js. */
-  const { REGIONS, PLACES, TASKS, STORIES, STARTS } = T, OPEN = Object.keys(REGIONS).filter(k => REGIONS[k].open), KINDS = Object.keys(TASKS), SPARE = KINDS.filter(k => TASKS[k].steps[0] !== "open" && !TASKS[k].own), TALES = Object.keys(STORIES), distant = k => !!REGIONS[k].far, xy = ([x, y]) => ({ x, y });
+  const { REGIONS, PLACES, TASKS, STORIES, STARTS } = T, OPEN = Object.keys(REGIONS).filter(k => REGIONS[k].open), KINDS = Object.keys(TASKS), SPARE = KINDS.filter(k => TASKS[k].steps[0] !== "open" && !TASKS[k].own), tales = s => T.TALES[s.tale].stories, distant = k => !!REGIONS[k].far, xy = ([x, y]) => ({ x, y });
   const PLACE = {
     gateY: -11.2, houseY: 10.9, doorstep: { x0: -1.9, y0: -13.9, x1: 1.9, y1: -11.6 }, burner: { x: 0, y: -7.4, r: 1.5 },
     tables: [-4.8, -1.6, 1.6, 4.8].map(x => ({ x, y: -3.6 })), front: [-6.4, -3.2, 0, 3.2, 6.4].map(x => ({ x, y: -0.2 }))      // tea tables: the back row, and the front row that is kept for the dead
@@ -73,8 +73,9 @@
   function newGame(config, rng) {
     const n = Math.max(2, Math.min(8, (config && config.players) | 0 || 2)), given = (config && config.names) || [], o = (config && config.options) || {}, zero = () => Array(n).fill(0), no = () => Array(n).fill(false);
     const fate = TURN.fate[n], draw = rng(), quota = fate.findIndex((_, i) => draw < fate.slice(0, i + 1).reduce((a, b) => a + b, 0));
+    const had = Array.isArray(o.avoid) ? o.avoid : [], fresh = range(T.TALES.length).filter(i => !had.includes(i));      // the tales in their order, then from the beginning again
     const s = {                                                                       // outfits: what each of them wears tonight (outfits.js). It is all the others know of them before the end
-      n, names: range(n).map(i => (given[i] && String(given[i]).trim()) || "Player " + (i + 1)), options: { scares: o.scares === "soft" ? "soft" : "full", level: [0, 1, 2].includes(+o.level) ? +o.level : 0 }, phase: "book", outfits: WEAR.deal(n, rng), clock: 0, seed: Math.floor(rng() * 1e9),                       // seed: what lies about the house tonight, the same on every phone (scares.js)
+      n, names: range(n).map(i => (given[i] && String(given[i]).trim()) || "Player " + (i + 1)), options: { scares: o.scares === "soft" ? "soft" : "full", level: [0, 1, 2].includes(+o.level) ? +o.level : 0 }, phase: "book", tale: fresh.length ? fresh[0] : 0, outfits: WEAR.deal(n, rng), clock: 0, seed: Math.floor(rng() * 1e9),                       // seed: what lies about the house tonight, the same on every phone (scares.js)
       signed: no(), skipped: no(), away: no(), out: no(), wears: range(n).map(i => pick(range(n).filter(j => j !== i), rng)),                                // wears: whom the ghost looks like, on each phone
       tasks: range(n).map(() => ({ story: null, clue: null, since: 0, at: 0, list: [] })), starts: Array(n).fill(null),      // everybody's own task: nothing until they have found one (take). clue: the one they have heard of, and since when; then which errand comes next (at), and to which watch each belongs. starts: where they wake up
       watch: 0, began: 0, ends: 0,      // everybody's own task: which errand comes next (at), and to which watch each belongs
@@ -132,7 +133,7 @@
   /* What somebody hears of a task: the nearest one that is free, that nobody else has heard of, and that does not lie where somebody wakes up. A phone without the far rooms hears only of the yard. */
   function hint(s, who, from, rng) {
     const t = s.tasks[who]; if (t.story) return; const place = k => PLACES[STORIES[k].begin], spot = p => (p ? T.area(regionOf(p), p.x, p.y) : ""), taken = here(s).map(i => s.tasks[i].story), said = here(s).filter(i => i !== who).map(i => s.tasks[i].clue), woke = here(s).filter(i => s.starts[i]).map(i => spot(s.starts[i]));
-    const p = from || { x: 0, y: 0 }, l = TALES.filter(k => !taken.includes(k)).map(k => { const at = at3(STORIES[k].begin); return { k, v: (s.far[who] || !distant(place(k).region) ? 0 : 1000) + (said.includes(k) ? 300 : 0) + (spot(at) === spot(p) ? 150 : !s.clock || s.clock - s.began > 1000 ? 0 : woke.includes(spot(at)) ? 100 : 0) + (regionOf(at) === regionOf(p) ? 0 : 25) + dist(at, p) + 6 * rng() }; }).sort((a, b) => a.v - b.v); t.clue = l.length ? l[0].k : null; t.since = s.clock;
+    const p = from || { x: 0, y: 0 }, l = tales(s).filter(k => !taken.includes(k)).map(k => { const at = at3(STORIES[k].begin); return { k, v: (s.far[who] || !distant(place(k).region) ? 0 : 1000) + (said.includes(k) ? 300 : 0) + (spot(at) === spot(p) ? 150 : !s.clock || s.clock - s.began > 1000 ? 0 : woke.includes(spot(at)) ? 100 : 0) + (regionOf(at) === regionOf(p) ? 0 : 25) + dist(at, p) + 6 * rng() }; }).sort((a, b) => a.v - b.v); t.clue = l.length ? l[0].k : null; t.since = s.clock;
   }
   /* What a paper tells its reader about their own task, besides the story: where it lies, in which closet, the right choice at its end, and otherwise a warning. Everything can be done without it, only slower and with more noise. */
   function tip(s, p) {
@@ -239,7 +240,7 @@
       if (!s.out[q]) fail("Their lantern is burning."); if (s.out[p]) fail("Your own lantern is out. A friend has to come to you."); if (!near(me, at[q], REACH)) fail("Walk closer to them first.");
       s.out[q] = false; tell(s, "relit", q, p); s.tally.relit[p]++; events.push({ type: "relit", seat: q, by: p });
     } else if (t === "take") {                                                    // a hand on something that somebody of the house left undone
-      const k = action.story; if (!Object.hasOwn(STORIES, k) || !near(me, at3(STORIES[k].begin), PLACES[STORIES[k].begin].r)) fail("Walk up to it first."); if (s.out[p]) fail("Your own lantern is out. A friend has to come to you."); if (s.tasks[p].story) fail("You have a task already."); if (s.tasks.some((q, i) => !s.away[i] && q.story === k)) fail("Somebody has it already.");
+      const k = action.story; if (!tales(s).includes(k) || !near(me, at3(STORIES[k].begin), PLACES[STORIES[k].begin].r)) fail("Walk up to it first."); if (s.out[p]) fail("Your own lantern is out. A friend has to come to you."); if (s.tasks[p].story) fail("You have a task already."); if (s.tasks.some((q, i) => !s.away[i] && q.story === k)) fail("Somebody has it already.");
       take(s, p, k, rng); events.push({ type: "hush" }); settle(s, events, rng);
     } else if (t === "read") {                                                    // a paper that lies about the house (papers.js). It shows the next piece of the story, and only its reader knows that they have it
       const q = PAPERS.tonight(s.seed).find(q => q.id === action.id); if (!q || q.from > s.watch || !near(me, q, PAPERS.NEAR + 0.4)) fail("Walk up to it first."); if (s.out[p]) fail("Your own lantern is out. A friend has to come to you.");
@@ -285,7 +286,7 @@
     const seat = Number.isInteger(p) && p >= 0 && p < s.n, evil = seat && s.haunted[p] && s.phase !== "over", t = seat ? s.tasks[p] : null, gate = ["choice", "fall"].includes(s.phase);
     return {
       n: s.n, names: s.names.slice(), options: Object.assign({}, s.options), phase: s.phase, me: seat ? p : null, guests: s.n + 1, signed: s.signed.slice(), skipped: s.skipped.slice(), away: s.away.slice(), out: s.out.slice(),
-      outfits: s.outfits.slice(), hunting: s.phase === "search", long: s.phase === "search" && s.watch ? long(s) : WATCH.ms[0], seed: s.seed, wide: seat ? s.far[p] : s.wide, start: seat ? s.starts[p] : null, watch: s.watch, began: s.began, ends: s.ends, weeps: s.weeps, done: s.done.map(({ id, task, place, x, y, z }) => ({ id, task, place, x, y, z })), errand: seat && s.phase === "search" ? s.signs.filter(z => z.who === p && !z.lie).map(z => Object.assign({ task: z.task, step: z.step }, z.ask ? { ask: z.ask.slice(), wait: z.wait } : {}))[0] || null : null, opened: s.opened.slice(), props: s.signs.filter(z => z.step > 0 && TASKS[z.task].prop).map(z => ({ id: z.id, prop: TASKS[z.task].prop, x: z.x, y: z.y, place: z.place })), asks: s.asks.map(a => a && { x: a.x, y: a.y, until: a.until, again: a.again }), breaks: evil ? NIGHT.breaks[s.n] - s.broken : seat ? 0 : null,
+      outfits: s.outfits.slice(), hunting: s.phase === "search", long: s.phase === "search" && s.watch ? long(s) : WATCH.ms[0], seed: s.seed, tale: T.TALES[s.tale].id, wide: seat ? s.far[p] : s.wide, start: seat ? s.starts[p] : null, watch: s.watch, began: s.began, ends: s.ends, weeps: s.weeps, done: s.done.map(({ id, task, place, x, y, z }) => ({ id, task, place, x, y, z })), errand: seat && s.phase === "search" ? s.signs.filter(z => z.who === p && !z.lie).map(z => Object.assign({ task: z.task, step: z.step }, z.ask ? { ask: z.ask.slice(), wait: z.wait } : {}))[0] || null : null, opened: s.opened.slice(), props: s.signs.filter(z => z.step > 0 && TASKS[z.task].prop).map(z => ({ id: z.id, prop: TASKS[z.task].prop, x: z.x, y: z.y, place: z.place })), asks: s.asks.map(a => a && { x: a.x, y: a.y, until: a.until, again: a.again }), breaks: evil ? NIGHT.breaks[s.n] - s.broken : seat ? 0 : null,
       task: !t ? null : !t.story ? { story: null, clue: t.clue, since: t.since, part: 0, left: 0, waits: false, done: false, carries: false } : { story: t.story, thing: STORIES[t.story].thing, clue: null, part: finished(t) ? 2 : t.list[t.at][1], left: t.list.length - t.at, waits: !finished(t) && !open(s, t), done: finished(t), carries: carrying(s, p) },      // only one's own: how far the others are, one has to ask
       copyAs: seat ? copyAs(s, p) : null, sniff: seat && s.sniff && s.sniff.seat === p ? s.sniff.ms : seat ? 0 : null, fright: seat ? s.fright[p] : null, flinch: seat && s.flinch && s.flinch.seat === p ? s.flinch.until : 0, called: !!(seat && s.flinch && s.flinch.seat === p && s.flinch.call), owed: !!(seat && s.owed[p]), papers: seat ? s.read[p].map(q => Object.assign({}, q)) : [], stoked: seat ? s.stoked[p] : true,
       haunted: evil, ready: evil ? Object.assign({}, s.ready[p]) : null, kin: evil && s.kin, lies: evil ? s.lies[p] : seat ? 0 : null, burnt: evil ? s.burnt : false,
@@ -400,7 +401,7 @@
   /* Whether phone p is told where somebody else stands. Not when they are far off in another part of the manor: it could be kept, and compared with footprints that are found later */
   const shows = (s, world, p, q) => { const a = world.pos[p], b = world.pos[q]; return s.phase !== "search" || !a || !b || s.out[q] || dist(a, b) < 18 || regionOf(a) === regionOf(b); };
   /* What phone p sees besides people. m: signs in somebody's light [id, whose, which errand, x, y, z, how far 0..1, 1 if the paint is wet, which step]; p: a light held out at somebody [at whom, how far 0..1: only ever at the ghost]; v: whose flame trembles because the ghost is near, among those one can see. A dead one's does not; k: wet footprints, one row [x, y] for each time; t: a thread or a bit of a headdress on the floor [id, x, y, what]; c: something has broken near by [x, y, when]. None of them says whose, and a phone gets them only near the place; s: hidden things that could be broken, for the haunted only [x, y, z]. */
-  const free = s => TALES.filter(k => !here(s).some(i => s.tasks[i].story === k));
+  const free = s => tales(s).filter(k => !here(s).some(i => s.tasks[i].story === k));
   function extra(s, world, p) {
     const mem = world.mem, r2 = v => Math.round(v * 100) / 100, o = {}, me = world.pos[p] || null;
     if (s.phase === "search") {
@@ -436,6 +437,7 @@
     id: "toomany", minPlayers: 2, maxPlayers: WEAR.most(), onlineOptions: ["scares"], series: false,
     newGame, view, actions, act, isOver: s => s.phase === "over",
     waitingOn: s => (s.phase === "over" ? [] : here(s)), hideWaiting: () => true, autoplay: (s, p) => (s.away[p] ? null : { type: "away" }), deadline: () => null,
+    used: s => [s.tale],
     ranking(s) { const home = range(s.n).filter(i => s.fates && s.fates[i] === "leaves"), rest = range(s.n).filter(i => !home.includes(i)); return [home, rest].filter(g => g.length); },      // everybody survives for themselves
     awards(s) {
       const out = [], c = s.tally, top = (a, least) => { const m = Math.max(...a); return m >= least ? a.map((x, i) => [i, x]).filter(x => x[1] === m) : []; }, add = (a, least, title, detail) => top(a, least).forEach(([seat, n]) => out.push({ seat, title, detail, vars: { n } }));

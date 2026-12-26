@@ -10,7 +10,7 @@
   "use strict";
   const FIRST = [[-9.6, -7.2], [-9.8, 2.6], [7.6, -1.2], [-5.4, 10.4], [3.6, 8.6], [9.8, 7.2], [-1.4, 21.2], [3.8, 15.8], [-10.8, 23], [7.6, 21.8], [-8.8, 29.2], [-13.8, 29.2], [-2.2, 28.8], [8.6, 29.2], [13.6, 29], [19.4, 2.4], [27.6, 0.6], [37.8, 5.6], [37.6, -3.4], [44, 7], [44.8, 7]];
   const LATER = [[[2, 65.4], [-2.4, 70.2], [40.2, 9.8], [46.6, 15.6], [43, 20.6]], [[52.8, 7.4], [61.2, 10.8], [57, 17.8], [48.6, 16.4]]];
-  const NIGHTLY = [8, 2, 2], KINDS = { master: ["letter", "account", "diary", "drawing", "letter", "diary"] }, PIECES = 6, NEAR = 1.3, WARN = 5;
+  const NIGHTLY = [8, 2, 2], KINDS = { master: ["letter", "account", "diary", "drawing", "letter", "diary"], seeds: ["account", "diary", "drawing", "letter", "diary", "letter"] }, PIECES = 6, NEAR = 1.3, WARN = 5;
   const dice = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   /* tonight's papers: [{ id, x, y, turn, from }]. Not two close together; from: the watch in which its room opens */
   function tonight(seed) {

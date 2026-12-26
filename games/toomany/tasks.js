@@ -12,11 +12,13 @@
                 stare  look at it and nowhere else      strike touch it n times
      n        how many times to strike        loud  the ghost hears every stroke
      prop     what comes to light once the closet is open        breaks  the converted can shatter it. The house has another one, but its owner loses a step
-   STORIES  the ten long tasks of a night. Nobody is given one: each lies where its person left it, and whoever finds it and holds a hand on it takes it on. Each player finishes one (Winner, 26 December); there are always more than players.
-              begin   the place where it lies. All ten are open from the start, each somewhere else
+   STORIES  the long tasks, ten for each tale. Nobody is given one: each lies where its person left it, and whoever finds it and holds a hand on it takes it on. Each player finishes one (Winner, 26 December); there are always more than players.
+              begin   the place where it lies. All ten of a night are open from the start, each somewhere else
               thing   what is found backstage in the first chapter and carried through the second, if there is one
               parts   three chapters of errands, one for each watch: three, five and four. The last errand is the last moment (answers.json). Never the same errand twice, and nothing in a room that is still shut in that watch
             The words: clue_<name> is all a player knows at first, story_<name>_1 to _3 say why one goes on, last_<name> and last_<name>_no close it on the last page. Together they tell one story: everybody in this house helped the actor to look like the master, and nobody warned him (plot_ in words.js)
+   TALES    which ten belong together: one tale a night. The phone of the host remembers which it has had (platform/seen.js), and a new one is added at the end. A tale also has its six papers (papers.js), its plot_ lines and its last moments (answers.json)
+            note_<name>_<chapter>_<step>, if there is one, is what this person did at the place. It is said when one stands before it
    STARTS   where the players wake up after the film, each somewhere else: [x, y, which way they look] */
 (function (root) {
   "use strict";
@@ -114,14 +116,26 @@
     carpenter: { begin: "coffin", thing: "", parts: [["servant", "gong", "tree"], ["sleeper", "sluice", "brush", "bell", "trunk"], ["gogame", "figure", "tablets", "coffin"]] },
     clerk:     { begin: "passageLamp", thing: "seal", parts: [["front", "tablets", "seal"], ["brush", "ledgers", "clock", "dinner", "drum"], ["portrait", "chimes", "drawer", "abacus"]] },
     stagehand: { begin: "drum", thing: "mask", parts: [["zither", "mask", "table"], ["sluice", "puppet", "robes", "tree", "lamp"], ["chimes", "figure", "screen", "trunk"]] },
-    doctor:    { begin: "sleeper", thing: "", parts: [["bell", "drawing", "table"], ["washing", "ledgers", "gong", "puppet", "alley"], ["figure", "drawer", "gogame", "needle"]] }
+    doctor:    { begin: "sleeper", thing: "", parts: [["bell", "drawing", "table"], ["washing", "ledgers", "gong", "puppet", "alley"], ["figure", "drawer", "gogame", "needle"]] },
+    // the second story: the melon seeds (docs/manor-horror/task-pool/melon_seeds.md)
+    seeds_boy:        { begin: "drawing", thing: "flute", parts: [["dinner", "table", "flute"], ["tree", "rice", "puppets", "curtain", "bells"], ["well", "gogame", "portrait", "front"]] },
+    seeds_nanny:      { begin: "horse", thing: "shoe", parts: [["dinner", "shoe", "alley"], ["washing", "ledgers", "zither", "servant", "puppet"], ["front", "drawer", "sleeper", "table"]] },
+    seeds_cook:       { begin: "dinner", thing: "fan", parts: [["well", "rice", "fan"], ["horse", "abacus", "alley", "trunk", "portrait"], ["front", "drawer", "chimes", "dinner"]] },
+    seeds_steward:    { begin: "tablets", thing: "seal", parts: [["clock", "seal", "table"], ["brush", "horse", "bells", "puppet", "servant"], ["front", "dressing", "drawer", "ledgers"]] },
+    seeds_sweeper:    { begin: "alleyLamp", thing: "", parts: [["front", "portrait", "washing"], ["tree", "abacus", "dinner", "trunk", "tablets"], ["gong", "drawing", "gogame", "curtain"]] },
+    seeds_daughter:   { begin: "vanity", thing: "comb", parts: [["comb", "table", "zither"], ["alley", "portrait", "robes", "ledgers", "puppets"], ["bells", "gogame", "door", "vanity"]] },
+    seeds_gatekeeper: { begin: "well", thing: "", parts: [["drum", "alley", "coffin"], ["dinner", "abacus", "servant", "drawing", "puppet"], ["door", "sleeper", "lamp", "tree"]] },
+    seeds_brother:    { begin: "screen", thing: "mask", parts: [["drum", "table", "mask"], ["tablets", "ledgers", "sluice", "vanity", "servant"], ["needle", "gogame", "curtain", "screen"]] },
+    seeds_mother:     { begin: "portraitE", thing: "letter", parts: [["dinner", "letter", "vanity"], ["front", "bells", "brush", "washing", "lamp"], ["sleeper", "blank", "gong", "portrait"]] },
+    seeds_laundress:  { begin: "washing", thing: "", parts: [["well", "table", "horse"], ["rice", "abacus", "robes", "sluice", "tablets"], ["gogame", "needle", "clock", "washing"]] }
   };
+  const TALES = [["master", 0], ["seeds", 10]].map(([id, from]) => ({ id, stories: Object.keys(STORIES).slice(from, from + 10) }));
   const STARTS = [[1.2, 6.6, 3.14], [5.6, 8, 0], [0, 20, 3.14], [2.6, 24.4, 0], [11, 24.4, 0.6], [-7.4, 28, 2.4], [-11.9, 24.6, 0], [7.1, 24.4, 0], [33, 4.5, 1.57], [45.5, 5.6, 3.14]];
   /* The door to take in one region on the way to another, through as few rooms as possible: { x, y }, or null when there is no way. */
   function door(from, to) {
     const first = {}, line = [from]; while (line.length) { const k = line.shift(); for (const [next, x, y] of (REGIONS[k] || {}).doors || []) if (next !== from && !first[next]) { first[next] = first[k] || { x, y }; line.push(next); } } return first[to] || null;
   }
   const area = (region, x, y) => ((REGIONS[region].areas || []).find(([, b]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) || [region])[0];
-  const VERBS = ["open", "raise", "still", "back", "stare", "strike"], api = { REGIONS, HATCH, PLACES, TASKS, STORIES, STARTS, VERBS, door, area };
+  const VERBS = ["open", "raise", "still", "back", "stare", "strike"], api = { REGIONS, HATCH, PLACES, TASKS, STORIES, TALES, STARTS, VERBS, door, area };
   if (typeof module === "object" && module.exports) module.exports = api; else root.TooManyTasks = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

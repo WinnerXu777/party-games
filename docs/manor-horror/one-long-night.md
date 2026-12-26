@@ -65,6 +65,17 @@ Winner's idea: papers across the house tell the story, in other places and with 
 
 With 24 to 40 nights for the other sizes, readers finish more often too: 99 to 95 with two, 91 to 83 with six, 90 to 80 with eight. In the simulation all readers find six papers, because they see every one within 12 metres. Real people will find fewer. `READ=1 node sim/long-night.js` repeats it.
 
+## The second story: the melon seeds (Winner, 26 December)
+
+Who took a handful of melon seeds every evening? Ten more tasks (`seeds_` in `STORIES`), six papers, ten choices and ten last moments, from [task-pool/melon_seeds.md](https://github.com/WinnerXu777/party-games/blob/claude/project-thread-8shasj/docs/manor-horror/task-pool/melon_seeds.md).
+
+- **One tale a night** (`TALES` in `tasks.js`). The host's phone remembers which it has had (`platform/seen.js`): first the master's death, then the melon seeds, then from the beginning. A night that was not played to the end does not count.
+- **Notes at the place.** In this story most errands have a sentence on what this person did there (`note_`), said once when one stands before it.
+- The film at the beginning is the same for both.
+- **To add a third:** ten stories and a line in `TALES`, the kinds of six papers in `papers.js`, ten entries under `last` in `answers.json`, the words, and ten sounds for the clues (`SOUNDS` in `main.js`).
+
+In 45 simulated nights with four players: 13.2 minutes and 72 of 100 humans finish when nobody reads, 14.2 minutes and 87 when everybody does.
+
 ## The three rooms of 26 December
 
 | Room | Opens | Errands | The way in |
