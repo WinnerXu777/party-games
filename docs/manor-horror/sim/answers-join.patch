@@ -1,0 +1,71 @@
+diff --git a/games/toomany/src/main.js b/games/toomany/src/main.js
+index a94a75d..d302f4a 100644
+--- a/games/toomany/src/main.js
++++ b/games/toomany/src/main.js
+@@ -17,6 +17,8 @@ import { createMinimap } from './minimap.js';
+ import { createApproach } from './approach.js';
+ import { signs, finds, thing, burner, decor, closet, severed, signPicture } from './props.js';
+ import { createBar, places, meant } from './gate.js';
++import { createAnswers } from './answers.js';
++import book from './answers.json';
+ 
+ const E = window.GameEngine, P = E.PLACE, K = window.TooManyTasks, S = window.TooManyScares, W = window.TooManyWords, L = window.PGLang, $ = id => document.getElementById(id), body = document.body;
+ const under = (big, k) => (T(k) === big ? '' : T(k));     // in Chinese the small word under a big character would only repeat it
+@@ -50,7 +52,7 @@ function handLantern() {
+     if (load.visible) { L.set(-0.13, -0.40 + 0.16 * low + 0.010 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.62).applyMatrix4(H.camera.matrixWorld); load.position.copy(L); load.rotation.set(-0.35, -cam.yaw + 0.25, 0.03 * Math.sin(t * 1.3), 'YXZ'); load.scale.setScalar(0.62); load.updateMatrixWorld(true); }
+     up += ((raised ? 1 : 0) - up) * (1 - Math.exp(-dt / 0.13)); sway += (H.input.x * 0.12 - sway) * Math.min(1, dt * 4); const tall = clamp(1.25 - H.camera.aspect, 0, 0.7);
+     f.set(0.33 - 0.16 * tall, lerp(-0.30 - 0.10 * low, 0.10, up) + 0.012 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.78); at.copy(f).applyMatrix4(H.camera.matrixWorld); g.position.copy(at); g.rotation.set(0, -cam.yaw, 0.05 * Math.sin(t * 1.6) + sway, 'YXZ');
+-    const lit = !mineOut(), gut = 0.93 + 0.05 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 14.9), dip = dying() * tremor(me); glow.uniforms.glow.value = lit ? 1.1 * gut * dip : 0; air.visible = lit; air.material.opacity = (H.room ? 0.3 : 0.8) * dip;
++    const lit = !mineOut(), gut = 0.93 + 0.05 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 14.9), dip = dying() * tremor(me) * answers.light(); glow.uniforms.glow.value = lit ? 1.1 * gut * dip : 0; air.visible = lit; air.material.opacity = (H.room ? 0.3 : 0.8) * dip;
+     LIGHT.lamp.value[0].set(at.x, at.y - 0.17, at.z, lit ? 5.2 * gut * dip * (1 + 0.5 * up) * (1 - 0.45 * low) : 0); g.updateMatrixWorld(true); lampAt.copy(at); glow.uniforms.c.value.set(paperOf(me));
+   } };
+ }
+@@ -119,7 +121,7 @@ function frame(dt, t) {
+   hand.step(dt, t); if (gate) { doorLamps(); gate.step(dt); } if (cards) cards.step(eye); if (about) about.step(dt, t, eye, cam.yaw); if (marks) { marks.step(dt, t, H.camera); things.step(dt, t, eye); incense.set(v.hunting ? left() / v.long : 1); incense.step(dt, t); } if (scene) scene(sceneTime(), dt, t);
+   const u = H.post, near = live(ghost) ? gap(ghost, my.x, my.y) : 99, dark = mineOut(); u.uFear.value += (clamp((dark ? 0.75 : 0) + (near < 3 && v.hunting ? 0.22 : 0) + (v && v.haunted ? 0.16 : 0), 0, 1) - u.uFear.value) * Math.min(1, dt * 1.5); LIGHT.dim.value += ((dark ? 1.9 : 1) - LIGHT.dim.value) * Math.min(1, dt * 0.8);
+   if (now() > moodAt && !scene) { moodAt = now() + 900; const late = v && v.hunting ? clamp(1 - left() / 90000, 0, 1) : 0, base = { book: 0.1, gate: 0.2, search: 0.38 + 0.09 * (v && v.watch || 0), home: 0.6, choice: 0.75, fall: 0.8 }[phase] || 0.15; sound.mood(clamp(base + 0.25 * late + (dark ? 0.35 : 0), 0, 1), near < 5.5 || spook.on || dark ? 0 : 1); sound.heart(hush > 0.12 ? 0 : Math.max(dark ? 0.8 : phase === 'choice' ? 0.5 : late > 0.6 ? 0.35 : 0)); }
+-  eastward(); atBar(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
++  eastward(); atBar(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); answering(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
+ }
+ /* once every phone has the rooms beyond the bridge (engine.js WIDE), the way there is open */
+ function eastward() {
+@@ -396,6 +398,22 @@ function refresh(events, first) {
+   if (inside && !over) { for (const e of events || []) event(e); }
+   if (heldOff && !v.sniff && !(me !== null && v.out[me])) { say(T('passed'), 3200); const back = d => ({ x: my.x - Math.sin(cam.yaw) * d, y: my.y - Math.cos(cam.yaw) * d }); sound.step(back(3), false, 1.4); setTimeout(() => sound.step(back(5), false, 1.4), 620); } heldOff = !!v.sniff; if (v.flinch && !(pv && pv.flinch === v.flinch)) { flinchAt = now(); setTimeout(() => say(T('flinched'), 4500), scene ? 1500 : 0); } setTask(); life(); help(); if (phase === 'choice' && inside && !scene) { stand(); chips(); } if (v.kin && pv && !pv.kin && phase === 'search') { const tell = () => (scene ? setTimeout(tell, 800) : phase === 'search' && say(T('kin'), 6000)); tell(); } body.classList.toggle('haunted', !!v.haunted);
+ }
++/* ---- what an errand answers (answers.js, answers.json) */
++const answers = createAnswers({ book, sound, room: () => H && H.room, soft: () => soft, place: id => K.PLACES[id].at, now }), strokes = {};
++const placeOf = (task, x, y) => K.TASKS[task].on.find(id => gap({ x: K.PLACES[id].at[0], y: K.PLACES[id].at[1] }, x, y) < 0.3), ending = t => !!t && t.part === 2 && t.left === 1;
++function answering() {
++  const holds = z => !['open', 'strike'].includes(K.TASKS[z.task].steps[z.step]), z = v && phase === 'search' ? mineNow().find(holds) : null, place = z && placeOf(z.task, z.x, z.y); let e = null, friend = null;
++  if (place) {
++    const verb = K.TASKS[z.task].steps[z.step], a = toward(z), pose = verb === 'still' ? my.walk < 0.05 : verb === 'raise' ? raised && a < 0.6 : verb === 'back' ? a > 2.3 : !raised && a < 0.35;
++    e = { task: z.task, story: v.task && v.task.story, last: ending(v.task), place, p: z.p, holding: pose && gap(z, my.x, my.y) <= K.PLACES[place].r }; friend = people.find(f => live(f) && f.lit && gap(f, z.x, z.y) < (f.tup ? E.NIGHT.raised : E.NIGHT.light)) || null;
++  }
++  answers.frame({ x: my.x, y: my.y, yaw: cam.yaw }, e, friend, !!v && phase === 'search' && !scene && me !== null && !v.out[me] && !v.sniff && !(live(ghost) && gap(ghost, my.x, my.y) < 5));
++}
++/* the last stroke: `strike` and `mark` arrive together. Gives back how long the seal and its line have to wait */
++function struck(e, mine) {
++  if (e.type === 'strike') { strokes[e.seat] = e; return 0; } const s = strokes[e.seat]; delete strokes[e.seat]; if (!s || gap(s, e.x, e.y) > 0.3) return 0; const place = placeOf(s.task, s.x, s.y);
++  if (!mine) { answers.heard(s.task, place); return 0; } return answers.struck({ task: s.task, story: pv && pv.task && pv.task.story, last: ending(pv && pv.task), place });
++}
+ let heldOff = false;
+ /* tonight's things: the same on every phone, from the seed of the night */
+ function furnish(seed, n) {
+@@ -407,8 +425,9 @@ function event(e) {
+   if (e.type === 'signed' && !mine) sound.pluck(2, { side: 0 }, 0.4);
+   if (e.type === 'doorOpens') { doorBusy = now() + 5200; task('', ''); setTimeout(setTask, 5300); say(T('gateOpens'), 3600); sound.silence(0.3); const l = gate.lamps[gate.lamps.length - 1]; gate.lamps.forEach(x => { if (x !== l) x.to = 1; }); setTimeout(() => { l.to = 1; sound.flare({ x: 0, y: -11.4 }, 1); }, 1100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.5 }, false, 2), 2100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.0 }, false, 2.4), 2700); setTimeout(() => { gate.to = 1; sound.creak({ x: 0, y: -11.2 }, 1.3); }, 3000); setTimeout(() => { door.shut = false; }, 4600); }
+   if (e.type === 'opened') { const [x, y] = K.PLACES[e.place].at; if (!mine) e.place.startsWith('chest') ? sound.lid({ x, y }, 1.3) : sound.rustle({ x, y }, 1.3); else if (!scene) { const p = e.found && v.props.find(z => z.place === e.place); peek(e.place, e.bust ? 'splinters' : p ? p.prop : null, !!p && !!pv && !!pv.errand && pv.errand.step === 0 && !!v.errand && v.errand.step > 0 && v.errand.task === pv.errand.task); } }
++  const late = e.type === 'strike' || e.type === 'mark' ? struck(e, mine) : 0;
+   if (e.type === 'strike') { const at = mine ? null : near, k = mine ? 1 : 1.7; if (e.task === 'drum') sound.drum(at, k); else if (e.task === 'gong') sound.gong(at, k * 1.2); else if (e.task === 'zither') sound.pluck([1, 4, 7][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'bells') sound.bell(at, k * 1.4); else if (e.task === 'bell') { sound.bell(at, k * 1.4); sound.gong(at, k * 0.35); } else sound.knock(at, 1, k); }
+-  if (e.type === 'mark') { sound.seal(near, 1); setTimeout(() => { if (phase === 'search' && !scene) say(!mine ? T('doneOther', { name: name(e.seat) }) : T(v.task.done ? 'taskDone' : v.task.waits ? 'taskWait' : 'nextOne'), 3200); }, mine ? 0 : 300); }
++  if (e.type === 'mark') { setTimeout(() => sound.seal(near, 1), late); setTimeout(() => { if (phase === 'search' && !scene) say(!mine ? T('doneOther', { name: name(e.seat) }) : T(v.task.done ? 'taskDone' : v.task.waits ? 'taskWait' : 'nextOne'), 3200); }, late || (mine ? 0 : 300)); }
+   if (e.type === 'lured') { sound.scrape(near, 1.2); if (mine) { say(T('lured'), 5500); sound.whisper({ side: 1 }, 0.9, 10); } }
+   if (e.type === 'shattered') { sound.shatter(near, 1.6); const z = 1.3 + H.floorZ(e.x, e.y); things.shatter(e.x, e.y, z, H.floorZ(e.x, e.y), e.task); const lost = mine; setTimeout(() => say(T(lost ? 'shatteredMine' : 'shattered'), lost ? 6000 : 3500), 500); }
+   if (e.type === 'lost') setTimeout(() => { if (phase === 'search' && !scene) say(T(mine ? 'shatteredMine' : 'shattered'), 6000); }, scene ? 9000 : 400);
+@@ -523,4 +542,4 @@ if (!inRoom) {
+     ghost = figure(LAMPS - 1); await load({ x: 0, y: -14.6, a: 0 }); door.shut = false; gate = gateDoor(2); gate.to = 1; furnish(v.seed, 1); phase = 'alone'; inside = true; drawList(); $('front').classList.add('gone'); body.classList.remove('idle'); H.run(); say(T('walkHint'), 6000); task('', T('aloneTask'));
+   };
+ }
+-window.__toomany = { tale, rehearse(r, what) { if (film) { film.stop(); film = null; } if (closing) { closing.stop(); closing = null; } over = true; finale(r, () => {}, what); }, get closing() { return closing; }, get film() { return film; }, get theatre() { return theatre; }, get v() { return v; }, stage(d) { about = decor([Object.assign({ line: "b_one", who: 0, k: 7 }, d)], heads, k => T(k, { name: "Bo" })); drawList(); }, get me() { return me; }, get phase() { return phase; }, play, endScene, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? sceneTime() : -1; }, freeze(t) { if (t === null && frozen !== null) sceneAt = now() - Math.min(frozen, now() - sceneAt); frozen = t; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, H, LIGHT, setRaise, stick, face, peek, box: () => box, sound, get game() { return game; }, get director() { return director; }, get door() { return door; }, breath, holding, get hush() { return hush; }, get seen() { return seen; }, get aimed() { return aimed; }, get peeking() { return peeking; }, get marks() { return marks; }, left, frightened };
++window.__toomany = { tale, rehearse(r, what) { if (film) { film.stop(); film = null; } if (closing) { closing.stop(); closing = null; } over = true; finale(r, () => {}, what); }, get closing() { return closing; }, get film() { return film; }, get theatre() { return theatre; }, get v() { return v; }, stage(d) { about = decor([Object.assign({ line: "b_one", who: 0, k: 7 }, d)], heads, k => T(k, { name: "Bo" })); drawList(); }, get me() { return me; }, get phase() { return phase; }, play, endScene, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? sceneTime() : -1; }, freeze(t) { if (t === null && frozen !== null) sceneAt = now() - Math.min(frozen, now() - sceneAt); frozen = t; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, H, LIGHT, setRaise, stick, face, peek, box: () => box, sound, get game() { return game; }, get director() { return director; }, get door() { return door; }, breath, holding, answers, get hush() { return hush; }, get seen() { return seen; }, get aimed() { return aimed; }, get peeking() { return peeking; }, get marks() { return marks; }, left, frightened };
