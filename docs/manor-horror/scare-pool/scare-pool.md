@@ -449,7 +449,36 @@
 - **Why it frightens:** Breaks the cozy domestic detail right as the dark stove opening yawns open behind your heels.
 - **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the teapot visibly shatters and the stove door swings open. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, slow stove-door creak, and gentle lantern dip.
 
+## 10. Lady's Bedroom 太太房 (3 scares)
+
+- **Where one comes in:** From the south veranda (`x -9.3..-4, y 23.05`), the side door from the Living Room, or the north servants' alley.
+- **What one looks at:** The curtained bed (`lady.bed`, `curtainE/W`, `pillow`, `quilt`, `shoes`), the cloth-covered dressing table (`lady.dressing_table`, `lady.powder_box`, `lady.hairpin`, `lady.jewel_box`), and the small shrine shelf (`lady.shrine_scroll`, `lady.shrine_statue`, `lady.shrine_shelf.candle`).
+- **What one has at one's back:** The camphor clothes chest (`lady.chest`), the wall key cupboard (`lady.key_cupboard`, `lady.key_untagged`), the tea tray (`lady.cup1`, `lady.cup2`), folding screen, and door scratches.
+- **Unused movable parts tapped here:** `lady.powder_box` (`open`) + `lady.hairpin`, `lady.shrine_scroll` (`1`) + `lady.shrine_statue` (`turn`), `lady.chest` (`open`/`shut`) + `lady.cup1` (`broken`).
+
+### `lady.hairpin_missing` — Open powder box, missing pin 滑开的粉盒与不见的银簪 (`quiet`) **[WEAKEST]**
+
+- **What happens:** 你刚背对妆台，脂粉盒盖自己轻轻滑开，旁边那支弯尖银簪却不见了。 / The moment you turn away from the dressing table, the powder box slides open and the bent silver hairpin disappears.
+- **See & hear:** A soft lid slides open behind you followed by one faint silver ping; looking back at the dressing table, the powder box stands open and the bent silver hairpin has vanished. Delicate and easy to miss on a quick pass.
+- **What sets it off:** Area `lady`, within 3 m of `lady.hairpin`, back turned. Lasts 4.5 s; afterwards: `stay`.
+- **Why it frightens:** Intimate personal trace—and remember the bent pin was used to try the outer bolt.
+
+### `lady.shrine_scroll_changes` — Shrine scroll changes before your eyes 独自换样的香案画轴 (`alone`) **[BEST]**
+
+- **What happens:** 只在你眼里，香案挂画悄无声息换了模样，小神像微微偏过身去，朋友却见画轴照旧。 / On your phone alone, the shrine scroll shifts silently to its other picture while the tiny statue turns away—yet your friend sees nothing changed.
+- **See & hear:** Silence drops and your lantern blinks; right as you watch, the shrine hanging scroll switches to its darker version and the tiny statue turns slowly away—yet your friend sees the ordinary shrine.
+- **What sets it off:** Area `lady`, within 3.5 m of `lady.shrine_scroll`, looking at it, with a friend in the room. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Uses a built-in scroll state nobody has used yet, making the player doubt their own eyes.
+
+### `lady.chest_slams_and_cup` — Slamming camphor chest 拍死的樟木衣箱与碎杯 (`loud`)
+
+- **What happens:** 身后樟木衣箱盖猛地掀开又重重拍死，茶盘里那只细瓷杯应声炸裂。 / Behind you, the camphor clothes chest lid flies up and slams shut as a teacup on the tray shatters.
+- **See & hear:** After a hush, the heavy camphor clothes chest lid flies up and slams shut behind you with a sharp blow, shattering one teacup on the tray with a fright sting as your lantern shrinks.
+- **What sets it off:** Area `lady`, within 3.5 m of `lady.chest`, back turned. Lasts 7.5 s; afterwards: `stay`.
+- **Why it frightens:** Breaks the stillness of the quietest, cleanest bedroom in the house.
+- **Muted / Shocks off:** *Muted:* The camphor chest lid visibly lifts and slams shut while the teacup breaks on the tray and your lantern drops dim. · *Shocks off (`soft`):* No heavy slam or `fright`; the chest lid eases open slowly with a quiet `lid` sound and a tiny ceramic `clap`.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 52 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 55 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.

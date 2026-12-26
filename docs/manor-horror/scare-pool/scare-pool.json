@@ -2488,5 +2488,176 @@
         "ms": 650
       }
     ]
+  },
+  {
+    "id": "lady.hairpin_missing",
+    "room": "lady",
+    "kind": "quiet",
+    "at": "lady.hairpin",
+    "near": 3,
+    "turned": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "你刚背对妆台，脂粉盒盖自己轻轻滑开，旁边那支弯尖银簪却不见了。",
+    "en": "The moment you turn away from the dressing table, the powder box slides open and the bent silver hairpin disappears.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 450,
+        "set": "lady.powder_box",
+        "to": "open",
+        "ms": 700
+      },
+      {
+        "at": 1200,
+        "sound": "bell",
+        "vel": 0.2
+      },
+      {
+        "at": 1300,
+        "part": "lady.hairpin",
+        "show": false
+      }
+    ]
+  },
+  {
+    "id": "lady.shrine_scroll_changes",
+    "room": "lady",
+    "kind": "alone",
+    "at": "lady.shrine_scroll",
+    "near": 3.5,
+    "look": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，香案挂画悄无声息换了模样，小神像微微偏过身去，朋友却见画轴照旧。",
+    "en": "On your phone alone, the shrine scroll shifts silently to its other picture while the tiny statue turns away—yet your friend sees nothing changed.",
+    "cues": [
+      {
+        "at": 250,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "lantern": 0.4,
+        "ms": 650
+      },
+      {
+        "at": 850,
+        "set": "lady.shrine_scroll",
+        "to": "1"
+      },
+      {
+        "at": 1300,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 1400,
+        "part": "lady.shrine_statue",
+        "turn": 0.45,
+        "ms": 900
+      }
+    ]
+  },
+  {
+    "id": "lady.chest_slams_and_cup",
+    "room": "lady",
+    "kind": "loud",
+    "at": "lady.chest",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "身后樟木衣箱盖猛地掀开又重重拍死，茶盘里那只细瓷杯应声炸裂。",
+    "en": "Behind you, the camphor clothes chest lid flies up and slams shut as a teacup on the tray shatters.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 450,
+        "sound": "lid",
+        "vel": 0.85
+      },
+      {
+        "at": 500,
+        "set": "lady.chest",
+        "to": "open",
+        "ms": 320
+      },
+      {
+        "at": 920,
+        "set": "lady.chest",
+        "to": "shut",
+        "ms": 120
+      },
+      {
+        "at": 1020,
+        "sound": "knock",
+        "n": 1,
+        "vel": 1.35
+      },
+      {
+        "at": 1060,
+        "set": "lady.cup1",
+        "to": "broken"
+      },
+      {
+        "at": 1060,
+        "sound": "shatter",
+        "vel": 1
+      },
+      {
+        "at": 1090,
+        "sound": "fright",
+        "vel": 0.75
+      },
+      {
+        "at": 1120,
+        "lantern": 0.2,
+        "ms": 800
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 550,
+        "sound": "lid",
+        "vel": 0.45
+      },
+      {
+        "at": 650,
+        "set": "lady.chest",
+        "to": "open",
+        "ms": 850
+      },
+      {
+        "at": 1500,
+        "set": "lady.cup1",
+        "to": "broken"
+      },
+      {
+        "at": 1500,
+        "sound": "clap",
+        "vel": 0.38
+      },
+      {
+        "at": 1550,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
   }
 ]
