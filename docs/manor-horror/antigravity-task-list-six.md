@@ -39,7 +39,7 @@ The "Rules for all of them" in [antigravity-task-list.md](antigravity-task-list.
 
 - **The line at the start of a chapter** says why you go on. At most 90 letters in English and 30 characters in Chinese. The three lines read one after the other are one small story that gets worse.
 - **An errand** is one place and one action: `raise` your light, stand `still`, turn your `back`, `stare`, or `strike` a number of times. Use the action that the game has there. Its text is at most 14 English words and 24 Chinese characters, and says what this person did here. *"Look at the well"* is not enough. *"She drew the water here. Look down."* is.
-- **No errand twice in one task,** at least five rooms, and neighbours in the row differ in action and room.
+- **No errand twice in one task,** at least five rooms, and two errands in a row differ in action and in room.
 - **A hidden thing** may be one errand of chapter 1: mirror, mask, shoe, comb, seal, flute, letter or fan. It is found in a closet backstage and carried through chapter 2. In the file: `{ "hidden": "comb", "text": … }`. At most four of the ten tasks in a story use one, each a different one.
 - **A small sign** at the end of chapters 1 and 2: something has changed. It is quiet, over in two seconds, and uses sounds and parts that exist, or says "new".
 - **The last moment** is one frightening thing on the player's own phone. Say what is seen with the sound off, which sound `sound.js` plays and what moves. The player has done something harmless, and the house answers.

@@ -22,11 +22,11 @@
       },
       "steps": [
         {
-          "place": "well",
+          "place": "portraitW",
           "do": "stare",
           "text": {
-            "en": "She drew the water here. Look down.",
-            "zh": "她在这里打的水，往下看。"
+            "en": "Find the robe she washed. Somebody in the picture wears it.",
+            "zh": "找找她洗的那件长衫，画里有人穿着它。"
           }
         },
         {
@@ -38,16 +38,16 @@
           }
         },
         {
-          "place": "portraitW",
+          "place": "well",
           "do": "stare",
           "text": {
-            "en": "Find the robe she washed. Somebody in the picture wears it.",
-            "zh": "找找她洗的那件长衫，画里有人穿着它。"
+            "en": "She drew the water here. Look down.",
+            "zh": "她在这里打的水，往下看。"
           }
         }
       ],
       "sign": {
-        "seen": "When you look down from the picture, two wet footprints stand in front of you. The toes point at you.",
+        "seen": "When you look up from the well, two wet footprints stand in front of you. The toes point at you.",
         "needs": {
           "sound": "step, wet, twice, close",
           "move": "new: two wet prints on the floor"
@@ -61,6 +61,14 @@
       },
       "steps": [
         {
+          "place": "dinner",
+          "do": "raise",
+          "text": {
+            "en": "See whether a place was laid for him.",
+            "zh": "看看桌上有没有给他留位子。"
+          }
+        },
+        {
           "place": "vanity",
           "do": "stare",
           "text": {
@@ -69,11 +77,11 @@
           }
         },
         {
-          "place": "dinner",
+          "place": "rice",
           "do": "raise",
           "text": {
-            "en": "See whether a place was laid for him.",
-            "zh": "看看桌上有没有给他留位子。"
+            "en": "Somebody put out rice for him. He was still alive then.",
+            "zh": "有人给他供了饭。那时他还活着。"
           }
         },
         {
@@ -92,21 +100,13 @@
             "en": "Look for his name in the accounts.",
             "zh": "在账本里找他的名字。"
           }
-        },
-        {
-          "place": "rice",
-          "do": "raise",
-          "text": {
-            "en": "Somebody put out rice for him. He was still alive then.",
-            "zh": "有人给他供了饭。那时他还活着。"
-          }
         }
       ],
       "sign": {
-        "seen": "One drop falls into the rice under your light, then another. Nothing is above it.",
+        "seen": "One drop falls on the open page under your light, then another. Nothing is above it.",
         "needs": {
           "sound": "note, high, twice",
-          "move": "new: two dark spots in the rice"
+          "move": "new: two dark spots on the page"
         }
       }
     },

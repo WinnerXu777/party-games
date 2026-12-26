@@ -45,7 +45,7 @@ for (const f of files) {
   if (list.length !== 10) bad.push(`${here}: ${list.length} tasks, it must be 10`);
   const room = p => roomOf[p] || (things[p] && things[p].room), begins = {}, used = {}, early = new Set();
   for (const [i, t] of list.entries()) {
-    const w = `${here}/${t.id || i + 1}`, seen = new Set(), holds = [], errands = new Set(); tasks++;
+    const w = `${here}/${t.id || i + 1}`, seen = new Set(), errands = new Set(); tasks++;
     if (!t.id || ids[w]) bad.push(`${w}: every task needs an id of its own`); ids[w] = 1;
     text(`${w} whose`, t.whose); text(`${w} did`, t.did, 14, 24); text(`${w} clue`, t.clue, 12, 16);
     if (t.clue && t.clue.en) { const k = t.clue.en.toLowerCase(); if (clues[k]) bad.push(`${w}: the same clue as ${clues[k]}`); clues[k] = w; }
@@ -59,10 +59,10 @@ for (const f of files) {
       if (a && a.hidden) {
         if (chapter !== 1) bad.push(`${w} ${what}: a hidden thing is found in chapter 1`);
         if (!TASKS[a.hidden] || !TASKS[a.hidden].prop) bad.push(`${w} ${what}: "${a.hidden}" is not one of the eight hidden things`);
-        seen.add("backstage"); holds.push("hidden"); return;
+        seen.add("backstage"); return;
       }
       if (!a || !room(a.place)) return bad.push(`${w} ${what}: "${a && a.place}" is no place`);
-      seen.add(room(a.place)); holds.push(a.place); if ((OPENS[room(a.place)] || 0) >= chapter) bad.push(`${w} ${what}: the ${room(a.place)} is shut in chapter ${chapter}`);
+      seen.add(room(a.place)); if ((OPENS[room(a.place)] || 0) >= chapter) bad.push(`${w} ${what}: the ${room(a.place)} is shut in chapter ${chapter}`);
       if (!VERBS.includes(a.do)) bad.push(`${w} ${what}: "${a.do}" is no action`);
       if (a.do === "strike" && !(a.n >= 1 && a.n <= 5)) bad.push(`${w} ${what}: strike needs n from 1 to 5`);
       const own = Object.values(TASKS).find(x => !x.prop && x.on.includes(a.place));
@@ -81,7 +81,13 @@ for (const f of files) {
     if (!t.last.seen) bad.push(`${w}: last.seen is missing (what a player sees with the sound off)`);
     if (!t.last.needs) bad.push(`${w}: last.needs is missing (the sound and the movement)`);
     if (seen.size < 5) bad.push(`${w}: goes through ${seen.size} rooms, at least 5`);
-    holds.forEach((p, k) => { if (k && holds[k - 1] === p) bad.push(`${w}: two holds in a row at ${p}`); });
+    let before = null;
+    for (const a of [...t.chapters.flatMap(c => c.steps || []), t.last]) {
+      const now = a.hidden ? { room: "backstage", do: "hidden" } : { room: room(a.place), do: a.do };
+      if (before && before.room === now.room) bad.push(`${w}: two errands in a row in the ${now.room}`);
+      if (before && before.do === now.do) bad.push(`${w}: "${now.do}" twice in a row, at ${a.place}`);
+      before = now;
+    }
     const key = `${t.last.place}, ${t.last.do}`; (lasts[key] = lasts[key] || []).push(w);
   }
   for (const r of START) if (!early.has(r)) bad.push(`${here}: nothing begins in the ${r} at the start`);
