@@ -1,4 +1,4 @@
-"""百眼柜, the hundred-drawer cabinet. Ten drawers really open. They have no rear end, and the cabinet has no back behind them: whoever pulls one out far enough for it to tip looks straight through into the passage."""
+"""百眼柜, the hundred-drawer cabinet. Twenty-four drawers really open. They have no rear end, and the cabinet has no back behind them: whoever pulls one out far enough for it to tip looks straight through into the passage."""
 import math
 import numpy as np
 from family_house import furniture as F
@@ -13,9 +13,11 @@ W, D, H = CAB["y"][1] - CAB["y"][0], CAB["x"][1] - CAB["x"][0], CAB["h"]
 N, SIDE, FOOT, CROWN, BAR = 10, 0.036, 0.10, 0.070, 0.015
 PX, PZ = (W - 2 * SIDE) / N, (H - FOOT - CROWN) / N                 # from one drawer to the next
 FW, FH = PX - BAR - 0.003, PZ - BAR - 0.004                         # a drawer's front
-OPEN = {(1, 5): "roots", (4, 5): None, (9, 5): "slices", (2, 6): "leaves", (5, 6): None, (0, 6): "berries", (3, 7): "slices", (6, 7): None, (0, 4): "leaves", (3, 4): "roots"}       # (column, row from below): what lies in it. None above another, and none where the curtain hangs
+OPEN = {(1, 7): "leaves", (3, 7): "slices", (6, 7): None, (9, 7): "roots", (0, 6): "berries", (2, 6): "leaves", (3, 6): None, (5, 6): None, (6, 6): "roots", (9, 6): "leaves",
+        (0, 5): "slices", (1, 5): "roots", (3, 5): "berries", (4, 5): None, (5, 5): "leaves", (6, 5): "slices", (9, 5): "slices", (0, 4): "leaves", (1, 4): None, (3, 4): "roots", (4, 4): "berries", (5, 4): "roots", (6, 4): None, (9, 4): "leaves"}       # (column, row from below): what lies in it. None in the two columns where the curtain hangs
 SCRAPED = (5, 6)                                                   # somebody has scraped the name off this one
-PULL, TIP = 0.30, math.radians(9.0)                                # how far it comes out, and how far it tips then
+PULL, TIP = 0.30, math.radians(8.5)                                # how far it comes out, and how far it tips then
+LIFT = 0.012                                                       # its box hangs this much higher than its front, so that it clears the bar while it comes out and tips at once
 
 cell = lambda i, j: (SIDE + (i + .5) * PX, FOOT + (j + .5) * PZ)
 name_of = lambda i, j: (N - 1 - j) * N + i                         # which label: read from the top
@@ -43,10 +45,10 @@ def fill(b, K, what, r, w, d):
         else: b.add(ball(r.uniform(0.0042, 0.0065), seg=6, rings=4), mat, q, at)
 
 def drawer(b, k, i, j, r):
-    """Drawer k of the ten. A drawer rests on the bar below it: it comes out, and then turns down over that bar."""
-    x, z = cell(i, j); z0 = z - FH / 2; K = M @ T(x, 0.004, z); iw, ln, side = FW - 0.004, 0.395, 0.118; open_ = F.pose(M, (1, 0, 0), TIP, (0, -PULL, 0)); pivot = [round(float(q), 4) for q in (M @ [x, PULL + 0.004, z0, 1])[:3]]
+    """Drawer k of those that open. A drawer rests on the bar below it: it comes out, and then turns down over that bar."""
+    x, z = cell(i, j); z0 = z - FH / 2; K = M @ T(x, 0.004, z); iw, ln, side = FW - 0.004, 0.395, 0.110; open_ = F.pose(M, (1, 0, 0), TIP, (0, -PULL, 0)); pivot = [round(float(q), 4) for q in (M @ [x, PULL + 0.004, z0, 1])[:3]]
     b.part(f"apothecary.cabinet.drawer_{k:02d}", name=["medicine drawer", "药抽屉"], state="leaf", can=["open", "search"], sound="wood", pivot=pivot, poses={"shut": F.pose(), "open": open_}, values={"shut": "pushed in", "open": "pulled out and tipped: one sees through the cabinet"}, holds=[room_in(M, (x, 0.12, z0 + 0.055), (iw - 0.03, 0.17, 0.06))], reach=1.8, **(dict(note="The name has been scraped off, down to the pale wood. The drawer is empty.") if (i, j) == SCRAPED else {}))
-    front(b, K, i, j, r); B = M @ T(x, 0.020, z0); add = lambda g, *m: b.add(g, "drawer_old", B, *m)
+    front(b, K, i, j, r); B = M @ T(x, 0.020, z0 + LIFT); add = lambda g, *m: b.add(g, "drawer_old", B, *m)
     [add(hewn(0.009, ln, side, 0.0025, 0.0004, 0.0004, step=0.2, chips=1, grain="y"), T(s * (iw / 2 - 0.0045), ln / 2, side / 2 + 0.004)) for s in (-1, 1)]; add(rbox(iw - 0.002, ln, 0.007, 0.0015, 1, "y"), T(0, ln / 2, 0.0065))
     if OPEN[i, j]: fill(b, B @ T(0, 0.006, 0.004), OPEN[i, j], r, iw - 0.020, ln - 0.05); add(rbox(iw - 0.02, 0.006, 0.026, 0.0015, 1, "x"), T(0, ln - 0.010, 0.022))      # a low strip keeps the herbs in
     b.part()
@@ -59,10 +61,11 @@ def case(b):
     for i in range(1, N): add(rbox(BAR, D - 0.012, H - FOOT - CROWN, 0.0022, 1, "z"), T(SIDE + i * PX, dm + d0, (FOOT + H - CROWN) / 2))
     add(hewn(W - 0.01, 0.034, FOOT - 0.010, 0.006, 0.0012, 0.0012, step=0.3, chips=4, checks=1, grain="x"), T(W / 2, 0.020, FOOT / 2 - 0.004)); add(rbox(W - 0.02, 0.016, FOOT, 0.002, 1, "x"), T(W / 2, D - 0.012, FOOT / 2))
     add(around(W / 2 - 0.004, D / 2 - 0.004, [(0.0, H - CROWN), (0.010, H - CROWN + 0.008), (0.012, H - 0.034), (0.030, H - 0.014), (0.032, H - 0.002), (0.0, H + 0.004)], 0.9), T(W / 2, D / 2, 0)); add(rbox(W - 0.01, D - 0.01, 0.016, 0.002, 1, "x"), T(W / 2, D / 2, H - 0.008))
-    for j in range(N):                                              # the back, as seen from the passage: rough boards, and ten holes
+    for j in range(N):                                              # the back, as seen from the passage: rough boards, and a hole for every drawer that opens
         shut = [i for i in range(N) if (i, j) not in OPEN]; runs = np.split(shut, np.flatnonzero(np.diff(shut) > 1) + 1)
         for q in runs: a, c = SIDE + q[0] * PX, SIDE + (q[-1] + 1) * PX; b.add(hewn(c - a, 0.012, PZ - 0.004, 0.003, 0.0008, 0.0010, step=0.4, chips=1, checks=int(c - a > 0.5), grain="x"), "poor_wood", M, T((a + c) / 2, D - 0.004, FOOT + (j + .5) * PZ))
-    [b.add(hewn(0.052, 0.018, H - 0.10, 0.004, 0.0010, 0.0014, step=0.5, chips=1, checks=1, grain="z"), "poor_wood", M, T(x, D + 0.009, H / 2)) for x in (0.045, W - 0.045)]
+    b.part("apothecary.cabinet", name=["hundred-drawer cabinet", "百子柜"], can=["search", "strike"], sound="wood", fits_a_person=True, holds=[room_in(T(0, 0, 0), (0.36, 2.30, 0.92), (0.56, 0.62, 1.70))], note="Behind it is a passage. Whoever stands there sees the hall through every open drawer.")
+    [b.add(hewn(0.052, 0.018, H - 0.10, 0.004, 0.0010, 0.0014, step=0.5, chips=1, checks=1, grain="z"), "poor_wood", M, T(x, D + 0.009, H / 2)) for x in (0.045, W - 0.045)]; b.part()
 
 def on_top(b):
     """Baskets and tied stalks up on the cabinet, under the ceiling."""

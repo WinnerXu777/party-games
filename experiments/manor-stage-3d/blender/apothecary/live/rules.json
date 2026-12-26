@@ -1,13 +1,20 @@
 {"pieces": [
   ["apothecary\\.stop\\.backing", 0.0001, 9],
+  ["apothecary\\.stop\\.shade", 0.0001, 99],
   ["apothecary\\.stop", 0.003, 99],
-  ["apothecary\\.(fan|shelf|passage\\.candle|stove\\.(fire|pot))", 0.0010, 1.0],
+  ["apothecary\\.bronze_figure", 0.0002, 1.0],
+  ["apothecary\\.(cups|herb_jar|scale|silver_needle|oil_lamp|hanging_lamp|prescription_book|bell_mortar)", 0.0007, 1.0],
+  ["apothecary\\.(herb_packets|mortar|drying_rack|counter)", 0.0012, 1.0],
+  ["apothecary\\.(lane_door|tunnel_door|floor_tile)", 0.002, 1.0],
+  ["apothecary\\.(fan|shelf|passage\\.candle|stove\\.(fire|pot))", 0.001, 1.0],
   ["apothecary\\.cabinet\\.drawer", 0.0008, 1.0],
   ["apothecary\\.(sack|charcoal|firewood|water_jar|tray|step_stool|passage)", 0.0018, 1.0],
-  ["apothecary\\.curtain", 0.0030, 1.0],
+  ["apothecary\\.curtain", 0.003, 1.0],
   ["apothecary\\.stove", 0.0014, 1.0],
   ["apothecary_cabinet", 0.0009, 2.0],
   ["apothecary_stove", 0.0018, 1.0],
   ["apothecary_curtain", 0.0015, 1.0],
-  ["apothecary_room", 0.0032, 1.1]
+  ["apothecary_room", 0.0032, 1.1],
+  ["apothecary_doors", 0.0025, 1.0],
+  ["apothecary_", 0.0015, 1.0]
 ]}

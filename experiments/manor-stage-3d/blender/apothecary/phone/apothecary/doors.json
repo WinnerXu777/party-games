@@ -27,7 +27,7 @@
    "to": "south",
    "width": 1.0,
    "height": 2.1,
-   "built": false,
+   "built": true,
    "inside": {
     "at": [
      1.24,
@@ -54,7 +54,7 @@
    "to": "east",
    "width": 1.2,
    "height": 2.15,
-   "built": false,
+   "built": true,
    "inside": {
     "at": [
      2.74,

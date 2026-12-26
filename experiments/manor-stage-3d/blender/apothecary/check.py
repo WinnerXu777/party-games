@@ -11,16 +11,16 @@ import phone_tools                                                              
 import numpy as np                                                                # noqa: E402
 C = phone_tools.family("check", plan=plan); C.SOFT = ("apothecary.stop",); family_way, family_load, family_hiding = C.way, C.load, C.hiding
 
-def way(t, k, pose=None): return family_way(t, k, pose or ("open" if "poses" in t else None))
+def way(t, k, pose=None): return family_way(t, k, pose or (next(iter(t["poses"])) if "poses" in t else None))
 
 def load(raw, near=None):
     S, K = family_load(raw, near)
     for t in K.values():
-        if "poses" in t: t["poses"].pop("shut", None); t["by_hand"] = True          # a hand lifts the drawer over the bar while it comes out: only where it ends up counts
+        if "poses" in t: t["poses"].pop("shut", None); t["poses"].pop("0", None)      # at rest
     return S, K
 
 def hiding(o):
-    """What lies in a drawer goes with it, and the drawer is not in its own way: the space is measured in the room, with the other nine shut."""
+    """What lies in a drawer goes with it, and the drawer is not in its own way: the space is measured in the room, with all others shut."""
     bad = family_hiding(o)[1]; own = {p["node"] for p in o["parts"]}; inside = {h.get("in") for h in o["holds"]} & own
     return o["id"], [b for b in bad if not (inside and isinstance(b[0], dict) and set(b[0]) <= inside)]
 
