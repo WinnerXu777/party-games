@@ -74,7 +74,7 @@ The bell rings, everybody comes to the gate and stands in a circle. Thirty secon
 | not seen through, and trusts another converted player | easy trial |
 | none of these | a trial harder than a human's who goes alone |
 
-- Only the choices for that player count. A tie is not enough. The trust of another converted player counts too (Winner), so allies can protect each other.
+- Only the choices for that player count. A tie is not enough. The trust of another converted player protects nobody: whoever gives it gets the easy trial, that is all (Winner, 26 December). Before, converted players who knew each other got home more often than humans.
 - **The trial** is always the same: hold still while the ghost walks round you. Without a motion sensor you follow a drifting ring with a finger. It lasts 3 to 11 seconds, and the longer ones are also less forgiving.
 - **Everybody sees only their own scene,** all at the same time. Then they wait in the dark and hear if somebody screams, not who. Then comes the shared end with the real names: who was converted, who trusted whom, and who got home.
 
@@ -88,14 +88,16 @@ test-engine.js compares every possible choice of 2 and 3 players, and 20,000 of 
 
 | Players | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Humans who get home, of 100 | 71 | 81 | 76 | 81 | 79 | 83 | 82 |
-| Converted who get home, of 100 | 46 | 44 | 58 | 45 | 54 | 46 | 56 |
-| Converted who do no harm at all | 49 | 48 | 50 | 39 | 50 | 47 | 46 |
-| First night ever: humans | 76 | 74 | 75 | 77 | 81 | 77 | 85 |
-| First night ever: converted | 37 | 49 | 55 | 56 | 53 | 57 | 53 |
-| Minutes | 9.8 | 9.8 | 9.1 | 8.9 | 8.7 | 8.7 | 8.5 |
+| Humans who get home, of 100 | 72 | 81 | 79 | 79 | 82 | 80 | 78 |
+| Converted who get home, of 100 | 51 | 38 | 49 | 53 | 52 | 38 | 43 |
+| Converted who do no harm at all | 38 | 39 | 33 | 45 | 45 | 41 | 44 |
+| First night ever: humans | 73 | 72 | 75 | 77 | 79 | 81 | 82 |
+| First night ever: converted | 44 | 60 | 48 | 44 | 54 | 46 | 48 |
+| Minutes | 9.8 | 10.0 | 9.3 | 9.0 | 8.8 | 8.9 | 8.7 |
 
-(200 nights for each number, 100 for the first night ever. A number can be off by about 6 either way for the converted players.) In all groups the converted get home clearly less often. From 4 to 8 players sabotage pays on average: about 52 of 100 with it, 46 without. With 2 and 3 players it makes no difference that can be seen.
+(150 nights for each number, 100 for the first night ever. A number can be off by 5 to 8 either way for the converted players.) Over all groups about 79 of 100 humans and 46 of 100 converted get home. Sabotage pays: without it the converted come to about 41.
+
+**Tried and left out (Winner, 26 December):** the mistrust of a player who has not finished could expose somebody too. Then everybody who was sabotaged accuses for nothing, the converted fall to 21 to 36 of 100, and the best thing they can do is no harm at all. `UNDONE.accuses` in `engine.js` switches it on.
 
 The trials are a guess: 90, 85, 60, 35 (25 from 4 players on) and 15 of 100 are meant to pass the easiest, the easy, the lone, the converted player's and the hardest one. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. `sim/verdict.js` has the first, simpler trial of these rules.
 

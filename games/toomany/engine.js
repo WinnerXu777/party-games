@@ -136,16 +136,17 @@
 
   /* ---------------------------------------------------------------- the gate: trust or mistrust
      choice[i]: { seat, trust }, seat -1: alone; null: has not chosen, which means the same.
-     A human whose own task is not finished goes alone, whatever they choose. A converted player is spotted when more choices for them say mistrust than trust, those of other converted players included; a tie is not enough.
+     A human whose own task is not finished goes alone, whatever they choose; their trust counts for nobody, and their mistrust neither unless UNDONE.accuses. A converted player is spotted when more choices for them say mistrust than trust; a tie is not enough. The trust of another converted player does not protect them (Winner, 26 December).
      Not spotted, they are home at once if as many humans as there are converted, or more, have not finished; and whoever trusts another converted player has found an ally. */
+  const UNDONE = { accuses: false };      // true: the mistrust of somebody who has not finished exposes too. In sim/long-night.js sabotage does not pay then: whoever was sabotaged accuses for nothing
   function outcome(present, haunted, ready, choice) {
-    const bad = present.filter(i => haunted[i]), undone = present.filter(i => !haunted[i] && !ready[i]).length, at = i => { const c = choice[i]; return !c || c.seat === i || !present.includes(c.seat) || !haunted[i] && !ready[i] ? null : c; };
-    const word = i => present.reduce((n, j) => { const c = at(j); return c && c.seat === i ? n + (c.trust ? 1 : -1) : n; }, 0);
+    const bad = present.filter(i => haunted[i]), undone = present.filter(i => !haunted[i] && !ready[i]).length, at = i => { const c = choice[i]; return !c || c.seat === i || !present.includes(c.seat) ? null : c; };
+    const word = i => present.reduce((n, j) => { const c = at(j); return c && c.seat === i ? n + (!haunted[j] && !ready[j] ? (UNDONE.accuses && !c.trust ? -1 : 0) : !c.trust ? -1 : haunted[j] ? 0 : 1) : n; }, 0);
     return haunted.map((evil, i) => { if (!present.includes(i)) return null; const c = at(i); if (evil) return word(i) < 0 ? "spotted" : undone >= bad.length ? "tasks" : c && c.trust && haunted[c.seat] ? "ally" : "apart"; if (!ready[i]) return "late"; return !c ? "alone" : c.trust ? (haunted[c.seat] ? "fooled" : "together") : haunted[c.seat] ? "right" : "wrong"; });
   }
   function fall(s, events) {
     const a = here(s); s.how = outcome(a, s.haunted, s.tasks.map(finished), s.choice); s.trial = s.how.map(h => (h && GATE[h === "apart" && s.n > 3 ? "colder" : ENDS[h]]) || 0); s.fates = s.how.map(h => (!h ? null : ENDS[h] === "home" ? "leaves" : ENDS[h] === "lost" ? "stays" : "ghost"));
-    a.forEach(i => { const c = s.choice[i]; if (s.how[i] === "late") tell(s, "late", i); else if (!c || c.seat < 0) tell(s, "run", i); else tell(s, c.trust ? "trust" : "mistrust", c.seat, i); }); a.forEach(i => { if (["spotted", "tasks"].includes(s.how[i])) tell(s, s.how[i], i); });
+    a.forEach(i => { const c = s.choice[i]; if (s.how[i] === "late") { tell(s, "late", i); if (UNDONE.accuses && c && c.seat >= 0 && !c.trust) tell(s, "mistrust", c.seat, i); } else if (!c || c.seat < 0) tell(s, "run", i); else tell(s, c.trust ? "trust" : "mistrust", c.seat, i); }); a.forEach(i => { if (["spotted", "tasks"].includes(s.how[i])) tell(s, s.how[i], i); });
     const most = Math.max(...s.trial); s.phase = "fall"; s.fell = s.clock; s.ends = s.clock + GATE.fall + (most ? GATE.grace + most + GATE.after : 0); events.push({ type: "phase", phase: "fall" });
   }
   function dawn(s, events) {
@@ -389,6 +390,6 @@
       add(c.relit, 1, "Keeper of the flame", "Relit {n} lanterns"); add(c.signs, 2, "Knows the house", "Finished {n} signs"); add(c.harm, 2, "A straight face", "Did {n} things nobody should have seen");
       return out;
     },
-    where: { ms: 250, copy, tick, extra, shows }, PLACE, PLACES, TASKS, KINDS, REGIONS, NIGHT, WATCH, GATE, ENDS, TRACE, KIN, LEVELS, HUNT, TURN, HARM, HELP, FLINCH, WIDE, STOKE, REACH, HOLD_MS, sees, turnTo, shown, verb, regionOf, outcome, finished, rehearse
+    where: { ms: 250, copy, tick, extra, shows }, PLACE, PLACES, TASKS, KINDS, REGIONS, NIGHT, WATCH, GATE, ENDS, TRACE, KIN, LEVELS, HUNT, TURN, HARM, HELP, FLINCH, WIDE, STOKE, REACH, HOLD_MS, sees, turnTo, shown, verb, regionOf, UNDONE, outcome, finished, rehearse
   };
 });
