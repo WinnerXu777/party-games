@@ -1,6 +1,6 @@
 # Why help anybody?
 
-26 December 2026, from Winner's side (round five, B4). Three small changes that make "do I go to them?" a real question, and what was tried and left out. About 11,000 whole nights with the game's own rules (da68072), `sim/helping.js`. **Nothing of this is built, Winner decides.**
+26 December 2026, from Winner's side (round five, B4). Three small changes that make "do I go to them?" a real question, and what was tried and left out. About 11,000 whole nights with the game's own rules (da68072), `sim/helping.js`. **Winner has decided (26 December): 1 and 2 are built, 3 is still open.**
 
 ## The answer first
 
