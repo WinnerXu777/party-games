@@ -46,14 +46,14 @@ Quiet tells (naming no culprit, explaining no bolts, mentioning no closing gong)
 | North boiling alcove | 48.46 to 52.20 | 16.15 to 17.30 | -0.84 to +1.36 | `3.74 × 1.15 m` behind linen curtain; clears tunnel (`y = 14.10`) by `2.05 m` |
 | Outer perimeter stone walls | **W: 48.16..48.46**; E: 51.20..51.50 / 52.20..52.50 | S: 13.25..13.55; **N: 17.30..17.60** | -0.96 to +1.66 | West `>= 48.16` clears Counting House (`<= 48.00`); North `<= 17.60` clears `GATE_X` (`17.65`) |
 | Ceiling joists (3 in hall/alcove) | 48.46 to 51.20 / 52.20 | 14.00, 15.30, 16.70 | +1.36 to +1.56 | `0.16 × 0.20 m` timber; **none crosses stairwell (`y <= 13.55`) or tunnel (`z <= 1.31`)** |
-| Behind-cabinet service aisle | 48.46 to 49.16 | 13.60 to 16.15 | -0.84 to +1.36 | `0.70 m` wide × **2.20 m tall** dark upright passage behind the drawers |
-| Hundred-drawer cabinet (`cabinet`) | 49.16 to 49.62 | 13.65 to 16.05 | -0.84 to +1.26 | `2.40 × 0.46 × 2.10 m` (`10 × 10` drawers; **28 openable**, no rear backs) |
-| Central viewing aisle | 49.62 to 51.20 | 13.55 to 16.15 | -0.84 to +1.36 | **`1.28–1.58 m` clear width** straight ahead of stair foot facing all 100 drawers |
-| East tunnel door (`tunnel_door`) | 51.20 to 51.50 | 13.55 to 14.75 | -0.84 to +1.31 | `1.20 m` wide × **2.15 m tall**, joins grotto tunnel flush |
-| Linen curtain (`curtain`) | 49.16 to 51.60 | 16.13 to 16.17 | -0.80 to +1.34 | Splits dispensing hall from steaming boiling alcove (`leaf` slide) |
-| Dispensing counter (`counter`) | 50.90 to 51.58 | 14.95 to 16.10 | -0.84 to +0.02 | East bay counter (`0.68 × 1.15 × 0.86 m`); never blocks cabinet face |
-| Bronze figure (`bronze_figure`) | 50.70 to 51.18 | 13.60 to 14.05 | -0.84 to +0.88 | SE corner beside stair foot; lantern glints off silver needles |
-| Medicine stove (`stove`) | 51.30 to 52.15 | 16.25 to 17.20 | -0.84 to +0.06 | Brick charcoal stove + steaming clay pot in boiling alcove |
+| Behind-cabinet service aisle | 48.46 to 49.16 | 14.75 to 16.55 | -0.84 to +1.36 | `0.70 m` wide × **2.20 m tall** dark passage behind drawers; `1.20 m` south / `0.75 m` north end access |
+| Hundred-drawer cabinet (`cabinet`) | 49.16 to 49.62 | 14.75 to 16.55 | -0.84 to +1.26 | `1.80 × 0.46 × 2.10 m` (`10 × 10` drawers; **28 openable**, no rear backs); clears stair foot `y = 13.55..14.75` (`1.20 m` full) |
+| Central viewing aisle | 49.62 to 51.20 | 13.55 to 16.15 | -0.84 to +1.36 | **`1.28–1.58 m` clear width**; full `2.10 × 1.20 m` clear entry foyer (`y = 13.55..14.75`) uniting stair foot and tunnel door |
+| East tunnel door (`tunnel_door`) | 51.20 to 51.50 | 13.55 to 14.75 | -0.84 to +1.31 | `1.20 m` wide × **2.15 m tall**, joins grotto tunnel flush; full `1.20 × 1.20 m` clear inside (`x = 50.00..51.20`) |
+| Linen curtain (`curtain`) | 49.62 to 51.60 | 16.13 to 16.17 | -0.80 to +1.34 | Splits dispensing hall from steaming boiling alcove (`leaf` slide); meets cabinet east face cleanly |
+| Dispensing counter (`counter`) | 50.90 to 51.58 | 14.95 to 16.10 | -0.84 to +0.02 | East bay counter (`0.68 × 1.15 × 0.86 m`); never blocks cabinet face or tunnel door |
+| Bronze figure (`bronze_figure`) | 49.95 to 50.43 | 16.80 to 17.25 | -0.84 to +0.88 | North boiling alcove beside stove (`2.05 m` clear of tunnel door, `3.25 m` clear of stair foot); revealed behind linen curtain |
+| Medicine stove (`stove`) | 51.30 to 52.15 | 16.25 to 17.20 | -0.84 to +0.06 | Brick charcoal stove + steaming clay pot in boiling alcove (`0.87 m` east of bronze figure) |
 
 ### Floor height and headroom every 0.30 m along the Option A stair
 
@@ -92,7 +92,7 @@ Transformed our entire outer shell into Rockery Grotto local axes (`x_l = 8.5 - 
 
 ## 5. The carrying idea: why the next drawer is always frightening
 
-1. **Hollow pigeonholes at eye height:** `apothecary.cabinet` (`10 × 10` drawers, `2.40 × 2.10 m`) stands `0.70 m` off the west wall. Its **28 openable drawers** (`drawer_01..28`, rows 4–7 at `z = -0.04..+0.80`) have **no rear backboard**. Pulling any drawer opens a `22 × 16 cm` slot straight into the dark upright passage behind the wall.
+1. **Hollow pigeonholes at eye height:** `apothecary.cabinet` (`10 × 10` drawers, `1.80 × 2.10 m`) stands `0.70 m` off the west wall (`y = 14.75..16.55`). Its **28 openable drawers** (`drawer_01..28`, rows 4–7 at `z = -0.04..+0.80`) have **no rear backboard**. Pulling any drawer opens a `16 × 16 cm` slot straight into the dark upright passage behind the wall.
 2. **Lantern straight into the dark:** To search or lift inside a drawer, you step within `0.6 m` and shine your lantern through the open slot — briefly lighting whatever stands in the `0.70 m` aisle directly behind the cedar grid.
 3. **Silent sympathetic pull:** Pulling one drawer makes a dry cedar scrape; an adjacent drawer two columns over quietly pulls back `4 cm` into the wall, forcing you to decide whether to step around the cabinet end into the dark aisle behind it or shut the drawer and leave.
 
@@ -146,7 +146,7 @@ All six `new-rooms.md` must-haves plus full `objects.md` minimums (19 root objec
 
 ## What I checked and what I am unsure of
 
-**Checked (Round Three A3):** Locked Option A; moved the entire stair (`y = 10.65..13.55`) inside Apothecary ground with `lane_door` sill at `y = 10.65, z = +0.31` flush with the forecourt apex and top landing, verified floor/ceiling heights every `0.30 m` (`>= 2.10 m` door, `>= 2.15 m` landing, `>= 2.31 m` steps); shifted west outer wall east to `x = 48.16` (clear of Counting House `<= 48.00` and grotto west wall `47.85..48.15`); kept north outer wall `<= 17.60` (clear of `GATE_X` wall `17.65..17.95` and Sutra strip `>= 18.30`); audited `rockery_grotto/rock.py` SDF and specified the two exact local cutout boxes; checked word count under 3,000.
+**Checked (Round Three A3 + Round Four A1):** Locked Option A; moved the entire stair (`y = 10.65..13.55`) inside Apothecary ground with `lane_door` sill at `y = 10.65, z = +0.31` flush with the forecourt apex and top landing, verified floor/ceiling heights every `0.30 m` (`>= 2.10 m` door, `>= 2.15 m` landing, `>= 2.31 m` steps); shifted west outer wall east to `x = 48.16` and kept north outer wall `<= 17.60`; audited `rockery_grotto/rock.py` SDF cutouts; moved `cabinet` north to `y = 14.75..16.55` and `bronze_figure` to the north boiling alcove (`x = 49.95..50.43, y = 16.80..17.25`) so both the stair foot (`x = 49.10..50.30, y = 13.55..14.75`) and east tunnel door (`x = 50.00..51.20, y = 13.55..14.75`) keep their full `1.20 × 1.20 m` clear; verified zero furniture overlaps and word count under 3,000 by script.
 
 **Unsure of:**
 1. **Exact `stones.py` boulder overhang along `y_s = 10.65..11.80`:** `rock.py` defines the analytical hull, while `stones.py` stacks scanned boulders along it (`stones.npz`); the exact list of individual boulder IDs to omit can only be read when running `rockery_grotto` in Blender with the two `keep` boxes above added.
