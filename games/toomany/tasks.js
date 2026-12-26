@@ -85,14 +85,14 @@
     dressing: { on: ["dressing"], steps: ["back"] }                                             // turn your back on the mirror in the hidden dressing place
   };
   const STORIES = {
-    mirror: [["mirror", "robes", "screen"], ["front", "portrait|door", "horse|table"], ["tablets|tree", "dressing|curtain", "coffin|robes"]],
-    mask:   [["mask", "drum", "curtain"], ["table", "coffin|door", "servant|front"], ["chimes|screen", "gogame|tree", "sleeper|gong"]],
-    shoe:   [["shoe", "tree", "door"], ["curtain", "rice|table", "lamp|robes"], ["alley|front", "horse|screen", "washing|drum"]],
-    comb:   [["comb", "table", "zither"], ["robes", "well|gong", "vanity|front"], ["servant|curtain", "blank|tree", "door"]],
-    seal:   [["seal", "front", "gong"], ["screen", "dinner|table", "clock|tree"], ["coffin|drum", "gogame|door", "curtain"]],
-    flute:  [["flute", "zither", "tree"], ["drum", "bell|table", "servant|robes"], ["drawing|curtain", "puppets|front", "door"]],
-    letter: [["letter", "curtain", "table"], ["door", "lamp|front", "tablets|tree"], ["well|robes", "portrait|screen", "bells|gong"]],
-    fan:    [["fan", "screen", "robes"], ["zither", "drawing|front", "alley|curtain"], ["tree", "coffin|table", "servant|drum"]]
+    mirror: [["mirror", "screen", "door"], ["well|tree", "portrait|front", "vanity|curtain"], ["lamp|table", "blank|tree", "dressing|robes"]],
+    mask:   [["mask", "drum", "front"], ["rice|table", "bell|gong", "servant|curtain"], ["door", "curtain", "robes"]],
+    shoe:   [["shoe", "tree", "door"], ["washing|table", "drawing|front", "puppets|screen"], ["alley|curtain", "bells|gong", "horse|robes"]],
+    comb:   [["comb", "zither", "table"], ["washing|curtain", "alley|front", "dinner|screen"], ["well|tree", "bells|drum", "vanity|robes"]],
+    seal:   [["seal", "curtain", "gong"], ["dinner|table", "portrait|screen", "alley|curtain"], ["clock|drum", "puppets|tree", "sleeper|robes"]],
+    flute:  [["flute", "zither", "drum"], ["tablets|screen", "bell|gong", "lamp|table"], ["rice|front", "gogame|curtain", "chimes|door"]],
+    letter: [["letter", "table", "front"], ["curtain", "lamp|robes", "rice|tree"], ["servant|door", "coffin|gong", "blank|screen"]],
+    fan:    [["fan", "robes", "tree"], ["door", "tablets|screen", "servant|front"], ["bell|gong", "gogame|table", "coffin|drum"]]
   };
   /* The door to take in one region on the way to another, through as few rooms as possible: { x, y }, or null when there is no way. */
   function door(from, to) {
