@@ -39,7 +39,7 @@ function inPage([base, step]) {
 
 server.listen(0, async () => { const B = "http://localhost:" + server.address().port; try {
   const post = (p, b) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || r.status); return d; });
-  const names = ["You", "Bo", "Cy"].slice(0, n), host = await post("/api/rooms", { name: names[0] }), code = host.code, tok = [host.token]; for (const x of names.slice(1)) tok.push((await post(`/api/rooms/${code}/join`, { name: x })).token);
+  const names = ["Ada", "Bo", "Cy"].slice(0, n), host = await post("/api/rooms", { name: names[0] }), code = host.code, tok = [host.token]; for (const x of names.slice(1)) tok.push((await post(`/api/rooms/${code}/join`, { name: x })).token);
   await post(`/api/rooms/${code}/select`, { token: tok[0], gameId: "toomany" }); await post(`/api/rooms/${code}/start`, { token: tok[0], options: { scares: "full" } });
   const room = rooms.get(code), st = () => room.state, act = (i, action) => post(`/api/rooms/${code}/act`, { token: tok[i], action }), friends = names.map((_, i) => i).slice(1);
   for (const i of friends) (async () => { const res = await fetch(`${B}/api/rooms/${code}/stream?token=${tok[i]}`); for await (const _ of res.body); })().catch(e => console.log("a friend's line was cut:", e.message));      // without it they count as gone

@@ -1,8 +1,9 @@
-// The three rules of the night, shown on the same cloth as the opening film, on the first night only (opening.js): one long task, somebody is taken over, the choice at the gate.
-// The drawings are Antigravity's (docs/manor-horror/rule-pictures). Each is painted once and then only laid on the cloth, so that they cost a phone nothing.
-import { CW, CH, GROUND, lerp, ss } from './puppets.js';
+// The rules, shown as shadow play on the first night only. After the opening film (opening.js), on the same cloth: how a task is taken on, and why nobody tells their colour.
+// Before the choice at the gate, on a cloth over the picture (createLesson): who may stand there, trust, mistrust, and the ring. It comes when it is needed: a newcomer understood none of it in the opening.
+// The figures and the picture of the one who is taken over are Antigravity's (docs/manor-horror/rule-pictures).
+import { CW, CH, GROUND, clamp, lerp, ss } from './puppets.js';
 
-export const EACH = 7, COUNT = 3;                                                 // seconds for one picture, unless somebody taps
+export const EACH = 7, COUNT = 2;                                                 // seconds for one picture, unless somebody taps
 const INK = '#160908', ROBE_DARK = 'rgba(23,22,26,.95)', OUTFIT = { red: { hex: '#C4161C', ui: '#E8483A' }, yellow: { hex: '#E8B416' }, green: { hex: '#2FB8D8' }, purple: { hex: '#6A2FC0' } };
 const seeded = seed => { let s = seed | 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) | 0; return (s >>> 0) / 4294967296; }; };
 const path = (c, p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); }, poly = (c, p) => path(c, p.flat());
@@ -212,68 +213,24 @@ function headless(c, o) {
   c.restore();
 }
 
-const SCENES = {
-  // RULE 1: One three-part task before the final bell (3 stations + hanging bronze bell)
-  r1(c) {
-    drawGround(c);
+const walker = (c, x, k, o) => playerPuppet(c, { outfit: 'red', hat: 'feathers', x, s: 0.98, walk: k * 9, amp: 0.8, nearArm: [46, -214, 84, -238], farArm: [-30, -194, -48, -146], lantern: [106, -240], ...o });
+const glow = (c, x, y, r, a) => { if (a <= 0) return; const g = c.createRadialGradient(x, y, 4, x, y, r); g.addColorStop(0, `rgba(255,222,124,${a})`); g.addColorStop(1, 'rgba(255,165,50,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+const finger = (c, x, y, down) => { c.save(); c.globalAlpha = 0.9; c.fillStyle = `rgba(250,240,222,${0.3 + 0.25 * down})`; c.strokeStyle = '#fbf0dc'; c.lineWidth = 7; c.beginPath(); c.arc(x, y, 40 - 7 * down, 0, 7); c.fill(); c.stroke(); c.restore(); };
 
-    // Three-part stone path stepping markers on ground (1, 2, 3 stations — no text!)
-    // Station 1 (left): Open opera prop chest with warm glint
-    c.save();
-    c.fillStyle = 'rgba(72,34,18,.94)'; c.strokeStyle = INK; c.lineWidth = 5;
-    c.fillRect(102, 650, 118, 95); c.strokeRect(102, 650, 118, 95);
-    poly(c, [[100,650],[114,606],[226,606],[220,650]]); c.fill(); c.stroke();
-    // Warm glow inside chest
-    const g1 = c.createRadialGradient(162, 636, 4, 162, 636, 56);
-    g1.addColorStop(0, 'rgba(255,222,124,.80)'); g1.addColorStop(1, 'rgba(255,165,50,0)');
-    c.fillStyle = g1; c.beginPath(); c.arc(162, 636, 56, 0, 7); c.fill();
-
-    // Station 2 (middle): Family altar table with incense bowl & tablet
-    c.fillStyle = 'rgba(66,28,16,.94)';
-    c.fillRect(422, 622, 166, 22); c.strokeRect(422, 622, 166, 22);
-    c.fillRect(436, 644, 18, 101); c.strokeRect(436, 644, 18, 101);
-    c.fillRect(556, 644, 18, 101); c.strokeRect(556, 644, 18, 101);
-    // Wooden spirit tablet on altar
-    c.fillStyle = 'rgba(96,52,24,.94)';
-    c.fillRect(492, 552, 26, 70); c.strokeRect(492, 552, 26, 70);
-    c.fillStyle = '#c48d32'; c.beginPath(); c.ellipse(505, 612, 22, 11, 0, 0, 7); c.fill(); c.stroke();
-
-    // Station 3 (top right): Great hanging bronze manor bell ringing!
-    c.strokeStyle = INK; c.lineWidth = 8;
-    c.beginPath(); c.moveTo(760, 115); c.lineTo(960, 115); c.stroke();
-    c.fillStyle = 'rgba(66,28,16,.95)'; c.fillRect(928, 115, 28, GROUND - 115); c.strokeRect(928, 115, 28, GROUND - 115);
-    // Hanging bronze bell at (848, 225)
-    c.strokeStyle = INK; c.lineWidth = 6;
-    c.beginPath(); c.moveTo(848, 115); c.lineTo(848, 162); c.stroke();
-    c.fillStyle = '#9a7a38';
-    poly(c, [[824,166],[872,166],[892,262],[904,282],[792,282],[804,262]]);
-    c.fill(); c.stroke();
-    // Three ringing bell sound arcs (3 watches / final bell!)
-    c.strokeStyle = 'rgba(217,164,65,.88)'; c.lineWidth = 5; c.lineCap = 'round';
-    for (const r of [76, 106, 136]) {
-      c.beginPath(); c.arc(848, 240, r, 2.55, 3.65); c.stroke();
+/* k: seconds since the picture began */
+const SCENES = [
+  /* somebody walks up to a chest; only there a button appears; the finger stays on it, and the chest opens */
+  (c, k) => {
+    drawGround(c); const go = ss(0.4, 2.9, k), open = ss(5.3, 5.8, k), press = ss(3.7, 3.9, k), full = clamp((k - 3.9) / 1.4), X = 700;
+    glow(c, X + 62, 610, 60 + 110 * open, 0.25 * ss(2.4, 3, k) + 0.65 * open);
+    c.save(); c.fillStyle = 'rgba(72,34,18,.96)'; c.strokeStyle = INK; c.lineWidth = 5; c.fillRect(X, 640, 150, 105); c.strokeRect(X, 640, 150, 105); c.translate(X + 150, 640); c.rotate(0.95 * open); poly(c, [[-152, 0], [-140, -46], [-6, -46], [2, 0]]); c.fill(); c.stroke(); c.restore();
+    walker(c, lerp(130, 560, go), go < 1 ? k : 0, { amp: go > 0 && go < 1 ? 0.8 : 0, lean: 0.08 * ss(2.9, 3.4, k) });
+    const b = ss(2.9, 3.2, k) * (1 - ss(5.5, 5.8, k)); if (b > 0) {                  // the button, as it looks in the game
+      const w = 320, h = 92, x = 640, y = 330 + 20 * (1 - b); c.save(); c.globalAlpha = b; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.fillStyle = '#8a120c'; c.beginPath(); c.roundRect(x, y, w, h, 14); c.fill(); c.shadowBlur = 0; c.save(); c.clip(); c.fillStyle = '#fff6d8'; c.fillRect(x, y, w * full, h); c.restore(); c.strokeStyle = INK; c.lineWidth = 9; c.stroke(); c.restore(); if (k > 3.3) finger(c, x + w / 2, y + h / 2 + 60 * (1 - ss(3.3, 3.7, k)), press);
     }
-    // Subtle dotted stepping trail connecting 1 -> 2 -> 3
-    c.strokeStyle = 'rgba(217,164,65,.55)'; c.lineWidth = 4; c.setLineDash([10, 10]);
-    c.beginPath(); c.moveTo(235, 520); c.quadraticCurveTo(340, 445, 430, 505); c.stroke();
-    c.beginPath(); c.moveTo(590, 490); c.quadraticCurveTo(690, 415, 760, 465); c.stroke();
-    c.setLineDash([]);
-    c.restore();
-
-    // Three veiled players progressing through the three parts (no faces, no names!)
-    // Player 1 (red feathers) opening chest on left
-    playerPuppet(c, { outfit: 'red', hat: 'feathers', x: 266, dir: -1, s: 0.86, lean: 0.08,
-      nearArm: [44, -200, 88, -172], farArm: [-32, -206, -54, -236], lantern: [-74, -238] });
-    // Player 2 (green wings) raising lantern at middle altar
-    playerPuppet(c, { outfit: 'green', hat: 'wings', x: 525, dir: -1, s: 0.88,
-      nearArm: [48, -220, 92, -252], farArm: [-24, -196, -34, -148], lantern: [112, -254] });
-    // Player 3 (yellow feathers) hurrying right toward final bell
-    playerPuppet(c, { outfit: 'yellow', hat: 'feathers', x: 785, dir: 1, s: 0.90, walk: 1.2, amp: 1.0, lean: 0.06,
-      nearArm: [46, -214, 86, -242], farArm: [-34, -194, -56, -152], lantern: [108, -244] });
   },
-
-  // RULE 2: Ghost may take one over — looks the same, sabotage leaves wet footprints + thread/feather trace
-  r2(c) {
+  // Ghost may take one over — looks the same, sabotage leaves wet footprints + thread/feather trace
+  c => {
     drawGround(c);
 
     // Left: Headless ghost quietly stepping behind Red Feathers (taking them over!)
@@ -321,52 +278,43 @@ const SCENES = {
     playerPuppet(c, { outfit: 'red', hat: 'wings', x: 790, dir: -1, s: 0.98, lean: 0.10,
       nearArm: [56, -206, 108, -172], farArm: [-24, -196, -34, -148], lantern: [130, -172] });
   },
+];
 
-  // RULE 3: At the gate — trust one (take hand), mistrust one (pull off veil), or go alone (face ghost)
-  r3(c) {
-    drawGround(c);
-
-    // Tall Chinese manor gate arch spanning the background
-    c.save();
-    c.fillStyle = 'rgba(62,22,14,.92)'; c.strokeStyle = INK; c.lineWidth = 6;
-    // Left & right gate piers + heavy lintel beam + tiled eaves cap
-    c.fillRect(34, 150, 56, GROUND - 150); c.strokeRect(34, 150, 56, GROUND - 150);
-    c.fillRect(910, 150, 56, GROUND - 150); c.strokeRect(910, 150, 56, GROUND - 150);
-    c.fillRect(16, 110, 968, 52); c.strokeRect(16, 110, 968, 52);
-    poly(c, [[0,114],[60,54],[940,54],[1000,114]]); leather(c, 'rgba(28,14,12,.96)', 6);
-    // Dark shadow vignette on the far right ("Go alone" into the dark!)
-    const gd = c.createRadialGradient(850, 590, 30, 850, 590, 190);
-    gd.addColorStop(0, 'rgba(8,3,4,.68)'); gd.addColorStop(1, 'rgba(8,3,4,0)');
-    c.fillStyle = gd; c.fillRect(650, 162, 260, GROUND - 162);
-    c.restore();
-
-    // CHOICE 1 (Left): TRUST — Green Wings and Yellow Feathers taking hands together!
-    playerPuppet(c, { outfit: 'green', hat: 'wings', x: 142, dir: 1, s: 0.80,
-      nearArm: [44, -206, 94, -214], farArm: [-24, -196, -34, -148] });
-    playerPuppet(c, { outfit: 'yellow', hat: 'feathers', x: 280, dir: -1, s: 0.80,
-      nearArm: [44, -206, 94, -214], farArm: [-24, -196, -34, -148] });
-    // Warm golden glow right over their joined hands
-    c.save();
-    const gt = c.createRadialGradient(211, 572, 4, 211, 572, 58);
-    gt.addColorStop(0, 'rgba(255,222,126,.78)'); gt.addColorStop(1, 'rgba(255,170,50,0)');
-    c.fillStyle = gt; c.beginPath(); c.arc(211, 572, 58, 0, 7); c.fill();
-    c.restore();
-
-    // CHOICE 2 (Center): MISTRUST — Purple Feathers pulling the veil off Red Wings!
-    playerPuppet(c, { outfit: 'purple', hat: 'feathers', x: 450, dir: 1, s: 0.80, lean: 0.08,
-      nearArm: [56, -242, 118, -304], farArm: [-24, -196, -34, -148] });
-    playerPuppet(c, { outfit: 'red', hat: 'wings', x: 584, dir: -1, s: 0.80, lean: -0.06, liftVeil: true,
-      nearArm: [32, -204, 54, -244], farArm: [-24, -196, -34, -148] });
-
-    // CHOICE 3 (Right): GO ALONE — Green Feathers, small and far off, facing the ghost in the dark!
-    playerPuppet(c, { outfit: 'green', hat: 'feathers', x: 750, y: GROUND - 6, dir: 1, s: 0.56,
-      nearArm: [34, -208, 62, -234], farArm: [-24, -196, -34, -148], lantern: [82, -236] });
-    headless(c, { x: 874, y: GROUND - 6, dir: -1, s: 0.62, grip: 0.6, nearPts: [52, -252, 86, -274], farPts: [-18, -186, -24, -124] });
-  },
-};
-
-/* What theatre.show wants, for second t of the three pictures. The lamp goes down between two of them. */
+/* What theatre.show wants, for second t of the pictures. The lamp goes down between two of them. A picture in which nothing moves is painted once */
 export function createRules(sharp = 1) {
-  const done = [], plate = i => { if (done[i]) return done[i]; const e = document.createElement('canvas'); e.width = Math.round(CW * sharp); e.height = Math.round(CH * sharp); const c = e.getContext('2d'); c.scale(sharp, sharp); SCENES['r' + (i + 1)](c); return (done[i] = e); };
-  return { length: EACH * COUNT, at(t) { const i = Math.min(COUNT - 1, Math.floor(t / EACH)), k = t - i * EACH; return { lamp: 0.04 + 0.96 * ss(0, 0.6, k) * (1 - ss(EACH - 0.45, EACH, k)), draw: c => c.drawImage(plate(i), 0, 0, CW, CH) }; } };
+  const still = document.createElement('canvas'); still.width = Math.round(CW * sharp); still.height = Math.round(CH * sharp); let painted = false; const plate = () => { if (!painted) { painted = true; const c = still.getContext('2d'); c.scale(sharp, sharp); SCENES[1](c); } return still; };
+  return { length: EACH * COUNT, at(t) { const i = Math.min(COUNT - 1, Math.floor(t / EACH)), k = t - i * EACH; return { lamp: 0.04 + 0.96 * ss(0, 0.6, k) * (1 - ss(EACH - 0.45, EACH, k)), draw: c => (i ? c.drawImage(plate(), 0, 0, CW, CH) : SCENES[0](c, k)) }; } };
+}
+
+/* ---- before the choice at the gate. Four pictures, BEAT seconds each; what they say is show_1 to show_4 in words.js, and must stay true to ENDS in engine.js */
+export const BEAT = 4;
+const REACH = { nearArm: [44, -206, 94, -214], farArm: [-24, -196, -34, -148] };
+/* the gate at the right edge. open: 0 to 1 */
+const gateway = (c, open) => { c.save(); c.fillStyle = 'rgba(62,22,14,.94)'; c.strokeStyle = INK; c.lineWidth = 6; c.fillRect(650, 170, 40, GROUND - 170); c.strokeRect(650, 170, 40, GROUND - 170); c.fillRect(940, 170, 40, GROUND - 170); c.strokeRect(940, 170, 40, GROUND - 170); c.fillRect(630, 130, 370, 48); c.strokeRect(630, 130, 370, 48); if (open > 0) glow(c, 815, 520, 240, 0.8 * open); c.fillStyle = 'rgba(112,26,16,.96)'; const w = 125 * (1 - 0.8 * open); for (const x of [690, 940 - w]) { c.fillRect(x, 178, w, GROUND - 178); c.strokeRect(x, 178, w, GROUND - 178); } c.restore(); };
+const GATE = [
+  k => c => { drawGround(c); const seen = k > 1.7 && k < 3.3 && !(k > 1.85 && k < 1.95); [['yellow', 'feathers', 200], ['green', 'wings', 500], ['purple', 'feathers', 800]].forEach(([outfit, hat, x], i) => (seen && i === 1 ? headless(c, { x, s: 1.05, grip: 0.6, nearPts: [44, -190, 60, -120], farPts: [-40, -190, -56, -120] }) : playerPuppet(c, { outfit, hat, x, s: 0.95, lantern: [104, -236] }))); },
+  k => c => {
+    drawGround(c); const cold = k >= 2, q = cold ? k - 2 : k, meet = ss(0.1, 0.6, q), out = cold ? 0 : ss(0.9, 1.9, q); gateway(c, cold ? 0 : ss(0.7, 1.1, q));
+    if (!cold) glow(c, lerp(385, 700, out), 556, 80, 0.8 * meet); if (cold && q > 0.75) headless(c, { x: 480, dir: -1, s: 0.98, grip: 0.9, nearPts: [50, -230, 92, -214], farPts: [-20, -190, -30, -120] }); else playerPuppet(c, { outfit: 'green', hat: 'wings', x: lerp(lerp(560, 480, meet), 800, out), dir: out > 0 ? 1 : -1, s: 0.92, walk: q * 9, amp: out > 0 && out < 1 ? 0.8 : 0, ...REACH }); playerPuppet(c, { outfit: 'red', hat: 'feathers', x: lerp(290, 610, out) - (cold ? 40 * ss(0.8, 1.2, q) : 0), s: 0.92, walk: q * 9 + 1, amp: out > 0 && out < 1 ? 0.8 : 0, lean: cold ? -0.12 * ss(0.8, 1.2, q) : 0, ...REACH });
+  },
+  k => c => {
+    drawGround(c); const live = k >= 2, q = live ? k - 2 : k, pull = ss(0.3, 0.7, q), run = live ? ss(0.9, 1.9, q) : 0; if (!live) glow(c, 620, 470, 150, 0.7 * ss(0.8, 1.1, q));
+    if (live) { const a = ss(1.0, 1.8, q); if (a > 0) { c.save(); c.globalAlpha = a; headless(c, { x: lerp(20, 130, a), s: 1.2, grip: 0.8, nearPts: [62, -258, 114, -284], farPts: [42, -226, 86, -228] }); c.restore(); } }
+    if (!live && q > 0.75) { headless(c, { x: 620, dir: -1, s: 0.98, grip: 0.4, nearPts: [44, -190, 60, -120], farPts: [-40, -190, -56, -120] }); c.save(); c.translate(500, 480 + 200 * ss(1, 1.8, q)); c.rotate(0.5); c.fillStyle = OUTFIT.green.hex; c.strokeStyle = INK; c.lineWidth = 4; c.fillRect(-26, -40, 54, 78); c.strokeRect(-26, -40, 54, 78); c.restore(); } else playerPuppet(c, { outfit: live ? 'yellow' : 'green', hat: live ? 'feathers' : 'wings', x: lerp(620, 1120, run), dir: run > 0 ? 1 : -1, s: 0.98, walk: q * 11, amp: run > 0 ? 1 : 0, liftVeil: pull > 0.6 && run < 0.3, lantern: [96, -200] });
+    playerPuppet(c, { outfit: 'red', hat: 'feathers', x: 420, s: 0.98, lean: 0.08 * pull, nearArm: [56, -242, lerp(78, 122, pull), lerp(-234, -300, pull)], farArm: [-24, -196, -34, -148] });
+  },
+  k => c => {
+    drawGround(c); const x = lerp(-60, 1060, k / BEAT); headless(c, { x, s: 1.2, grip: 0.7, nearPts: [62, -238, 100, -210], farPts: [-30, -190, -40, -120] }); playerPuppet(c, { outfit: 'red', hat: 'feathers', x: 500, s: 0.98, lantern: [104, -236] });
+    const X = 500 + 90 * Math.sin(k * 1.5), Y = 250 + 34 * Math.sin(k * 2.1), n = clamp((k - 0.3) / (BEAT - 0.8)); c.save(); c.lineWidth = 15; c.strokeStyle = 'rgba(40,18,10,.55)'; c.beginPath(); c.arc(X, Y, 84, 0, 7); c.stroke(); c.strokeStyle = '#fbe3a6'; c.beginPath(); c.arc(X, Y, 84, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * n); c.stroke(); c.restore(); finger(c, X, Y, 1);
+  }
+];
+/* el: an empty element. t(key): the words. still: this phone feels the hand, so nobody has to follow a ring. onEnd: it is over, or somebody has tapped through it */
+export function createLesson(el, { t, still, since = 0, onEnd }) {
+  el.innerHTML = '<canvas></canvas><p role="status"></p><div class="dots" aria-hidden="true">' + '<i></i>'.repeat(GATE.length) + '</div>'; const cv = el.querySelector('canvas'), c = cv.getContext('2d'), line = el.querySelector('p'), dots = [...el.querySelectorAll('i')]; cv.width = CW * 0.8; cv.height = CH * 0.8; let from = performance.now() - since, shown = -1, over = false, raf = 0;
+  const end = () => { if (over) return; over = true; cancelAnimationFrame(raf); el.onclick = null; el.hidden = true; el.innerHTML = ''; onEnd(); };
+  const draw = () => {
+    const s = (performance.now() - from) / 1000, i = Math.floor(s / BEAT), k = s - i * BEAT; if (i >= GATE.length) return end(); if (i !== shown) { shown = i; line.textContent = t(i === 3 && still ? 'show_4still' : 'show_' + (i + 1)); dots.forEach((d, j) => d.classList.toggle('on', j <= i)); }
+    c.setTransform(0.8, 0, 0, 0.8, 0, 0); const g = c.createRadialGradient(CW / 2, CH * 0.55, 60, CW / 2, CH * 0.55, CW * 0.72), lamp = ss(0, 0.35, k) * (1 - ss(BEAT - 0.25, BEAT, k)); g.addColorStop(0, '#f0b765'); g.addColorStop(0.6, '#b8702f'); g.addColorStop(1, '#3d1a0c'); c.fillStyle = g; c.fillRect(0, 0, CW, CH); GATE[i](k)(c); c.fillStyle = `rgba(8,3,3,${0.94 * (1 - lamp)})`; c.fillRect(0, 0, CW, CH); raf = requestAnimationFrame(draw);
+  };
+  el.onclick = () => { const s = (performance.now() - from) / 1000; if (s % BEAT > 0.5) from -= (BEAT - s % BEAT) * 1000 + 1; }; el.hidden = false; draw(); return { end };
 }

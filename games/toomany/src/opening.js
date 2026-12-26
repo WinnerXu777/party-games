@@ -8,7 +8,7 @@ import { SEAT, SHEET } from './theatre.js';
 import { legend, search, hunt, inBlood } from './acts.js';
 import { createRules, EACH } from './rules.js';
 
-const S0 = 14.2, DARK = 62.7, FACE = 64, LUNGE = 67.3, TITLE = 68.7, RULES = 71.2, HOLD = 71.3, END = 72, SHORT = 59.95;      // RULES: on the first night the film stands still here for the three rule pictures (rules.js)
+const S0 = 14.2, DARK = 62.7, FACE = 64, LUNGE = 67.3, TITLE = 68.7, RULES = 71.2, HOLD = 71.3, END = 72, SHORT = 59.95;      // RULES: on the first night the film stands still here for the rule pictures (rules.js)
 export const FILM = { S0, DARK, FACE, LUNGE, TITLE, HOLD, END, SHORT };
 /* [second, x, y]: how you walk, between the incense and the tables, and how the friends walk beside you before they spread out into the yard */
 const WAY = [[3, 0, -15.2], [7.4, 0, -14.5], [9.6, 0.55, -9.6], [10.7, 1.05, -7.2], [12.1, 0.5, -3.9], [13.2, SEAT.x, SEAT.y]];
@@ -62,7 +62,7 @@ export function createOpening(g) {
     const p = theatre.W; me.x = SEAT.x; me.y = SEAT.y; me.walk = 0; me.vx = me.vy = 0; cam.yaw = cam.pitch = 0; wide(tall()); H.post.uBlack.value = 0; p.zoom = 1; p.shake = p.black = p.red = 0; const a = rules.at(rt); theatre.show(wall, a, frozen); { const L = LIGHT.lamp.value[0]; L.y -= 0.9; L.w *= lerp(0.5, 1, a.lamp); } g.scenes([]);
   }
   function words() {
-    if (ruling()) { bill.hush(false); bill.move(null); bill.title(0, '', '', '', 0); return bill.say(rt % EACH < EACH - 0.4 ? t('rule_' + (1 + Math.floor(rt / EACH))) : ''); }
+    if (ruling()) { bill.hush(false); bill.move(null); bill.title(0, '', '', '', 0); const q = rt % EACH; return bill.say(q < EACH - 0.4 ? t('rule_' + (1 + Math.floor(rt / EACH)) + (q < EACH / 2 - 0.4 ? 'a' : 'b')) : ''); }
     bill.hush(f >= FACE && f < TITLE);
     const l = LINES.find(([, a, b]) => f >= a && f < b - 0.3), n = k => t('n' + k), text = f > 0.5 && f < 3.2 ? t('tale_hear') : f > 4.4 && f < 5.7 ? t('tale_came', { n: n(g.players) }) : f > 6.35 && f < 8.1 ? t('tale_lamps', { n: n(g.players + 1) }) : l && f >= S0 ? t(l[0]) : ''; bill.say(text, f < 3.6);
     const m = MOVES.find(m => f >= m.from && f < m.to), in01 = m ? clamp((f - m.a) / (m.b - m.a)) : 0; bill.move(m && !g.watching ? m.kind : null, m && m.kind === 'walk' ? { x: f < m.b ? own.walk.x : 0, y: f < m.b ? own.walk.y : 0 } : in01, beat, m && (m.kind === 'walk' ? own.walk.m > 0 : m.kind === 'lift' ? own.held : own.turned > 12) || in01 >= 1);
