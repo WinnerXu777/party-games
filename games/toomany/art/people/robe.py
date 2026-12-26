@@ -6,7 +6,7 @@ import sys
 import numpy as np
 
 from human import Human
-from moves import CUT, HANG, OFFER, RAISE, REACH, STAND, mix, turns
+from moves import CUT, HANG, OFFER, RAISE, REACH, STAND, matrices, mix
 from tailor import Cloth, finer, normals, piece
 from who import PLAYER, STAND_IN
 
@@ -52,7 +52,7 @@ class Wearer:
             if b[0] >= t: return mix(a[1], b[1], (t - a[0]) / max(b[0] - a[0], 1e-9)) if b[0] > a[0] and a[1] is not b[1] else b[1]
             a = b
         return a[1]
-    def matrices(s, p): return s.H.pose(turns(s.H, p))
+    def matrices(s, p): return matrices(s.H, p)
     def __call__(s, t):                                                          # worked out sixty times a second, straight lines in between
         i = int(np.floor(t * 60 + 1e-6)); a, b = s.at(i), s.at(i + 1)
         if a is b: return a

@@ -1,0 +1,14 @@
+{
+ "shared": {
+  "col": 36,
+  "art": 19
+ },
+ "col": [
+  "child_things",
+  "child_wall"
+ ],
+ "art": [
+  "child_things",
+  "child_wall"
+ ]
+}

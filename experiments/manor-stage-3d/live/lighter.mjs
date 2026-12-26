@@ -1,0 +1,50 @@
+/* A lighter copy of a finished room for phones: fewer triangles, and no picture layer that the courtyard has already. The room itself is only read, and nothing is moved: places, things, walking areas stay those of the full room.
+     NODE_MODULES_AT=N node lighter.mjs ROOM OUT [--room=0.02] [--things=0.006] [--far=0.05] [--col=0:0,2:2,...] [--nrm=...]
+   ROOM: folder with room.bin, light_*.bin and add/. --room, --things, --far: how far, in metres, the walls and stones, the things, and everything beyond 9 m may be off. --col, --nrm: layers of the room's own sheets that are the same picture as a layer of web/tex/v1 (own:shared) */
+import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { createRequire } from 'module';
+const { MeshoptDecoder: D, MeshoptEncoder: E, MeshoptSimplifier: S } = createRequire(path.resolve(process.env.NODE_MODULES_AT) + '/x.js')('meshoptimizer'); await Promise.all([D.ready, E.ready, S.ready]);
+const [from, out] = process.argv.slice(2), opt = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `=${d}`).split('=')[1], CELL = 4, BASE = { col: 36, nrm: 17, art: 19 };      // BASE: how many layers the sheets of web/tex/v1 have
+const open = f => { let b = fs.readFileSync(path.join(from, f)); if (b[0] === 0x1f && b[1] === 0x8b) b = zlib.gunzipSync(b); const n = b.readUInt32LE(0), h = JSON.parse(b.subarray(4, 4 + n)); return { h, part: k => new Uint8Array(b.subarray(4 + n + h.parts[k][0], 4 + n + h.parts[k][0] + h.parts[k][1])) }; };
+const shut = (f, h, parts) => { const blobs = []; let at = 0; h.parts = {}; for (const [k, b] of parts) { h.parts[k] = [at, b.length]; const pad = -b.length & 3; blobs.push(Buffer.from(b), Buffer.alloc(pad)); at += b.length + pad; } let t = Buffer.from(JSON.stringify(h)); t = Buffer.concat([t, Buffer.alloc(-t.length & 3, 32)]); const n = Buffer.alloc(4); n.writeUInt32LE(t.length); fs.writeFileSync(path.join(out, f), Buffer.concat([n, t, ...blobs])); return at; };
+fs.mkdirSync(path.join(out, 'add'), { recursive: true });
+
+/* the shapes */
+const room = open('room.bin'), h = room.h, n = h.vertices, geo8 = new Uint8Array(n * 16), nor = new Uint8Array(n * 4), idx8 = new Uint8Array(h.indices * 4); D.decodeVertexBuffer(geo8, n, 16, room.part('geo')); D.decodeVertexBuffer(nor, n, 4, room.part('nor')); D.decodeIndexBuffer(idx8, h.indices, 4, room.part('idx'));
+const geo = new Uint16Array(geo8.buffer), idx = new Uint32Array(idx8.buffer), lights = fs.readdirSync(from).filter(f => /^light_\w+\.bin$/.test(f)).map(f => { const l = open(f), k = Object.keys(l.h.parts)[0], a = new Uint8Array(n * 8); D.decodeVertexBuffer(a, n, 8, l.part(k)); return { f, h: l.h, k, a }; });
+const P = new Float32Array(n * 3), NA = 7, A = new Float32Array(n * NA), s8 = v => (v > 127 ? v - 256 : v) / 127;
+for (let i = 0; i < n; i++) {
+  for (let k = 0; k < 3; k++) P[i * 3 + k] = h.lo[k] + geo[i * 8 + k] / 65535 * h.size;
+  let x = s8(nor[i * 4]), y = s8(nor[i * 4 + 1]), z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x >= 0 ? 1 : -1), (1 - Math.abs(x)) * (y >= 0 ? 1 : -1)]; const l = Math.hypot(x, y, z) || 1;
+  const L = lights[0].a, o = i * 8; A.set([x / l * 0.01, y / l * 0.01, z / l * 0.01, geo[i * 8 + 4] * h.uv * 0.02, geo[i * 8 + 5] * h.uv * 0.02, nor[i * 4 + 3] / 255 * 0.015, (L[o] + L[o + 1] + L[o + 2]) / 765 * 0.05], i * NA);
+}
+const near = h.cells.reduce((a, c) => a + c.count, 0), byPart = new Map(); for (let i = 0; i < near; i += 3) { const p = geo[idx[i] * 8 + 7]; if (!byPart.has(p)) byPart.set(p, []); byPart.get(p).push(idx[i], idx[i + 1], idx[i + 2]); }
+const less = (list, error) => S.simplifyWithAttributes(new Uint32Array(list), P, 3, A, NA, new Array(NA).fill(1), null, 0, error, ['ErrorAbsolute', 'Prune'])[0], errRoom = +opt('room', 0.02), errThing = +opt('things', 0.006), errFar = +opt('far', 0.05);
+const cells = new Map(); let left = 0; const lo = [0, 2].map(k => h.lo[k]);
+for (const [p, list] of byPart) {      // the walls and stones in one piece, so that no gap opens between two blocks; each thing on its own, a small one more carefully
+  const t = p && h.things[p - 1], size = t ? Math.max(...t.hi.map((v, k) => v - t.lo[k])) : 0; let r = less(list, p ? Math.min(errThing, size * 0.02) : errRoom); if (!r.length) r = new Uint32Array(list); left += r.length;
+  for (let i = 0; i < r.length; i += 3) { const c = t ? t.lo.map((v, k) => (v + t.hi[k]) / 2) : [0, 1, 2].map(k => (P[r[i] * 3 + k] + P[r[i + 1] * 3 + k] + P[r[i + 2] * 3 + k]) / 3), key = Math.floor((c[0] - lo[0]) / CELL) * 1000 + Math.floor((c[2] - lo[1]) / CELL); if (!cells.has(key)) cells.set(key, []); cells.get(key).push(r[i], r[i + 1], r[i + 2]); }
+}
+const all = [], head = [], to = new Uint32Array(n).fill(0xffffffff); let used = 0, at = 0;
+for (const key of [...cells.keys()].sort((a, b) => a - b)) {      // in the order in which the graphics chip likes them
+  const list = cells.get(key), back = [], map = new Map(), local = new Uint32Array(list.map(v => { let k = map.get(v); if (k === undefined) { k = back.length; back.push(v); map.set(v, k); } return k; })), [remap] = E.reorderMesh(local, true, true), inv = new Uint32Array(back.length); remap.forEach((v, k) => { if (v !== 0xffffffff) inv[v] = back[k]; });
+  const own = local.map(v => inv[v]), min = [9e9, 9e9, 9e9], max = [-9e9, -9e9, -9e9]; for (const v of own) { if (to[v] === 0xffffffff) to[v] = used++; for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], P[v * 3 + k]); max[k] = Math.max(max[k], P[v * 3 + k]); } }
+  head.push({ start: at, count: own.length, min: min.map(v => +v.toFixed(3)), max: max.map(v => +v.toFixed(3)) }); all.push(own); at += own.length;
+}
+all.slice().forEach((own, i) => { const r = less(own, errFar); E.reorderMesh(r.slice(), true, true); head[i].far = [at, r.length]; all.push(r); at += r.length; });
+const both = new Uint32Array(at); let o = 0; for (const a of all) { for (const v of a) both[o++] = to[v]; } const pick = (a, s) => { const b = new Uint8Array(used * s); for (let i = 0; i < n; i++) if (to[i] !== 0xffffffff) b.set(a.subarray(i * s, i * s + s), to[i] * s); return E.encodeVertexBuffer(b, used, s); };
+
+/* the pictures: the layers that web/tex/v1 has already are used from there, the others are taken over as they are */
+const same = k => new Map((opt(k, '') || '').split(',').filter(Boolean).map(q => q.split(':').map(Number))), layers = JSON.parse(fs.readFileSync(path.join(from, 'add/layers.json'))), had = typeof layers.shared === 'number' ? { col: layers.shared, nrm: layers.shared, art: 0 } : layers.shared;
+if (had.col || had.nrm || had.art) throw new Error('this room shares layers already'); const about = { note: 'made by live/lighter.mjs', shared: BASE }, where = {}, wants = { col: new Set(), nrm: new Set(), art: new Set() }; for (const r of h.materials) { const m = r.flat(); wants.col.add(m[0]); wants[m[2] > 0.5 ? 'art' : 'nrm'].add(m[1]); }
+const sheet = (k, keep) => {      // a KTX2 file with only some of its layers. Zstandard: whole levels are packed; ETC1S: every picture is a piece of its own
+  const b = fs.readFileSync(path.join(from, `add/${k}.ktx2`)), u32 = q => b.readUInt32LE(q), u64 = q => Number(b.readBigUInt64LE(q)), L = u32(32), levels = u32(40), scheme = u32(44), gOff = u64(64), gLen = u64(72), first = u64(80 + 24 * (levels - 1)), H = Buffer.from(b.subarray(0, first)), data = []; let desc = null;
+  if (scheme === 1) { const books = b.subarray(gOff + 20 + levels * L * 20, gOff + gLen); desc = Buffer.alloc(levels * keep.length * 20); for (let l = 0; l < levels; l++) { const off = u64(80 + 24 * l), got = []; let q = 0; keep.forEach((y, i) => { const d = gOff + 20 + (l * L + y) * 20, e = (l * keep.length + i) * 20; b.copy(desc, e, d, d + 20); const [a, n1, a2, n2] = [4, 8, 12, 16].map(z => u32(d + z)); desc.writeUInt32LE(q, e + 4); got.push(b.subarray(off + a, off + a + n1)); q += n1; if (n2) { desc.writeUInt32LE(q, e + 12); got.push(b.subarray(off + a2, off + a2 + n2)); q += n2; } }); data[l] = [Buffer.concat(got), 0]; } desc = Buffer.concat([b.subarray(gOff, gOff + 20), desc, books]); }
+  else if (scheme === 2) for (let l = 0; l < levels; l++) { const raw = zlib.zstdDecompressSync(b.subarray(u64(80 + 24 * l), u64(80 + 24 * l) + u64(88 + 24 * l))), s = raw.length / L, few = Buffer.concat(keep.map(y => raw.subarray(y * s, y * s + s))); data[l] = [zlib.zstdCompressSync(few, { params: { [zlib.constants.ZSTD_c_compressionLevel]: 19 } }), few.length]; }
+  else throw new Error('a kind of KTX2 that this does not know');
+  const top = desc ? Buffer.concat([b.subarray(0, gOff), desc]) : H; let q = top.length; const body = []; for (let l = levels - 1; l >= 0; l--) { top.writeBigUInt64LE(BigInt(q), 80 + 24 * l); top.writeBigUInt64LE(BigInt(data[l][0].length), 88 + 24 * l); top.writeBigUInt64LE(BigInt(data[l][1]), 96 + 24 * l); body.push(data[l][0]); q += data[l][0].length; }
+  top.writeUInt32LE(keep.length, 32); if (desc) top.writeBigUInt64LE(BigInt(desc.length), 72); fs.writeFileSync(path.join(out, `add/${k}.ktx2`), Buffer.concat([top, ...body])); return q;
+};
+for (const k of ['col', 'nrm', 'art']) { const twin = same(k), keep = [...wants[k]].filter(l => !twin.has(l)).sort((a, b) => a - b); where[k] = l => (twin.has(l) ? twin.get(l) : BASE[k] + keep.indexOf(l)); about[k] = keep.map(l => layers[k][l]); console.log(k, `${layers[k].length} layers -> ${keep.length},`, (sheet(k, keep) / 1e6).toFixed(2), 'MB'); }
+const materials = h.materials.map(r => r.map((q, i) => (i ? q : [where.col(q[0]), where[q[2] > 0.5 ? 'art' : 'nrm'](q[1]), ...q.slice(2)]))); fs.writeFileSync(path.join(out, 'add/layers.json'), JSON.stringify(about));
+const size = shut('room.bin', { ...h, vertices: used, indices: both.length, cells: head, materials }, [['idx', E.encodeIndexBuffer(new Uint8Array(both.buffer), both.length, 4)], ['geo', pick(geo8, 16)], ['nor', pick(nor, 4)]]); for (const l of lights) shut(l.f, { ...l.h, vertices: used }, [[l.k, pick(l.a, 8)]]);
+console.log(`${near / 3} triangles -> ${left / 3}, from afar ${(both.length - left) / 3}; ${n} points -> ${used}; room.bin ${(size / 1e6).toFixed(2)} MB`);

@@ -7,9 +7,9 @@ import * as THREE from 'three';
 import { lampPars, fogPars, tonePars, stored, texture } from './live.js';
 
 /* Trees as flat pictures that turn towards you. They were rendered in their own place and light, so they need none; the moon still throws their shadows. */
-export async function planted(room, { url, list, basis, keep = false }) {
+export async function planted(room, { url, list, basis, keep = false, bare = [] }) {      // bare: [[x0, y0, x1, y1], ...], ground where no tree stands any more, such as the yard of a house that was built there later
   const [spec, data] = await Promise.all([fetch(list).then(r => r.json()), stored(url, keep)]), pic = await texture(room.renderer, basis, data);
-  pic.colorSpace = THREE.NoColorSpace; pic.minFilter = THREE.LinearMipmapLinearFilter; pic.magFilter = THREE.LinearFilter; pic.anisotropy = 2; pic.needsUpdate = true; const [W, H] = spec.size, T = spec.trees, n = T.length, corner = [], at = [], cut = [], size = [], idx = [];
+  pic.colorSpace = THREE.NoColorSpace; pic.minFilter = THREE.LinearMipmapLinearFilter; pic.magFilter = THREE.LinearFilter; pic.anisotropy = 2; pic.needsUpdate = true; const [W, H] = spec.size, T = spec.trees.filter(({ at: [x, y] }) => !bare.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])), n = T.length, corner = [], at = [], cut = [], size = [], idx = [];
   T.forEach((t, i) => { for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { corner.push(x, y, 0); at.push(t.at[0], -t.at[1], t.z[0], t.z[1]); size.push(t.left, t.right); cut.push((x < 0 ? t.cut[0] : t.cut[2]) / W, (y ? t.cut[1] : t.cut[3]) / H); } idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
   const g = new THREE.BufferGeometry(), set = (k, a, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); set('position', corner, 3); set('aAt', at, 4); set('aCut', cut, 2); set('aSize', size, 2); g.setIndex(idx);
   const U = { ...room.uniforms, tTrees: { value: pic }, uTop: { value: spec.top }, uTime: { value: 0 }, uToMoon: { value: 0 }, uSize: { value: new THREE.Vector2(W, H) } };

@@ -19,7 +19,7 @@
     { id: "hangYard", kind: "hanging", at: [-3.55, -6.5, 2.15], face: S }, { id: "hangYard2", kind: "hanging", at: [3.55, -6.5, 2.15], face: 0 }, { id: "hangWing", kind: "hanging", at: [6.1, 5.35, 2.35], face: S }, { id: "hangStage", kind: "hanging", at: [1.3, 6.4, 3.0], face: S },
     { id: "hairWing", kind: "hair", at: [-6.0, 5.35, 3.45], face: S }, { id: "hairStage", kind: "hair", at: [-1.4, 5.35, 4.0], face: S }, { id: "hairGate", kind: "hair", at: [1.35, -11.15, 2.95], face: 0 },
     { id: "headTable", kind: "head", at: [-6.62, -0.42, 0.78], face: S }, { id: "headJudge", kind: "head", at: [-0.55, 8.55, 1.92], face: S }, { id: "headTable2", kind: "head", at: [1.36, -3.8, 0.78], face: S },
-    { id: "charmL", kind: "charm", at: [-2.85, 10.2, 2.9], face: S, size: [0.36, 0.9] }, { id: "charmR", kind: "charm", at: [2.85, 10.2, 2.9], face: S, size: [0.36, 0.9] }
+    { id: "charmL", kind: "charm", at: [-1.95, 10.52, 2.9], face: S, size: [0.36, 0.9] }, { id: "charmR", kind: "charm", at: [1.95, 10.52, 2.9], face: S, size: [0.36, 0.9] }
   ];
   /* how many of each kind there are in one night */
   const NIGHTLY = { writing: 3, hand: 1, drag: 1, skull: 1, bones: 1, shoes: 1, hanging: 1, hair: 1, head: 1, charm: 1 }, KEEP = 9;

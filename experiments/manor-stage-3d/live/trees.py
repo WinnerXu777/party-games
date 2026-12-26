@@ -14,6 +14,11 @@ inside = [e for e in trees if o.inside[0] < e.location.x < o.inside[2] and o.ins
 for b in bpy.data.objects:                                                      # only the tree itself is in the picture; everything else still throws light and shade on it
     if b.type == "LIGHT" or b.type != "EMPTY" and not (b.name.startswith("tpl_") or any(b.name in e.instance_collection.all_objects for e in trees)): b.visible_camera = False      # a template counts together with whatever scatters it
     if o.set == "moon" and b.type == "LIGHT": b.hide_render = b.name not in ("moonlight", "sky_key")
+if o.set == "moon":                                                             # by night no lantern burns: their paper must not light the leaves either (as in backdrop.py)
+    for m in bpy.data.materials:
+        for n in m.node_tree.nodes if m.node_tree and m.name != "moon_surface" else []:
+            s = {"EMISSION": "Strength", "BSDF_PRINCIPLED": "Emission Strength"}.get(n.type)
+            if s: [m.node_tree.links.remove(l) for l in list(n.inputs[s].links)]; n.inputs[s].default_value = 0.0
 def reach(e):
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3); dg = bpy.context.evaluated_depsgraph_get()
     for i in dg.object_instances:

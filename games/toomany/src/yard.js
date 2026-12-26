@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { loadRoom, throws, lampPars, morePars, fogPars, tonePars } from '../../../experiments/manor-stage-3d/live/live.js';
 import { NIGHT, wear } from '../../../experiments/manor-stage-3d/live/look.js';
+import { CUT, GROUND, joinGarden, joinGrotto, joinHall, joinHouse } from '../../../experiments/manor-stage-3d/live/beyond.js';
 
 const TOUCH = matchMedia('(pointer:coarse)').matches, OWN = NIGHT.lamp / 5.2, THEIRS = 0.45 / 4.6;      // LIGHT.lamp gives your lantern 5.2 and a friend's 4.6. The room counts the same light in another unit
 
@@ -16,18 +17,21 @@ const GLSL = `${lampPars} ${morePars} ${fogPars} ${tonePars}
     for (int i = 0; i < 4; i++) if (uMore[i].w > 0.0) { vec3 v = uMore[i].xyz - w; float d2 = dot(v, v), c = dot(n, v) / sqrt(d2); L += uLampColor * uMore[i].w * (max(around + (1.0 - around) * c, 0.0) / (d2 + 0.03) + 0.055 / (d2 + 2.0)); }
     return L / (1.0 + 0.32 * uExposure * L.r); }                                      // close to a lantern cloth keeps its colour instead of turning white: friends are told apart by it
   vec3 seen(vec3 a, vec3 L, vec3 w){ return film(inAir(a * L, w, uLamp, uLampColor)); }`;
+const FAR = [['far_c_moon', [0, 1.65, 3], 0.345], ['far_e_moon', [19, 1.65, -1.8], 0.34]], OWNED = ['tMoon', 'uMoonMatrix'];      // OWNED: the Ancestral Hall has its own
 const SHARED = ['uLamp', 'uLampColor', 'uLampAt', 'tLamp', 'uLampClip', 'uMore', 'uPaneAt', 'uPaneX', 'uPaneY', 'uPaneColor', 'uFogColor', 'uFog', 'uGlow', 'uExposure', 'uFlash', 'tMoon', 'uMoonMatrix', 'uMoonDir', 'uMoonColor'];
 
 /* room: { base, tex, basis }, where its files are (opera-stage.js). LIGHT: the lanterns of house.js. */
-export function createYard({ renderer, camera, room: files, LIGHT }) {
-  const all = new THREE.Scene(), seen = new WeakSet(), others = [0, 1, 2, 3].map(() => new THREE.Vector4()); let room = null, eyes = 1, sides = TOUCH ? 2 : 6, near = 9, last = 0, dim = -1; const was = new THREE.Vector3(1e3, 0, 0);
+export function createYard({ renderer, camera, room: files, beyond = null, LIGHT }) {
+  const all = new THREE.Scene(), seen = new WeakSet(), others = [0, 1, 2, 3].map(() => new THREE.Vector4()); let room = null, look = NIGHT, garden = null, pond = null, house = null, cave = null, eyes = 1, sides = TOUCH ? 2 : 6, near = 9, last = 0, dim = -1; const was = new THREE.Vector3(1e3, 0, 0);
   const shared = Object.fromEntries(SHARED.map(k => [k, { value: null }])); LIGHT.glsl = GLSL; LIGHT.uniforms = { ...shared, uMurder: LIGHT.murder, uDim: LIGHT.dim };      // figures are made before the room has arrived: they get its numbers later
-  renderer.domElement.addEventListener('webglcontextrestored', () => { if (room) { room.moonShadow(); room.mirror(); } });      // a phone may drop the shadows and reflections in the background
+  renderer.domElement.addEventListener('webglcontextrestored', () => { if (room) settle(); });      // a phone may drop the shadows and reflections in the background
 
+  const settle = () => { room.casters.length = 0; room.moonShadow(garden ? GROUND : undefined); room.mirror(); };      // nobody who happens to stand about belongs in these pictures
   /* Your own light, or if it is out the strongest of the others, throws the shadows. Gives back how much light of the others is round you. */
   function lamps() {
     const L = LIGHT.lamp.value; let k = 0; if (L[0].w <= 0) L.forEach((l, i) => { if (l.w > L[k].w) k = i; });
-    const l = L[k]; room.uniforms.uLamp.value.set(l.x, l.y, l.z, Math.max(0, l.w) * (k ? THEIRS : OWN)); let i = 0, near = 0; L.forEach((m, j) => { if (j === k || i > 3) return; const q = others[i++].set(m.x, m.y, m.z, Math.max(0, m.w) * THEIRS); near += q.w / (1 + camera.position.distanceToSquared(q) / 4); }); room.others(others); return near;
+    const l = L[k]; room.uniforms.uLamp.value.set(l.x, l.y, l.z, Math.max(0, l.w) * (k ? THEIRS : OWN)); const from = m => m.w / (1 + (camera.position.x - m.x) ** 2 + (camera.position.y - m.y) ** 2 + (camera.position.z - m.z) ** 2); let near = 0;
+    const l4 = L.filter((m, j) => j !== k && m.w > 0).sort((a, b) => from(b) - from(a)); others.forEach((q, i) => { const m = l4[i]; if (!m) { q.w = 0; return; } q.set(m.x, m.y, m.z, m.w * THEIRS); near += q.w / (1 + camera.position.distanceToSquared(q) / 4); }); room.others(others); return near;      // the room takes four more lanterns: the four that you see best
   }
   /* Whoever sits down brings a seat: the stools of the room that stand there are out of sight as long as the scene is drawn (userData.seats, a list of [x, y]). */
   let away = [], sat = null;
@@ -36,20 +40,26 @@ export function createYard({ renderer, camera, room: files, LIGHT }) {
     if (s) for (const [id, p] of room.parts) if (/stool/.test(id) && p.state.show) { const a = p.at; if (s.userData.seats.some(([x, y]) => Math.hypot(a.x - x, -a.z - y) < 0.4)) { p.show(false); away.push(p); } }
   }
   return {
-    get room() { return room; },
+    get room() { return room; }, get house() { return house; }, get cave() { return cave; },
     async load(progress) {
-      room = await loadRoom({ renderer, ...files, light: NIGHT.light, sky: NIGHT.picture, shadow: TOUCH ? 512 : 1024, keep: true, progress }); wear(room, NIGHT); room.moonShadow(); room.mirror(); for (const k of SHARED) Object.defineProperty(shared[k], 'value', { get: () => room.uniforms[k].value });
+      room = await loadRoom({ renderer, ...files, light: NIGHT.light, sky: NIGHT.picture, shadow: TOUCH ? 512 : 1024, keep: true, progress, cut: CUT }); wear(room, look); settle(); for (const k of SHARED) Object.defineProperty(shared[k], 'value', { get: () => (OWNED.includes(k) ? room.here(camera.position.x, -camera.position.z) : room.uniforms)[k].value });
+    },
+    /* the garden and the Ancestral Hall, while everybody already walks about in the courtyard */
+    async further() {
+      const got = await joinGarden(room, { base: beyond.garden, basis: files.basis, look: NIGHT, trees: 'trees_moon', far: FAR, width: TOUCH ? 420 : 640, opens: true }); garden = got.garden; pond = got.pond; look = { ...NIGHT, sky: 1 }; wear(room, look, LIGHT.dim.value); settle();
+      await joinHall(room, { base: beyond.hall, look: NIGHT }); settle();
+      house = await joinHouse(room, { base: beyond.house, look: NIGHT }); cave = await joinGrotto(room, { base: TOUCH ? beyond.grottoPhone : beyond.grotto, look: NIGHT }); settle();
     },
     /* scenes: what else is there, all in the same light and depth. Those with userData.casts throw a shadow */
     draw(target, scenes) {
-      const now = performance.now(), ms = Math.min(100, now - last), casters = room.casters; last = now; if (dim !== LIGHT.dim.value) wear(room, NIGHT, dim = LIGHT.dim.value);
+      const now = performance.now(), ms = Math.min(100, now - last), casters = room.casters; last = now; if (dim !== LIGHT.dim.value) wear(room, look, dim = LIGHT.dim.value); if (garden) garden.time = pond.time = now / 1000;
       const want = 1 / (1 + 1.1 * lamps()); eyes += (want - eyes) * Math.min(1, ms / 350); room.uniforms.uExposure.value = NIGHT.exposure * eyes;      // among many lanterns the eyes shut a little, and the dark beyond gets darker
       stools(scenes); casters.length = 0; for (const s of scenes) if (s.userData.casts) { if (!seen.has(s)) { seen.add(s); throws(s); } casters.push(s); }
       const l = room.uniforms.uLamp.value, jump = Math.hypot(l.x - was.x, l.y - was.y, l.z - was.z) > 0.4; was.set(l.x, l.y, l.z);      // a cut in the film, or a scene that puts you somewhere else: all the shadows at once
-      room.step(ms); room.update(camera, { sides: jump ? 6 : sides, near }); all.children = [room.group, ...scenes]; room.group.parent = all;      // one picture in one go: every pass more costs a phone dearly
+      if (house) house.step(camera.position, ms); room.step(ms); room.update(camera, { sides: jump ? 6 : sides, near }); all.children = [room.group, ...scenes]; room.group.parent = all;      // one picture in one go: every pass more costs a phone dearly
       renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true); renderer.render(all, camera);
     },
     /* the phone cannot keep up: fewer sides of the shadow a frame, and the rougher shapes from closer by. false: nothing left to save here */
-    slower() { if (sides > 2) sides = 2; else if (near > 5) { sides = 1; near = 5; } else return false; return true; }
+    slower() { if (sides > 2) sides = 2; else if (pond && pond.mirrors) pond.mirrors = false; else if (near > 5) { sides = 1; near = 5; } else return false; return true; }
   };
 }

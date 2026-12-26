@@ -2,9 +2,10 @@
 /* Where people stand, for games in which everybody walks through the same place (games/toomany). Not part of the game's state: it changes several
    times a second, nobody needs its history, and a lost message does not matter because the next one replaces it.
 
-   A game takes part when its engine has `where: { ms, copy?, tick?, extra? }`:
+   A game takes part when its engine has `where: { ms, copy?, tick?, shows?, extra? }`:
      copy(state, world, dt, rng) -> { x, y, a, r: [per seat], lit } | null     one more figure that is nobody's phone
      tick(state, world, dt)      -> action | null                              something that happened because people stand somewhere; played as seat null
+     shows(state, world, seat, other) -> boolean                               whether this phone is told where that other player stands. Without it: always
      extra(state, world, seat)   -> plain JSON | null                          whatever else this phone may see just now (sent as `e`)
    world = { t, pos: [{ x, y, a, r, h?, s? } | null], trail: [[{ t, x, y }]], g, mem }. The functions may keep what they need in world.mem.
 
@@ -37,7 +38,7 @@ function beat(room, w) {
   const all = W.pos.map((q, i) => q && [i, r2(q.x), r2(q.y), r2(q.a), q.r ? 1 : 0]), g = W.g;
   room.players.concat(room.watchers).forEach((p, i) => {
     if (!p.streams.size) return;
-    const seat = i < room.players.length ? i : null, f = all.filter((q, j) => q && j !== seat), c = g ? [r2(g.x), r2(g.y), r2(g.a), seat !== null && g.r && g.r[seat] ? 1 : 0, g.lit ? 1 : 0] : null;
+    const seat = i < room.players.length ? i : null, f = all.filter((q, j) => q && j !== seat && (seat === null || !E.where.shows || E.where.shows(room.state, W, seat, j))), c = g ? [r2(g.x), r2(g.y), r2(g.a), seat !== null && g.r && g.r[seat] ? 1 : 0, g.lit ? 1 : 0] : null;
     let e = null; if (E.where.extra && seat !== null) try { e = E.where.extra(room.state, W, seat); } catch (x) { console.error("where.extra failed:", E.id, x.message); }
     const key = JSON.stringify([f, c, e]), old = w.sent[i]; if (old && old.key === key && t - old.t < QUIET_MS) return;
     w.sent[i] = { key, t }; p.streams.forEach(res => { try { ctx.send(res, "where", e ? { t, f, g: c, e } : { t, f, g: c }); } catch (e) {} });

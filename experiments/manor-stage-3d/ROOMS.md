@@ -2,7 +2,7 @@
 
 The standard for every room, first worked out on the Opera Stage courtyard. The tools are in `live/`, the materials in [MATERIALS.md](MATERIALS.md), and the agreement on things you can touch is `docs/manor-horror/objects.md` (on `round-eleven-manor-horror`).
 
-Status, 25 December 2026: Caleb chose this look for every room, the 3D Manor tour and One Too Many. The courtyard is in the game (see "A room in One Too Many" below), and the tour shows it with its garden ("A garden, trees and water"). Nothing is on the real site until Caleb says so. No real phone has been measured yet; the numbers for phones are calculated.
+Status, 25 December 2026: the tour also holds the Ancestral Hall now ("A second room behind a gate"). Caleb chose this look for every room, the 3D Manor tour and One Too Many. The courtyard is in the game (see "A room in One Too Many" below), and the tour shows it with its garden ("A garden, trees and water"). Nothing is on the real site until Caleb says so. No real phone has been measured yet; the numbers for phones are calculated.
 
 ## What made the old version look fake
 
@@ -168,19 +168,46 @@ const garden = await planted(room, { url, list, basis, keep }), pond = watered(r
 room.moonShadow([[0, 0, 1], 31, 20]);                                                               // the ground the moon's shadows cover: middle, half width, half height
 ```
 
-`manor.js` does all this for the tour. A room with textures and things of its own cannot be joined this way yet.
+`manor.js` does all this for the tour.
 
-### Not built yet: the Ancestral Hall next to the courtyard
+## A second room behind a gate (the Ancestral Hall)
 
-Only planned, no code exists. The hall's files are finished (`ancestral-hall/game/v1/`, see "For the game" in `blender/ancestral_hall/live/README.md` on `ag/round-eleven-ancestral-hall`). What `join()` in `live/live.js` still needs for it:
+Built on 25 December 2026, in the tour and in the game. The hall is its own set in `web/hall/v1/` (a copy of `blender/ancestral_hall/live/set/`), in the courtyard's axes, and `room.join()` takes it in while the visitor is already walking about:
 
-1. **Textures.** Colour and relief layers 0 to 16 are the courtyard's, higher ones are in the hall's `add/`. The idea: put both sets into one array and swap `tCol` and `tNrm`, so the shader stays as it is. `tArt` is the hall's own and goes into the joined material.
-2. **Things that move.** `tParts`, `parts`, `set()`, `step()` and `pick()` know one room only. Each joined part needs its own `tParts` and list. The shadow and tap materials (`depthOnly`, `ids`) are laid over the whole scene and must become one for each part.
-3. **Its own reflections and moon.** `uProbeAt`, `uBoxLo`, `uBoxHi`, the probe and a moon map for each part. The numbers are in the head of the hall's `room.bin` (`probe`, `box`, `moon`).
-4. **The sky.** `surroundings()` mixes the two nearest pictures. The hall's must switch at the moon gate (x 30.2) instead, seen from (32.4, 1.65, -1.8).
-5. **The gate.** `without` for the courtyard's garden wall at x 30.2, y -5.97 to 9.57, and for ground and plants from x 30. Draw the hall only when it shows through the round gate or above its wall. Add its `walk.json` to the walking area.
+```js
+await room.join({ base: 'web/garden/v1/', ..., cut: [[29.45, -5.4, 31.2, 9.0, [71]]] });              // x0, y0, x1, y1, and materials that stay (71 is the ground)
+await room.join({ base: 'web/hall/v1/', light: 'lamps', keep: true, add: 'web/hall/v1/add/', opens: true,
+  gate: { x: 30.2, y0: 0.58, y1: 3.02, top: 2.45, wall: 3.4 }, sky: { url, at: [32.4, 1.65, -1.8], top } });
+```
 
-The Rockery Grotto comes after it and needs the same, plus turning: its place is (48.0, 8.5, 0.31), turned by -90 degrees. Its `walk.json` has no colliders yet.
+- **`add`**: the room's own texture layers go behind the ones that are there, in one new sheet, and its materials learn the new numbers. All rooms use the same shader.
+- **Things** of a joined room answer to `room.part()`, `room.set()` and `room.pick()` like all others. No two things in the manor may have the same name.
+- **Moon and reflections**: a room with a `probe` in its head gets a moon map (1024 pixels) and reflections of its own. `room.here(x)` gives the numbers for people who stand there. The game's `yard.js` still has to use it.
+- **`cut`** takes a stretch out of a long wall exactly at the edges. It stays there as a plug until a part joins with `opens: true`. So the wall is shut until the room behind it has arrived, and stays shut if it cannot be loaded.
+- **`gate`**: what the wall hides is not drawn, on either side. The far picture changes within half a metre of the gate.
+- **Measured** in the simulated browser: 0.55 million triangles on the bridge and in front of the altar, 0.99 million from the altar back through the gate to the pond. The hall adds about 12 MB, loaded after the start.
+
+Known flaws: the path from the bridge to the gate is much darker than the bridge, because the hall's baked light does not know the garden's stone lanterns. The side door and the lane to the grotto are shut in the tour.
+
+**The Rockery Grotto** comes next and needs the same, plus turning: its place is (48.0, 8.5, 0.31), turned by -90 degrees. Its `walk.json` has no colliders yet.
+
+**For the game** the garden and its bridge are missing by night: `web/garden/v1/` has only the lamps, so it needs `light_moon.bin`, trees and far pictures in the night look.
+
+## Rooms in axes of their own: the family house and the grotto
+
+Joined on 25 December 2026, in the game only. All four calls are in [live/beyond.js](live/beyond.js): `joinGarden`, `joinHall`, `joinHouse`, `joinGrotto`.
+
+- **`place`** moves a part that counts from a corner of its own, **`turn: true`** gives it a quarter turn first (what looked north looks east). Shapes, light, things, hinges and poses all go along. `objects.json` and `walk.json` are not touched: `tools/toomany-ground.js` moves the ground, and `joinHouse` moves the places of the portraits' eyes.
+- **`area`** is the ground on which people stand in that room's light. `room.here(x, y)` finds the smallest area round a place. A room behind a `gate` does without.
+- **`room.sights`** is a list of functions that switch blocks off, called with the eye before every picture. `room.behind(gate, eye)` tells what can be seen through an opening; `gate` is `{ x, y0, y1, top }` or, for a wall that runs east and west, `{ y, x0, x1, top }`. In the house: from the stage the yard is there only while a curtain is open, and in a room there is only the room and the yard before it.
+- **`cut`** can take `{ only: [materials], top }` instead of the list of what stays, and a name. `CUT` uses both: the boards behind the two stage doors go, up to the lintel, when a part joins with `opens: 'house'`.
+- **`add/layers.json`**: `shared` may be one number for each sheet, and a sheet without new layers needs no file. The grotto was built with sheets of its own, so its `shared` is 0 everywhere.
+- **Two sizes of the grotto.** `web/grotto/v1` is the full one, for computers. `web/grotto-phone/v1` is made from it by [live/lighter.mjs](live/lighter.mjs), for everything with a touch screen: 313,000 triangles instead of 563,000, 26 picture layers of its own instead of 52, 12 MB instead of 21. Both have the same things at the same places, and there is only one `grotto.json` with the ground, so people on different devices walk the same ways and use the same hiding places. After a change to the full one, make the light one again:
+
+```
+NODE_MODULES_AT=N node live/lighter.mjs web/grotto/v1 web/grotto-phone/v1 --col=0:0,2:2,3:3,4:4,7:7,9:9,10:6,11:11,12:12,13:13,14:14,15:15,16:16 --nrm=0:0,2:2,3:3,4:4,7:7,9:9,10:5,11:11,12:12,13:13,14:14,15:15,16:16
+```
+- **Not tried:** any of this on a real phone. The whole manor is about 65 MB to load once and needs far more memory than the courtyard alone. If a phone gives up, throw away the rooms that are far off first.
 
 ## What it costs
 

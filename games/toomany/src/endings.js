@@ -17,7 +17,7 @@ export function shed(f, k, bare) {
 
 /* Which ending this phone gets. here: who took part to the end */
 export function ending(r, me, here) {
-  const out = here.filter(i => !r.left.includes(i)), odd = out.filter(i => r.haunted.includes(i))[0], had = r.haunted.length ? r.haunted[r.haunted.length - 1] : null, nobody = !out.length || r.why === 'dark' || r.why === 'both' || r.why === 'time' && !r.won;
+  const out = here.filter(i => !r.left.includes(i)), bad = out.filter(i => r.haunted.includes(i)), odd = bad.includes(me) ? me : bad[0], had = r.haunted.length ? r.haunted[r.haunted.length - 1] : null, nobody = !out.length || r.why === 'dark' || r.why === 'both' || r.why === 'time' && !r.won;
   const yard = r.why === 'dark' || r.why === 'both' ? 'dark' : nobody ? 'seat' : me !== null && r.left.includes(me) ? 'stay' : odd === undefined ? 'home' : odd === me ? 'you' : 'odd';
   return { yard, last: nobody ? 'full' : odd !== undefined ? 'ghost' : r.ever.some(Boolean) || r.haunted.length ? 'win' : 'quiet', out, odd: odd === undefined ? null : odd, had };
 }
@@ -26,7 +26,7 @@ export function ending(r, me, here) {
 export function createEnding(g, what) {
   const { H, theatre, bill, t, S, X } = g, my = H.me, cam = H.view, L = LIGHT.lamp.value, e = Object.assign(ending(g.result, g.me, g.here), what ? { yard: what } : {}), ST = { x: 0, y: 5 }, GATE = { x: 0, y: -11 }, tan0 = Math.tan(cam.fov * PI / 360), fov = k => { cam.fov = 2 * Math.atan(k) * 180 / PI; };
   const at = (x, y, yaw, pitch = 0) => { my.x = x; my.y = y; my.z = 0; my.glide = null; my.vx = my.vy = 0; my.still = true; cam.yaw = yaw; cam.pitch = pitch; cam.vy = cam.vp = 0; }, black = k => { theatre.W.black = clamp(k); };
-  const walkers = e.out.filter(i => i !== g.me), mates = walkers.filter(i => i !== e.odd).concat(e.odd !== null && e.odd !== g.me ? [e.odd] : []).map(i => g.people.find(f => f.seat === i)).filter(Boolean), show = f => { if (!f.on) { f.on = true; f.fresh = true; } return f.sc; }, unlit = f => { L[f.slot].w = 0; f.snuffed = true; };
+  const walkers = e.out.filter(i => i !== g.me), mates = walkers.filter(i => i !== e.odd).concat(e.odd !== null && e.odd !== g.me ? [e.odd] : []).map(i => g.people.find(f => f.seat === i)).filter(Boolean).slice(-3), show = f => { if (!f.on) { f.on = true; f.fresh = true; } return f.sc; }, unlit = f => { L[f.slot].w = 0; f.snuffed = true; };
   const put = (f, x, y, a, up) => { f.move(x, y, a); f.x = x; f.y = y; f.a = a; f.tup = up; f.snuffed = false; }, gate = open => { if (g.gate) g.gate.open = g.gate.to = open; }, lamps = (list, green = []) => g.gate && g.gate.lamps.forEach((l, i) => { l.v = l.to = list[i] || 0; if (green[i] && list[i] > 0.05 && l.mt && l.mt.uniforms.c) l.mt.uniforms.c.value.set('#58d070'); });
   const spot = [[-1.05, -12.75], [1.05, -12.85], [0.02, -12.35]], lampAt = [6.3, 6.95, 7.6];
   /* ---- walking out, and the lamps over the gate. s 0 to 12.2 */
