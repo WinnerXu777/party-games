@@ -10,5 +10,10 @@ export const light = touch && Date.now() - (get(LIGHT) || 0) < DAY;
 export const step = word => { now = word; if (touch && !over && !document.hidden) set(KEY, { step: (light ? 'light-' : '') + word, at: Date.now() }); };
 export const lighter = () => { if (touch) set(LIGHT, Date.now()); };                   // the picture was lost: the next start is lighter too
 addEventListener('pagehide', () => { over = true; set(KEY, null); }); addEventListener('pageshow', () => { over = false; });
+/* Only one page of the game may draw on a phone: two of them were too much for an iPhone. The newest one goes on, an older one gives its picture back (away). So does a page that the browser keeps for the "back" button, which starts again when it is shown */
+export function only(away) {
+  if (!touch) return Promise.resolve(); addEventListener('pagehide', e => { if (e.persisted) away(); }); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+  if (!window.BroadcastChannel) return Promise.resolve(); const id = Math.random(), line = new BroadcastChannel('toomany-page'); line.onmessage = e => { if (e.data !== id) { line.close(); set(KEY, null); over = true; away(); } }; line.postMessage(id); return new Promise(r => setTimeout(r, 400));
+}
 document.addEventListener('visibilitychange', () => (document.hidden ? set(KEY, null) : now && step(now)));      // a page in the background may be thrown away at any time: that says nothing
 setInterval(() => { if (now) step(now); }, 60000);

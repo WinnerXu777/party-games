@@ -23,14 +23,18 @@ const SHARED = ['uLamp', 'uLampColor', 'uLampAt', 'tLamp', 'uLampClip', 'uMore',
 
 const SHEETS = { col: 82, nrm: 25, art: 57 };      // how many picture layers the courtyard and all joined rooms have together, with the phone's grotto (test-tasks.js counts them)
 
+/* A phone has only the rooms near you on its graphics chip. Which ones: by where the camera is (x east, y north). A room comes in some steps before its door */
+const NEAR = [['web/cellar/', (x, y) => y > 50 || Math.hypot(x, y - 7) < 9], ['web/house/v1/outside/', (x, y) => Math.abs(x) < 18 && y > -1 && y < 50], ['web/house/v1/upper/', (x, y) => Math.abs(x) < 18 && y > -1 && y < 50], ['web/house/', (x, y) => Math.abs(x) < 18 && y > 13 && y < 50],
+  ['web/counting/', (x, y) => x > 34 && x < 60 && y < 50], ['web/grotto', (x, y) => x > 40 && y < 50], ['web/apothecary/', (x, y) => x > 41 && x < 62 && y > 0 && y < 50], ['web/hall/', (x, y) => x > 17 && x < 62 && y < 50], ['web/garden/', (x, y) => x < 44 && y < 50]];
+const wants = (base, x, y) => { const n = NEAR.find(([k]) => base.includes(k)); return !n || n[1](x, y); };
 /* room: { base, tex, basis }, where its files are (opera-stage.js). LIGHT: the lanterns of house.js. */
 export function createYard({ renderer, camera, room: files, beyond = null, LIGHT }) {
   const all = new THREE.Scene(), seen = new WeakSet(), others = [0, 1, 2, 3].map(() => new THREE.Vector4()); let room = null, look = NIGHT, garden = null, pond = null, house = null, cave = null, desk = null, cure = null, eyes = 1, sides = TOUCH ? 2 : 6, near = 9, last = 0, dim = -1; const was = new THREE.Vector3(1e3, 0, 0);
   const shared = Object.fromEntries(SHARED.map(k => [k, { value: null }])); LIGHT.glsl = GLSL; LIGHT.uniforms = { ...shared, uMurder: LIGHT.murder, uDim: LIGHT.dim };      // figures are made before the room has arrived: they get its numbers later
-  if (TOUCH) renderer.capabilities.maxTextureSize = light ? 512 : 1024;      // three.js makes bigger pictures smaller on their way to the graphics chip: a robe of 2048 pixels takes 22 MB, and there are nine such pictures
+  if (TOUCH) renderer.capabilities.maxTextureSize = 512;      // three.js makes bigger pictures smaller on their way to the graphics chip: a robe of 2048 pixels takes 22 MB, and there are nine such pictures; at 512 it is 1.4
   renderer.domElement.addEventListener('webglcontextrestored', () => { if (room) settle(); });      // a phone may drop the shadows and reflections in the background
 
-  const settle = () => { room.casters.length = 0; room.moonShadow(garden ? GROUND : undefined); room.mirror(); };      // nobody who happens to stand about belongs in these pictures
+  const settle = () => { room.casters.length = 0; if (TOUCH) return room.prepare(garden ? GROUND : undefined); room.moonShadow(garden ? GROUND : undefined); room.mirror(); };      // nobody who happens to stand about belongs in these pictures
   /* Your own light, or if it is out the strongest of the others, throws the shadows. Gives back how much light of the others is round you. */
   function lamps() {
     const L = LIGHT.lamp.value; let k = 0; if (L[0].w <= 0) L.forEach((l, i) => { if (l.w > L[k].w) k = i; });
@@ -46,13 +50,15 @@ export function createYard({ renderer, camera, room: files, beyond = null, LIGHT
   return {
     get room() { return room; }, get house() { return house; }, get cave() { return cave; }, get desk() { return desk; }, get cure() { return cure; },
     async load(progress) {
-      step('stage'); room = await loadRoom({ renderer, ...files, light: NIGHT.light, sky: NIGHT.picture, shadow: TOUCH ? 512 : 1024, keep: true, progress, cut: CUT, lean: TOUCH ? { ...SHEETS, half: light } : null }); wear(room, look); settle(); for (const k of SHARED) Object.defineProperty(shared[k], 'value', { get: () => (OWNED.includes(k) ? room.here(camera.position.x, -camera.position.z) : room.uniforms)[k].value });
+      step('stage'); room = await loadRoom({ renderer, ...files, light: NIGHT.light, sky: NIGHT.picture, shadow: TOUCH ? 512 : 1024, keep: true, progress, cut: CUT, lean: TOUCH ? { ...SHEETS, half: true, wants } : null }); wear(room, look); settle(); for (const k of SHARED) Object.defineProperty(shared[k], 'value', { get: () => (OWNED.includes(k) ? room.here(camera.position.x, -camera.position.z) : room.uniforms)[k].value });
     },
     /* the garden and the Ancestral Hall, while everybody already walks about in the courtyard */
-    async further() {
-      step('garden'); const got = await joinGarden(room, { base: beyond.garden, basis: files.basis, look: NIGHT, trees: 'trees_moon', far: FAR, width: TOUCH ? 420 : 640, opens: true }); garden = got.garden; pond = got.pond; look = { ...NIGHT, sky: 1 }; wear(room, look, LIGHT.dim.value); settle();
-      step('hall'); await joinHall(room, { base: beyond.hall, look: NIGHT }); settle();
-      step('house'); house = await joinHouse(room, { base: beyond.house, look: NIGHT }); step('counting'); desk = await joinCounting(room, { base: beyond.counting, look: NIGHT }); step('grotto'); cave = await joinGrotto(room, { base: TOUCH ? beyond.grottoPhone : beyond.grotto, look: NIGHT }); step('apothecary'); cure = await joinApothecary(room, { base: beyond.apothecary, look: NIGHT }); step('cellar'); await joinCellar(room, { base: beyond.cellar, look: NIGHT }); settle(); step('all-rooms');
+    async further(gate = null) {
+      /* one room after the other: the next only when the last one's pictures are drawn and the phone has had a moment. gate(word): a promise to wait for as well */
+      const next = async word => { if (TOUCH) { const t = performance.now(); while (room.waiting || performance.now() - t < 700) await new Promise(k => setTimeout(k, 100)); } if (gate) await gate(word); step(word); };
+      await next('garden'); const got = await joinGarden(room, { base: beyond.garden, basis: files.basis, look: NIGHT, trees: 'trees_moon', far: FAR, width: TOUCH ? 420 : 640, opens: true }); garden = got.garden; pond = got.pond; look = { ...NIGHT, sky: 1 }; wear(room, look, LIGHT.dim.value); settle();
+      await next('hall'); await joinHall(room, { base: beyond.hall, look: NIGHT }); settle();
+      await next('house'); house = await joinHouse(room, { base: beyond.house, look: NIGHT }); await next('counting'); desk = await joinCounting(room, { base: beyond.counting, look: NIGHT }); await next('grotto'); cave = await joinGrotto(room, { base: TOUCH ? beyond.grottoPhone : beyond.grotto, look: NIGHT }); await next('apothecary'); cure = await joinApothecary(room, { base: beyond.apothecary, look: NIGHT }); await next('cellar'); await joinCellar(room, { base: beyond.cellar, look: NIGHT }); settle(); await next('all-rooms');
     },
     /* scenes: what else is there, all in the same light and depth. Those with userData.casts throw a shadow */
     draw(target, scenes) {
