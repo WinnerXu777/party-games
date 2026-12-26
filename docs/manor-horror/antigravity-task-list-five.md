@@ -6,6 +6,8 @@ The "Rules for all of them" in [antigravity-task-list.md](antigravity-task-list.
 
 The game lives on `claude/project-thread-hbl56k` (a68f864 or newer). **Read there, never push there.** `docs/manor-horror/one-long-night.md` on that branch is the page that counts. New since round four: evidence dries after 30 seconds, not 45, and from four players on a converted player who stands alone has a harder trial. Fetch again before each piece.
 
+**The ending has one change** (Winner, 26 December): the trust of another converted player still gives the easy trial, but no longer protects from being seen through. Nothing else changes: the choice of a human who has not finished still counts for nobody. Your repairs R2, R3 and R4 stay out. Use this rule in B4, and if the branch does not have it yet, change it in your copy.
+
 Nothing in `games/toomany/`, `opera_stage/`, `live/`, `web/` or a finished room is yours. Upstairs is not built yet. No other versions of the plots and no plots 4 to 12 until Winner has judged the three.
 
 ## Part A: repairs

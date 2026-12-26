@@ -11,7 +11,7 @@ Checked against the game as it is now, `claude/project-thread-hbl56k` at a68f864
 | B1 Eight stories | bcdb7a1 | **accepted, ready for the game,** see 1. The best piece of the round |
 | B2 Three rule pictures | ff8fd49 | **nearly there.** The page works. The winged hat is wrong, see 2 |
 | B3 Every line once more | 281312f | **accepted: 40 of 42 lines.** Two are already changed in the game, see 3 |
-| B4 Break the ending | ccba72f | **accepted, very useful.** One real weakness, two good repairs, one to leave out, see 4 |
+| B4 Break the ending | ccba72f | **accepted, very useful.** One real weakness. Winner takes repair R1 only, see 4 |
 | B5 Whole cellar | e5f1202 | **sound, but it looks poorer than the rooms beside it,** see 5 |
 | B6 Test sheet | 764284c | **accepted.** Two small changes when the lines are taken over, see 6 |
 | B7 Report | ed98b29 | **accepted,** honest again |
@@ -50,6 +50,8 @@ Lines to keep: **A for picture 1, B for picture 2, B for picture 3.** Picture 3 
 
 ## 4. The ending
 
+**Decided by Winner, 26 December: only R1 goes in.** An ally's trust no longer protects. R3 stays out: the choice of a human who has not finished still counts for nobody. With both repairs sabotage would no longer be worth it.
+
 The claims were tried in the real rules, not in Antigravity's own model: `sim/long-night.js`, once as it is, once with converted players who always recognise each other.
 
 **Nights with two or more converted players,** 70 for each size, home of 100:
@@ -68,8 +70,8 @@ The claims were tried in the real rules, not in Antigravity's own model: `sim/lo
 | ... with R1 and R3 | 78 / 38 | 74 / 43 | 79 / 46 | 80 / 46 |
 
 - **The weakness is real.** Converted players who find each other do better than humans. They can find each other: near the ghost a living flame trembles and theirs stands still. It needs players who know that, so it will not show on a first evening.
-- **R1, an ally's trust gives the easy trial but no protection: recommended.** It changes something Winner decided (an ally's trust counts), so it is Winner's choice.
-- **R3, somebody who did not finish can still expose a converted player: recommended.** Today, with two players, whoever keeps the other from finishing walks out even when seen doing it.
+- **R1, an ally's trust gives the easy trial but no protection: yes** (Winner). It replaces the earlier decision that an ally's trust counts.
+- **R3, somebody who did not finish can still expose a converted player: no** (Winner). It was recommended here at first. The game thread then found that both repairs together make sabotage pointless. So this stays as it is: with two players, whoever keeps the other from finishing walks out even when seen doing it.
 - **R2, several who mistrust the same player all get a harder trial: no.** It punishes people for being right, and the page asks players not to talk anyway.
 - **R4, a thread that is only "warm" or "cool": not now.** That a player can rule themselves out is good detective work. First see what real people do.
 
