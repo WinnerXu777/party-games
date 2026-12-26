@@ -2024,5 +2024,153 @@
         "ms": 650
       }
     ]
+  },
+  {
+    "id": "master.hiding_pillow_fills",
+    "room": "master",
+    "kind": "quiet",
+    "at": "master.mat_pillow",
+    "near": 3,
+    "turned": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "床后窄席那只压扁的枕头悄然弹回饱满，旁边蜜蜡耳塞不见了，像藏着的人刚摘掉耳塞起身。",
+    "en": "Behind the bed, the dented mat pillow puffs back full and the beeswax ear plugs vanish—as if whoever hid there just stood up to listen.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 500,
+        "set": "master.mat_pillow",
+        "to": "full"
+      },
+      {
+        "at": 1200,
+        "part": "master.wax_plug",
+        "show": false
+      },
+      {
+        "at": 1800,
+        "sound": "breath",
+        "vel": 0.25
+      }
+    ]
+  },
+  {
+    "id": "master.spectacles_boxed",
+    "room": "master",
+    "kind": "alone",
+    "at": "master.spectacles",
+    "near": 3,
+    "turned": true,
+    "friend": true,
+    "ms": 4500,
+    "after": "stay",
+    "zh": "只在你眼里，老花镜凭空不见，眼镜盒啪嗒弹开空着，朋友却看见眼镜还好端端摆在桌上。",
+    "en": "On your phone alone, the master's spectacles vanish and their case snaps open empty—while your friend still sees them on the table.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "lid",
+        "vel": 0.35
+      },
+      {
+        "at": 500,
+        "part": "master.spectacles",
+        "show": false
+      },
+      {
+        "at": 550,
+        "set": "master.spectacle_case",
+        "to": "open",
+        "ms": 400
+      }
+    ]
+  },
+  {
+    "id": "master.medicine_bowl_shatters",
+    "room": "master",
+    "kind": "loud",
+    "at": "master.medicine_bowl",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7500,
+    "after": "stay",
+    "zh": "身后药碗啪地炸碎，床边防人进屋的警戒小铃哗啦乱响。",
+    "en": "Behind you, the medicine bowl shatters violently and the master's bedside trip bells jingle hard.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "master.medicine_bowl",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 600,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.2,
+        "ms": 800
+      },
+      {
+        "at": 1000,
+        "sound": "bell",
+        "vel": 0.9
+      },
+      {
+        "at": 1050,
+        "part": "master.trip_bells",
+        "turn": 0.35,
+        "ms": 600
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "master.medicine_bowl",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.4
+      },
+      {
+        "at": 900,
+        "sound": "bell",
+        "vel": 0.35
+      },
+      {
+        "at": 950,
+        "part": "master.trip_bells",
+        "turn": 0.18,
+        "ms": 600
+      },
+      {
+        "at": 1000,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
   }
 ]

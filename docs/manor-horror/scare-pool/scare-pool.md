@@ -362,7 +362,36 @@
 - **Why it frightens:** Violent ceramic shatter in the heart of the family's dining room.
 - **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the side-table vase and plum branch visibly break apart. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, gentler lantern dip, and the vase lies broken.
 
+## 7. Old Master's Bedroom 老爷房 (3 scares)
+
+- **Where one comes in:** From the south veranda (`x 4..9.2, y 23.05`), the side door from the Living Room, or the north door from the servants' alley.
+- **What one looks at:** The large canopy bed (`master.bed`) with the bolster disguised under the quilt, the narrow crawl space behind it (`master.mat`, `master.mat_pillow`, `master.peephole`), and the bedside table (`master.spectacles`, `master.spectacle_case`, `master.medicine_bowl`, `master.wax_plug`).
+- **What one has at one's back:** The tall eighteen-drawer medicine chest (`master.medicine_chest`), wardrobe (`master.wardrobe`), folding screen (`master.screen`), bedside alarm trip bells (`master.trip_bells`), and three interior door bolts.
+- **Unused movable parts tapped here:** `master.mat_pillow` (`hollow`→`full`) + `master.wax_plug`, `master.spectacles` + `master.spectacle_case` (`open`), `master.medicine_bowl` (`broken`) + `master.trip_bells`.
+
+### `master.hiding_pillow_fills` — Hiding pillow puffs back full 窄席枕头悄然弹起 (`quiet`) **[BEST]**
+
+- **What happens:** 床后窄席那只压扁的枕头悄然弹回饱满，旁边蜜蜡耳塞不见了，像藏着的人刚摘掉耳塞起身。 / Behind the bed, the dented mat pillow puffs back full and the beeswax ear plugs vanish—as if whoever hid there just stood up to listen.
+- **See & hear:** Cloth rustles quietly behind the bed; when you look, the hollow dent in the hiding-mat pillow has filled smooth and the beeswax ear plugs beside it are gone, followed by one soft exhale.
+- **What sets it off:** Area `master`, within 3 m of `master.mat_pillow`, back turned. Lasts 5.0 s; afterwards: `stay`.
+- **Why it frightens:** Someone was hiding right behind the bed with their ears plugged—and just got up to listen to you.
+
+### `master.spectacles_boxed` — Missing spectacles 凭空不见的老花镜 (`alone`) **[WEAKEST]**
+
+- **What happens:** 只在你眼里，老花镜凭空不见，眼镜盒啪嗒弹开空着，朋友却看见眼镜还好端端摆在桌上。 / On your phone alone, the master's spectacles vanish and their case snaps open empty—while your friend still sees them on the table.
+- **See & hear:** A tiny box hinge clicks behind you; looking back, the master's spectacles are gone and the empty spectacle case lies open—yet your friend still sees the glasses resting on the desk. Quiet and easy to miss unless you know the desk.
+- **What sets it off:** Area `master`, within 3 m of `master.spectacles`, back turned, with a friend in the room. Lasts 4.5 s; afterwards: `stay`.
+- **Why it frightens:** Subtle domestic theft that only one player sees, hinting the old master is looking closely at them.
+
+### `master.medicine_bowl_shatters` — Shattered bowl and trip bells 炸碎的药碗与惊响绊铃 (`loud`)
+
+- **What happens:** 身后药碗啪地炸碎，床边防人进屋的警戒小铃哗啦乱响。 / Behind you, the medicine bowl shatters violently and the master's bedside trip bells jingle hard.
+- **See & hear:** After a beat of silence, the porcelain medicine bowl shatters behind you with a fright sting while the old master's bedside trip bells swing and jingle wildly as your lantern drops low.
+- **What sets it off:** Area `master`, within 3.5 m of `master.medicine_bowl`, back turned. Lasts 7.5 s; afterwards: `stay`.
+- **Why it frightens:** Triggers the old master's own paranoid alarm system right inside the room with you.
+- **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the medicine bowl visibly breaks into shards and the trip bells swing. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, one gentle distant bell chime, and a mild lantern dip.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 43 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 46 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.
