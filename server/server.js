@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Party Games room server: lets friends play the same game from their own phones.
 
-   Zero dependencies (Node 18+). Run:  node server/server.js            (PORT, ALLOWED_ORIGIN, NOINDEX=1, LOG_REQUESTS=1 optional)
+   Zero dependencies (Node 18+). Run:  node server/server.js            (PORT, ALLOWED_ORIGIN, NOINDEX=1, LOG_REQUESTS=1, CLOSED_GAMES optional)
    It does two jobs, so one small host is enough:
      1. a JSON + Server-Sent-Events API under /api  (rooms, seats, moves)
      2. serves the static site from the repo root   (so http://localhost:8787 is the whole thing)
@@ -53,6 +53,15 @@ const AFK_MS = 25 * 1000;                 // a disconnected player is auto-playe
 const LOBBY_TTL = 60 * 60 * 1000, GAME_TTL = 6 * 60 * 60 * 1000;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+/* CLOSED_GAMES=toomany (folder names, commas between): a game that must not be opened for now. Its folder answers with a short page, its rules are not loaded,
+   so no room can pick it. The horror game also closes the 3D rooms' folder, whose own pages load the same models. */
+const CLOSED_GAMES = String(process.env.CLOSED_GAMES || "").split(",").map(x => x.trim()).filter(x => /^[a-z0-9-]{1,24}$/.test(x));
+const CLOSED_PATHS = CLOSED_GAMES.map(g => "/games/" + g).concat(CLOSED_GAMES.includes("toomany") ? ["/experiments/manor-stage-3d"] : []);
+const CLOSED_PAGE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Being repaired</title>' +
+  '<body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:#0a0709;color:#F1E8D8;font:18px/1.5 system-ui,sans-serif">' +
+  '<h1 style="margin:0;font-size:26px">This game is being repaired</h1><p style="margin:0">It is closed for now, so that it cannot crash your phone.</p><p style="margin:0" lang="zh">游戏正在修理，暂时关闭。</p>' +
+  '<a href="/" style="color:#E0A654;padding:12px">Other games 其他游戏</a></body></html>';
+
 /* ---------- engines (loaded on demand, only ids that look like game folders) ---------- */
 let engines = null;                                   // game id -> engine (an engine's own id, else its folder name)
 function loadEngines() {
@@ -60,7 +69,7 @@ function loadEngines() {
   engines = {};
   let dirs = []; try { dirs = fs.readdirSync(path.join(ROOT, "games")); } catch (e) {}
   for (const dir of dirs) {
-    if (!/^[a-z0-9-]{1,24}$/.test(dir)) continue;
+    if (!/^[a-z0-9-]{1,24}$/.test(dir) || CLOSED_GAMES.includes(dir)) continue;
     const f = path.join(ROOT, "games", dir, "engine.js");
     try { if (fs.existsSync(f)) { const E = require(f); engines[E.id || dir] = E; } } catch (e) { console.error("engine failed to load:", dir, e.message); }
   }
@@ -540,6 +549,8 @@ function serveStatic(req, res, u) {
   let p = decodeURIComponent(u.pathname);
   if (BLOCKED.test(p) || p.includes("\0")) { res.writeHead(404); return res.end("Not found"); }
   let f = path.normalize(path.join(ROOT, p));
+  const low = "/" + path.relative(ROOT, f).split(path.sep).join("/").toLowerCase();
+  if (CLOSED_PATHS.some(c => low === c || low.startsWith(c + "/"))) { res.writeHead(503, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); return res.end(CLOSED_PAGE); }
   if (!f.startsWith(ROOT + path.sep) && f !== ROOT) { res.writeHead(403); return res.end(); }
   try { if (fs.statSync(f).isDirectory()) f = path.join(f, "index.html"); } catch (e) { res.writeHead(404); return res.end("Not found"); }
   fs.readFile(f, (err, data) => {
