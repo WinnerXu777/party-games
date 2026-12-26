@@ -15,6 +15,7 @@ The order of work. What works today is in [current-stage.md](current-stage.md), 
 | Any time | New rooms, modelled by a friend: cellar and well, Apothecary, Sutra Pavilion, Tea Room, Star Tower ([new-rooms.md](new-rooms.md)) | Free to claim |
 | Any time | The family house: living room and bedrooms for the old master, his wife, the children and the servants (asked for by Caleb, 25 December) | Plan ready ([living-quarters.md](living-quarters.md)). Modelled by Caleb's friend: the empty house first, then living room, old master, child, servants, lady. Upstairs later |
 | Later | **More fear, step 3** (shelved by Winner on 26 December: a plan, not to be built now). First, the ghost sometimes comes without its music and picture, so silence is no longer safe. Second, the row of players at the top now and then shows one person too many for a moment. Before building: simulate how often a silent ghost may come without making a night unfair, keep the row right whenever somebody has to decide by it, and never let a task depend on either | Shelved |
+| Next phase | **Computer players** in three levels ([computer-players.md](computer-players.md)), asked for by Winner on 26 December: a design now, built later. Open: whether the ghost can convert them | Design only |
 | Later | Two Houses 阴阳宅, which ends in the Ancestral Hall. The Sutra Pavilion | Two Houses rules started, then set aside |
 | Later | The computer version ([computer-version.md](computer-version.md)) | Nothing built |
 
