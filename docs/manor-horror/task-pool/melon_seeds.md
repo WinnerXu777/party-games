@@ -348,3 +348,18 @@ One after the other they tell the whole story.
 4. **letter**, the lady of the house: 娘：孩子着凉，躺了四天没下床。那碗瓜子照样天天早上见底。我不再问了，只管添满。 / *Mother, he lay in bed with a cold for four days. The bowl was empty every morning all the same. I do not ask any more. I only fill it up.*
 5. **diary**, the eldest son: 今天挪开了前排的桌子。空座位底下，积了整整一个月的瓜子壳，都是齐齐的两半。没有一片有牙印。 / *We moved the front table today. Under the empty seat lay the shells of a whole month, each split clean in two. There was no tooth mark on any of them.*
 6. **letter**, the little boy, written down by his sister: 叔叔：我们明天就搬走了。最后一把瓜子放在你座位上。别等我了。你要是饿了，就问下回来的人要吧。 / *Uncle, we are moving away tomorrow. The last handful is on your seat. Please do not wait for me. If you get hungry, ask the next people who come.*
+
+## The choice before the last step
+
+Which answer is right is drawn anew every night; the paper tells it.
+
+- **The little boy:** 他递瓜子前先说什么？ 叔叔好 / 请慢用 / 是我呀 · 弟弟从不把瓜子一放就走，总要先说一句：{it}。<br>*What does he say before he gives the seeds? Good evening / Please eat / It is only me · My brother never just puts the seeds down. He always says the same words first: {it}.*
+- **The nanny:** 她把瓜子装进哪只兜？ 左边的 / 右边的 / 里头的 · 他一跑就掉东西。只有一只兜没有破洞：{it}。<br>*Which pocket does she fill? The left one / The right one / The inside one · He loses everything when he runs. Only one of his pockets has no hole: {it}.*
+- **The cook:** 最后往锅里放什么？ 盐 / 糖 / 茶叶 · 先放八角。快出锅的时候，最后放这个：{it}。<br>*What goes into the pan last? Salt / Sugar / Tea leaves · The anise goes in first. This goes in last, just before the pan leaves the fire: {it}.*
+- **The steward:** 瓜子罐的钥匙在哪儿？ 砚台底下 / 钟后面 / 旧鞋里 · 万一我病倒了，瓜子罐的钥匙在这儿：{it}。<br>*Where is the key to the seed jar? Under the inkstone / Behind the clock / In an old shoe · In case I fall ill, this is where I keep the key to the seed jar: {it}.*
+- **The maid with the broom:** 她把瓜子壳往哪边扫？ 往大门 / 往戏台 / 往墙根 · 座位中间别来回扫。瓜子壳只能往一个方向扫：{it}。<br>*Which way does she sweep the shells? Towards the gate / Towards the stage / Towards the wall · Never sweep between the seats twice. Sweep the shells one way only: {it}.*
+- **The daughter:** 她从窗口喊了什么？ 快进屋 / 天黑了 / 吃饭了 · 我不敢下楼去找弟弟，只从窗口喊了一声：{it}。<br>*What does she call from her window? Come inside / It is late / Supper is ready · I did not dare to go down to him. I only called from my window: {it}.*
+- **The porter:** 听见敲门，他怎么应？ 一声不吭 / 咳一声 / 敲一下 · 要是里头有人敲门，照我这样应，它就不敲了：{it}。<br>*How does he answer the knocking? Not at all / With a cough / With one knock · If it knocks from inside, answer it as I do, and it will stop: {it}.*
+- **The eldest son:** 回声是从哪儿来的？ 左边 / 正中间 / 右边 · 我闭上眼睛听过。回声总是从同一边的座位来：{it}。<br>*Where does the echo come from? The left side / The middle / The right side · I have listened with my eyes shut. The echo always comes from the same seats: {it}.*
+- **The lady of the house:** 她在小碟旁边放什么？ 一杯茶 / 一双筷子 / 一块手巾 · 待客不能光有瓜子。我总在小碟旁边再放一样：{it}。<br>*What does she put beside the dish? A cup of tea / Chopsticks / A clean cloth · One does not give a guest only seeds. I always put this beside the dish: {it}.*
+- **The laundress:** 她把湿瓜子壳放哪儿？ 灶膛里 / 石头底下 / 木盆后面 · 湿瓜子壳不能留在小少爷兜里。我都放在这儿：{it}。<br>*Where does she put the wet shells? Into the stove / Under a stone / Behind the tub · I will not leave these wet shells in his pocket. I put them here: {it}.*

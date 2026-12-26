@@ -41,3 +41,17 @@ exports.PAPERS = [
   ["diary", "the eldest son", "We moved the front table today. Under the empty seat lay the shells of a whole month, each split clean in two. There was no tooth mark on any of them.", "今天挪开了前排的桌子。空座位底下，积了整整一个月的瓜子壳，都是齐齐的两半。没有一片有牙印。"],
   ["letter", "the little boy, written down by his sister", "Uncle, we are moving away tomorrow. The last handful is on your seat. Please do not wait for me. If you get hungry, ask the next people who come.", "叔叔：我们明天就搬走了。最后一把瓜子放在你座位上。别等我了。你要是饿了，就问下回来的人要吧。"]
 ];
+
+/* The choice before the last step: the question, three answers and the line on the paper that tells which. The answer is drawn anew every night, so none of the three may contradict the tasks or the papers. {it} is the answer */
+exports.PICKS = {
+  boy: [["What does he say before he gives the seeds?", "他递瓜子前先说什么？"], [["Good evening", "叔叔好"], ["Please eat", "请慢用"], ["It is only me", "是我呀"]], ["My brother never just puts the seeds down. He always says the same words first: {it}.", "弟弟从不把瓜子一放就走，总要先说一句：{it}。"]],
+  nanny: [["Which pocket does she fill?", "她把瓜子装进哪只兜？"], [["The left one", "左边的"], ["The right one", "右边的"], ["The inside one", "里头的"]], ["He loses everything when he runs. Only one of his pockets has no hole: {it}.", "他一跑就掉东西。只有一只兜没有破洞：{it}。"]],
+  cook: [["What goes into the pan last?", "最后往锅里放什么？"], [["Salt", "盐"], ["Sugar", "糖"], ["Tea leaves", "茶叶"]], ["The anise goes in first. This goes in last, just before the pan leaves the fire: {it}.", "先放八角。快出锅的时候，最后放这个：{it}。"]],
+  steward: [["Where is the key to the seed jar?", "瓜子罐的钥匙在哪儿？"], [["Under the inkstone", "砚台底下"], ["Behind the clock", "钟后面"], ["In an old shoe", "旧鞋里"]], ["In case I fall ill, this is where I keep the key to the seed jar: {it}.", "万一我病倒了，瓜子罐的钥匙在这儿：{it}。"]],
+  sweeper: [["Which way does she sweep the shells?", "她把瓜子壳往哪边扫？"], [["Towards the gate", "往大门"], ["Towards the stage", "往戏台"], ["Towards the wall", "往墙根"]], ["Never sweep between the seats twice. Sweep the shells one way only: {it}.", "座位中间别来回扫。瓜子壳只能往一个方向扫：{it}。"]],
+  daughter: [["What does she call from her window?", "她从窗口喊了什么？"], [["Come inside", "快进屋"], ["It is late", "天黑了"], ["Supper is ready", "吃饭了"]], ["I did not dare to go down to him. I only called from my window: {it}.", "我不敢下楼去找弟弟，只从窗口喊了一声：{it}。"]],
+  gatekeeper: [["How does he answer the knocking?", "听见敲门，他怎么应？"], [["Not at all", "一声不吭"], ["With a cough", "咳一声"], ["With one knock", "敲一下"]], ["If it knocks from inside, answer it as I do, and it will stop: {it}.", "要是里头有人敲门，照我这样应，它就不敲了：{it}。"]],
+  brother: [["Where does the echo come from?", "回声是从哪儿来的？"], [["The left side", "左边"], ["The middle", "正中间"], ["The right side", "右边"]], ["I have listened with my eyes shut. The echo always comes from the same seats: {it}.", "我闭上眼睛听过。回声总是从同一边的座位来：{it}。"]],
+  mother: [["What does she put beside the dish?", "她在小碟旁边放什么？"], [["A cup of tea", "一杯茶"], ["Chopsticks", "一双筷子"], ["A clean cloth", "一块手巾"]], ["One does not give a guest only seeds. I always put this beside the dish: {it}.", "待客不能光有瓜子。我总在小碟旁边再放一样：{it}。"]],
+  laundress: [["Where does she put the wet shells?", "她把湿瓜子壳放哪儿？"], [["Into the stove", "灶膛里"], ["Under a stone", "石头底下"], ["Behind the tub", "木盆后面"]], ["I will not leave these wet shells in his pocket. I put them here: {it}.", "湿瓜子壳不能留在小少爷兜里。我都放在这儿：{it}。"]]
+};

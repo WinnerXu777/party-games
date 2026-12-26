@@ -2,7 +2,7 @@
      node docs/manor-horror/sim/melon-seeds.js <tasks.js of the game>
    Change the texts here, never in the three files. A step is [errand of TASKS, English, Chinese]; the last one of a task is its last moment. */
 const fs = require("fs"), path = require("path"), out = path.join(__dirname, "../task-pool/");
-const { LAST, TASKS: ANSWERS, PAPERS } = require("./melon-seeds-last.js");
+const { LAST, TASKS: ANSWERS, PAPERS, PICKS } = require("./melon-seeds-last.js");
 const { TASKS } = require(path.resolve(process.argv[2])), T = (en, zh) => ({ en, zh });
 const VERB = { raise: "raise", still: "still", back: "back", stare: "stare", strike: "strike" };
 const story = {
@@ -155,6 +155,7 @@ ${TASK.map(t => `    ${("seeds_" + t.id + ":").padEnd(18)}{ begin: ${q(t.begin)}
   WORDS: {
 ${PAPERS.map(([, , en, zh], i) => `    paper_seeds_${i + 1}: ${W(T(en, zh))}`).join(",\n")},
 ${TASK.map(t => `    clue_seeds_${t.id}: ${W(t.clue)}, ${t.parts.map((p, i) => `story_seeds_${t.id}_${i + 1}: ${W(p[0])}`).join(", ")}, last_seeds_${t.id}: ${W(t.fin)}, last_seeds_${t.id}_no: ${W(t.not)},\n    ${t.parts.flatMap(([, ...s], i) => s.filter(x => x.length > 1).map((x, k) => `note_seeds_${t.id}_${i + 1}_${k + 1}: ${W(T(x[1], x[2]))}`)).join(", ")}, moment_seeds_${t.id}: ${W(t.last)}`).join(",\n")},
+${Object.entries(PICKS).map(([k, [a, l, t]]) => `    ask_seeds_${k}: ${JSON.stringify(a)}, ${l.map((x, i) => `pick_seeds_${k}_${i}: ${JSON.stringify(x)}`).join(", ")}, tip_seeds_${k}: ${JSON.stringify(t)}`).join(",\n")},
     plot_ask_seeds: ${W(story.question)}, plot_1_seeds: ${W(story.firstBell)}, plot_2_seeds: ${W(story.midnight)}, ${story.answer.map((a, i) => `plot_end${i ? i + 1 : ""}_seeds: ${W(a)}`).join(", ")}
   }
 };
@@ -164,4 +165,5 @@ const line = x => `${x.zh} / *${x.en}*`, md = [`# The melon seeds 每天少一�
 TASK.forEach((t, n) => { md.push(`## ${n + 1}. ${t.who.en} ${t.who.zh}\n\n${line(t.did)}\n\n- **Clue** at \`${t.begin}\` (${t.sound}): ${line(t.clue)}`); t.parts.forEach(([l, ...s], i) => { md.push(`\n**Chapter ${i + 1}.** ${line(l)}\n`); s.filter(x => x.length > 1).forEach(([k, en, zh]) => md.push(`- \`${k}\` (${TASKS[k].prop ? "hidden" : TASKS[k].steps[0]}): ${line(T(en, zh))}`)); });
   md.push(`- **Last moment, \`${t.parts[2][4][0]}\`:** ${line(t.last)}\n  - What happens: ${LAST[t.id].tells.join(" ")}${LAST[t.id].wants ? `\n  - Better, once it exists: ${LAST[t.id].wants}.` : ""}\n\nFinished: ${line(t.fin)}\n\nNot finished: ${line(t.not)}\n`); });
 md.push(`## Six papers\n\nOne after the other they tell the whole story.\n\n${PAPERS.map(([k, by, en, zh], i) => `${i + 1}. **${k}**, ${by}: ${zh} / *${en}*`).join("\n")}\n`);
+md.push(`## The choice before the last step\n\nWhich answer is right is drawn anew every night; the paper tells it.\n\n${TASK.map(t => { const [a, l, p] = PICKS[t.id]; return `- **${t.who.en}:** ${a[1]} ${l.map(x => x[1]).join(" / ")} · ${p[1]}<br>*${a[0]} ${l.map(x => x[0]).join(" / ")} · ${p[0]}*`; }).join("\n")}\n`);
 fs.writeFileSync(out + "melon_seeds.md", md.join("\n"));
