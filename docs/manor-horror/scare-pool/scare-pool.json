@@ -1,0 +1,357 @@
+[
+  {
+    "id": "hall.tidied_paper",
+    "room": "altar",
+    "kind": "quiet",
+    "at": "hall.paperHeap1",
+    "near": 3.5,
+    "turned": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "你背对火盆时，散落一地的纸钱堆悄无声息自己扫拢成整齐几堆。",
+    "en": "While your back is turned near the brazier, scattered heaps of spirit money sweep themselves into neat piles.",
+    "cues": [
+      {
+        "at": 200,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 400,
+        "set": "hall.paperHeap1",
+        "to": "1"
+      },
+      {
+        "at": 1100,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 1300,
+        "set": "hall.paperHeap2",
+        "to": "1"
+      },
+      {
+        "at": 2100,
+        "set": "hall.paperHeap3",
+        "to": "1"
+      },
+      {
+        "at": 2800,
+        "sound": "rustle",
+        "vel": 0.35
+      },
+      {
+        "at": 3000,
+        "set": "hall.paperHeap4",
+        "to": "1"
+      }
+    ]
+  },
+  {
+    "id": "hall.missing_bun",
+    "room": "altar",
+    "kind": "quiet",
+    "at": "hall.bun1",
+    "near": 3,
+    "turned": true,
+    "ms": 4000,
+    "after": "stay",
+    "zh": "刚转过身，供盘里最顶上那只白馒头悄无声息少了一个。",
+    "en": "The moment you look away from the offering dish, the top steamed bun quietly disappears.",
+    "cues": [
+      {
+        "at": 400,
+        "sound": "rustle",
+        "vel": 0.28
+      },
+      {
+        "at": 700,
+        "part": "hall.bun1",
+        "show": false
+      },
+      {
+        "at": 1400,
+        "part": "hall.bun2",
+        "move": [
+          0,
+          0,
+          -0.02
+        ],
+        "ms": 400
+      }
+    ]
+  },
+  {
+    "id": "hall.knelt_beside",
+    "room": "altar",
+    "kind": "quiet",
+    "at": "hall.cushion2",
+    "near": 3.5,
+    "look": true,
+    "ms": 6000,
+    "after": "stay",
+    "zh": "正望着拜垫，正中那只蒲团慢悠悠塌陷下去，像有双看不见的膝盖跪在你身旁。",
+    "en": "As you watch, the centre kneeling cushion sinks slowly as if invisible knees settled beside you.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 700,
+        "sound": "rustle",
+        "vel": 0.45
+      },
+      {
+        "at": 800,
+        "set": "hall.cushion2",
+        "to": "1",
+        "ms": 1400
+      },
+      {
+        "at": 2400,
+        "sound": "breath",
+        "vel": 0.3
+      }
+    ]
+  },
+  {
+    "id": "hall.register_opens",
+    "room": "altar",
+    "kind": "alone",
+    "at": "hall.register",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，合着的宗谱册子在背后沙沙翻开，像谁正翻找你的名字。",
+    "en": "On your phone alone, the shut clan register flips open behind you as if checking your name.",
+    "cues": [
+      {
+        "at": 400,
+        "sound": "rustle",
+        "vel": 0.5
+      },
+      {
+        "at": 600,
+        "set": "hall.register",
+        "to": "open"
+      },
+      {
+        "at": 1500,
+        "sound": "scrape",
+        "vel": 0.25
+      },
+      {
+        "at": 1700,
+        "part": "hall.inkBrush",
+        "turn": 0.25,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "hall.slashed_scroll",
+    "room": "court2",
+    "kind": "alone",
+    "at": "hall.portraitB",
+    "near": 4,
+    "turned": true,
+    "friend": true,
+    "ms": 5000,
+    "after": "stay",
+    "zh": "你回头再看，墙上那幅完好的先人挂轴竟被人划破，可朋友眼里它完好无损。",
+    "en": "When you turn back, the middle ancestor scroll hangs slashed open—though your friend still sees it whole.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "rustle",
+        "vel": 0.55
+      },
+      {
+        "at": 500,
+        "set": "hall.portraitB",
+        "to": "broken"
+      },
+      {
+        "at": 1200,
+        "lantern": 0.35,
+        "ms": 600
+      }
+    ]
+  },
+  {
+    "id": "hall.dead_lantern_lights",
+    "room": "behind",
+    "kind": "alone",
+    "at": "hall.lanternE",
+    "near": 4,
+    "look": true,
+    "ms": 6500,
+    "after": "home",
+    "zh": "熄着的东灯笼自己亮起微光，后廊帷幔客气地撩开一角等你往里走。",
+    "en": "The unlit east lantern glows faintly on its own while the passage curtain ties itself back politely.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "puff",
+        "vel": 0.45
+      },
+      {
+        "at": 500,
+        "set": "hall.lanternE",
+        "to": "lit"
+      },
+      {
+        "at": 1400,
+        "sound": "rustle",
+        "vel": 0.4
+      },
+      {
+        "at": 1500,
+        "set": "hall.curtainE",
+        "to": "open"
+      },
+      {
+        "at": 5200,
+        "set": "hall.curtainE",
+        "to": "shut"
+      },
+      {
+        "at": 5500,
+        "set": "hall.lanternE",
+        "to": "out"
+      }
+    ]
+  },
+  {
+    "id": "hall.vase_shatters",
+    "room": "altar",
+    "kind": "loud",
+    "at": "hall.vaseW",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "供桌西侧瓷瓶在你身后哗啦炸碎，枯枝散落满台。",
+    "en": "Behind you, the west altar vase shatters violently and its dry branches drop across the table.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 500,
+        "set": "hall.vaseW",
+        "to": "broken"
+      },
+      {
+        "at": 500,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 540,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 600,
+        "lantern": 0.25,
+        "ms": 700
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "hall.vaseW",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.45
+      },
+      {
+        "at": 700,
+        "lantern": 0.35,
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "hall.sash_drops",
+    "room": "behind",
+    "kind": "loud",
+    "at": "hall.sash",
+    "near": 4,
+    "look": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "头顶横梁上的素白供幡猛地挣脱垂落，啪地摔平在你身前石板上。",
+    "en": "Overhead behind the altar, the ceremonial beam sash tears loose and whips flat onto the stone ahead.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 500,
+        "sound": "rustle",
+        "vel": 1.1
+      },
+      {
+        "at": 650,
+        "set": "hall.sash",
+        "to": "1"
+      },
+      {
+        "at": 680,
+        "sound": "clap",
+        "vel": 1
+      },
+      {
+        "at": 700,
+        "sound": "fright",
+        "vel": 0.65
+      },
+      {
+        "at": 750,
+        "lantern": 0.2,
+        "ms": 800
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "sound": "rustle",
+        "vel": 0.5
+      },
+      {
+        "at": 800,
+        "set": "hall.sash",
+        "to": "1"
+      },
+      {
+        "at": 850,
+        "lantern": 0.35,
+        "ms": 700
+      }
+    ]
+  }
+]
