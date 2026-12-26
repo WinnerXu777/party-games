@@ -15,12 +15,12 @@ function ground() {
   const floor = (x, y) => { let z = 0; for (const h of W.heights) { const r = h.rect; if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) z = h.ramp ? lerp(h.z0, h.z1, Math.min(1, Math.max(0, (y - h.y0) / (h.y1 - h.y0)))) : h.z; } return z; };
   const solid = (x, y) => !W.walkable.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) || W.colliders.some(c => (c.t === "c" ? Math.hypot(x - c.x, y - c.y) < c.r : x > Math.min(c.x0, c.x1) && x < Math.max(c.x0, c.x1) && y > Math.min(c.y0, c.y1) && y < Math.max(c.y0, c.y1)));
   const near = (x, y, u, v) => { const r = 0.14 / 0.8; for (let k = 0.3; k < 1 + r; k += 0.1) if (solid(lerp(x, u, k), lerp(y, v, k))) return Math.max(0.24, Math.min(1, k - 0.1 - r)); return 1; };      // clear() of handLantern in main.js: how much nearer your own lantern is drawn
-  return { W, free, floor, near };
+  return { W, free, floor, near, solid };
 }
 
 /* ---- one quarter of the ground */
-function scan({ tri, info, soft, part, parts }) {
-  const T = new Float32Array(tri), I = new Uint16Array(info), S = new Uint8Array(soft), { W, free, floor, near } = ground(), n = I.length / 3, cells = new Map(), key = (i, j) => (i + 1000) * 4096 + j + 1000, box = new Float32Array(n * 6);
+async function scan({ tri, info, soft, part, parts }) {
+  const T = new Float32Array(tri), I = new Uint16Array(info), S = new Uint8Array(soft), { W, free, floor, near, solid } = ground(), n = I.length / 3, cells = new Map(), key = (i, j) => (i + 1000) * 4096 + j + 1000, box = new Float32Array(n * 6);
   const xs = W.walkable.flatMap(r => [r[0], r[2]]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...W.walkable.map(r => r[1])), y1 = Math.max(...W.walkable.map(r => r[3])), points = [];
   for (let i = 0, k = 0; x0 + i * G <= x1; i++) for (let j = 0; y0 + j * G <= y1; j++) { const x = x0 + i * G, y = y0 + j * G; if (free(x, y) && Math.floor(k++ / 200) % parts === part) points.push([x, y]); }
   const need = new Set(); for (const [x, y] of points) for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) need.add(key(Math.floor(x / CELL) + i, Math.floor(y / CELL) + j));
@@ -32,17 +32,17 @@ function scan({ tri, info, soft, part, parts }) {
     for (let i = Math.floor(lo[0] / CELL); i <= Math.floor(hi[0] / CELL); i++) for (let j = Math.floor(lo[1] / CELL); j <= Math.floor(hi[1] / CELL); j++) for (const t of cells.get(key(i, j)) || []) {
       const q = t * 6; if (done.has(t) || S[t] || box[q] > hi[0] || box[q + 1] < lo[0] || box[q + 2] > hi[1] || box[q + 3] < lo[1] || box[q + 4] > hi[2] || box[q + 5] < lo[2]) continue; done.add(t); const p = corner(t, 0), u = corner(t, 1).map((v, i) => v - p[i]), w = corner(t, 2).map((v, i) => v - p[i]), X = (m, n) => [m[1] * n[2] - m[2] * n[1], m[2] * n[0] - m[0] * n[2], m[0] * n[1] - m[1] * n[0]], D = (m, n) => m[0] * n[0] + m[1] * n[1] + m[2] * n[2], h = X(d, w), e = D(u, h); if (Math.abs(e) < 1e-12) continue; const s = a.map((v, i) => v - p[i]), g = D(s, h) / e; if (g < 0 || g > 1) continue; const c = X(s, u), v = D(d, c) / e, k = D(w, c) / e; if (v >= 0 && g + v <= 1 && k >= 0 && k <= 1) return true; }
     return false; };
-  const out = [], lamps = { looks: 0, own: 0, friend: 0 }; let tick = 0;
+  const { choose, reach, WAYS } = await import("../games/toomany/src/hold.js"), out = [], lamps = { looks: 0, own: 0, friend: 0 }; let tick = 0;
   for (const [x, y] of points) {
     const z = floor(x, y), h = { x, y, body: 9, eye: 9, id: 0 }, done = new Set(), I0 = Math.floor((x - 0.45) / CELL), J0 = Math.floor((y - 0.45) / CELL); let hard = 9;
     for (let i = I0; i <= Math.floor((x + 0.45) / CELL); i++) for (let j = J0; j <= Math.floor((y + 0.45) / CELL); j++) for (const t of cells.get(key(i, j)) || []) {
       const q = t * 6; if (box[q + 5] < z + LOW || box[q + 4] > z + TOP || box[q] > x + 0.4 || box[q + 1] < x - 0.4 || box[q + 2] > y + 0.4 || box[q + 3] < y - 0.4 || done.has(t)) continue; done.add(t); const P = [corner(t, 0), corner(t, 1), corner(t, 2)], Q = cut(cut(P, z + LOW, 1), z + TOP, -1); if (Q.length < 2) continue; const d = away(Q, x, y); if (d < h.body) { h.body = d; h.id = I[t * 3 + 1] || -1 - I[t * 3]; } if (!S[t] && d < hard) hard = d; if (d >= h.eye || box[q + 5] < z + EYES[0] || box[q + 4] > z + EYES[1]) continue; const E = cut(cut(P, z + EYES[0], 1), z + EYES[1], -1); if (E.length > 1) h.eye = Math.min(h.eye, away(E, x, y)); }
     h.hard = hard; out.push([h.x, h.y, h.body, h.eye, h.id, h.hard]);
-    if (tick++ % 12 === 0) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, s = Math.sin(a), c = Math.cos(a), to = (r, f, up) => [x + c * r + s * f, y - s * r + c * f, z + up]; lamps.looks++; { const e = [x, y, z + 1.65], q = to(0.22, 0.88, 1.10), m = near(x, y, q[0], q[1]); if (crosses(e, q.map((v, i) => lerp(e[i], v, m)))) lamps.own++; } if (crosses([x, y, z + 1.1], to(0.26, 0.90, 1.0))) lamps.friend++; }      // where main.js holds your own lantern, and people.js that of a friend
+    if (tick++ % 12 === 0) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, s = Math.sin(a), c = Math.cos(a), to = (r, f, up) => [x + c * r + s * f, y - s * r + c * f, z + up]; lamps.looks++; { const e = [x, y, z + 1.65], q = to(0.22, 0.88, 1.10), m = near(x, y, q[0], q[1]); if (crosses(e, q.map((v, i) => lerp(e[i], v, m)))) lamps.own++; } { const { hand, lantern } = reach(WAYS[choose(solid, x, y, a)]), h = to(...hand, 1.1); if (crosses([x, y, z + 1.1], h) || crosses(h, to(...lantern, 1.0))) lamps.friend++; } }      // where main.js holds your own lantern, and people.js that of a friend
   }
   return { out, lamps };
 }
-if (!isMainThread) { parentPort.postMessage(scan(workerData)); return; }
+if (!isMainThread) { scan(workerData).then(r => parentPort.postMessage(r)); return; }
 
 /* ---- the shapes, out of the running game */
 async function shapes() {
@@ -69,7 +69,7 @@ function circles(points, clear) {
 
 (async () => {
   const t0 = Date.now(), { tri, info, ids } = await shapes(), n = info.length / 3, soft = new Uint8Array(new SharedArrayBuffer(n)), share = a => { const s = new SharedArrayBuffer(a.byteLength); new a.constructor(s).set(a); return s; }, name = id => (id > 0 ? ids[id - 1] : `room ${(-1 - id) >> 8} material ${(-1 - id) & 255}`); for (let t = 0; t < n; t++) { const id = info[t * 3 + 1] && ids[info[t * 3 + 1] - 1]; if (id) soft[t] = PARTING.test(id) ? 2 : SOFT.test(id) ? 1 : 0; }
-  const data = { tri: share(tri), info: share(info), soft: soft.buffer, parts: 4 }, got = await Promise.all([0, 1, 2, 3].map(part => new Promise((yes, no) => { const w = new Worker(__filename, { workerData: { ...data, part } }); w.on("message", yes); w.on("error", no); })));
+  const data = { tri: share(tri), info: share(info), soft: soft.buffer, parts: 4 }, got = await Promise.all([0, 1, 2, 3].map(part => new Promise((yes, no) => { const w = new Worker(__filename, { workerData: { ...data, part }, execArgv: ["--no-warnings"] }); w.on("message", yes); w.on("error", no); })));
   const points = got.flatMap(g => g.out).map(([x, y, body, eye, id, hard]) => ({ x, y, body, eye, id, hard })), sum = k => got.reduce((s, g) => s + g.lamps[k], 0), bad = points.filter(h => h.body < NEAR), pct = (a, b) => (100 * a / b).toFixed(1) + "%";
   const spots = list => { const K = (x, y) => Math.round(x * 10) + "," + Math.round(y * 10), all = new Map(list.map(h => [K(h.x, h.y), h])), seen = new Set(), out = []; for (const h of list) { if (seen.has(h)) continue; const c = [], q = [h]; seen.add(h); while (q.length) { const a = q.pop(); c.push(a); for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) { const b = all.get(K(a.x + i * G, a.y + j * G)); if (b && !seen.has(b)) { seen.add(b); q.push(b); } } } out.push(c); } return out.sort((a, b) => b.length - a.length); }, S = spots(bad);
   console.log(`${points.length} places to stand. Inside something: ${bad.length} (${pct(bad.length, points.length)}) in ${S.length} spots; with the eyes in it: ${points.filter(h => h.eye < NEAR).length}, in ${spots(points.filter(h => h.eye < NEAR)).length} spots`);
