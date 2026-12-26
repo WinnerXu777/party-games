@@ -2,6 +2,24 @@
 
 26 December 2026, from Winner's side (round five, B4). Three small changes that make "do I go to them?" a real question, and what was tried and left out. About 11,000 whole nights with the game's own rules (da68072), `sim/helping.js`. **Winner has decided (26 December): 1 and 2 are built, 3 is still open.**
 
+## Checked again in the longer night
+
+Changes 1 and 2 are built (71541bc). `sim/helping.js` now runs the game as it is, with and without the quick step, 180 nights for each number:
+
+| Players | 2 | 3 | 4 | 6 | 8 |
+| --- | --- | --- | --- | --- | --- |
+| Nearly always comes: finished without / with the quick step | 85 / 87 | 78 / 79 | 63 / 69 | 58 / 80 | 44 / 63 |
+| Never comes: finished, with it | 83 | 88 | 82 | 87 | 86 |
+| Humans home, with it | 76 | 80 | 79 | 79 | 80 |
+| Converted home, with it | 41 | 45 | 52 | 47 | 43 |
+| Minutes without / with | 14.5 / 13.3 | 14.2 / 13.3 | 13.4 / 12.5 | 13.7 / 12.6 | 13.6 / 12.8 |
+
+**The longer night made helping more expensive, and the quick step matters more than before.** With six players it wins back most of what helping costs. With eight, somebody who runs to nearly every call still finishes only 63 of 100 tasks. That is one person answering almost everybody, so it is a real choice and not a fault. If a test evening shows that nobody comes any more, the next thing to turn is how many calls one person hears, not the reward.
+
+Two players are fine: the converted are not pushed down as feared (41 of 100, 81 cases). One watched player can be off by about 7, the converted by about 7 to 11.
+
+Everything below belongs to the shorter night before that, da68072.
+
 ## The answer first
 
 **Today helping is a gift that costs the helper.** In the simulation somebody who nearly always comes when a friend calls finishes their own task less often than somebody who never comes:
@@ -74,5 +92,7 @@ Somebody alone at a quiet step calls every second time. Two of the players are f
 400 nights for each number in the tables (150 for what was left out). Humans can be off by 3, converted by 6 to 10, one watched player by 5.
 
 ```
-node docs/manor-horror/sim/helping.js <folder with the game branch> 200 6 gift
+node docs/manor-horror/sim/helping.js <folder with the game branch> 180 6 with
 ```
+
+The script that made the tables of the shorter night is the version in ef40238.
