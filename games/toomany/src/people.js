@@ -53,7 +53,7 @@ export function figure(slot) {
   const sc = new THREE.Scene(), g = new THREE.Group(), at = V(); sc.userData.casts = true; sc.add(g); let A = null, L = null, dyed = null, loose = null;
   const tag = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: true, depthWrite: false })); tag.scale.set(0.86, 0.27, 1); tag.position.y = 2.14; tag.renderOrder = 6; g.add(tag);
   const paint = () => { if (!A || !dyed) return; A.dye.set(dyed); L.tassel.uniforms.c.value.copy(A.dye); };
-  const gait = new Gait(0), fly = { at: null, v: V(), a: V(), x: 0, z: 0, vx: 0, vz: 0 }, tip = V(), now = V(); let anew = true, mine = [NaN, NaN];
+  const gait = new Gait(0), fly = { at: null, v: V(), a: V(), x: 0, z: 0, vx: 0, vz: 0 }, tip = V(), now = V(); let anew = true, placed = -9, mine = [NaN, NaN];      // placed: when it was last put somewhere instead of walking there
   const f = { sc, g, on: false, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, z: 0, up: 0, tup: 0, lit: true, walk: 0, stride: 0, name: '', color: '', slot, bow: 0, fresh: true, flicker: true, tag, blow: 0, breath: 0.25,
     /* for its shadow (actors.js) */ body: null, shade: null, stale: false, dist: 5, middle: V(), reach: 1.0,
     /* color: the color of the cloth itself. Without a name nothing is written over the head. hat: 'feathers', 'wings' (CROWNS in actors.js) or nothing */
@@ -62,8 +62,8 @@ export function figure(slot) {
     move(x, y, a) { f.tx = x; f.ty = y; f.ta = a; if (f.fresh || Math.hypot(x - f.x, y - f.y) > 6) { f.x = x; f.y = y; f.a = a; f.fresh = false; anew = true; } },
     /* follow the last place we heard of, about a fifth of a second behind, without a jerk; returns true when a foot comes down. free(x, y): where somebody can stand. Given, nobody cuts a corner through a table */
     free: null, vx: 0, vy: 0, va: 0, gait,
-    step(dt, t, floorZ, eye) {
-      if (anew) { gait.seed = Math.random() * 10; gait.reset(f.x, f.y, f.a, floorZ); fly.at = null; f.vx = f.vy = f.va = 0; anew = false; } else if (f.x !== mine[0] || f.y !== mine[1]) f.vx = f.vy = 0;      // somebody has put it there by hand
+    step(dt, t, floorZ, eye) {                                                     // whoever appears stands in a new way; whoever is put somewhere in every frame (caught.js) keeps it, or it would tremble
+      if (anew) { if (Math.abs(t - placed) > 0.2) gait.seed = Math.random() * 10; placed = t; gait.reset(f.x, f.y, f.a, floorZ); fly.at = null; f.vx = f.vy = f.va = 0; anew = false; } else if (f.x !== mine[0] || f.y !== mine[1]) f.vx = f.vy = 0;      // somebody has put it there by hand
       const px = f.x, py = f.y, to = (x, v, goal, w) => { const A = x - goal, B = v + w * A, k = Math.exp(-w * dt); return [goal + (A + B * dt) * k, (B - w * (A + B * dt)) * k]; }; [f.x, f.vx] = to(f.x, f.vx, f.tx, 9.5); [f.y, f.vy] = to(f.y, f.vy, f.ty, 9.5); [f.a, f.va] = to(f.a, f.va, f.a + wrap(f.ta - f.a), 10); f.a = wrap(f.a);
       if (f.free && !f.free(f.x, f.y) && f.free(f.tx, f.ty) && f.free(px, py)) { if (f.free(f.x, py)) { f.y = py; f.vy = 0; } else if (f.free(px, f.y)) { f.x = px; f.vx = 0; } else { const l = Math.hypot(f.tx - px, f.ty - py) || 1, d = Math.min(l, Math.hypot(f.x - px, f.y - py)), x = px + (f.tx - px) / l * d, y = py + (f.ty - py) / l * d; if (f.free(x, y)) { f.x = x; f.y = y; } else { f.x = px; f.y = py; } f.vx = f.vy = 0; } }
       mine = [f.x, f.y]; f.up += (f.tup - f.up) * (1 - Math.exp(-dt / 0.13)); f.stride += Math.hypot(f.x - px, f.y - py); gait.step(dt, f.x, f.y, f.a, floorZ); f.walk = clamp(gait.speed / 1.4, 0, 1); f.z = floorZ(f.x, f.y); f.blow += (f.walk - f.blow) * Math.min(1, dt * 2.5);
@@ -79,7 +79,7 @@ export function figure(slot) {
       const s2 = clamp(e / 4.5, 0.55, 1.9); tag.scale.set(0.86 * s2, 0.27 * s2, 1); tag.position.y = 2.02 + 0.13 * s2; tag.material.opacity = f.tagged === false ? 0 : clamp((13 - e) / 4, 0, 1) * (f.lit ? 0.95 : 0.35);
       return gait.fell;
     },
-    hide() { f.on = false; f.fresh = true; LIGHT.lamp.value[slot].w = 0; },
+    hide() { f.on = false; f.fresh = true; placed = -9; LIGHT.lamp.value[slot].w = 0; },
     /* The head comes off (endings.js). k: 0 to 1, how far it has fallen; bare: only what is left standing, without the color of the sash and the name */
     unmask(k, bare) {
       f.tagged = bare ? false : undefined; if (!A || !k && !loose) return; if (!loose) loose = sever(A, g); const { near } = A.body; loose.cut(k > 0); loose.stump.visible = k > 0;
