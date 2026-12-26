@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Party Games room server: lets friends play the same game from their own phones.
 
-   Zero dependencies (Node 18+). Run:  node server/server.js            (PORT, ALLOWED_ORIGIN, NOINDEX=1 optional)
+   Zero dependencies (Node 18+). Run:  node server/server.js            (PORT, ALLOWED_ORIGIN, NOINDEX=1, LOG_REQUESTS=1 optional)
    It does two jobs, so one small host is enough:
      1. a JSON + Server-Sent-Events API under /api  (rooms, seats, moves)
      2. serves the static site from the repo root   (so http://localhost:8787 is the whole thing)
@@ -552,9 +552,20 @@ function serveStatic(req, res, u) {
 Arcade.init({ rooms, now, rng, getRoom, seatOf, bad, HttpError, applyAct });
 Where.init({ rooms, now, rng, getRoom, seatOf, bad, HttpError, applyAct, send });
 Table.init({ rooms, now, getRoom, seatOf, bad, applyAct, broadcast, bump, send });
+/* LOG_REQUESTS=1, for finding out where a phone stopped loading: one line when a request comes in and one when its answer is through (or cut off).
+   Phones are told apart by a short code that changes with every restart. Never logged: addresses, the query (it can hold a player's token), bodies, positions. */
+const LOG_SALT = crypto.randomBytes(16);
+function logRequest(req, res, u) {
+  if (/^\/api\/(health|rooms\/[^/]+\/(where|arcade))$/.test(u.pathname)) return;
+  const phone = crypto.createHmac("sha256", LOG_SALT).update(clientAddress(req) + "|" + (req.headers["user-agent"] || "")).digest("hex").slice(0, 4);
+  const line = word => console.log("req", phone, word, req.method, u.pathname.replace(/[^\w./-]/g, "?").slice(0, 160), word === "in" ? "" : res.statusCode), t = now();
+  line("in");
+  res.on("close", () => line((res.writableFinished ? "done " : "cut ") + (now() - t) + "ms"));
+}
 const server = http.createServer((req, res) => {
   if (process.env.NOINDEX === "1") res.setHeader("X-Robots-Tag", "noindex, nofollow");      // a private test site: search engines should not list it
   const u = url.parse(req.url, true);
+  if (process.env.LOG_REQUESTS === "1") logRequest(req, res, u);
   if (u.pathname.startsWith("/api/")) return handleApi(req, res, u);
   serveStatic(req, res, u);
 });
