@@ -19,6 +19,7 @@ A co-op horror escape room for 2 to 4 friends, each on their own phone, inside t
 | [living-quarters.md](living-quarters.md) | **The plan** for the family house: living room, bedrooms, servants. Ready to model |
 | [new-rooms.md](new-rooms.md) | Rooms that are free to model, for a friend with their own Claude |
 | [objects.md](objects.md) | What can be touched, and how a room says so |
+| [computer-players.md](computer-players.md) | **A design for the next phase:** computer players in three levels. Nothing built |
 | [computer-version.md](computer-version.md) | Ideas too big for phones: the open manor on a computer |
 | [two-houses.md](two-houses.md) | **Two Houses 阴阳宅**, the next game or an expansion |
 | [scenes.md](scenes.md) | What the 3D scenes can and cannot do. Read this before inventing a scare |

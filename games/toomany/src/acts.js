@@ -45,7 +45,7 @@ export function search(s, who, label = '', shown = 0) {
   }, over: shown > 0 ? k => { const [a, b] = SX.You; k.globalAlpha = clamp(shown); k.font = '600 46px "Crimson Pro","Noto Serif SC",serif'; k.textAlign = 'center'; k.fillStyle = '#0d3a22'; k.fillText(label, lerp(a, b, clamp((s - 22) / 1)), GROUND - 408); } : null };
 }
 
-/* It walks while nobody looks, takes one of them and wears the face, 8.5 to 17.3; four walk out through the gate, to 22.75; then it looks at you, to 25.45. names: [[name, x, y, size, second], ...] written in blood */
+/* It walks while nobody looks, takes one of them and wears the face, 8.5 to 17.3; four walk out through the gate, to 22.75; then it looks at you, to 25.45. names: [[words, x, y, size, second], ...] written in blood */
 const LAMP = s => start(s) * (1 - 0.45 * ss(13, 14.4, s) * (1 - ss(17.2, 17.6, s))) * (s > 17.05 && s < 17.6 ? [0.1, 1, 0.05, 0.8, 0.02, 1][Math.floor((s - 17.05) * 11)] ?? 1 : 1) * (s > 22.4 && s < 22.8 ? 0.25 : 1) * (1 - ss(25.25, 25.45, s)), HOPS = [8.75, 9.3, 9.85, 12.3, 12.75, 13.2];
 export function hunt(s, who, names) {
   const lamp = LAMP(s), red = 0.55 * ss(14.95, 15.05, s) * (1 - ss(15.4, 17.2, s)) + 0.9 * ss(22.6, 22.9, s), x0 = { You: 612, Bo: 462, Ann: 260, Cy: 110 }, x1 = { You: 880, Bo: 730, Ann: 575, Cy: 410 };
@@ -65,5 +65,5 @@ const walkOut = (s, who) => k => {
   const v = 172, drop = (1 - ss(17.7, 18.1, s)) * -760, st = { You: 540, Bo: 385, Ann: 230, Cy: 75 }, go = s - 17.95, lamps = ['You', 'Bo', 'Ann', 'Cy'].map((n, i) => ({ lit: s > 17.95 + (800 - st[n]) / v, green: i === 3 })); k.save(); k.beginPath(); k.rect(-200, -200, 1072, 1400); k.clip();
   ['You', 'Bo', 'Ann', 'Cy'].forEach(n => { const x = st[n] + Math.max(0, go) * v; if (x < 1000) guest(k, who[n], { x, walk: x / 24, amp: go > 0 ? 1 : 0, green: n === 'Cy' && s > 20.8 }); }); k.restore(); P.gateway(k, { x: 800, drop: drop + 900 * ss(22.5, 22.9, s) ** 2, lamps });
 };
-/* where the names stand, the one who reads it last and largest; long names are written smaller */
-export function inBlood(mine, others) { const at = [[190, 190], [810, 180], [170, 520]], w = t => [...t].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 1 : 0.52), 0), size = (t, max, room) => Math.min(max, room / Math.max(0.5, w(t))); return others.slice(0, 3).map((n, i) => [n, ...at[i], size(n, 140, 330), 23.15 + i * 0.35]).concat([[mine, 800, 560, size(mine, 190, 360), 24.2]]); }
+/* the question over the face at the end. Once it was the names of the players, but a first-time player took the name of a friend for an accusation */
+export function inBlood(text) { const wide = [...text].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 1 : 0.52), 0); return [[text, 500, 158, Math.min(150, 800 / Math.max(0.5, wide)), 23.6]]; }

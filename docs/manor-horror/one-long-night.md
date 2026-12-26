@@ -184,6 +184,8 @@ Two people played 28 minutes on real phones. What changed:
 - **Fewer scares.** The face comes at most once in four minutes for one person, and the wind and a friend's breath mostly only put out the lantern. Before, it came about ten times a night.
 - **Five fires relight a lantern** (`FLAMES` in `tasks.js`): the incense burner in the courtyard, the coals in the living room, the brazier in the Ancestral Hall, and one each in the Counting House and the grotto. Walk up with a dark lantern and hold the button for five seconds. The map marks them while yours is out.
 - From four players on the opening says that more than one may be converted.
+- **The phone can be held sideways** (Winner's question, 26 December). The angle of the view changes when the phone is turned, also in the middle of the night, except while a scene has the camera: then right after it. On a low, wide screen the notebook, papers and settings use the whole height, the guest book has two columns, and everything keeps clear of the camera on both sides. `--left` and `--right` in `index.html` hold that room. Upright nothing has moved.
+- **Clearer words,** after a first-time player tried it: the opening ends with "Which one?" in blood in place of the players' names, the help says that any of the ten tasks will do, and the line at the top says "First, find ..." while the story already speaks of a later thing.
 
 ## Tried in the simulation
 
