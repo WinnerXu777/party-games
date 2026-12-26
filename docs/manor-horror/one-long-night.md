@@ -42,7 +42,7 @@ No points, no percentages, nothing to compare.
 
 ## Sabotage leaves evidence
 
-Breaking or undoing something takes one press, so that they dare to do it. For 45 seconds the place then shows:
+Breaking or undoing something takes one press, so that they dare to do it. For 30 seconds the place then shows:
 
 | What | Who notices |
 | --- | --- |
@@ -84,11 +84,20 @@ test-engine.js compares every possible choice of 2 and 3 players, and 20,000 of 
 
 ## Tried in the simulation
 
-`sim/long-night.js`, on the real rules and the real ground of the manor, 100 nights each:
+`sim/long-night.js`, on the real rules and the real ground of the manor:
 
-(The final numbers are being run: about 80 of 100 humans and 45 to 60 of 100 converted players get home.)
+| Players | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Humans who get home, of 100 | 71 | 81 | 76 | 81 | 79 | 83 | 82 |
+| Converted who get home, of 100 | 46 | 44 | 58 | 45 | 54 | 46 | 56 |
+| Converted who do no harm at all | 49 | 48 | 50 | 39 | 50 | 47 | 46 |
+| First night ever: humans | 76 | 74 | 75 | 77 | 81 | 77 | 85 |
+| First night ever: converted | 37 | 49 | 55 | 56 | 53 | 57 | 53 |
+| Minutes | 9.8 | 9.8 | 9.1 | 8.9 | 8.7 | 8.7 | 8.5 |
 
-The trials are a guess: 90, 85, 60, 35 and 15 of 100 are meant to pass the easiest, the easy, the lone, the converted player's and the hardest one. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. `sim/verdict.js` has the first, simpler trial of these rules.
+(200 nights for each number, 100 for the first night ever. A number can be off by about 6 either way for the converted players.) In all groups the converted get home clearly less often. From 4 to 8 players sabotage pays on average: about 52 of 100 with it, 46 without. With 2 and 3 players it makes no difference that can be seen.
+
+The trials are a guess: 90, 85, 60, 35 (25 from 4 players on) and 15 of 100 are meant to pass the easiest, the easy, the lone, the converted player's and the hardest one. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. `sim/verdict.js` has the first, simpler trial of these rules.
 
 ## Still open
 

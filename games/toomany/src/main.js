@@ -385,7 +385,7 @@ function enter(p, first) {                                                      
   if (was === 'tale' && film) film.leave();
   if (p === 'search' && me !== null && was !== 'search') { const s = T('tonightYou', { who: wearName(me) }), at = () => (scene || film ? setTimeout(at, 500) : phase === 'search' && say(s, 6000)); setTimeout(at, 1200); }
   if (p === 'home') { if (scene) endScene(); door.shut = true; gate.to = gate.open = 0; if (was) { say(T('gate_bell'), 6000); sound.bell({ x: 0, y: -11 }, 2); sound.gong({ x: 0, y: -11 }, 1.6); setTimeout(() => sound.gong({ x: 0, y: -11 }, 1.2), 1600); } drawList(); }
-  body.classList.toggle('choosing', p === 'choice'); body.classList.toggle('fate', p === 'fall'); if (p === 'choice') { if (scene) endScene(); gather(); } if (p === 'fall') rise(first || !was); if (p === 'over') { if (scene) endScene(); theEnd(first || !was); }
+  body.classList.toggle('choosing', p === 'choice'); body.classList.toggle('crowd', v.names.length > 4); body.classList.toggle('fate', p === 'fall'); if (p === 'choice') { if (scene) endScene(); gather(); } if (p === 'fall') rise(first || !was); if (p === 'over') { if (scene) endScene(); theEnd(first || !was); }
 }
 function refresh(events, first) {
   pv = v; v = game.view(); me = game.watching ? null : game.me; crew = v.names.map((_, i) => ({ color: wear(i).ui, cloth: wear(i).cloth })); soft = v.options.scares === 'soft';

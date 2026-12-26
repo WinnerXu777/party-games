@@ -32,8 +32,8 @@
      work: a quiet step beside a friend's light, and `alone` times as long without. breaks: how many things may be broken or undone in one night. dark: when every lantern is out, one glows again */
   const NIGHT = { tale: [FILM.long, FILM.short, FILM.short], work: 9000, alone: 2, breaks: { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 5, 8: 6 }, light: 3.6, raised: 5.2, laden: 2.3, sight: 14, gather: 45000, relight: 45000, dark: 8000, wind: [60000, 95000] };
   /* The gate, "trust or mistrust" (docs/manor-horror/one-long-night.md). settle: everybody takes their place; choose: how long they have; locked: what is left once all have chosen; fall: what each phone shows of its own choice.
-     Then the ghost stands beside whoever has to face it: best, easy, alone, cold, hard: for how long (meant for about 90, 85, 60, 35 and 15 of 100; the page makes the longer ones harder too), grace: before it listens */
-  const GATE = { settle: 3000, choose: 30000, locked: 3000, fall: 9000, best: 3000, easy: 3500, alone: 5500, cold: 8000, hard: 11000, grace: 1500, after: 1200 };
+     Then the ghost stands beside whoever has to face it: best, easy, alone, cold, colder, hard: for how long (meant for about 90, 85, 60, 35, 25 and 15 of 100; colder: cold from 4 players on, so that hiding without sabotage is not the best way; the page makes the longer ones harder too), grace: before it listens */
+  const GATE = { settle: 3000, choose: 30000, locked: 3000, fall: 9000, best: 3000, easy: 3500, alone: 5500, cold: 8000, colder: 9500, hard: 11000, grace: 1500, after: 1200 };
   /* how it ends for somebody, and the trial that goes with it. home: none, they are out; lost: none, they stay. It is colder for a converted player who has nobody (apart) than for a human who goes alone: nobody should wish to be caught (Winner, 25 December) */
   const ENDS = { together: "easy", right: "best", ally: "easy", alone: "alone", late: "alone", apart: "cold", wrong: "hard", spotted: "hard", tasks: "home", fooled: "lost" };
   /* The ghost: it comes for whoever is most alone, and walks only while nobody looks at it. A look holds it for a few seconds; then it is gone, and comes from somewhere else. */
@@ -44,7 +44,7 @@
   const HARM = { blow: 35000, blowReach: 2.6, wipe: 60000, call: 65000, calls: 8000, lies: 3, lie: 15000, noise: 3500, burn: 40000, scent: 5, house: 0.3 }, STOKE = 15000;
   /* What sabotage leaves behind. ms: how long; walk: wet footprints of the first moments after it, seen from `far`; hear: how near one must be to hear something break in a closet;
      from: with so many players a thread in their color, or a bit of their headdress, lies there as well: never both, never one that fits a single person. It shows in the light of a lantern, from `close` */
-  const TRACE = { ms: 45000, walk: 4000, far: 8, hear: 10, heard: 2500, from: 5, close: 5 };
+  const TRACE = { ms: 30000, walk: 4000, far: 8, hear: 10, heard: 2500, from: 5, close: 5 };
   /* When somebody else is no longer human either, the converted are told so, but not at once and never who */
   const KIN = [40000, 50000];
   /* Asking for help: how long the place stays on everybody's map, and how long before the same person can ask again. */
@@ -144,7 +144,7 @@
     return haunted.map((evil, i) => { if (!present.includes(i)) return null; const c = at(i); if (evil) return word(i) < 0 ? "spotted" : undone >= bad.length ? "tasks" : c && c.trust && haunted[c.seat] ? "ally" : "apart"; if (!ready[i]) return "late"; return !c ? "alone" : c.trust ? (haunted[c.seat] ? "fooled" : "together") : haunted[c.seat] ? "right" : "wrong"; });
   }
   function fall(s, events) {
-    const a = here(s); s.how = outcome(a, s.haunted, s.tasks.map(finished), s.choice); s.trial = s.how.map(h => (h && GATE[ENDS[h]]) || 0); s.fates = s.how.map(h => (!h ? null : ENDS[h] === "home" ? "leaves" : ENDS[h] === "lost" ? "stays" : "ghost"));
+    const a = here(s); s.how = outcome(a, s.haunted, s.tasks.map(finished), s.choice); s.trial = s.how.map(h => (h && GATE[h === "apart" && s.n > 3 ? "colder" : ENDS[h]]) || 0); s.fates = s.how.map(h => (!h ? null : ENDS[h] === "home" ? "leaves" : ENDS[h] === "lost" ? "stays" : "ghost"));
     a.forEach(i => { const c = s.choice[i]; if (s.how[i] === "late") tell(s, "late", i); else if (!c || c.seat < 0) tell(s, "run", i); else tell(s, c.trust ? "trust" : "mistrust", c.seat, i); }); a.forEach(i => { if (["spotted", "tasks"].includes(s.how[i])) tell(s, s.how[i], i); });
     const most = Math.max(...s.trial); s.phase = "fall"; s.fell = s.clock; s.ends = s.clock + GATE.fall + (most ? GATE.grace + most + GATE.after : 0); events.push({ type: "phase", phase: "fall" });
   }

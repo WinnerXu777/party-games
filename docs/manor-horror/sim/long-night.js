@@ -7,7 +7,7 @@
 "use strict";
 const E = require("../../../games/toomany/engine.js"), R = Math.random, range = n => Array.from({ length: n }, (_, i) => i), pick = a => a[Math.floor(R() * a.length)], D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), to = (p, q) => Math.atan2(q.x - p.x, q.y - p.y), DT = 250;
 const SKILL = { first: { hold: 0.6, back: 0.10, walk: 1.2, slow: 3, find: 45, help: 0.15, sense: 1 }, usual: { hold: 0.75, back: 0.17, walk: 1.6, slow: 1.8, find: 28, help: 0.25, sense: 1.3 }, expert: { hold: 0.9, back: 0.26, walk: 1.9, slow: 1, find: 14, help: 0.35, sense: 1.8 } };
-E.NIGHT.tale = 0; const PASS = { best: 0.9, easy: 0.85, alone: 0.6, cold: 0.35, hard: 0.15 }, bell = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283 * R());
+E.NIGHT.tale = 0; const PASS = { best: 0.9, easy: 0.85, alone: 0.6, cold: 0.35, colder: 0.25, hard: 0.15 }, bell = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283 * R());
 function night(n, sk, court) {
   let s = E.newGame({ players: n, names: [] }, R); const W = { t: 1e6, pos: range(n).map(i => ({ x: i - n / 2, y: -9, a: 0, r: false, h: 0.44 })), trail: range(n).map(() => []), g: null, mem: {} }, ev = {}, ready = []; let noise = null;
   const act = (p, a) => { try { const r = E.act(s, p, Object.assign({ at: W.pos.map(q => ({ x: q.x, y: q.y, a: q.a, r: q.r })), clock: W.t }, a), R); s = r.state; r.events.forEach(e => { ev[e.type] = (ev[e.type] || 0) + 1; if (e.type === "shattered" || e.type === "wiped") noise = { x: e.x, y: e.y, t: W.t }; }); if (a.type === "sniff") ev.sniff = (ev.sniff || 0) + 1; return true; } catch (e) { return false; } };
@@ -42,7 +42,7 @@ function night(n, sk, court) {
     const f = l.map(j => { const o = Math.log(p0 / (1 - p0)) + B[i].odds[j] + sk.sense * ((bad[j] ? 0.5 : -0.5) * sk.sense + bell()); return { j, p: 1 / (1 + Math.exp(-o)) }; }).sort((a, b) => a.p - b.p), good = f[0], ill = f[f.length - 1], T = (1 - good.p) * P.easy, M = ill.p * P.best + (1 - ill.p) * P.hard;
     act(i, Math.max(T, M) < P.alone ? { type: "choose", target: -1 } : { type: "choose", target: T >= M ? good.j : ill.j, trust: T >= M });
   }); act(null, { type: "fall" });
-  if (s.phase === "fall") { s.how.forEach((h, i) => { if (s.trial[i] && R() > P[E.ENDS[h]]) act(null, { type: "heard", target: i }); }); act(null, { type: "dawn" }); } return { how: s.how, clue, n, mins, fin, bad, ready, ev, broken: s.broken, turned: first ? first.t / 60000 : null, home: s.fates ? s.fates.map(f => f === "leaves") : [], why: s.result ? s.result.why : s.phase, touched: s.ever.filter(Boolean).length, weeps: s.weeps };
+  if (s.phase === "fall") { s.how.forEach((h, i) => { if (s.trial[i] && R() > P[h === "apart" && n > 3 ? "colder" : E.ENDS[h]]) act(null, { type: "heard", target: i }); }); act(null, { type: "dawn" }); } return { how: s.how, clue, n, mins, fin, bad, ready, ev, broken: s.broken, turned: first ? first.t / 60000 : null, home: s.fates ? s.fates.map(f => f === "leaves") : [], why: s.result ? s.result.why : s.phase, touched: s.ever.filter(Boolean).length, weeps: s.weeps };
 }
 /* how likely a human thinks at first that somebody else is converted */
 function kin0(n) { const f = E.TURN.fate[n]; let a = 0; f.forEach((w, c) => { a += w * Math.min(2, c); }); return Math.min(0.6, a / n * 0.8); }
