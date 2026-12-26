@@ -1,0 +1,299 @@
+{
+  "about": {
+    "at": "ms from the beginning of the answer. Hold: it begins `ms` before the hold is over (18000 alone, 9000 beside a friend). Strike: at the last stroke",
+    "from": "null: in your head. behind: metres behind the player. place: the errand's place. friend: where the friend stands. part: where that part is. x, y: a point in the manor",
+    "move": "metres: east, up, south",
+    "turn": "radians",
+    "lantern": "how much of your own light is left at the lowest point; ms: down and up again",
+    "beside": "replaces these fields when a friend's light is there",
+    "soft": "replaces these fields when loud shocks are switched off; false: leave it out",
+    "after": "stay: changed until the player is 6 m away; home: everything goes back at the end",
+    "others": "what everybody else hears after the last stroke"
+  },
+  "last": {
+    "mirror": { "task":"dressing","ms":5700,"after":"stay","tells":["With your back to the mirror a wick catches behind you. Bronze grinds on wood. Then one long breath at your collar.","When you look round, the mirror has turned its own back on you."],"friendly":"The breath comes from where your friend stands.","early":"The mirror stops where it is, half turned. No breath.", "cues": [
+      {"at":0,"sound":"silence","from":null,"s":0.3},
+      {"at":300,"sound":"puff","from":{"part":"grotto.candle"},"vel":0.8},
+      {"at":350,"part":"grotto.candle.flame","glow":1,"ms":300},
+      {"at":900,"sound":"scrape","from":{"part":"grotto.mirror"},"vel":0.4},
+      {"at":900,"part":"grotto.mirror","turn":2.9,"ms":1500},
+      {"at":1600,"sound":"scrape","from":{"part":"grotto.mirror"},"vel":0.3},
+      {"at":2200,"sound":"breath","from":{"behind":0.35},"vel":0.55,"beside":{"from":"friend","vel":0.9}} ] },
+    "mask": { "task":"robes","ms":5000,"after":"stay","tells":["Behind you the costumes part. Somebody steps out from between them, two steps, silk brushing your sleeve. Then nothing at all.","When you look round, there is a gap between the robes, just wide enough."],"friendly":"The two steps stop beside your friend, not behind you.","early":"The robes stay as they are, half parted. The steps do not come.", "cues": [
+      {"at":0,"sound":"rustle","from":"place","vel":0.65},
+      {"at":100,"part":{"robesW":"stage.robeW3","robesE":"stage.robeE2"},"slide":-0.6,"ms":900},
+      {"at":300,"part":{"robesW":"stage.robeW4","robesE":"stage.robeE3"},"slide":0.6,"ms":900},
+      {"at":1400,"sound":"step","from":{"behind":1.6},"wood":true,"vel":0.8},
+      {"at":2100,"sound":"step","from":{"behind":1},"wood":true,"vel":0.8,"beside":{"from":"friend","vel":1.2}},
+      {"at":2600,"sound":"rustle","from":{"behind":0.5},"vel":0.55,"beside":{"from":"friend","vel":0.8}},
+      {"at":3700,"sound":"silence","from":null,"s":0.05} ] },
+    "shoe": { "task":"horse","ms":5300,"after":"stay","tells":["The rocking horse creaks forward, back, forward, and stops. Somebody has got down: a hard step, a soft one, a hard one. A woman walks with one shoe.","When you look round, the horse still leans forward."],"friendly":"The three steps end beside your friend.","early":"The horse is still at once, tipped forward or back. Nobody gets down.", "cues": [
+      {"at":0,"sound":"lid","from":{"part":"child.rocking_horse"},"vel":0.7},
+      {"at":0,"set":"child.rocking_horse","to":"1","ms":700},
+      {"at":850,"set":"child.rocking_horse","to":"2","ms":900},
+      {"at":1100,"sound":"lid","from":{"part":"child.rocking_horse"},"vel":0.65},
+      {"at":1950,"set":"child.rocking_horse","to":"1","ms":700},
+      {"at":2700,"sound":"silence","from":null,"s":0.05},
+      {"at":3300,"sound":"step","from":{"behind":1.5},"wood":true,"vel":1.1},
+      {"at":4100,"sound":"step","from":{"behind":1.1},"wood":false,"vel":0.9,"beside":{"from":"friend","vel":0.7}},
+      {"at":4900,"sound":"step","from":{"behind":0.7},"wood":true,"vel":1.1,"beside":{"from":"friend","vel":1.6}} ] },
+    "comb": { "task":"vanity","ms":5900,"after":"home","tells":["The cloth slides off the mirror. A comb taps on wood behind you, three times. Your lantern sinks, and in the glass a sleeve and a hand stand beside the bed.","It sinks again. The room in the glass is empty, and silk moves past behind you."],"friendly":"The silk moves past on your friend’s side. Your friend sees only the covered mirror.","early":"The glass is empty at once. The cloth falls back when you go.", "cues": [
+      {"at":0,"set":"lady.dressing_table.mirror_cloth","to":"open"},
+      {"at":0,"sound":"rustle","from":"place","vel":0.65},
+      {"at":1100,"sound":"clap","from":{"behind":0.8},"vel":0.25},
+      {"at":1450,"sound":"clap","from":{"behind":0.8},"vel":0.25},
+      {"at":1800,"sound":"clap","from":{"behind":0.8},"vel":0.25},
+      {"at":2300,"lantern":0.12,"ms":900},
+      {"at":2700,"set":"lady.dressing_table.mirror","to":"2"},
+      {"at":2700,"sound":"silence","from":null,"s":0.2},
+      {"at":4300,"lantern":0.12,"ms":700},
+      {"at":4650,"set":"lady.dressing_table.mirror","to":"0"},
+      {"at":4900,"sound":"rustle","from":{"behind":0.6},"vel":0.5,"beside":{"from":"friend","vel":0.8}} ] },
+    "seal": { "task":"sleeper","ms":5200,"after":"stay","tells":["Behind you the shoulder under the quilt rises, and one breath goes in and out. Then the quilt is thrown back, and a foot finds the bed step.","When you look round, the quilt is thrown back and the cap is gone. The one in the bed lies as before."],"friendly":"The breath is your friend’s, or sounds like it. The quilt is not.","early":"The breathing cannot be cut off, but the quilt stays where it is.", "cues": [
+      {"at":0,"sound":"breath","from":{"part":"master.bolster"},"vel":0.8,"beside":{"from":"friend","vel":0.9}},
+      {"at":0,"set":"master.bolster","to":"1","ms":1600},
+      {"at":1900,"set":"master.bolster","to":"0","ms":1400},
+      {"at":3700,"sound":"rustle","from":{"part":"master.bolster"},"vel":0.7},
+      {"at":3800,"set":"master.bed.quilt","to":"back"},
+      {"at":3800,"part":"master.cap","show":false},
+      {"at":4900,"sound":"step","from":{"part":"master.bed.step"},"wood":true,"vel":0.8} ] },
+    "flute": { "task":"chimes","ms":5900,"after":"home","loud":true,"tells":["Your third stroke does not end: the whole rock hums. The five stones turn on their cords. It dies away.","Then a fourth note, far back in the cleft, where nobody is, and something heavy moves there."],"friendly":"Both of you hear the hum, so do all others. Only you hear the fourth note.","early":"Place and sound belong to the rock, so it goes on when you walk away.", "cues": [
+      {"at":100,"sound":"gong","from":"place","vel":1.5,"soft":{"vel":0.45}},
+      {"at":170,"part":"grotto.chime1","turn":0.35,"ms":450},
+      {"at":720,"part":"grotto.chime1","turn":0,"ms":1500},
+      {"at":240,"part":"grotto.chime2","turn":-0.35,"ms":450},
+      {"at":790,"part":"grotto.chime2","turn":0,"ms":1500},
+      {"at":310,"part":"grotto.chime3","turn":0.35,"ms":450},
+      {"at":860,"part":"grotto.chime3","turn":0,"ms":1500},
+      {"at":380,"part":"grotto.chime4","turn":-0.35,"ms":450},
+      {"at":930,"part":"grotto.chime4","turn":0,"ms":1500},
+      {"at":450,"part":"grotto.chime5","turn":0.35,"ms":450},
+      {"at":1000,"part":"grotto.chime5","turn":0,"ms":1500},
+      {"at":2900,"sound":"pluck","from":{"x":57,"y":14.5},"i":8,"vel":1.1},
+      {"at":2900,"sound":"gong","from":{"x":57,"y":14.5},"vel":0.5},
+      {"at":4700,"sound":"scrape","from":{"x":57,"y":14.5},"vel":1} ] },
+    "letter": { "task":"blank","ms":5000,"after":"home","tells":["Your lantern sinks. A whisper reads something under its breath, behind your shoulder. Stone grinds.","When the light comes back, the blank stone has turned round. A knock comes from inside it."],"friendly":"By your friend’s light you see it turn. The whisper comes from their side.","early":"The whisper ends, the stone stays as it stands until you go.", "cues": [
+      {"at":0,"sound":"scrape","from":{"part":"grotto.tablet"},"vel":0.35},
+      {"at":0,"part":"grotto.tablet","turn":0.1,"ms":700},
+      {"at":900,"sound":"whisper","from":{"behind":0.5},"vel":0.8,"len":8,"beside":{"from":"friend","vel":0.7}},
+      {"at":2300,"lantern":0.06,"ms":1500},
+      {"at":2500,"sound":"scrape","from":{"part":"grotto.tablet"},"vel":0.45},
+      {"at":2500,"part":"grotto.tablet","turn":3.142,"ms":1100},
+      {"at":3100,"sound":"scrape","from":{"part":"grotto.tablet"},"vel":0.45},
+      {"at":4400,"sound":"knock","from":{"part":"grotto.tablet"},"n":1,"vel":0.8} ] },
+    "fan": { "task":"coffin","ms":5100,"after":"stay","loud":true,"tells":["Your third knock dies away. Then one blow answers from inside the coffin, and the lid jumps.","Slowly somebody pulls the lid shut from inside."],"friendly":"Everybody near hears the blow. Only you see the lid close; on your friend’s phone it still stands open.","early":"It goes on when you walk away: the coffin does not wait for you.", "cues": [
+      {"at":0,"sound":"silence","from":null,"s":0.4},
+      {"at":1500,"sound":"shock","from":null,"vel":0.5,"kind":2,"soft":false},
+      {"at":1500,"sound":"knock","from":{"part":"hall.coffin.lid"},"n":1,"vel":2.2,"soft":{"vel":0.7}},
+      {"at":1500,"part":"hall.coffin.lid","move":[0,0.035,0],"ms":60},
+      {"at":1580,"part":"hall.coffin.lid","move":[0,0,0],"ms":120},
+      {"at":2700,"sound":"scrape","from":{"part":"hall.coffin.lid"},"vel":0.4},
+      {"at":2700,"set":"hall.coffin","to":"shut","ms":1700},
+      {"at":3400,"sound":"scrape","from":{"part":"hall.coffin.lid"},"vel":0.5},
+      {"at":4400,"sound":"knock","from":{"part":"hall.coffin.lid"},"n":1,"vel":0.9} ] }
+  },
+  "tasks": {
+    "mirror": { "ms":4400,"line":"A cold puff at your neck, the flame sinks, somebody breathes out behind you.","after":"home", "cues": [
+      {"at":0,"sound":"puff","from":{"behind":0.4},"vel":0.55},
+      {"at":100,"lantern":0.35,"ms":700},
+      {"at":900,"sound":"breath","from":{"behind":0.4},"vel":0.35} ] },
+    "mask": { "ms":2200,"line":"It goes quiet. A few whispered words from the hiding place, and a tap of wood.","after":"home", "cues": [
+      {"at":0,"sound":"silence","from":null,"s":0.1},
+      {"at":400,"sound":"whisper","from":"place","vel":0.55,"len":5},
+      {"at":1950,"sound":"clap","from":"place","vel":0.4},
+      {"at":1950,"part":{"chestW":"stage.boxW.lid","chestE":"stage.boxE.lid","robesW":"stage.robeW4","robesE":"stage.robeE3","judge":"stage.judge.cloth"},"turn":{"chestW":0.16,"chestE":0.16,"robesW":0.1,"robesE":-0.1,"judge":-0.12},"ms":120} ] },
+    "shoe": { "ms":2400,"line":"A hard step, a soft step, a hard step, away from you: one shoe.","after":"home", "cues": [
+      {"at":0,"part":{"chestW":"stage.boxW.lid","chestE":"stage.boxE.lid","robesW":"stage.robeW4","robesE":"stage.robeE3","judge":"stage.judge.cloth"},"turn":{"chestW":0.16,"chestE":0.16,"robesW":0.1,"robesE":-0.1,"judge":-0.12},"ms":300},
+      {"at":200,"sound":"step","from":{"behind":1},"wood":true,"vel":0.9},
+      {"at":900,"sound":"step","from":{"behind":1.7},"wood":false,"vel":0.8},
+      {"at":1600,"sound":"step","from":{"behind":2.4},"wood":true,"vel":0.9},
+      {"at":1700,"part":{"chestW":"stage.boxW.lid","chestE":"stage.boxE.lid","robesW":"stage.robeW4","robesE":"stage.robeE3","judge":"stage.judge.cloth"},"turn":{"chestW":0,"chestE":0,"robesW":0,"robesE":0,"judge":0},"ms":500} ] },
+    "comb": { "ms":2400,"line":"A fingernail taps three times on the wood, then cloth stirs.","after":"home", "cues": [
+      {"at":0,"sound":"clap","from":"place","vel":0.3},
+      {"at":400,"sound":"clap","from":"place","vel":0.3},
+      {"at":800,"sound":"clap","from":"place","vel":0.3},
+      {"at":1300,"part":{"chestW":"stage.boxW.lid","chestE":"stage.boxE.lid","robesW":"stage.robeW4","robesE":"stage.robeE3","judge":"stage.judge.cloth"},"turn":{"chestW":0.16,"chestE":0.16,"robesW":0.1,"robesE":-0.1,"judge":-0.12},"ms":500},
+      {"at":1300,"sound":"rustle","from":"place","vel":0.6} ] },
+    "seal": { "ms":1500,"line":"One dull blow, as if something had been stamped. The flame sinks.","after":"home", "cues": [
+      {"at":500,"sound":"knock","from":"place","n":1,"vel":0.6},
+      {"at":520,"lantern":0.4,"ms":600},
+      {"at":500,"part":{"chestW":"stage.boxW.lid","chestE":"stage.boxE.lid","robesW":"stage.robeW4","robesE":"stage.robeE3","judge":"stage.judge.cloth"},"turn":{"chestW":0.16,"chestE":0.16,"robesW":0.1,"robesE":-0.1,"judge":-0.12},"ms":90},
+      {"at":620,"part":{"chestW":"stage.boxW.lid","chestE":"stage.boxE.lid","robesW":"stage.robeW4","robesE":"stage.robeE3","judge":"stage.judge.cloth"},"turn":{"chestW":0,"chestE":0,"robesW":0,"robesE":0,"judge":0},"ms":250} ] },
+    "flute": { "ms":3300,"line":"Air goes through the flute, then one thin high note.","after":"home", "cues": [
+      {"at":0,"sound":"puff","from":"place","vel":0.35},
+      {"at":500,"sound":"pluck","from":"place","i":10,"vel":0.4} ] },
+    "letter": { "ms":3500,"line":"Paper moves, and somebody reads along behind your shoulder.","after":"home", "cues": [
+      {"at":0,"sound":"rustle","from":"place","vel":0.55},
+      {"at":1000,"sound":"whisper","from":{"behind":0.4},"vel":0.55,"len":9,"beside":{"from":"friend","vel":0.5}} ] },
+    "fan": { "ms":1700,"line":"Paper rustles, then the fan snaps shut and the flame sinks.","after":"home", "cues": [
+      {"at":0,"sound":"rustle","from":"place","vel":0.5},
+      {"at":1050,"sound":"clap","from":"place","vel":0.5},
+      {"at":1050,"lantern":0.35,"ms":600},
+      {"at":1050,"part":{"chestW":"stage.boxW.lid","chestE":"stage.boxE.lid","robesW":"stage.robeW4","robesE":"stage.robeE3","judge":"stage.judge.cloth"},"turn":{"chestW":0.16,"chestE":0.16,"robesW":0.1,"robesE":-0.1,"judge":-0.12},"ms":90},
+      {"at":1200,"part":{"chestW":"stage.boxW.lid","chestE":"stage.boxE.lid","robesW":"stage.robeW4","robesE":"stage.robeE3","judge":"stage.judge.cloth"},"turn":{"chestW":0,"chestE":0,"robesW":0,"robesE":0,"judge":0},"ms":300} ] },
+    "drum": { "ms":2200,"line":"A fourth beat, soft, from inside the drum.","after":"home", "cues": [
+      {"at":1500,"sound":"drum","from":"place","vel":0.4},
+      {"at":1500,"part":"stage.drum","turn":0.05,"ms":70},
+      {"at":1580,"part":"stage.drum","turn":0,"ms":300} ] },
+    "gong": { "ms":4600,"line":"The gong swings once more by itself and gives a second, faint note.","after":"home", "cues": [
+      {"at":1500,"part":"stage.gong","turn":0.2,"ms":500},
+      {"at":2000,"sound":"gong","from":"place","vel":0.25},
+      {"at":2000,"part":"stage.gong","turn":-0.08,"ms":600},
+      {"at":2650,"part":"stage.gong","turn":0,"ms":900} ] },
+    "zither": { "ms":4400,"line":"A fourth, deep string sounds. Nobody touched it. The fiddle beside it stirs.","after":"home", "cues": [
+      {"at":1600,"sound":"pluck","from":"place","i":0,"vel":0.7},
+      {"at":1600,"part":"stage.fiddle","turn":0.25,"ms":500} ] },
+    "door": { "ms":2000,"line":"One knock comes back from the other side.","after":"home", "cues": [
+      {"at":1400,"sound":"knock","from":{"doorOut":{"x":-2.85,"y":11.2},"doorIn":{"x":2.85,"y":11.2}},"n":1,"vel":0.9},
+      {"at":1450,"part":{"doorOut":"stage.flagsW.flag1","doorIn":"stage.flagsE.flag2"},"turn":0.18,"ms":120},
+      {"at":1600,"part":{"doorOut":"stage.flagsW.flag1","doorIn":"stage.flagsE.flag2"},"turn":0,"ms":350} ] },
+    "screen": { "ms":2700,"line":"One leaf of the screen opens a hand’s breadth. A step behind it. It shuts.","after":"home", "cues": [
+      {"at":0,"sound":"scrape","from":"place","vel":0.3},
+      {"at":0,"part":"stage.screen3","turn":0.14,"ms":900},
+      {"at":1400,"sound":"step","from":{"x":-0.4,"y":11},"wood":true,"vel":1},
+      {"at":1900,"part":"stage.screen3","turn":0,"ms":350},
+      {"at":2250,"sound":"clap","from":"place","vel":0.35} ] },
+    "curtain": { "ms":2700,"after":"home","line":"The curtain swings behind you, as if somebody had walked through.", "cues": [
+      {"at":0,"sound":"rustle","from":"place","vel":0.5},
+      {"at":0,"part":{"curtainW":"stage.curtainW","curtainE":"stage.curtainE"},"turn":0.2,"ms":700},
+      {"at":1200,"sound":"step","from":{"behind":1.8},"wood":true,"vel":0.7},
+      {"at":1300,"part":{"curtainW":"stage.curtainW","curtainE":"stage.curtainE"},"turn":0,"ms":1300} ] },
+    "robes": { "ms":1400,"after":"stay","line":"A sleeve brushes past. One robe hangs elsewhere when you look.", "cues": [
+      {"at":0,"sound":"rustle","from":"place","vel":0.65},
+      {"at":100,"part":{"robesW":"stage.robeW4","robesE":"stage.robeE3"},"slide":0.5,"ms":900} ] },
+    "table": { "ms":1500,"after":"stay","line":"A stool is pushed back from the table by a hand’s breadth.", "cues": [
+      {"at":400,"sound":"scrape","from":"place","vel":0.4},
+      {"at":400,"part":{"table1":"stage.table1.stool3","table2":"stage.table2.stool1","table3":"stage.table3.stool2","table4":"stage.table4.stool1"},"move":{"table1":[0.016,0,0.119],"table2":[-0.119,0,0.017],"table3":[-0.001,0,0.12],"table4":[-0.12,0,0.007]},"ms":600} ] },
+    "front": { "ms":2300,"line":"A cup lifts from the table, stays in the air for a sip, and is set down.","after":"home", "cues": [
+      {"at":0,"part":{"front1":"stage.front1.cup2","front2":"stage.front2.cup2","front3":"stage.front3.cup2","front4":"stage.front4.cup2","front5":"stage.front5.cup2"},"move":[0,0.09,0],"ms":600},
+      {"at":800,"sound":"puff","from":"place","vel":0.5},
+      {"at":1500,"part":{"front1":"stage.front1.cup2","front2":"stage.front2.cup2","front3":"stage.front3.cup2","front4":"stage.front4.cup2","front5":"stage.front5.cup2"},"move":[0,0,0],"ms":450},
+      {"at":1950,"sound":"clap","from":"place","vel":0.3} ] },
+    "tree": { "ms":2700,"line":"The dead lantern above the tree sways without wind, and your own flame sinks.","after":"home", "cues": [
+      {"at":0,"sound":"rustle","from":"place","vel":0.7},
+      {"at":0,"part":{"treeW":"stage.lantern8","treeE":"stage.lantern13","treeSW":"stage.lantern1","treeSE":"stage.lantern17","treeNW":"stage.lantern4","treeNE":"stage.lantern20"},"turn":0.14,"ms":600},
+      {"at":650,"part":{"treeW":"stage.lantern8","treeE":"stage.lantern13","treeSW":"stage.lantern1","treeSE":"stage.lantern17","treeNW":"stage.lantern4","treeNE":"stage.lantern20"},"turn":-0.1,"ms":700},
+      {"at":1400,"part":{"treeW":"stage.lantern8","treeE":"stage.lantern13","treeSW":"stage.lantern1","treeSE":"stage.lantern17","treeNW":"stage.lantern4","treeNE":"stage.lantern20"},"turn":0,"ms":900},
+      {"at":1200,"lantern":0.35,"ms":800} ] },
+    "tablets": { "ms":1900,"line":"One tablet in the middle row moves forward, by a finger’s breadth.","after":"home", "cues": [
+      {"at":300,"sound":"scrape","from":"place","vel":0.25},
+      {"at":300,"part":"hall.tablet3_07","move":[-0.05,0,0],"ms":700},
+      {"at":1500,"sound":"clap","from":"place","vel":0.35} ] },
+    "bell": { "ms":2700,"line":"The wooden fish beside the bell answers: two dry taps. A candle goes out and comes back.","after":"home", "cues": [
+      {"at":1500,"sound":"clap","from":{"part":"hall.woodenFish"},"vel":0.9},
+      {"at":1450,"part":"hall.fishMallet","move":[0,0.05,0],"ms":50},
+      {"at":1520,"part":"hall.fishMallet","move":[0,0,0],"ms":80},
+      {"at":1520,"part":"hall.candleW.flame","show":false},
+      {"at":2100,"sound":"clap","from":{"part":"hall.woodenFish"},"vel":0.7},
+      {"at":2300,"part":"hall.candleW.flame","show":true} ] },
+    "coffin": { "ms":2000,"line":"One knock answers from inside, softer than yours.","after":"home", "cues": [
+      {"at":1600,"sound":"knock","from":{"part":"hall.coffin.lid"},"n":1,"vel":0.6},
+      {"at":1600,"part":"hall.coffin.lid","move":[0,0.012,0],"ms":60},
+      {"at":1670,"part":"hall.coffin.lid","move":[0,0,0],"ms":120} ] },
+    "servant": { "ms":2100,"after":"stay","line":"Paper crackles. When you look round, the paper servant has turned its head away from you.", "cues": [
+      {"at":0,"sound":"rustle","from":"place","vel":0.55},
+      {"at":200,"set":{"servantBoy":"hall.paperBoy","servantGirl":"hall.paperGirl"},"to":"2","ms":1100},
+      {"at":1100,"sound":"rustle","from":"place","vel":0.45} ] },
+    "rice": { "ms":1500,"after":"stay","line":"The flame sinks. One of the two moon blocks turns over: the answer was yes, now it is no.", "cues": [
+      {"at":300,"lantern":0.35,"ms":700},
+      {"at":700,"set":"hall.moonBlock2","to":"0","ms":250},
+      {"at":720,"sound":"clap","from":{"part":"hall.moonBlock2"},"vel":0.4},
+      {"at":930,"sound":"clap","from":{"part":"hall.moonBlock2"},"vel":0.4} ] },
+    "lamp": { "ms":2450,"line":"The little flame goes out. Two steps behind the wall. It burns again.","after":"home", "cues": [
+      {"at":200,"sound":"puff","from":"place","vel":0.65},
+      {"at":300,"part":"hall.passageLamp.flame","show":false},
+      {"at":800,"sound":"step","from":{"x":44.8,"y":1.2},"wood":false,"vel":1.3},
+      {"at":1400,"sound":"step","from":{"x":44.8,"y":2.4},"wood":false,"vel":1.3},
+      {"at":2000,"part":"hall.passageLamp.flame","show":true},
+      {"at":2000,"sound":"puff","from":"place","vel":0.3} ] },
+    "well": { "ms":3100,"line":"The winch over the well turns a quarter, as if something pulled on the rope.","after":"home", "cues": [
+      {"at":0,"sound":"creak","from":"place","vel":0.55},
+      {"at":0,"set":"house.yard.winch","to":"0"},
+      {"at":100,"part":"house.yard.winch","turn":1.2,"ms":2300} ] },
+    "washing": { "ms":1600,"line":"The pole lifts out of its forks and drops back, as if somebody had ducked under it.","after":"home", "cues": [
+      {"at":0,"sound":"rustle","from":"place","vel":0.55},
+      {"at":200,"part":"house.yard.pole","move":[0,0.06,0],"ms":500},
+      {"at":900,"part":"house.yard.pole","move":[0,0,0],"ms":180},
+      {"at":1080,"sound":"clap","from":"place","vel":0.5} ] },
+    "dinner": { "ms":1700,"after":"stay","line":"The sixth stool moves closer to the table.", "cues": [
+      {"at":300,"sound":"scrape","from":{"part":"living.stool6"},"vel":0.45},
+      {"at":300,"set":"living.stool6","to":"1","ms":750},
+      {"at":1400,"sound":"clap","from":{"part":"living.bowl6"},"vel":0.3} ] },
+    "clock": { "ms":4500,"line":"The pendulum swings six times. Six dry ticks. Then it hangs still again.","after":"home", "cues": [
+      {"at":900,"set":"living.clock.pendulum","to":"1","ms":480},
+      {"at":1140,"sound":"clap","from":"place","vel":0.3},
+      {"at":1420,"set":"living.clock.pendulum","to":"2","ms":480},
+      {"at":1660,"sound":"clap","from":"place","vel":0.3},
+      {"at":1940,"set":"living.clock.pendulum","to":"1","ms":480},
+      {"at":2180,"sound":"clap","from":"place","vel":0.3},
+      {"at":2460,"set":"living.clock.pendulum","to":"2","ms":480},
+      {"at":2700,"sound":"clap","from":"place","vel":0.3},
+      {"at":2980,"set":"living.clock.pendulum","to":"1","ms":480},
+      {"at":3220,"sound":"clap","from":"place","vel":0.3},
+      {"at":3500,"set":"living.clock.pendulum","to":"2","ms":480},
+      {"at":3740,"sound":"clap","from":"place","vel":0.3},
+      {"at":4020,"set":"living.clock.pendulum","to":"0","ms":400} ] },
+    "portrait": { "ms":1500,"after":"stay","line":"The picture slips and hangs crooked. The eyes stay on you.", "cues": [
+      {"at":400,"sound":"scrape","from":"place","vel":0.15},
+      {"at":400,"set":{"portraitW":"living.portrait2","portraitE":"living.portrait5"},"to":"1","ms":350},
+      {"at":800,"sound":"clap","from":"place","vel":0.4} ] },
+    "alley": { "ms":4000,"line":"The dead lamp glows for a moment, and something breathes on the other side of the wall.","after":"home", "cues": [
+      {"at":0,"part":"house.alley.lamp3","glow":0.5,"ms":700},
+      {"at":300,"sound":"breath","from":{"x":2.65,"y":30},"vel":0.5},
+      {"at":3000,"part":"house.alley.lamp3","glow":0,"ms":700} ] },
+    "horse": { "ms":1900,"line":"The rocking horse nods once behind you.","after":"home", "cues": [
+      {"at":0,"sound":"lid","from":{"part":"child.rocking_horse"},"vel":0.65},
+      {"at":0,"set":"child.rocking_horse","to":"1","ms":700},
+      {"at":800,"set":"child.rocking_horse","to":"0","ms":900} ] },
+    "puppets": { "ms":2500,"line":"The candle behind the little screen glows, and the shadow with the hat stands there. Then neither.","after":"home", "cues": [
+      {"at":0,"part":"child.screen_candle.candle","glow":1,"ms":500},
+      {"at":500,"part":"child.screen.shadow","show":true},
+      {"at":500,"sound":"rustle","from":"place","vel":0.5},
+      {"at":2100,"part":"child.screen.shadow","show":false},
+      {"at":2100,"part":"child.screen_candle.candle","glow":0,"ms":200},
+      {"at":2100,"sound":"puff","from":"place","vel":0.5} ] },
+    "drawing": { "ms":1800,"after":"stay","line":"The flame sinks. When it comes back, the one with the hat stands nearer to the family.", "cues": [
+      {"at":200,"lantern":0.08,"ms":1000},
+      {"at":500,"sound":"scrape","from":"place","vel":0.25},
+      {"at":700,"set":"child.drawing_wall","to":"1"} ] },
+    "bells": { "ms":3300,"line":"The sixth bell rings by itself: the bell of no room.","after":"home", "cues": [
+      {"at":1500,"sound":"bell","from":{"part":"servants.bell_board.bell6"},"vel":0.55},
+      {"at":1500,"set":"servants.bell_board.bell6","to":"3","ms":220},
+      {"at":1740,"set":"servants.bell_board.bell6","to":"4","ms":220},
+      {"at":1980,"set":"servants.bell_board.bell6","to":"3","ms":220},
+      {"at":2220,"set":"servants.bell_board.bell6","to":"4","ms":220},
+      {"at":2460,"set":"servants.bell_board.bell6","to":"1","ms":220},
+      {"at":2700,"set":"servants.bell_board.bell6","to":"0","ms":220} ] },
+    "vanity": { "ms":4300,"after":"home","line":"The cloth slides off the mirror. Somebody breathes on the glass. The cloth falls back.", "cues": [
+      {"at":0,"set":"lady.dressing_table.mirror_cloth","to":"open"},
+      {"at":0,"sound":"rustle","from":"place","vel":0.55},
+      {"at":700,"sound":"breath","from":"place","vel":0.3},
+      {"at":2400,"lantern":0.35,"ms":900},
+      {"at":2800,"set":"lady.dressing_table.mirror_cloth","to":"shut"} ] },
+    "sleeper": { "ms":3600,"line":"The shoulder under the quilt rises and sinks once.","after":"home", "cues": [
+      {"at":0,"sound":"breath","from":{"part":"master.bolster"},"vel":0.6},
+      {"at":0,"set":"master.bolster","to":"1","ms":1600},
+      {"at":1900,"set":"master.bolster","to":"0","ms":1400} ] },
+    "chimes": { "ms":4300,"line":"A fourth stone sounds, softly, and turns on its cord.","after":"home", "cues": [
+      {"at":1500,"sound":"pluck","from":"place","i":8,"vel":0.5},
+      {"at":1500,"part":"grotto.chime5","turn":0.4,"ms":350},
+      {"at":1900,"part":"grotto.chime5","turn":0,"ms":1500} ] },
+    "gogame": { "ms":1400,"after":"stay","line":"One black stone moves to the next point, with a click.", "cues": [
+      {"at":500,"part":"grotto.goBlack21","move":[0.025,0,0],"ms":350},
+      {"at":850,"sound":"clap","from":"place","vel":0.3} ] },
+    "blank": { "ms":1500,"after":"stay","line":"The stone turns a little towards you.", "cues": [
+      {"at":200,"sound":"scrape","from":{"part":"grotto.tablet"},"vel":0.45},
+      {"at":200,"part":"grotto.tablet","turn":0.15,"ms":900} ] },
+    "dressing": { "ms":4300,"line":"A wick catches behind you, and somebody breathes on the mirror.","after":"home", "cues": [
+      {"at":0,"sound":"puff","from":{"part":"grotto.candle"},"vel":0.7},
+      {"at":50,"part":"grotto.candle.flame","glow":1,"ms":300},
+      {"at":700,"sound":"breath","from":{"part":"grotto.mirror"},"vel":0.6},
+      {"at":3900,"part":"grotto.candle.flame","glow":0,"ms":200} ] }
+  },
+  "others": {
+    "chimes": { "ms":2700, "cues": [
+      {"at":100,"sound":"gong","from":"place","vel":1.5,"soft":{"vel":0.6}} ] },
+    "coffin": { "ms":1800, "cues": [
+      {"at":1500,"sound":"knock","from":"place","n":1,"vel":1.6,"soft":{"vel":0.7}} ] }
+  }
+}

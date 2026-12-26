@@ -12,7 +12,7 @@
                 stare  look at it and nowhere else      strike touch it n times
      n        how many times to strike        loud  the ghost hears every stroke
      prop     what comes to light once the closet is open        breaks  the converted can shatter it. The house has another one, but its owner loses a step
-   STORIES  the one task of a player: three parts, one for each watch (find it, carry it, face it), each a row of errands. "a|b": b as long as the way to a is shut, or when there is no time left for it.
+   STORIES  the one task of a player: three parts, one for each watch (find it, carry it, face it), each a row of errands: three in the yard, then five and five, so that there is time to see the house (Winner, 26 December). "a|b": b as long as the way to a is shut, or when there is no time left for it.
             Its thing is found first. What the parts are about stands in words.js: story_<name>_1 to _3. There must be one for each of 8 players */
 (function (root) {
   "use strict";
@@ -85,14 +85,14 @@
     dressing: { on: ["dressing"], steps: ["back"] }                                             // turn your back on the mirror in the hidden dressing place
   };
   const STORIES = {
-    mirror: [["mirror", "screen", "door"], ["well|tree", "portrait|front", "vanity|curtain"], ["lamp|table", "blank|tree", "dressing|robes"]],
-    mask:   [["mask", "drum", "front"], ["rice|table", "bell|gong", "servant|curtain"], ["door", "curtain", "robes"]],
-    shoe:   [["shoe", "tree", "door"], ["washing|table", "drawing|front", "puppets|screen"], ["alley|curtain", "bells|gong", "horse|robes"]],
-    comb:   [["comb", "zither", "table"], ["washing|curtain", "alley|front", "dinner|screen"], ["well|tree", "bells|drum", "vanity|robes"]],
-    seal:   [["seal", "curtain", "gong"], ["dinner|table", "portrait|screen", "alley|curtain"], ["clock|drum", "puppets|tree", "sleeper|robes"]],
-    flute:  [["flute", "zither", "drum"], ["tablets|screen", "bell|gong", "lamp|table"], ["rice|front", "gogame|curtain", "chimes|door"]],
-    letter: [["letter", "table", "front"], ["curtain", "lamp|robes", "rice|tree"], ["servant|door", "coffin|gong", "blank|screen"]],
-    fan:    [["fan", "robes", "tree"], ["door", "tablets|screen", "servant|front"], ["bell|gong", "gogame|table", "coffin|drum"]]
+    mirror: [["mirror", "screen", "door"], ["well|drum", "washing|gong", "portrait|zither", "clock|curtain", "vanity|robes"], ["rice|table", "tablets|front", "lamp|tree", "blank|drum", "dressing|gong"]],
+    mask:   [["mask", "drum", "front"], ["table", "rice|tree", "bell|gong", "coffin|tree", "servant|gong"], ["door", "screen", "zither", "curtain", "robes"]],
+    shoe:   [["shoe", "tree", "door"], ["well|zither", "washing|screen", "portrait|curtain", "drawing|robes", "puppets|table"], ["alley|front", "sleeper|drum", "bells|gong", "vanity|zither", "horse|screen"]],
+    comb:   [["comb", "zither", "table"], ["washing|screen", "horse|curtain", "alley|robes", "portrait|front", "dinner|tree"], ["well|drum", "clock|gong", "bells|door", "sleeper|screen", "vanity|curtain"]],
+    seal:   [["seal", "curtain", "gong"], ["well|robes", "dinner|table", "portrait|front", "bells|tree", "alley|drum"], ["clock|zither", "vanity|door", "drawing|screen", "puppets|robes", "sleeper|table"]],
+    flute:  [["flute", "zither", "drum"], ["front", "tablets|table", "servant|tree", "bell|gong", "lamp|door"], ["rice|screen", "blank|curtain", "gogame|robes", "dressing|table", "chimes|tree"]],
+    letter: [["letter", "table", "front"], ["curtain", "screen", "tablets|drum", "lamp|gong", "rice|zither"], ["servant|door", "bell|robes", "coffin|tree", "gogame|drum", "blank|gong"]],
+    fan:    [["fan", "robes", "tree"], ["door", "gong", "tablets|zither", "lamp|screen", "servant|curtain"], ["rice|table", "bell|front", "chimes|drum", "gogame|zither", "coffin|screen"]]
   };
   /* The door to take in one region on the way to another, through as few rooms as possible: { x, y }, or null when there is no way. */
   function door(from, to) {

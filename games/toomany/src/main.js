@@ -17,6 +17,10 @@ import { createMinimap } from './minimap.js';
 import { createApproach } from './approach.js';
 import { signs, finds, thing, burner, decor, closet, severed, signPicture } from './props.js';
 import { createBar, places, meant } from './gate.js';
+import { createAnswers } from './answers.js';
+import book from './answers.json';
+import { lastLine } from './last.js';
+import { guest, ICONS } from './icons.js';
 
 const E = window.GameEngine, P = E.PLACE, K = window.TooManyTasks, S = window.TooManyScares, W = window.TooManyWords, L = window.PGLang, $ = id => document.getElementById(id), body = document.body;
 const under = (big, k) => (T(k) === big ? '' : T(k));     // in Chinese the small word under a big character would only repeat it
@@ -50,7 +54,7 @@ function handLantern() {                                                        
     if (load.visible) { L.set(-0.13, -0.40 + 0.16 * low + 0.010 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.62).applyMatrix4(H.camera.matrixWorld); load.position.copy(L); load.rotation.set(-0.35, -cam.yaw + 0.25, 0.03 * Math.sin(t * 1.3), 'YXZ'); load.scale.setScalar(0.62); load.updateMatrixWorld(true); }
     up += ((raised ? 1 : 0) - up) * (1 - Math.exp(-dt / 0.13)); sway += (H.input.x * 0.12 - sway) * Math.min(1, dt * 4); const tall = clamp(1.25 - H.camera.aspect, 0, 0.7);
     f.set(0.33 - 0.16 * tall, lerp(-0.30 - 0.10 * low, 0.10, up) + 0.012 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.78); at.copy(f).applyMatrix4(H.camera.matrixWorld); g.position.copy(at); g.rotation.set(0, -cam.yaw, 0.05 * Math.sin(t * 1.6) + sway, 'YXZ');
-    const lit = !mineOut(), gut = 0.93 + 0.05 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 14.9), dip = dying() * tremor(me); glow.uniforms.glow.value = lit ? 1.1 * gut * dip : 0; air.visible = lit; air.material.opacity = (H.room ? 0.3 : 0.8) * dip;
+    const lit = !mineOut(), gut = 0.93 + 0.05 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 14.9), dip = dying() * tremor(me) * answers.light(); glow.uniforms.glow.value = lit ? 1.1 * gut * dip : 0; air.visible = lit; air.material.opacity = (H.room ? 0.3 : 0.8) * dip;
     LIGHT.lamp.value[0].set(at.x, at.y - 0.17, at.z, lit ? 5.2 * gut * dip * (1 + 0.5 * up) * (1 - 0.45 * low) : 0); g.updateMatrixWorld(true); lampAt.copy(at); glow.uniforms.c.value.set(paperOf(me));
   } };
 }
@@ -59,16 +63,16 @@ let gutter = 0; const dying = () => { const d = now() - gutter; return d < 1500 
 /* ---------------------------------------------------------------- saying things */
 let sayTimer = 0, sayUntil = 0;
 function say(text, ms = 4200) { $('say').textContent = text; $('say').classList.add('on'); clearTimeout(sayTimer); sayUntil = now() + ms; sayTimer = setTimeout(() => $('say').classList.remove('on'), ms); }
-function task(top, main, ...small) { const t = $('task'), h = main ? (top ? `<em>${esc(top)}</em>` : '') + esc(main) + small.filter(Boolean).map(x => `<small>${esc(x)}</small>`).join('') : ''; if (t._h !== h) { t._h = h; t.innerHTML = h; } t.hidden = !main; }
+function task(top, main, ...small) { const t = $('task'), [part, time, late] = [].concat(top), h = main ? `<em${late ? ' class="late"' : ''}>${part ? `<span>${esc(part)}</span>` : ''}${time ? `<i>${esc(time)}</i>` : ''}</em><b>${esc(main)}</b>` + small.filter(Boolean).map(x => `<small>${esc(x)}</small>`).join('') : ''; if (t._h !== h) { t._h = h; t.innerHTML = h; } t.hidden = !main; }
 const quiet = on => body.classList.toggle('quiet', !!on);
 
 /* ---------------------------------------------------------------- the guest book */
 const SCRAWL = ['彡冫爿亍', '丬乂廴彳', '匸冂卩丨'];
-const goals = () => `<div class="goals"><h2>${T('goal')}</h2>${['goal1', 'goal2', 'goal3', 'goal4', 'goal7', 'goal5', 'goal6'].map(k => `<p>${T(k)}</p>`).join('')}</div>`;                 // the whole game in seven sentences
+const goals = () => `<div class="goals">${['goal1', 'goal2', 'goal3', 'goal4', 'goal7', 'goal5', 'goal6'].map(k => `<p>${T(k)}</p>`).join('')}</div>`;                 // the whole game in seven sentences
 function bookPage(o) {
-  const li = v.names.map((n, i) => `<li><b>${esc(real(i))}</b><span>${T(o.end ? (v.left[i] ? 'stayed' : 'gone') : v.signed[i] ? 'arrived' : 'notYet')}</span></li>`).join('');
-  const odd = o.odd === false ? '' : `<li class="odd ${o.read ? 'read' : ''}"><b>${esc(o.odd || SCRAWL[(v.n + (me || 0)) % 3])}</b><span>${T(o.end ? 'gone' : 'arrived')}</span></li>`;
-  $('book').innerHTML = `<div class="page"><h1>名册<small>${under('名册', 'bookTitle')}</small></h1><p class="lead">${o.lead}</p>${o.goals ? goals() : ''}${o.goals === 'only' ? '' : `<ol>${li}${odd}</ol>`}${o.button ? `<button class="btn main" id="sign">${o.button}</button>` : ''}${o.fine ? `<p class="fine">${o.fine}</p>` : ''}</div>`;
+  const li = v.names.map((n, i) => `<li><b>${esc(real(i))}</b><span class="${v.signed[i] ? 'in' : ''}">${T(v.signed[i] ? 'arrived' : 'notYet')}</span></li>`).join('');
+  const odd = o.odd === false ? '' : `<li class="odd ${o.read ? 'read' : ''}"><b>${esc(o.odd || SCRAWL[(v.n + (me || 0)) % 3])}</b><span>${T('arrived')}</span></li>`;
+  $('book').innerHTML = `<div class="page">${o.goals ? `<h1 class="plain">${T('how')}</h1>` : `<h1>名册<small>${under('名册', 'bookTitle')}</small></h1>`}<p class="lead">${o.lead}</p>${o.goals ? goals() : `<ol class="${v.n > 5 ? 'many' : ''}">${li}${odd}</ol>`}${o.button ? `<button class="btn main" id="sign">${o.button}</button>` : ''}${o.fine ? `<p class="fine">${o.fine}</p>` : ''}</div>`;
   $('book').hidden = false; $('book').classList.remove('gone'); $('book').classList.toggle('clear', !!o.clear);
 }
 const shutBook = () => { $('book').classList.add('gone'); setTimeout(() => { if ($('book').classList.contains('gone')) $('book').hidden = true; }, 900); };
@@ -104,7 +108,7 @@ const stuck = () => { const e = v.errand; return v.out[me] || !!e && K.TASKS[e.t
 function mapping() {
   const on = inside && !!v && me !== null && !scene && !over && ['search', 'home', 'gate'].includes(phase); if ($('map').hidden === on) { $('map').hidden = !on; body.classList.toggle('map', on); if (!on && map) map.setBig(false); } if (!map) { map = createMinimap({ button: $('map'), H, K, t: T, onSize: mapWord }); mapWord(); }
   if (on) { map.step(now(), { me: { x: my.x, y: my.y, a: cam.yaw }, region: region(), asks: asks(), gate: phase === 'search' ? null : K.door(region(), 'stage') || { x: 0, y: phase === 'home' ? -9.6 : -12.6 } }); $('map').classList.toggle('called', now() - calledAt < 5000 && calledAt > 0); }
-  const b = $('ask'), can = on && phase === 'search' && now() >= doorBusy; b.hidden = !can; if (!can) return; const a = v.asks[me], s = a ? Math.max(0, Math.ceil((a.again - serverNow()) / 1000)) : 0, w = s ? T('waitS', { n: s }) : T('ask'); if (b.textContent !== w) b.textContent = w; b.disabled = !!s; b.classList.toggle('show', !s && stuck());
+  const b = $('ask'), can = on && phase === 'search' && now() >= doorBusy; b.hidden = !can; if (!can) return; const a = v.asks[me], s = a ? Math.max(0, Math.ceil((a.again - serverNow()) / 1000)) : 0, w = s ? T('waitS', { n: s }) : T('ask'); if (b._w !== w) { b._w = w; b.innerHTML = `${ICONS.ask}<span>${esc(w)}</span>`; } b.disabled = !!s; b.classList.toggle('show', !s && stuck());
 }
 $('ask').addEventListener('click', () => { send(); act({ type: 'ask' }); });
 
@@ -119,7 +123,7 @@ function frame(dt, t) {
   hand.step(dt, t); if (gate) { doorLamps(); gate.step(dt); } if (cards) cards.step(eye); if (about) about.step(dt, t, eye, cam.yaw); if (marks) { marks.step(dt, t, H.camera); things.step(dt, t, eye); incense.set(v.hunting ? left() / v.long : 1); incense.step(dt, t); } if (scene) scene(sceneTime(), dt, t);
   const u = H.post, near = live(ghost) ? gap(ghost, my.x, my.y) : 99, dark = mineOut(); u.uFear.value += (clamp((dark ? 0.75 : 0) + (near < 3 && v.hunting ? 0.22 : 0) + (v && v.haunted ? 0.16 : 0), 0, 1) - u.uFear.value) * Math.min(1, dt * 1.5); LIGHT.dim.value += ((dark ? 1.9 : 1) - LIGHT.dim.value) * Math.min(1, dt * 0.8);
   if (now() > moodAt && !scene) { moodAt = now() + 900; const late = v && v.hunting ? clamp(1 - left() / 90000, 0, 1) : 0, base = { book: 0.1, gate: 0.2, search: 0.38 + 0.09 * (v && v.watch || 0), home: 0.6, choice: 0.75, fall: 0.8 }[phase] || 0.15; sound.mood(clamp(base + 0.25 * late + (dark ? 0.35 : 0), 0, 1), near < 5.5 || spook.on || dark ? 0 : 1); sound.heart(hush > 0.12 ? 0 : Math.max(dark ? 0.8 : phase === 'choice' ? 0.5 : late > 0.6 ? 0.35 : 0)); }
-  eastward(); atBar(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
+  eastward(); atBar(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); answering(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
 }
 /* once every phone has the rooms beyond the bridge (engine.js WIDE), the way there is open */
 function eastward() {
@@ -201,11 +205,12 @@ function hold() {
 /* The question mark: what to do now, for the errand you have. The night goes on behind it. */
 let helpOpen = false;
 function help() {
-  const el = $('help'), on = helpOpen && !!v && !over && !scene && !v.sniff; el.hidden = !on; $('how').setAttribute('aria-expanded', String(on)); if (!on) return; const e = v.errand, p = (...l) => l.map(x => `<p>${esc(x)}</p>`).join(''), out = me !== null && v.out[me]; let h = '';
+  const el = $('help'), on = helpOpen && !!v && !over && !scene && !v.sniff; el.hidden = !on; body.classList.toggle('helping', on); $('how').setAttribute('aria-expanded', String(on)); $('how').innerHTML = on ? ICONS.shut : '?'; if (!on) return; const e = v.errand, p = (...l) => l.map(x => `<p>${esc(x)}</p>`).join(''), out = me !== null && v.out[me]; let h = '';
   if (phase === 'gate') h = p(T('helpGate'), T('helpWalk')); else if (phase === 'home') h = p(T('helpHome')); else if (phase === 'choice') h = p(T('helpGate1'), T('helpGate2'), T('helpGate3'), T('helpGate4'));
-  else if (phase === 'search' && e) { const t = K.TASKS[e.task], step = t.steps[e.step]; h = `<h3>${esc(step === 'open' || !t.prop ? T('find', { thing: T('thing_' + e.task) }) : T('verb_' + step))}</h3>` + p(T('story_' + v.task.story + '_' + (v.task.part + 1))) + (out ? p(T('helpOut')) : `<div class="sign"><img alt="" src="${signPicture(ICON(e.task, e.step), crew[me].color)}"><p>${esc(T('helpSign'))}</p></div>` + p(T('help_' + step), T(v.haunted ? 'helpEvil' : v.out.some((o, i) => o && !v.away[i]) ? 'helpLight' : 'helpGhost'), T('helpAsk'))); }
-  else if (phase === 'search' && v.task) h = `<h3>${esc(T(v.task.done ? 'taskDone' : 'taskWait'))}</h3>` + p(T(v.task.done ? 'taskDone2' : 'taskWait2'), T(v.haunted ? 'helpEvil' : 'helpGhost')); else h = p(T('helpWalk'));
-  h = `<h2>${T('helpNow')}</h2>${h}<button class="btn" id="rules">${T('helpRules')}</button><p class="speed">${T(H.room ? 'speed3d' : 'speedPics', { n: H.speed().perSecond, k: Math.round(H.speed().sharpness * 10) / 10 })}</p>`; if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  else if (phase === 'search' && e) { const t = K.TASKS[e.task], step = t.steps[e.step]; h = `<h2>${esc(step === 'open' || !t.prop ? T('find', { thing: T('thing_' + e.task) }) : T('verb_' + step))}</h2><p class="story">${esc(T('story_' + v.task.story + '_' + (v.task.part + 1)))}</p>` + (out ? p(T('helpOut')) : `<div class="sign"><img alt="" src="${signPicture(ICON(e.task, e.step), crew[me].color)}"><p>${esc(T('helpSign'))}</p></div>` + p(T('help_' + step), T(v.haunted ? 'helpEvil' : v.out.some((o, i) => o && !v.away[i]) ? 'helpLight' : 'helpGhost'), T('helpAsk'))); }
+  else if (phase === 'search' && v.task) h = `<h2>${esc(T(v.task.done ? 'taskDone' : 'taskWait'))}</h2>` + p(T(v.task.done ? 'taskDone2' : 'taskWait2'), T(v.haunted ? 'helpEvil' : 'helpGhost')); else h = p(T('helpWalk'));
+  if (!h.startsWith('<h2>')) h = `<h2>${esc(T('helpNow'))}</h2>` + h; if (v.n > 4) h += `<div class="cast">${worn().map(i => `<span class="${i === me ? 'me' : ''}">${guest(wear(i), { size: 26 })}${esc(wearName(i))}${i === me ? ' ' + esc(T('thatsYou')) : ''}</span>`).join('')}</div>`;      // more than four: whose lantern is whose
+  h += `<p class="speed">${T(H.room ? 'speed3d' : 'speedPics', { n: H.speed().perSecond, k: Math.round(H.speed().sharpness * 10) / 10 })}</p>`; if (el._h !== h) { el._h = h; $('helptext').innerHTML = h; }
 }
 
 /* ---- the clock and the names */
@@ -214,9 +219,10 @@ function timer() {
   if (!v || scene || !['search', 'home', 'choice'].includes(phase)) return; const s = Math.ceil(left() / 1000); if (s !== timer.s) { timer.s = s; setTask(); life(); help(); if (phase === 'bar' && s < 6 && s > 0) sound.clap({ side: 0 }, 0.7); }
   if (phase === 'search') { const w = s <= 30 ? 2 : s <= 60 ? 1 : 0; if (w > warned) { say(T(w === 2 ? 'incenseLast' : 'incenseLow'), 4500); sound.gong({ x: 0, y: 8 }, w === 2 ? 0.8 : 0.5); } warned = w; }
 }
+const worn = () => v.names.map((_, i) => i).sort((a, b) => v.outfits[a] - v.outfits[b]);      // everybody in the order of what they wear, so that the order tells nobody's name
 function life() {                                                                 // who is here, and whose lantern burns
   const el = $('life'), on = ['search', 'home', 'choice'].includes(phase) && !scene; el.hidden = !on; if (!on) return;
-  const h = v.names.map((_, i) => i).sort((a, b) => v.outfits[a] - v.outfits[b]).map(i => (v.away[i] ? '' : `<span class="${v.out[i] ? 'dark ' : ''}${i === me ? 'me' : ''}"><i class="${v.out[i] ? 'off' : ''}"></i><b style="color:${crew[i].color}"><u>${wear(i).sign}</u> ${esc(name(i))}</b></span>`)).join(''); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  const few = v.n < 5, h = worn().map(i => (v.away[i] ? '' : `<span class="${v.out[i] ? 'dark ' : ''}${i === me ? 'me' : ''}" role="img" aria-label="${esc(name(i))}">${guest(wear(i), { lamp: !v.out[i], size: few ? 31 : 35 })}${few ? esc(name(i)) : ''}</span>`)).join(''); el.classList.toggle('crowd', !few); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 /* Tell the server where we are: four times a second while we move, at once when the lantern goes up or down. */
 function send(tremble) {
@@ -248,7 +254,7 @@ function painted() {
 const mineNow = () => seen.filter(z => z.who === me);
 /* a lantern held out at somebody, or at you */
 function aiming() {                                                              // two lanterns on the ghost send it away. On a friend the ring stays empty
-  const el = $('aim'), a = aimed && !scene && phase === 'search' ? aimed : null; if (phase === 'choice') return; el.hidden = !a; if (!a) return; el.className = 'hud'; el.querySelector('p').textContent = T('aimAt', { name: a[0] === 'ghost' ? name(v.copyAs) : name(a[0]) }) + (v.n > 2 && a[1] === 0 ? (zh() ? '。' : '. ') + T('aimMore') : ''); $('aimring').style.strokeDashoffset = String(1 - a[1]); el.querySelector('svg').style.visibility = '';
+  const el = $('aim'), a = aimed && !scene && phase === 'search' ? aimed : null; if (phase === 'choice') return; el.hidden = !a; if (!a) return; el.querySelector('p').textContent = T('aimAt', { name: a[0] === 'ghost' ? name(v.copyAs) : name(a[0]) }) + (v.n > 2 && a[1] === 0 ? (zh() ? '。' : '. ') + T('aimMore') : ''); $('aimring').style.strokeDashoffset = String(1 - a[1]);
 }
 function drawList() {
   H.live.length = 0; if (peeking) return void H.live.push(box.sc); if (gate) H.live.push(gate.sc); if (bar && ['home', 'choice', 'fall'].includes(phase)) H.live.push(bar.sc); if (cards) H.live.push(cards.sc); if (about) H.live.push(about.sc); if (incense) H.live.push(incense.sc, things.sc); for (const f of people) if (f.on) H.live.push(f.sc); if (ghost.on) H.live.push(ghost.sc); if (front.on) H.live.push(front.sc); if (spook.on) H.live.push(spook.sc); if (marks) H.live.push(marks.sc); H.live.push(hand.sc);
@@ -261,22 +267,22 @@ const btn = (a, text, small, wait, kind = 'main') => `<button class="btn ${kind}
 $('do').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) act(JSON.parse(b.dataset.do)); });
 const closetWords = id => T(id.startsWith('chest') ? 'openChest' : id.startsWith('robes') ? 'openRobes' : 'openJudge'), here = (id, less = 0.1) => gap({ x: K.PLACES[id].at[0], y: K.PLACES[id].at[1] }, my.x, my.y) < K.PLACES[id].r - less;
 function context() {
-  if (phase === 'choice' && !scene) return; if (!v || me === null || scene || !inside || !v.hunting || v.sniff || now() < doorBusy) return show(''); let h = ''; const out = v.out[me], e = v.errand;
+  if (phase === 'choice' && !scene) return; if (!v || me === null || scene || !inside || !v.hunting || v.sniff || now() < doorBusy) return show(''); let h = '', more = ''; const out = v.out[me], e = v.errand;
   const f = !out && people.find(f => live(f) && v.out[f.seat] && gap(f, my.x, my.y) < E.REACH * 0.95), shut = !out && Object.keys(K.PLACES).find(id => K.PLACES[id].closet && !v.opened.includes(id) && here(id));
   const hit = !out && mineNow().find(z => K.TASKS[z.task].steps[z.step] === 'strike' && gap(z, my.x, my.y) < E.REACH);
   if (f) h += btn({ type: 'relight', target: f.seat }, T('relight', { name: name(f.seat) }));
   if (hit) { const id = K.TASKS[hit.task].on.find(id => here(id)); if (id) h += btn({ type: 'touch', place: id }, T('btn_strike' + (W['btn_strike_' + hit.task] ? '_' + hit.task : ''))); }
   if (shut) h += btn({ type: 'touch', place: shut }, closetWords(shut));
-  if (!v.stoked && gap(P.burner, my.x, my.y) < P.burner.r - 0.1) h += btn({ type: 'stoke' }, T('stoke'), '+' + E.STOKE / 1000 + (zh() ? ' 秒' : ' s'), 0, '');
-  show(h + (v.haunted ? evil() : ''));
+  if (!v.stoked && gap(P.burner, my.x, my.y) < P.burner.r - 0.1) more = btn({ type: 'stoke' }, T('stoke'), '+' + E.STOKE / 1000 + (zh() ? ' 秒' : ' s'), 0, '');
+  show(h + (v.haunted ? evil(more) : more));
 }
 /* the hands of the haunted. The words are kept dull, in case somebody looks over a shoulder */
-function evil() {
+function evil(more) {
   const wait = k => Math.max(0, Math.ceil((v.ready[k] - serverNow()) / 1000)), l = [], add = (a, k, word, tip) => { const s = k ? wait(k) : 0; l.push(btn(a, T(word), s ? T('waitS', { n: s }) : tip, s, 'evil')); };
   const f = people.find(f => live(f) && !v.out[f.seat] && gap(f, my.x, my.y) < E.HARM.blowReach - 0.15 && Math.abs(wrap(Math.atan2(my.x - f.x, my.y - f.y) - f.a)) > 1.25); if (f) add({ type: 'blow', target: f.seat }, 'blow', 'doBlow', T('blowTip', { name: name(f.seat) }));
   const near = z => gap(z, my.x, my.y) < K.PLACES[z.place].r - 0.1; if (v.breaks && v.props.some(near)) add({ type: 'wipe' }, 'wipe', 'doBreak', T('breakTip')); else if (v.breaks && scent.some(([x, y]) => gap({ x, y }, my.x, my.y) < 1.5)) add({ type: 'wipe' }, 'wipe', 'doBreak', T('secretTip')); else if (v.breaks && v.done.some(near)) add({ type: 'wipe' }, 'wipe', 'doWipe', T('wipeTip'));
   if (v.lies && Object.keys(K.TASKS).some(k => K.TASKS[k].steps[0] !== 'open' && K.TASKS[k].on.some(id => here(id) && !v.done.some(z => z.place === id)))) add({ type: 'lie' }, 'lie', 'doLie', T('lieTip'));
-  if (!v.burnt && gap(P.burner, my.x, my.y) < P.burner.r - 0.1) add({ type: 'burn' }, null, 'doBurn', T('burnTip')); add({ type: 'call' }, 'call', 'doCall', T('callTip')); return `<div class="row">${l.join('')}</div>`;
+  if (!v.burnt && gap(P.burner, my.x, my.y) < P.burner.r - 0.1) add({ type: 'burn' }, null, 'doBurn', T('burnTip')); add({ type: 'call' }, 'call', 'doCall', T('callTip')); return `<div class="harm">${more}${l.join('')}</div>`;
 }
 const show = h => { if (h !== doKey) { doKey = h; $('do').innerHTML = h; } };
 /* a word of help the first times */
@@ -348,7 +354,7 @@ function verdict() {
 }
 function truth() {
   const r = v.result, rows = r.story.filter(x => W['t_' + x.k]).map(x => `<li><i>${clock(x.t)}</i><span>${esc(T(x.k === 'break' && !(x.by >= 0) ? 't_housebreak' : 't_' + x.k, { a: x.seat === null ? '' : name(x.seat), b: x.by >= 0 ? name(x.by) : '', thing: x.task ? T('thing_' + x.task) : '' }))}</span></li>`); if (!r.ever.some(Boolean)) rows.unshift(`<li><i></i><span>${T('calm')}</span></li>`);
-  return `<div class="page truth"><p class="wore">${v.names.map((_, i) => i).sort((a, b) => v.outfits[a] - v.outfits[b]).map(i => `<b style="color:${crew[i].color}">${wear(i).sign} ${esc(T('wore', { who: wearName(i), name: real(i) }))}</b> ${v.away[i] ? '' : esc(T(r.haunted.includes(i) ? (r.left.includes(i) ? 'fate_dead_in' : 'fate_dead_out') : r.left.includes(i) ? 'fate_in' : 'fate_out'))}`).join('<br>')}</p><h2>${T('truth')}</h2><ul>${rows.join('')}</ul><p>${v.names.map((_, a) => (v.away[a] ? '' : esc(T('look', { a: name(a), b: name(r.wears[a]) })))).filter(Boolean).join(zh() ? '' : ' ')}</p></div>`;
+  return `<div class="page truth"><ul class="cast">${worn().map(i => `<li>${guest(wear(i))}<div><b>${esc(name(i))}${i === me ? ' ' + esc(T('thatsYou')) : ''}</b><small>${esc(wearName(i))}</small></div><span class="fate">${v.away[i] ? '' : (r.haunted.includes(i) ? `<u>${esc(T('fate_dead'))}</u>` : '') + esc(T(r.left.includes(i) ? 'fate_in' : 'fate_out'))}</span></li>`).join('')}</ul><h2>${T('truth')}</h2><ul class="log">${rows.join('')}</ul><p>${v.names.map((_, a) => (v.away[a] ? '' : esc(T('look', { a: name(a), b: name(r.wears[a]) })))).filter(Boolean).join('<br>')}</p></div>`;
 }
 /* What this phone sees of the end, and then the truth on the old stage (endings.js). what: only for the test page */
 let closing = null;
@@ -357,18 +363,19 @@ function finale(r, done, what) {
   closing = createEnding({ H, theatre, bill, S: sound, X, t: T, gate, people, spook, front: yardFront, hand, scenes: l => { H.live.length = 0; l.forEach(s => { if (s) H.live.push(s); }); }, here, me, names: v.names.map((_, i) => name(i)), leathers: crew.map(c => leather(c.color)), result: r, soft, green: i => { green[i] = now() + 1200; }, dark: on => { darkUntil = on ? now() + 60000 : 0; } }, what);
   play(t => { if (t > 1500) bill.skip([], false); if (!closing.step()) { closing.stop(); X.hush(); scene = null; closing = null; black(1); done(); } });
 }
+const lastPage = () => { mute(false); const w = verdict(), l = me === null ? '' : lastLine(T, v.task); $('verdict').innerHTML = `<h1>${esc(w.title)}</h1><p>${esc(w.line)}</p><p class="mine">${esc(w.mine)}</p>${l ? `<p class="mine">${esc(l)}</p>` : ''}${truth()}`; };
 async function theEnd(replay) {
   over = true; body.classList.add('idle'); task('', ''); quiet(true); sound.heart(0); show(''); const r = v.result, w = verdict(); if (ghost.on) ghost.hide(); $('life').hidden = $('aim').hidden = $('hold').hidden = true; if (film) { film.stop(); film.X.hush(); film = null; }
   if (!replay) await new Promise(done => finale(r, done));
-  shutBook(); body.classList.add('ending', 'idle'); $('end').hidden = false; H.pause && H.pause(); sound.setOn(false); $('verdict').innerHTML = `<h1>${esc(w.title)}</h1><p>${esc(w.line)}${w.mine ? `<br>${esc(w.mine)}` : ''}</p>${truth()}`;
+  shutBook(); body.classList.add('ending', 'idle'); $('end').hidden = false; H.pause && H.pause(); sound.setOn(false); lastPage();
   window.PGFinish.show($('fin'), { game, title: w.title, together: { won: r.won, line: w.line }, quiet: true });
 }
 
 /* ---------------------------------------------------------------- every change that comes from the server */
 let doorBusy = 0, pv = null;
 function setTask() {
-  if (scene || !v || over) return; if (now() < doorBusy) return task('', ''); if (phase === 'gate') return task('', T('gateTask'), T('gateRule')); const top = T('watch_' + v.watch) + ' · ' + clock(left());
-  if (phase === 'home') return task(clock(left()), T('homeTask'), T('homeRule')); if (phase === 'choice') return task(clock(left()), T('gate_prompt'), me === null ? '' : v.haunted ? T(v.kin ? 'gate_kin' : 'gate_lone') : T(v.task && !v.task.done ? 'gate_unfinished' : 'gate_ready')); if (phase !== 'search' || me === null || !v.task) return task('', ''); const evil = v.haunted ? T('evilTask') : '';
+  if (scene || !v || over) return; if (now() < doorBusy) return task('', ''); if (phase === 'gate') return task('', T('gateTask'), T('gateRule')); const short = left() < 60000, top = [T('watch_' + v.watch), clock(left()), short];
+  if (phase === 'home') return task(['', clock(left()), short], T('homeTask'), T('homeRule')); if (phase === 'choice') return task(['', clock(left()), left() < 10000], T('gate_prompt'), me === null ? '' : v.haunted ? T(v.kin ? 'gate_kin' : 'gate_lone') : T(v.task && !v.task.done ? 'gate_unfinished' : 'gate_ready')); if (phase !== 'search' || me === null || !v.task) return task('', ''); const evil = v.haunted ? T('evilTask') : '';
   const e = v.errand; if (!e) return task(top, T(v.task.done ? 'taskDone' : 'taskWait'), evil || T(v.task.done ? 'taskDone2' : 'taskWait2')); let main = '', small = []; { const t = K.TASKS[e.task], verb = t.steps[e.step], how = T(W['verb_' + verb + '_' + e.task] ? 'verb_' + verb + '_' + e.task : 'verb_' + verb), it = T('thing_' + e.task); if (verb === 'open') { main = T('find', { thing: it }); small = [T('seek')]; } else if (t.prop) { main = how; small = [it]; } else { main = T('find', { thing: it }); small = [T('where_' + e.task), how]; } }
   if (evil) return task(top, main, small[0], evil);                               // the same shape as everybody else's, for whoever glances over
   task(top, main, ...small);
@@ -377,8 +384,10 @@ let toldPart = '';
 function story() {                                                                // what one's task is about, said when a new part of it begins
   if (!v || phase !== 'search' || me === null || !v.task || v.task.waits || v.task.done || scene || film) return; const k = v.task.story + '_' + (v.task.part + 1); if (k === toldPart) return; toldPart = k; setTimeout(() => { if (phase === 'search' && !scene) say(T('story_' + k), 7500); }, 7500);
 }
+const mute = on => { if (window.RoomShell && RoomShell.secret) RoomShell.secret(on); };
 function enter(p, first) {                                                        // a new part of the night. first: this phone comes in half way
-  const was = phase; phase = p; phaseAt = now(); nextOdd = Math.max(nextOdd, now() + 25000);
+  const was = phase; phase = p; phaseAt = now(); mute(p !== 'book');      // no laughing animals from the waiting room while the night runs
+  nextOdd = Math.max(nextOdd, now() + 25000);
   if (p !== 'gate' && p !== 'book' && !was) { door.shut = false; gate.open = gate.to = 1; gate.lamps.forEach(l => { l.to = 1; }); }
   if (p === 'gate' && was === 'book') { shutBook(); body.classList.remove('idle'); learn = 0; learnAt = 0; from = null; }
   if (p === 'tale') { shutBook(); body.classList.remove('idle'); learn = 0; learnAt = 0; from = null; const gone = (serverNow() - (v.began || serverNow())) / 1000, start = v.options.level ? FILM.SHORT : 0; tale(start + (gone > 2 ? gone : 0)); }
@@ -394,7 +403,23 @@ function refresh(events, first) {
   $('raise').classList.toggle('dead', me !== null && v.out[me]); painted(); story();
   if (v.phase === 'book' && !first) bookNow(); if (inside && !first && pv && v.fright > pv.fright && v.phase !== 'over') frightened(v.haunted && !pv.haunted); if (v.phase !== phase && inside) enter(v.phase, first);
   if (inside && !over) { for (const e of events || []) event(e); }
-  if (heldOff && !v.sniff && !(me !== null && v.out[me])) { say(T('passed'), 3200); const back = d => ({ x: my.x - Math.sin(cam.yaw) * d, y: my.y - Math.cos(cam.yaw) * d }); sound.step(back(3), false, 1.4); setTimeout(() => sound.step(back(5), false, 1.4), 620); } heldOff = !!v.sniff; if (v.flinch && !(pv && pv.flinch === v.flinch)) { flinchAt = now(); setTimeout(() => say(T('flinched'), 4500), scene ? 1500 : 0); } setTask(); life(); help(); if (phase === 'choice' && inside && !scene) { stand(); chips(); } if (v.kin && pv && !pv.kin && phase === 'search') { const tell = () => (scene ? setTimeout(tell, 800) : phase === 'search' && say(T('kin'), 6000)); tell(); } body.classList.toggle('haunted', !!v.haunted);
+  if (heldOff && !v.sniff && !(me !== null && v.out[me])) { say(T('passed'), 3200); const back = d => ({ x: my.x - Math.sin(cam.yaw) * d, y: my.y - Math.cos(cam.yaw) * d }); sound.step(back(3), false, 1.4); setTimeout(() => sound.step(back(5), false, 1.4), 620); } heldOff = !!v.sniff; if (v.flinch && !(pv && pv.flinch === v.flinch)) { flinchAt = now(); setTimeout(() => say(T(v.called ? 'unanswered' : 'flinched'), 4500), scene ? 1500 : 0); } setTask(); life(); help(); if (phase === 'choice' && inside && !scene) { stand(); chips(); } if (v.kin && pv && !pv.kin && phase === 'search') { const tell = () => (scene ? setTimeout(tell, 800) : phase === 'search' && say(T('kin'), 6000)); tell(); } body.classList.toggle('haunted', !!v.haunted);
+}
+/* ---- what an errand answers (answers.js, answers.json) */
+const answers = createAnswers({ book, sound, room: () => H && H.room, soft: () => soft, place: id => K.PLACES[id].at, now }), strokes = {};
+const placeOf = (task, x, y) => K.TASKS[task].on.find(id => gap({ x: K.PLACES[id].at[0], y: K.PLACES[id].at[1] }, x, y) < 0.3), ending = t => !!t && t.part === 2 && t.left === 1;
+function answering() {
+  const holds = z => !['open', 'strike'].includes(K.TASKS[z.task].steps[z.step]), z = v && phase === 'search' ? mineNow().find(holds) : null, place = z && placeOf(z.task, z.x, z.y); let e = null, friend = null;
+  if (place) {
+    const verb = K.TASKS[z.task].steps[z.step], a = toward(z), pose = verb === 'still' ? my.walk < 0.05 : verb === 'raise' ? raised && a < 0.6 : verb === 'back' ? a > 2.3 : !raised && a < 0.35;
+    e = { task: z.task, story: v.task && v.task.story, last: ending(v.task), place, p: z.p, quick: v.owed, holding: pose && gap(z, my.x, my.y) <= K.PLACES[place].r }; friend = people.find(f => live(f) && f.lit && gap(f, z.x, z.y) < (f.tup ? E.NIGHT.raised : E.NIGHT.light)) || null;
+  }
+  answers.frame({ x: my.x, y: my.y, yaw: cam.yaw }, e, friend, !!v && phase === 'search' && !scene && me !== null && !v.out[me] && !v.sniff && !(live(ghost) && gap(ghost, my.x, my.y) < 5));
+}
+/* the last stroke: `strike` and `mark` arrive together. Gives back how long the seal and its line have to wait */
+function struck(e, mine) {
+  if (e.type === 'strike') { strokes[e.seat] = e; return 0; } const s = strokes[e.seat]; delete strokes[e.seat]; if (!s || gap(s, e.x, e.y) > 0.3) return 0; const place = placeOf(s.task, s.x, s.y);
+  if (!mine) { answers.heard(s.task, place); return 0; } return answers.struck({ task: s.task, story: pv && pv.task && pv.task.story, last: ending(pv && pv.task), place });
 }
 let heldOff = false;
 /* tonight's things: the same on every phone, from the seed of the night */
@@ -407,8 +432,9 @@ function event(e) {
   if (e.type === 'signed' && !mine) sound.pluck(2, { side: 0 }, 0.4);
   if (e.type === 'doorOpens') { doorBusy = now() + 5200; task('', ''); setTimeout(setTask, 5300); say(T('gateOpens'), 3600); sound.silence(0.3); const l = gate.lamps[gate.lamps.length - 1]; gate.lamps.forEach(x => { if (x !== l) x.to = 1; }); setTimeout(() => { l.to = 1; sound.flare({ x: 0, y: -11.4 }, 1); }, 1100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.5 }, false, 2), 2100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.0 }, false, 2.4), 2700); setTimeout(() => { gate.to = 1; sound.creak({ x: 0, y: -11.2 }, 1.3); }, 3000); setTimeout(() => { door.shut = false; }, 4600); }
   if (e.type === 'opened') { const [x, y] = K.PLACES[e.place].at; if (!mine) e.place.startsWith('chest') ? sound.lid({ x, y }, 1.3) : sound.rustle({ x, y }, 1.3); else if (!scene) { const p = e.found && v.props.find(z => z.place === e.place); peek(e.place, e.bust ? 'splinters' : p ? p.prop : null, !!p && !!pv && !!pv.errand && pv.errand.step === 0 && !!v.errand && v.errand.step > 0 && v.errand.task === pv.errand.task); } }
-  if (e.type === 'strike') { const at = mine ? null : near, k = mine ? 1 : 1.7; if (e.task === 'drum') sound.drum(at, k); else if (e.task === 'gong') sound.gong(at, k * 1.2); else if (e.task === 'zither') sound.pluck([1, 4, 7][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'bells') sound.bell(at, k * 1.4); else if (e.task === 'bell') { sound.bell(at, k * 1.4); sound.gong(at, k * 0.35); } else sound.knock(at, 1, k); }
-  if (e.type === 'mark') { sound.seal(near, 1); setTimeout(() => { if (phase === 'search' && !scene) say(!mine ? T('doneOther', { name: name(e.seat) }) : T(v.task.done ? 'taskDone' : v.task.waits ? 'taskWait' : 'nextOne'), 3200); }, mine ? 0 : 300); }
+  const late = e.type === 'strike' || e.type === 'mark' ? struck(e, mine) : 0;
+  if (e.type === 'strike') { const at = mine ? null : near, k = mine ? 1 : 1.7; if (e.task === 'drum') sound.drum(at, k); else if (e.task === 'gong') sound.gong(at, k * 1.2); else if (e.task === 'zither') sound.pluck([1, 4, 7][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'chimes') sound.pluck([6, 8, 10][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'bells') sound.bell(at, k * 1.4); else if (e.task === 'bell') { sound.bell(at, k * 1.4); sound.gong(at, k * 0.35); } else sound.knock(at, 1, k); }
+  if (e.type === 'mark') { const paid = !!(v.owed && pv && !pv.owed); setTimeout(() => sound.seal(near, 1), late); setTimeout(() => { if (phase === 'search' && !scene) say(!mine ? T(paid ? 'owed' : 'doneOther', { name: name(e.seat) }) : T(v.task.done ? 'taskDone' : v.task.waits ? 'taskWait' : 'nextOne'), 3200); }, late || (mine ? 0 : 300)); }
   if (e.type === 'lured') { sound.scrape(near, 1.2); if (mine) { say(T('lured'), 5500); sound.whisper({ side: 1 }, 0.9, 10); } }
   if (e.type === 'shattered') { sound.shatter(near, 1.6); const z = 1.3 + H.floorZ(e.x, e.y); things.shatter(e.x, e.y, z, H.floorZ(e.x, e.y), e.task); const lost = mine; setTimeout(() => say(T(lost ? 'shatteredMine' : 'shattered'), lost ? 6000 : 3500), 500); }
   if (e.type === 'lost') setTimeout(() => { if (phase === 'search' && !scene) say(T(mine ? 'shatteredMine' : 'shattered'), 6000); }, scene ? 9000 : 400);
@@ -432,16 +458,17 @@ function goIn(silent) { inside = true; $('front').classList.add('gone'); if (!si
 
 /* ---------------------------------------------------------------- the gate: whom do you trust?
    Everybody stands in a circle just inside. You look at somebody, or press their color, and say Trust or Mistrust; with your back to all of them you go alone. All have the same buttons, also those for whom they change nothing, and nobody else sees what you press. */
-let bar = null, facing = null, stood = null, circleKey = '';
+let bar = null, facing = null, stood = null, circleKey = ''; const LOOK = innerHeight > innerWidth ? -0.17 : 0;      // LOOK: a little downwards, so that whoever stands there is seen above the buttons
 const ring = () => { const l = v.names.map((_, i) => i).filter(i => !v.away[i]).sort((a, b) => v.outfits[a] - v.outfits[b]), p = places(l.length); return l.map((seat, k) => ({ seat, ...p[k] })); };
 function stand() { const l = ring(); for (const q of l) { if (q.seat === me) { my.x = q.x; my.y = q.y; my.vx = my.vy = 0; my.glide = null; stood = q; continue; } const f = people.find(z => z.seat === q.seat); if (!f) continue; if (!f.on || Math.hypot(f.x - q.x, f.y - q.y) > 0.3 && !scene) { f.on = true; f.fresh = true; } f.move(q.x, q.y, Math.atan2(-q.x, -11 - q.y)); f.tup = 0; } return l; }      // put there, not walked: somebody may still have stood outside the gate that is shut now
 function gather() {
-  door.shut = true; gate.to = gate.open = 0; if (ghost.on) ghost.hide(); my.still = true; my.stride = 0; facing = null; raised = false; $('raise').classList.remove('on'); stand(); cam.yaw = stood ? stood.a : Math.PI; cam.pitch = 0; bar.lay(); sound.knock({ x: 0, y: -11 }, 1, 2); sound.silence(0.5); drawList(); chips();
+  door.shut = true; gate.to = gate.open = 0; if (ghost.on) ghost.hide(); my.still = true; $('say').classList.remove('on'); my.stride = 0; facing = null; raised = false; $('raise').classList.remove('on'); stand(); cam.yaw = stood ? stood.a : Math.PI; cam.pitch = LOOK; bar.lay(); sound.knock({ x: 0, y: -11 }, 1, 2); sound.silence(0.5); drawList(); chips();
 }
 function chips() {
-  if (me === null) return show(''); const c = v.choice, chip = (seat, text, color) => `<button class="btn" data-look="${seat}"${c && c.seat === seat ? ' aria-pressed="true"' : ''} style="--of:${color}"><b>${text}</b></button>`, say2 = (trust, k, small) => { const on = c && c.seat === facing && (facing < 0 || c.trust === trust); return `<button class="btn say ${trust ? 'trust' : 'doubt'}" data-say="${trust ? 1 : 0}" aria-pressed="${!!on}">${esc(T(k))}<small>${esc(T(small))}</small></button>`; };
-  const others = ring().filter(q => q.seat !== me), acts = facing === null ? '' : facing < 0 ? say2(false, 'sayAlone', 'sayAlone2') : say2(true, 'sayTrust', 'sayTrust2') + say2(false, 'sayDoubt', 'sayDoubt2');
-  show(`<div class="row says">${acts}</div><div class="row pick">${others.map(q => chip(q.seat, `${wear(q.seat).sign} ${esc(name(q.seat))}`, crew[q.seat].color)).join('')}${chip(-1, esc(T('sayAlone')), '#ddd')}</div>`);
+  if (me === null) return show(''); const c = v.choice, others = ring().filter(q => q.seat !== me), m = others.length + 1;
+  const chip = (seat, picture, text) => `<button class="btn${facing === seat ? ' at' : ''}${c && !c.trust ? ' no' : ''}" data-look="${seat}" aria-pressed="${!!c && c.seat === seat}">${picture}${esc(text)}</button>`;
+  const say2 = (trust, k, small) => { const on = c && c.seat === facing && (facing < 0 || c.trust === trust); return `<button class="btn say ${trust ? 'trust' : 'doubt'}" data-say="${trust ? 1 : 0}" aria-pressed="${!!on}"${facing === null ? ' disabled' : ''}>${esc(T(k))}<small>${esc(T(small))}</small></button>`; };
+  show(`<div class="who" style="--n:${m < 6 ? m : m === 6 ? 3 : 4}">${others.map(q => chip(q.seat, guest(wear(q.seat)), name(q.seat))).join('')}${chip(-1, ICONS.alone, T('sayAlone'))}</div><div class="says">${facing !== null && facing < 0 ? say2(false, 'sayAlone', 'sayAlone2') : say2(true, 'sayTrust', 'sayTrust2') + say2(false, 'sayDoubt', 'sayDoubt2')}</div>`);
 }
 $('do').addEventListener('click', e => {
   if (phase !== 'choice' || !stood || scene) return; const w = e.target.closest('[data-say]'); if (w && facing !== null) { jolt(60); sound.knock(null, 1, 0.6); return act({ type: 'choose', target: facing, trust: w.dataset.say === '1' }); }
@@ -449,9 +476,9 @@ $('do').addEventListener('click', e => {
 });
 let chipTo = null;
 function atBar() {
-  if (phase !== 'choice' || scene || !v || me === null) return; my.still = true; if (stood) { my.x = stood.x; my.y = stood.y; } if (chipTo) { const k = clamp((now() - chipTo.at) / 450, 0, 1); if (ptr.size) chipTo = null; else { cam.yaw = wrap(chipTo.from + wrap(chipTo.to - chipTo.from) * k * k * (3 - 2 * k)); cam.pitch = 0; if (k >= 1) chipTo = null; } }
+  if (phase !== 'choice' || scene || !v || me === null) return; my.still = true; if (stood) { my.x = stood.x; my.y = stood.y; } if (chipTo) { const k = clamp((now() - chipTo.at) / 450, 0, 1); if (ptr.size) chipTo = null; else { cam.yaw = wrap(chipTo.from + wrap(chipTo.to - chipTo.from) * k * k * (3 - 2 * k)); cam.pitch = LOOK; if (k >= 1) chipTo = null; } }
   const who = chipTo ? chipTo.seat : meant(cam.yaw, my, ring().filter(q => q.seat !== me)), key = who + '/' + JSON.stringify(v.choice); if (who !== null && key !== circleKey) { circleKey = key; facing = who; chips(); }
-  const el = $('aim'); el.hidden = facing === null; if (el.hidden) return; el.className = 'hud'; el.querySelector('svg').style.visibility = 'hidden'; const c = v.choice, pp = el.querySelector('p'), line = !c ? (facing < 0 ? T('gate_dark') : name(facing)) : T(c.seat < 0 ? 'chose_alone' : c.trust ? 'chose_trust' : 'chose_doubt', { name: c.seat < 0 ? '' : name(c.seat) }); if (pp.textContent !== line) pp.textContent = line;
+  const el = $('aim'); el.hidden = facing === null; if (el.hidden) return; const c = v.choice, pp = el.querySelector('p'), line = !c ? (facing < 0 ? T('gate_dark') : name(facing)) : T(c.seat < 0 ? 'chose_alone' : c.trust ? 'chose_trust' : 'chose_doubt', { name: c.seat < 0 ? '' : name(c.seat) }); if (pp.textContent !== line) pp.textContent = line;
 }
 /* What comes of your choice has been decided. Each phone shows only its own; a phone that comes in late sees only the rest */
 function rise(late) {
@@ -491,11 +518,14 @@ const onTilt = ev => { if (ev.alpha == null) return; const r = x => x * Math.PI 
 if ('DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches) $('tilt').hidden = false;
 $('tilt').onclick = async () => { if (tilt.on) { tilt.on = false; removeEventListener('deviceorientation', onTilt); } else { try { if (DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return; } catch { return; } tilt.on = true; tilt.y0 = null; addEventListener('deviceorientation', onTilt); } $('tilt').setAttribute('aria-pressed', String(tilt.on)); };
 $('snd').onclick = async () => { if (!sound.ready) await sound.start(); sound.setOn(!sound.on); $('snd').setAttribute('aria-pressed', String(sound.on)); try { localStorage.setItem('toomany.sound', sound.on ? 'on' : 'off'); } catch { /* private mode */ } };
-$('how').textContent = '?'; $('how').setAttribute('aria-label', T('how')); $('how').onclick = () => { if (!v || over || phase === 'book' || !inside) return; helpOpen = !helpOpen; help(); };
-$('help').addEventListener('click', e => { if (e.target.id === 'rules') { helpOpen = false; help(); bookPage({ goals: 'only', lead: T('goalTip'), clear: true, button: T('gotIt') }); $('sign').onclick = shutBook; } else { helpOpen = false; help(); } });
+$('how').textContent = '?'; $('how').onclick = () => { if (!v || over || phase === 'book' || !inside) return; helpOpen = !helpOpen; help(); };
+$('help').addEventListener('click', e => { if (e.target.closest('#snd, #tilt')) return; if (e.target.closest('#rules')) { helpOpen = false; help(); bookPage({ goals: true, lead: T('goalTip'), clear: true, button: T('gotIt') }); $('sign').onclick = shutBook; } else { helpOpen = false; help(); } });
 addEventListener('pointerup', () => { if (inside && !over && sound.on && !sound.ready) sound.start(); });      // a phone may stop the sound (a call, the lock screen); the next touch brings it back
 document.addEventListener('visibilitychange', () => (document.hidden ? sound.pause() : sound.resume()));
-const fixed = () => { mapWord(); $('raise').textContent = T('raise'); $('tilt').textContent = T('tilt'); if (!house._ready) $('fsay').textContent = T('loading'); }; fixed(); if (L) L.onChange(() => { fixed(); if (game) refresh([], false); });
+const face2 = (id, icon, word) => { $(id).innerHTML = `${icon}<span>${esc(T(word))}</span>`; }, fixed = () => { mapWord(); face2('raise', ICONS.raise, 'raise'); face2('snd', ICONS.sound, 'sound'); face2('tilt', ICONS.tilt, 'tilt'); $('rules').textContent = T('helpRules'); $('how').setAttribute('aria-label', T('how')); $('fname').textContent = under('多一个人', 'title'); if (!house._ready) $('fsay').textContent = T('loading'); };
+fixed(); if (L) L.onChange(() => { fixed(); if (game) refresh([], false); if (body.classList.contains('ending')) lastPage(); });
+/* A phone that runs out of memory takes the picture away and leaves a white page. Everything is still there on the server, so starting the page again brings the player back to the same place */
+$('c').addEventListener('webglcontextlost', () => { if (over) return; $('front').hidden = false; $('front').classList.remove('gone'); body.classList.add('idle'); $('meter').hidden = true; $('fsay').textContent = T('lostPicture'); document.querySelectorAll('#front .btn').forEach(x => x.remove()); const b = document.createElement('button'); b.className = 'btn main'; b.textContent = T('goIn'); b.onclick = () => location.reload(); $('fsay').after(b); });
 
 /* ---------------------------------------------------------------- begin */
 const fonts = document.fonts ? Promise.race([Promise.all(['400 100px "Ma Shan Zheng"', '600 60px "Noto Serif SC"'].map(f => document.fonts.load(f, '梅兰竹菊虚席留座'))).catch(() => {}), wait(3500)]) : null;
@@ -523,4 +553,4 @@ if (!inRoom) {
     ghost = figure(LAMPS - 1); await load({ x: 0, y: -14.6, a: 0 }); door.shut = false; gate = gateDoor(2); gate.to = 1; furnish(v.seed, 1); phase = 'alone'; inside = true; drawList(); $('front').classList.add('gone'); body.classList.remove('idle'); H.run(); say(T('walkHint'), 6000); task('', T('aloneTask'));
   };
 }
-window.__toomany = { tale, rehearse(r, what) { if (film) { film.stop(); film = null; } if (closing) { closing.stop(); closing = null; } over = true; finale(r, () => {}, what); }, get closing() { return closing; }, get film() { return film; }, get theatre() { return theatre; }, get v() { return v; }, stage(d) { about = decor([Object.assign({ line: "b_one", who: 0, k: 7 }, d)], heads, k => T(k, { name: "Bo" })); drawList(); }, get me() { return me; }, get phase() { return phase; }, play, endScene, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? sceneTime() : -1; }, freeze(t) { if (t === null && frozen !== null) sceneAt = now() - Math.min(frozen, now() - sceneAt); frozen = t; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, H, LIGHT, setRaise, stick, face, peek, box: () => box, sound, get game() { return game; }, get director() { return director; }, get door() { return door; }, breath, holding, get hush() { return hush; }, get seen() { return seen; }, get aimed() { return aimed; }, get peeking() { return peeking; }, get marks() { return marks; }, left, frightened };
+window.__toomany = { tale, rehearse(r, what) { if (film) { film.stop(); film = null; } if (closing) { closing.stop(); closing = null; } over = true; finale(r, () => {}, what); }, get closing() { return closing; }, get film() { return film; }, get theatre() { return theatre; }, get v() { return v; }, stage(d) { about = decor([Object.assign({ line: "b_one", who: 0, k: 7 }, d)], heads, k => T(k, { name: "Bo" })); drawList(); }, get me() { return me; }, get phase() { return phase; }, play, endScene, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? sceneTime() : -1; }, freeze(t) { if (t === null && frozen !== null) sceneAt = now() - Math.min(frozen, now() - sceneAt); frozen = t; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, H, LIGHT, setRaise, stick, face, peek, box: () => box, sound, get game() { return game; }, get director() { return director; }, get door() { return door; }, breath, holding, answers, get hush() { return hush; }, get seen() { return seen; }, get aimed() { return aimed; }, get peeking() { return peeking; }, get marks() { return marks; }, left, frightened };
