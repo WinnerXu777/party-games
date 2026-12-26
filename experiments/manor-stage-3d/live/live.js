@@ -190,13 +190,27 @@ function cutOut({ index, cells, spot, nor, lit, lo, size }, boxes) {
   return { index: new Uint32Array(out), cells: done, spot: more(spot, S), nor: more(nor, N), lit: more(lit, L) };
 }
 
-export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024, keep = false, progress = null, without = [], cut = [] }) {
+/* lean: { col, nrm, art }, for a phone. An iPhone closes a page that takes too much memory. So the three sheets get room for that many layers at once and never move (otherwise every joined room makes three new sheets out of the old ones), whatever has reached the graphics chip is forgotten here, and the pictures of the far surroundings are kept at half size.
+   half: true makes the material sheet with the colours half as sharp, for a phone that did not manage even so. The numbers are the layers of loadRoom's own sheets and of all rooms that will be joined. After the picture is lost (webglcontextlost) such a page has to start again. */
+export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024, keep = false, progress = null, without = [], cut = [], lean = null }) {
   await MeshoptDecoder.ready; const share = [0.35, 0.2, 0.22, 0.18, 0.05], done = share.map(() => 0), tell = i => x => { done[i] = x; if (progress) progress(share.reduce((a, s, k) => a + s * done[k], 0)); }, scan = async (f, i) => { return texture(renderer, basis, await grab(tex + f, tell(i), keep)); };      // the shares are about how big the five files are
-  const [room, baked, col, nrm, art, skyT] = await Promise.all([read(base + 'room.bin', tell(0), keep), light ? read(`${base}light_${light}.bin`, tell(1), keep) : null, scan('col.ktx2', 2), scan('nrm.ktx2', 3), scan('art.ktx2', 4), sky ? new THREE.TextureLoader().loadAsync(base + sky) : null]);
+  let [room, baked, col, nrm, art, skyT] = await Promise.all([read(base + 'room.bin', tell(0), keep), light ? read(`${base}light_${light}.bin`, tell(1), keep) : null, scan('col.ktx2', 2), scan('nrm.ktx2', 3), scan('art.ktx2', 4), sky ? new THREE.TextureLoader().loadAsync(base + sky) : null]);
+  /* a sheet with empty places, and how layers get into it: three.js asks for one layer after the other by its place in the whole sheet, which is never in memory as a whole */
+  const halved = a => { if (lean && lean.half && a.isCompressedTexture && a.mipmaps.length > 2) { a.mipmaps.shift(); a.image.width = a.mipmaps[0].width; a.image.height = a.mipmaps[0].height; } return a; };
+  const roomy = lean && col.format !== THREE.RGBAFormat, used = {};
+  const fill = (t, b, k) => {
+    const n = b.image.depth || 1, at = used[k]; if (at + n > t.image.depth) throw new Error(`lean.${k} is too small: ${at + n}`); if (b.format !== t.format || b.mipmaps.length !== t.mipmaps.length || b.image.width !== t.image.width) throw new Error(`these ${k} layers do not fit the sheet they are added to`);
+    t.mipmaps.forEach((m, l) => { const d = b.mipmaps[l].data, all = new Uint8Array(d.buffer, d.byteOffset, d.byteLength), each = all.length / n; m.data = { BYTES_PER_ELEMENT: 1, subarray: (p, q) => all.subarray(p - at * each, q - at * each) }; });
+    for (let i = 0; i < n; i++) t.addLayerUpdate(at + i); t.needsUpdate = true; renderer.initTexture(t); for (const m of t.mipmaps) m.data = null; b.mipmaps.length = 0; b.dispose(); used[k] = at + n;
+  };
+  const sheet = (a, k) => { used[k] = 0; const t = new THREE.CompressedArrayTexture(a.mipmaps.map(m => ({ data: null, width: m.width, height: m.height })), a.image.width, a.image.height, lean[k], a.format, a.type); dress(t, k); fill(t, a, k); return t; };
+  const distant = t => { if (!lean) return t; const c = renderer.capabilities, was = c.maxTextureSize; c.maxTextureSize = Math.min(2048, renderer.getContext().getParameter(3379)); t.needsUpdate = true; renderer.initTexture(t); c.maxTextureSize = was; t.source.data = null; return t; };      // 3379: MAX_TEXTURE_SIZE. Bigger pictures are made smaller by three.js on their way
+  const forget = b => { if (lean) b.onUpload(function () { this.array = null; }); return b; };
   const h = room.head, n = h.vertices, most = renderer.capabilities.getMaxAnisotropy();
-  for (const t of [col, nrm, art]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, most); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } nrm.colorSpace = art.colorSpace = THREE.NoColorSpace; col.colorSpace = THREE.SRGBColorSpace;
+  function dress(t, k) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, most); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.colorSpace = k === 'col' ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; }
+  if (roomy) { col = sheet(halved(col), 'col'); nrm = sheet(nrm, 'nrm'); art = sheet(art, 'art'); } else { dress(col, 'col'); dress(nrm, 'nrm'); dress(art, 'art'); }
   const table = new Float32Array(h.materials.length * 20); h.materials.forEach((r, i) => table.set(r.flat(), i * 20)); const tTable = new THREE.DataTexture(table, 5, h.materials.length, THREE.RGBAFormat, THREE.FloatType); tTable.needsUpdate = true;
-  let S = skyT; if (S) { S.flipY = false; S.wrapS = THREE.RepeatWrapping; S.colorSpace = THREE.NoColorSpace; S.anisotropy = 2; } else { S = new THREE.DataTexture(new Uint8Array([60, 70, 90, 255]), 1, 1); S.needsUpdate = true; }
+  let S = skyT; if (S) { S.flipY = false; S.wrapS = THREE.RepeatWrapping; S.colorSpace = THREE.NoColorSpace; S.anisotropy = 2; distant(S); } else { S = new THREE.DataTexture(new Uint8Array([60, 70, 90, 255]), 1, 1); S.needsUpdate = true; }
 
   // where every movable thing is: row 0 is the room itself and never moves
   // joined rooms add their things at the end
@@ -217,8 +231,8 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
     const h = file.head, n = h.vertices; let index = new Uint32Array(h.indices), cells = h.cells; MeshoptDecoder.decodeIndexBuffer(new Uint8Array(index.buffer), h.indices, 4, file.part('idx'));
     let spot = new Uint16Array(unpack(n, 16, file.part('geo')).buffer), norA = unpack(n, 4, file.part('nor')), litA = baked ? unpack(n, 8, baked.part(set)) : new Uint8Array(n * 8).fill(90); if (turn) quarter(n, spot, norA, litA); if (without.length) leaveOut(index, spot, h, without); if (drop.length) for (let i = 0; i < index.length; i += 3) if (drop.includes(spot[index[i] * 8 + 3] % 256)) index[i + 1] = index[i + 2] = index[i]; if (after) for (let i = 7; i < spot.length; i += 8) if (spot[i]) spot[i] += after;
     if (cut.length) ({ index, cells, spot, nor: norA, lit: litA } = cutOut({ index, cells, spot, nor: norA, lit: litA, lo: h.lo, size: h.size }, cut));
-    const geo = inter(spot, 8), nor = inter(norA, 4), lit = inter(litA, 8), idx = new THREE.BufferAttribute(index, 1), out = [];
-    if (!baked) for (let i = 0; i < n * 8; i++) if (i % 8 > 3) lit.array[i] = 0;
+    if (!baked) for (let i = 0; i < n * 8; i++) if (i % 8 > 3) litA[i] = 0;
+    const geo = forget(inter(spot, 8)), nor = forget(inter(norA, 4)), lit = forget(inter(litA, 8)), idx = forget(new THREE.BufferAttribute(index, 1)), out = [];
     const A = { position: attr(geo, 3, 0, false), aMat: attr(geo, 1, 3, false), aUvw: attr(geo, 3, 4, false), aPart: attr(geo, 1, 7, false), aNor: attr(nor, 4, 0, true), aLight: attr(lit, 4, 0, true), aSide: attr(lit, 4, 4, true) }, place = new THREE.Matrix4().makeScale(h.size / 65535, h.size / 65535, h.size / 65535).setPosition(...h.lo);
     for (const c of cells) { if (!c.count) continue;
       const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(idx); g.setDrawRange(c.start, c.count); const box = new THREE.Box3(new THREE.Vector3(...c.min), new THREE.Vector3(...c.max)); g.boundingBox = box.clone().applyMatrix4(place.clone().invert()); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
@@ -245,7 +259,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   // the picture for reflections, taken once from the middle of the place with your own lantern out
   const zones = [], zone = (Z, blocks, size, ground, sharp = 256) => {                                 // a room with walls of its own: what its lacquer mirrors, and where the moon throws shadows in it
     const probe = new THREE.WebGLCubeRenderTarget(sharp, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), moon = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture: compare(new THREE.DepthTexture(size, size, THREE.UnsignedIntType)) });
-    Z.tMoon.value = moon.depthTexture; Z.tProbe.value = blank.texture; const z = { U: Z, blocks, probe, cam: new THREE.CubeCamera(0.1, 120, probe), moon, ground, old: false, gate: null }; zones.push(z); return z;
+    renderer.initRenderTarget(moon); Z.tMoon.value = moon.depthTexture; Z.tProbe.value = blank.texture; const z = { U: Z, blocks, probe, cam: new THREE.CubeCamera(0.1, 120, probe), moon, ground, old: false, gate: null }; zones.push(z); return z;
   }, all = f => { const hid = blocks.filter(b => !b.visible); hid.forEach(b => { b.visible = true; }); f(); hid.forEach(b => { b.visible = false; }); }, blank = new THREE.WebGLCubeRenderTarget(1), stage = new THREE.Scene(); zone(U, first.blocks, 2048, h.moon || [[0, 2, 2], 24, 15]);      // ground: the piece of it on which the moon throws shadows: its middle, half its width and half its height as the moon sees it
   const mirror = () => { const up = group.parent, v = U.uView.value, w = U.uLamp.value.w, keep = [renderer.getRenderTarget(), renderer.autoClear]; if (!still) lampShadow(); for (const b of blocks) range(b, 'full'); for (const z of zones) z.U.tProbe.value = blank.texture; U.uView.value = 9; U.uLamp.value.w = 0; stage.add(group); renderer.autoClear = true; all(() => { for (const z of zones) { z.cam.position.copy(z.U.uProbeAt.value); z.cam.update(renderer, stage); } }); U.uView.value = v; U.uLamp.value.w = w; for (const z of zones) z.U.tProbe.value = z.probe.texture; if (up) up.add(group); else stage.remove(group); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; };
   const moonOf = z => {
@@ -267,7 +281,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
     const list = H.things || []; if (list.length) { parts.push(...list); U.tParts.value = rows(); }
     const laid = lay({ ...file, head: H, part: k => file.part(k) }, more, set, own, without, after, cut, turn, drop), z = room ? zone(Z, laid.blocks, moonSize, H.moon, sharp) : null; if (z) z.area = area; if (!room) zones[0].blocks.push(...laid.blocks); if (list.length) stir(list, after, laid, z || zones[0]); if (z) z.gate = gate;
     if (opens) for (const b of older) if (b.userData.plug === opens && b.parent) { blocks.splice(blocks.indexOf(b), 1); group.remove(b); for (const q of zones) if (q.blocks.includes(b)) q.blocks.splice(q.blocks.indexOf(b), 1); }
-    if (far) { far.flipY = false; far.wrapS = THREE.RepeatWrapping; far.colorSpace = THREE.NoColorSpace; far.anisotropy = 2; joined.push(far); beyond.push({ gate, t: far, at: new THREE.Vector3(...sky.at), top: sky.top || 1, far: sky.far || 45 }); }
+    if (far) { far.flipY = false; far.wrapS = THREE.RepeatWrapping; far.colorSpace = THREE.NoColorSpace; far.anisotropy = 2; distant(far); joined.push(far); beyond.push({ gate, t: far, at: new THREE.Vector3(...sky.at), top: sky.top || 1, far: sky.far || 45 }); }
     return z || laid;
   }
   // a quarter turn, so that what looked north looks east: x becomes -z, z becomes x
@@ -286,11 +300,11 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   const moved = (h, [x, y, z]) => { const by = p => [p[0] + x, p[1] + y, p[2] + z], T = t => ({ ...t, lo: by(t.lo), hi: by(t.hi), pivot: by(t.pivot) }); return { ...h, lo: by(h.lo), cells: h.cells.map(c => ({ ...c, min: by(c.min), max: by(c.max) })), things: (h.things || []).map(T), ...(h.probe && { probe: by(h.probe), box: h.box.map(by), moon: [by(h.moon[0]), h.moon[1], h.moon[2]] }) }; };
   // more layers for the three texture sheets: a new sheet with the old layers and then the new ones takes the old one's place
   async function layers(add, keep) {
-    const KINDS = ['col', 'nrm', 'art'], about = fetch(add + 'layers.json').then(r => { if (!r.ok) throw new Error('missing layers.json'); return r.json(); }), [list, ...got] = await Promise.all([about, ...KINDS.map(async k => { const l = (await about)[k]; return l && l.length ? texture(renderer, basis, await grab(`${add}${k}.ktx2`, () => {}, keep)) : null; })]), had = {};
+    const KINDS = ['col', 'nrm', 'art'], about = fetch(add + 'layers.json').then(r => { if (!r.ok) throw new Error('missing layers.json'); return r.json(); }), [list, ...got] = await Promise.all([about, ...KINDS.map(async k => { const l = (await about)[k]; if (!l || !l.length) return null; const t = await texture(renderer, basis, await grab(`${add}${k}.ktx2`, () => {}, keep)); return k === 'col' ? halved(t) : t; })]), had = {};
     KINDS.forEach((k, i) => {
-      const slot = U[{ col: 'tCol', nrm: 'tNrm', art: 'tArt' }[k]], a = slot.value, b = got[i]; if (!b) { had[k] = a.image.depth; return; } if (a.format !== b.format || a.type !== b.type || a.mipmaps.length !== b.mipmaps.length || a.image.width !== b.image.width) throw new Error(`${add}${k}.ktx2 does not fit the sheet it is added to`);
+      const slot = U[{ col: 'tCol', nrm: 'tNrm', art: 'tArt' }[k]], a = slot.value, b = got[i]; if (roomy) { had[k] = used[k]; if (b) fill(a, b, k); return; } if (!b) { had[k] = a.image.depth; return; } if (a.format !== b.format || a.type !== b.type || a.mipmaps.length !== b.mipmaps.length || a.image.width !== b.image.width) throw new Error(`${add}${k}.ktx2 does not fit the sheet it is added to`);
       const t = new THREE.CompressedArrayTexture(a.mipmaps.map((m, l) => { const n = b.mipmaps[l].data, d = new m.data.constructor(m.data.length + n.length); d.set(m.data); d.set(n, m.data.length); return { data: d, width: m.width, height: m.height }; }), a.image.width, a.image.height, a.image.depth + (b.image.depth || 1), a.format, a.type);
-      for (const q of ['wrapS', 'wrapT', 'anisotropy', 'minFilter', 'magFilter', 'colorSpace']) t[q] = a[q]; t.needsUpdate = true; had[k] = a.image.depth; slot.value = t; a.dispose(); b.dispose(); sheets.push(t);
+      for (const q of ['wrapS', 'wrapT', 'anisotropy', 'minFilter', 'magFilter', 'colorSpace']) t[q] = a[q]; t.needsUpdate = true; had[k] = a.image.depth; slot.value = t; a.dispose(); b.dispose(); const old = sheets.indexOf(a); if (old >= 0) sheets.splice(old, 1); sheets.push(t);
     });
     return { shared: list.shared, had };
   }
@@ -311,9 +325,9 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
 
   // the far surroundings from more than one place: [{ url, at: [x, y, z], top }], top: how bright the picture's brightest part is. The two nearest are mixed; the first is what loadRoom got as `sky`
   const views = []; async function surroundings(list, far = 45) {
-    U.uSkyFar.value = far; for (const v of list) { const t = await new THREE.TextureLoader().loadAsync(v.url); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 2; views.push({ ...v, t, at: new THREE.Vector3(...v.at) }); joined.push(t); }
+    U.uSkyFar.value = far; for (const v of list) { const t = await new THREE.TextureLoader().loadAsync(v.url); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 2; distant(t); views.push({ ...v, t, at: new THREE.Vector3(...v.at) }); joined.push(t); }
     const look = p => { const q = views.map(v => ({ v, d: Math.hypot(v.at.x - p.x, v.at.z - p.z) })).sort((a, b) => a.d - b.d), [a, b] = q; U.tSky.value = a.v.t; U.uSkyAt.value.copy(a.v.at); U.uSkyTop.value.x = a.v.top; if (!b) return; U.tSky2.value = b.v.t; U.uSkyAt2.value.copy(b.v.at); U.uSkyTop.value.y = b.v.top; const k = Math.min(1, Math.max(0, (a.d / (a.d + b.d) - 0.36) / 0.14)); U.uSkyMix.value = 0.5 * k * k * (3 - 2 * k); };
-    before.unshift(camera => look(camera.position)); look(U.uProbeAt.value);
+    before.unshift(camera => look(camera.position)); look(U.uProbeAt.value); if (lean) { const old = S; S = views[0].t; if (U.tSky2.value === old) U.tSky2.value = S; old.dispose(); }      // the first picture is never looked at again
   }
   const joined = [];
 
