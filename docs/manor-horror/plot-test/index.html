@@ -419,9 +419,10 @@ function head(c, col, o = {}) {
   c.restore();
 }
 
-/* Master's winged official hat and long pale beard from puppets.js */
+/* Master's round skullcap (瓜皮帽) and long pale beard — no wings (wings are a player headdress) */
 function mask(c, a = 1) {
   c.save(); c.globalAlpha = a; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 4;
+  // Long pale tapered beard
   c.fillStyle = 'rgba(225,215,190,.84)';
   c.beginPath(); c.moveTo(6, -14); c.quadraticCurveTo(26, -16, 34, -14);
   c.quadraticCurveTo(46, 30, 22, 84); c.quadraticCurveTo(10, 40, 6, -14); c.fill(); c.stroke();
@@ -429,14 +430,24 @@ function mask(c, a = 1) {
     c.lineWidth = 2;
     for (const x of [14, 21, 28]) { c.beginPath(); c.moveTo(x, -6); c.quadraticCurveTo(x + 5, 30, 20, 70); c.stroke(); }
   });
-  c.fillStyle = 'rgba(28,12,12,.95)';
-  c.beginPath(); c.moveTo(-46, -58); c.lineTo(-44, -96); c.quadraticCurveTo(-40, -128, -6, -126);
-  c.quadraticCurveTo(4, -100, 28, -94); c.lineTo(32, -60); c.closePath(); c.fill(); c.stroke();
-  for (const s of [-1, 1]) {
-    c.save(); c.translate(-8 + s * 34, -78); c.rotate(s * .12);
-    c.beginPath(); c.ellipse(s * 44, 0, 42, 10, 0, 0, 7); c.fill(); c.restore();
-  }
-  c.fillStyle = 'rgba(220,150,20,.95)'; c.beginPath(); c.arc(6, -78, 8, 0, 7); c.fill();
+  // Round late-Qing silk skullcap (瓜皮帽) sitting cleanly over brow, with rolled brim & top knot
+  c.fillStyle = 'rgba(26,16,14,.96)';
+  c.beginPath();
+  c.moveTo(-46, -54);
+  c.quadraticCurveTo(-48, -104, -8, -110);
+  c.quadraticCurveTo(30, -104, 34, -56);
+  c.quadraticCurveTo(-6, -48, -46, -54);
+  c.closePath(); c.fill(); c.stroke();
+  // Rolled lower rim band & vertical melon-slice seam lines
+  cut(c, () => {
+    c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(-43, -64); c.quadraticCurveTo(-6, -58, 31, -64); c.stroke();
+    c.beginPath(); c.moveTo(-24, -61); c.quadraticCurveTo(-22, -88, -8, -108); c.stroke();
+    c.beginPath(); c.moveTo(10, -61); c.quadraticCurveTo(8, -88, -8, -108); c.stroke();
+  });
+  // Top button knot (帽疙瘩)
+  c.fillStyle = 'rgba(34,20,16,.96)';
+  c.beginPath(); c.arc(-8, -114, 8, 0, 7); c.fill(); c.stroke();
   c.restore();
 }
 
@@ -659,15 +670,15 @@ function getCloth() {
    2. CHARACTER PALETTES & CUT-LEATHER PROPS (Late Qing / Early Republic)
    ============================================================================ */
 const CHAR = {
-  master:  { color: '#d9a520', tint: 'rgba(168,112,16,.86)', mask: true },
-  actor:   { color: '#8d8372', tint: 'rgba(112,104,92,.86)' },
-  nanny:   { color: '#3b678a', tint: 'rgba(42,74,104,.88)', bun: true },
-  boy:     { color: '#478b6e', tint: 'rgba(52,114,88,.88)', s: 0.60 },
-  son:     { color: '#8f3042', tint: 'rgba(122,38,54,.88)', topknot: true },
-  porter:  { color: '#b86c2c', tint: 'rgba(146,84,30,.88)' },
-  steward: { color: '#2b6c4a', tint: 'rgba(34,90,60,.88)' },
-  servA:   { color: '#6b5342', tint: 'rgba(90,68,54,.86)' },
-  servB:   { color: '#5b6842', tint: 'rgba(76,88,52,.86)' },
+  master:  { color: '#6b4c32', tint: 'rgba(88,60,36,.90)', mask: true },
+  actor:   { color: '#9c9488', tint: 'rgba(128,120,108,.86)' },
+  nanny:   { color: '#3b3633', tint: 'rgba(46,42,40,.90)', bun: true },
+  boy:     { color: '#a89274', tint: 'rgba(138,118,90,.86)', s: 0.60 },
+  son:     { color: '#4c4b4e', tint: 'rgba(64,62,66,.90)', topknot: true },
+  porter:  { color: '#825a3c', tint: 'rgba(110,74,46,.88)' },
+  steward: { color: '#675e53', tint: 'rgba(86,78,68,.88)' },
+  servA:   { color: '#7b746a', tint: 'rgba(100,94,84,.86)' },
+  servB:   { color: '#584436', tint: 'rgba(74,56,42,.86)' },
 };
 
 /* Ground line */
@@ -761,7 +772,7 @@ function drawSideDoor(c, x, opts = {}) {
 function drawFrontDoubleDoor(c) {
   // Warm glow behind paper panels
   const cx = 500;
-  // Shadow of master's head + official winged hat + beard behind the translucent upper door paper
+  // Shadow of master's head + round skullcap (瓜皮帽) + beard behind the translucent upper door paper
   c.save();
   c.translate(cx, 535);
   c.scale(1.65, 1.65);
@@ -769,16 +780,18 @@ function drawFrontDoubleDoor(c) {
   // Shoulders
   c.beginPath(); c.moveTo(-76, 130); c.quadraticCurveTo(-84, 30, -48, 0);
   c.lineTo(48, 0); c.quadraticCurveTo(84, 30, 76, 130); c.closePath(); c.fill();
-  // Head & official winged hat silhouette (front view)
-  c.beginPath(); c.ellipse(0, -46, 36, 44, 0, 0, 7); c.fill();
-  // Beard silhouette
-  c.beginPath(); c.moveTo(-18, -10); c.quadraticCurveTo(0, 62, 18, -10); c.closePath(); c.fill();
-  // Tall official crown + wide horizontal wings (纱帽翅)
-  c.beginPath(); c.moveTo(-44, -76); c.lineTo(-38, -124); c.quadraticCurveTo(0, -142, 38, -124); c.lineTo(44, -76); c.closePath(); c.fill();
-  for (const s of [-1, 1]) {
-    c.save(); c.translate(s * 36, -98); c.rotate(s * 0.08);
-    c.beginPath(); c.ellipse(s * 54, 0, 56, 13, 0, 0, 7); c.fill(); c.restore();
-  }
+  // Head silhouette (front view)
+  c.beginPath(); c.ellipse(0, -46, 35, 43, 0, 0, 7); c.fill();
+  // Long tapered beard silhouette
+  c.beginPath(); c.moveTo(-20, -10); c.quadraticCurveTo(0, 72, 20, -10); c.closePath(); c.fill();
+  // Round skullcap (瓜皮帽) dome + distinct top button knot (no wings!)
+  c.beginPath();
+  c.moveTo(-42, -72);
+  c.quadraticCurveTo(-44, -124, 0, -128);
+  c.quadraticCurveTo(44, -124, 42, -72);
+  c.quadraticCurveTo(0, -64, -42, -72);
+  c.closePath(); c.fill();
+  c.beginPath(); c.arc(0, -133, 9, 0, 7); c.fill();
   c.restore();
 
   // Heavy dark timber door frame & two shut door leaves
@@ -1004,17 +1017,27 @@ const SCENES = {
   },
   p2_a1(c) {
     drawGround(c);
-    // Actor (grey, left, bowing slightly) receives the master's winged hat & white beard from the eldest son (crimson-plum, right)!
+    // Actor (ash-grey, left, bowing slightly) receives the master's skullcap & white beard from the eldest son (ink-slate, right)!
     guest(c, { ...CHAR.actor, x: 365, dir: 1, s: 1.04, lean: 0.06, headRot: 0.06, nearArm: [36, -198, 66, -184, 'open'], farRot: 0.15 });
-    // Son's upper hand lowers the master's official hat onto the actor's head; lower hand fits the white beard to the chin!
-    guest(c, { ...CHAR.son, x: 655, dir: -1, s: 1.04, lean: 0.05, headRot: 0.08, nearArm: [92, -286, 198, -360, 'grip'], farArm: [82, -242, 186, -286, 'grip'] });
-    // Winged official hat held slightly above the actor's head as it is lowered on
+    // Son's upper hand lowers the master's skullcap onto the actor's head; lower hand fits the white beard to the chin!
+    guest(c, { ...CHAR.son, x: 655, dir: -1, s: 1.04, lean: 0.05, headRot: 0.08, nearArm: [92, -286, 198, -356, 'grip'], farArm: [82, -242, 186, -286, 'grip'] });
+    // Round silk skullcap (瓜皮帽) held slightly above the actor's head as it is lowered on
     c.save();
-    c.translate(404, 412); c.scale(1.04, 1.04);
-    c.fillStyle = INK; c.strokeStyle = INK; c.lineWidth = 4;
-    c.beginPath(); c.moveTo(-40,-44); c.lineTo(-32,-88); c.quadraticCurveTo(0,-104,32,-88); c.lineTo(40,-44); c.closePath(); c.fill();
-    c.beginPath(); c.ellipse(-74,-52,44,10,-.16,0,7); c.ellipse(74,-52,44,10,.16,0,7); c.fill();
-    c.fillStyle = '#d9a520'; c.beginPath(); c.arc(4,-66,7,0,7); c.fill();
+    c.translate(404, 414); c.scale(1.04, 1.04);
+    c.fillStyle = 'rgba(26,16,14,.96)'; c.strokeStyle = INK; c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(-40, -44);
+    c.quadraticCurveTo(-42, -92, 0, -96);
+    c.quadraticCurveTo(42, -92, 40, -44);
+    c.quadraticCurveTo(0, -38, -40, -44);
+    c.closePath(); c.fill(); c.stroke();
+    cut(c, () => {
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-36, -52); c.quadraticCurveTo(0, -47, 36, -52); c.stroke();
+      c.beginPath(); c.moveTo(-16, -50); c.quadraticCurveTo(-14, -76, 0, -94); c.stroke();
+      c.beginPath(); c.moveTo(16, -50); c.quadraticCurveTo(14, -76, 0, -94); c.stroke();
+    });
+    c.beginPath(); c.arc(0, -100, 7, 0, 7); c.fill(); c.stroke();
     c.restore();
     // White tapered beard held right up to the actor's chin
     c.save();
@@ -1046,31 +1069,31 @@ const SCENES = {
   },
   p3_b1(c) {
     drawGround(c);
-    // Two servants behind table (flanking)
-    guest(c, { ...CHAR.servA, x: 375, y: GROUND + 88, dir: 1, s: 0.88, seated: true, nearArm: [52, -206, 92, -172, 'open'], noFarArm: true });
-    guest(c, { ...CHAR.servB, x: 630, y: GROUND + 88, dir: -1, s: 0.88, seated: true, nearArm: [52, -206, 92, -172, 'open'], noFarArm: true });
+    // Two servants behind low table, raised cleanly so chests, shoulders and hands show above the tabletop
+    guest(c, { ...CHAR.servA, x: 375, y: GROUND + 44, dir: 1, s: 0.92, seated: true, nearArm: [48, -204, 86, -162, 'open'], noFarArm: true });
+    guest(c, { ...CHAR.servB, x: 630, y: GROUND + 44, dir: -1, s: 0.92, seated: true, nearArm: [48, -204, 86, -162, 'open'], noFarArm: true });
     // Actor (left) and Porter (right) kneeling around the low table
-    guest(c, { ...CHAR.actor, x: 225, y: GROUND + 92, dir: 1, s: 0.96, seated: true, lean: 0.10, nearArm: [68, -210, 128, -168, 'open'] });
-    guest(c, { ...CHAR.porter, x: 775, y: GROUND + 92, dir: -1, s: 0.96, seated: true, lean: 0.10, nearArm: [68, -210, 128, -168, 'open'] });
-    // Low Chinese wooden table
+    guest(c, { ...CHAR.actor, x: 220, y: GROUND + 76, dir: 1, s: 0.96, seated: true, lean: 0.10, nearArm: [68, -206, 128, -154, 'open'] });
+    guest(c, { ...CHAR.porter, x: 780, y: GROUND + 76, dir: -1, s: 0.96, seated: true, lean: 0.10, nearArm: [68, -206, 128, -154, 'open'] });
+    // Lower Chinese wooden kang/dice table so all four figures read clearly
     c.fillStyle = 'rgba(72,30,16,.94)'; c.strokeStyle = INK; c.lineWidth = 6;
-    c.fillRect(300, 595, 400, 28); c.strokeRect(300, 595, 400, 28);
-    c.fillRect(326, 623, 26, 122); c.strokeRect(326, 623, 26, 122);
-    c.fillRect(648, 623, 26, 122); c.strokeRect(648, 623, 26, 122);
+    c.fillRect(298, 632, 404, 26); c.strokeRect(298, 632, 404, 26);
+    c.fillRect(326, 658, 26, 87); c.strokeRect(326, 658, 26, 87);
+    c.fillRect(648, 658, 26, 87); c.strokeRect(648, 658, 26, 87);
     // Warm table oil lamp + three dice on top
     c.save();
-    const g = c.createRadialGradient(500, 535, 6, 500, 535, 120);
+    const g = c.createRadialGradient(500, 574, 6, 500, 574, 120);
     g.addColorStop(0, 'rgba(255,214,106,.75)'); g.addColorStop(1, 'rgba(255,150,40,0)');
-    c.fillStyle = g; c.beginPath(); c.arc(500, 535, 120, 0, 7); c.fill();
-    c.fillStyle = INK; c.fillRect(486, 578, 28, 17); c.fillRect(496, 552, 8, 28);
-    c.fillStyle = '#ffbe48'; c.beginPath(); c.ellipse(500, 540, 12, 18, 0, 0, 7); c.fill();
+    c.fillStyle = g; c.beginPath(); c.arc(500, 574, 120, 0, 7); c.fill();
+    c.fillStyle = INK; c.fillRect(486, 616, 28, 16); c.fillRect(496, 592, 8, 26);
+    c.fillStyle = '#ffbe48'; c.beginPath(); c.ellipse(500, 580, 12, 18, 0, 0, 7); c.fill();
     c.restore();
-    drawDie(c, 412, 581, 0.34, 6);
-    drawDie(c, 452, 581, 0.34, 6);
-    drawDie(c, 558, 581, 0.34, 6);
+    drawDie(c, 412, 618, 0.34, 6);
+    drawDie(c, 452, 618, 0.34, 6);
+    drawDie(c, 558, 618, 0.34, 6);
   },
   p3_mid(c) {
-    // Dramatic close-up: tabletop filling lower third, 3 big dice, coins pushed away left, actor's open hand held out to the porter!
+    // Dramatic close-up: tabletop filling lower third, 3 big dice, coins pushed away left, smooth human hands!
     c.fillStyle = 'rgba(66,28,15,.94)'; c.strokeStyle = INK; c.lineWidth = 7;
     c.fillRect(0, 548, CW, CH - 548); c.strokeRect(-10, 548, CW + 20, CH - 538);
     // Coins pushed away to the far left (with subtle slide marks)
@@ -1082,22 +1105,54 @@ const SCENES = {
     drawDie(c, 355, 514, 0.92, 6);
     drawDie(c, 444, 514, 0.92, 6);
     drawDie(c, 398, 442, 0.88, 6);
-    // Actor's grey sleeve & large open palm held straight out toward the porter on the right
+    // Actor's ash-grey sleeve & clean human open upturned palm held out to the porter
     c.save();
-    path(c, [-30, 260, 140, 275, 290, 295, 445, 308, 450, 392, 280, 405, 120, 410, -30, 405]);
+    path(c, [-30, 262, 140, 276, 290, 294, 438, 308, 444, 392, 280, 405, 120, 410, -30, 405]);
     leather(c, CHAR.actor.tint, 6);
-    // Open upturned palm & fingers reaching right
-    c.fillStyle = 'rgba(226,176,112,.86)'; c.strokeStyle = INK; c.lineWidth = 5;
-    path(c, [446,326, 495,316, 545,320, 610,322, 624,332, 610,342, 552,344, 622,348, 632,358, 616,368, 548,368, 608,374, 614,384, 594,392, 520,394, 476,392, 446,384]);
-    c.fill(); c.stroke();
-    // Porter's russet-ochre sleeve + pulled-back cuff & hand on the right edge (unmistakably the porter across the table)
-    path(c, [1030, 225, 895, 250, 818, 316, 774, 344, 788, 422, 875, 412, 955, 424, 1030, 445]);
+    c.strokeStyle = INK; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(418, 306); c.lineTo(424, 394); c.stroke();
+    // Actor's smooth open human hand (upturned palm, rounded thumb & four gentle curved fingers)
+    c.fillStyle = 'rgba(226,176,112,.88)'; c.strokeStyle = INK; c.lineWidth = 5; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(440, 330);
+    c.quadraticCurveTo(476, 314, 506, 308);
+    c.quadraticCurveTo(532, 304, 540, 318);
+    c.quadraticCurveTo(542, 330, 518, 334);
+    c.lineTo(596, 336);
+    c.quadraticCurveTo(618, 338, 616, 350);
+    c.quadraticCurveTo(614, 360, 594, 362);
+    c.lineTo(604, 366);
+    c.quadraticCurveTo(614, 374, 596, 382);
+    c.lineTo(582, 386);
+    c.quadraticCurveTo(568, 398, 524, 398);
+    c.quadraticCurveTo(476, 398, 442, 384);
+    c.closePath(); c.fill(); c.stroke();
+    // Subtle finger creases on actor's open palm
+    c.lineWidth = 3.2;
+    c.beginPath(); c.moveTo(540, 356); c.lineTo(596, 358); c.moveTo(536, 374); c.lineTo(586, 376); c.stroke();
+
+    // Porter's brown sleeve & clean, relaxed human hand (rounded palm & thumb resting across the table, no claw!)
+    path(c, [1030, 232, 902, 256, 822, 314, 788, 326, 796, 408, 882, 406, 962, 420, 1030, 442]);
     leather(c, CHAR.porter.tint, 6);
     c.strokeStyle = INK; c.lineWidth = 5;
-    c.beginPath(); c.moveTo(806, 326); c.lineTo(818, 418); c.stroke();
-    c.fillStyle = 'rgba(226,176,112,.84)';
-    path(c, [784,352, 744,344, 718,354, 728,366, 756,368, 722,374, 726,386, 760,388, 738,396, 748,408, 786,406]);
-    c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(814, 318); c.lineTo(822, 408); c.stroke();
+    // Porter's smooth rounded human hand resting calmly palm-down/inward
+    c.fillStyle = 'rgba(226,176,112,.86)'; c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(790, 338);
+    c.quadraticCurveTo(758, 332, 728, 344);
+    c.quadraticCurveTo(702, 354, 704, 368);
+    c.quadraticCurveTo(706, 380, 724, 386);
+    c.quadraticCurveTo(738, 398, 764, 402);
+    c.quadraticCurveTo(780, 404, 794, 398);
+    c.closePath(); c.fill(); c.stroke();
+    // Clean folded finger seams & thumb outline
+    c.lineWidth = 3.2;
+    c.beginPath();
+    c.moveTo(754, 346); c.quadraticCurveTo(734, 352, 724, 362);
+    c.moveTo(758, 364); c.quadraticCurveTo(736, 368, 718, 374);
+    c.moveTo(764, 380); c.quadraticCurveTo(748, 384, 734, 388);
+    c.stroke();
     c.restore();
   },
   p3_a1(c) {

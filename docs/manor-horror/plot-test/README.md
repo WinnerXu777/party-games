@@ -23,6 +23,6 @@ Single-file shadow-play viewer for Winner's friends to test the first three smal
 - Not tested on a physical phone touch screen or in Safari/WeChat in-app browsers (checked in desktop Chromium mobile emulation only).
 - Google Fonts (`Crimson Pro`, `Noto Serif SC`, `Ma Shan Zheng`) require network access; offline `file://` opens fall back to system serif fonts.
 
-## Changed in the review, 26 December 2026 (Winner's plot thread)
+## Changed in the review, 26 December 2026 (Winner's plot thread + Round Four A2)
 
-In plot 2 the coughing hands now reach the mouth instead of the eyes, and the teacher before the stage is a clear figure from behind (its outline was broken). `sheet-2.png` still shows the old pictures.
+In plot 2 the coughing hands reach the mouth and the teacher before the stage is a clean figure from behind (`ab37fe3`). Round Four A2 switched all plot robes to undyed brown/grey/ink, replaced the master's winged hat with a late-Qing skullcap (`瓜皮帽`) across all three plots (including the door shadow and Plot 2 Answer 1), redrew both human hands in Plot 3 Midnight, raised the two seated servants above the table in Plot 3 First bell, and regenerated `sheet-1.png` to `sheet-3.png`.
