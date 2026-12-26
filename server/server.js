@@ -297,7 +297,7 @@ function applyAct(room, seat, action, opts) {
   if (room.arcade) action = Arcade.stamp(room, action, opts);                  // race games: the server's clock replaces anything the phone says about time
   if (room.where) action = Where.stamp(room, action);                          // where everybody stands comes from the server too
   try { r = room.engine.act(room.state, seat, action, rng); } catch (e) { bad(e.message || "That move is not allowed."); }
-  room.state = r.state; bump(room);
+  room.state = r.state; bump(room); logNight(room, seat, action, r.events);
   if (room.engine.isOver && room.engine.isOver(room.state)) { room.status = "over"; const groups = finalGroups(room); recordSeries(room, groups); Table.finish(room, groups); }
   armClock(room); Table.armNext(room);
   const loud = room.arcade ? Arcade.after(room, r.events) || !(opts && opts.quiet) : true;
@@ -580,6 +580,14 @@ Table.init({ rooms, now, getRoom, seatOf, bad, applyAct, broadcast, bump, send }
    A move is logged as its kind alone, one word of the list below (the moves of One Too Many); anything else is "other". */
 const MOVES = new Set(["sign", "skip", "ask", "flinch", "far", "relight", "touch", "climb", "stoke", "blow", "wipe", "lie", "burn", "call", "back", "choose"]);
 function moveWord(a) { return a && MOVES.has(a.type) ? a.type : "other"; }
+/* and one line for whatever happens in a night of One Too Many: who or what did it (a player's number, or the house), and the events that came of it, each with
+   the number of the player it struck. That tells a real catch (sniff, taken) from the wind. Never logged: names, positions, or who chose whom at the gate. */
+function logNight(room, seat, action, events) {
+  if (process.env.LOG_REQUESTS !== "1" || room.engine.id !== "toomany") return;
+  const who = i => (Number.isInteger(i) ? " p" + (i + 1) : ""), house = seat === null;
+  const did = house ? action.type + who(action.target) : moveWord(action);
+  console.log("night", room.code, house ? "house" : who(seat).trim(), did, "->", events.map(e => e.type + (e.type === "phase" ? " " + e.phase : "") + who(e.seat)).join(", ") || "nothing");
+}
 const LOG_SALT = crypto.randomBytes(16);
 function logRequest(req, res, u) {
   if (/^\/api\/(health|rooms\/[^/]+\/(where|arcade))$/.test(u.pathname)) return;
