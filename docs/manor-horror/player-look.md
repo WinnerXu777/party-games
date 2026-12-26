@@ -43,7 +43,7 @@ The Stand-In needs no change. It is the only one with a bare face, which makes i
 ## What was checked in the rules
 
 - **No clue needs a face.** What gives somebody away today is where they stand, how they move, when they lift the lantern, whether the lantern burns green, sticks with blood or is choked with ash, wet footprints, and what they did.
-- **What still gives a real person away,** and is changed on the page: the label over the head, the list of lanterns, every message with a name in it, the crew colour from the waiting room, the guest book, the names in blood in the opening film and in the writing on the walls, and that somebody has just come back after losing the connection.
+- **What still gives a real person away,** and is changed on the page: the label over the head, the list of lanterns, every message with a name in it, the crew colour from the waiting room, the guest book, the names in the writing on the walls, and that somebody has just come back after losing the connection.
 - **What the page cannot change:** voices in one room, and somebody who tells. The game should ask for it once, before it starts.
 
 Colours are drawn anew each night, and nobody is told before the end who had which.

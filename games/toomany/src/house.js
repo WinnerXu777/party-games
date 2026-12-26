@@ -184,12 +184,12 @@ function resize() {
   const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio(); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   rt.setSize(Math.round(w * pr), Math.round(h * pr)); postMat.uniforms.uRes.value.set(w * pr, h * pr); postMat.uniforms.uAspect.value = w / h;
 }
-let fovSet = false;
+let base = 75, due = 75, first = 0;      // base: the view of the way the phone is held; due: what it becomes once no scene has the camera; first: the upright one, which stays the same for the whole night
 function resizeFov() {                                                          // on a tall phone screen show about 62 degrees across, not 40: the pictures stay sharper and it feels roomier
-  if (fovSet) return; fovSet = true; const a = innerWidth / innerHeight;
-  if (a < 1) view.fov = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(31)) / a)), 75, 98);
+  const a = innerWidth / innerHeight; if (a < 1 && !first) first = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(31)) / a)), 75, 98);
+  due = a < 1 ? first : 75;      // held sideways, 75 degrees from top to bottom show plenty to both sides
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { resize(); if (running) resizeFov(); }); resize();
 
 // ---------------------------------------------------------------- assets: a colour picture and a depth map per viewpoint
 const assets = new Map(), SMALL = matchMedia('(pointer:coarse)').matches;               // phones and tablets
@@ -326,6 +326,7 @@ function applyView() {
   const bob = reduce ? 0 : Math.sin(clock * 0.7) * 0.0012 + me.walk * Math.sin(me.stride * Math.PI * 2 / 0.78) * 0.012, roll = reduce ? 0 : me.walk * Math.sin(me.stride * Math.PI / 0.78) * 0.004;
   camera.rotation.set(view.pitch + bob, -view.yaw, roll);
   camera.position.set(me.x, me.z + EYE - me.low - 0.03 * clamp(me.z / 0.4, 0, 1) + (reduce ? 0 : me.walk * Math.abs(Math.sin(me.stride * Math.PI / 0.78)) * 0.03), -me.y);
+  if (due !== base && Math.abs(view.fov - base) < 0.01) view.fov = base = due;      // the phone was turned. A scene that has the camera gives it back first
   camera.fov = clamp(view.fov, 30, 105); camera.updateProjectionMatrix();
 }
 const dist2 = n => Math.hypot(n.p[0] - me.x, n.p[1] - me.y);
