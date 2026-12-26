@@ -7,6 +7,7 @@
 // chooses, and the phone remembers it; a phone that cannot load the 3D starts again with the pictures.
 import * as THREE from 'three';
 import { createYard } from './yard.js';
+import { light } from './trail.js';
 import { dreadUniforms, DREAD_GLSL } from './dread.js';
 
 export const EYE = 1.65, LAMPS = window.TooManyOutfits.most() + 1;      // a lantern for everybody and one for the ghost
@@ -41,7 +42,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.autoClear
 const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000); camera.rotation.order = 'YXZ';
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, depthBuffer: true, samples: 0,
   generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
-const yard = scene.room && chosen() !== 'pictures' ? createYard({ renderer, camera, room: scene.room, beyond: scene.beyond, LIGHT }) : null; if (yard) { rt.samples = 4; camera.near = 0.06; camera.far = 220; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); }
+const yard = scene.room && chosen() !== 'pictures' ? createYard({ renderer, camera, room: scene.room, beyond: scene.beyond, LIGHT }) : null; if (yard) { rt.samples = light ? 0 : 4; camera.near = 0.06; camera.far = 220; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, light ? 1.2 : 2)); }
 
 
 // The geometry: every depth sample becomes its own small tile of surface (a "patch"). Neighbours that belong to the same surface share corners, neighbours across an

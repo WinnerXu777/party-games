@@ -21,6 +21,7 @@ import { createAnswers } from './answers.js';
 import book from './answers.json';
 import { lastLine } from './last.js';
 import { createHatch } from './hatch.js';
+import { step as trail, lighter } from './trail.js';
 import { guest, ICONS } from './icons.js';
 
 const E = window.GameEngine, P = E.PLACE, K = window.TooManyTasks, S = window.TooManyScares, W = window.TooManyWords, L = window.PGLang, $ = id => document.getElementById(id), body = document.body;
@@ -534,16 +535,17 @@ document.addEventListener('visibilitychange', () => (document.hidden ? sound.pau
 const face2 = (id, icon, word) => { $(id).innerHTML = `${icon}<span>${esc(T(word))}</span>`; }, fixed = () => { mapWord(); face2('raise', ICONS.raise, 'raise'); face2('snd', ICONS.sound, 'sound'); face2('tilt', ICONS.tilt, 'tilt'); $('rules').textContent = T('helpRules'); $('how').setAttribute('aria-label', T('how')); $('fname').textContent = under('多一个人', 'title'); if (!house._ready) $('fsay').textContent = T('loading'); };
 fixed(); if (L) L.onChange(() => { fixed(); if (game) refresh([], false); if (body.classList.contains('ending')) lastPage(); });
 /* A phone that runs out of memory takes the picture away and leaves a white page. Everything is still there on the server, so starting the page again brings the player back to the same place */
-$('c').addEventListener('webglcontextlost', () => { if (over) return; $('front').hidden = false; $('front').classList.remove('gone'); body.classList.add('idle'); $('meter').hidden = true; $('fsay').textContent = T('lostPicture'); document.querySelectorAll('#front .btn').forEach(x => x.remove()); const b = document.createElement('button'); b.className = 'btn main'; b.textContent = T('goIn'); b.onclick = () => location.reload(); $('fsay').after(b); });
+$('c').addEventListener('webglcontextlost', () => { if (over) return; lighter(); $('front').hidden = false; $('front').classList.remove('gone'); body.classList.add('idle'); $('meter').hidden = true; $('fsay').textContent = T('lostPicture'); document.querySelectorAll('#front .btn').forEach(x => x.remove()); const b = document.createElement('button'); b.className = 'btn main'; b.textContent = T('goIn'); b.onclick = () => location.reload(); $('fsay').after(b); });
 
 /* ---------------------------------------------------------------- begin */
 const fonts = document.fonts ? Promise.race([Promise.all(['400 100px "Ma Shan Zheng"', '600 60px "Noto Serif SC"'].map(f => document.fonts.load(f, '梅兰竹菊虚席留座'))).catch(() => {}), wait(3500)]) : null;
 async function load(place) {
+  trail('start');
   if (place) { const far = place.x > 9.9, inside = place.y > 10.3; my.x = inside ? 2.6 : far ? 9.2 : place.x; my.y = inside ? 9.6 : far ? 1.8 : place.y; cam.yaw = place.a || 0; }      // the hall is not there yet when the page starts again
   try { const maps = await Promise.all(['calm', 'scare'].map(k => picture(`img/face-${k}.webp`))); await fonts; faces = maps; heads = maps.map(severed); front = audience(P.front, maps[0]); spook = stranger(maps); hand = handLantern(); theatre = createTheatre(H, { sheet: map => cloth('#fff', { map }), scare: maps[1].image }); yardFront = audience(P.front.filter(f => f.x), maps[0]); box = closet({ face: maps, head: heads }, (at, w) => { LIGHT.lamp.value[0].set(at.x, at.y, at.z, w); }, () => T(S.LINES[(v.seed + looks) % (S.LINES.length - 1)], { name: name(me === null ? 0 : (me + 1) % v.n) })); await H.begin(x => { $('meter').firstElementChild.style.width = 100 * x + '%'; }); } catch (e) { console.error(e); $('fsay').textContent = T('broken'); $('meter').hidden = true; throw e; }
   if (!H.room) setTimeout(async () => { const near = n => Math.min(...[[0, -14.5], [0.5, -9], [0, -2.5]].map(([x, y]) => Math.hypot(n.p[0] - x, n.p[1] - y)));      // the way of the opening first
     for (const n of [...operaStage.nodes].sort((a, b) => near(a) - near(b))) for (const u of [operaStage.pics(n.id), operaStage.depths(n.id)]) { try { await (await fetch(u, { priority: 'low' })).blob(); } catch { /* it is asked for again when somebody walks there */ } } for (const id of ['courtyard', 'court_w', 'court_e', 'path']) fetch(operaStage.lit(id), { priority: 'low' }).catch(() => {}); }, 2500);     // the whole house, while they are still at the gate
-  H.hooks.step = s => { sound.step(null, s === 'wood', 0.7); if (director) director.step({ x: my.x, y: my.y }, cam.yaw); }; H.hooks.frame = (dt, t) => { steer(dt); frame(dt, t); }; house._ready = true; if (!phase || phase === 'book') H.ahead(SEAT);
+  H.hooks.step = s => { sound.step(null, s === 'wood', 0.7); if (director) director.step({ x: my.x, y: my.y }, cam.yaw); }; H.hooks.frame = (dt, t) => { steer(dt); frame(dt, t); }; house._ready = true; trail('courtyard'); if (!phase || phase === 'book') H.ahead(SEAT);
 }
 const SPOTS = { book: [[-0.7, -14.6], [0.7, -14.6], [-0.7, -15.5], [0.7, -15.5], [-1.5, -14.9], [1.5, -14.9], [-1.5, -15.7], [1.5, -15.7]] };
 const inRoom = window.RoomShell.boot('toomany', async g => {
