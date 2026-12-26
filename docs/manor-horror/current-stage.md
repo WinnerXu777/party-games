@@ -6,6 +6,7 @@ Last updated: 26 December 2026.
 
 - **Everybody wakes up in another room after the film, finds one of ten tasks by a small clue, and has one long one.** The tasks tell one story together. Details: "Waking up apart, and ten long tasks" in [one-long-night.md](one-long-night.md). Tried in tests, simulations and a simulated phone browser. **Not tried on a real phone, nor with real people.** Try first on an iPhone: does the page survive waking up in a far room, and how long does the dark last?
 - **Letters and notes tell the story and help with the task, and each long task ends with a choice of three.** Details: "Letters and notes" in [one-long-night.md](one-long-night.md). Tried in tests, simulations and a simulated phone browser, not on a real phone. This branch also holds the scares and cupboards of `claude/project-thread-7sva6r` (fe56a3b).
+- **A second story, the melon seeds.** The second night on the same host's phone tells it. Tried in tests, simulations and a simulated phone browser. Nobody has heard its last moments, and only one of the ten was seen in the page.
 
 ## What works
 
