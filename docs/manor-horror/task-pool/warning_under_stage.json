@@ -1,0 +1,1717 @@
+{
+  "id": "warning_under_stage",
+  "title": {
+    "en": "The Warning Under the Stage",
+    "zh": "台下字条"
+  },
+  "question": {
+    "en": "What did last winter's guests leave under the stage?",
+    "zh": "去年冬天那四个人，走前在台下留了什么？"
+  },
+  "firstBell": {
+    "en": "A steady note lies under the stage, in their leader's hand.",
+    "zh": "台下藏着一张字条，笔迹很稳，是领头那位写的。"
+  },
+  "midnight": {
+    "en": "Yet their leader walked out first, and never went below.",
+    "zh": "可那天夜里，领头那位头一个走出大门，压根没下过台。"
+  },
+  "answer": [
+    {
+      "en": "Last winter the four followed their leader straight out the gate.",
+      "zh": "去年进来的四个人，走时全听领头那位招呼出了门。"
+    },
+    {
+      "en": "None of them dared lift the trapdoor to read his note.",
+      "zh": "谁也没敢掀开台板，看看他留在底下的那张纸。"
+    },
+    {
+      "en": "It says one line: do not follow me. I never came up.",
+      "zh": "纸上只写了一句：别跟我出去，我没上来。"
+    }
+  ],
+  "newThings": {},
+  "tasks": [
+    {
+      "id": "leader",
+      "whose": {
+        "en": "Zhou, the leader of last winter's four",
+        "zh": "去年领头的阿周"
+      },
+      "did": {
+        "en": "Climbed under the stage alone and hid a warning note.",
+        "zh": "自己钻进台下，藏了张字条提醒朋友。"
+      },
+      "clue": {
+        "en": "Paper scrapes behind painted wood, where nobody sits.",
+        "zh": "彩画木屏后有纸在擦着响，可那儿没人。"
+      },
+      "clueSound": "rustle, soft, every 4 seconds, behind the painted screen",
+      "begin": "screen",
+      "chapters": [
+        {
+          "line": {
+            "en": "He told the others to wait in the yard while he checked backstage.",
+            "zh": "他叫朋友先在院里等，自己绕到台后看一眼。"
+          },
+          "steps": [
+            {
+              "hidden": "letter",
+              "text": {
+                "en": "He carried paper in his sleeve for a quick note. Find it.",
+                "zh": "他袖里揣了张纸预备留话，找出来。"
+              }
+            },
+            {
+              "place": "front1",
+              "do": "raise",
+              "text": {
+                "en": "He counted four seats before walking up. Hold your light there.",
+                "zh": "上台前他数过四张凳子，举灯照照。"
+              }
+            },
+            {
+              "place": "drum",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped the drum three times so they would know where he stood.",
+                "zh": "他轻敲三下鼓，叫院里的人知道他在台上。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A dry flake of winter mud drops from the painted screen onto the floor beside your boot.",
+            "needs": {
+              "sound": "step, wood false, once, directly below the stage boards",
+              "move": "new: small dry mud flake drops at screen base"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He found the second hatch in the dark and dropped down alone.",
+            "zh": "他在暗处摸到台板下的暗门，独自顺梯子下去了。"
+          },
+          "steps": [
+            {
+              "place": "passageLamp",
+              "do": "still",
+              "text": {
+                "en": "Earlier he stood by this lamp listening for footsteps. Wait here.",
+                "zh": "早前他在这盏灯下听过脚步声，你也站一会儿。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "Down below he found a face scraped clean. Look closely at it.",
+                "zh": "台下摆着张刮干净脸的皮影，他盯了半晌。"
+              }
+            },
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "He checked whether their four names had been written already.",
+                "zh": "他举灯翻过账架，想看看四个名字写没写上去。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He heard his own voice calling his friends outside. Hold still.",
+                "zh": "他听见外头有人学他嗓子喊朋友，站住别动。"
+              }
+            },
+            {
+              "place": "sluice",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He struck the iron wheel hoping someone above would hear.",
+                "zh": "他用力敲了三下铁水轮，盼着上面有人听见。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your lantern dims for a heartbeat; overhead, dust trickles in a straight line from the trapdoor seam.",
+            "needs": {
+              "sound": "creak, quiet, above the player's head",
+              "move": "new: dust trickle from cellar ceiling hatch"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Nobody opened the hatch. He wrote one line with steady fingers.",
+            "zh": "上面没人开板。他稳住手，写下了最后一行字。"
+          },
+          "steps": [
+            {
+              "place": "brush",
+              "do": "stare",
+              "text": {
+                "en": "He had taken this spare brush to write his note. Look at the tip.",
+                "zh": "他拿过这支多余的毛笔写条子，瞧瞧笔尖。"
+              }
+            },
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "He checked if his hand shook under the flame. Lift your light.",
+                "zh": "他举灯看自己的手抖不抖，你也举灯看看。"
+              }
+            },
+            {
+              "place": "blank",
+              "do": "stare",
+              "text": {
+                "en": "He wondered whose name would fill an empty stone. Stare at it.",
+                "zh": "他盯着无名碑想，下面该刻谁。你也看着它。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "trunk",
+        "do": "back",
+        "text": {
+          "en": "Turn your back on the cellar trunk. Overhead the hatch clicks shut, and your own stride climbs away.",
+          "zh": "背对地窖那口立箱。头顶台板咔嗒扣死，你的脚步声正顺梯子往上走。"
+        },
+        "seen": "Dust shakes from the trapdoor above as the bolt slides across; when you turn, the tall trunk stands half a hand closer.",
+        "needs": {
+          "sound": "lid, overhead, then four slow wood steps climbing up and away",
+          "move": "cellar.trunk slides 5 cm forward while unseen"
+        }
+      },
+      "finished": {
+        "en": "His note is still dry under the stage. Nobody came back for him.",
+        "zh": "台下那张字条还没受潮。没有人回来接他。"
+      },
+      "unfinished": {
+        "en": "Someone is still tapping under the stage boards, waiting for a friend.",
+        "zh": "台板底下还有人在轻敲，等着朋友来掀开。"
+      }
+    },
+    {
+      "id": "quiet_friend",
+      "whose": {
+        "en": "Lin, the quiet friend",
+        "zh": "寡言的阿林"
+      },
+      "did": {
+        "en": "Saw no frost in his leader's breath and kept silent.",
+        "zh": "见领头的呼不出白气，却一声没吭。"
+      },
+      "clue": {
+        "en": "Painted eyes follow a cold draft across the dark hall.",
+        "zh": "画里的眼睛追着冷风，在黑堂屋里转。"
+      },
+      "clueSound": "breath, faint and slow, every 5 seconds, at the west portrait",
+      "begin": "portraitW",
+      "chapters": [
+        {
+          "line": {
+            "en": "He stood in the freezing hall and watched his own white breath.",
+            "zh": "冬夜的堂屋冷得刺骨，他低头看着自己呼出的白气。"
+          },
+          "steps": [
+            {
+              "place": "table1",
+              "do": "still",
+              "text": {
+                "en": "The four sat here catching their breath before splitting up. Wait.",
+                "zh": "四个人散开前在这张桌边歇过脚，停一停。"
+              }
+            },
+            {
+              "place": "rice",
+              "do": "raise",
+              "text": {
+                "en": "He lifted his lantern to see why the cold bowl still steamed.",
+                "zh": "他举灯照过供碗，纳闷冷天里哪来的热气。"
+              }
+            },
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "He checked the water for ice before going indoors. Look down.",
+                "zh": "进屋前他低头看过井水结没结冰，往下瞧。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Pale mist drifts across your lantern glass, though nothing moves in the yard.",
+            "needs": {
+              "sound": "puff, very soft, right behind your collar",
+              "move": "your lantern dims to 30% for 600 ms and returns"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "When Zhou came back from the stage, his breath made no mist.",
+            "zh": "阿周从台后走回来时，嘴边竟一点白气也没有。"
+          },
+          "steps": [
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "Lin stepped past the canopy bed without turning his head.",
+                "zh": "阿林路过架子床时没敢回头，背对着站定。"
+              }
+            },
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He clicked the beads to keep his nerves steady. Strike three times.",
+                "zh": "他拨算珠替自己压惊，轻轻拨响三下。"
+              }
+            },
+            {
+              "place": "vanity",
+              "do": "stare",
+              "text": {
+                "en": "He glanced into the glass to see who walked behind him.",
+                "zh": "他借镜面偷看身后跟着的是谁，盯住别移眼。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "He heard wood scrape under the stage and turned away.",
+                "zh": "听见台下木箱轻响，他扭过头假装没听见。"
+              }
+            },
+            {
+              "place": "drawing",
+              "do": "raise",
+              "text": {
+                "en": "He held his lamp up to the wall, then shut his mouth tight.",
+                "zh": "他举灯照见墙上的画，从此闭紧了嘴。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "On the wall beside the drawing, your shadow stands alone while a second shadow leans closer from the door.",
+            "needs": {
+              "sound": "silence (s 0.3), then one soft wood step near the doorway",
+              "move": "living lantern flicker, 800 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He walked out beside Zhou and never once asked why his hands were dry.",
+            "zh": "他一路挨着阿周走出大门，始终没敢问他手为什么这么凉。"
+          },
+          "steps": [
+            {
+              "place": "figure",
+              "do": "back",
+              "text": {
+                "en": "He turned from the bronze figure; it looked warmer than Zhou.",
+                "zh": "他背对铜人，觉得它都比阿周暖和。"
+              }
+            },
+            {
+              "place": "passageLamp",
+              "do": "still",
+              "text": {
+                "en": "He paused in the dark passage until the others called his name.",
+                "zh": "他在暗道灯下愣了神，等同伴喊才敢走。"
+              }
+            },
+            {
+              "place": "chimes",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped the chimes three times to test if his hand shook.",
+                "zh": "他轻敲三声石磬，试自己的手抖不抖。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "dinner",
+        "do": "raise",
+        "text": {
+          "en": "Raise your light over the table. Your breath clouds the air; across from you, an empty stool pulls close without a breath.",
+          "zh": "举灯照向八仙桌。你的白气散在灯前，对面那张空凳悄悄拉近，上方却一丝雾气也没有。"
+        },
+        "seen": "The sixth stool slides half a span toward you while your lantern light shivers; above the empty bowl the dark air stays dead clear.",
+        "needs": {
+          "sound": "scrape, slow, at the sixth stool, then silence (s 0.4)",
+          "move": "living.stool6 slides 18 cm toward table"
+        }
+      },
+      "finished": {
+        "en": "Lin never spoke of that winter again. He still checks his friends' breath.",
+        "zh": "阿林再没提过那个冬天，只是天冷时总偷看朋友的白气。"
+      },
+      "unfinished": {
+        "en": "In the cold hall, someone sits across from you without breathing.",
+        "zh": "冷堂屋里，对面坐着个人，一直没有呼气。"
+      }
+    },
+    {
+      "id": "lantern_friend",
+      "whose": {
+        "en": "Mei, who carried the spare lantern",
+        "zh": "提备用灯的阿梅"
+      },
+      "did": {
+        "en": "Stopped counting her friends after seeing the nursery wall.",
+        "zh": "看了孩子屋里的壁画后，再不敢数同行几人。"
+      },
+      "clue": {
+        "en": "Small chalk lines on plaster show one figure too many.",
+        "zh": "粉墙上矮矮的笔画里，多画了一个人。"
+      },
+      "clueSound": "clap, tiny and dry, twice every 6 seconds, near the wall drawing",
+      "begin": "drawing",
+      "chapters": [
+        {
+          "line": {
+            "en": "She brought an extra paper lantern in case one went out.",
+            "zh": "她多带了一盏备用灯笼，怕半夜谁的灯灭了。"
+          },
+          "steps": [
+            {
+              "hidden": "mirror",
+              "text": {
+                "en": "She dropped her small bronze mirror backstage while looking for Zhou.",
+                "zh": "她找阿周时把铜镜落在了台后，替她寻出来。"
+              }
+            },
+            {
+              "place": "tablets",
+              "do": "stare",
+              "text": {
+                "en": "She stared at the rows of names, counting under her breath.",
+                "zh": "她在祠堂对着牌位小声默数，你也看一看。"
+              }
+            },
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "Cold cloth brushed her cheek in the yard. Turn your back on it.",
+                "zh": "后院冷布擦过她的脸，她背过身不敢回头。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "The washing pole sways once as if someone ducked under it, leaving one extra lantern glow on the wet stone.",
+            "needs": {
+              "sound": "rustle, soft, at the washing line",
+              "move": "backyard.washing swings once"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "When they gathered again, all five flames were burning—yet only four had come.",
+            "zh": "重新碰头时她数灯火，明明只带了四盏，却亮着五点光。"
+          },
+          "steps": [
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "She held her spare lantern to the shelves, checking every corner.",
+                "zh": "她举着备用灯照遍账架，怕暗处藏着人。"
+              }
+            },
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She rang the bell board three times to call the others back.",
+                "zh": "她连摇三下铃牌，想把走散的同伴叫拢。"
+              }
+            },
+            {
+              "place": "portraitE",
+              "do": "stare",
+              "text": {
+                "en": "She looked at the portrait, unsure how many stood behind her.",
+                "zh": "她盯着画像，拿不准身后到底站着几个人。"
+              }
+            },
+            {
+              "place": "curtainE",
+              "do": "back",
+              "text": {
+                "en": "Someone blew out her spare lamp behind the curtain. Turn away.",
+                "zh": "幕后有人一口吹灭了她的备用灯，背对它。"
+              }
+            },
+            {
+              "place": "sluice",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She heard knocking down here and struck back, then fled upstairs.",
+                "zh": "她听见台下有响动，敲了三下便吓得跑上去。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your flame dips low; on the wet cellar wall, five lantern halos linger for a second before shrinking to one.",
+            "needs": {
+              "sound": "puff, soft, then whisper (len 4) from the far wall",
+              "move": "lantern dims to 20% and returns over 1200 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "She dropped the extra lantern and walked out staring only at her shoes.",
+            "zh": "她丢下多余的灯，低头盯着鞋尖走出了大门。"
+          },
+          "steps": [
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "She checked the tiny silver pin, hands shaking too hard to count.",
+                "zh": "她举灯看银针，手抖得连数都数不清。"
+              }
+            },
+            {
+              "place": "dressing",
+              "do": "back",
+              "text": {
+                "en": "She turned her back on the dark glass rather than count reflections.",
+                "zh": "她背对石洞暗镜，生怕镜里多出一张脸。"
+              }
+            },
+            {
+              "place": "bowlBell",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She struck the bronze bowl three times and prayed they were four.",
+                "zh": "她敲了三声铜磬，求老天保佑人没少。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "puppets",
+        "do": "stare",
+        "text": {
+          "en": "Stare at the child's shadow screen. Four paper friends cross toward the gate; a fifth hand reaches up and pulls the leader under.",
+          "zh": "盯着小少爷的皮影布。四个纸人往门边走，底下伸出一只手，把最前头那个拉了下去。"
+        },
+        "seen": "Behind the little cloth screen a warm glow flickers on; four small shadows walk across, then a fifth silhouette rises from the lower edge and drags the front figure out of sight.",
+        "needs": {
+          "sound": "flare, quiet, then rustle and one dry clap behind the screen",
+          "move": "child.puppets candle glows; new: 5-shadow slide animation behind cloth"
+        }
+      },
+      "finished": {
+        "en": "Mei never carries a spare light anymore, and never walks last.",
+        "zh": "阿梅从此夜里不再带多余的灯，也绝不走在最后。"
+      },
+      "unfinished": {
+        "en": "On the little cloth screen, four shadows are still waiting for the fifth.",
+        "zh": "小皮影布上，四个影子还在等第五个现身。"
+      }
+    },
+    {
+      "id": "runner_friend",
+      "whose": {
+        "en": "Cheng, who ran for the gate first",
+        "zh": "最先跑向大门的阿诚"
+      },
+      "did": {
+        "en": "Saw Zhou's reflection fail to blink and bolted without a word.",
+        "zh": "见镜里阿周不眨眼，没招呼别人就往外跑。"
+      },
+      "clue": {
+        "en": "Silk hangs crooked over pale glass that still holds cold breath.",
+        "zh": "一块布歪挂在镜面上，镜心还凝着冷雾。"
+      },
+      "clueSound": "rustle, brief, every 5 seconds, at the covered mirror",
+      "begin": "vanity",
+      "chapters": [
+        {
+          "line": {
+            "en": "He lifted the mirror cloth for a dare, expecting only his own face.",
+            "zh": "他壮着胆子掀开镜布，原本只当照照自己。"
+          },
+          "steps": [
+            {
+              "hidden": "shoe",
+              "text": {
+                "en": "Running past the stage, he lost one winter shoe. Find it backstage.",
+                "zh": "他跑过戏台时甩掉了一只棉鞋，去台后找找。"
+              }
+            },
+            {
+              "place": "table3",
+              "do": "still",
+              "text": {
+                "en": "He froze behind this table watching the door. Hold still.",
+                "zh": "他曾躲在这张桌后偷看门外，屏气站稳。"
+              }
+            },
+            {
+              "place": "doorIn",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He knocked here to make sure Zhou was behind the stage.",
+                "zh": "他敲了三下门，想确认阿周还在台后。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "The stage entrance door shudders once inward, though no hand touches the wood.",
+            "needs": {
+              "sound": "knock (n 1), muffled, from the far side of the door",
+              "move": "stage.doorIn trembles 2 deg and settles"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "In the mirror Zhou smiled at him—while Zhou's voice called from downstairs.",
+            "zh": "镜里阿周正朝他笑，可台下明明传来了阿周的喊声。"
+          },
+          "steps": [
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "He ran into the back yard and peered into the dark water.",
+                "zh": "他冲进后院，伏在井口往下看了一眼。"
+              }
+            },
+            {
+              "place": "horse",
+              "do": "back",
+              "text": {
+                "en": "He ducked through the nursery, turning his back on the wooden horse.",
+                "zh": "他慌不择路穿过小孩房，背对木马不敢瞧。"
+              }
+            },
+            {
+              "place": "brush",
+              "do": "stare",
+              "text": {
+                "en": "He passed the counting desk where wet ink still shone.",
+                "zh": "路过账桌时，他看见那支笔尖还沾着湿墨。"
+              }
+            },
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "He swung his light across the empty chairs and did not stop.",
+                "zh": "他拿灯扫过空椅子，脚下片刻没停。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "He reached the cellar steps, turned his back, and slammed the lid.",
+                "zh": "他在梯口背过身，反手把台板压严实了。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your lantern sinks; a single muddy shoeprint appears on the top rung above you.",
+            "needs": {
+              "sound": "step (wood true), once, fast, behind you",
+              "move": "new: muddy print fades in on ladder rung"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "At the gate Zhou stood waiting already. Cheng grabbed his sleeve anyway.",
+            "zh": "跑到门口，阿周早站在那儿等了。阿诚还是抓住了他的袖子。"
+          },
+          "steps": [
+            {
+              "place": "drawer",
+              "do": "stare",
+              "text": {
+                "en": "He glanced at the scraped medicine drawer, gasping for air.",
+                "zh": "他喘着气盯着刮掉字的药屉，心乱如麻。"
+              }
+            },
+            {
+              "place": "chimes",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He struck the chimes hoping the sound would drown the footsteps.",
+                "zh": "他乱敲三下石磬，只想盖住身后的脚步声。"
+              }
+            },
+            {
+              "place": "front4",
+              "do": "raise",
+              "text": {
+                "en": "He flashed his lantern past the front row on his sprint out.",
+                "zh": "冲向大门时，他举灯胡乱照过前排空座。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "dressing",
+        "do": "back",
+        "text": {
+          "en": "Turn your back on the grotto mirror. Hurried steps match yours behind you—and take one step more after you stop.",
+          "zh": "背对石洞暗镜。急促的脚步紧贴着你的步子响起——你停住了，它又多迈了一步。"
+        },
+        "seen": "Your shadow lengthens steeply on the rock wall ahead as a second silhouette overtakes your shoulder, then vanishes when you turn.",
+        "needs": {
+          "sound": "step (wood false) four times accelerating, pause 400 ms, one step 0.3 m behind",
+          "move": "grotto.mirror turns 8 deg; lantern drops to 25% on final step"
+        }
+      },
+      "finished": {
+        "en": "Cheng reached the lane first, still wearing only one shoe.",
+        "zh": "阿诚头一个冲到巷口，脚上只剩一只鞋。"
+      },
+      "unfinished": {
+        "en": "Behind the covered glass, someone is still waiting for you to blink.",
+        "zh": "蒙布的镜子里，有人正盯着你眨眼。"
+      }
+    },
+    {
+      "id": "caretaker",
+      "whose": {
+        "en": "Old Master Wu, the caretaker",
+        "zh": "看门老吴"
+      },
+      "did": {
+        "en": "Took silver to unlock the gate and ignored the fifth bell.",
+        "zh": "收了两块银元开了门，听见第五声铃却装睡。"
+      },
+      "clue": {
+        "en": "Brass tongues quiver in a quiet row along a wooden board.",
+        "zh": "木牌上一排铜铃没风自颤，响得极轻。"
+      },
+      "clueSound": "bell, single faint tinkle, every 5 seconds, at the bell board",
+      "begin": "bells",
+      "chapters": [
+        {
+          "line": {
+            "en": "Two silver coins bought them the key to an empty house for one night.",
+            "zh": "两块现大洋，买了他给空宅子开一夜门。"
+          },
+          "steps": [
+            {
+              "hidden": "seal",
+              "text": {
+                "en": "He stamped their gate pass with his brass seal. Find it backstage.",
+                "zh": "他用旧铜印给几个人盖过门签，去台后找找。"
+              }
+            },
+            {
+              "place": "servantBoy",
+              "do": "back",
+              "text": {
+                "en": "He hated looking at the paper servants when locking up. Turn away.",
+                "zh": "他锁门时最忌讳看纸人，背过身别瞧。"
+              }
+            },
+            {
+              "place": "treeW",
+              "do": "stare",
+              "text": {
+                "en": "He watched their four lanterns cross under this tree.",
+                "zh": "他站在这棵树下，目送四盏灯笼进了院。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "The dead lantern hanging over the tree swings once against the wind, casting a sharp dark arc.",
+            "needs": {
+              "sound": "creak, short, overhead in the branches",
+              "move": "yard.treeW lantern swings 10 deg"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Past midnight the bell board rattled five times, though only four went in.",
+            "zh": "过了子时，下房的铃牌响了五下，可进去的明明只有四个。"
+          },
+          "steps": [
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He counted his silver twice and told himself he heard wrong.",
+                "zh": "他把银钱算了又算，哄自己准是听岔了。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He listened at the servants' alley lamp before pulling his quilt up.",
+                "zh": "他在备弄灯下听了半晌，到底扯被蒙住了头。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "Next morning he peered down the hatch and saw one figure left.",
+                "zh": "第二天他掀缝往台下瞄了一眼，立刻盖了回去。"
+              }
+            },
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "He checked the master's bed without pulling the curtain back.",
+                "zh": "他绕过老爷床边巡屋，背着身没敢掀帐子。"
+              }
+            },
+            {
+              "place": "clock",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He wound the stopped clock just to hear an ordinary tick.",
+                "zh": "他拧了三下停钟，只求屋里有点活人的响动。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A single brass bell trembles in the distance as the clock hands twitch backward one notch.",
+            "needs": {
+              "sound": "bell, faint and distant, once",
+              "move": "living.clock pendulum swings twice and halts"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "At dawn four walked out and handed back the key. He never asked names.",
+            "zh": "天亮走出四个人把钥匙还给他，他一个字也没多问。"
+          },
+          "steps": [
+            {
+              "place": "figure",
+              "do": "back",
+              "text": {
+                "en": "He locked the medicine room fast, turning his back on the dark.",
+                "zh": "他匆匆锁好药房，背过身再不敢回头看。"
+              }
+            },
+            {
+              "place": "gogame",
+              "do": "still",
+              "text": {
+                "en": "He checked the grotto path once, then never walked past it again.",
+                "zh": "他最后一次巡到棋桌前，从此再没进过假山。"
+              }
+            },
+            {
+              "place": "rice",
+              "do": "raise",
+              "text": {
+                "en": "He held his light over the altar bowl to check the ash.",
+                "zh": "他举灯照过供碗，确认香火灭了才敢走。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "bells",
+        "do": "strike",
+        "n": 3,
+        "text": {
+          "en": "Ring the bell board three times. Four bells fall silent; a fifth keeps swinging slowly for an empty room.",
+          "zh": "摇响三下铃牌。四只铃很快停住，第五只却越晃越慢，一直响着没人住的那间。"
+        },
+        "seen": "Four brass bells settle still while the end bell swings steadily on its cord with no hand near the wire.",
+        "needs": {
+          "sound": "bell three rings, pause 700 ms, then three slower solitary rings",
+          "move": "servants.bell6 swings steadily for 3500 ms after others stop"
+        }
+      },
+      "finished": {
+        "en": "Old Wu threw the two silver coins into the pond before noon.",
+        "zh": "晌午没到，老吴就把那两块银元扔进了池塘。"
+      },
+      "unfinished": {
+        "en": "The fifth bell still hangs on its hook, waiting for the caretaker.",
+        "zh": "第五只铃还挂在钩上，等着看门人去应。"
+      }
+    },
+    {
+      "id": "watchman",
+      "whose": {
+        "en": "The village night watchman",
+        "zh": "村里打更的老孙"
+      },
+      "did": {
+        "en": "Heard a muffled call from under the stage and walked on.",
+        "zh": "听见台下有人闷声喊救命，却敲着梆子走开了。"
+      },
+      "clue": {
+        "en": "Frost coats the stone rim, and a hollow echo answers below.",
+        "zh": "井沿结着冬霜，底下传来闷回音。"
+      },
+      "clueSound": "knock (n 1), deep and hollow, every 5 seconds, from the well",
+      "begin": "well",
+      "chapters": [
+        {
+          "line": {
+            "en": "He lent four oiled lanterns to the young guests at dusk.",
+            "zh": "黄昏时他借了四盏油纸灯笼给那四个年轻人。"
+          },
+          "steps": [
+            {
+              "place": "front5",
+              "do": "raise",
+              "text": {
+                "en": "He trimmed the wicks here so they would burn until third watch.",
+                "zh": "他在这儿挑亮灯芯，说足够烧到三更。"
+              }
+            },
+            {
+              "place": "zither",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tested the chill air—the strings rang tight as wire.",
+                "zh": "天太冷，他拨了三下琴弦，声儿绷得发脆。"
+              }
+            },
+            {
+              "place": "table4",
+              "do": "still",
+              "text": {
+                "en": "He paused here on his first round, beating the hour softly.",
+                "zh": "头一更他路过这儿停了脚，轻敲了两下梆子。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Frost crystals glint suddenly on the tabletop as your lantern dips for half a second.",
+            "needs": {
+              "sound": "clap, two dry watchman taps far off",
+              "move": "lantern dips to 35% and returns"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "At third watch a muffled voice called his name from beneath the boards.",
+            "zh": "三更时，台板底下传来闷声喊他老孙，可门外分明没人。"
+          },
+          "steps": [
+            {
+              "place": "coffin",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped wood three times to scare away stray dogs.",
+                "zh": "他拿梆子敲了三下木头，只当吓唬野狗。"
+              }
+            },
+            {
+              "place": "portraitW",
+              "do": "stare",
+              "text": {
+                "en": "He looked through the hall doorway and saw nobody inside.",
+                "zh": "他探头望了望大堂画像，屋里空荡荡的。"
+              }
+            },
+            {
+              "place": "robesW",
+              "do": "back",
+              "text": {
+                "en": "Backstage the costumes swayed with no wind. He turned away.",
+                "zh": "台后戏服无风乱晃，他赶紧背过身去。"
+              }
+            },
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "He shone his lamp across the open room, then walked faster.",
+                "zh": "他举灯往账房晃了一眼，脚下越走越快。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "Through a crack in the planks he glimpsed a pale shape below.",
+                "zh": "顺着台板缝，他瞥见底下有个惨白的影子。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "The faceless shadow puppet on the prop table shifts a finger's width toward the trapdoor.",
+            "needs": {
+              "sound": "scrape, small wood on stone, close",
+              "move": "cellar.puppet turns 12 deg toward hatch"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He beat his clapper louder so he would not hear the scratching.",
+            "zh": "他故意把梆子敲得山响，好盖过脚底下抓木头的声音。"
+          },
+          "steps": [
+            {
+              "place": "figure",
+              "do": "back",
+              "text": {
+                "en": "He turned his back on the dark room, afraid to look again.",
+                "zh": "他背对药房暗处，再不敢回头看一眼。"
+              }
+            },
+            {
+              "place": "gogame",
+              "do": "still",
+              "text": {
+                "en": "He stood still in the cold rock until his heart slowed down.",
+                "zh": "他在石洞棋盘边站住脚，等心跳慢下来。"
+              }
+            },
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "He hurried back past the yard line without glancing behind.",
+                "zh": "他匆匆经过晾衣杆，背对着直奔大门。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "sluice",
+        "do": "strike",
+        "n": 3,
+        "text": {
+          "en": "Strike the sluice wheel three times. Wet iron answers from the dark, and a palm slaps the floorboards right over your head.",
+          "zh": "敲三下铁水轮。暗水里沉沉应了一声，头顶台板背面啪地拍上一只湿手掌。"
+        },
+        "seen": "The iron wheel jerks back half a notch; specks of damp plaster fall from the floorboards above as if struck flat from below.",
+        "needs": {
+          "sound": "gong (low, vel 0.35), pause 500 ms, then loud slap (clap + low knock) overhead",
+          "move": "cellar.sluice jerks 15 deg back"
+        }
+      },
+      "finished": {
+        "en": "The watchman found all four lanterns hung neatly on the gate at dawn.",
+        "zh": "天亮时老孙看见四盏灯笼全挂在门环上，一盏没少。"
+      },
+      "unfinished": {
+        "en": "Every third watch, someone still calls the watchman from under the stage.",
+        "zh": "每到三更，台底下还有人闷声喊老孙。"
+      }
+    },
+    {
+      "id": "ferryman",
+      "whose": {
+        "en": "The canal ferryman",
+        "zh": "摆渡的老船夫"
+      },
+      "did": {
+        "en": "Rowed four back lighter than they came and kept the icy coin.",
+        "zh": "天亮渡回四个人，船轻了一截，他还是收了那枚冷钱。"
+      },
+      "clue": {
+        "en": "A small flame flickers behind the altar in cold river fog.",
+        "zh": "神龛后小灯直晃，带着河面寒雾。"
+      },
+      "clueSound": "puff, slow like river wind, every 5 seconds, at the passage lamp",
+      "begin": "passageLamp",
+      "chapters": [
+        {
+          "line": {
+            "en": "He poled four laughing friends to the east bridge and walked in for his fare.",
+            "zh": "他撑船送四个年轻人到东桥，顺脚进门讨约好的等船钱。"
+          },
+          "steps": [
+            {
+              "place": "tablets",
+              "do": "stare",
+              "text": {
+                "en": "Passing the hall, he bowed once for a quiet winter crossing.",
+                "zh": "打祠堂门前过，他看了眼牌位求夜渡平安。"
+              }
+            },
+            {
+              "place": "front3",
+              "do": "raise",
+              "text": {
+                "en": "He lifted his pole lantern in the yard looking for Zhou.",
+                "zh": "他在前排举起船灯，满院找付钱的阿周。"
+              }
+            },
+            {
+              "place": "curtainW",
+              "do": "back",
+              "text": {
+                "en": "The empty stage gave him chills; he turned his back to wait.",
+                "zh": "空戏台风冷得瘆人，他背对幕布候了一阵。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "The red curtain hem lifts slowly, as if cold canal wind swept straight across the stage.",
+            "needs": {
+              "sound": "rustle, slow, behind the player",
+              "move": "stage.curtainW sways 6 deg"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "At dawn four climbed aboard—yet his boat rode a hand's breadth lighter.",
+            "zh": "天亮上船的还是四个，可他一撑篙，船吃水竟浅了半寸。"
+          },
+          "steps": [
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "He had waited by the alley light while the gate creaked shut.",
+                "zh": "夜里大门吱呀合上时，他在备弄灯下等过一阵。"
+              }
+            },
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He counted four fares on the counter; one silver coin felt icy wet.",
+                "zh": "他在柜台点清四份船钱，头一枚冷得刺手。"
+              }
+            },
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "Before leaving he held his lamp inside the hall to check for stragglers.",
+                "zh": "走前他举灯照过堂屋，看还有没有人落单。"
+              }
+            },
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "He checked the well rope, wondering why the bow passenger smelled of stone.",
+                "zh": "他望进井口，纳闷船头那位怎么一身井石腥气。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "He heard dripping under the stage and turned his back on the hatch.",
+                "zh": "听见台下滴水声，他背对立箱赶紧往上爬。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A thin dark puddle widens slowly across the cellar stone near your shoes.",
+            "needs": {
+              "sound": "step (wood false), wet, twice, close",
+              "move": "new: dark wet ring widens at cellar floor"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "The man at the bow left no tracks on the frost. The boatman kept the coin.",
+            "zh": "船头那位在霜板上没留半个脚印，老船夫还是把钱揣进了怀里。"
+          },
+          "steps": [
+            {
+              "place": "blank",
+              "do": "stare",
+              "text": {
+                "en": "He stared at the blank stone, unable to recall the passenger's voice.",
+                "zh": "他盯着无名碑，想不起船头那位一路说过话没有。"
+              }
+            },
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "He raised his light over the silver coin; it stayed dull and wet.",
+                "zh": "他举灯细看那枚银钱，怎么擦都发乌泛潮。"
+              }
+            },
+            {
+              "place": "servantGirl",
+              "do": "back",
+              "text": {
+                "en": "He backed past the paper maid and swore off night crossings.",
+                "zh": "他背对纸丫鬟退出门，从此再不摆夜渡。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "gogame",
+        "do": "still",
+        "text": {
+          "en": "Stand still beside the stone board. Four white stones rest on the edge; one rolls off, and a wet coin clinks beside you.",
+          "zh": "静静站在棋桌旁。四枚白子摆在边上，一颗滚进暗处，一枚冷钱叮当落在碗边。"
+        },
+        "seen": "One white stone rolls off the stone board into shadow, and a dull wet silver glint appears right beside the wooden bowl.",
+        "needs": {
+          "sound": "clap (tiny stone click), then bell (single metallic clink, vel 0.35)",
+          "move": "grotto.gogame one stone shifts off edge"
+        }
+      },
+      "finished": {
+        "en": "The ferryman's boat still rides light whenever four step aboard.",
+        "zh": "从那以后，只要坐满四个人，老船夫的船总轻得发飘。"
+      },
+      "unfinished": {
+        "en": "Down by the east canal, four fares wait for a fifth passenger.",
+        "zh": "东边河埠头上，四份船钱还在等第五个人。"
+      }
+    },
+    {
+      "id": "teahouse_boy",
+      "whose": {
+        "en": "The teahouse delivery boy",
+        "zh": "送茶炭的茶馆小二"
+      },
+      "did": {
+        "en": "Brought hot tea at dusk, then watched Zhou drink it boiling.",
+        "zh": "黄昏送茶炭进宅，天亮见领头那位生吞滚茶，没敢吭声。"
+      },
+      "clue": {
+        "en": "Empty front seats face dark wood where cold cups sit.",
+        "zh": "前排空凳对着黑台，冷茶盏还摆着。"
+      },
+      "clueSound": "scrape, light porcelain on wood, every 5 seconds, at front seat two",
+      "begin": "front2",
+      "chapters": [
+        {
+          "line": {
+            "en": "Zhou paid him to carry a tea basket and hot coals into the cold yard.",
+            "zh": "阿周花钱雇他提了一篮热茶和炭火，送进冷院子里。"
+          },
+          "steps": [
+            {
+              "place": "treeE",
+              "do": "stare",
+              "text": {
+                "en": "He rested his carrying pole by this tree and looked round the yard.",
+                "zh": "小二把扁担靠在树下歇气，四下打量院子。"
+              }
+            },
+            {
+              "place": "gong",
+              "do": "strike",
+              "n": 1,
+              "text": {
+                "en": "He tapped the brass gong once for fun, then jumped at its ring.",
+                "zh": "他手痒轻敲了一下铜锣，自己先吓了一跳。"
+              }
+            },
+            {
+              "place": "dinner",
+              "do": "raise",
+              "text": {
+                "en": "He set down the basket here, wondering why six bowls waited for four.",
+                "zh": "他把茶篮搁在堂屋，纳闷四个人怎么摆六只碗。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "A porcelain cup on the table turns a fraction on its saucer without a hand near it.",
+            "needs": {
+              "sound": "scrape, brief ceramic on lacquer",
+              "move": "living.dinner cup rotates 15 deg"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "When he came at dawn for his basket, Zhou drank a boiling cup in one gulp.",
+            "zh": "天亮他来收茶篮，阿周端起刚沏的滚茶，吹也没吹一口干了。"
+          },
+          "steps": [
+            {
+              "place": "washing",
+              "do": "back",
+              "text": {
+                "en": "He fetched his empty kettle from the yard, back turned to the line.",
+                "zh": "他去后院收空水壶，背对晾衣杆不敢久待。"
+              }
+            },
+            {
+              "place": "ledgers",
+              "do": "raise",
+              "text": {
+                "en": "He checked the counter for his tea tally slip before leaving.",
+                "zh": "他举灯在账房找茶钱签子，生怕少算一文。"
+              }
+            },
+            {
+              "place": "passageLamp",
+              "do": "still",
+              "text": {
+                "en": "A porcelain lid clinked in the dark passage; he froze in place.",
+                "zh": "暗道里像有茶盖轻碰，他在灯下站住不敢动。"
+              }
+            },
+            {
+              "place": "vanity",
+              "do": "stare",
+              "text": {
+                "en": "Searching for a missing cup, he glanced into the covered glass.",
+                "zh": "他找少掉的那只茶盏，无意朝蒙布镜看了一眼。"
+              }
+            },
+            {
+              "place": "sluice",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He dropped a lid down the hatch and struck the wheel checking below.",
+                "zh": "一只茶盖滚进台缝，他下去敲了三下铁轮探听。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "The iron wheel stops humming, and thin white steam rises once from the dark water below.",
+            "needs": {
+              "sound": "puff, soft hiss like boiling water on cold stone",
+              "move": "lantern flickers once, 500 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He bowed and poured a second scalding cup, pretending not to see the pale lip.",
+            "zh": "他低头又续了一盏滚茶，装作没看见对方嘴唇一点没烫红。"
+          },
+          "steps": [
+            {
+              "place": "figure",
+              "do": "back",
+              "text": {
+                "en": "He turned his back on the bronze figure whose skin looked just as cold.",
+                "zh": "他背对铜人，觉着它跟那位客人一样不怕烫。"
+              }
+            },
+            {
+              "place": "blank",
+              "do": "stare",
+              "text": {
+                "en": "He stared at the blank stone, suddenly unable to recall Zhou's voice.",
+                "zh": "他盯着无名碑，忽然想不起阿周原本什么嗓音。"
+              }
+            },
+            {
+              "place": "clock",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He tapped the hall clock three times before running back to town.",
+                "zh": "临跑回镇上前，他慌乱拨了三下停钟。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "front2",
+        "do": "raise",
+        "text": {
+          "en": "Raise your lantern at the front bench. Steam curls up from a cold cup, and the stool behind you turns toward the gate.",
+          "zh": "举灯照向二号前座。冷茶盏自己冒出一缕白汽，你身后的木凳悄悄转过头对着大门。"
+        },
+        "seen": "A pale wisp lifts off the untouched cup under your flame; behind you a wooden stool pivots a quarter-turn toward the exit.",
+        "needs": {
+          "sound": "puff (soft steam hiss), then scrape (wood stool pivoting behind you)",
+          "move": "yard.front2 cup lifts 1 cm; stool behind rotates 45 deg"
+        }
+      },
+      "finished": {
+        "en": "Now the teahouse boy always lets every cup cool before serving strangers.",
+        "zh": "打那以后，小二给生客上茶，总要放凉半盏再端。"
+      },
+      "unfinished": {
+        "en": "On the front bench, a scalding cup is still waiting to be drunk.",
+        "zh": "前排凳上，那盏滚烫的茶还没人来喝。"
+      }
+    },
+    {
+      "id": "carpenter_son",
+      "whose": {
+        "en": "The carpenter's son",
+        "zh": "老木匠的儿子"
+      },
+      "did": {
+        "en": "Nailed the stage trapdoor shut while something scratched below.",
+        "zh": "听见台板底下在抓挠，还是把最后一颗钉子砸死了。"
+      },
+      "clue": {
+        "en": "Tight leather hums whenever a boot presses the stage deck.",
+        "zh": "靴底一踩台板，皮鼓闷闷跟着震。"
+      },
+      "clueSound": "drum, very low and soft, every 5 seconds, at the stage drum",
+      "begin": "drum",
+      "chapters": [
+        {
+          "line": {
+            "en": "A week later the caretaker paid him well to seal the stage trapdoor.",
+            "zh": "过了一礼拜，老吴塞给他一笔好工钱，叫他钉死台板。"
+          },
+          "steps": [
+            {
+              "place": "robesE",
+              "do": "back",
+              "text": {
+                "en": "He laid his hammer near the costumes and kept his back to them.",
+                "zh": "他把锤子放在戏服架旁，背对着不敢多看。"
+              }
+            },
+            {
+              "place": "coffin",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He knocked on the hall coffin to check if it was his father's cedar.",
+                "zh": "他敲了三下祠堂棺盖，认出是他爹打的老杉木。"
+              }
+            },
+            {
+              "place": "well",
+              "do": "stare",
+              "text": {
+                "en": "He washed iron rust off his nails at the well. Look down.",
+                "zh": "他在井边洗钉子上的铁锈，低头看一眼。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Three dark iron nail-heads glint freshly in the plank edge beside the well.",
+            "needs": {
+              "sound": "knock (n 3), sharp like a hammer hitting wood, far off on the stage",
+              "move": "backyard.well winch twitches 5 deg"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "On the third nail, fingernails scraped the wood straight beneath his knees.",
+            "zh": "砸第三颗钉子时，膝盖底下的木板背面传来指甲抓挠声。"
+          },
+          "steps": [
+            {
+              "place": "sleeper",
+              "do": "back",
+              "text": {
+                "en": "He searched the bedrooms first to prove nobody was locked inside.",
+                "zh": "他先巡过卧室，想确认屋里没人被反锁。"
+              }
+            },
+            {
+              "place": "abacus",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He counted his wage three times before lifting the hammer again.",
+                "zh": "他把工钱拨算了三遍，才咬牙又拎起锤子。"
+              }
+            },
+            {
+              "place": "puppets",
+              "do": "stare",
+              "text": {
+                "en": "He peered at the wooden joints in the child's room to calm down.",
+                "zh": "他盯着孩子房里的木偶榫卯，好让自己定定神。"
+              }
+            },
+            {
+              "place": "rice",
+              "do": "raise",
+              "text": {
+                "en": "He raised his lamp over the altar, muttering it was only a rat.",
+                "zh": "他在供桌前举灯嘀咕，底下顶多是只大耗子。"
+              }
+            },
+            {
+              "place": "trunk",
+              "do": "back",
+              "text": {
+                "en": "He never climbed down to look inside the tall trunk. Turn away.",
+                "zh": "他始终没敢下去看那口立箱，背过身去。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Fine sawdust sifts from the ceiling beam onto your sleeve while the trunk lid shudders.",
+            "needs": {
+              "sound": "scrape, rapid fingernails on wood, 1 second",
+              "move": "cellar.trunk lid lifts 1 cm and drops"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "He drove the fourth nail home, swept the sawdust, and took double pay.",
+            "zh": "他狠心砸完第四颗钉，扫净木屑，领了双倍工钱。"
+          },
+          "steps": [
+            {
+              "place": "drawer",
+              "do": "stare",
+              "text": {
+                "en": "He checked the apothecary joinery, refusing to hear the stage.",
+                "zh": "他借口查药柜榫头，死活不肯再回戏台。"
+              }
+            },
+            {
+              "place": "chimes",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "He struck the stones three times, matching his hammer blows.",
+                "zh": "他敲了三声石磬，像极了自己砸钉子的节奏。"
+              }
+            },
+            {
+              "place": "table2",
+              "do": "still",
+              "text": {
+                "en": "He sat on the yard bench waiting for his hands to stop ringing.",
+                "zh": "他在院桌旁静坐了一会儿，等虎口不麻再走。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "doorOut",
+        "do": "strike",
+        "n": 3,
+        "text": {
+          "en": "Knock three times on the stage exit door. Beneath your boots, three iron nails creak upward one by one until a board shifts.",
+          "zh": "敲三下出将门。你靴底下的三颗铁钉一颗接一颗吱呀顶出来，木板轻轻翘了一下。"
+        },
+        "seen": "Your view tilts a breath as a floorboard shifts underfoot; three rusted nail-heads rise half an inch beside the sill.",
+        "needs": {
+          "sound": "creak (short, 3 ascending squeaks like nails pulling out of wood), then dull wood thud",
+          "move": "new: 3 nails rise 1.5 cm at stage exit sill"
+        }
+      },
+      "finished": {
+        "en": "The nails he drove in last winter have worked themselves loose again.",
+        "zh": "他去年冬天钉死的那几颗钉子，如今又松出来了。"
+      },
+      "unfinished": {
+        "en": "Under the stage boards, something is still prying at the last nail.",
+        "zh": "台板底下，还有东西在一点点撬最后一颗钉。"
+      }
+    },
+    {
+      "id": "neighbour_woman",
+      "whose": {
+        "en": "Auntie Chen, the lane seamstress",
+        "zh": "对巷缝被的陈姑姑"
+      },
+      "did": {
+        "en": "Saw Zhou leave dry in sleet, checked the house, and bolted her shutters.",
+        "zh": "见领头那位淋雪却干袖，悄悄进屋查了一圈，回家闩死了窗。"
+      },
+      "clue": {
+        "en": "Stiff cloth hangs frozen in the yard, dripping without rain.",
+        "zh": "晾杆衣裳冻硬，没落雪却在滴水。"
+      },
+      "clueSound": "rustle, stiff cloth in cold air, every 5 seconds, at the washing pole",
+      "begin": "washing",
+      "chapters": [
+        {
+          "line": {
+            "en": "She once mended the family's quilts, and still knew the back alley latch.",
+            "zh": "她早年替沈家缝过冬被，晓得后巷暗闩怎么拨开。"
+          },
+          "steps": [
+            {
+              "place": "portraitE",
+              "do": "stare",
+              "text": {
+                "en": "Seeing four leave in sleet, she slipped in to check the empty rooms.",
+                "zh": "见四个年轻人冒雪走后，她悄悄进堂看了一圈。"
+              }
+            },
+            {
+              "place": "alleyLamp",
+              "do": "still",
+              "text": {
+                "en": "She stopped by the alley lamp listening for whoever was left inside.",
+                "zh": "她在备弄灯下停脚，细听屋里还有没有人声。"
+              }
+            },
+            {
+              "place": "horse",
+              "do": "back",
+              "text": {
+                "en": "She checked the nursery quilts and turned her back on the wooden horse.",
+                "zh": "她摸了摸孩子房的棉被，背对木马叹了口气。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Behind you the rocking horse tilts once forward, shedding a single drop of clear water onto the floorboards.",
+            "needs": {
+              "sound": "lid (short wood creak), behind you",
+              "move": "child.rocking_horse tilts to pose 1 and back"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Three had left soaked through. Only the leader's sleeves had been bone dry.",
+            "zh": "后头三个出门时淋透了冰雨，唯独领头那位两袖干干的。"
+          },
+          "steps": [
+            {
+              "place": "bells",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She shook the bell board three times, calling for any straggler.",
+                "zh": "她摇了三下下房铃牌，喊屋里有没有落单的人。"
+              }
+            },
+            {
+              "place": "brush",
+              "do": "stare",
+              "text": {
+                "en": "She noticed fresh wet ink on the seventh brush nobody used.",
+                "zh": "她路过账桌，瞧见那支闲笔尖上沾着新墨。"
+              }
+            },
+            {
+              "place": "drawing",
+              "do": "raise",
+              "text": {
+                "en": "She held her lamp to the nursery wall and counted five little shapes.",
+                "zh": "她举灯照亮壁画，数出墙角多画了个人影。"
+              }
+            },
+            {
+              "place": "servantBoy",
+              "do": "back",
+              "text": {
+                "en": "She turned her back on the paper boy—its cuffs felt damp with sleet.",
+                "zh": "她背对纸童，总觉得它袖口沾着化开的冰雨。"
+              }
+            },
+            {
+              "place": "puppet",
+              "do": "stare",
+              "text": {
+                "en": "Peering down the stage crack, she heard slow breathing and fled.",
+                "zh": "顺台板缝往下一瞧，听见喘气声，她转身就跑。"
+              }
+            }
+          ],
+          "sign": {
+            "seen": "Your lantern dims; cold drops speckle the stone right around your dry shoes in a neat circle.",
+            "needs": {
+              "sound": "step (wood false), three soft wet drops close by",
+              "move": "lantern dims to 25% for 700 ms"
+            }
+          }
+        },
+        {
+          "line": {
+            "en": "Back home she saw him smiling up from the lane. She bolted her shutter tight.",
+            "zh": "跑回家推窗，那位干袖子的人正站在巷口朝她笑。她再没开过窗。"
+          },
+          "steps": [
+            {
+              "place": "needle",
+              "do": "raise",
+              "text": {
+                "en": "Her thimble shook as she held a light past the silver needle.",
+                "zh": "她拎灯晃过银针，手里的顶针直发抖。"
+              }
+            },
+            {
+              "place": "dressing",
+              "do": "back",
+              "text": {
+                "en": "She kept her back to the dark glass, dreading that dry-sleeved smile.",
+                "zh": "她背对石洞暗镜，生怕镜里又浮出那个笑。"
+              }
+            },
+            {
+              "place": "drum",
+              "do": "strike",
+              "n": 3,
+              "text": {
+                "en": "She struck the stage drum three times to rouse the lane, then fled.",
+                "zh": "她拍了三下鼓想惊动街坊，头也不回跑了。"
+              }
+            }
+          ]
+        }
+      ],
+      "last": {
+        "place": "well",
+        "do": "stare",
+        "text": {
+          "en": "Stare down the well. Four wet reflections peer back up from the black water—and the front one waves with bone-dry sleeves.",
+          "zh": "低头望进井里。黑水底仰起四张淋湿的脸，最前头那个朝你挥手，袖子却干干的。"
+        },
+        "seen": "Ripples stop dead in the black well water; four pale faces rise close under the surface, the front sleeve lifting cleanly without a ripple.",
+        "needs": {
+          "sound": "silence (s 0.3), then rustle (dry cloth) rising from the well shaft",
+          "move": "new: 4 pale face reflections appear on well surface, front arm raises"
+        }
+      },
+      "finished": {
+        "en": "Auntie Chen's upstairs shutter has stayed bolted through every snow since.",
+        "zh": "打那以后，无论下多大的雪，陈家楼上那扇窗再没开过。"
+      },
+      "unfinished": {
+        "en": "Across the dark lane, someone with dry sleeves is still looking up.",
+        "zh": "黑巷对面，那个干袖子的人还仰头看着窗。"
+      }
+    }
+  ]
+}
