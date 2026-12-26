@@ -36,8 +36,9 @@
   const GATE = { settle: 3000, choose: 30000, locked: 3000, fall: 9000, best: 3000, easy: 3500, alone: 5500, cold: 8000, colder: 10200, hard: 11000, grace: 1500, after: 1200 };
   /* how it ends for somebody, and the trial that goes with it. home: none, they are out; lost: none, they stay. It is colder for a converted player who has nobody (apart) than for a human who goes alone: nobody should wish to be caught (Winner, 25 December) */
   const ENDS = { together: "easy", right: "best", ally: "easy", alone: "alone", late: "alone", apart: "cold", wrong: "hard", spotted: "hard", tasks: "home", fooled: "lost" };
-  /* The ghost: it comes for whoever is most alone, and walks only while nobody looks at it. A look holds it for a few seconds; then it is gone, and comes from somewhere else. */
-  const HUNT = { first: 20000, speed: { 2: 0.9, 3: 1.4, 4: 2.2, 5: 2.3, 6: 2.4, 7: 2.5, 8: 2.6 }, reach: 1.25, touch: 300, grace: 1500, still: 4500, longer: 900, kept: 9000, stare: 1800, held: 5000, back: 3500, door: 6000, caught: 16000, sent: 25000, sight: 15, half: 0.44, darkSight: 4, shiver: 6.5 };      // shiver: this near to it a living flame trembles. A dead one stands still
+  /* The ghost: it comes for whoever is most alone, and walks only while nobody looks at it. A look holds it for a few seconds; then it is gone, and comes from somewhere else.
+     kept: how long it stays away from everybody after it has listened and gone past, back: after a look has sent it off. The fewer play, the longer, or the same person never has any peace (Winner, 26 December). begin: it starts at least this far from whoever it wants, if there is such a place, so that its music does not begin at once */
+  const HUNT = { first: 20000, speed: { 2: 0.9, 3: 1.4, 4: 2.2, 5: 2.3, 6: 2.4, 7: 2.5, 8: 2.6 }, reach: 1.25, touch: 300, grace: 1500, still: 4500, longer: 900, kept: { 2: 20000, 3: 14000, 4: 11000, 5: 9000, 6: 9000, 7: 9000, 8: 9000 }, stare: 1800, held: 5000, back: { 2: 12000, 3: 8000, 4: 5000, 5: 3500, 6: 3500, 7: 3500, 8: 3500 }, begin: 10, door: 6000, caught: 16000, sent: 25000, sight: 15, half: 0.44, darkSight: 4, shiver: 6.5 };      // shiver: this near to it a living flame trembles. A dead one stands still
   /* No longer human. fate: how many the house may take tonight, [chance of none, one, two, ...]; with three or more at least two are always left. from: in the first watch it only takes the light; chance: whoever is touched after that wakes up as themselves or not; last: nobody is taken in the last seconds. point: how long two lanterns must be held out at the ghost to send it away */
   const TURN = { fate: { 2: [0.5, 0.5], 3: [0.25, 0.75], 4: [0.15, 0.45, 0.4], 5: [0.1, 0.45, 0.45], 6: [0.1, 0.3, 0.35, 0.25], 7: [0.1, 0.3, 0.35, 0.25], 8: [0.05, 0.25, 0.3, 0.25, 0.15] }, from: 1, chance: [0, 0.7, 0.85], last: 30000, point: 4000, aim: 0.24, far: 7, farTwo: 2.4 };
   /* What the converted can do, how long they wait before the next one, and what it costs the others. house: how likely the wind breaks something on a night when nobody is converted, so that a broken thing proves nothing */
@@ -204,7 +205,7 @@
       s.out[q] = false; tell(s, "relit", q, p); s.tally.relit[p]++; events.push({ type: "relit", seat: q, by: p });
     } else if (t === "touch") {                                                   // strike the drum, knock at a door, open a closet
       const id = action.place, P = PLACES[id]; if (!P || !near(me, at3(id), P.r)) fail("Walk up to it first."); if (s.out[p]) fail("Your own lantern is out. A friend has to come to you.");
-      const z = s.signs.find(z => z.place === id && (z.who === p || verb(z) === "open")), noise = () => { if (!(s.angry && s.angry.until > s.clock + HARM.noise)) s.angry = { x: P.at[0], y: P.at[1], until: s.clock + HARM.noise }; };
+      const z = s.signs.find(z => z.place === id && (z.who === p || verb(z) === "open")), noise = () => { if (!(s.angry && s.angry.until > s.clock + HARM.noise)) s.angry = { x: P.at[0], y: P.at[1], until: s.clock + HARM.noise, noise: true }; };
       if (P.closet && !s.opened.includes(id)) { s.opened.push(id); const found = z && verb(z) === "open", bust = !!found && !!z.bust; if (bust) lost(s, z, rng); else if (found) z.step++; else noise(); events.push({ type: "opened", place: id, found: !!found && !bust, bust, seat: p }); if (bust) events.push({ type: "lost", seat: z.who, task: z.task }); }      // an empty closet creaks, and the ghost hears it
       else { if (!z || z.who !== p || verb(z) !== "strike" || !shown(s, at, z)) fail("Nothing here needs you."); z.hits++; if (TASKS[z.task].loud) noise(); events.push({ type: "strike", seat: p, task: z.task, x: z.x, y: z.y }); if (z.hits >= TASKS[z.task].n) mark(s, z, events, rng); }
     } else if (t === "flinch") {                                                  // not an error when it does not count: a phone cannot know, and must not learn it from the answer
@@ -287,8 +288,8 @@
     if (s.phase !== "search") return null; const mem = world.mem, alive = here(s).filter(i => world.pos[i]), prey = alive.filter(i => !s.out[i] && !s.haunted[i]);
     if (mem.windAt === undefined || mem.blew) { mem.blew = false; mem.windAt = world.t + NIGHT.wind[0] + (NIGHT.wind[1] - NIGHT.wind[0]) * rng(); }
     const h = mem.hunt || (mem.hunt = { rest: world.t + HUNT.first, visits: s.visits, passes: s.passes, sent: s.sent, calm: 0, on: false }), leave = ms => { h.rest = world.t + ms; h.on = false; h.held = h.touch = 0; };
-    if (h.watch !== s.watch) { h.watch = s.watch; h.calm = 0; leave(s.watch ? WATCH.quiet : HUNT.first); } if (h.sent !== s.sent) { h.sent = s.sent; leave(HUNT.sent); } if (h.passes !== s.passes) { h.passes = s.passes; leave(HUNT.kept); } if (h.visits !== s.visits) { h.visits = s.visits; h.calm = 0; leave(HUNT.caught); }
-    const angry = s.angry && s.angry.until > world.t ? s.angry : null; if (angry && h.anger !== angry.until) { h.anger = angry.until; h.rest = Math.min(h.rest, world.t); }
+    if (h.watch !== s.watch) { h.watch = s.watch; h.calm = 0; leave(s.watch ? WATCH.quiet : HUNT.first); } if (h.sent !== s.sent) { h.sent = s.sent; leave(HUNT.sent); } if (h.passes !== s.passes) { h.passes = s.passes; leave(HUNT.kept[s.n]); h.peace = h.rest; } if (h.visits !== s.visits) { h.visits = s.visits; h.calm = 0; leave(HUNT.caught); }
+    const angry = s.angry && s.angry.until > world.t ? s.angry : null; if (angry && h.anger !== angry.until && !(angry.noise && world.t < h.peace)) { h.anger = angry.until; h.rest = Math.min(h.rest, world.t); }
     const fl = s.flinch && s.flinch.until > world.t && prey.includes(s.flinch.seat) && !s.sniff ? s.flinch : null; if (fl) h.rest = Math.min(h.rest, world.t);
     if (!s.sniff) h.sn = null; if (world.t < h.rest || !prey.length) { h.touch = 0; if (s.sniff) h.verdict = { type: "passed" }; return null; }
     const P = i => world.pos[i], eyes = alive.filter(i => !s.haunted[i]), seen = (x, y) => eyes.some(i => sees(P(i), s.out[i], x, y));      // the eyes of the haunted do not hold it
@@ -298,7 +299,7 @@
     const to = P(h.prey); let g = h.on && world.g ? Object.assign({}, world.g) : null; if (fl && h.fl !== fl.until) { h.fl = fl.until; if (g && (regionOf(g) !== regionOf(to) || dist(g, to) > 8) && !seen(g.x, g.y)) g = null; }      // too far off: it begins again nearby, once
     if (!g) {                                                                     // it begins where nobody can see it: on ground somebody has walked on, or in a corner
       const spots = world.trail[h.prey].concat(REGIONS[regionOf(to)].hides.map(xy)).filter(q => q.y > PLACE.gateY && regionOf(q) === regionOf(to) && LAND.free(regionOf(q), q.x, q.y) && alive.every(i => dist(q, P(i)) > (fl ? FLINCH.near : 6)) && !seen(q.x, q.y)); if (!spots.length) return null;
-      const q = spots.sort((a, b) => dist(a, to) - dist(b, to))[0]; g = { x: q.x, y: q.y, a: 0 }; h.on = true; h.touch = h.held = 0;
+      const off = spots.filter(q => dist(q, to) > HUNT.begin), q = (fl || !off.length ? spots : off).sort((a, b) => dist(a, to) - dist(b, to))[0]; g = { x: q.x, y: q.y, a: 0 }; h.on = true; h.touch = h.held = 0;
     }
     if (regionOf(g) !== regionOf(to) && !s.sniff) { leave(HUNT.door); return null; }                // it goes through the house to where its prey is
     if (s.sniff) {                                                                // beside somebody: it waits for a movement, unless a friend stares it away
@@ -308,7 +309,7 @@
       if (n.at && (dist(me, n.at) > 0.25 || turn > 0.3 || me.r || me.s)) h.verdict = { type: "taken", target: q }; else if (n.stare > HUNT.stare || age > HUNT.grace + s.sniff.ms) h.verdict = { type: "passed" };
       return lift(s, world, g);
     }
-    h.calm += dt; const watched = seen(g.x, g.y); if (watched) { h.held = (h.held || 0) + dt; if (h.held > HUNT.held) { leave(HUNT.back); return null; } }
+    h.calm += dt; const watched = seen(g.x, g.y); if (watched) { h.held = (h.held || 0) + dt; if (h.held > HUNT.held) { leave(HUNT.back[s.n]); return null; } }
     else {                                                                        // the longer it has caught nobody, the bolder it gets; while somebody works for it, it takes its time
       const v = fl ? FLINCH.speed : HUNT.speed[s.n] * LEVELS[s.options.level].ghost * WATCH.ghost[s.watch] * Math.min(1.8, 0.8 + 0.3 * h.calm / 15000) * (angry ? 1.7 : 1); let go = Math.min(3.4, v) * dt / 1000, tr = world.trail[h.prey], k = 0;
       while (go > 0 && dist(g, to) > HUNT.reach * 0.75 && k++ < 40) {             // the newest footstep within one stride is a short cut; far from every footstep it takes the shortest way. It never walks through a table or a pillar

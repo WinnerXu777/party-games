@@ -47,6 +47,7 @@ No points, no percentages, nothing to compare.
 ## Helping (Winner, 26 December)
 
 - **Helping pays.** If your lantern stands beside a friend when their quiet step is done, your own next quiet step takes 3 seconds instead of 18 or 9. Once, also alone. It is the same for a converted player, so it proves nothing.
+- **Peace (26 December, after Winner's first game on an iPhone).** With two players the ghost was nearly always close: a friend's look sent it off for only 3.5 seconds, and it began 6 metres away, where its music already plays. Now it stays away for 12, 8 and 5 seconds with 2, 3 and 4 players (3.5 from five on), and for 20, 14 and 11 seconds after it has listened and gone past (9 from five on). It begins at least 10 metres from whoever it wants if there is such a place. A noise of your own, such as the drum, does not cut that second peace short; a call of the converted does. In the simulation, with two players and the friend standing at the gate, it was near the drum 28% of the time in the first watch and is now near 7% of it. Humans still get home in about 8 of 10 nights.
 - **An unanswered call.** If no friend with a light has come within 5 metres in 30 seconds, the ghost comes to the caller. Not while it already listens to somebody, and not to a converted player, who is told nothing.
 - Not decided: a line at the gate that tells who came to you.
 
