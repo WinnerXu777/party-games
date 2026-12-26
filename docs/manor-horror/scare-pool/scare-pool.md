@@ -333,7 +333,36 @@
 - **Why it frightens:** Double surprise: violent slam behind you plus an open curtain exposing a fresh dark corner.
 - **Muted / Shocks off:** *Muted:* The water-jar lid visibly flips and slams shut while the inner curtain snaps open as your lantern dims. · *Shocks off (`soft`):* No slam or `fright`; the lid creaks slowly open and the curtain rustles back gently with a mild lantern dip.
 
+## 6. Living Room 大堂 (3 scares)
+
+- **Where one comes in:** From the south veranda through the wide main doors (`living`, y 23.05), or from the north servants' alley behind the back screen, or side doors from Old Master's and Lady's rooms.
+- **What one looks at:** The round dinner table with six bowls and melon seeds (`living.table`, `living.stool1..6`), six hanging ancestral portraits (`living.portrait1..6`), and the long side table against the back screen (`living.clock`, `living.vase`, `living.plum`, `living.mirror_stand`).
+- **What one has at one's back:** The notched height pillar (`living.pillar_cuts`, `living.height_knife`), armchairs with the footwarmer (`living.footwarmer`), brazier (`living.brazier.coals`), umbrella jar, and the veranda threshold.
+- **Unused movable parts tapped here:** `living.footwarmer` (`open`/`shut`) + `living.brazier.coals` (`lit`/`out`), `living.pillar_cuts` (`2`) + `living.height_knife` (`1`), `living.vase` (`broken`) + `living.plum` (`broken`).
+
+### `living.warm_footwarmer` — Warm footwarmer and brazier 回暖的铜脚炉 (`quiet`) **[WEAKEST]**
+
+- **What happens:** 老爷椅下的铜脚炉盖自己滑开一线，冷炭盆泛起暗红余温又悄悄熄灭。 / Under the master's chair, the brass footwarmer lid slides gently open as dead brazier embers glow warm and fade.
+- **See & hear:** Under the master's chair, the brass footwarmer lid slides smoothly open while dead coals in the brazier glow warm red with a soft sigh before going cold again. Gentle and atmospheric.
+- **What sets it off:** Area `living`, within 3.5 m of `living.footwarmer`, looking at it. Lasts 6.0 s; afterwards: `home`.
+- **Why it frightens:** Sudden warmth in a long-abandoned hall makes you feel someone just stood up from the armchair.
+
+### `living.fresh_pillar_cut` — Fresh notch on the height pillar 柱子上新刻的一道痕 (`alone`) **[BEST]**
+
+- **What happens:** 只在你眼里，身后柱子上咯吱新刻了一道齐眉高的刀痕，小刀尖沾着白木屑。 / On your phone alone, a blade scrapes the pillar behind you—leaving a fresh eye-level notch while your friend sees only the old row.
+- **See & hear:** Dry wood scrapes right behind your shoulder; turning round, a brand-new height mark stands freshly carved on the pillar and the paring knife shows fresh shavings—yet your friend sees nothing new.
+- **What sets it off:** Area `living`, within 3.5 m of `living.pillar_cuts`, back turned, with a friend in the room. Lasts 5.5 s; afterwards: `stay`.
+- **Why it frightens:** Something just measured itself against your height while your back was turned.
+
+### `living.vase_shatters` — Shattered plum vase 炸碎的梅花瓷瓶 (`loud`)
+
+- **What happens:** 条案上的梅花瓷瓶在你身后哗啦炸碎，残枝折断。 / Behind you on the side table, the porcelain plum vase shatters violently and its plum branch snaps.
+- **See & hear:** Silence falls for a beat, then the side-table porcelain vase bursts into shards behind your back with a fright sting as the plum branch breaks and your lantern shrinks.
+- **What sets it off:** Area `living`, within 3.5 m of `living.vase`, back turned. Lasts 7.0 s; afterwards: `stay`.
+- **Why it frightens:** Violent ceramic shatter in the heart of the family's dining room.
+- **Muted / Shocks off:** *Muted:* Your lantern dips sharply as the side-table vase and plum branch visibly break apart. · *Shocks off (`soft`):* No `shatter` or `fright`; a single dry `clap`, gentler lantern dip, and the vase lies broken.
+
 ## Checked and unsure of
 
-- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 40 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
+- **Checked:** `node docs/manor-horror/scare-pool/scare-check.js docs/manor-horror/scare-pool/scare-pool.json /tmp/room-objs /tmp/toomany-sound.js /tmp/toomany-tasks.js` reports `No faults.` across all 43 scares: every part ID and state exists in the room's `objects.json`, every sound belongs to the allowed 18-sound list, every duration obeys ≤8 s (quiet/alone) or ≤9 s (loud), and every loud scare defines `soft`.
 - **Unsure of:** Real iPhone testing has not run on these sequences yet; if `part` `glow` on flame meshes that lack explicit emissive material hooks needs a lamp toggle (`set` `lit`/`out`) instead, each `glow` cue can be swapped cleanly to `set: ..., to: "lit"` in one line.

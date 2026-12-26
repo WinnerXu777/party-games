@@ -1872,5 +1872,157 @@
         "ms": 700
       }
     ]
+  },
+  {
+    "id": "living.warm_footwarmer",
+    "room": "living",
+    "kind": "quiet",
+    "at": "living.footwarmer",
+    "near": 3.5,
+    "look": true,
+    "ms": 6000,
+    "after": "home",
+    "zh": "老爷椅下的铜脚炉盖自己滑开一线，冷炭盆泛起暗红余温又悄悄熄灭。",
+    "en": "Under the master's chair, the brass footwarmer lid slides gently open as dead brazier embers glow warm and fade.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.28
+      },
+      {
+        "at": 450,
+        "set": "living.footwarmer",
+        "to": "open",
+        "ms": 850
+      },
+      {
+        "at": 1400,
+        "sound": "puff",
+        "vel": 0.35
+      },
+      {
+        "at": 1500,
+        "set": "living.brazier.coals",
+        "to": "lit"
+      },
+      {
+        "at": 4600,
+        "set": "living.brazier.coals",
+        "to": "out"
+      },
+      {
+        "at": 4900,
+        "set": "living.footwarmer",
+        "to": "shut",
+        "ms": 700
+      }
+    ]
+  },
+  {
+    "id": "living.fresh_pillar_cut",
+    "room": "living",
+    "kind": "alone",
+    "at": "living.pillar_cuts",
+    "near": 3.5,
+    "turned": true,
+    "friend": true,
+    "ms": 5500,
+    "after": "stay",
+    "zh": "只在你眼里，身后柱子上咯吱新刻了一道齐眉高的刀痕，小刀尖沾着白木屑。",
+    "en": "On your phone alone, a blade scrapes the pillar behind you—leaving a fresh eye-level notch while your friend sees only the old row.",
+    "cues": [
+      {
+        "at": 300,
+        "sound": "scrape",
+        "vel": 0.5
+      },
+      {
+        "at": 600,
+        "set": "living.pillar_cuts",
+        "to": "2"
+      },
+      {
+        "at": 650,
+        "set": "living.height_knife",
+        "to": "1"
+      },
+      {
+        "at": 1500,
+        "sound": "breath",
+        "vel": 0.28
+      }
+    ]
+  },
+  {
+    "id": "living.vase_shatters",
+    "room": "living",
+    "kind": "loud",
+    "at": "living.vase",
+    "near": 3.5,
+    "turned": true,
+    "ms": 7000,
+    "after": "stay",
+    "zh": "条案上的梅花瓷瓶在你身后哗啦炸碎，残枝折断。",
+    "en": "Behind you on the side table, the porcelain plum vase shatters violently and its plum branch snaps.",
+    "cues": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.35
+      },
+      {
+        "at": 550,
+        "set": "living.vase",
+        "to": "broken"
+      },
+      {
+        "at": 570,
+        "set": "living.plum",
+        "to": "broken"
+      },
+      {
+        "at": 550,
+        "sound": "shatter",
+        "vel": 1.2
+      },
+      {
+        "at": 590,
+        "sound": "fright",
+        "vel": 0.7
+      },
+      {
+        "at": 650,
+        "lantern": 0.22,
+        "ms": 750
+      }
+    ],
+    "soft": [
+      {
+        "at": 0,
+        "sound": "silence",
+        "s": 0.3
+      },
+      {
+        "at": 600,
+        "set": "living.vase",
+        "to": "broken"
+      },
+      {
+        "at": 620,
+        "set": "living.plum",
+        "to": "broken"
+      },
+      {
+        "at": 600,
+        "sound": "clap",
+        "vel": 0.42
+      },
+      {
+        "at": 700,
+        "lantern": 0.38,
+        "ms": 650
+      }
+    ]
   }
 ]
