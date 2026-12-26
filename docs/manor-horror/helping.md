@@ -33,12 +33,15 @@ Helping still costs time with six and eight players, but about half as much with
 
 For the converted it changes nothing, because their own tasks do not count. It must look the same for them, so that nobody is given away: the same warm flicker of the lantern for whoever helped.
 
-### 2. "If nobody comes within ten seconds, something else does."
+### 2. "If nobody comes within thirty seconds, something else does."
 
 After a call that no friend answers, the ghost comes to whoever called, just as it comes after a start of fright. It listens first, and whoever holds still is passed by. The game can already do this, it is the same rule as the flinch.
 
+**Why thirty seconds** (Winner asked for more than ten): half of the friends who come are there after 6 to 8 seconds, nine of ten after 14 to 21. That is in a straight line and from at most 25 m away. Around walls and through doors it is longer: 45 m on foot take 28 seconds at 1.6 m a second. When the ghost answers after 10 seconds, a friend is still on the way 13 to 27 of 100 times with four to eight players; after 20 seconds 5 to 13 times; after 30 seconds 1 to 3 times. The mark on the map has to stay for the same 30 seconds, today it goes out after 20.
+
 - It happens three to four times in a night, mostly to people far away from everybody.
-- It moves no number of the balance beyond chance (humans 79 to 83 of 100, with 3 to 8 players).
+- It moves no number of the balance beyond chance (humans 79 to 83 of 100, with 3 to 8 players, tried with 10 seconds; with 30 seconds only 70 nights for each size so far).
+- By then the quiet step is often done, and whoever called has walked on. The ghost comes to them, not to the place.
 - Now calling has a price, and hearing a call that nobody answers is a scene of its own for everybody near.
 - **One leak:** a converted player who calls is not visited. Somebody who stands near enough to see that no ghost comes learns something. I would keep it: they had to stand there and not help. If it is too much, let footsteps be heard for the converted too.
 
@@ -47,6 +50,8 @@ After a call that no friend answers, the ghost comes to whoever called, just as 
 One line, only for you, before you choose: "Red feathers came to you twice." The converted get the same line for coming, and it says nothing about what else they did. Nothing to balance, it changes only what people know, and the simulation cannot say what they make of it. In the numbers above it is worth nothing as proof, and that is the point: people will take it for one.
 
 The fitting lines, if it is built: "{name} came to you." / "{name}来帮过你。" and "You called. Nobody came." / "你求助过。没有人来。"
+
+**The night is being made longer** (Winner, 26 December). These numbers belong to the shorter night of da68072 and will be made again.
 
 **In which order:** 1 alone first, then 2, then 3. 1 and 2 were also tried together: humans 74 to 81, converted 40 to 49 of 100.
 
