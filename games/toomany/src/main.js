@@ -20,6 +20,7 @@ import { placeOf as soundsOf } from './places.js';
 import { signs, finds, thing, burner, decor, closet, severed, signPicture } from './props.js';
 import { createBar, places, meant } from './gate.js';
 import { createAnswers } from './answers.js';
+import { createHaunting } from './haunting.js';
 import book from './answers.json';
 import { lastLine } from './last.js';
 import { createHatch } from './hatch.js';
@@ -125,10 +126,10 @@ function frame(dt, t) {
   const eye = { x: my.x, y: my.y }; sound.listener(my.x, my.y, cam.yaw); H.camera.updateMatrixWorld(true); my.low += ((my.sit ? 0.36 : 0) - my.low) * Math.min(1, dt * 3);
   for (const f of people) if (live(f)) { f.lit = !(v.out[f.seat] || now() < darkUntil || f.snuffed); const c = lampOf(f); if (c) c.set(paperOf(f.seat)); const foot = f.step(dt, t, H.floorZ, eye); if (shiver[f.seat] > now() && f.lit) { const k = tremor(f.seat); LIGHT.lamp.value[f.slot].w *= k; if (f.L) f.L.lamp.uniforms.glow.value *= k; } if (foot && f.walk > 0.25) sound.step(f, f.z > 0.3, 0.8); }
   if (live(ghost)) { ghost.lit = ghost.wantLit && now() >= darkUntil; if (ghost.step(dt, t, H.floorZ, eye) && ghost.walk > 0.15 && v.hunting) sound.step(ghost, ghost.z > 0.3, 1.3); }
-  hand.step(dt, t); if (gate) { doorLamps(); gate.step(dt); } if (cards) cards.step(eye); if (about) about.step(dt, t, eye, cam.yaw); if (marks) { marks.step(dt, t, H.camera); things.step(dt, t, eye); incense.set(v.hunting ? left() / v.long : 1); incense.step(dt, t); } if (scene) scene(sceneTime(), dt, t);
+  hand.step(dt, t); if (gate) { doorLamps(); gate.step(dt); } if (cards) cards.step(eye); if (about) about.step(dt, t, eye, cam.yaw); if (v && !film) nearby(eye); for (const q of lying.values()) q.step(dt, t, eye, cam.yaw); if (marks) { marks.step(dt, t, H.camera); things.step(dt, t, eye); incense.set(v.hunting ? left() / v.long : 1); incense.step(dt, t); } if (scene) scene(sceneTime(), dt, t);
   const u = H.post, near = live(ghost) ? gap(ghost, my.x, my.y) : 99, dark = mineOut(); u.uFear.value += (clamp((dark ? 0.75 : 0) + (near < 3 && v.hunting ? 0.22 : 0) + (v && v.haunted ? 0.16 : 0), 0, 1) - u.uFear.value) * Math.min(1, dt * 1.5); LIGHT.dim.value += ((dark ? 1.9 : 1) - LIGHT.dim.value) * Math.min(1, dt * 0.8);
   if (now() > moodAt && !scene) { moodAt = now() + 900; const late = v && v.hunting ? clamp(1 - left() / 90000, 0, 1) : 0, base = { book: 0.1, gate: 0.2, search: 0.38 + 0.09 * (v && v.watch || 0), home: 0.6, choice: 0.75, fall: 0.8 }[phase] || 0.15; sound.mood(clamp(base + 0.25 * late + (dark ? 0.35 : 0), 0, 1), near < 5.5 || spook.on || dark ? 0 : 1); sound.heart(hush > 0.12 ? 0 : Math.max(dark ? 0.8 : phase === 'choice' ? 0.5 : late > 0.6 ? 0.35 : 0)); }
-  eastward(); atBar(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); answering(); hints(); context(); holdOn(); calling(); lessons(); showWay(); mapping(); timer(); send(); calmed(); scattered();
+  eastward(); atBar(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); answering(); haunted(); hints(); context(); holdOn(); calling(); lessons(); showWay(); mapping(); timer(); send(); calmed(); scattered();
 }
 /* the screen clears itself while you search, but never while there is something to read or to press at the top */
 const calm = createCalm({ body, now });
@@ -169,7 +170,7 @@ const shock = (vel, kind) => { shockAt = now(); if (director) director.rest(2000
 function frightened(owned) {
   const after = () => { black(0); endScene(); setTask(); if (!owned) say(T('outMine'), 6000); }; if (director) director.rest(20000); sound.silence(0.02);
   if (caught) {                                                                    // the catch (caught.js): the same for everybody, whether it was the ghost, the wind or a friend's breath, so that a scream proves nothing
-    const c = caught, end = c.END * 1000, off = sound.file(c.SOUND, soft ? 5.8 : 0); ghost.dress('', ...costume(v.copyAs === null ? people[0].seat : v.copyAs)); stop = () => { catching = null; off(); c.stop(); };
+    const c = caught, end = c.pick(S.mix(v.seed, me, 'catch') + caughtOften++) * 1000, off = c.sounds(sound); ghost.dress('', ...costume(v.copyAs === null ? people[0].seat : v.copyAs)); stop = () => { catching = null; off(); c.stop(); };
     play(t => { if (catching) { my.still = true; if (c.step(t / 1000)) return; catching(); black(1); my.still = true; } if (owned) youAre(t - end, after); else { black(clamp(1 - (t - end - 700) / 900, 0, 1)); if (t > end + 1700) after(); } }); catching = stop; return;
   }
   play(t => {
@@ -182,7 +183,7 @@ function frightened(owned) {
 /* the night is not lost for whoever reads this */
 function youAre(t, after) { black(1); my.still = true; cue(600, t, () => words(T('youAre'))); cue(3000, t, () => words(T('youAre'), T('youAre2'))); cue(5600, t, () => words(T('youAre'), T('youAre2'), T('youAre3'))); cue(800, t, () => sound.whisper({ side: -1 }, 0.8, 12)); cue(3200, t, () => sound.whisper({ side: 1 }, 0.8, 12)); cue(9500, t, () => { words(); after(); }); }
 /* The catch has to fetch what is under the cloth, so it is made ready as soon as the hunt begins. Until it is there, or if it cannot be loaded, the face of before does */
-let caught = null, catching = null, asked = false;
+let caught = null, catching = null, asked = false, caughtOften = 0;
 function prepare() { if (asked || me === null) return; asked = true; ghost.dress('', ...costume(people[0].seat)); sound.file('people/v2/catch.mp3', 0, true); createCatch({ H, ghost, spook, redraw: drawList, dark: on => { darkUntil = on ? now() + 60000 : 0; }, soft }).then(c => { caught = c; }).catch(e => { console.warn('no catch:', e.message); }); }
 function words(...l) { const el = $('words'); el.hidden = !l.length; el.innerHTML = l.map((x, i) => `<p class="${i === l.length - 1 ? 'new' : ''}">${esc(x)}</p>`).join(''); }
 /* How much of the house has gone quiet, 0 to 1. It begins a long way off, so that you feel it before you know what it is: the music thins, the picture dims, then only a heart is left. */
@@ -288,14 +289,14 @@ function aiming() {                                                             
   const el = $('aim'), a = aimed && !scene && phase === 'search' ? aimed : null; if (phase === 'choice') return; el.hidden = !a; if (!a) return; el.querySelector('p').textContent = T('aimAt', { name: a[0] === 'ghost' ? name(v.copyAs) : name(a[0]) }) + (v.n > 2 && a[1] === 0 ? (zh() ? '。' : '. ') + T('aimMore') : ''); $('aimring').style.strokeDashoffset = String(1 - a[1]);
 }
 function drawList() {
-  H.live.length = 0; if (peeking) return void H.live.push(box.sc); if (gate) H.live.push(gate.sc); if (bar && ['home', 'choice', 'fall'].includes(phase)) H.live.push(bar.sc); if (cards) H.live.push(cards.sc); if (about) H.live.push(about.sc); if (!side.shut) H.live.push(hatch.sc); if (incense) H.live.push(incense.sc, things.sc); for (const f of people) if (f.on) H.live.push(f.sc); if (ghost.on) H.live.push(ghost.sc); if (front.on) H.live.push(front.sc); if (spook.on) H.live.push(spook.sc); if (marks) H.live.push(marks.sc); H.live.push(hand.sc);
+  H.live.length = 0; if (peeking) return void H.live.push(box.sc); if (gate) H.live.push(gate.sc); if (bar && ['home', 'choice', 'fall'].includes(phase)) H.live.push(bar.sc); if (cards) H.live.push(cards.sc); if (about) H.live.push(about.sc); for (const q of lying.values()) H.live.push(q.sc); if (!side.shut) H.live.push(hatch.sc); if (incense) H.live.push(incense.sc, things.sc); for (const f of people) if (f.on) H.live.push(f.sc); if (ghost.on) H.live.push(ghost.sc); if (front.on) H.live.push(front.sc); if (spook.on) H.live.push(spook.sc); if (marks) H.live.push(marks.sc); H.live.push(hand.sc);
 }
 
 /* ---------------------------------------------------------------- what you can do here: the buttons over the joystick */
 let doKey = '', litSince = 0;
 const act = a => { if (game) game.act(me, a); };
 const btn = (a, text, small, wait, kind = 'main') => `<button class="btn ${kind}" data-do='${JSON.stringify(a)}'${wait ? ' disabled' : ''}>${esc(text)}${small ? `<small>${esc(small)}</small>` : ''}</button>`;
-$('do').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const a = JSON.parse(b.dataset.do); if (a.type === 'climb') climb(a.way); else if (a.type === 'read') read(a.id); else act(a); });
+$('do').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const a = JSON.parse(b.dataset.do); if (a.type === 'climb') climb(a.way); else if (a.type === 'read') read(a.id); else if (a.type === 'look') lookInto(a.id); else act(a); });
 /* a hand on something that somebody of the house left undone: the button is held for two seconds. The keyboard's own click stands for the whole of it */
 let taking = 0, takes = ''; const offer = () => offers.find(k => here(K.STORIES[k].begin)) || '';
 $('do').addEventListener('pointerdown', e => { const b = e.target.closest('[data-take]'); if (!b) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* synthetic */ } taking = now(); takes = b.dataset.take; b.classList.add('held'); sound.rustle(null, 0.5); });
@@ -319,10 +320,11 @@ function context() {
   const hit = !out && mineNow().find(z => K.TASKS[z.task].steps[z.step] === 'strike' && gap(z, my.x, my.y) < E.REACH);
   if (f) h += btn({ type: 'relight', target: f.seat }, T('relight', { name: name(f.seat) }));
   const k = !out && v.task && !v.task.story && offer(); if (k) h += `<button class="btn main take" data-take="${k}" style="--ms:${E.WAKE.hand}ms">${esc(T('takeIt'))}<small>${esc(T('takeHold'))}</small></button>`;
+  const asks = e && e.ask && !out && mineNow().some(z => here(placeOf(z.task, z.x, z.y)));      // the choice before the last step: nothing else may be pressed by mistake
   if (hit && !(e && e.ask)) { const id = K.TASKS[hit.task].on.find(id => here(id)); if (id) h += btn({ type: 'touch', place: id }, T('btn_strike' + (W['btn_strike_' + hit.task] ? '_' + hit.task : ''))); }
-  if (shut) h += btn({ type: 'touch', place: shut }, closetWords(shut)); const way = nearHatch(); if (way) h += btn({ type: 'climb', way }, T(way === 'down' ? 'goDown' : 'goUp'));
+  if (shut && !asks) h += btn({ type: 'touch', place: shut }, closetWords(shut)); const way = nearHatch(); if (way) h += btn({ type: 'climb', way }, T(way === 'down' ? 'goDown' : 'goUp')); const into = !out && !h && !asks && cupboard(); if (into) h += btn({ type: 'look', id: into.id }, T(into.type === 'hole' ? 'lookHole' : 'lookInto'));
   if (!v.stoked && gap(P.burner, my.x, my.y) < P.burner.r - 0.1) more = btn({ type: 'stoke' }, T('stoke'), '+' + E.STOKE / 1000 + (zh() ? ' 秒' : ' s'), 0, '');
-  if (e && e.ask && !out && mineNow().some(z => here(placeOf(z.task, z.x, z.y)))) { const s = Math.max(0, Math.ceil((e.wait - serverNow()) / 1000)), q = 'pick_' + v.task.story + '_'; h += `<p class="ask">${esc(T(s ? 'askWrong' : 'ask_' + v.task.story))}</p>` + e.ask.map(i => btn({ type: 'answer', pick: i }, T(q + i), s ? T('waitS', { n: s }) : '', s, '')).join(''); }
+  if (asks) { const s = Math.max(0, Math.ceil((e.wait - serverNow()) / 1000)), q = 'pick_' + v.task.story + '_'; h += `<p class="ask">${esc(T(s ? 'askWrong' : 'ask_' + v.task.story))}</p>` + e.ask.map(i => btn({ type: 'answer', pick: i }, T(q + i), s ? T('waitS', { n: s }) : '', s, '')).join(''); }
   const page = !reading && sheetNear(); if (page) h += btn({ type: 'read', id: page.id }, T('readIt'), '', 0, '');
   show(h + (v.haunted ? evil(more) : more));
 }
@@ -350,15 +352,22 @@ function calling() { if (!calls || scene || !v.task || !v.task.clue || v.sniff |
 
 /* ---------------------------------------------------------------- small wrong things, on this phone only */
 let spookSeen = 0;
+/* somewhere at the edge of what you see, as far off as the room allows, with nothing in between */
+function corner(eye) {
+  let best = null, far = 3.3; for (let i = 0; i < 40; i++) {
+    const a = cam.yaw + (Math.random() < 0.5 ? -1 : 1) * rnd(0.34, 0.85), d = rnd(3.4, 12), at = k => [eye.x + Math.sin(a) * k, eye.y + Math.cos(a) * k]; if (d <= far || !H.standable(...at(d))) continue;
+    let free = true; for (let k = 0.6; k < d && free; k += 0.25) free = H.standable(...at(k)); if (free) { best = at(d); far = d; }
+  } return best;
+}
 function oddities(eye) {
   if (spook.on && !scene && !(director && director.busy)) {                       // it is gone as soon as you look straight at it, or come nearer
-    const a = toward(spook), d = gap(spook, eye.x, eye.y); if (a < 0.20) spookSeen += 1; if (spookSeen > 14 || d < 5 || now() > spook.until) { spook.on = false; if (spookSeen > 14) { sound.breath({ side: Math.random() < 0.5 ? -1 : 1 }, 0.35); } drawList(); }
+    const a = toward(spook), d = gap(spook, eye.x, eye.y); if (a < 0.20) spookSeen += 1; if (spookSeen > 14 || d < spook.shy || now() > spook.until) { spook.on = false; if (spookSeen > 14) { sound.breath({ side: Math.random() < 0.5 ? -1 : 1 }, 0.35); } drawList(); }
   }
   if (scene || !v || me === null || director && director.busy || now() < nextOdd || !['search', 'alone'].includes(phase)) return; nextOdd = now() + rnd(26000, 48000);
   const side = Math.random() < 0.5 ? -1 : 1, behind = { x: my.x - Math.sin(cam.yaw) * 1.6, y: my.y - Math.cos(cam.yaw) * 1.6 }, pickOne = Math.floor(rnd(0, 7));
   if (v.out[me]) return void (Math.random() < 0.6 ? sound.whisper({ side }, 0.7, 10) : sound.breath({ side }, 0.8));
-  if (pickOne === 0) sound.knock({ side }, 2, 0.8); else if (pickOne === 1) sound.scrape(behind, 0.9); else if (pickOne === 2) { gutter = now(); sound.puff({ side }, 0.25); } else if (pickOne === 3) sound.whisper({ side }, 0.35, 6); else if (pickOne === 4) sound.lid({ x: 9.3 * side, y: 9.6 }, 1.6);
-  else { const spots = [[-9, 7], [9.2, 7.6], [-3.1, 9.3], [3.1, 9.3], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0]].filter(([x, y]) => { const d = Math.hypot(x - eye.x, y - eye.y), a = toward({ x, y }); return d > 6.5 && d < 14 && a > 0.32 && a < 1.0; }); if (spots.length) { const [x, y] = spots[Math.floor(rnd(0, spots.length))]; spook.put(x, y, H.floorZ(x, y), Math.atan2(eye.x - x, eye.y - y), 1); spook.until = now() + 9000; spookSeen = 0; drawList(); } else nextOdd = now() + 3000; }
+  if (pickOne === 0) sound.knock({ side }, 2, 0.8); else if (pickOne === 1) sound.scrape(behind, 0.9); else if (pickOne === 2) { gutter = now(); sound.puff({ side }, 0.25); } else if (pickOne === 3) sound.whisper({ side }, 0.35, 6); else if (pickOne === 4) { if (E.regionOf(eye) === 'stage') sound.lid({ x: 9.3 * side, y: 9.6 }, 1.6); else sound.lid({ side }, 0.6); }
+  else { const spots = [[-9, 7], [9.2, 7.6], [-3.1, 9.3], [3.1, 9.3], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0]].filter(([x, y]) => { const d = Math.hypot(x - eye.x, y - eye.y), a = toward({ x, y }); return d > 6.5 && d < 14 && a > 0.32 && a < 1.0; }); if (E.regionOf(eye) !== 'stage') { spots.length = 0; const q = corner(eye); if (q) spots.push(q); } if (spots.length) { const [x, y] = spots[Math.floor(rnd(0, spots.length))]; spook.put(x, y, H.floorZ(x, y), Math.atan2(eye.x - x, eye.y - y), 1); spook.until = now() + 9000; spook.shy = Math.min(5, gap(spook, eye.x, eye.y) - 1); spookSeen = 0; drawList(); } else nextOdd = now() + 3000; }
 }
 
 /* ---------------------------------------------------------------- the big moments. A scene is a function of the milliseconds since it began. */
@@ -366,22 +375,27 @@ let scene = null, sceneAt = 0, cues = [], peeking = false, frozen = null; const 
 function play(f) { if (catching) catching(); if (peeking) unpeek(); scene = f; sceneAt = now(); cues = []; show(''); task('', ''); help(); $('life').hidden = $('aim').hidden = true; }
 const cue = (ms, t, f) => { if (t >= ms && !cues.includes(ms)) { cues.push(ms); f(); } };
 const black = x => { H.post.uBlack.value = x; }, ahead = d => ({ x: my.x + Math.sin(cam.yaw) * d, y: my.y + Math.cos(cam.yaw) * d });
-const unpeek = () => { peeking = false; body.classList.remove('peek'); };
+const unpeek = () => { peeking = false; if (H && H.room) H.room.group.visible = true; body.classList.remove('peek'); };
 function endScene() { if (catching) catching(); scene = null; unpeek(); words(); black(0); LIGHT.murder.value = 0; LIGHT.lamp.value[1].w = 0; front.on = false; spook.on = false; quiet(false); my.still = my.sit = false; drawList(); H.dropLit(); setTask(); life(); }
 function face(d = 0.62) { const a = ahead(d); spook.put(a.x, a.y, my.z + EYE - 1.60 - my.low, cam.yaw + Math.PI, 2); spook.on = true; drawList(); LIGHT.lamp.value[1].set(a.x - Math.sin(cam.yaw) * 0.45, my.z + 0.95, -(a.y - Math.cos(cam.yaw) * 0.45), 0.9); }
 
 /* You put your head into a closet. What is in there is drawn from tonight's pool (scares.js); most of the time it is nothing. A shock is preceded by silence. */
 let dull = 0, looks = 0;
-function peek(place, prop, mine) {
-  const type = place.startsWith('chest') ? 'chest' : place.startsWith('robes') ? 'robes' : 'judge', kind = prop || S.inside(v.seed, place, looks++, { quiet: soft ? 0 : quietFor(), dull }), loud = !prop && S.INSIDE[kind].loud, hit = 1100 + box.hit(kind) * 1000, end = 1100 + box.length(kind) * 1000, ghostly = prop === 'mirror' && S.rand(S.mix(v.seed, place, 'who'))() < 0.45, side = Math.random() < 0.5 ? -1 : 1; dull = loud || ghostly ? 0 : dull + 1;
-  sound.lid && (type === 'chest' ? sound.lid(null, 0.9) : sound.rustle(null, 1.1)); if (director) director.rest(9000);
+/* the closets of the other rooms (haunts.js LOOKS). Only this phone knows of them: nothing is hidden there for an errand, they open once, and the ghost hears nothing */
+const looked = new Set();
+function cupboard() { const p = { x: my.x, y: my.y }, k = K.area(E.regionOf(p), p.x, p.y); return Q.LOOKS.find(l => { if (l.room !== k || looked.has(l.id)) return false; const q = H.room && H.room.part(l.at); return !!q && Math.hypot(q.at.x - my.x, -q.at.z - my.y) < l.r && toward({ x: q.at.x, y: -q.at.z }) < (l.type === 'hole' ? 1.3 : 0.9); }) || null; }
+function lookInto(id) { const l = Q.LOOKS.find(q => q.id === id); if (!l || looked.has(id) || scene) return; looked.add(id); if (H.room && l.set) H.room.set(l.set, 'open', 700); peek(id, null, false, l.type, l.type !== 'hole' ? null : S.rand(S.mix(v.seed, id, me))() < 0.7 && (soft || quietFor() > S.LOUD_GAP) ? 'eye' : 'far'); }
+function peek(place, prop, mine, as = null, only = null) {
+  const type = as || (place.startsWith('chest') ? 'chest' : place.startsWith('robes') ? 'robes' : 'judge'), kind = only || prop || S.inside(v.seed, place, looks++, { quiet: soft ? 0 : quietFor(), dull }), loud = only ? only === 'eye' && !soft : !prop && S.INSIDE[kind].loud, hit = 1100 + box.hit(kind) * 1000, end = 1100 + box.length(kind) * 1000, ghostly = prop === 'mirror' && S.rand(S.mix(v.seed, place, 'who'))() < 0.45, side = Math.random() < 0.5 ? -1 : 1; dull = loud || ghostly ? 0 : dull + 1;
+  if (type === 'hole') sound.rustle(null, 0.4); else sound.lid && (type === 'chest' ? sound.lid(null, 0.9) : sound.rustle(null, 1.1)); if (director) director.rest(9000);
   play((t, dt, clockT) => {
-    if (t < 180) return black(t / 180); if (!peeking) { peeking = true; body.classList.add('peek'); box.open(type, kind, { ghost: ghostly, seed: v.seed % 1000 }); box.line = kind; drawList(); my.still = true; }
+    if (t < 180) return black(t / 180); if (!peeking) { peeking = true; if (H.room) H.room.group.visible = false;      // or a wall that is nearer than the closet stands in front of it
+      body.classList.add('peek'); box.open(type, kind, { ghost: ghostly, seed: v.seed % 1000 }); box.line = kind; drawList(); my.still = true; }
     const s = (t - 180) / 1000; box.step(H.camera, s, clockT); black(clamp(1 - s / 0.25, 0, 1) + clamp((t - 180 - end + 200) / 200, 0, 1)); const u = t - 180;
-    if (loud) { cue(500, u, () => sound.silence(0.35)); cue(Math.max(600, hit - 520), u, () => sound.rise(0.48, 0.8)); cue(hit, u, () => shock(1, kind === 'hand' ? 1 : 0)); if (u > hit) H.post.uFear.value = 1; }
+    if (loud) { cue(500, u, () => sound.silence(0.35)); cue(Math.max(600, hit - 520), u, () => sound.rise(0.48, 0.8)); cue(hit, u, () => { if (kind === 'eye') sound.knock(null, 1, 2.4); shock(1, kind === 'hand' || kind === 'eye' ? 1 : 0); }); if (u > hit) H.post.uFear.value = 1; }
     else if (kind === 'splinters') cue(1150, u, () => sound.shatter({ side: 0 }, 0.5)); else if (kind === 'shoes') [2600, 2950, 3300].forEach(m => cue(m, u, () => sound.step({ side: 0 }, true, 2))); else if (kind === 'eyes') { cue(1500, u, () => sound.silence(0.3)); cue(2050, u, () => sound.breath({ side }, 0.8)); } else if (kind === 'hair') cue(1200, u, () => sound.rustle(null, 0.7)); else if (kind === 'moth') cue(1500, u, () => sound.flutter(1, 1.1)); else if (kind === 'writing') cue(1500, u, () => sound.whisper({ side }, 0.7, 7));
     if (ghostly) { cue(1500, u, () => sound.silence(0.2)); cue(2100, u, () => { sound.shock(0.45, 2); sound.breath({ side }, 0.9); shockAt = now(); }); }
-    cue(end, u, () => { endScene(); say(T(prop === 'splinters' ? 'splinters' : prop ? (mine ? 'foundMine' : 'foundOther') : 'empty'), prop === 'splinters' ? 4500 : 2600); });
+    cue(end, u, () => { endScene(); if (!only) say(T(prop === 'splinters' ? 'splinters' : prop ? (mine ? 'foundMine' : 'foundOther') : 'empty'), prop === 'splinters' ? 4500 : 2600); });
   });
 }
 /* ---------------------------------------------------------------- the opening: the way in and the shadow play on the old stage (opening.js) */
@@ -482,7 +496,15 @@ function refresh(events, first) {
   if (heldOff && !v.sniff && !(me !== null && v.out[me])) { say(T('passed'), 3200); const back = d => ({ x: my.x - Math.sin(cam.yaw) * d, y: my.y - Math.cos(cam.yaw) * d }); sound.step(back(3), false, 1.4); setTimeout(() => sound.step(back(5), false, 1.4), 620); } heldOff = !!v.sniff; if (v.flinch && !(pv && pv.flinch === v.flinch)) { flinchAt = now(); setTimeout(() => say(T(v.called ? 'unanswered' : 'flinched'), 4500), scene ? 1500 : 0); } setTask(); life(); help(); if (phase === 'choice' && inside && !scene) { stand(); chips(); } if (v.kin && pv && !pv.kin && phase === 'search') { const tell = () => (scene ? setTimeout(tell, 800) : phase === 'search' && say(T('kin'), 6000)); tell(); } body.classList.toggle('haunted', !!v.haunted);
 }
 /* ---- what an errand answers (answers.js, answers.json) */
-const answers = createAnswers({ book, sound, room: () => H && H.room, soft: () => soft, place: id => K.PLACES[id].at, now }), strokes = {};
+const answers = createAnswers({ book, sound, room: () => H && H.room, soft: () => soft, place: id => K.PLACES[id].at, fright: (vel, kind) => shock(vel, kind), now }), strokes = {};
+/* what the rooms do by themselves (../haunts.js, haunting.js). Not while anything else happens to you, nor beside what you came for */
+const Q = window.TooManyHaunts, memory = { read() { try { return JSON.parse(localStorage.getItem('toomany.haunts')); } catch { return null; } }, write(o) { try { localStorage.setItem('toomany.haunts', JSON.stringify(o)); } catch { /* then every night is the first */ } } };
+const haunting = createHaunting({ pool: Q, answers, part: id => (H && H.room && H.room.part(id)) || null, soft: () => soft, quiet: () => quietFor(), gap: S.LOUD_GAP, memory, now });
+function haunted() {
+  if (!v || phase !== 'search' || me === null || asleep || film) return; const eye = { x: my.x, y: my.y, yaw: cam.yaw }, busy = mineNow().some(z => gap(z, my.x, my.y) < K.PLACES[placeOf(z.task, z.x, z.y) || 'drum'].r + 0.6);
+  const calm = !scene && !v.out[me] && !v.sniff && hush < 0.05 && !spook.on && !busy && !(director && director.busy) && !(live(ghost) && gap(ghost, my.x, my.y) < 8) && quietFor() > 12000 && now() > doorBusy;
+  const h = haunting.frame(eye, K.area(E.regionOf(my), my.x, my.y), calm); if (h) { nextOdd = Math.max(nextOdd, now() + h.ms + 9000); if (director) director.rest(h.ms + 8000); if (h.kind === 'loud') moodAt = now() + 2600; }
+}
 const placeOf = (task, x, y) => K.TASKS[task].on.find(id => gap({ x: K.PLACES[id].at[0], y: K.PLACES[id].at[1] }, x, y) < 0.3), ending = t => !!t && t.part === 2 && t.left === 1;
 function answering() {
   const holds = z => !['open', 'strike'].includes(K.TASKS[z.task].steps[z.step]), z = v && phase === 'search' && !(v.errand && v.errand.ask) ? mineNow().find(holds) : null, place = z && placeOf(z.task, z.x, z.y); let e = null, friend = null;
@@ -498,10 +520,18 @@ function struck(e, mine) {
   if (!mine) { answers.heard(s.task, place); return 0; } return answers.struck({ task: s.task, story: pv && pv.task && pv.task.story, last: ending(pv && pv.task), place });
 }
 let heldOff = false;
-/* tonight's things: the same on every phone, from the seed of the night */
+/* tonight's things: the same on every phone, from the seed of the night. Those of the other parts of the manor (scares.js FAR) are only made when you are near them, and given back when you have left */
+let tonight = {}; const lying = new Map(), blood = (line, who) => T(line, { name: name(who) || '?' }), frights = d => Object.assign(d, { onOpen: () => { if (!soft && quietFor() > 20000 && !scene) shock(0.55, 1); } });
+function forget(k) { lying.get(k).dispose(); lying.delete(k); }
+function nearby(eye) {
+  for (const k in tonight) {
+    const [x0, y0, x1, y1] = K.REGIONS[k].box, d = Math.hypot(Math.max(x0 - eye.x, 0, eye.x - x1), Math.max(y0 - eye.y, 0, eye.y - y1)), has = lying.has(k); if (has ? d < 6 : d >= 2.5 || !loaded) continue;
+    if (has) forget(k); else { const l = tonight[k]; for (const q of l) if (q.at[2] === null) q.at[2] = H.floorZ(q.at[0], q.at[1]); lying.set(k, decor(l, heads, blood)); } drawList(); return;      // one part in one picture
+  }
+}
 function furnish(seed, n) {
-  const l = S.tonight(seed, n).map(d => Object.assign(d, { onOpen: () => { if (!soft && quietFor() > 20000 && !scene) shock(0.55, 1); } }));
-  about = decor(l, heads, (line, who) => T(line, { name: name(who) || '?' })); marks = signs(); things = finds(faces); incense = burner(P.burner); cards = placeCards(P.front.map(f => ({ x: f.x, y: f.y, big: W.keptBig[0], small: T('kept'), red: true }))); drawList(); window.__toomany.tonight = l;
+  const clues = [...Object.values(K.STORIES).map(s => K.PLACES[s.begin].at), ...K.STARTS], l = S.tonight(seed, n).map(frights); about = decor(l, heads, blood); for (const k of lying.keys()) forget(k); tonight = {}; for (const k in S.FAR) tonight[k] = S.tonightIn(k, seed, n, clues).map(frights);
+  marks = signs(); things = finds(faces); incense = burner(P.burner); cards = placeCards(P.front.map(f => ({ x: f.x, y: f.y, big: W.keptBig[0], small: T('kept'), red: true }))); drawList(); window.__toomany.tonight = l;
 }
 function event(e) {
   const mine = e.seat === me, f = people.find(z => z.seat === e.seat) || null, near = e.x !== undefined ? { x: e.x, y: e.y } : f;
@@ -634,4 +664,4 @@ if (!inRoom) {
     ghost = figure(LAMPS - 1); await load({ x: 0, y: -14.6, a: 0 }); door.shut = false; gate = gateDoor(2); gate.to = 1; furnish(v.seed, 1); phase = 'alone'; inside = true; drawList(); $('front').classList.add('gone'); body.classList.remove('idle'); H.run(); if (checking) return check({ T, name: k => T(k === 'courtyard' ? 'area_opening' : 'area_' + k), further: g => H.further(g), stop: giveUp, go: q => { my.x = q.x; my.y = q.y; my.vx = my.vy = 0; cam.yaw = q.a; cam.pitch = 0; if (H.family && q.y > 11) H.family.open(); if (H.desk && q.x > 40) { H.desk.open(); if (H.cave && q.x > 47) H.cave.open(); if (H.cure && q.x > 47) H.cure.open(); } } }); say(T('walkHint'), 6000); task('', T('aloneTask'));
   };
 }
-window.__toomany = { tale, rehearse(r, what) { if (film) { film.stop(); film = null; } if (closing) { closing.stop(); closing = null; } over = true; finale(r, () => {}, what); }, get closing() { return closing; }, get film() { return film; }, get theatre() { return theatre; }, get v() { return v; }, stage(d) { about = decor([Object.assign({ line: "b_one", who: 0, k: 7 }, d)], heads, k => T(k, { name: "Bo" })); drawList(); }, get me() { return me; }, get phase() { return phase; }, play, endScene, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? sceneTime() : -1; }, freeze(t) { if (t === null && frozen !== null) sceneAt = now() - Math.min(frozen, now() - sceneAt); frozen = t; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, H, LIGHT, setRaise, stick, face, peek, box: () => box, sound, get game() { return game; }, get director() { return director; }, get door() { return door; }, breath, holding, answers, get hush() { return hush; }, get seen() { return seen; }, get aimed() { return aimed; }, get peeking() { return peeking; }, get marks() { return marks; }, left, frightened };
+window.__toomany = { frightened, peek, haunting, get finds() { return { tonight, lying }; }, tale, rehearse(r, what) { if (film) { film.stop(); film = null; } if (closing) { closing.stop(); closing = null; } over = true; finale(r, () => {}, what); }, get closing() { return closing; }, get film() { return film; }, get theatre() { return theatre; }, get v() { return v; }, stage(d) { about = decor([Object.assign({ line: "b_one", who: 0, k: 7 }, d)], heads, k => T(k, { name: "Bo" })); drawList(); }, get me() { return me; }, get phase() { return phase; }, play, endScene, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? sceneTime() : -1; }, freeze(t) { if (t === null && frozen !== null) sceneAt = now() - Math.min(frozen, now() - sceneAt); frozen = t; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, H, LIGHT, setRaise, stick, face, peek, box: () => box, sound, get game() { return game; }, get director() { return director; }, get door() { return door; }, breath, holding, answers, get hush() { return hush; }, get seen() { return seen; }, get aimed() { return aimed; }, get peeking() { return peeking; }, get marks() { return marks; }, left, frightened };
