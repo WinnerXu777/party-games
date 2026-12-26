@@ -27,6 +27,7 @@
      POST /api/rooms/:code/series { token, total, pool, order } host only, lobby only: play a series of games with a points table ({ token, off: true } ends it)
      POST /api/rooms/:code/lobby  { token }             host only, game over -> back to the lobby with the same players
      POST /api/rooms/:code/rematch { token }            host only, game over -> the same game again at once: same players, same options
+     POST /api/rooms/:code/where  { token, x, y, a, r }       games where people walk through the same place: your position, with its own per-token limit (server/where.js)
    Around the game (server/table.js):
      POST /api/rooms/:code/ready  { token, off? }       game over: "I'm in" for another one
      POST /api/rooms/:code/next   { token, key, wait? } the Next button of a round that moves on by itself: tap it, or stop the clock once
@@ -41,6 +42,8 @@ const Crew = require("../platform/crew.js");          // the 12 animals and 12 c
 const Table = require("./table.js");                 // who is waited for, rounds that move on, the ending, watchers, reactions
 const Seen = require("../platform/seen.js");
 const Arcade = require("./arcade.js");               // real-time race games: clock, computer players, progress endpoint (docs/arcade-contract.md)
+
+const Where = require("./where.js");                 // games where everybody walks through the same place: positions, several times a second
 
 const ROOT = path.join(__dirname, "..");
 const PORT = +process.env.PORT || 8787;
@@ -192,7 +195,7 @@ function begin(room, options, seat) {
   if (room.series && room.series.done) room.series = null;                          // a finished series does not follow the next game
   clearTimeout(room.botTimer); room.botTimer = null; clearClock(room); Table.clearNext(room);
   room.games++; room.result = null; room.ready = new Set();
-  room.status = "playing"; room.gameCounted = null; room.skipVotes = new Set(); room.skipped = false; clearOffer(room); room.players.forEach(p => { p.left = false; }); room.botMem = {}; room.arcade = Arcade.attach(room); bump(room); armClock(room); Table.armNext(room);
+  room.status = "playing"; room.gameCounted = null; room.skipVotes = new Set(); room.skipped = false; clearOffer(room); room.players.forEach(p => { p.left = false; }); room.botMem = {}; room.arcade = Arcade.attach(room); room.where = Where.attach(room); bump(room); armClock(room); Table.armNext(room);
   broadcast(room, [{ type: "started" }], seat);
   pumpBots(room);
   return { ok: true };
@@ -272,6 +275,7 @@ function actRoom(code, b) {
 function applyAct(room, seat, action, opts) {
   let r;
   if (room.arcade) action = Arcade.stamp(room, action, opts);                  // race games: the server's clock replaces anything the phone says about time
+  if (room.where) action = Where.stamp(room, action);                          // where everybody stands comes from the server too
   try { r = room.engine.act(room.state, seat, action, rng); } catch (e) { bad(e.message || "That move is not allowed."); }
   room.state = r.state; bump(room);
   if (room.engine.isOver && room.engine.isOver(room.state)) { room.status = "over"; const groups = finalGroups(room); recordSeries(room, groups); Table.finish(room, groups); }
@@ -508,11 +512,12 @@ async function handleApi(req, res, u) {
   if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600" }); return res.end(); }
   const parts = u.pathname.split("/").filter(Boolean);                 // ["api", "rooms", CODE, action]
   const raceCall = req.method === "POST" && parts[1] === "rooms" && parts[3] === "arcade" && Arcade.known(parts[2], u.query.token);   // a player of a live race: counted per token by server/arcade.js, not per address
+  const whereCall = req.method === "POST" && parts[1] === "rooms" && parts[3] === "where";
   const tooMany = () => json(res, 429, { error: "Too many requests. Wait a moment." });
   try {
     const b = req.method === "POST" ? await readBody(req) : {};
     const tok = req.method === "GET" ? u.query.token : b.token;
-    if (raceCall || (req.method === "GET" && parts[1] === "health")) { /* not counted */ }
+    if (raceCall || (whereCall && Where.known(parts[2], b.token)) || (req.method === "GET" && parts[1] === "health")) { /* not counted */ }
     else if (parts[3] !== "join" && seated(parts[2], tok)) { if (limited(used, tok, PER_PLAYER)) return tooMany(); }
     else if (limited(hits, ip, PER_ADDRESS)) return tooMany();
     if (req.method === "GET" && parts[1] === "health") return json(res, 200, { ok: true, games: listGames(), rooms: rooms.size });
@@ -521,7 +526,7 @@ async function handleApi(req, res, u) {
     if (req.method !== "POST") bad("Not found.", 404);
     if (!parts[2]) return json(res, 200, createRoom(b, ip));
     const code = parts[2];
-    const h = { join: joinRoom, look: lookRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, skipvote: skipVoteRoom, vote: voteRoom, series: seriesRoom, arcade: (c, bb) => Arcade.handle(c, Object.assign({}, bb, { token: u.query.token || bb.token })), rematch: rematchRoom, lobby: backToLobby, ready: Table.readyRoom, next: Table.nextRoom, nudge: Table.nudgeRoom, react: Table.reactRoom }[parts[3]];
+    const h = { join: joinRoom, look: lookRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, skipvote: skipVoteRoom, vote: voteRoom, series: seriesRoom, where: Where.handle, arcade: (c, bb) => Arcade.handle(c, Object.assign({}, bb, { token: u.query.token || bb.token })), rematch: rematchRoom, lobby: backToLobby, ready: Table.readyRoom, next: Table.nextRoom, nudge: Table.nudgeRoom, react: Table.reactRoom }[parts[3]];
     if (!h) bad("Not found.", 404);
     return json(res, 200, h(code, b));
   } catch (e) {
@@ -545,6 +550,7 @@ function serveStatic(req, res, u) {
 }
 
 Arcade.init({ rooms, now, rng, getRoom, seatOf, bad, HttpError, applyAct });
+Where.init({ rooms, now, rng, getRoom, seatOf, bad, HttpError, applyAct, send });
 Table.init({ rooms, now, getRoom, seatOf, bad, applyAct, broadcast, bump, send });
 const server = http.createServer((req, res) => {
   const u = url.parse(req.url, true);

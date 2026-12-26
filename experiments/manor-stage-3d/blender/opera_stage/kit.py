@@ -7,9 +7,10 @@ Every piece carries, besides its shape:
   edge  1 on rounded edges, 0 on flats (wear and highlights).
 Corner normals are area weighted, so rounded boxes shade like bevelled, face-weighted models.
 """
-import math
+import json, math
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 RNG = np.random.default_rng(20)
 
@@ -170,7 +171,7 @@ def extrude(poly, depth, ch=0.006, grain="x"):
     h = depth / 2; m = min(2.4 * ch, 0.45 * depth)
     ring = lambda pts, y: np.stack([pts[:, 0], np.full(n, y), pts[:, 1]], 1)
     v = np.vstack([ring(ins, -h), ring(p, -h + ch), ring(p, -h + m), ring(p, h - m), ring(p, h - ch), ring(ins, h)])
-    i = np.arange(n); j = (i + 1) % n; q = [np.stack([k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i], 1) for k in range(5)]
+    i = np.arange(n); j = (i + 1) % n; q = [np.stack([k * n + i, (k + 1) * n + i, (k + 1) * n + j, k * n + j], 1) for k in range(5)]
     e = np.repeat([0.0, 1.0, 0.0, 0.0, 1.0, 0.0], n)
     g = Geo(v, np.vstack(q), g=[list(range(n)), [5 * n + k for k in range(n)][::-1]], edge=e)
     return g.grain(grain)
@@ -247,23 +248,29 @@ def collection(name, parent=None):
 
 class Builder:
     """Collects pieces with their materials and writes one Blender object."""
-    def __init__(self, name): self.name = name; self.items = []
+    def __init__(self, name): self.name = name; self.items = []; self.things = {}; self.whose = []; self.now = None
+
+    def part(self, id=None, **about):
+        """What is added from here on belongs to the thing `id`, which becomes an object of its own; part() goes back to the rest. `about` is written into the object
+        for the live version and objects.json: name=[English, Chinese], can=[...], sound, hinge (see turn_about), slide=[x, y, z], pivot="top" or [x, y, z], on=<id of what it stands on>, holds=[room_in(...)], hidden=True."""
+        self.now = id
+        if id and (about or id not in self.things): self.things.setdefault(id, {}).update(about)
 
     def add(self, geo, mat, *mats, rnd=None):
         g = geo.at(*mats) if mats else geo
-        self.items.append((g, mat, float(RNG.random()) if rnd is None else rnd)); return g
+        self.items.append((g, mat, float(RNG.random()) if rnd is None else rnd)); self.whose.append(self.now); return g
 
     def mirror_x(self, geo, mat, *mats):
         """Add the piece and its mirror image across the X = 0 plane."""
         g = geo.at(*mats) if mats else geo
         self.add(g, mat); self.add(g.at(S(-1, 1, 1)), mat)
 
-    def mesh(self, angle=48.0):
-        names = []
-        for _, m, _ in self.items:
+    def mesh(self, angle=48.0, items=None):
+        names = []; items = self.items if items is None else items
+        for _, m, _ in items:
             if m not in names: names.append(m)
         V, PC, UV, E, R, piece, loops, sizes, mids = [], [], [], [], [], [], [], [], []; off = 0; hasuv = []
-        for k, (g, m, r) in enumerate(self.items):
+        for k, (g, m, r) in enumerate(items):
             n = len(g.v); V.append(g.v); PC.append(g.pc + np.array([r * 37.0, r * 91.0, r * 53.0])); E.append(g.edge); R.append(np.full(n, r)); piece.append(np.full(n, k))
             hasuv.append(np.full(n, g.uv is not None)); UV.append(g.uv if g.uv is not None else np.zeros((n, 2)))
             mi = names.index(m)
@@ -286,7 +293,7 @@ class Builder:
         me.update(calc_edges=True)
         me.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", _corner_normals(V, L, face, piece, FN, FU, angle).astype(np.float32).ravel())
         # UVs: given ones, or box projection of the piece coordinates in metres (V along the grain)
-        fn = np.abs(FU[face]); lp = PC[L]
+        lp = PC[L]; c, e = PC[L] - PC[L[start]][face], PC[L[nxt]] - PC[L[start]][face]; cr = np.cross(c, e); fn = np.abs(np.stack([np.bincount(face, cr[:, i], len(Z)) for i in range(3)], 1))[face]      # which way a face looks in its piece's own coordinates, whose axes follow the grain
         box = np.where((fn[:, 2] > np.maximum(fn[:, 0], fn[:, 1]))[:, None], lp[:, [0, 1]], np.where((fn[:, 0] > fn[:, 1])[:, None], lp[:, [1, 2]], lp[:, [0, 2]]))
         me.uv_layers.new(name="UVMap").data.foreach_set("uv", np.where(hasuv[L][:, None], UV[L], box).astype(np.float32).ravel())
         me.attributes.new("pc", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", PC.astype(np.float32).ravel())
@@ -297,9 +304,45 @@ class Builder:
         return me
 
     def build(self, coll, angle=48.0, loc=None):
-        ob = bpy.data.objects.new(self.name, self.mesh(angle)); coll.objects.link(ob)
-        if loc is not None: ob.location = loc
-        return ob
+        first = None
+        whose = self.whose if self.things else [None] * len(self.items)                 # a room may set items by hand, but not once things are named
+        if len(whose) != len(self.items): raise ValueError(f"{self.name}: items were changed by hand after part(); use add()")
+        for id in [None, *self.things]:
+            items = [i for i, w in zip(self.items, whose) if w == id]
+            if not items: continue
+            me = self.mesh(angle, items); ob = bpy.data.objects.new(id or self.name, me); coll.objects.link(ob); first = first or ob
+            if id:                                                  # its origin is the point it turns about, or the middle of its foot
+                about = self.things[id]; co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); lo, hi = co.min(0), co.max(0); mid = (lo + hi) / 2; pv = about.get("hinge", {}).get("at") or about.get("pivot", "bottom")
+                if isinstance(pv, str): pv = [mid[0], mid[1], {"top": hi[2], "bottom": lo[2], "middle": mid[2]}[pv]]
+                me.transform(Matrix.Translation([-float(x) for x in pv])); ob.location = pv; ob["thing"] = json.dumps(dict(about, id=id, pivot=[round(float(x), 4) for x in pv])); ob.hide_render = ob.hide_viewport = bool(about.get("hidden"))
+        if loc is not None: first.location = loc
+        return first
+
+
+def turn_about(M, p, axis, turn):
+    """A hinge for Builder.part: the point p and the axis are given in the thing's own frame M; `turn` in radians is how far it opens."""
+    return dict(at=[round(float(x), 4) for x in (M @ np.array([*p, 1.0]))[:3]], axis=[round(float(x), 4) for x in M[:3, :3] @ np.array(axis, float)], turn=turn)
+
+
+def room_in(M, p, size):
+    """Free space for something hidden, for `holds`: its middle p and its size in the thing's own frame M, as a box along the room's axes."""
+    return dict(at=[round(float(x), 3) for x in (M @ np.array([*p, 1.0]))[:3]], size=[round(float(x), 3) for x in np.abs(M[:3, :3]) @ np.array(size, float)])
+
+
+def shards(profile, n, seed, thick=0.006, floor=0.0, spread=0.35):
+    """A thrown pot after the fall: the wall of a turned shape broken into about n curved pieces, lying about on the floor."""
+    r = np.random.default_rng(seed); pr = np.asarray(profile, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pr, axis=0), axis=1))]; s /= s[-1]; rows = max(2, round(math.sqrt(n / 1.6))); cols = max(3, round(n / rows)); out = []
+    jag = r.uniform(-0.30, 0.30, (rows + 1, cols * 2 + 1)); jag[0] = jag[-1] = 0; side = r.uniform(-0.28, 0.28, (rows, cols, 5)); at = lambda v: (np.interp(v, s, pr[:, 0]), np.interp(v, s, pr[:, 1]))
+    for i in range(rows):
+        for j in range(cols):
+            U, V = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 1, 7), indexing="ij"); jj = lambda k: np.interp(np.arange(cols * 2 + 1), np.arange(cols * 2 + 1), jag[k])
+            left, right = side[i, j], side[i, (j + 1) % cols]; q = np.linspace(0, 1, 5); u = j + U + np.interp(V, q, left) * (1 - U) + np.interp(V, q, right) * U; lo = np.interp(u * 2 % (cols * 2), np.arange(cols * 2 + 1), jj(i)); hi = np.interp(u * 2 % (cols * 2), np.arange(cols * 2 + 1), jj(i + 1)); v = (i + lo * (i > 0) + (1 + hi * (i < rows - 1) - lo * (i > 0)) * V) / rows
+            th = u / cols * 2 * math.pi; R, Z = at(np.clip(v, 0, 1)); P = np.stack([R * np.cos(th), R * np.sin(th), Z], -1); Q = P * np.where(R[..., None] > thick * 1.5, 1 - thick / np.maximum(R[..., None], 1e-3), 1) * [1, 1, 0] + P * [0, 0, 1]; c = P.reshape(-1, 3).mean(0); n_ = c * [1, 1, 0]; n_ = n_ / max(np.linalg.norm(n_), 1e-6)
+            a, b = P.shape[:2]; I = np.arange(a * b).reshape(a, b); quad = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); rim = np.r_[I[:, 0], I[-1, 1:], I[-2::-1, -1], I[0, -2:0:-1]]; k = np.stack([rim, np.roll(rim, -1), np.roll(rim, -1) + a * b, rim + a * b], -1)
+            z = np.array([0, 0, 1.0]); y = n_ * (1 if r.random() < 0.6 else -1); x = np.cross(y, z); B = np.stack([x, np.cross(y, x), y]); W = (np.vstack([P.reshape(-1, 3), Q.reshape(-1, 3)]) - c) @ B.T      # laid on its back or its face
+            t = r.uniform(0, 6.283); lean = r.normal(0, 0.12, 2); W = W @ np.array([[math.cos(t), math.sin(t), 0], [-math.sin(t), math.cos(t), 0], [0, 0, 1]]); W[:, 2] += W[:, 0] * lean[0] + W[:, 1] * lean[1]; W[:, 2] -= W[:, 2].min(); d = spread * math.sqrt(r.random()); f = r.uniform(0, 6.283); W += [d * math.cos(f), d * math.sin(f), floor + 0.001]
+            uv = np.stack([u / cols, v], -1).reshape(-1, 2); out.append(Geo(W, np.vstack([quad, quad[:, ::-1] + a * b, k[:, ::-1]]), uv=np.vstack([uv, uv])))
+    return out
 
 
 def _corner_normals(V, L, face, piece, FN, FU, angle):
