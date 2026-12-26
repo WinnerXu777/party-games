@@ -536,6 +536,7 @@ async function handleApi(req, res, u) {
   const tooMany = () => json(res, 429, { error: "Too many requests. Wait a moment." });
   try {
     const b = req.method === "POST" ? await readBody(req) : {};
+    if (parts[3] === "act") res.move = moveWord(b.action);                                 // only for the LOG_REQUESTS line
     const tok = req.method === "GET" ? u.query.token : b.token;
     if (raceCall || (whereCall && Where.known(parts[2], b.token)) || (req.method === "GET" && parts[1] === "health")) { /* not counted */ }
     else if (parts[3] !== "join" && seated(parts[2], tok)) { if (limited(used, tok, PER_PLAYER)) return tooMany(); }
@@ -575,12 +576,15 @@ Arcade.init({ rooms, now, rng, getRoom, seatOf, bad, HttpError, applyAct });
 Where.init({ rooms, now, rng, getRoom, seatOf, bad, HttpError, applyAct, send });
 Table.init({ rooms, now, getRoom, seatOf, bad, applyAct, broadcast, bump, send });
 /* LOG_REQUESTS=1, for finding out where a phone stopped loading: one line when a request comes in and one when its answer is through (or cut off).
-   Phones are told apart by a short code that changes with every restart. Never logged: addresses, the query (it can hold a player's token), bodies, positions. */
+   Phones are told apart by a short code that changes with every restart. Never logged: addresses, the query (it can hold a player's token), bodies, positions.
+   A move is logged as its kind alone, one word of the list below (the moves of One Too Many); anything else is "other". */
+const MOVES = new Set(["sign", "skip", "ask", "flinch", "far", "relight", "touch", "climb", "stoke", "blow", "wipe", "lie", "burn", "call", "back", "choose"]);
+function moveWord(a) { return a && MOVES.has(a.type) ? a.type : "other"; }
 const LOG_SALT = crypto.randomBytes(16);
 function logRequest(req, res, u) {
   if (/^\/api\/(health|rooms\/[^/]+\/(where|arcade))$/.test(u.pathname)) return;
   const phone = crypto.createHmac("sha256", LOG_SALT).update(clientAddress(req) + "|" + (req.headers["user-agent"] || "")).digest("hex").slice(0, 4);
-  const line = word => console.log("req", phone, word, req.method, u.pathname.replace(/[^\w./-]/g, "?").slice(0, 160), word === "in" ? "" : res.statusCode), t = now();
+  const line = word => console.log("req", phone, word, req.method, u.pathname.replace(/[^\w./-]/g, "?").slice(0, 160), word === "in" ? "" : res.statusCode, res.move || ""), t = now();
   line("in");
   res.on("close", () => line((res.writableFinished ? "done " : "cut ") + (now() - t) + "ms"));
 }
