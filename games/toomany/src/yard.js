@@ -3,7 +3,10 @@
 import * as THREE from 'three';
 import { loadRoom, throws, lampPars, morePars, fogPars, tonePars } from '../../../experiments/manor-stage-3d/live/live.js';
 import { light, step } from './trail.js';
-import { NIGHT, wear } from '../../../experiments/manor-stage-3d/live/look.js';
+import { NIGHT as TOUR, wear } from '../../../experiments/manor-stage-3d/live/look.js';
+/* The night of the game is darker than that of the tour (Winner, 26 December): your lantern shows the few metres round you, beyond it there are only shapes. Numbers only, it costs a phone nothing.
+   LOST: how much more of the moon the eyes find once your own lantern is out, or nobody could walk to a friend. */
+const NIGHT = { ...TOUR, moon: [0.012, 0.018, 0.028], lamp: 0.48, lampColor: [1, 0.50, 0.22], fog: 0.065, fogColor: [0.0007, 0.0010, 0.0017], gain: 0.05, glow: 0.0006, open: 0.006, baked: 1.7 }, LOST = 1.6, eased = d => 1 + (d - 1) * LOST;
 import { CUT, GROUND, joinApothecary, joinCellar, joinCounting, joinGarden, joinGrotto, joinHall, joinHouse } from '../../../experiments/manor-stage-3d/live/beyond.js';
 
 const TOUCH = matchMedia('(pointer:coarse)').matches, OWN = NIGHT.lamp / 5.2, THEIRS = 0.45 / 4.6;      // LIGHT.lamp gives your lantern 5.2 and a friend's 4.6. The room counts the same light in another unit
@@ -56,13 +59,13 @@ export function createYard({ renderer, camera, room: files, beyond = null, LIGHT
     async further(gate = null) {
       /* one room after the other: the next only when the last one's pictures are drawn and the phone has had a moment. gate(word): a promise to wait for as well */
       const next = async word => { if (TOUCH) { const t = performance.now(); while (room.waiting || performance.now() - t < 700) await new Promise(k => setTimeout(k, 100)); } if (gate) await gate(word); step(word); };
-      await next('garden'); const got = await joinGarden(room, { base: beyond.garden, basis: files.basis, look: NIGHT, trees: 'trees_moon', far: FAR, width: TOUCH ? 420 : 640, opens: true }); garden = got.garden; pond = got.pond; look = { ...NIGHT, sky: 1 }; wear(room, look, LIGHT.dim.value); settle();
+      await next('garden'); const got = await joinGarden(room, { base: beyond.garden, basis: files.basis, look: NIGHT, trees: 'trees_moon', far: FAR, width: TOUCH ? 420 : 640, opens: true }); garden = got.garden; pond = got.pond; look = { ...NIGHT, sky: 1 }; wear(room, look, eased(LIGHT.dim.value)); settle();
       await next('hall'); await joinHall(room, { base: beyond.hall, look: NIGHT }); settle();
       await next('house'); house = await joinHouse(room, { base: beyond.house, look: NIGHT }); await next('counting'); desk = await joinCounting(room, { base: beyond.counting, look: NIGHT }); await next('grotto'); cave = await joinGrotto(room, { base: TOUCH ? beyond.grottoPhone : beyond.grotto, look: NIGHT }); await next('apothecary'); cure = await joinApothecary(room, { base: beyond.apothecary, look: NIGHT }); await next('cellar'); await joinCellar(room, { base: beyond.cellar, look: NIGHT }); settle(); await next('all-rooms');
     },
     /* scenes: what else is there, all in the same light and depth. Those with userData.casts throw a shadow */
     draw(target, scenes) {
-      const now = performance.now(), ms = Math.min(100, now - last), casters = room.casters; last = now; if (dim !== LIGHT.dim.value) wear(room, look, dim = LIGHT.dim.value); if (garden) garden.time = pond.time = now / 1000;
+      const now = performance.now(), ms = Math.min(100, now - last), casters = room.casters; last = now; if (dim !== LIGHT.dim.value) wear(room, look, eased(dim = LIGHT.dim.value)); if (garden) garden.time = pond.time = now / 1000;
       const want = 1 / (1 + 1.1 * lamps()); eyes += (want - eyes) * Math.min(1, ms / 350); room.uniforms.uExposure.value = NIGHT.exposure * eyes;      // among many lanterns the eyes shut a little, and the dark beyond gets darker
       stools(scenes); casters.length = 0; for (const s of scenes) if (s.userData.casts) { if (!seen.has(s)) { seen.add(s); throws(s); } casters.push(s); }
       const l = room.uniforms.uLamp.value, jump = Math.hypot(l.x - was.x, l.y - was.y, l.z - was.z) > 0.4; was.set(l.x, l.y, l.z);      // a cut in the film, or a scene that puts you somewhere else: all the shadows at once
