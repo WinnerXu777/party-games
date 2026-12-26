@@ -18,7 +18,7 @@
   /* Metres, x east, y north (towards the stage). The places and the errands are in tasks.js. */
   const { REGIONS, PLACES, TASKS, STORIES, STARTS } = T, OPEN = Object.keys(REGIONS).filter(k => REGIONS[k].open), KINDS = Object.keys(TASKS), SPARE = KINDS.filter(k => TASKS[k].steps[0] !== "open" && !TASKS[k].own), tales = s => T.TALES[s.tale].stories, distant = k => !!REGIONS[k].far, xy = ([x, y]) => ({ x, y });
   const PLACE = {
-    gateY: -11.2, houseY: 10.9, doorstep: { x0: -1.9, y0: -13.9, x1: 1.9, y1: -11.6 }, burner: { x: 0, y: -7.4, r: 1.5 },
+    gateY: -11.2, houseY: 10.9, doorstep: { x0: -1.9, y0: -13.9, x1: 1.9, y1: -11.6 }, threshold: { x0: -3.2, y0: -11.2, x1: 3.2, y1: -8.2 }, burner: { x: 0, y: -7.4, r: 1.5 },
     tables: [-4.8, -1.6, 1.6, 4.8].map(x => ({ x, y: -3.6 })), front: [-6.4, -3.2, 0, 3.2, 6.4].map(x => ({ x, y: -0.2 }))      // tea tables: the back row, and the front row that is kept for the dead
   };
   const at3 = id => { const [x, y, z] = PLACES[id].at; return { x, y, z }; }, spots = (k, wide = -1) => TASKS[k].on.filter(id => { const r = REGIONS[PLACES[id].region]; return r.open && (!r.far || wide >= (r.from || 0)); }), regionOf = p => OPEN.find(k => { const b = REGIONS[k].box; return p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3]; }) || OPEN[0];
@@ -380,7 +380,7 @@
     if (s.phase === "gate") {                                                     // the gate opens once everybody has stood on the doorstep for a while with their lantern held up
       const all = a.length > 0 && a.every(i => world.pos[i] && world.pos[i].r && inside(world.pos[i], PLACE.doorstep)); mem.hold = all ? (mem.hold || 0) + dt : 0; return mem.hold >= HOLD_MS ? { type: "doorOpens" } : null;
     }
-    if (s.phase === "home") { const all = a.length > 0 && a.every(i => inside(world.pos[i], PLACE.doorstep)); mem.home = all ? (mem.home || 0) + dt : 0; return mem.home > 1200 || world.t >= s.ends ? { type: "gather" } : null; }
+    if (s.phase === "home") { const all = a.length > 0 && a.every(i => inside(world.pos[i], PLACE.threshold)); mem.home = all ? (mem.home || 0) + dt : 0; return mem.home > 3000 || world.t >= s.ends ? { type: "gather" } : null; }
     if (s.phase === "choice") return world.t >= s.ends ? { type: "fall" } : null;
     if (s.phase === "fall") {                                                     // whoever is alone with the ghost: any step, turn or tremble, and it has them
       if (!mem.cried && world.t > s.fell + GATE.fall * 0.7) { mem.cried = true; if (s.how.includes("fooled")) return { type: "scream" }; } const age = world.t - s.fell - GATE.fall - GATE.grace, t = mem.trial || (mem.trial = {}); if (age >= 0) for (const i of a) if (s.trial[i] && age <= s.trial[i]) { const p = world.pos[i]; if (!p) return { type: "heard", target: i }; if (!t[i]) t[i] = { x: p.x, y: p.y, a: p.a }; else if (p.s || dist(p, t[i]) > 0.25 || Math.abs(Math.atan2(Math.sin(p.a - t[i].a), Math.cos(p.a - t[i].a))) > 0.3) return { type: "heard", target: i }; } return world.t >= s.ends ? { type: "dawn" } : null;

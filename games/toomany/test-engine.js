@@ -161,6 +161,11 @@ test("a noise of your own does not cut the peace short after it has listened, a 
   const [g, w] = started(2, 5), rng = dice(8), at = () => { put(w, 0, -7, 4.5); put(w, 1, 0, -10); w.g = E.where.copy(g.s, w, 250, rng); }; w.t += HUNT.first + 1000; at(); w.t += HUNT.first + 1000; at(); g.s.passes++; w.t += 250; at(); assert.equal(w.g, null);
   g.s.angry = { x: -7, y: 6.6, until: w.t + 3500, noise: true }; w.t += 1000; at(); assert.equal(w.g, null); g.s.angry = { x: -7, y: 6.6, until: w.t + 8000 }; w.t += 250; at(); assert(w.g);
 });
+test("at the end nobody waits for the clock once everybody stands inside the shut gate", () => {
+  const g = night(2, 1).search(); while (g.s.phase === "search") g.ring(); assert.equal(g.s.phase, "home"); const w = world(2), mem = w.mem; w.t = g.s.ends - 40000; put(w, 0, 0.5, -10, 0, false); put(w, 1, 0, 0, 0, false);
+  const go = ms => { let a = null; for (let t = 0; t < ms && !a; t += 200) { w.t += 200; a = E.where.tick(g.s, w, 200); } return a; };
+  assert.equal(go(5000), null, "one is still on the way"); put(w, 1, -0.8, -9.6, 0, false); assert.equal(go(2000), null); assert.deepEqual(go(2000), { type: "gather" });
+});
 test("the gate opens after everybody has held up a lantern on the doorstep", () => { const g = night(2, 1); g.seats.forEach(p => g.do(p, { type: "sign" })); const w = world(2); put(w, 0, 0, -12.5, 0, true); put(w, 1, 1, -12.5); assert.equal(run(g, w, 10000), null); w.pos[1].r = true; assert.deepEqual(run(g, w, 3000), { type: "doorOpens" }); });
 test("a sign needs the right way of standing, and beside a friend's light the work takes half as long", () => {
   const [g, w] = started(2, 9), z = g.give(0, "mirror", "chestE", 1), p = { x: z.x, y: z.y - 1.2 }, pass = ["wind", "glow", "sniff", "watch"]; const calm = () => { w.mem.hunt = null; }, took = () => { const t0 = w.t; w.mem.work = {}; const a = run(g, w, 60000, calm, pass); assert.deepEqual(a, { type: "mark", id: z.id }); return w.t - t0; };
