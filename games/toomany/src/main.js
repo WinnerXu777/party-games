@@ -530,7 +530,7 @@ function enter(p, first) {                                                      
 }
 function refresh(events, first) {
   pv = v; v = game.view(); me = game.watching ? null : game.me; crew = v.names.map((_, i) => ({ color: wear(i).ui, cloth: wear(i).cloth })); soft = v.options.scares === 'soft';
-  if (!people.length) { let slot = 1; people = v.names.map((_, i) => i).filter(i => i !== me).map(i => { const f = figure(slot++); f.seat = i; f.free = H.standable; return f; }); ghost = figure(LAMPS - 1); ghost.free = H.standable; ghost.flicker = false; ghost.seat = -1; gate = gateDoor(v.guests); furnish(v.seed, v.n); }
+  if (!people.length) { let slot = 1; people = v.names.map((_, i) => i).filter(i => i !== me).map(i => { const f = figure(slot++); f.seat = i; f.free = H.standable; f.solid = H.solid; return f; }); ghost = figure(LAMPS - 1); ghost.free = H.standable; ghost.solid = H.solid; ghost.flicker = false; ghost.seat = -1; gate = gateDoor(v.guests); furnish(v.seed, v.n); }
   if (!bar) bar = createBar(); people.forEach(f => f.dress(v.phase === 'over' ? real(f.seat) : '', ...costume(f.seat)));      // no name over anybody's head before the end
   $('raise').classList.toggle('dead', me !== null && v.out[me]); painted(); story();
   if (v.bar && v.bar.fate === 'stays' && trial && !trial.over) heardMe();

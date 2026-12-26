@@ -5,6 +5,7 @@ import { LIGHT, clamp, lerp, wrap } from './house.js';
 import { halo, label, cloth } from './cast.js';
 import { bare, crown, friend, standIn } from './actors.js';
 import { Gait, LONG, ROBE, rigOf } from './gait.js';
+import { choose, WAYS } from './hold.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const mesh = (geo, mat, y = 0, parent) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.frustumCulled = false; if (parent) parent.add(m); return m; };
@@ -30,13 +31,13 @@ function lantern(body, info, tex, tie) {
   hang.position.set(0, 0.018, -0.50); rod.add(hang);
   flame.position.y = -0.235; hang.add(flame); mesh(S.paper, lamp, 0, flame); mesh(S.caps, wood, 0, flame); mesh(S.tassel, tassel, -0.160, flame); flame.add(air); body.root.add(rod);
   const h = info.bones.indexOf('handR'), grip = V(...info.grip).sub(info.places[h]), along = V(...info.along), q = new THREE.Quaternion(), p = new THREE.Quaternion(), to = V(), at = V();
-  return { rod, hang, flame, lamp, tassel, air, hold(lift, swing, roll) {                // the wrist turns so that the fist closes round the rod; the lantern hangs straight down
-    const bone = body.bones[h]; body.root.updateWorldMatrix(true, true); body.root.getWorldQuaternion(p).invert(); bone.parent.getWorldQuaternion(q).premultiply(p); to.set(0, Math.sin(lift + 0.38), -Math.cos(lift + 0.38)).applyQuaternion(q.clone().invert()); bone.quaternion.setFromUnitVectors(along, to);
-    bone.updateWorldMatrix(false, true); at.copy(grip); bone.localToWorld(at); body.root.worldToLocal(at); rod.position.copy(at); rod.rotation.set(lift, 0, 0); hang.rotation.set(-lift + swing, 0, roll); } };
+  return { rod, hang, flame, lamp, tassel, air, hold(lift, swing, roll, yaw = 0) {                // the wrist turns so that the fist closes round the rod; the lantern hangs straight down
+    const bone = body.bones[h]; body.root.updateWorldMatrix(true, true); body.root.getWorldQuaternion(p).invert(); bone.parent.getWorldQuaternion(q).premultiply(p); to.set(Math.sin(yaw) * Math.cos(lift + 0.38), Math.sin(lift + 0.38), -Math.cos(yaw) * Math.cos(lift + 0.38)).applyQuaternion(q.clone().invert()); bone.quaternion.setFromUnitVectors(along, to);
+    bone.updateWorldMatrix(false, true); at.copy(grip); bone.localToWorld(at); body.root.worldToLocal(at); rod.position.copy(at); rod.rotation.set(lift, -yaw, 0, 'YXZ'); hang.rotation.set(-lift + swing, 0, roll); } };
 }
 
 /* ---------------------------------------------------------------- a player, or what looks like one: all alike but for the color of the cloth, the band and the sash. The figure is there at once; its body follows as soon as it has arrived, and until then only its light walks about */
-const turn = (b, y, x) => b.quaternion.setFromEuler(_e.set(x, y, 0, 'YXZ')), _e = new THREE.Euler(), add = (b, x, z) => { _q.setFromEuler(_e.set(x, 0, z)); b.quaternion.multiply(_q); }, _q = new THREE.Quaternion(), NECK = 1.437, BACK = 0.012;      // where a head comes off: how high, and how far behind the middle, in metres
+const turn = (b, y, x) => b.quaternion.setFromEuler(_e.set(x, y, 0, 'YXZ')), _e = new THREE.Euler(), add = (b, x, z) => { _q.setFromEuler(_e.set(x, 0, z)); b.quaternion.multiply(_q); }, _q = new THREE.Quaternion(), UP = V(0, 1, 0), NECK = 1.437, BACK = 0.012;      // where a head comes off: how high, and how far behind the middle, in metres
 const TOP = ['hood', 'mask'];                                                      // what goes with the head
 /* A second head that can fall, and the end of the neck that stays: made the first time it is needed */
 function sever(A, g) {
@@ -61,7 +62,9 @@ export function figure(slot) {
       if (tag.material.map) tag.material.map.dispose(); tag.material.map = label([{ t: name, size: 74, color }], { w: 512, h: 160, y: 22 }); tag.material.needsUpdate = true; },
     move(x, y, a) { f.tx = x; f.ty = y; f.ta = a; if (f.fresh || Math.hypot(x - f.x, y - f.y) > 6) { f.x = x; f.y = y; f.a = a; f.fresh = false; anew = true; } },
     /* follow the last place we heard of, about a fifth of a second behind, without a jerk; returns true when a foot comes down. free(x, y): where somebody can stand. Given, nobody cuts a corner through a table */
-    free: null, vx: 0, vy: 0, va: 0, gait,
+    free: null,
+    /* solid(x, y): where a wall or a piece of furniture is. Given, the lantern is held to the side when something is close in front (hold.js) */
+    solid: null, way: 0, turned: 0, rodded: 0, vx: 0, vy: 0, va: 0, gait,
     step(dt, t, floorZ, eye) {                                                     // whoever appears stands in a new way; whoever is put somewhere in every frame (caught.js) keeps it, or it would tremble
       if (anew) { if (Math.abs(t - placed) > 0.2) gait.seed = Math.random() * 10; placed = t; gait.reset(f.x, f.y, f.a, floorZ); fly.at = null; f.vx = f.vy = f.va = 0; anew = false; } else if (f.x !== mine[0] || f.y !== mine[1]) f.vx = f.vy = 0;      // somebody has put it there by hand
       const px = f.x, py = f.y, to = (x, v, goal, w) => { const A = x - goal, B = v + w * A, k = Math.exp(-w * dt); return [goal + (A + B * dt) * k, (B - w * (A + B * dt)) * k]; }; [f.x, f.vx] = to(f.x, f.vx, f.tx, 9.5); [f.y, f.vy] = to(f.y, f.vy, f.ty, 9.5); [f.a, f.va] = to(f.a, f.va, f.a + wrap(f.ta - f.a), 10); f.a = wrap(f.a);
@@ -70,9 +73,11 @@ export function figure(slot) {
       g.position.set(f.x, gait.base, -f.y); g.rotation.y = -gait.h; const gut = f.flicker ? 0.93 + 0.05 * Math.sin(t * 9.1 + slot * 4) + 0.04 * Math.sin(t * 15.7 + slot) : 1, e = eye ? Math.hypot(f.x - eye.x, f.y - eye.y) : 5; f.dist = e;
       if (A && f.on) {
         const B = A.body, b = B.at, br = Math.sin(t * 1.45 + slot * 1.7), s = Math.sin(t * 0.53 + slot * 2.3), sh = Math.sin(gait.h), ch = Math.cos(gait.h); B.apart(e); B.pose({ walk: gait.amp * LONG / ROBE, stride: gait.phase, raise: f.up, breath: f.breath * (0.5 + 0.5 * br) }); gait.put(b, f.rig, gait.base); A.sway.set(gait.sx * ch - gait.sy * sh, -(gait.sx * sh + gait.sy * ch), -gait.st);
-        add(b.spine, -0.36 * f.bow + 0.004 * s, 0.006 * s); add(b.chest, -0.22 * f.bow + 0.013 * br, 0.004 * s); add(b.head, 0.004 * br - 0.02, 0.010 * s); A.blow.set(f.blow, t + slot * 3);
-        L.hold(0.42 + 0.10 * f.up, fly.x + 0.012 * Math.sin(t * 1.9 + slot), fly.z + 0.020 * Math.sin(t * 1.7 + slot * 2)); L.lamp.uniforms.glow.value = f.lit ? 1.05 * gut : 0; L.air.visible = f.lit; B.root.visible = e > 0.85;      // nobody wants to look out through a friend's hood
-        g.updateMatrixWorld(true); swing(dt, sh, ch); if (hat && hat !== 'coming') trail(dt, t, sh, ch);
+        add(b.spine, -0.36 * f.bow + 0.004 * s, 0.006 * s); add(b.chest, -0.22 * f.bow + 0.013 * br, 0.004 * s); add(b.head, 0.004 * br - 0.02, 0.010 * s);
+        f.way = f.solid ? choose(f.solid, f.x, f.y, f.a, f.way) : 0; const soon = 1 - Math.exp(-dt / 0.16); f.turned += (WAYS[f.way].turn - f.turned) * soon; f.rodded += (WAYS[f.way].rod - f.rodded) * soon; if (f.turned > 0.001) for (const [q, k] of [[b.spine, -0.4], [b.chest, -0.6], [b.neck, 0.4], [b.drape, 0.4], [b.head, 0.6]]) q.quaternion.premultiply(_q.setFromAxisAngle(UP, k * f.turned));      // the shoulders turn, the face stays where it looks
+        A.blow.set(f.blow, t + slot * 3);
+        L.hold(0.42 + 0.10 * f.up, fly.x + 0.012 * Math.sin(t * 1.9 + slot), fly.z + 0.020 * Math.sin(t * 1.7 + slot * 2), f.rodded); L.lamp.uniforms.glow.value = f.lit ? 1.05 * gut : 0; L.air.visible = f.lit; B.root.visible = e > 0.85;      // nobody wants to look out through a friend's hood
+        g.updateMatrixWorld(true); swing(dt, Math.sin(gait.h + f.rodded), Math.cos(gait.h + f.rodded)); if (hat && hat !== 'coming') trail(dt, t, sh, ch);
         L.flame.getWorldPosition(at); L.rod.visible = !eye || Math.hypot(at.x - eye.x, at.z + eye.y) > 0.5; f.middle.set(f.x, f.z + 0.95, -f.y); f.stale = true;
       } else { const s1 = Math.sin(f.a), c1 = Math.cos(f.a); at.set(f.x + 0.26 * c1 + 0.8 * s1, f.z + lerp(1.0, 1.47, f.up), -(f.y - 0.26 * s1 + 0.8 * c1)); }
       const l = LIGHT.lamp.value[slot]; if (f.on && f.lit) l.set(at.x, at.y, at.z, 4.6 * gut * (1 + 0.5 * f.up)); else l.w = 0;

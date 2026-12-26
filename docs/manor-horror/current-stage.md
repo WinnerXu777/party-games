@@ -2,6 +2,35 @@
 
 Last updated: 26 December 2026.
 
+## Clipping: what was done, and how to check it
+
+On `claude/project-thread-yusqpb`, 26 December 2026, by Winner's thread "Get rid of the clipping". Not on the test site yet, **not tried on a real phone**.
+
+**The check.** Run it after every new room, and after doors or furniture move. It takes about a minute, needs Playwright, and uses geometry only, no pictures:
+
+```bash
+(cd games/toomany && npm i && npm run build)
+NODE_PATH=$(npm root -g) node tools/toomany-clipping.js --list=20
+```
+
+It loads the game, stands on every 10 cm of the ground in all rooms, and lists where a body or the eyes are inside something, with the name of the thing. With `--shapes=FILE` it keeps the rooms' shapes in that file, so that the next run takes seconds; delete the file when a model has changed.
+
+**The repair.** `--fix` (several minutes) adds circles that nobody can walk into to `experiments/manor-stage-3d/solid.json`, and never where they would shut the way to a task, a paper, a waking place or a corner of the ghost. `tools/toomany-ground.js` copies them into the walk files and `ground.js`, so they hold for players and ghost alike. Then build, and run the tests. To take a circle away, delete its line in `solid.json` and run `node tools/toomany-ground.js`.
+
+| | Before | Now |
+| --- | --- | --- |
+| Points of the ground where the body is inside something | 1,720 (2.0%) | 448 (0.6%) |
+| Of those, with the eyes inside it | 1,081 | 277 |
+| Separate spots | 92 | 52 |
+| Your own lantern behind something, of all ways to stand and look | 9.6% | 0.9% |
+| A friend's lantern, the same way | 8.2% | 2.5% |
+
+- **Solid now:** open door leaves, stools, jars, hanging lanterns, where there is room.
+- **Your own lantern** is drawn nearer to the eye and smaller by as much when something is close: it looks the same and does not sink in (`handLantern()` in `src/main.js`, `H.solid()` in `src/house.js`). Its light stays where it was.
+- **Friends' lanterns, in Caleb's files:** `src/people.js` changed, `src/hold.js` is new. See `solid(x, y)` in [characters.md](characters.md).
+- **Left on purpose** (Winner, 26 December): the 52 spots, mostly narrow doorways and a few stools, where more would shut the way.
+- **Not looked at by the check:** players walking through each other, and robes and hair against their own body.
+
 ## New on `claude/project-thread-3j2m1a`, not on the test site yet
 
 - **Everybody wakes up in another room after the film, finds one of ten tasks by a small clue, and has one long one.** The tasks tell one story together. Details: "Waking up apart, and ten long tasks" in [one-long-night.md](one-long-night.md). Tried in tests, simulations and a simulated phone browser. **Not tried on a real phone, nor with real people.** Try first on an iPhone: does the page survive waking up in a far room, and how long does the dark last?
@@ -102,6 +131,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 26 December 2026, Winner's thread "Get rid of the clipping", `claude/project-thread-yusqpb`: 0f31d1e, a check that finds clipping by itself, solid doors, stools and lanterns, and your own lantern out of walls; after it, friends' lanterns out of walls (`src/people.js`, `src/hold.js`). Tested: engine, task, haunt, word and position tests, a whole night in a simulated phone, the check, and pictures in a simulated browser. Not tested: a real phone, two real players passing in a doorway. Details: "Clipping" at the top.
 - 2026-12-26, Winner's thread for more fear, `claude/project-thread-7sva6r`: **whoever loses is punished** (Winner's wish), the sample. A bridge for each way of losing, the same dark moment for all, and the first scene of a pool of six, "You take his place". `punishments.js` holds the pool and the words, `src/punish.js` the pictures; to add a scene, add an entry, its words and a function. The scene a phone has not had for longest comes first, and only a scene it has had can be skipped. It answers when the player turns: on the stage only those come nearer who are not looked at. With loud shocks off it ends in a whisper. Tested: `test-punish.js`, every part in pictures upright and sideways, played through in real time in a simulated phone browser, no memory left behind. **Not tested:** a real phone, the sound by ear, and the call from a real lost night.
 - 2026-12-26, Winner's thread for more fear, `claude/project-thread-7sva6r`: **scares in every room**, step 2 of 3. A pool of 29 scares that rooms play by themselves (`haunts.js`, played by `src/haunting.js`): two per room each night, those not seen for longest first, remembered on each phone. To add one, add one entry to `HAUNTS`. Never during a held task, a catch or with the ghost near; a loud one not in the first minute; softer when loud shocks are off. Also 76 bloody finds outside the courtyard (`FAR` in `scares.js`), a few each night, made when you come near and given back when you leave; eight more cupboards and chests to look into and a peephole in the old master's room (`LOOKS` in `haunts.js`); the figure in the distance in every place with a long enough view; three ways of being caught instead of one (`src/caught.js`). All of it is per phone, the rules are unchanged. Merged in: 73d4dd2 and the lantern of 77e91c4. The bundle is not built in this commit. Tested: rules, tasks, words, positions, `test-haunts.js`; in a simulated phone browser every scare in pictures, scares starting by themselves in the living room and the lady's room, and a second walk through the rooms (graphics memory level). **Not tested:** a real phone, a whole night with other players, the sound by ear. Step 3 is a plan only, see the roadmap.
 - 2026-12-26, Winner's thread for more fear, `claude/project-thread-7sva6r`: **a darker and quieter night**, step 1 of 3 (Winner's choice). The game has its own dark look (`NIGHT` in `src/yard.js`; the tour keeps its look). The task, names, map and buttons at the top fade after 6 seconds without a tap, 11 when there is something new to read, and at once when the ghost is near (`src/calm.js`, `body.calm`). The search music is half tones instead of a major scale, the slow heartbeat has a part that a phone speaker can play, and every place has its own wind, crickets, echo and small sounds (`src/places.js`). Rules unchanged, no new textures, shapes or passes. Tested: rules, errands, words; every region looked at in a simulated phone browser; the fading in 11 situations; the sound of each place measured. Not tested: a real phone, by ear, a whole night. The bundle is not in it. Next: scares in every room, then a ghost without warning.
