@@ -1,6 +1,6 @@
 # One Too Many 多一个人
 
-> **The night has changed on `claude/project-thread-hbl56k`:** it is now one long night, and it ends with "Hold the Bar". What counts there is [one-long-night.md](one-long-night.md). Of this page, the map, asking for help, the ghost coming near and the film still hold; the errands in a friend's light only, the head count and winning a friend back do not.
+> **The night has changed on `claude/project-thread-hbl56k`:** it is now one long night, and it ends with "Trust or Mistrust". What counts there is [one-long-night.md](one-long-night.md). Of this page, the map, asking for help, the ghost coming near and the film still hold; the errands in a friend's light only, the head count and winning a friend back do not.
 
 **2 to 4 players** (3 or 4 is best), each on their own phone. No talking is needed, so it also works online and across languages.
 

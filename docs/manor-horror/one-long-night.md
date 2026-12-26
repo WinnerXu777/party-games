@@ -1,12 +1,12 @@
 # One long night
 
-**Built on 25 December 2026** by Winner's side on `claude/project-thread-hbl56k`: one long night takes the place of the three short ones, and it ends with "Hold the Bar" 替人开门 ([the-gate.md](the-gate.md)). It is tried in tests, in simulations and in a simulated phone browser. Nobody has played it with real people or on a real phone yet. The first plan, with accusing at the gate, is in the history of this file.
+**Built on 25 December 2026** by Winner's side on `claude/project-thread-hbl56k`: one long night takes the place of the three short ones, and it ends with "Trust or Mistrust" 信不信. Winner chose that ending on 25 December at 23:29. It replaces "Hold the Bar", which was built the same evening and is gone from the code (commit 663710b still has it). It is tried in tests, in simulations and in a simulated phone browser. Nobody has played it with real people or on a real phone yet. The first plan, with accusing at the gate, is in the history of this file.
 
 ## The whole game in three sentences
 
 > 1. **Everybody has one task in three parts. Finish it before the last bell.**
-> 2. **At the gate, lift the bar for the one you believe is still human, or trust nobody and face the ghost alone.**
-> 3. **If you were wrong, it goes home in your place, and you stay.**
+> 2. **At the gate, trust one player, mistrust one player, or go alone. Everybody chooses at the same moment, in secret.**
+> 3. **If you are right, the last meeting with the ghost is easy. If you trust the wrong one, you stay in the house.**
 
 No points, no percentages, nothing to compare.
 
@@ -15,11 +15,12 @@ No points, no percentages, nothing to compare.
 | Watch | At most | Open | The ghost |
 | --- | --- | --- | --- |
 | First 一更 | 5 minutes | courtyard and Opera Stage, garden, Ancestral Hall | slow. It changes nobody |
-| Second 二更 | 6 minutes | the family house too: the back yard, all five rooms and the alley | faster. It can take somebody over |
-| Third 三更 | 5 minutes | the Rockery Grotto too, through the side door of the hall | fastest |
+| Second 二更 | 3 to 7 minutes | the family house too: the back yard, all five rooms and the alley | faster. It can take somebody over |
+| Third 三更 | 3 to 7 minutes | the Rockery Grotto too, through the side door of the hall | fastest |
 | The gate | about a minute | | |
 
 - A watch ends when its time is over or, nine seconds later, when everybody has finished their part. In the simulation a night takes 9 to 10 minutes this way, plus the film.
+- **The later watches are as long as this group needs:** a little more than what its slowest player took for the first one. So beginners have time, and among quick players something that is broken still matters. (`WATCH.pace` in `engine.js`)
 - **The task** is one of eight stories, a different one for everybody. Three parts, one for each watch, three errands in each. The last part opens at midnight for everybody. You start with a thing of your own (mirror, mask, shoe, comb, seal, flute, letter, fan).
 - **Your own light shows your own sign only when you stand right at the place.** A friend's light shows it from 3.6 metres, a raised lantern from 5.2. A quiet step takes 18 seconds alone and 9 with a friend's light. Carrying your thing, your light reaches 2.3 metres.
 - **Nobody has a name during the night.** Everybody is an outfit, one of four colours and one of two opera headdresses, dealt at random each night. Up to four players all wear the same headdress; with five to eight there are at least two of each. So an outline in the dark never points at one person. Names come back on the last page. See [player-look.md](player-look.md).
@@ -31,25 +32,63 @@ No points, no percentages, nothing to compare.
 
 - The house settles at the start how many it may take tonight: none, one or more. Now and then none. It says nothing about it. With 3 players or more, two humans are always left.
 - The ghost touches everybody the same way. Same scream, same dark, same picture. Most wake up as themselves. One reads: "You are no longer human."
-- The converted player has a task too, wants to be chosen at the gate, and can blow out, break, wipe out, burn, call and lay false signs. None of that leaves a mark on them. Traces only say what happened and where.
+- The converted player has a task too, wants to get past the gate, and can blow out, break, wipe out, burn, call and lay false signs. What they leave behind is in the next part.
 - The house breaks things and blows out lanterns too. So a broken thing proves nothing.
 - **A living flame trembles when the ghost is near. A dead one stands still.** That is the one honest sign. You have to look at a friend at the moment when you want to look only at the ghost.
 - **The portrait that weeps blood** (Winner's idea): with more than two players, and only when somebody was converted, one of the portraits may weep in the third watch. It never says who.
 - **When something of yours is broken,** the house gives you another errand and you go on from there.
 
-## The gate: Hold the Bar
+- A while after a second player is converted, both are told: "Tonight there is another like you." Never who. At the gate each converted player reads whether there is another one or not.
 
-1. The bell rings and everybody goes to the gate.
-2. Twenty seconds: choose an outfit, or trust nobody. Everybody chooses for themselves, in secret.
-3. You go home if you are human, have finished, chose a human, and a human chose you.
-4. If you chose somebody who is no longer human, they go home in your place, and you stay.
-5. Whoever trusts nobody, or was chosen by no living hand, has to hold still while the ghost looks for them: long for the first, short for the second. Without a motion sensor you follow a drifting ring with a finger.
+## Sabotage leaves evidence
 
-The exact rules with every case for 2 and 3 players: `sim/bar-cases.json`, and test-engine.js checks them all.
+Breaking or undoing something takes one press, so that they dare to do it. For 45 seconds the place then shows:
+
+| What | Who notices |
+| --- | --- |
+| **A sound** at the place. Something broken inside a shut closet is heard within 10 metres only | whoever is near |
+| **Wet footprints**, the first four seconds of the way they left | within 8 metres |
+| **From 5 players: a torn thread or a bit of the headdress** | within 5 metres, in the light of a lantern |
+
+- The thread shows the colour, the bit of headdress only which of the two it was. Never both, and always the same kind from the same person in one night, so it fits two or more people.
+- With 2 to 4 players a colour would be a name, so there are only footprints and sound.
+- What the house breaks by itself leaves nothing. But evidence dries up, so a clean floor proves nothing.
+- A phone gets the footprints, the thread and the muffled sound only when it is near. They come without a name, and it is no longer told where people in far rooms stand. What a curious player could still do is keep a log of who was near them when, which is no more than what their own eyes saw.
+
+## The gate: Trust or Mistrust
+
+The bell rings, everybody comes to the gate and stands in a circle. Thirty seconds. **Everybody has the same buttons,** also those for whom they change nothing.
+
+| A human chooses | They were human | They were converted |
+| --- | --- | --- |
+| **Trust:** take their hand | you go together, easy trial | they lose: the other one leaves and they stay |
+| **Mistrust:** pull off their veil | the hardest trial | the easiest trial |
+| **Go alone** | hard trial | hard trial |
+
+- A human whose task is not finished goes alone, whatever they press, and their choice counts for nobody.
+
+| A converted player | |
+| --- | --- |
+| **is seen through:** more players mistrust them than trust them | the hardest trial, whatever else is true |
+| not seen through, and at least as many humans have not finished as there are converted players | **home at once** |
+| not seen through, and trusts another converted player | easy trial |
+| none of these | a trial harder than a human's who goes alone |
+
+- Only the choices for that player count. A tie is not enough. The trust of another converted player counts too (Winner), so allies can protect each other.
+- **The trial** is always the same: hold still while the ghost walks round you. Without a motion sensor you follow a drifting ring with a finger. It lasts 3 to 11 seconds, and the longer ones are also less forgiving.
+- **Everybody sees only their own scene,** all at the same time. Then they wait in the dark and hear if somebody screams, not who. Then comes the shared end with the real names: who was converted, who trusted whom, and who got home.
+
+test-engine.js compares every possible choice of 2 and 3 players, and 20,000 of 4 to 8, with these tables.
+
+**Being converted is meant to be worse** (Winner, 25 December): nobody should wish to be caught. The places to turn: `GATE`, `TRACE`, `WATCH.pace` and `NIGHT.breaks` in `engine.js`.
 
 ## Tried in the simulation
 
-`sim/long-night.js`, on the real rules and the real ground of the manor. With 4 usual players about 99 of 100 humans finish and 81 of 100 get home, and a converted player gets home in 30 of 100 cases. With 8 it is 99, 85 and only 6 (few nights tried): among many, a converted player is rarely believed. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. The places to turn are `NIGHT`, `HUNT`, `TURN` and `BAR` in `engine.js`.
+`sim/long-night.js`, on the real rules and the real ground of the manor, 100 nights each:
+
+(The final numbers are being run: about 80 of 100 humans and 45 to 60 of 100 converted players get home.)
+
+The trials are a guess: 90, 85, 60, 35 and 15 of 100 are meant to pass the easiest, the easy, the lone, the converted player's and the hardest one. **What it cannot show:** how often real people see through somebody. If they guess better or worse, the numbers move. `sim/verdict.js` has the first, simpler trial of these rules.
 
 ## Still open
 
@@ -88,7 +127,7 @@ Helping does nothing for your own task. One reason to help is there from the sta
 
 ## Not built: pretending to help
 
-Everything here also happens to an honest, clumsy friend. That is the rule for this list: **no color, sound or mark that only the converted player has.**
+Everything here also happens to an honest, clumsy friend. That is the rule for this list: **no color, sound or mark that only the converted player has.** The one exception is sabotage of a task: since 25 December it leaves the evidence above, which fits more than one person (Winner).
 
 | Pretending | The honest version |
 | --- | --- |

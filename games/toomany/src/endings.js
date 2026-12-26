@@ -17,7 +17,7 @@ export function shed(f, k, bare) {
 
 /* Which ending this phone gets. here: who took part to the end */
 export function ending(r, me, here) {
-  const out = here.filter(i => !r.left.includes(i)), odd = out.filter(i => r.haunted.includes(i))[0], had = r.haunted.length ? r.haunted[r.haunted.length - 1] : null, nobody = !out.length || r.why === 'dark' || r.why === 'both' || r.why === 'time' && !r.won;
+  const out = here.filter(i => !r.left.includes(i)), bad = out.filter(i => r.haunted.includes(i)), odd = bad.includes(me) ? me : bad[0], had = r.haunted.length ? r.haunted[r.haunted.length - 1] : null, nobody = !out.length || r.why === 'dark' || r.why === 'both' || r.why === 'time' && !r.won;
   const yard = r.why === 'dark' || r.why === 'both' ? 'dark' : nobody ? 'seat' : me !== null && r.left.includes(me) ? 'stay' : odd === undefined ? 'home' : odd === me ? 'you' : 'odd';
   return { yard, last: nobody ? 'full' : odd !== undefined ? 'ghost' : r.ever.some(Boolean) || r.haunted.length ? 'win' : 'quiet', out, odd: odd === undefined ? null : odd, had };
 }

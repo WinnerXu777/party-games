@@ -30,7 +30,7 @@ test("every night can be won, whatever the converted break, undo or lie about, w
     for (let i = 0; i < n; i++) act(i, { type: "sign" }); act(null, { type: "doorOpens" }); if (seed % 2) for (let i = 0; i < n; i++) act(i, { type: "far" }); s.haunted[0] = true; s.lies[0] = 3; let k = 0;
     for (; k < 400 && s.phase === "search"; k++) {
       clock += 100; s.ready[0] = { blow: 0, wipe: 0, call: 0, lie: 0 }; const mine = s.signs.filter(z => !z.lie).map(z => z.who); assert.equal(new Set(mine).size, mine.length); s.tasks.forEach((t, i) => assert.equal(mine.includes(i), !E.finished(t) && t.list[t.at][1] <= s.watch, "whoever has something to do has exactly one errand")); const l = s.signs.filter(q => !q.lie); if (!l.length) { clock = s.ends; act(null, { type: "watch" }); continue; }
-      const z = l[k % l.length], v = E.verb(z), left = () => E.view(s, z.who).task.left, was = left(), can = z.who && s.broken < lim;
+      const z = l[k % l.length], v = E.verb(z), left = () => E.view(s, z.who).task.left, was = left(), can = z.who && s.broken < lim && !z.bust;
       if (v === "open" && can && r() < 0.4) { act(0, { type: "wipe" }, z); early++; assert.equal(left(), was, "nobody knows yet"); act(z.who, { type: "touch", place: z.place }, z); assert.equal(left(), was + 1); }
       else if (v === "open") { act(z.who, { type: "touch", place: z.place }, z); if (can && r() < 0.6) { act(0, { type: "wipe" }, z); broken++; assert.equal(left(), was + 1); } }
       else if (v === "strike") act(z.who, { type: "touch", place: z.place }, z); else act(null, { type: "mark", id: z.id });

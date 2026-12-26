@@ -5,7 +5,7 @@ import { guest, worn, lighting } from './acts.js';
 const { clamp, lerp, ss, GROUND } = P, INK = 'rgba(30,12,8,.94)', GREY = [['#8d8372', 'rgba(112,104,92,.80)'], ['#7d8a86', 'rgba(92,106,104,.80)']];
 
 /* what is worth showing: the turn itself, who was tricked or left behind, and then the worst of the mischief. At most `most`, in the order in which it happened. */
-const WEIGHT = { caught: 10, took: 10, stays: 9, run: 6, break: 7, lie: 5, blow: 5, wipe: 5, burn: 4, call: 4, touched: 4, wind: 1 };
+const WEIGHT = { caught: 10, took: 10, stays: 9, spotted: 6, run: 3, break: 7, lie: 5, blow: 5, wipe: 5, burn: 4, call: 4, touched: 4, wind: 1 };
 export function chosen(story, most = 3) {
   const seen = {}, l = story.map((x, i) => ({ x, i, w: (WEIGHT[x.k] || 0) - 3 * (seen[x.k] = (seen[x.k] || 0) + 1) + 3 })).filter(q => WEIGHT[q.x.k] && q.w > 0 && (q.x.seat !== null && q.x.seat !== undefined)); l.sort((a, b) => b.w - a.w || a.i - b.i); return l.slice(0, most).sort((a, b) => a.i - b.i).map(q => q.x);
 }

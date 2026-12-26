@@ -1,6 +1,6 @@
 /* One Too Many 多一个人: the rules of the horror game in the manor (docs/manor-horror/one-long-night.md).
    Friends on their own phones, one long night of three watches. Everybody has one task, a small story in three parts. A ghost that looks like one of them walks while nobody looks; whoever it touches may no longer be human, and only their own phone knows.
-   At the end the bar of the gate is lifted, each for one friend whom they believe: a living hand brings a friend home, and whoever lifts for something that is no longer human stays in its place.
+   At the gate everybody says at the same moment, on their own phone, whom they trust or do not trust, or that they go alone. That decides how hard the last meeting with the ghost will be, and whether there is one.
 
    Pure functions, no DOM, no Math.random, no clock. Works in the browser (window.GameEngine) and in Node.
    Contract: docs/game-contract.md. The page's words are in words.js; nothing here is shown to players except error sentences.
@@ -25,19 +25,28 @@
   /* How hard a night is: 0 for a group that is new to it. */
   const LEVELS = [{ ghost: 1, harm: 1 }, { ghost: 1.15, harm: 0.9 }, { ghost: 1.3, harm: 0.8 }];
   /* The three watches: how long each may last, how fast the ghost is, how long the converted must wait between two harms. When everybody has finished what a watch asks for, it ends `early` ms later. quiet: the ghost rests while the watchman beats his drum.
+     pace: the second and the third watch are as long as these people need: so many times what the slowest of them took for the first one, between least and most. Too short, and nobody finishes; too long, and nothing that is broken matters.
      Without the rooms beyond the courtyard (WIDE) the second watch falls away: that is the short night. */
-  const WATCH = { ms: [300000, 360000, 300000], ghost: [0.75, 0.9, 1.1], harm: [1.5, 1.2, 1], early: 9000, quiet: 10000, last: 2 };
+  const WATCH = { ms: [300000, 360000, 300000], ghost: [0.75, 0.9, 1.1], harm: [1.5, 1.2, 1], pace: { times: { 2: 1.9, 3: 1.6, 4: 1.35, 5: 1.3, 6: 1.25, 7: 1.22, 8: 1.2 }, least: 180000, most: 420000 }, early: 9000, quiet: 10000, last: 2 };
   /* tale: how long the opening film may last (tale.js), on the first night and on the later ones. It shows the way in through the gate, so the search begins right after it. 0: there is no film, and everybody meets at the gate first.
      work: a quiet step beside a friend's light, and `alone` times as long without. breaks: how many things may be broken or undone in one night. dark: when every lantern is out, one glows again */
-  const NIGHT = { tale: [FILM.long, FILM.short, FILM.short], work: 9000, alone: 2, breaks: { 2: 1, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 4 }, light: 3.6, raised: 5.2, laden: 2.3, sight: 14, gather: 45000, relight: 45000, dark: 8000, wind: [60000, 95000] };
-  /* The gate, "hold the bar": settle: everybody takes their place; choose: how long they have; locked: what is left once all have chosen; fall: the bar rises and falls; short, long: how long the ghost stands beside whoever faces it alone (first guesses: about 7 and 2 of 10 people should manage), grace: before it listens */
-  const BAR = { settle: 3000, choose: 20000, locked: 3000, fall: 8500, short: 4500, long: 9500, grace: 1500, after: 1200 };
+  const NIGHT = { tale: [FILM.long, FILM.short, FILM.short], work: 9000, alone: 2, breaks: { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 5, 8: 6 }, light: 3.6, raised: 5.2, laden: 2.3, sight: 14, gather: 45000, relight: 45000, dark: 8000, wind: [60000, 95000] };
+  /* The gate, "trust or mistrust" (docs/manor-horror/one-long-night.md). settle: everybody takes their place; choose: how long they have; locked: what is left once all have chosen; fall: what each phone shows of its own choice.
+     Then the ghost stands beside whoever has to face it: best, easy, alone, cold, hard: for how long (meant for about 90, 85, 60, 35 and 15 of 100; the page makes the longer ones harder too), grace: before it listens */
+  const GATE = { settle: 3000, choose: 30000, locked: 3000, fall: 9000, best: 3000, easy: 3500, alone: 5500, cold: 8000, hard: 11000, grace: 1500, after: 1200 };
+  /* how it ends for somebody, and the trial that goes with it. home: none, they are out; lost: none, they stay. It is colder for a converted player who has nobody (apart) than for a human who goes alone: nobody should wish to be caught (Winner, 25 December) */
+  const ENDS = { together: "easy", right: "best", ally: "easy", alone: "alone", late: "alone", apart: "cold", wrong: "hard", spotted: "hard", tasks: "home", fooled: "lost" };
   /* The ghost: it comes for whoever is most alone, and walks only while nobody looks at it. A look holds it for a few seconds; then it is gone, and comes from somewhere else. */
   const HUNT = { first: 20000, speed: { 2: 0.9, 3: 1.4, 4: 2.2, 5: 2.3, 6: 2.4, 7: 2.5, 8: 2.6 }, reach: 1.25, touch: 300, grace: 1500, still: 4500, longer: 900, kept: 9000, stare: 1800, held: 5000, back: 3500, door: 6000, caught: 16000, sent: 25000, sight: 15, half: 0.44, darkSight: 4, shiver: 6.5 };      // shiver: this near to it a living flame trembles. A dead one stands still
   /* No longer human. fate: how many the house may take tonight, [chance of none, one, two, ...]; with three or more at least two are always left. from: in the first watch it only takes the light; chance: whoever is touched after that wakes up as themselves or not; last: nobody is taken in the last seconds. point: how long two lanterns must be held out at the ghost to send it away */
   const TURN = { fate: { 2: [0.5, 0.5], 3: [0.25, 0.75], 4: [0.15, 0.45, 0.4], 5: [0.1, 0.45, 0.45], 6: [0.1, 0.3, 0.35, 0.25], 7: [0.1, 0.3, 0.35, 0.25], 8: [0.05, 0.25, 0.3, 0.25, 0.15] }, from: 1, chance: [0, 0.7, 0.85], last: 30000, point: 4000, aim: 0.24, far: 7, farTwo: 2.4 };
   /* What the converted can do, how long they wait before the next one, and what it costs the others. house: how likely the wind breaks something on a night when nobody is converted, so that a broken thing proves nothing */
-  const HARM = { blow: 35000, blowReach: 2.6, wipe: 60000, call: 65000, calls: 8000, lies: 3, lie: 15000, noise: 3500, burn: 40000, prints: 15000, scent: 5, house: 0.3 }, STOKE = 15000;
+  const HARM = { blow: 35000, blowReach: 2.6, wipe: 60000, call: 65000, calls: 8000, lies: 3, lie: 15000, noise: 3500, burn: 40000, scent: 5, house: 0.3 }, STOKE = 15000;
+  /* What sabotage leaves behind. ms: how long; walk: wet footprints of the first moments after it, seen from `far`; hear: how near one must be to hear something break in a closet;
+     from: with so many players a thread in their color, or a bit of their headdress, lies there as well: never both, never one that fits a single person. It shows in the light of a lantern, from `close` */
+  const TRACE = { ms: 45000, walk: 4000, far: 8, hear: 10, heard: 2500, from: 5, close: 5 };
+  /* When somebody else is no longer human either, the converted are told so, but not at once and never who */
+  const KIN = [40000, 50000];
   /* Asking for help: how long the place stays on everybody's map, and how long before the same person can ask again. */
   const HELP = { ms: 20000, again: 25000 };
   /* A start of fright: whoever jumps or shakes the phone is heard, and the ghost comes to them at once. It is a trial, not a sentence: it still listens first, and whoever holds still is passed by. ms: how long it keeps looking for them; again: before the same person is heard again; near, speed: it begins closer than usual and runs */
@@ -61,8 +70,8 @@
       signed: no(), skipped: no(), away: no(), out: no(), wears: range(n).map(i => pick(range(n).filter(j => j !== i), rng)),                                // wears: whom the ghost looks like, on each phone
       tasks: range(n).map(i => ({ story: tales[i], at: 0, list: STORIES[tales[i]].flatMap((part, k) => part.map(t => [t, k])) })), watch: 0, began: 0, ends: 0,      // everybody's own task: which errand comes next (at), and to which watch each belongs
       far: no(), wide: false, broken: 0, opened: [], signs: [], done: [], next: 1, stoked: no(), asks: Array(n).fill(null), flinch: null, calm: zero(),
-      quota: Math.max(0, quota), haunted: no(), ever: no(), weeps: false, ready: range(n).map(() => ({ blow: 0, wipe: 0, call: 0, lie: 0 })), lies: zero(), burnt: false, angry: null, prints: null,      // quota: how many may be taken tonight; ever: whom it has touched; weeps: the portrait (docs/manor-horror/one-long-night.md)
-      sniff: null, held: zero(), fright: zero(), visits: 0, passes: 0, sent: 0, choice: Array(n).fill(null), fates: null, trial: null, left: no(), story: [], result: null,
+      quota: Math.max(0, quota), haunted: no(), ever: no(), weeps: false, ready: range(n).map(() => ({ blow: 0, wipe: 0, call: 0, lie: 0 })), lies: zero(), burnt: false, angry: null, took: zero(), traces: [], drops: Array(n).fill(null), kin: false, kinAt: 0,      // quota: how many may be taken tonight; ever: whom it has touched; weeps: the portrait (docs/manor-horror/one-long-night.md); traces: what sabotage has left lying about; drops: whether it is their color or their headdress that gives somebody away tonight
+      sniff: null, held: zero(), fright: zero(), visits: 0, passes: 0, sent: 0, choice: Array(n).fill(null), how: null, fates: null, trial: null, left: no(), story: [], result: null,
       tally: { relit: zero(), signs: zero(), harm: zero() }
     };
     if (n > 2 && s.wears.every(w => w === s.wears[0] || w === s.wears[s.wears[0]])) s.wears[s.wears[0]] = pick(range(n).filter(j => j !== s.wears[0]), rng);
@@ -84,7 +93,7 @@
   /* A sign has been done, and the task goes on. */
   function mark(s, z, events, rng) {
     s.signs = s.signs.filter(q => q !== z); if (z.lie) { s.angry = { x: z.x, y: z.y, until: s.clock + 6000 }; events.push({ type: "lured", seat: z.who, x: z.x, y: z.y }); return; }
-    const t = s.tasks[z.who], part = t.list[t.at][1]; t.at++; tell(s, "did", z.who, null, z.task); s.tally.signs[z.who]++; s.done.push({ id: z.id, task: z.task, place: z.place, x: z.x, y: z.y, z: z.z, who: z.who, part }); events.push({ type: "mark", seat: z.who, x: z.x, y: z.y }); if (finished(t)) tell(s, "ready", z.who); newSign(s, z.who, rng, z); settle(s, events, rng);
+    const t = s.tasks[z.who], part = t.list[t.at][1]; t.at++; if (!s.watch && !s.took[z.who] && !open(s, t)) s.took[z.who] = s.clock - s.began; tell(s, "did", z.who, null, z.task); s.tally.signs[z.who]++; s.done.push({ id: z.id, task: z.task, place: z.place, x: z.x, y: z.y, z: z.z, who: z.who, part }); events.push({ type: "mark", seat: z.who, x: z.x, y: z.y }); if (finished(t)) tell(s, "ready", z.who); newSign(s, z.who, rng, z); settle(s, events, rng);
   }
   /* Something that somebody needed is gone. The house has another one, but it takes one step more. It hurts, and cannot decide a night by itself: NIGHT.breaks is the most in one night. */
   function lost(s, z, rng) { s.signs = s.signs.filter(q => q !== z); const t = s.tasks[z.who]; t.list.splice(t.at, 0, [pick(KINDS.filter(k => TASKS[k].steps[0] !== "open" && spots(k).length), rng), t.list[t.at][1]]); newSign(s, z.who, rng, z); }
@@ -96,12 +105,18 @@
   /* ---------------------------------------------------------------- what can happen */
   function darken(s, q, events, dir) { if (s.out[q]) return; s.out[q] = true; if (s.sniff && s.sniff.seat === q) s.sniff = null; events.push({ type: "lanternOut", seat: q, dir: dir === undefined ? null : Math.round(dir * 100) / 100 }); }
   /* Something breaks by itself, or by somebody's hand: first a thing that lies there found, then one that is still hidden. Who did it is told only at the end. */
-  function shatter(s, z, by, events, rng) { s.broken++; tell(s, "break", z.who, by, z.task); if (z.step > 0) { lost(s, z, rng); events.push({ type: "shattered", seat: z.who, x: z.x, y: z.y, task: z.task }); } else { z.bust = true; events.push({ type: "crack", x: z.x, y: z.y }); } }
+  function shatter(s, z, by, events, rng) { s.broken++; tell(s, "break", z.who, by, z.task); if (z.step > 0) { lost(s, z, rng); events.push({ type: "shattered", seat: z.who, x: z.x, y: z.y, task: z.task }); } else { z.bust = true; s.crack = { x: z.x, y: z.y, t: s.clock }; events.push({ type: "hush" }); } }      // where it broke only those near it learn (extra)
+  /* What somebody loses at the place. The same kind all night, so that two finds never add up to one person */
+  function trace(s, p, me) {
+    if (!s.drops[p]) { const fits = f => here(s).filter(i => f(s.outfits[i]) === f(s.outfits[p])).length > 1, l = s.n < TRACE.from ? [] : [["hue", o => o % 4], ["hat", o => o >> 2]].filter(([, f]) => fits(f)).map(([k]) => k); s.drops[p] = l.length ? l[(s.seed + p) % l.length] : "none"; }
+    const o = s.outfits[p], k = s.drops[p]; s.traces = s.traces.filter(q => q.until > s.clock).concat({ id: s.next++, seat: p, t: s.clock, until: s.clock + TRACE.ms, x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, what: k === "hue" ? "hue_" + (o % 4) : k === "hat" ? "hat_" + (o >> 2) : null });
+  }
   function search(s, events, rng) { s.phase = "search"; s.watch = 0; s.began = s.clock; s.ends = s.clock + WATCH.ms[0]; here(s).forEach(i => newSign(s, i, rng)); events.push({ type: "phase", phase: "search" }); }
+  const long = s => Math.round(Math.max(WATCH.pace.least, Math.min(WATCH.pace.most, (s.pace || WATCH.ms[0]) * WATCH.pace.times[s.n])));
   /* The watchman beats his drum. After the last watch the gate bell rings, and the ghost is gone. */
   function drum(s, events, rng) {
-    s.sniff = s.angry = s.flinch = null; if (s.watch >= WATCH.last) { s.phase = "home"; s.ends = s.clock + NIGHT.gather; s.out.fill(false); s.signs = []; s.asks.fill(null); events.push({ type: "phase", phase: "home" }); return; }
-    if (!s.wide && s.watch === 0) { s.watch = 1; s.tasks.forEach(t => { t.list = t.list.filter(([, part], i) => part !== 1 || i < t.at); }); } s.watch++; s.ends = s.clock + WATCH.ms[s.watch]; s.opened = s.opened.filter(id => s.signs.some(z => z.place === id && z.step)); if (s.watch === WATCH.last) s.weeps = s.n > 2 && here(s).some(i => s.haunted[i]) && s.ever.filter(Boolean).length > 1;
+    s.sniff = s.angry = s.flinch = null; if (s.watch >= WATCH.last) { s.phase = "home"; s.ends = s.clock + NIGHT.gather; s.out.fill(false); s.signs = []; s.asks.fill(null); s.traces = []; s.kin = here(s).filter(i => s.haunted[i]).length > 1; events.push({ type: "phase", phase: "home" }); return; }
+    if (!s.wide && s.watch === 0) { s.pace = Math.max(...here(s).map(i => s.took[i] || WATCH.ms[0])); s.watch = 1; s.tasks.forEach(t => { t.list = t.list.filter(([, part], i) => part !== 1 || i < t.at); }); } if (!s.watch) s.pace = Math.max(...here(s).map(i => s.took[i] || WATCH.ms[0])); s.watch++; s.ends = s.clock + long(s); s.opened = s.opened.filter(id => s.signs.some(z => z.place === id && z.step)); if (s.watch === WATCH.last) s.weeps = s.n > 2 && here(s).some(i => s.haunted[i]) && s.ever.filter(Boolean).length > 1;
     here(s).forEach(i => newSign(s, i, rng)); events.push({ type: "watch", watch: s.watch });
   }
   function settle(s, events, rng) {                                               // after anything that may have completed a step
@@ -109,30 +124,33 @@
     if (s.phase === "book" && a.every(i => s.signed[i])) { const film = NIGHT.tale ? NIGHT.tale[s.options.level] : 0; s.phase = film ? "tale" : "gate"; s.began = s.clock; s.ends = s.clock + film; events.push({ type: "phase", phase: s.phase }); }
     if (s.phase === "tale" && a.every(i => s.skipped[i])) search(s, events, rng);
     if (s.phase === "search" && a.every(i => !open(s, s.tasks[i]))) s.ends = Math.min(s.ends, s.clock + WATCH.early);
-    if (s.phase === "bar" && a.every(i => s.choice[i] !== null)) s.ends = Math.min(s.ends, s.clock + BAR.locked);
+    if (s.phase === "choice" && a.every(i => s.choice[i])) s.ends = Math.min(s.ends, s.clock + GATE.locked);
   }
   /* The ghost has touched somebody. Their lantern dies, and everybody sees and hears the same. Whether they are still human only their own phone says. */
   function taken(s, q, events, rng) {
     s.visits++; s.sniff = null; s.fright[q]++; s.ever[q] = true; const bad = here(s).filter(i => s.haunted[i]).length, humans = here(s).length - bad; darken(s, q, events);
     const may = s.watch >= TURN.from && bad < Math.min(s.quota, s.watch) && humans > (here(s).length > 2 ? 2 : 1) && !(s.watch === WATCH.last && s.clock > s.ends - TURN.last);
     if (!may || rng() >= TURN.chance[s.watch]) { tell(s, "touched", q); return settle(s, events, rng); }
-    const w = () => s.clock + 12000 + Math.floor(rng() * 10000); s.haunted[q] = true; s.lies[q] = HARM.lies; s.ready[q] = { blow: w(), wipe: w(), call: w(), lie: w() }; tell(s, "caught", q); settle(s, events, rng);
+    const w = () => s.clock + 12000 + Math.floor(rng() * 10000); s.haunted[q] = true; s.lies[q] = HARM.lies; s.ready[q] = { blow: w(), wipe: w(), call: w(), lie: w() }; if (bad > 0) s.kinAt = s.clock + KIN[0] + Math.floor(rng() * KIN[1]); tell(s, "caught", q); settle(s, events, rng);
   }
 
-  /* ---------------------------------------------------------------- the gate: hold the bar (docs/manor-horror/picks-from-winners-side.md)
-     choice[i]: for whom i lifts the bar, -1 or null: nobody, they run. Only living hands lift anything, and only for somebody else.
-     Everybody's fate: "leaves", "stays", or alone with the ghost: "short_ghost", "long_ghost" (docs/manor-horror/sim/bar-cases.json has every case for 2 and 3 players). */
-  function fates(present, haunted, ready, choice) {
-    const at = i => (choice[i] === null || choice[i] < 0 || !present.includes(choice[i]) ? null : choice[i]), lifted = i => present.some(j => j !== i && !haunted[j] && at(j) === i), humans = present.filter(i => !haunted[i]);
-    return haunted.map((bad, i) => { if (!present.includes(i)) return null; if (!ready[i]) return "stays"; if (bad) return lifted(i) ? "leaves" : "stays"; if (at(i) === null) return humans.length > 1 ? "long_ghost" : "short_ghost"; return haunted[at(i)] ? "stays" : lifted(i) ? "leaves" : "short_ghost"; });
+  /* ---------------------------------------------------------------- the gate: trust or mistrust
+     choice[i]: { seat, trust }, seat -1: alone; null: has not chosen, which means the same.
+     A human whose own task is not finished goes alone, whatever they choose. A converted player is spotted when more choices for them say mistrust than trust, those of other converted players included; a tie is not enough.
+     Not spotted, they are home at once if as many humans as there are converted, or more, have not finished; and whoever trusts another converted player has found an ally. */
+  function outcome(present, haunted, ready, choice) {
+    const bad = present.filter(i => haunted[i]), undone = present.filter(i => !haunted[i] && !ready[i]).length, at = i => { const c = choice[i]; return !c || c.seat === i || !present.includes(c.seat) || !haunted[i] && !ready[i] ? null : c; };
+    const word = i => present.reduce((n, j) => { const c = at(j); return c && c.seat === i ? n + (c.trust ? 1 : -1) : n; }, 0);
+    return haunted.map((evil, i) => { if (!present.includes(i)) return null; const c = at(i); if (evil) return word(i) < 0 ? "spotted" : undone >= bad.length ? "tasks" : c && c.trust && haunted[c.seat] ? "ally" : "apart"; if (!ready[i]) return "late"; return !c ? "alone" : c.trust ? (haunted[c.seat] ? "fooled" : "together") : haunted[c.seat] ? "right" : "wrong"; });
   }
   function fall(s, events) {
-    const a = here(s), ready = s.tasks.map(finished); s.fates = fates(a, s.haunted, ready, s.choice); a.forEach(i => { const q = s.choice[i]; if (s.haunted[i]) return; if (q === null || q < 0) tell(s, "run", i); else tell(s, "lift", q, i); });
-    s.trial = s.fates.map(f => (f === "short_ghost" ? BAR.short : f === "long_ghost" ? BAR.long : 0)); const most = Math.max(...s.trial); s.phase = "fall"; s.fell = s.clock; s.ends = s.clock + BAR.fall + (most ? BAR.grace + most + BAR.after : 0); events.push({ type: "phase", phase: "fall" });
+    const a = here(s); s.how = outcome(a, s.haunted, s.tasks.map(finished), s.choice); s.trial = s.how.map(h => (h && GATE[ENDS[h]]) || 0); s.fates = s.how.map(h => (!h ? null : ENDS[h] === "home" ? "leaves" : ENDS[h] === "lost" ? "stays" : "ghost"));
+    a.forEach(i => { const c = s.choice[i]; if (s.how[i] === "late") tell(s, "late", i); else if (!c || c.seat < 0) tell(s, "run", i); else tell(s, c.trust ? "trust" : "mistrust", c.seat, i); }); a.forEach(i => { if (["spotted", "tasks"].includes(s.how[i])) tell(s, s.how[i], i); });
+    const most = Math.max(...s.trial); s.phase = "fall"; s.fell = s.clock; s.ends = s.clock + GATE.fall + (most ? GATE.grace + most + GATE.after : 0); events.push({ type: "phase", phase: "fall" });
   }
   function dawn(s, events) {
-    const a = here(s); s.fates = s.fates.map((f, i) => (!a.includes(i) ? null : /ghost/.test(f) ? "leaves" : f)); s.left = s.fates.map((f, i) => a.includes(i) && f !== "leaves"); a.forEach(i => { if (!s.haunted[i] && s.left[i]) { const q = s.choice[i]; if (q !== null && q >= 0 && s.haunted[q] && s.fates[q] === "leaves") tell(s, "took", i, q); else tell(s, "stays", i); } });
-    const out = a.filter(i => !s.left[i]), bad = out.some(i => s.haunted[i]); s.phase = "over"; s.sniff = null; s.result = { won: out.length > 0 && !bad, why: bad ? "many" : out.length ? "home" : a.length === 2 ? "both" : "time", haunted: range(s.n).filter(i => s.haunted[i]), left: range(s.n).filter(i => s.left[i]), ready: range(s.n).filter(i => finished(s.tasks[i])), choice: s.choice.slice() }; events.push({ type: "over" });
+    const a = here(s); s.fates = s.fates.map((f, i) => (!a.includes(i) ? null : f === "ghost" ? "leaves" : f)); s.left = s.fates.map((f, i) => a.includes(i) && f !== "leaves"); a.forEach(i => { if (s.how[i] === "fooled") tell(s, "took", i, s.choice[i].seat); else if (s.left[i]) tell(s, "stays", i); });
+    const out = a.filter(i => !s.left[i]), bad = out.some(i => s.haunted[i]); s.phase = "over"; s.sniff = null; s.result = { won: out.length > 0 && !bad, why: bad ? "many" : out.length ? "home" : a.length === 2 ? "both" : "time", haunted: range(s.n).filter(i => s.haunted[i]), left: range(s.n).filter(i => s.left[i]), ready: range(s.n).filter(i => finished(s.tasks[i])), how: s.how.slice() }; events.push({ type: "over" });
   }
 
   function act(state, p, action, rng) {
@@ -144,9 +162,10 @@
       if (t === "told" && s.phase === "tale") search(s, events, rng);
       else if (t === "doorOpens" && s.phase === "gate") { events.push({ type: "doorOpens" }); search(s, events, rng); }
       else if (t === "watch" && s.phase === "search") drum(s, events, rng);
-      else if (t === "gather" && s.phase === "home") { s.phase = "bar"; s.choice.fill(null); s.ends = s.clock + BAR.settle + BAR.choose; events.push({ type: "phase", phase: "bar" }); }      // whoever is still on the way is brought to the gate: nobody is shut out for being slow
-      else if (t === "fall" && s.phase === "bar") fall(s, events);
-      else if (t === "heard" && s.phase === "fall" && who && s.trial[q] && /ghost/.test(s.fates[q])) { s.fates[q] = "stays"; s.trial[q] = 0; events.push({ type: "heard", seat: q }); }      // alone with the ghost, and it has heard something
+      else if (t === "gather" && s.phase === "home") { s.phase = "choice"; s.choice.fill(null); s.ends = s.clock + GATE.settle + GATE.choose; events.push({ type: "phase", phase: "choice" }); }      // whoever is still on the way is brought to the gate: nobody is shut out for being slow
+      else if (t === "fall" && s.phase === "choice") fall(s, events);
+      else if (t === "heard" && s.phase === "fall" && who && s.fates[q] === "ghost") { s.fates[q] = "stays"; s.trial[q] = 0; events.push({ type: "scream" }); }      // alone with the ghost, and it has heard something
+      else if (t === "scream" && s.phase === "fall") events.push({ type: "scream" });      // somebody has trusted the wrong one. Nobody is told who screams
       else if (t === "dawn" && s.phase === "fall") dawn(s, events);
       else if (s.phase !== "search") fail("Nothing happens.");
       /* It has come within arm's reach and listens. Whoever keeps still is passed by; whoever walks, turns, lifts a lantern or trembles is touched. */
@@ -156,13 +175,14 @@
       else if (t === "mark") { const z = s.signs.find(z => z.id === action.id); if (!z) fail("Nothing happens."); mark(s, z, events, rng);
       } else if (t === "send") { s.sent++; s.sniff = s.flinch = null; const w = here(s); s.wears = range(s.n).map(i => { const o = w.filter(j => j !== i); return o.length ? pick(o, rng) : s.wears[i]; }); events.push({ type: "sent" }); }      // held out at the ghost: it goes, and comes back with another face
       else if (t === "wind") { const a = lit(s), things = s.signs.filter(z => fragile(z) || secret(s, z)); if (!s.haunted.some(Boolean) && s.watch && things.length && s.broken < NIGHT.breaks[s.n] && rng() < HARM.house) shatter(s, pick(things, rng), null, events, rng); else if (a.length > 1) { const i = pick(a, rng); if (rng() < 0.6) s.fright[i]++; tell(s, "wind", i); darken(s, i, events, rng() * 6.28); } }      // now and then it is only the wind, with the same fright, so that a scream proves nothing
+      else if (t === "kin") { s.kin = here(s).filter(i => s.haunted[i]).length > 1; s.kinAt = 0; events.push({ type: "hush" }); }
       else if (t === "glow" && who && s.out[q]) { s.out[q] = false; events.push({ type: "relit", seat: q, by: null }); }
       else fail("Nothing happens.");
       return done();
     }
     if (!Number.isInteger(p) || p < 0 || p >= s.n) fail("Unknown player.");
     if (t === "away") {
-      if (!s.away[p]) { s.away[p] = true; s.signs = s.signs.filter(z => z.who !== p); s.asks[p] = null; events.push({ type: "away", seat: p }); if (here(s).length && here(s).every(i => s.out[i])) s.out.fill(false); s.choice.forEach((c, i) => { if (c === p) s.choice[i] = null; }); if (s.phase === "bar") s.ends = Math.max(s.ends, s.clock + 6000); widen(s, events); settle(s, events, rng); }
+      if (!s.away[p]) { s.away[p] = true; s.signs = s.signs.filter(z => z.who !== p); s.asks[p] = null; events.push({ type: "away", seat: p }); if (here(s).length && here(s).every(i => s.out[i])) s.out.fill(false); s.choice.forEach((c, i) => { if (c && c.seat === p) s.choice[i] = null; }); if (s.phase === "choice") s.ends = Math.max(s.ends, s.clock + 6000); widen(s, events); settle(s, events, rng); }
       return done();
     }
     if (s.away[p]) { s.away[p] = false; s.signed[p] = s.skipped[p] = true; s.out[p] = false; if (s.phase === "search") newSign(s, p, rng); events.push({ type: "back", seat: p }); } if (t === "back") return done();
@@ -170,8 +190,8 @@
     if (t === "sign") { if (s.phase !== "book") fail("The guest book is closed."); if (!s.signed[p]) { s.signed[p] = true; events.push({ type: "signed", seat: p }); settle(s, events, rng); } return done(); }
     if (t === "skip") { if (s.phase === "tale" && !s.skipped[p]) { s.skipped[p] = true; events.push({ type: "skipped", seat: p }); settle(s, events, rng); } return done(); }      // when everybody has skipped the film, it is over
 
-    if (t === "lift") {                                                          // for whom you lift the bar, or -1: for nobody. It can be changed until the bar rises, and nobody else learns that you have chosen
-      const q = action.target; if (s.phase !== "bar") fail("Not now."); if (q !== -1 && (!Number.isInteger(q) || q === p || !here(s).includes(q))) fail("Choose a friend who is here."); s.choice[p] = q; settle(s, events, rng); events.push({ type: "hush" }); return done();
+    if (t === "choose") {                                                         // { target, trust }, target -1: alone. It can be changed until the time is up, and nobody else learns that you have chosen
+      const q = action.target; if (s.phase !== "choice") fail("Not now."); if (q !== -1 && (!Number.isInteger(q) || q === p || !here(s).includes(q))) fail("Choose somebody who is here."); s.choice[p] = { seat: q, trust: q >= 0 && !!action.trust }; settle(s, events, rng); events.push({ type: "hush" }); return done();
     }
     if (s.phase !== "search") fail("Not now."); const q = action.target, me = at[p], ghostly = () => { if (!s.haunted[p]) fail("You would never do that."); }, wait = k => { if (s.clock < s.ready[p][k]) fail("Not yet."); };
     if (t === "relight") {
@@ -194,9 +214,9 @@
       s.ready[p].blow = s.clock + slow(s, HARM.blow); s.tally.harm[p]++; s.fright[q]++; tell(s, "blow", q, p); darken(s, q, events, Math.atan2(at[q].x - me.x, at[q].y - me.y)); settle(s, events, rng);                          // the smoke drifts away from whoever breathed
     } else if (t === "wipe") {
       /* Three things, whichever is at hand: shatter what a friend has just found (everybody hears it), undo what a friend has finished, or get to a hidden thing first and break it where it lies.
-         That last one is quiet: nobody knows until somebody opens the closet and finds the splinters. But wet feet lead away from it. NIGHT.breaks counts all of them. */
+         That last one is quiet: nobody knows until somebody opens the closet and finds the splinters. But it leaves its traces (TRACE). NIGHT.breaks counts all of them. */
       ghostly(); wait("wipe"); if (s.broken >= NIGHT.breaks[s.n]) fail("Nothing more will break tonight."); const close = z => z.who !== p && near(me, z, PLACES[z.place].r), z = s.signs.find(z => fragile(z) && close(z)), i = s.done.findIndex(close), first = z ? null : s.signs.find(z => secret(s, z) && close(z)); if (!z && !first && i < 0) fail("Walk up to a finished sign first.");
-      s.ready[p].wipe = s.clock + slow(s, HARM.wipe); s.tally.harm[p]++; s.prints = { seat: p, t: s.clock, until: s.clock + HARM.prints }; if (z || first) shatter(s, z || first, p, events, rng); else { const d = s.done.splice(i, 1)[0]; s.broken++; undone(s, d, rng); tell(s, "wipe", d.who, p, d.task); events.push({ type: "wiped", seat: d.who, task: d.task, x: d.x, y: d.y }); }
+      s.ready[p].wipe = s.clock + slow(s, HARM.wipe); s.tally.harm[p]++; trace(s, p, me); if (z || first) shatter(s, z || first, p, events, rng); else { const d = s.done.splice(i, 1)[0]; s.broken++; undone(s, d, rng); tell(s, "wipe", d.who, p, d.task); events.push({ type: "wiped", seat: d.who, task: d.task, x: d.x, y: d.y }); }
     } else if (t === "call") {
       ghostly(); wait("call"); if (!me) fail("Walk somewhere first."); s.ready[p].call = s.clock + slow(s, HARM.call); s.tally.harm[p]++; s.angry = { x: me.x, y: me.y, until: s.clock + HARM.calls }; tell(s, "call", p); events.push({ type: "called", x: me.x, y: me.y });
     } else if (t === "lie") {
@@ -213,21 +233,16 @@
   /* ---------------------------------------------------------------- what each phone may know */
   function copyAs(s, p) { const w = s.wears[p]; if (!s.away[w]) return w; const o = here(s).filter(i => i !== p); return o.length ? o[0] : w; }                      // whom the ghost looks like on phone p
   function view(s, p) {
-    const seat = Number.isInteger(p) && p >= 0 && p < s.n, evil = seat && s.haunted[p] && s.phase !== "over", t = seat ? s.tasks[p] : null, gate = ["bar", "fall"].includes(s.phase);
+    const seat = Number.isInteger(p) && p >= 0 && p < s.n, evil = seat && s.haunted[p] && s.phase !== "over", t = seat ? s.tasks[p] : null, gate = ["choice", "fall"].includes(s.phase);
     return {
       n: s.n, names: s.names.slice(), options: Object.assign({}, s.options), phase: s.phase, me: seat ? p : null, guests: s.n + 1, signed: s.signed.slice(), skipped: s.skipped.slice(), away: s.away.slice(), out: s.out.slice(),
-      outfits: s.outfits.slice(), hunting: s.phase === "search", seed: s.seed, wide: s.wide, watch: s.watch, began: s.began, ends: s.ends, weeps: s.weeps, done: s.done.map(({ id, task, place, x, y, z }) => ({ id, task, place, x, y, z })), errand: seat && s.phase === "search" ? s.signs.filter(z => z.who === p && !z.lie).map(z => ({ task: z.task, step: z.step }))[0] || null : null, opened: s.opened.slice(), props: s.signs.filter(z => z.step > 0 && TASKS[z.task].prop).map(z => ({ id: z.id, prop: TASKS[z.task].prop, x: z.x, y: z.y, place: z.place })), asks: s.asks.map(a => a && Object.assign({}, a)), breaks: evil ? NIGHT.breaks[s.n] - s.broken : seat ? 0 : null,
+      outfits: s.outfits.slice(), hunting: s.phase === "search", long: s.phase === "search" && s.watch ? long(s) : WATCH.ms[0], seed: s.seed, wide: s.wide, watch: s.watch, began: s.began, ends: s.ends, weeps: s.weeps, done: s.done.map(({ id, task, place, x, y, z }) => ({ id, task, place, x, y, z })), errand: seat && s.phase === "search" ? s.signs.filter(z => z.who === p && !z.lie).map(z => ({ task: z.task, step: z.step }))[0] || null : null, opened: s.opened.slice(), props: s.signs.filter(z => z.step > 0 && TASKS[z.task].prop).map(z => ({ id: z.id, prop: TASKS[z.task].prop, x: z.x, y: z.y, place: z.place })), asks: s.asks.map(a => a && Object.assign({}, a)), breaks: evil ? NIGHT.breaks[s.n] - s.broken : seat ? 0 : null,
       task: t ? { story: t.story, part: finished(t) ? 2 : t.list[t.at][1], left: t.list.length - t.at, waits: !finished(t) && !open(s, t), done: finished(t), carries: carrying(s, p) } : null,      // only one's own: how far the others are, one has to ask
       copyAs: seat ? copyAs(s, p) : null, sniff: seat && s.sniff && s.sniff.seat === p ? s.sniff.ms : seat ? 0 : null, fright: seat ? s.fright[p] : null, flinch: seat && s.flinch && s.flinch.seat === p ? s.flinch.until : 0, stoked: seat ? s.stoked[p] : true,
-      haunted: evil, ready: evil ? Object.assign({}, s.ready[p]) : null, lies: evil ? s.lies[p] : seat ? 0 : null, burnt: evil ? s.burnt : false,
-      choice: seat && gate ? s.choice[p] : null, bar: seat && s.phase === "fall" && s.fates[p] ? Object.assign({ fate: s.fates[p], trial: s.trial[p], fell: s.fell }, how(s, p)) : null,
+      haunted: evil, ready: evil ? Object.assign({}, s.ready[p]) : null, kin: evil && s.kin, lies: evil ? s.lies[p] : seat ? 0 : null, burnt: evil ? s.burnt : false,
+      choice: seat && gate ? s.choice[p] : null, bar: seat && s.phase === "fall" && s.how[p] ? { fate: s.fates[p], trial: s.trial[p], fell: s.fell, how: s.how[p], mate: ["late", "spotted", "tasks"].includes(s.how[p]) || !s.choice[p] || s.choice[p].seat < 0 ? null : s.choice[p].seat, trust: !!(s.choice[p] && s.choice[p].trust) } : null,      // only one's own
       result: s.result ? Object.assign({ wears: s.wears.slice(), ever: s.ever.slice(), fates: s.fates.slice(), story: s.story.map(x => Object.assign({}, x)) }, JSON.parse(JSON.stringify(s.result))) : null
     };
-  }
-  /* What somebody sees while the bar rises: home (both lift, and it opens), alone (lifted for a friend who lifted for another), empty (as before, but the own task is not finished), dropped (the friend's hands press down), out and stuck (converted, somebody living lifts: through the gap, or shut in as well), dead (converted, and nobody living lifts), run */
-  function how(s, p) {
-    const q = s.choice[p], lifts = q !== null && q >= 0, held = here(s).find(j => j !== p && !s.haunted[j] && s.choice[j] === p), is = (how, mate) => ({ how, mate: mate === undefined ? null : mate, gone: mate !== undefined && s.fates[mate] === "leaves" });      // mate: who stands at the bar with you; gone: they get out
-    if (s.haunted[p]) return held === undefined ? is("dead", lifts ? q : undefined) : is(finished(s.tasks[p]) ? "out" : "stuck", held); if (!lifts) return is("run"); return is(s.haunted[q] ? "dropped" : !finished(s.tasks[p]) ? "empty" : held === undefined ? "alone" : "home", q);
   }
   function actions(s, p) { return s.phase === "book" && Number.isInteger(p) && p >= 0 && p < s.n && !s.signed[p] ? [{ type: "sign" }] : []; }
 
@@ -315,11 +330,11 @@
       const all = a.length > 0 && a.every(i => world.pos[i] && world.pos[i].r && inside(world.pos[i], PLACE.doorstep)); mem.hold = all ? (mem.hold || 0) + dt : 0; return mem.hold >= HOLD_MS ? { type: "doorOpens" } : null;
     }
     if (s.phase === "home") { const all = a.length > 0 && a.every(i => inside(world.pos[i], PLACE.doorstep)); mem.home = all ? (mem.home || 0) + dt : 0; return mem.home > 1200 || world.t >= s.ends ? { type: "gather" } : null; }
-    if (s.phase === "bar") return world.t >= s.ends ? { type: "fall" } : null;
+    if (s.phase === "choice") return world.t >= s.ends ? { type: "fall" } : null;
     if (s.phase === "fall") {                                                     // whoever is alone with the ghost: any step, turn or tremble, and it has them
-      const age = world.t - s.fell - BAR.fall - BAR.grace, t = mem.trial || (mem.trial = {}); if (age >= 0) for (const i of a) if (s.trial[i] && age <= s.trial[i]) { const p = world.pos[i]; if (!p) return { type: "heard", target: i }; if (!t[i]) t[i] = { x: p.x, y: p.y, a: p.a }; else if (p.s || dist(p, t[i]) > 0.25 || Math.abs(Math.atan2(Math.sin(p.a - t[i].a), Math.cos(p.a - t[i].a))) > 0.3) return { type: "heard", target: i }; } return world.t >= s.ends ? { type: "dawn" } : null;
+      if (!mem.cried && world.t > s.fell + GATE.fall * 0.7) { mem.cried = true; if (s.how.includes("fooled")) return { type: "scream" }; } const age = world.t - s.fell - GATE.fall - GATE.grace, t = mem.trial || (mem.trial = {}); if (age >= 0) for (const i of a) if (s.trial[i] && age <= s.trial[i]) { const p = world.pos[i]; if (!p) return { type: "heard", target: i }; if (!t[i]) t[i] = { x: p.x, y: p.y, a: p.a }; else if (p.s || dist(p, t[i]) > 0.25 || Math.abs(Math.atan2(Math.sin(p.a - t[i].a), Math.cos(p.a - t[i].a))) > 0.3) return { type: "heard", target: i }; } return world.t >= s.ends ? { type: "dawn" } : null;
     }
-    if (s.phase !== "search") return null; if (world.t >= s.ends) return { type: "watch" };
+    if (s.phase !== "search") return null; if (world.t >= s.ends) return { type: "watch" }; if (s.kinAt && world.t > s.kinAt) return { type: "kin" }; wet(s, world);
     const h = mem.hunt, full = works(s, world, dt), told = judge(s, world, dt); if (h && h.verdict) { const v = h.verdict; h.verdict = null; if (s.sniff) return v; }
     if (told) return told; if (full) return { type: "mark", id: full.id }; if (h && !s.sniff && h.touch >= HUNT.touch) { h.touch = 0; return { type: "sniff", target: h.at }; }
     if (a.length && a.every(i => s.out[i])) { mem.black = (mem.black || 0) + dt; if (mem.black > NIGHT.dark) { mem.black = 0; return { type: "glow", target: a[Math.floor(world.t / dt) % a.length] }; } } else mem.black = 0;      // the last lantern is out: one glows again after a while
@@ -327,14 +342,25 @@
     if (mem.windAt && world.t > mem.windAt) { mem.blew = true; mem.windAt = Infinity; if (!s.sniff && s.ends - world.t > 20000) return { type: "wind" }; }
     return null;
   }
-  /* What phone p sees besides people. m: signs in somebody's light [id, whose, which errand, x, y, z, how far 0..1, 1 if the paint is wet, which step]; p: a light held out at somebody [at whom, how far 0..1: only ever at the ghost]; v: whose flame trembles because the ghost is near, among those one can see. A dead one's does not; k: wet footprints [x, y]; s: hidden things that could be broken, for the haunted only [x, y, z]. */
+  /* the first steps after a sabotage, kept for as long as they are wet */
+  function wet(s, world) {
+    const m = world.mem.wet || (world.mem.wet = {}); Object.keys(m).forEach(k => { if (!s.traces.some(q => q.id === +k)) delete m[k]; });
+    for (const c of s.traces) if (world.t < c.t + TRACE.walk + 1000) { const l = m[c.id] || (m[c.id] = []); for (const q of world.trail[c.seat] || []) if (q.t >= c.t && q.t < c.t + TRACE.walk && !l.some(z => z[2] >= q.t) && (!l.length || Math.hypot(q.x - l[l.length - 1][0], q.y - l[l.length - 1][1]) > 0.55)) l.push([q.x, q.y, q.t]); }
+  }
+  /* Whether phone p is told where somebody else stands. Not when they are far off in another part of the manor: it could be kept, and compared with footprints that are found later */
+  const shows = (s, world, p, q) => { const a = world.pos[p], b = world.pos[q]; return s.phase !== "search" || !a || !b || s.out[q] || dist(a, b) < 18 || regionOf(a) === regionOf(b); };
+  /* What phone p sees besides people. m: signs in somebody's light [id, whose, which errand, x, y, z, how far 0..1, 1 if the paint is wet, which step]; p: a light held out at somebody [at whom, how far 0..1: only ever at the ghost]; v: whose flame trembles because the ghost is near, among those one can see. A dead one's does not; k: wet footprints, one row [x, y] for each time; t: a thread or a bit of a headdress on the floor [id, x, y, what]; c: something has broken near by [x, y, when]. None of them says whose, and a phone gets them only near the place; s: hidden things that could be broken, for the haunted only [x, y, z]. */
   function extra(s, world, p) {
     const mem = world.mem, r2 = v => Math.round(v * 100) / 100, o = {}, me = world.pos[p] || null;
     if (s.phase === "search") {
       const m = (mem.seen || []).filter(z => s.signs.some(q => q.id === z.id) && (!me || dist(me, z) < NIGHT.sight)); if (m.length) o.m = m.map(z => [z.id, z.who, KINDS.indexOf(z.task), z.x, z.y, z.z, r2(verb(z) === "strike" ? z.hits / TASKS[z.task].n : Math.min(1, ((mem.work || {})[z.id] || 0) / NIGHT.work)), z.lie ? 1 : 0, z.step]);
       const on = (mem.aims || [])[p]; if (on != null) o.p = [on, on === "ghost" ? r2(Math.min(1, (mem.point || 0) / TURN.point)) : 0];
       if (world.g && me) { const v = here(s).filter(i => !s.haunted[i] && !s.out[i] && world.pos[i] && dist(world.pos[i], world.g) < HUNT.shiver && dist(world.pos[i], me) < NIGHT.sight); if (v.length) o.v = v; }
-      if (s.prints && s.prints.until > world.t) { const l = []; for (const q of world.trail[s.prints.seat] || []) if (q.t >= s.prints.t && q.t < s.prints.t + 7000 && (!l.length || Math.hypot(q.x - l[l.length - 1][0], q.y - l[l.length - 1][1]) > 0.55)) l.push([r2(q.x), r2(q.y)]); if (l.length) o.k = l; }
+      if (me) for (const c of s.traces) if (c.until > world.t) {
+        const l = ((mem.wet || {})[c.id] || []).filter(q => dist({ x: q[0], y: q[1] }, me) < TRACE.far && regionOf({ x: q[0], y: q[1] }) === regionOf(me)).map(q => [r2(q[0]), r2(q[1])]); if (l.length) (o.k = o.k || []).push(l);
+        if (c.what && dist(c, me) < TRACE.close && here(s).some(i => !s.out[i] && world.pos[i] && dist(world.pos[i], c) < NIGHT.light)) (o.t = o.t || []).push([c.id, c.x, c.y, c.what]);
+      }
+      if (me && s.crack && world.t - s.crack.t < TRACE.heard && dist(s.crack, me) < TRACE.hear) o.c = [s.crack.x, s.crack.y, s.crack.t];
       if (me && s.haunted[p] && s.broken < NIGHT.breaks[s.n]) { const l = s.signs.filter(z => z.who !== p && secret(s, z) && dist(me, z) < HARM.scent).map(z => [z.x, z.y, z.z]); if (l.length) o.s = l; }      // the haunted feel what lies hidden near them
     }
     return Object.keys(o).length ? o : null;
@@ -344,8 +370,8 @@
   function rehearse(s, rng) {
     const a = here(s), clock = s.clock + 1500 + Math.floor(rng() * 4000), step = (seat, action) => ({ seat, action: Object.assign({ clock }, action) }), on = lit(s), bad = s.haunted.indexOf(true), spot = q => range(s.n).map(i => ({ x: q.x + 0.2 * i, y: q.y, a: 0 }));
     if (s.phase === "book") return step(pick(a.filter(i => !s.signed[i]), rng), { type: "sign" }); if (s.phase === "tale") return step(null, { type: "told" }); if (s.phase === "gate") return step(null, { type: "doorOpens" }); if (s.phase === "home") return step(null, { type: "gather" });
-    if (s.phase === "bar") { const i = a.find(i => s.choice[i] === null); return i === undefined || clock >= s.ends ? step(null, { type: "fall" }) : step(i, { type: "lift", target: rng() < 0.2 ? -1 : pick(a.filter(j => j !== i).concat(a.length < 2 ? -1 : []), rng) }); }
-    if (s.phase === "fall") { const i = a.find(i => s.trial[i]); return i !== undefined && rng() < 0.4 ? step(null, { type: "heard", target: i }) : step(null, { type: "dawn" }); }
+    if (s.phase === "choice") { const i = a.find(i => !s.choice[i]); return i === undefined || clock >= s.ends ? step(null, { type: "fall" }) : step(i, { type: "choose", target: rng() < 0.2 ? -1 : pick(a.filter(j => j !== i).concat(a.length < 2 ? -1 : []), rng), trust: rng() < 0.6 }); }
+    if (s.phase === "fall") { const i = a.find(i => s.fates[i] === "ghost"); return i !== undefined && rng() < 0.4 ? step(null, { type: "heard", target: i }) : step(null, { type: "dawn" }); }
     if (clock >= s.ends) return step(null, { type: "watch" }); if (s.sniff) return step(null, rng() < 0.5 ? { type: "passed" } : { type: "taken", target: s.sniff.seat }); const dark = a.find(i => s.out[i]), k = rng(), slow = a.find(i => !s.far[i]); if (slow !== undefined && rng() < 0.2) return step(slow, { type: "far" });
     if (dark !== undefined && on.length && k < 0.4) return step(on[0], { type: "relight", target: dark, at: spot({ x: 0, y: 0 }) }); if (!on.length) return step(null, { type: "glow", target: dark });
     if (k < 0.5) { const q = on.filter(i => !s.haunted[i]); if (q.length) return step(null, { type: "sniff", target: pick(q, rng) }); } if (k < 0.56) return step(null, { type: "wind" });
@@ -363,6 +389,6 @@
       add(c.relit, 1, "Keeper of the flame", "Relit {n} lanterns"); add(c.signs, 2, "Knows the house", "Finished {n} signs"); add(c.harm, 2, "A straight face", "Did {n} things nobody should have seen");
       return out;
     },
-    where: { ms: 250, copy, tick, extra }, PLACE, PLACES, TASKS, KINDS, REGIONS, NIGHT, WATCH, BAR, LEVELS, HUNT, TURN, HARM, HELP, FLINCH, WIDE, STOKE, REACH, HOLD_MS, sees, turnTo, shown, verb, regionOf, fates, finished, rehearse
+    where: { ms: 250, copy, tick, extra, shows }, PLACE, PLACES, TASKS, KINDS, REGIONS, NIGHT, WATCH, GATE, ENDS, TRACE, KIN, LEVELS, HUNT, TURN, HARM, HELP, FLINCH, WIDE, STOKE, REACH, HOLD_MS, sees, turnTo, shown, verb, regionOf, outcome, finished, rehearse
   };
 });
