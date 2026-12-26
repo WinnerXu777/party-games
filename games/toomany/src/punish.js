@@ -130,7 +130,7 @@ export function createPunishment(g, id) {
     step() {
       if (quit) return false; const t = now(); if (frozen !== null) { let q = frozen; i = 0; while (i < parts.length - 1 && q >= parts[i].len) q -= parts[i++].len; s = q; } else {
         s = (t - began) / 1000; const p = parts[i]; if (s >= p.len) { if (p.dark && H.room && H.room.waiting && waited < 4000) { waited += 16; s = p.len - 0.01; } else { if (++i >= parts.length) { i--; return false; } began = t; s = 0; look = { x: 0, y: 0 }; set = null; LIGHT.dim.value = dim0; g.dark(false); pl = player(parts[i].cues); } } pl.step(s); }
-      theatre.W.what = ''; theatre.W.red = theatre.W.shake = 0; parts[i].step(s); const c = parts[i].cap(s); bill.say(c ? words(c) : ''); return true;
+      theatre.W.what = ''; theatre.W.red = theatre.W.shake = 0; parts[i].step(s); const c = parts[i].cap(s); bill.say(c ? words(c) : ''); bill.skip(known && (i || s > 2) ? [] : null, false); if (H.post.uDread) H.post.uDread.value = 0; return true;
     },
     skip() { if (known) quit = true; }, get known() { return known; }, freeze(k) { frozen = k; },
     /* the screen stays black; everything else is as it was */
