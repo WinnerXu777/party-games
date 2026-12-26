@@ -54,8 +54,8 @@
   /* A start of fright: whoever jumps or shakes the phone is heard, and the ghost comes to them at once. It is a trial, not a sentence: it still listens first, and whoever holds still is passed by. ms: how long it keeps looking for them; again: before the same person is heard again; near, speed: it begins closer than usual and runs */
   const FLINCH = { ms: 14000, again: 40000, near: 4, speed: 3.4 };
   /* After the film every lamp goes out, and each player wakes up somewhere else (tasks.js STARTS). least: how long the dark lasts; most: how long it waits for a phone that is still loading the rooms. Whoever is not ready by then wakes up in the courtyard.
-     hand: how long the page asks for a hand on a task before it is taken on. hear, tell: after so long without having found one, the thing can be heard, and the room is named */
-  const WAKE = { least: 6000, most: 25000, hand: 2000, near: 3.6, hear: 45000, heard: 14, tell: 90000, yard: [[-0.45, -9.2], [0.45, -9.2], [-1.3, -9.7], [1.3, -9.7], [-0.45, -10.2], [0.45, -10.2], [-2.1, -9.4], [2.1, -9.4]] };
+     again: how long a page that was loaded again waits for the room it was in. hand: how long the page asks for a hand on a task before it is taken on. hear, tell: after so long without having found one, the thing can be heard, and the room is named */
+  const WAKE = { least: 6000, most: 25000, again: 30000, hand: 2000, near: 3.6, hear: 45000, heard: 14, tell: 90000, yard: [[-0.45, -9.2], [0.45, -9.2], [-1.3, -9.7], [1.3, -9.7], [-0.45, -10.2], [0.45, -10.2], [-2.1, -9.4], [2.1, -9.4]] };
   /* The rooms beyond the courtyard. A phone says "far" once it has loaded them, and when all have, the way there opens for everybody at the same moment (s.wide). late: with less than this left before the bell nobody is sent there any more */
   const WIDE = { late: 110000 };
   const REACH = 2.0, HOLD_MS = 2600;
