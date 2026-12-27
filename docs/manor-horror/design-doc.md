@@ -25,6 +25,7 @@ The short version, and where the full design lives. Each fact is written in one 
 | What the 3D scenes can and cannot do | [scenes.md](scenes.md) |
 | Ideas kept for a computer version | [computer-version.md](computer-version.md) |
 | The next game, Two Houses 阴阳宅 | [two-houses.md](two-houses.md), [review-of-gemini-two-houses.md](review-of-gemini-two-houses.md) |
+| Outside the house: a small town with a canal, later a graveyard. **A proposal,** nobody has picked it yet | `town.md` on `round-eleven-town`. The idea comes from "New places" in `small-plots.md` on `claude/project-thread-3jqf7m` |
 
 How rooms are made to look real: `experiments/manor-stage-3d/ROOMS.md` and `MATERIALS.md` on branch `ag/round-eleven-manor-look`. How the people are made: `docs/manor-horror/characters.md` on `ag/round-eleven-characters`.
 
