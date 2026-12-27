@@ -43,6 +43,19 @@ If the page belongs to somebody else, write the change under "Asks" in their row
 
 The claim counts once it is pushed. Never force-push.
 
+## Save tokens: build in a fresh session
+
+For work that builds things, above all models. Caleb agreed to this on 27 December 2026.
+
+1. **Start the building in a fresh session.** A long conversation is read again at every step, and that costs.
+2. **Read one short how-to page and only the code nearest to your piece**, not old threads. For city pieces the page is `experiments/city-pieces/kit/README.md` on `round-eleven-city-pieces`. For other work, the files above still come first.
+3. **Make similar pieces together**, with one script for all their versions.
+4. **Check with a few small pictures**, not many large ones.
+5. **At the end of a batch**, add to the how-to page what cost time, so that it does not again, and report the real cost per piece. If there is no page yet, write one.
+6. **Pick the model for the work** (Claude threads): Sonnet at lower effort for easier tasks, Opus at high effort for demanding work. A model or effort Caleb names wins.
+
+Measured once, by our own estimates at list prices: about $7 for the sample house in a long conversation, about $4 for six pieces in a fresh one. The sample also had to work out the method, so not all of the difference comes from the fresh session.
+
 ## While you work
 
 - Branch off `round-eleven-manor-horror`: `ag/round-eleven-<topic>` for Antigravity, `round-eleven-<topic>` for everyone else. Older branches keep their names, and some cloud threads' branches also start with `ag/`, so the name does not say who owns a branch. `under_implementation.md` does.
