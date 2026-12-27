@@ -71,7 +71,7 @@ A night takes 12 to 14 minutes of searching, and errands lie at most 25 seconds 
 
 ## In which order
 
-1. **Reference pictures** by Antigravity, 60 in six batches: [antigravity-task-list-seven.md](antigravity-task-list-seven.md). The first batch is the set of pieces.
+1. **Reference pictures** by Antigravity, 60 in six batches: [antigravity-task-list-seven.md](antigravity-task-list-seven.md). The first ten are there and accepted: [review-of-antigravity-round-seven.md](review-of-antigravity-round-seven.md). The first batch is the set of pieces.
 2. **A test in grey blocks,** on a branch of its own with a copy of the loader: the manor's main gate opens onto Main Street and Canal Street, without any detail. The four changes above are built there. Walk it on a real phone, measure, throw the manor out and bring it back. If that fails, the plan changes before anything is modelled.
 3. **The set of pieces,** then Canal Street in full. From then on the game has a town.
 4. The temple, then the exam ground. With three quarters there are three different city nights.
