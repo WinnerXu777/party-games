@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { LIGHT, clamp, lerp } from './house.js';
 import { standIn } from './actors.js';
+import { dead } from './dead.js';
 
 const AT = new THREE.Vector3(0, 0, 900), PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wob = (t, k) => Math.sin(t * 41 + k * 9) * 0.6 + Math.sin(t * 67 + k * 5) * 0.4;
 const SILK = ['#1f2e17', '#2e1a34', '#34120f', '#1b2432', '#33120f', '#1c2a16', '#2a1a30'];
@@ -18,7 +19,7 @@ export function createCloset(things) {
   let type = '', kind = '', step = () => {}, shut = () => {}, wood = null, who = null, robes = [], room = null, dim = null; const eye = V(0, 0, 0), look = new THREE.Quaternion(), eul = new THREE.Euler(0, 0, 0, 'YXZ'), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
   sc.onBeforeRender = r => { if (type !== 'hole') r.clearDepth(); };
   /* a figure, or only its robe. They share all shapes and pictures with the Stand-In of the game, and throw no shadow, so they do without a shadow map of their own */
-  const body = async only => { const A = await standIn(), g = new THREE.Group(); A.shade.off(); A.shade.u.tShadow.value = none; g.add(A.root); if (only) for (const l of [A.body.near, A.body.far, A.body.dark]) for (const [n, m] of Object.entries(l)) if (n !== 'robe' && !(only === 'back' && n === 'under')) m.material = nil; A.body.apart(0); g.visible = false; set.add(g); return { g, A }; };
+  const body = async only => { const A = await standIn(), g = new THREE.Group(); if (!only) await dead(A.body); A.shade.off(); A.shade.u.tShadow.value = none; g.add(A.root); if (only) for (const l of [A.body.near, A.body.far, A.body.dark]) for (const [n, m] of Object.entries(l)) if (n !== 'robe' && !(only === 'back' && n === 'under')) m.material = nil; A.body.apart(0); g.visible = false; set.add(g); return { g, A }; };
   const nil = new THREE.MeshBasicMaterial({ visible: false });
   const ready = (async () => {
     who = await body(); robes = await Promise.all(SILK.map(() => body('robe'))); robes.forEach((r, i) => { const u = r.A.M.robe.uniforms; u.uColor.value.set(SILK[i]); u.uTrim.value.set(SILK[i]).lerp(new THREE.Color('#6a5636'), 0.22); u.uInner.value.set(SILK[i]).multiplyScalar(0.4); u.uCold.value = 0; u.uSheen.value = 0.75; u.uRough.value = 0.62; });
@@ -62,11 +63,11 @@ export function createCloset(things) {
   const KINDS = {
     nothing: () => 1.7,
     /* it stands with its back to you, and begins to turn its head */
-    back(s) { const out = ss(2.35, 2.6, s); show(s < 2.7 ? 'far' : '', { back: true, nod: 0.12, turn: -0.95 * ss(1.35, 2.5, s), roll: 0.10 * ss(1.35, 2.5, s) }); return (0.60 + 0.04 * wob(s * 0.3, 1)) * (1 - out); },
+    back(s) { const out = ss(2.35, 2.6, s); show(s < 2.7 ? 'far' : '', { back: true, nod: 0.12, turn: -0.95 * ss(1.35, 2.5, s), roll: 0.10 * ss(1.35, 2.5, s) }); return (1.45 + 0.08 * wob(s * 0.3, 1)) * (1 - out); },
     /* it is there. Your light goes down for a moment, and it is not */
-    gone(s) { const dip = ss(1.15, 1.45, s) * (1 - ss(1.75, 2.0, s)); show(s < 1.6 ? 'far' : '', { nod: 0.22, roll: 0.20 }); return 0.55 * (1 - 0.985 * dip); },
+    gone(s) { const dip = ss(1.15, 1.45, s) * (1 - ss(1.75, 2.0, s)); show(s < 1.6 ? 'far' : '', { nod: 0.22, roll: 0.20 }); return 1.0 * (1 - 0.985 * dip); },
     /* the same, but it is not gone */
-    who(s) { const d1 = ss(0.85, 1.05, s) * (1 - ss(1.20, 1.40, s)), d2 = ss(1.80, 1.95, s), up = s >= HIT.who; if (up) show('face', face(s - HIT.who)); else if (s < 1.12) show('far', { nod: 0.42, roll: -0.12 }); else show('near', { nod: -0.05, roll: 0.42 * ss(1.35, 1.8, s) }); return up ? -1 : 0.52 * (1 - 0.98 * d1) * (1 - d2); },
+    who(s) { const d1 = ss(0.85, 1.05, s) * (1 - ss(1.20, 1.40, s)), d2 = ss(1.80, 1.95, s), up = s >= HIT.who; if (up) show('face', face(s - HIT.who)); else if (s < 1.12) show('far', { nod: 0.42, roll: -0.12 }); else show('near', { nod: -0.05, roll: 0.42 * ss(1.35, 1.8, s) }); return up ? -1 : 0.92 * (1 - 0.98 * d1) * (1 - d2); },
     behind: s => 1.7 - 1.7 * ss(1.25, 1.5, s), splinters: () => 1.3
   };
   const face = t => ({ d: 0.50 - 0.07 * ss(0, 0.5, t), x: 0.004 * wob(t, 1), y: 0.004 * wob(t, 2), wail: ss(0, 0.22, t), tear: 0.8 * clamp((t - 0.15) / 0.6, 0, 1), roll: 0.22 * (1 - ss(0, 0.3, t)) + 0.02 * wob(t, 3), nod: 0.04 });

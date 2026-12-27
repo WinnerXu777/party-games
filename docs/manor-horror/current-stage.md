@@ -131,6 +131,13 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- **27 December 2026, "Make the game more scary", `claude/project-thread-7sva6r`: a new look for the ghost, and new catches.** Winner: all scares look naive, "even the ghost itself is not that scary and the ending not scary enough".
+  - **The Stand-In** (`src/dead.js`, new): takes Caleb's finished figure and changes its materials; `actors.js`, `people.js`, `caught.js` and `people/v2/` are untouched. Dead skin (`img/dead-*.webp`, painted over Caleb's sheets by `art/dead.py`), two holes torn into the skin with wet eyes behind them that follow the camera, wet locks over the face, a dark robe. To go back: `raiseDead(...)` in `main.js` and `dead(...)` in `closet.js` and `punish.js`.
+  - **The catch** (`src/taken.js`, new) replaces `createCatch`: `behind`, `nearer`, `friend`. A long quiet, one shock of 0.6 s, then black. As before it says nothing about what caught you. The buttons are hidden while it runs.
+  - **The test at the gate:** nobody sees it walk. The light dips every 1.4 s, and it stands somewhere else; it ends in front of you. The shock for whoever moves is the new one. Rules and lengths are unchanged.
+  - **The six punishments:** the new figure, more light on it, and it lunges in the last second. The paper face has no drawn brows and cheeks any more: split bamboo, damp, running ink.
+  - **`img/face-scare.webp`, `img/face-calm.webp`** are pictures of the new figure: end of the opening, front row, mirror. The colour filter `scared()` in `theatre.js` is gone.
+  - Tested: test-engine, haunts, tasks, words, punish, gesture, test-where; pictures of every catch, all six punishments, the closets, the gate test, the end of the opening. **Not tested:** a real phone, sideways, by ear, the soft setting. The bundle is not built.
 - **27 December 2026, "Make the game more scary", `claude/project-thread-7sva6r`: looking into closets, made new.** Winner: the head behind the robes looked "childish and cartoon-like".
   - **Inside a closet** (`src/closet.js`, new): the flat drawn face, head, hand, eyes, moth and red shoes are gone. You stand in a real space by your own lantern: the robes are the Stand-In's robe in other colours, the boards are scanned wood, whoever is in there is the Stand-In itself. Finds: `nothing`, `back`, `gone`, `who` (shock), `behind` (the closet is empty; you turn round, and it is there; shock). The hole in the wall looks into the real living room.
   - **Rarer:** about two closets in three are empty, nothing comes twice in a night to the same player, two minutes at least between shocks (`INSIDE`, `LOUD_GAP` in `scares.js`).

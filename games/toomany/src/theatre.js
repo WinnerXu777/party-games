@@ -57,24 +57,12 @@ const FACE = `varying vec2 vUv; uniform sampler2D tBase; uniform vec2 uView, uSh
 const SCARE = `varying vec2 vUv; uniform sampler2D tFace; uniform vec2 uView, uAt; uniform float uW;
   void main(){ vec2 pg = vec2(${PAGE.w}.0, ${PAGE.h}.0), p = (vec2(vUv.x, 1.0 - vUv.y) - 0.5) * uView / max(uView.x / pg.x, uView.y / pg.y) + 0.5 * pg - uAt; p = mat2(cos(0.1), -sin(0.1), sin(0.1), cos(0.1)) * p;
     vec2 q = vec2(p.x / uW + 0.5, (p.y + uW * 0.56) / (uW * 1.25)); vec4 t = q == clamp(q, 0.0, 1.0) ? texture2D(tFace, vec2(q.x, 1.0 - q.y)) : vec4(0.0); gl_FragColor = vec4(mix(vec3(0.031, 0.008, 0.012), t.rgb, t.a), 1.0); }`;
-/* the face as it is seen in that moment: harder, darker and redder than the picture */
-function scared(im) {
-  const c = document.createElement('canvas'), w = c.width = im.naturalWidth || im.width, h = c.height = im.naturalHeight || im.height, x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, w, h), p = d.data, cs = Math.cos(-28 * Math.PI / 180), sn = Math.sin(-28 * Math.PI / 180), s = 1.5, k = 0.5, u = v => Math.min(1, Math.max(0, v));
-  for (let i = 0; i < p.length; i += 4) {
-    let [r, g, b] = [p[i], p[i + 1], p[i + 2]].map(v => u((v / 255 - 0.5) * 1.7 + 0.5) * 0.62);
-    [r, g, b] = [(0.393 + 0.607 * k) * r + 0.769 * (1 - k) * g + 0.189 * (1 - k) * b, 0.349 * (1 - k) * r + (0.686 + 0.314 * k) * g + 0.168 * (1 - k) * b, 0.272 * (1 - k) * r + 0.534 * (1 - k) * g + (0.131 + 0.869 * k) * b].map(u);
-    [r, g, b] = [(0.213 + cs * 0.787 - sn * 0.213) * r + (0.715 - cs * 0.715 - sn * 0.715) * g + (0.072 - cs * 0.072 + sn * 0.928) * b, (0.213 - cs * 0.213 + sn * 0.143) * r + (0.715 + cs * 0.285 + sn * 0.140) * g + (0.072 - cs * 0.072 - sn * 0.283) * b, (0.213 - cs * 0.213 - sn * 0.787) * r + (0.715 - cs * 0.715 + sn * 0.715) * g + (0.072 + cs * 0.928 + sn * 0.072) * b].map(u);
-    [r, g, b] = [(0.213 + 0.787 * s) * r + (0.715 - 0.715 * s) * g + (0.072 - 0.072 * s) * b, (0.213 - 0.213 * s) * r + (0.715 + 0.285 * s) * g + (0.072 - 0.072 * s) * b, (0.213 - 0.213 * s) * r + (0.715 - 0.715 * s) * g + (0.072 + 0.928 * s) * b].map(u);
-    p[i] = r * 255; p[i + 1] = g * 255; p[i + 2] = b * 255;
-  }
-  x.putImageData(d, 0, 0); return c;
-}
 
 /* H: the house. sheet: makes the material of the cloth while it is not lit (cast.js cloth). scare: the picture of the open-eyed face. */
 export function createTheatre(H, { sheet, scare }) {
   const dpr = H.renderer.getPixelRatio(), K = clamp(Math.min(innerWidth, innerHeight * 0.75) * dpr * 0.9 / CW, 0.6, 1), page = () => { const c = document.createElement('canvas'); c.width = Math.round(CW * K); c.height = Math.round(CH * K); const x = c.getContext('2d'); x.scale(K, K); return x; };
   const tex = (c, o) => Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.NoColorSpace, wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping }, o), live = c => tex(c, { premultiplyAlpha: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  const pup = page(), top = page(), tPup = live(pup.canvas), tOver = live(top.canvas), tBase = tex(weave()); let face = scare ? tex(scared(scare)) : null, topDirty = true;
+  const pup = page(), top = page(), tPup = live(pup.canvas), tOver = live(top.canvas), tBase = tex(weave()); let face = scare ? tex(scare) : null, topDirty = true;
   const mat = (fragmentShader, uniforms, blend) => new THREE.ShaderMaterial(Object.assign({ vertexShader: FULL, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false }, blend || {}));
   const mul = { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor };
   const M = {
@@ -104,7 +92,7 @@ export function createTheatre(H, { sheet, scare }) {
       pup.clearRect(0, 0, CW, CH); if (a.draw) { pup.save(); a.draw(pup); pup.restore(); } tPup.needsUpdate = true; if (a.over || topDirty) { top.clearRect(0, 0, CW, CH); topDirty = !!a.over; if (a.over) { top.save(); a.over(top); top.restore(); } tOver.needsUpdate = true; }
     },
     push(p, m, lit, zoom, x, y) { W.what = 'face'; W.red = 0; const u = M.face.uniforms; u.uPush.value = p; u.uMouth.value = m; u.uLit.value = lit; u.uZoom.value = zoom; u.uShake.value.set(x, y); },
-    scare(q, t) { W.what = 'scare'; W.red = 0; const u = M.scare.uniforms; u.uW.value = PAGE.w * (2 + q * 0.7); u.uAt.value.set(PAGE.w / 2 + 22 * Math.sin(t * 130), 640); }, setScare(im) { if (face) face.dispose(); face = tex(scared(im)); M.scare.uniforms.tFace.value = face; },
+    scare(q, t) { W.what = 'scare'; W.red = 0; const u = M.scare.uniforms; u.uW.value = PAGE.w * (2 + q * 0.7); u.uAt.value.set(PAGE.w / 2 + 22 * Math.sin(t * 130), 640); }, setScare(im) { if (face) face.dispose(); face = tex(im); M.scare.uniforms.tFace.value = face; },
     /* closer to the cloth, or shaken, without moving the head: called after the camera has been placed */
     lens(camera, px = 0) { if (W.zoom === 1 && !px) return; camera.updateMatrixWorld(true); const p = v3.copy(mid).project(camera), z = W.zoom, m = new THREE.Matrix4().set(z, 0, 0, p.x * (1 - z) + 2 * px / PAGE.w, 0, z, 0, p.y * (1 - z), 0, 0, 1, 0, 0, 0, 0, 1); camera.projectionMatrix.premultiply(m); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }
   };
