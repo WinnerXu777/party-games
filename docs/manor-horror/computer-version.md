@@ -2,7 +2,9 @@
 
 Caleb's wish (25 December 2026): the phone game comes first. Whatever is too heavy for a phone is kept here, for a later version on a computer with one open house, where everything can be touched and there are more ways to sabotage.
 
-Nothing on this page is being built. When an idea turns out too big for the phone game, it moves here instead of being dropped.
+**Since 27 December the city is the exception: it is made for a computer first,** very realistic, and the phone gets a lighter copy (Caleb). See [town-pieces.md](town-pieces.md#made-for-a-computer-the-phone-gets-a-copy). The game in the manor stays a phone game first.
+
+The rest of this page is not being built. When an idea turns out too big for the phone game, it moves here instead of being dropped.
 
 ## What stays the same in both versions
 

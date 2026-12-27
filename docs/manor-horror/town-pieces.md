@@ -1,6 +1,6 @@
 # The pieces the city is put together from
 
-**Decided by Caleb, 27 December 2026.** Nothing is modelled yet. The city itself: [town.md](town.md).
+**Decided by Caleb, 27 December 2026.** One sample house is modelled at the new quality, the set is not begun. The city itself: [town.md](town.md).
 
 - *"We can modularize the building blocks of our city ... We build the building blocks first, and later on when we want to expand the city, we can just construct them together."* The manor was made house by house, and much of that work was done several times over.
 - *"When we are building the building blocks, the atomic level of the walls, the streets, etc., we need also respect this variety, so that our city will not look monotonic."*
@@ -10,7 +10,9 @@
 
 - *"One Too Many is part of my plan. After we have constructed the entire town, city, or the endless map, we can explore and unlock additional playable modes. So do not be confined when constructing the model to only fit it for a scary game ... add variety to it, not just the scary part. The scary part is very needed to be retained, but we need additional to that."*
 
-So: **every piece is modelled once, in several versions, and a house is a list of pieces.** The versions run along two lines, from rich to poor and from newer to older. **The pieces themselves are neutral: an ordinary, believable city. What makes it cheerful or frightening is put on top.**
+- *"It is okay, if phone too constraint we build for computer in phase two, then downgrade for phone ... keep in mind we need to ensure quality very realistic and high if we allow computer play."*
+
+So: **every piece is modelled once, in several versions, and a house is a list of pieces.** The versions run along two lines, from rich to poor and from newer to older. **The pieces themselves are neutral: an ordinary, believable city. What makes it cheerful or frightening is put on top. **They are made for a computer first, and the phone gets a lighter copy of the same piece**: [how](#made-for-a-computer-the-phone-gets-a-copy).
 
 ## How pieces fit together
 
@@ -26,7 +28,7 @@ So: **every piece is modelled once, in several versions, and a house is a list o
 
 The sizes on the [map of Canal Street](pictures/canal-map.png) already fit. All pieces stand on the ground at height 0, and their middle line is the outer face of the wall.
 
-The sizes are fixed when the test in grey blocks has been walked on a real phone.
+The sizes are fixed: Caleb walked the test in grey blocks on an iPhone on 27 December, and it held.
 
 ## Neutral pieces, and moods on top
 
@@ -88,9 +90,9 @@ Shared by all: quay, stone bridge, plank bridge, quarter gate, water stairs, boa
 
 Caleb asked on 27 December to look for good free models first. Another thread searched the web pages; nothing was downloaded, and nobody has looked at the models yet.
 
-- **Every building piece must still be made:** walls, doors, windows, roofs, streets, bridges, boat. No free set was found that fits this grid, a Chinese town of 1910 and a phone.
-- **Free from Poly Haven (CC0, may lie in a public repo):** jars, flower pots, baskets, bench and stools, buckets, crates, weeds, and Chinese furniture for the rooms. Some have to lose most of their triangles first, and each brings a picture of its own, which counts against the 8 layers of a quarter.
-- **Also CC0 there:** scans of roof tiles, brick, cobbles, thatch and bamboo. The scans of the manor come first.
+- **Every building piece must still be made:** walls, doors, windows, roofs, streets, bridges, boat. No free set was found that fits this grid and a Chinese town of 1910. Making for a computer does not change that: what ruled the others out was their licence or their style, not only their weight.
+- **Free from Poly Haven (CC0, may lie in a public repo):** jars, flower pots, baskets, bench and stools, buckets, crates, weeds, and Chinese furniture for the rooms. On a computer they are used as they are, the heavy baskets too. Only the phone's copies have to lose triangles, and share one picture there.
+- **Also CC0 there:** scans of roof tiles, brick, cobbles, thatch and bamboo. For a computer they are taken at 2K to 4K, with their height and roughness. The best ones found so far: `white_rough_plaster`, `worn_brick_wall`, `rough_wood`, `wood_trunk_wall`, `rock_08`, `rock_surface`, `brown_mud_rocks_01`.
 - Not found free: awning, laundry pole, hanging signs, food stall, bird cage, hand cart, rickshaw, and everything for mourning.
 
 ## Who lives where
@@ -129,10 +131,30 @@ The last rule is the one to test. The moonlight of the manor is worked out befor
 
 What an endless city would still need: a reason to go on, tasks that can stand anywhere, and a way for friends to find each other again.
 
-## What it saves, and what it costs a phone
+## Made for a computer, the phone gets a copy
 
-- **Work:** a new quarter is a plan in numbers, like `experiments/manor-stage-3d/city-test/map.js` on `round-eleven-city-test`, where Canal Street is one page. Only its two or three special things are new models.
-- **Download and memory:** the phone gets each piece once. A piece has at most 1,500 triangles, and a quarter stays within 300,000.
-- **Pictures:** the pieces use the scans of the manor. At most 8 new layers for a quarter, as decided in [town.md](town.md).
+**Nothing is modelled twice.** Each piece has one master at full detail, made by a script. Lighter copies come out of the same script or are reduced from it by a program.
+
+| | Master | Near, on a computer (up to 8 m) | Further away on a computer | Phone |
+| --- | --- | --- | --- | --- |
+| One piece of wall, 2 m, with door or window | no limit | up to 60,000 triangles | about 8,000 | 1,500 |
+| Roof, for each square metre | every tile a shape of its own | the same, one tile drawn many times | one bar for a row of tiles | flat, with a scan |
+| Paving, for each square metre | every slab cut and worn | about 6,000 | 600 | 2, with a scan |
+| Scan, points in a metre | 1,000 | 500 to 1,000, with roughness and depth | the same picture, smaller | 250, colour and depth only |
+| Shade in corners | worked out once for the shape, never for a place or an hour | the same | the same | the same, in the points |
+
+| One quarter | Computer (aims) | Phone (as before) |
+| --- | --- | --- |
+| Triangles in one picture | 5 million | 300,000 for the whole quarter |
+| Pictures on the graphics chip | 1.5 GB | at most 8 new layers |
+| Download | 150 MB, each piece once | 12 MB |
+| Light | sun or moon with moving shadows, every lantern lights the street, wet ground mirrors | one shade of the moon, lanterns without shadow |
+
+The numbers for a computer are aims taken from the sample below. **They have not been measured on a real computer yet.** A plain laptop without a graphics card gets the further-away copies nearer by.
+
+- **What is the same on both:** sizes, joints, where one can walk and hide, and which version stands where. So a phone and a computer can be in the same night.
+- **What a phone loses:** single tiles and boards become a picture on a flat shape. The outline of the roof stays.
+- **The test in grey blocks stays the measure for the phone.** Its frame rate no longer holds anything up.
+- **Work:** a new quarter is still a plan in numbers, like `experiments/manor-stage-3d/city-test/map.js` on `round-eleven-city-test`. Only its two or three special things are new models.
 
 Reference pictures: batch 7 (the versions) and batch 8 (the everyday city) of [antigravity-task-list-seven.md](antigravity-task-list-seven.md#batch-7-the-versions-of-the-pieces). Shut houses A and B (pictures 04 and 05) are the middle kind, old.

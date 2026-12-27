@@ -37,6 +37,8 @@ The fears are ideas. A quarter needs about three rooms to walk into and one outd
 
 ## Why a phone can carry this
 
+**Changed on 27 December: the city is made for a computer first** (Caleb), very realistic, and the phone gets a lighter copy of the same pieces. The numbers here are therefore the limits of the copy, not of the city: [town-pieces.md](town-pieces.md#made-for-a-computer-the-phone-gets-a-copy).
+
 Checked on 27 December against the newest game (`claude/project-thread-hbl56k`, 7889674), on a simulated phone with `tools/toomany-memory.js` and a private copy of the loader. **Not on a real phone.**
 
 | All rooms of the manor loaded | Today | With far rooms thrown out |
@@ -72,7 +74,9 @@ A night takes 12 to 14 minutes of searching, and errands lie at most 25 seconds 
 - Out and back twice: every part of the manor came back byte for byte the same. The courtyard and the garden were back in 2.4 seconds, before the gate they lie behind, and the other rooms one after the other.
 - Canal Street is as heavy as the finished one may be, 294,000 triangles and 7 MB, and is made from numbers in a tenth of a second. The shade of the moon is worked out on the phone.
 - **A finding for the gate:** the manor's red gate has a garden in front of it and no wall. The street wall and the gatehouse therefore stand 6 m in front of it, at y -18.
-- **Not known until it is walked on a real phone:** how smoothly it runs, how long reading takes there, whether the page survives, and whether the streets are fun. The download of a quarter is not tested.
+- **Walked by Caleb on an iPhone** (iOS 18.7), 27 December: the page was not closed, and the manor went and came back. The courtyard was back in 1.0 second and everything in 1.9.
+- Pictures a second there, usual and worst: Main Street 30 and 29, Canal Street 29 and 27, manor 28 and 13, north alley 27 and 10. The two dips came from unpacking a room in the middle of a picture. Unpacking now runs beside the drawing (fixed, not yet walked again). Why it stays at 30 is not known; the phone's Low Power Mode would do that.
+- Not tested: the download of a quarter.
 
 ## What keeps the work small
 
@@ -84,10 +88,11 @@ A night takes 12 to 14 minutes of searching, and errands lie at most 25 seconds 
 ## In which order
 
 1. **Reference pictures** by Antigravity, 78 in eight batches: [antigravity-task-list-seven.md](antigravity-task-list-seven.md). The first ten are there and accepted: [review-of-antigravity-round-seven.md](review-of-antigravity-round-seven.md). The first batch is the set of pieces.
-2. **A test in grey blocks,** on a branch of its own with a copy of the loader: the manor's main gate opens onto Main Street and Canal Street, without any detail. The four changes above are built there. Walk it on a real phone, measure, throw the manor out and bring it back. If that fails, the plan changes before anything is modelled.
-3. **The set of pieces** in its versions ([town-pieces.md](town-pieces.md)), then Canal Street in full. From then on the game has a town.
-4. The temple, then the exam ground. With three quarters there are three different city nights.
-5. Graveyard, market, harbour, court, back lanes. Each goes into the game by itself, the others stay behind locked gates.
+2. **A test in grey blocks,** on a branch of its own with a copy of the loader: the manor's main gate opens onto Main Street and Canal Street, without any detail. The four changes above are built there. Walk it on a real phone, measure, throw the manor out and bring it back. **Done, it holds.**
+3. **One sample at full quality for a computer:** a house front with its piece of street, by day, evening and night. Caleb judges whether it is real enough before the set is made.
+4. **The set of pieces** in its versions ([town-pieces.md](town-pieces.md)), then Canal Street in full. From then on the game has a town.
+5. The temple, then the exam ground. With three quarters there are three different city nights.
+6. Graveyard, market, harbour, court, back lanes. Each goes into the game by itself, the others stay behind locked gates.
 
 ## Decided
 
