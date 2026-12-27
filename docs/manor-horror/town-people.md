@@ -63,16 +63,18 @@
 
 ## Limits
 
+**For a computer first, then a lighter copy for phones** (Winner, 27 December), as with the [houses](town-pieces.md#made-for-a-computer-the-phone-gets-a-copy). People are made and judged at full quality on a computer. The phone's copy is made from the finished people by script: fewer triangles, smaller pictures, fewer people in sight. Nobody is left out or made simpler for the phone's sake.
+
 Measured on the four samples. **Not tried on a real computer or phone:** the machine here has no graphics card.
 
-| | Near | From 8 m | From 25 m, and phones |
+| | Computer, near | Computer, from 8 m | Computer, from 25 m; the base for the phone's copy, later |
 | --- | --- | --- | --- |
 | Triangles for one person | 37,000 to 56,000 | 6,000 (about 1 cm off the full shape) | 1,500 (about 3 cm off) |
 | State | done | the reduction was tried in numbers, not built or looked at | the same |
 
 - Download for a kind: 5 to 8 MB with its pictures. Ten kinds are about 60 MB, over a third of the aim for a quarter on a computer. **Batch 1 should halve it** by storing fewer moments and packing them like the houses.
 - On the graphics chip: 5 to 8 MB for the movement of a kind, and its pictures.
-- An aim, not measured: 60 people in sight on a computer, 12 on a phone.
+- An aim, not measured: 60 people in sight on a computer. For the phone, later: about 12.
 
 ## What is not good yet
 
