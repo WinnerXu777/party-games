@@ -246,7 +246,7 @@ test("two lanterns held out at the ghost for four seconds, one is enough with tw
   const t0 = w.t; let a = null; for (; !a && w.t < t0 + 8000; w.t += 250) { w.g = { x: 0, y: -3.5, a: 0 }; w.mem.hunt = null; hold(w.g); const b = E.where.tick(g.s, w, 250); if (b && b.type === "send") a = b; } assert(a, "it goes"); assert(w.t - t0 >= TURN.point - 250 && w.t - t0 < TURN.point + 1000);
 });
 test("scares: the same house for every phone, another one every night, nothing loud too often, and soft leaves the shocks out", () => {
-  assert.deepEqual(S.tonight(5, 3), S.tonight(5, 3)); const sets = new Set([...Array(40).keys()].map(i => S.tonight(i, 3).map(d => d.id || d).join())); assert(sets.size > 35, "nights that look alike: " + sets.size); const loud = ["head", "hand", "face"], seen = {};
-  for (let i = 0; i < 4000; i++) { const k = S.inside(i, "chestE", 0, {}); seen[k] = (seen[k] || 0) + 1; assert(!loud.includes(S.inside(i, "chestE", 0, { quiet: true }))); } const sum = loud.reduce((a, k) => a + (seen[k] || 0), 0) / 4000; assert(sum > 0.12 && sum < 0.3, "loud " + sum); assert.equal(Object.keys(seen).length, Object.keys(S.INSIDE).length); assert(seen.nothing > 1000);
+  assert.deepEqual(S.tonight(5, 3), S.tonight(5, 3)); const sets = new Set([...Array(40).keys()].map(i => S.tonight(i, 3).map(d => d.id || d).join())); assert(sets.size > 35, "nights that look alike: " + sets.size); const loud = ["who", "behind"], seen = {};
+  for (let i = 0; i < 4000; i++) { const k = S.inside(i, "chestE", 0, {}); seen[k] = (seen[k] || 0) + 1; assert(!loud.includes(S.inside(i, "chestE", 0, { quiet: true }))); } const sum = loud.reduce((a, k) => a + (seen[k] || 0), 0) / 4000; assert(sum > 0.08 && sum < 0.2, "loud " + sum); assert.equal(Object.keys(seen).length, Object.keys(S.INSIDE).length); assert(seen.nothing > 2400);
 });
 console.log(n + " tests passed");
