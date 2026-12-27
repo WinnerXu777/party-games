@@ -1,6 +1,6 @@
 # Town reference pictures (Round seven)
 
-Next: 11 (`canal_above`). Image quota: active. Originals uploaded to Google Drive `partgameassets/town/`.
+Next: 12 (`inn_front`). Image quota back: 2026-12-27 09:11 UTC (01:11 PST). Originals for 01–11 uploaded to Google Drive `partgameassets/town/`.
 
 | # | File | Status | Differences from task list |
 | --- | --- | --- | --- |
@@ -14,3 +14,4 @@ Next: 11 (`canal_above`). Image quota: active. Originals uploaded to Google Driv
 | 08 | `08_stone_bridge.jpg` | good | Matches spec (7 steps each side); thin ground baseline beneath each view. |
 | 09 | `09_quay_and_boat.jpg` | good | Matches spec (8 steps, 1 mooring ring, flat-bottomed boat with black woven-bamboo cover, oar, folded straw mat). |
 | 10 | `10_city_gate.jpg` | good | Iron-studded doors stand ~1 m open rather than a hand's width; thin ground baseline beneath each view. |
+| 11 | `11_canal_above.jpg` | good | Matches `canal-map.png` landmark order; roofs of pawnshop, inn, paper shop and dye shed are cut away; two south-bank shut houses are stacked front-to-back instead of side-by-side; dye shed is on the east side of the yard rather than the south back wall. |
