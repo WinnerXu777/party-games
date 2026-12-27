@@ -25,7 +25,7 @@ The short version, and where the full design lives. Each fact is written in one 
 | What the 3D scenes can and cannot do | [scenes.md](scenes.md) |
 | Ideas kept for a computer version | [computer-version.md](computer-version.md) |
 | The next game, Two Houses 阴阳宅 | [two-houses.md](two-houses.md), [review-of-gemini-two-houses.md](review-of-gemini-two-houses.md) |
-| The city around the manor: nine quarters behind gates that are locked at night, and the manor is one of them (Caleb, 27 December). City nights come beside the manor nights, which stay as they are. Decided, nothing modelled | [town.md](town.md), with two maps |
+| The city around the manor: nine quarters behind gates that are locked at night, and the manor is one of them (Caleb, 27 December). City nights come beside the manor nights, which stay as they are. Put together from pieces that are modelled once, in rich and poor, older and newer versions (Caleb). Decided, nothing modelled | [town.md](town.md), with two maps, and [town-pieces.md](town-pieces.md) |
 
 How rooms are made to look real: `experiments/manor-stage-3d/ROOMS.md` and `MATERIALS.md` on branch `ag/round-eleven-manor-look`. How the people are made: `docs/manor-horror/characters.md` on `ag/round-eleven-characters`.
 

@@ -1,6 +1,6 @@
 # Round seven for Antigravity: pictures of the town
 
-27 December 2026, asked for by Caleb. **You make 60 reference pictures.** Claude then builds the 3D models in Blender from them. No models, no game code, no stories.
+27 December 2026, asked for by Caleb. **You make 70 reference pictures.** Claude then builds the 3D models in Blender from them. No models, no game code, no stories.
 
 The manor we have becomes one part of a small walled city. What the city is: [town.md](town.md), with the big map [pictures/city-map.png](pictures/city-map.png) and the map of its first quarter, [pictures/canal-map.png](pictures/canal-map.png). Look at all three before the first picture. **This page was rewritten on 27 December. If you know a version with 40 pictures, forget it: the list and the numbers are new.** The mood is in [setting.md](setting.md).
 
@@ -8,9 +8,9 @@ The manor we have becomes one part of a small walled city. What the city is: [to
 
 ## Order, and the image quota
 
-Six batches of ten. In December the quota ran out after ten images and came back about five hours later, so one batch should fit into one quota.
+Seven batches of ten. In December the quota ran out after ten images and came back about five hours later, so one batch should fit into one quota.
 
-- Go strictly in the order of the numbers. The most useful pictures come first, and it is fine to stop after any batch.
+- Go in the order of the numbers, with one exception: **batch 7 (61 to 70) comes right after batch 2,** because the pieces are modelled first. The most useful pictures come first, and it is fine to stop after any batch.
 - Push after every batch, and at once when the quota runs out. Write into the README which number is next and when the quota is back. When you are started again, go on from there.
 - One new try for a picture that fails the check below, two if it is 01, 02 or 03. Then keep the better one, write down what is wrong, and go on.
 - **Picture 01 sets the look.** Give it to `generate_image` as a reference (`ImagePaths`) for every later picture, together with the ones named under "look at".
@@ -431,10 +431,74 @@ Real size: mounds 1.8 m across and 0.7 m high, stones 0.7 m, stake 0.9 m
 
 Real size: 4.4 × 3.6 m, walls 2.2 m, ridge 3.6 m, door 0.9 × 1.9 m
 
+### Batch 7: the versions of the pieces
+
+**Make this batch right after batch 2.** Caleb decided on 27 December that the city is put together from pieces that are modelled once, and that there are rich and poor, older and newer versions of them, so that it does not look monotonous: [town-pieces.md](town-pieces.md). Houses 04 and 05 are the middle kind, old. For "several objects", take the sentence for several separate objects from "The three kinds of picture". In this batch a rich house may look rich, but red and gold belong to the manor alone.
+
+**61 `walls_rich`** · SHEET, several objects · look at: 04
+
+> Four separate pieces of house wall side by side, each two metres wide and one storey high, of a rich merchant's house, well kept: fine grey brick on a base of cut stone; clean white plaster with a carved timber lintel over a double door; a lattice window with a stone frame; a shop front of polished dark boards.
+
+Real size: each piece 2 m wide, 3.4 m high, 0.2 m thick, door opening 2.1 m high
+
+**62 `walls_poor`** · SHEET, several objects · look at: 04
+
+> Four separate pieces of house wall side by side, each two metres wide and one storey high, of poor old houses: mismatched broken bricks; rammed earth with straw showing and a crack; crooked planks with gaps and one new pale board; patched plaster with a small hole for a window, covered with torn paper.
+
+Real size: as 61
+
+**63 `doors_windows`** · SHEET, several objects · look at: 04
+
+> Six separate things side by side: a double door of dark polished wood with iron studs and rings, a plain plank door, a crooked door of odd boards with a rope for a latch; a carved lattice window, a window with plain shutters, a small window with three wooden bars.
+
+Real size: doors 2.1 m high, rich one 1.6 m wide, others 0.9 m; windows about 1 m
+
+**64 `house_rich`** · SHEET · look at: 04
+
+> The shut town house of a rich merchant, built a few years ago: two storeys, fine grey brick on cut stone, high stepped firewalls with tiled caps, a double door under a carved stone lintel, two lattice windows above, a straight black tiled roof with an ornamented ridge. No red, no gold.
+
+Real size: 6 m wide, 8 m deep, eaves 5.6 m, ridge 7.8 m, firewall top 8.6 m
+
+**65 `house_newer`** · SHEET · look at: 04
+
+> A shut two-storey town house of simple people, newly repaired: fresh pale plaster, new unpainted planks beside old dark ones, straight new tiles on one half of the roof and old mossy ones on the other, one plank door, one shuttered window above.
+
+Real size: 4.6 m wide, 8 m deep, eaves 5.4 m, ridge 7.4 m
+
+**66 `house_poor_two`** · SHEET · look at: 04 and 62
+
+> A shut old house of poor people with two low storeys, leaning a little to one side and held by a timber prop: lower wall of odd bricks, upper wall of planks, sagging tiled roof with bark and stones on it, one crooked door, one window with torn paper.
+
+Real size: 4 m wide, 6 m deep, eaves 4.4 m, ridge 6 m
+
+**67 `roofs`** · SHEET, several objects · look at: 04
+
+> Four separate pieces of roof side by side, each two metres wide, all seen from the front with the eave at the bottom: straight black tiles with an ornamented ridge and round eave tiles; plain old tiles with moss; a sagging patched one with missing tiles, bark and stones; thatch, old and grey.
+
+Real size: each 2 m wide, 4 m from eave to ridge
+
+**68 `gables`** · SHEET, several objects · look at: 05
+
+> Three separate end walls of houses side by side: a white stepped firewall with black tiled caps; a pointed gable with a dark timber frame and stained plaster; a low gable of brick and planks, patched.
+
+Real size: 8 m deep each, 8.4, 7.8 and 4.6 m high
+
+**69 `streets`** · SHEET, several objects · look at: 01
+
+> Four separate square pieces of street seen straight from above, side by side, wet: large cut stone slabs with a narrow gutter; worn uneven slabs with grass in the joints; round cobbles; trodden earth with puddles and a plank laid across.
+
+Real size: each 2 × 2 m
+
+**70 `street_walls`** · SHEET, several objects · look at: 03
+
+> Four separate pieces of a wall along a street, side by side: high white plaster with a cap of black tiles; brick with a simple cap; old brick with a hole roughly closed with planks; low broken rammed earth with weeds on top.
+
+Real size: 2 m wide each, 4, 3, 3 and 2 m high
+
 ## Files
 
 - `NN_name.jpg`, for example `08_stone_bridge.jpg`. Longest side 1600 pixels, JPEG quality 88, under 700 KB. The untouched originals go to Google Drive, `partgameassets/town/`, if you can reach it. If not, say so.
-- `sheet-1.jpg` to `sheet-6.jpg`: the ten pictures of a batch as small pictures with their numbers, 1600 pixels wide, so that Caleb can look at a batch in one go. The numbers are written by a script, not by the image tool.
+- `sheet-1.jpg` to `sheet-7.jpg`: the ten pictures of a batch as small pictures with their numbers, 1600 pixels wide, so that Caleb can look at a batch in one go. The numbers are written by a script, not by the image tool.
 - `README.md`: one table with number, file, "good" or what is wrong, and where the picture differs from this page. Above it, one line: which number is next, and when the quota is back. No long report.
 
 ## When you push

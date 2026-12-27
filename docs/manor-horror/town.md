@@ -64,16 +64,16 @@ A night takes 12 to 14 minutes of searching, and errands lie at most 25 seconds 
 
 ## What keeps the work small
 
-- **One set of pieces for the whole city:** two shut houses, one row of shops, a wall, a street gate, a bridge, quay, paving, tiles. Most of every quarter is made of these.
+- **One set of pieces for the whole city, each modelled once** (Caleb's decision): walls, roofs, doors, paving, street walls, gates, quay. A house is a list of pieces. There are rich and poor, older and newer versions of them, so that the city does not look monotonous. Sizes, list and rules: [town-pieces.md](town-pieces.md).
 - **Used again from the manor:** trees, stools, square tables, hanging lanterns, jars, benches, candles, paper windows, and the scans for stone, tile, plaster, timber and linen.
-- **It must not look like the manor.** The manor is rich: red lacquer, gold, silk. The city is grey timber, stained plaster, brick and black tile. Each quarter adds one colour: indigo in Canal Street, dull red in the temple, straw in the harbour, white paper in the graveyard.
+- **It must not look like the manor.** The manor is rich: red lacquer, gold, silk. The city is timber, plaster, brick and black tile, from well kept near the manor to falling apart in the back lanes. Red lacquer and gold stay with the manor. Each quarter adds one colour: indigo in Canal Street, dull red in the temple, straw in the harbour, white paper in the graveyard.
 - **Floors are level** except bridges, quays and a few steps.
 
 ## In which order
 
-1. **Reference pictures** by Antigravity, 60 in six batches: [antigravity-task-list-seven.md](antigravity-task-list-seven.md). The first ten are there and accepted: [review-of-antigravity-round-seven.md](review-of-antigravity-round-seven.md). The first batch is the set of pieces.
+1. **Reference pictures** by Antigravity, 70 in seven batches: [antigravity-task-list-seven.md](antigravity-task-list-seven.md). The first ten are there and accepted: [review-of-antigravity-round-seven.md](review-of-antigravity-round-seven.md). The first batch is the set of pieces.
 2. **A test in grey blocks,** on a branch of its own with a copy of the loader: the manor's main gate opens onto Main Street and Canal Street, without any detail. The four changes above are built there. Walk it on a real phone, measure, throw the manor out and bring it back. If that fails, the plan changes before anything is modelled.
-3. **The set of pieces,** then Canal Street in full. From then on the game has a town.
+3. **The set of pieces** in its versions ([town-pieces.md](town-pieces.md)), then Canal Street in full. From then on the game has a town.
 4. The temple, then the exam ground. With three quarters there are three different city nights.
 5. Graveyard, market, harbour, court, back lanes. Each goes into the game by itself, the others stay behind locked gates.
 

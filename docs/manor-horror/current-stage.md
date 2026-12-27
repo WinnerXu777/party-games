@@ -153,6 +153,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 27 December 2026, Caleb's side, straight here: **the city is put together from pieces that are made once** (Caleb's decision), in rich and poor, older and newer and other versions: [town-pieces.md](town-pieces.md), with ten ways to vary them, a recommended first set and joining rules that would allow an endless city later. Round seven for Antigravity has a batch 7 for the versions, to be made right after batch 2. Nothing modelled.
 - 27 December 2026, Antigravity, `ag/round-eleven-town-pictures` (4102fc3): **town reference pictures 01 to 11** (`sheet-1.jpg`, `README.md`, originals in Google Drive `partgameassets/town/`). Paused on image quota before 12 (`inn_front`), back at 2026-12-27 09:11 UTC. Reference pictures only, checked against `antigravity-task-list-seven.md`, no models or game code.
 - 27 December 2026, Caleb's side, straight here (Caleb asked for it): **the plan for a city around the manor, decided:** [town.md](town.md) with two maps, and round seven for Antigravity (60 reference pictures). No game code and no model. Measured with a private copy of the loader on a simulated phone: with far rooms thrown out, the manor keeps 100 MB in ordinary memory instead of 177, and all twelve rooms come back unchanged. Not tried on a real phone.
 - 27 December 2026, Winner's side, `claude/project-thread-hbl56k` (c94d092): **repairs after the second real night.**
