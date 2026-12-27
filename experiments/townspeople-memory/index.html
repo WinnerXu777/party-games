@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Canal Street memory test</title>
+<meta name="claude:search" content="A small playable street seen from above, where six townspeople remember what you do, tell each other, and change how they treat you. You walk, take things, help, give presents, ask questions and look inside each head. A test bench for game characters with memory and gossip, like a tiny life simulation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#101a2b);--ink:light-dark(#14213a,#e9eef2);--soft:light-dark(#4c5a72,#a9b7c9);--blue:light-dark(#1f4080,#86aef0);--fill:light-dark(#dfe7f1,#1d2c47);--red:light-dark(#c2321d,#ff8a70);--onblue:light-dark(#fff,#0d1728)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",Candara,"Segoe UI",sans-serif;overflow-x:clip}
+header{background:#1f4080;color:#fff;padding:12px max(16px,2vw);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+h1{font-size:27px;line-height:1.05;margin:0;font-weight:800;flex:1 1 220px}
+#clock{font-weight:700;font-variant-numeric:tabular-nums;font-size:19px}
+h2{font-size:21px;line-height:1.15;margin:0 0 6px;font-weight:800}
+h3{font-size:17px;margin:16px 0 6px;font-weight:800}
+p{margin:0 0 8px}
+button,select{font:inherit;font-weight:500;font-size:16px;min-height:44px;padding:6px 13px;border:0;border-radius:6px;background:var(--fill);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){filter:brightness(.94)}button:disabled{opacity:.45;cursor:default}
+button.on,button.main{background:var(--blue);color:var(--onblue)}button.bad{background:var(--red);color:light-dark(#fff,#2a0d06)}
+header button{background:#fff;color:#14213a}header button.on{background:#ffd9d0;color:#14213a}
+:focus-visible{outline:3px solid #e0523b;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#view{display:block;width:100%;height:clamp(300px,46vh,460px);touch-action:manipulation;cursor:pointer;background:#cfd6d0}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;padding:16px max(16px,2vw) 40px;max-width:1240px;margin:auto}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}}
+#said{min-height:3.2em;font-size:19px;line-height:1.35;font-weight:500;margin:10px 0}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center;margin:3px 0;font-size:16px}
+.track{height:14px;background:var(--fill);border-radius:3px;position:relative;overflow:hidden}
+.track i{position:absolute;inset-block:0;background:var(--blue)}.track i.m{background:var(--red)}
+ul{margin:0;padding:0;list-style:none}#mem li{padding:5px 0;border-bottom:1px solid var(--fill);font-size:16px}
+#mem b{color:var(--red);font-weight:700}
+#tries li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:5px 0}
+#tries li::before{content:"";width:18px;height:18px;border:2px solid var(--blue);border-radius:4px;margin-top:2px}
+#tries li.done::before{background:var(--blue);box-shadow:inset 0 0 0 3px var(--bg)}
+.note{color:var(--soft);font-size:15px}
+</style></head><body>
+<header><h1>Canal Street remembers</h1><span id="clock"></span>
+<div class="row"><button id="speed">Speed 1×</button><button id="sleep">Sleep until morning</button></div></header>
+<canvas id="view" tabindex="0" aria-label="The street from above. Click a person to walk to them, or use W A S D."></canvas>
+<main>
+<section>
+  <div class="row" id="who" aria-label="People"></div>
+  <div id="card" style="margin-top:14px">
+    <h2 id="name">Choose somebody</h2><p id="doing" class="note"></p>
+    <p id="said" aria-live="polite">Click a person. You walk to them, and then you can talk.</p>
+    <div id="acts">
+      <h3>Ask</h3><div class="row" id="asks"></div>
+      <h3>Do</h3><div class="row" id="does"></div>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>Try this</h2>
+  <ul id="tries"></ul>
+  <h3>Settings of the test</h3>
+  <div class="row"><button id="mem-on" class="on">Memory is on</button><button id="copy">Bring the one too many</button><button id="reset">New town</button></div>
+  <p class="note" style="margin-top:8px">With memory off they still remember, but it no longer counts when they choose what to do. No language model is used.</p>
+  <h3>Inside this head</h3>
+  <div id="head"><p class="note">Choose somebody first.</p></div>
+</section>
+</main>
+<script src="mind.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), { Town, PLACES, CAST } = Mind, KEY = 'canal-street-1';
+const cv = $('view'), g = cv.getContext('2d');
+const LOOK = { shen: ['#27549b', 'wrap'], qiao: ['#5d7a4b', 'cap'], tang: ['#c9743a', 'bare'], fang: ['#4a4452', 'cap'], mei: ['#a8486b', 'bun'], lu: ['#7b8a92', 'cone'] };
+let w, sel = null, follow = null, goal = null, speed = 1, acc = 0, prev = {}, verdict = '', done = {}, said = '';
+const keys = {};
+const TRIES = [
+  ['stole', 'Take something while its owner stands there. Sleep, then walk up to them in the morning.'],
+  ['quiet', 'Take something when nobody can see it, for example late in the evening. Next day, ask people for news.'],
+  ['helped', 'Help somebody with an orange mark over their head and give a present. See what they do next morning.'],
+  ['back', 'Give a stolen thing back and see whether they forgive you.'],
+  ['caught', 'Bring the one too many, sleep, and find out which of the two is false. Ask both about yesterday.'],
+];
+function start(saved) {
+  try { if (saved) { const o = JSON.parse(saved); w = Town.load(o.w); done = o.done || {}; } } catch (e) { w = null; }
+  if (!w) { w = new Town(1 + Math.floor(Math.random() * 1e6)); while (w.day < 1 || w.min < 480) w.step(); w.you = { x: 38, y: 21, hidden: false }; done = {}; }
+  sel = follow = goal = null; prev = {}; verdict = said = ''; tries(); ui(true);
+}
+const pack = () => JSON.stringify({ w: w.save(), done });
+const keep = () => { try { localStorage.setItem(KEY, pack()); } catch (e) {} };
+const tick = k => { if (!done[k]) { done[k] = 1; tries(); keep(); } };
+function tries() { $('tries').replaceChildren(...TRIES.map(([k, t]) => { const li = document.createElement('li'); li.textContent = t; if (done[k]) li.className = 'done'; return li; })); }
+const P = () => sel && w.get(sel), hunt = () => !!w.copy;
+const near = p => p && !p.inside && Math.hypot(p.x - w.you.x, p.y - w.you.y) < 9;
+function say(t) { said = t; $('said').textContent = t; }
+function choose(id) { sel = id; follow = id; goal = null; verdict = ''; const p = P(); say(p.inside ? `${p.name} is indoors. Come back in the daytime.` : near(p) ? 'Ask something, or do something.' : 'You walk over.'); ui(true); }
+
+const ASK = [['today', 'What happened today?'], ['yesterday', 'And yesterday?'], ['before', 'And the day before?'], ['old', 'Old times?'], ['me', 'What do you know about me?'], ['news', 'Any news?']];
+const btn = (label, f, cls, off) => { const b = document.createElement('button'); b.textContent = label; b.onclick = f; if (cls) b.className = cls; b.disabled = !!off; return b; };
+let sig = '';
+function ui(force) {
+  const p = P(), h = Math.floor(w.min / 60), m = String(Math.floor(w.min % 60)).padStart(2, '0');
+  $('clock').textContent = `Day ${w.day}, ${h}:${m}`;
+  if (p) $('doing').textContent = ({ sleep: 'sleeping', home: 'going home', work: w.min > 1020 ? 'resting after work' : 'working', eat: 'eating', talk: 'going to talk to ' + (p.target ? nm(p.target) : ''), help: 'going to help ' + (p.target ? nm(p.target) : ''), avoid: 'keeping away from ' + (p.target ? nm(p.target) : ''), look: 'looking what happened', idle: p.busy > w.t ? 'busy with somebody' : 'thinking' })[p.act];
+  const s = [sel, near(p), p && p.inside, p && w.needing(p), p && w.stalls[p.id]?.gone, p && p.last.gift === w.day, w.people.map(q => q.id), hunt(), w.copyDue, w.useMemory, speed, verdict].join();
+  if (s !== sig || force) {
+    sig = s;
+    $('who').replaceChildren(...w.people.map(q => btn(q.name, () => choose(q.id), q.id === sel ? 'on' : '')));
+    $('name').textContent = p ? p.name : 'Choose somebody'; $('acts').hidden = !p;
+    if (p) {
+      const off = !near(p), st = w.stalls[p.id];
+      const ask = q => { const a = w.ask(p.id, q); w.meet(p.id); p.busy = Math.max(p.busy, w.t + 12); say(a.text); ui(true); };
+      const sl = document.createElement('select'); sl.id = 'seen'; sl.disabled = off; sl.setAttribute('aria-label', 'Have you seen somebody?');
+      sl.append(new Option('Have you seen…', '')); for (const c of CAST) if (c.id !== p.face) sl.append(new Option(c.name + '?', c.id)); sl.onchange = () => sl.value && ask('seen:' + sl.value);
+      $('asks').replaceChildren(...ASK.map(([q, t]) => btn(t, () => ask(q), '', off)), sl);
+      const act = (k, t, tickKey) => () => { const e = w.do(k, p.id); if (!e) return; say(p.say && k !== 'steal' ? p.say : t(e)); if (tickKey) { const x = tickKey(e); if (x) tick(x); } ui(true); keep(); };
+      const all = []; const atStall = Math.hypot(PLACES[p.work].x - w.you.x, PLACES[p.work].y - w.you.y) < 8;
+      if (st && p.id !== 'copy') all.push(st.gone ? btn(`Give back ${st.item}`, act('return', () => '', () => 'back'), '', off)
+        : btn(atStall ? `Take ${st.item}` : `Walk to the stall of ${p.name}`, atStall ? act('steal', e => e.wit.length ? `You take ${st.item}. Seen by: ${[...new Set(e.wit.map(nm))].join(', ')}.` : `You take ${st.item}. Nobody saw it.`, e => e.wit.includes(p.id) ? 'stole' : e.wit.length ? '' : 'quiet') : () => { follow = null; goal = { x: PLACES[p.work].x, y: PLACES[p.work].y + 5 }; }, ''));
+      all.push(btn(w.needing(p) ? 'Help with the load' : 'Needs no help now', act('help', () => '', () => 'helped'), '', off || !w.needing(p)), btn('Give a present', act('gift', () => ''), '', off || p.last.gift === w.day));
+      if (hunt() && p.face === w.copy.of) all.push(btn('This one is false', accuse, 'bad'));
+      $('does').replaceChildren(...all);
+    }
+    $('copy').textContent = hunt() ? 'Somebody is one too many' : w.copyDue ? 'It comes tomorrow at six' : 'Bring the one too many'; $('copy').disabled = hunt() || !!w.copyDue;
+    $('mem-on').textContent = w.useMemory ? 'Memory is on' : 'Memory is off'; $('mem-on').className = w.useMemory ? 'on' : '';
+    $('speed').textContent = `Speed ${speed}×`; $('speed').className = speed > 1 ? 'on' : '';
+  }
+  head(p);
+}
+const nm = id => id === 'you' ? 'you' : (w.get(id) || { name: '' }).name;
+function accuse() { const p = P(), right = p.id === 'copy'; const name = p.name; w.banish(); follow = null; if (right) tick('caught'); sel = p.face; say(right ? `You are right. The false ${name} is gone. This is the real one.` : `That was the real ${name}. The other one laughs and is gone.`); ui(true); }
+let headAt = 0;
+function head(p) {
+  if (!p || performance.now() - headAt < 400) return; headAt = performance.now();
+  const box = $('head'), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s !== undefined) e.textContent = s; return e; };
+  if (hunt() && p.face === w.copy.of) return box.replaceChildren(el('p', '', 'Two people have this face, so you cannot look inside. Ask them.'));
+  const out = [], tr = w.trust(p, 'you'), b = el('div', 'bar'), t = el('div', 'track'), i = el('i', tr < 0 ? 'm' : '');
+  i.style.cssText = tr < 0 ? `right:50%;width:${-tr * 50}%` : `left:50%;width:${tr * 50}%`; t.append(i); b.append(el('span', '', tr < -.12 ? 'Distrusts you' : tr > .12 ? 'Trusts you' : 'Neutral to you'), t); out.push(b);
+  if (p.why && !p.inside) {
+    out.push(el('h3', '', 'What they want most (red: the part that comes from memory)'));
+    for (const x of p.why.slice(0, 4)) {
+      const b = el('div', 'bar'), t = el('div', 'track'), lo = -3, sc = v => Math.max(0, Math.min(100, (v - lo) / 10 * 100)), base = x.s - Math.max(0, x.mem), i = el('i'), m = el('i', 'm');
+      i.style.cssText = `left:0;width:${sc(base)}%`; m.style.cssText = `left:${sc(base)}%;width:${sc(x.s) - sc(base)}%`; t.append(i, m);
+      b.append(el('span', '', x.a + (x.to ? ' ' + (nm(x.to).split(' ').pop() || '') : '')), t); out.push(b);
+    }
+  }
+  const ms = p.mem.filter(m => m.did !== 'seen').sort((a, b) => (b.who === 'you') * w.strength(b) * 2 + w.strength(b) - (a.who === 'you') * w.strength(a) * 2 - w.strength(a)).slice(0, 7);
+  out.push(el('h3', '', `What they remember (${p.mem.length} memories, the strongest first)`)); const ul = el('ul'); ul.id = 'mem';
+  for (const m of ms) { const li = el('li', '', w.line(p, m, 'you')); if (m.forever) { li.append(' ', el('b', '', 'Never forgotten.')); } ul.append(li); } out.push(ul); box.replaceChildren(...out);
+}
+
+// ---- the street ----
+let cam = { x: 38, y: 18, s: 12 };
+const X = x => (x - cam.x) * cam.s + cv.clientWidth / 2, Y = y => (y - cam.y) * cam.s + cv.clientHeight / 2;
+function rect(x, y, a, b, c) { g.fillStyle = c; g.fillRect(X(x), Y(y), a * cam.s, b * cam.s); }
+function round(x, y, r, c, ry) { g.fillStyle = c; g.beginPath(); g.ellipse(X(x), Y(y), r * cam.s, (ry || r) * cam.s, 0, 0, 7); g.fill(); }
+function house(k, id) {
+  const c = PLACES[k], x = c.x - 6, col = LOOK[id][0], p = w.get(id), lit = w.isNight() && p && p.inside && p.act !== 'sleep' || w.min > 1080 && w.min < 1230;
+  rect(x + .5, 9, 12, 1.4, 'rgba(20,33,58,.22)'); rect(x, 2.4, 12, 6.6, '#eceee6'); rect(x, 2.4, 1, 6.6, '#cfd3ca');
+  for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#4a525c' : '#59626d'; g.beginPath(); g.moveTo(X(x + i + .15), Y(-2)); g.lineTo(X(x + i + 1.15), Y(-2)); g.lineTo(X(x - .7 + (i + 1) * 13.4 / 12), Y(3.4)); g.lineTo(X(x - .7 + i * 13.4 / 12), Y(3.4)); g.fill(); }
+  rect(x - .7, 3.2, 13.4, .35, '#353c45'); rect(x + 4.4, 5, 3.2, 4, '#5a3a2a'); rect(x + 5.9, 5, .2, 4, '#3a241a');
+  for (const d of [1.6, 8.8]) { rect(x + d, 5.2, 1.9, 1.9, lit ? '#ffcf6b' : '#7f8b90'); g.strokeStyle = '#4a3024'; g.lineWidth = Math.max(1, cam.s * .13); g.strokeRect(X(x + d), Y(5.2), 1.9 * cam.s, 1.9 * cam.s); }
+  rect(x + 3.2, 4, 5.6, .9, col);
+  if (id !== 'lu') { rect(c.x - 2.3, c.y - .9, 4.6, .35, '#a9754a'); rect(c.x - 2.3, c.y - .55, 4.6, .8, '#7a4f30'); const s = w.stalls[id]; if (s && !s.gone) { round(c.x + 1.3, c.y - 1.1, .55, col, .4); round(c.x + 1.15, c.y - 1.25, .2, '#fff8'); } }
+}
+function man(q, you) {
+  const o = prev[q.id || 'you'] || q, f = Math.min(1, acc), x = you ? q.x : o.x + (q.x - o.x) * f, y = you ? q.y : o.y + (q.y - o.y) * f;
+  const [col, hat] = you ? ['#d8402b', 'you'] : LOOK[q.face], moving = Math.hypot(q.x - o.x, q.y - o.y) > .05 || you && (goal || follow && !near(P())), b = moving ? Math.abs(Math.sin(performance.now() / 110)) * .14 : 0;
+  round(x + .25, y + .1, .85, 'rgba(20,33,58,.28)', .35); g.save(); g.translate(X(x), Y(y - b)); g.scale(cam.s, cam.s);
+  g.fillStyle = col; g.beginPath(); g.moveTo(-.42, -1.5); g.quadraticCurveTo(0, -1.75, .42, -1.5); g.lineTo(.75, 0); g.quadraticCurveTo(0, .22, -.75, 0); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.moveTo(.1, -1.6); g.lineTo(.42, -1.5); g.lineTo(.75, 0); g.lineTo(.25, .1); g.fill();
+  g.fillStyle = '#e8bd95'; g.beginPath(); g.arc(0, -2.05, .48, 0, 7); g.fill(); g.fillStyle = '#231d1f';
+  if (hat === 'cone') { g.fillStyle = '#c9a75c'; g.beginPath(); g.moveTo(-.95, -2.1); g.lineTo(0, -2.95); g.lineTo(.95, -2.1); g.fill(); } else if (hat === 'wrap') { g.fillStyle = '#e7edf2'; g.fillRect(-.5, -2.5, 1, .36); }
+  else { g.beginPath(); g.arc(0, -2.15, .5, Math.PI, 0); g.fill(); if (hat === 'bun') { g.beginPath(); g.arc(0, -2.72, .24, 0, 7); g.fill(); } if (hat === 'cap') g.fillRect(-.52, -2.3, 1.04, .22); }
+  g.restore();
+  if (!you && w.needing(q)) { g.fillStyle = '#ec7a1c'; g.beginPath(); g.arc(X(x), Y(y - 3.7), 6, 0, 7); g.fill(); }
+  if (q.id === sel && !you) { g.strokeStyle = '#d8402b'; g.lineWidth = 2; g.beginPath(); g.ellipse(X(x), Y(y), 1.15 * cam.s, .5 * cam.s, 0, 0, 7); g.stroke(); }
+  return [X(x), Y(y)];
+}
+function label(t, x, y, bg, fg, wide) {
+  g.font = '600 14px "Alegreya Sans",Candara,sans-serif'; const lines = [], max = wide ? 210 : 999; let l = '';
+  for (const word of t.split(' ')) { if (g.measureText(l + ' ' + word).width > max && l) { lines.push(l); l = word; } else l = l ? l + ' ' + word : word; } lines.push(l);
+  const wd = Math.max(...lines.map(s => g.measureText(s).width)) + 12, ht = lines.length * 17 + 5; x = Math.max(4, Math.min(cv.clientWidth - wd - 4, x - wd / 2)); y = Math.max(4, y - ht);
+  g.fillStyle = bg; g.beginPath(); g.roundRect(x, y, wd, ht, 5); g.fill(); g.fillStyle = fg; g.textBaseline = 'top'; lines.forEach((s, i) => g.fillText(s, x + 6, y + 4 + i * 17));
+}
+function draw() {
+  const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+  g.setTransform(d, 0, 0, d, 0, 0); cam.s = Math.max(11, W / 84, H / 40); const hw = W / 2 / cam.s, hh = H / 2 / cam.s;
+  cam.x = hw * 2 >= 84 ? 41 : Math.max(-1 + hw, Math.min(83 - hw, w.you.x)); cam.y = Math.max(-3 + hh, Math.min(37 - hh, w.you.y));
+  g.fillStyle = '#b9c1b8'; g.fillRect(0, 0, W, H); rect(-20, -3, 130, 12, '#a7b0a6'); rect(-20, 9, 130, 21, '#c8cdc2');
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 22; x++) rect(x * 4 + (y % 2) * 2 - 2, 9.2 + y * 3, 3.85, 2.85, (x * 7 + y * 3) % 5 ? '#d2d6cb' : '#c9cec3');
+  rect(-20, 30, 130, 8, '#2f6a86'); rect(-20, 29.6, 130, .8, '#8b938c'); rect(-20, 30.4, 130, .5, '#234f66');
+  for (let i = 0; i < 16; i++) { const t = performance.now() / 4000; rect(i * 6 + Math.sin(t + i) * .8, 32 + (i * 5 % 9) * .5, 2.6, .12, '#6ba3b9'); }
+  rect(15.4, 28.8, 6, 9, '#a8aca2'); rect(15.4, 28.8, .5, 9, '#7c827a'); rect(20.9, 28.8, .5, 9, '#7c827a');
+  for (const [bx, by, c] of [[61, 32, '#70492e'], [70, 33, '#5d4a3a']]) { g.fillStyle = c; g.beginPath(); g.ellipse(X(bx), Y(by), 4 * cam.s, 1.1 * cam.s, 0, 0, 7); g.fill(); g.fillStyle = '#3a271b'; g.beginPath(); g.ellipse(X(bx), Y(by - .15), 3.2 * cam.s, .7 * cam.s, 0, 0, 7); g.fill(); }
+  if (!w.stalls.lu.gone) round(65.3, 27.5, .5, '#b8c6cc', .3); rect(61.5, 29, 6, 2.2, '#94683f');
+  for (const c of CAST) if (c.id !== 'lu') house(c.work, c.id);
+  round(35.2, 15.3, 1.7, '#767e78', 1.1); round(35, 15, 1.7, '#9da59e', 1.1); round(35, 15, 1.1, '#26343d', .7);
+  for (const [x, y] of [[29.5, 26], [51, 26], [4, 26]]) { round(x + .6, y + .3, 2, 'rgba(20,33,58,.2)', .8); rect(x - .25, y - 3, .5, 3.2, '#5b4432'); round(x, y - 4.2, 2.3, '#54784e', 1.9); round(x - .6, y - 4.8, 1.4, '#6b9060', 1.1); }
+  const seen = w.people.filter(p => !p.inside), pos = new Map(), all = [...seen, w.you].sort((a, b) => a.y - b.y); for (const q of all) pos.set(q, man(q, q === w.you));
+  const m = w.min, dark = m < 330 ? 1 : m < 420 ? (420 - m) / 90 : m > 1230 ? 1 : m > 1050 ? (m - 1050) / 180 : 0;
+  if (dark > 0) { g.fillStyle = `rgba(14,24,58,${dark * .62})`; g.fillRect(0, 0, W, H); for (const c of CAST) { const p = PLACES[c.work], r = 5 * cam.s, gr = g.createRadialGradient(X(p.x), Y(p.y - 1), 0, X(p.x), Y(p.y - 1), r); gr.addColorStop(0, `rgba(255,190,90,${.5 * dark})`); gr.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = gr; g.fillRect(X(p.x) - r, Y(p.y - 1) - r, 2 * r, 2 * r); } }
+  for (const q of seen) { const [x, y] = pos.get(q); if (!q.say && x > 0 && x < W && y < H + 10) label(q.name.split(' ').pop(), x, y + 21, 'rgba(255,255,255,.88)', '#14213a'); }
+  const [yx, yy] = pos.get(w.you); label('You', yx, yy + 21, '#d8402b', '#fff');
+  for (const q of seen) if (q.say) { const [x, y] = pos.get(q); label(q.say, x, y - 3 * cam.s, '#fff', '#14213a', true); }
+}
+function walk(dt) {
+  let dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), dy = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0); const y = w.you;
+  if (dx || dy) { follow = goal = null; } else {
+    const p = follow && w.get(follow), t = p ? (p.inside ? null : p) : goal; if (!t) return; dx = t.x - y.x; dy = t.y - y.y; const d = Math.hypot(dx, dy);
+    if (d < (p ? 3 : .4)) { if (!p) goal = null; else { if (said === 'You walk over.') say(p.act === 'avoid' ? `${p.name} does not want to stand near you.` : 'Ask something, or do something.'); follow = null; } return; }
+  }
+  const d = Math.hypot(dx, dy) || 1, v = 9 * Math.max(1, speed * .6) * dt; y.x = Math.max(1, Math.min(81, y.x + dx / d * v)); y.y = Math.max(10.5, Math.min(29, y.y + dy / d * v));
+}
+let last = 0, uiAt = 0, saveAt = 0;
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; walk(dt); acc += dt * 3 * speed;
+  while (acc >= 1) { acc--; for (const p of w.people) prev[p.id] = { x: p.x, y: p.y }; w.step(); }
+  draw(); if (now - uiAt > 150) { uiAt = now; ui(); } if (now - saveAt > 5000) { saveAt = now; keep(); } requestAnimationFrame(frame);
+}
+cv.onclick = e => {
+  cv.focus({ preventScroll: true }); const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - cv.clientWidth / 2) / cam.s + cam.x, y = (e.clientY - r.top - cv.clientHeight / 2) / cam.s + cam.y;
+  const hit = w.people.filter(p => !p.inside).map(p => [Math.hypot(p.x - x, p.y - 1.2 - y), p]).sort((a, b) => a[0] - b[0])[0];
+  if (hit && hit[0] < 2.4) choose(hit[1].id); else { follow = null; goal = { x, y: Math.max(10.5, Math.min(29, y)) }; }
+};
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (/^(input|select)$/i.test(e.target.tagName) || e.ctrlKey || e.metaKey) return; if (/^[wasd]$/.test(k) || k.startsWith('arrow') && document.activeElement === cv) { keys[k] = true; e.preventDefault(); } });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+$('speed').onclick = () => { speed = speed === 1 ? 4 : 1; ui(true); };
+$('sleep').onclick = () => { w.you.hidden = true; do w.step(); while (w.min !== 480); w.you.hidden = false; prev = {}; follow = null; say(`Day ${w.day}. You slept until eight.${w.copy ? ' Two people now have the same face.' : ''}`); ui(true); keep(); };
+$('mem-on').onclick = () => { w.useMemory = !w.useMemory; ui(true); };
+$('copy').onclick = () => { w.invite(); say('Tomorrow at six, somebody will be here twice.'); ui(true); };
+$('reset').onclick = () => { w = null; start(); say('A new town. Nobody knows you.'); keep(); };
+const boot = d => { let s = d && d.save; if (!s) try { s = localStorage.getItem(KEY); } catch (e) {} start(s); window.__town = () => w; requestAnimationFrame(frame); };
+window.claude?.hot?.snapshot?.(() => ({ save: pack() }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script></body></html>
