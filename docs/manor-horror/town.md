@@ -62,6 +62,18 @@ What the loader (`live/live.js`, `src/yard.js`) needs for it:
 
 A night takes 12 to 14 minutes of searching, and errands lie at most 25 seconds apart, about 50 m. So a task stays within one quarter in each watch, and moves on with the bell: that is how the town opens up without making the night longer.
 
+**The test in grey blocks is built** (`round-eleven-city-test`, 7b2e0b6, `experiments/manor-stage-3d/city-test/`). On a simulated phone, 27 December, with all 14 parts of the manor loaded:
+
+| | Everything there, in the courtyard | In Canal Street, the manor thrown out |
+| --- | --- | --- |
+| Ordinary memory (all arrays) | 140 MB | **13 MB** |
+| Graphics chip | 165 to 171 MB | **112 MB** |
+
+- Out and back twice: every part of the manor came back byte for byte the same. The courtyard and the garden were back in 2.4 seconds, before the gate they lie behind, and the other rooms one after the other.
+- Canal Street is as heavy as the finished one may be, 294,000 triangles and 7 MB, and is made from numbers in a tenth of a second. The shade of the moon is worked out on the phone.
+- **A finding for the gate:** the manor's red gate has a garden in front of it and no wall. The street wall and the gatehouse therefore stand 6 m in front of it, at y -18.
+- **Not known until it is walked on a real phone:** how smoothly it runs, how long reading takes there, whether the page survives, and whether the streets are fun. The download of a quarter is not tested.
+
 ## What keeps the work small
 
 - **One set of pieces for the whole city, each modelled once** (Caleb's decision): walls, roofs, doors, paving, street walls, gates, quay. A house is a list of pieces. There are rich and poor, older and newer versions of them, so that the city does not look monotonous. The pieces are neutral, and what is frightening lies on top in layers of its own, because Caleb wants other games in this city later. Sizes, list and rules: [town-pieces.md](town-pieces.md).

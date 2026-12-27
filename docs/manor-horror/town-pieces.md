@@ -84,6 +84,15 @@ Number 3 is worth the most: the same street is a market in the morning and anoth
 
 Shared by all: quay, stone bridge, plank bridge, quarter gate, water stairs, boat. Furniture comes from the manor where it fits.
 
+## What need not be made
+
+Caleb asked on 27 December to look for good free models first. Another thread searched the web pages; nothing was downloaded, and nobody has looked at the models yet.
+
+- **Every building piece must still be made:** walls, doors, windows, roofs, streets, bridges, boat. No free set was found that fits this grid, a Chinese town of 1910 and a phone.
+- **Free from Poly Haven (CC0, may lie in a public repo):** jars, flower pots, baskets, bench and stools, buckets, crates, weeds, and Chinese furniture for the rooms. Some have to lose most of their triangles first, and each brings a picture of its own, which counts against the 8 layers of a quarter.
+- **Also CC0 there:** scans of roof tiles, brick, cobbles, thatch and bamboo. The scans of the manor come first.
+- Not found free: awning, laundry pole, hanging signs, food stall, bird cage, hand cart, rickshaw, and everything for mourning.
+
 ## Who lives where
 
 | Quarter | From rich to poor | Age |
