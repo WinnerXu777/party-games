@@ -2,7 +2,9 @@
 
 **Status, 27 December 2026: batch 1 is made and waits for Winner's look.** Eight people stand, turn, start, walk and stop. How to make more: `experiments/city-people/README.md`. **The time stays 1890 to 1910** (Winner). Winner: *"we can start with the humans part, follow the similar token saving strategy, think about how we generate realistic humans, and we want them walking and moving ... this is harder than architecture."* The sample: four people who walk in front of Caleb's first two houses, `experiments/city-people/`. The city itself: [town.md](town.md), its pieces: [town-pieces.md](town-pieces.md).
 
-![Four kinds of people in the street](pictures/town-people-street.jpg)
+![The eight of batch 1](pictures/town-people-eight.jpg)
+
+![The first four in the street, before batch 1](pictures/town-people-street.jpg)
 
 ## In short
 
@@ -65,14 +67,14 @@
 
 **For a computer first, then a lighter copy for phones** (Winner, 27 December), as with the [houses](town-pieces.md#made-for-a-computer-the-phone-gets-a-copy). People are made and judged at full quality on a computer. The phone's copy is made from the finished people by script: fewer triangles, smaller pictures, fewer people in sight. Nobody is left out or made simpler for the phone's sake.
 
-Measured on the four samples. **Not tried on a real computer or phone:** the machine here has no graphics card.
+Measured on the eight of batch 1. **Not tried on a real computer or phone:** the machine here has no graphics card.
 
 | | Computer, near | Computer, from 8 m | Computer, from 25 m; the base for the phone's copy, later |
 | --- | --- | --- | --- |
-| Triangles for one person | 37,000 to 56,000 | 6,000 (about 1 cm off the full shape) | 1,500 (about 3 cm off) |
+| Triangles for one person | 31,000 to 49,000 | 6,000 (about 1 cm off the full shape) | 1,500 (about 3 cm off) |
 | State | done | the reduction was tried in numbers, not built or looked at | the same |
 
-- Download for a kind: @DL@ with its pictures and all six movements (the sample: 5 to 8 MB for the walk alone).
+- Download for a kind: 4 to 6 MB with its pictures and all six movements (the sample: 5 to 8 MB for the walk alone).
 - On the graphics chip: about 25 to 35 MB for the movements of a kind, worked out, and its pictures.
 - An aim, not measured: 60 people in sight on a computer. For the phone, later: about 12.
 

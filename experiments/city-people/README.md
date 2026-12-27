@@ -13,6 +13,7 @@ Eight people who stand, turn, start, walk and stop, 27 December 2026. The plan, 
 | `with_houses.js` | the same people in the street of `../city-pieces/kit` (branch `round-eleven-city-pieces`), whose page is used unchanged |
 | `look.py` | grey quick picture of a simulation, some moments and sides in one row |
 | `check.js` | in numbers: does one movement go over into the next without a jump, do standing feet stay where they are |
+| `keep.py` | packs a simulation to a tenth (16 to 21 MB) and unpacks it again, so that `finish.py` can be run without a new simulation |
 | `heads.sh` | heads and collars from the front, the side and behind, in one picture |
 | `shoot.js` | pictures and films without a graphics card |
 
@@ -32,7 +33,7 @@ npm i --prefix W three@0.187.0 esbuild; $P/build.sh W/site; node $P/shoot.js W/s
 
 `W/site/ground` needs from Poly Haven at 1K (CC0): `rough_linen`, `cobblestone_floor_08`, `white_rough_plaster`, `stone_brick_wall_001` as `_diff`, `_nor`, `_rough`, and `wicker_basket_01_diff`; `W/site/sky.hdr` is `kloofendal_48d_partly_cloudy_puresky`.
 
-The finished people, simulations and pictures are in Winner's project files, `town-people/`.
+The finished people, simulations and pictures are in Winner's project files, `town-people/batch-1/`. `V/bin/python $P/keep.py unpack IN.npz W/out/porter.npz` makes a simulation ready for `finish.py`.
 
 ## What cost time, so that it does not again
 
@@ -58,6 +59,8 @@ The finished people, simulations and pictures are in Winner's project files, `to
 - **The women's recorded arms lie at the hips.** Hand, sleeve and jacket squeezed one another until the arm came out. They are now 5 degrees further out.
 - **Photographs of all heads lie in the same way;** faces of one sex have the same points, and the boy the same as the men. A face can therefore be moved to another head point by point.
 - **The child's skeleton is a grown-up's at 0.79,** with bones called `Bip02`. He is made at full size and drawn smaller.
+- **A knee came through jacket and skirt** in some moments. `finish.py` now draws what lies under the jacket 6 mm below it, moment by moment. Look at the knees in three or four moments of the walk.
+- **A modern ponytail pressed flat stays visible** under a bun as a patch with hard edges. It is cut off, and smooth hair closes the place.
 - **An apron needs no simulation:** it is a smoothed copy of the front of the gown, a little further out. The gown is drawn in at the waist where the string goes.
 - **Files:** not every point in every moment, but a middle shape and 70 to 90 ways of changing (principal components), packed with gzip. Six movements take less room than one walk did.
 

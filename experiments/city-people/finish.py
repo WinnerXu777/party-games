@@ -76,6 +76,14 @@ def main(name, out, site):
     pair = lambda x: np.unique(np.round(x[0], 5), axis=0, return_inverse=True)[1].ravel()
     S["cloth"].add(top, D["top_tris"], q, [0, 0, 0, 1], pair(top)); tf = D["trousers_flat"]; cover = flat[f, 2].min() + K.get("slit", .12) + .06; tt = D["trousers_tris"]; tt = tt[(tf[tt][:, :, 2] < cover).any(1)]      # what always lies under the jacket is left out, so that it cannot come through
     used = np.unique(tt); tt = np.searchsorted(used, tt); tr, tf, tuv = tr[:, used], tf[used], D["trousers_uv"][used]; rise = tf[:, 2] - tf[:, 2].min(); edge_ = np.clip((.115 - rise) / .008, 0, 1) if K.get("skirt") else 0 * rise
+    # where a knee has pushed the skirt or the trousers through the jacket, they go back under it
+    panels = D["top_tris"][(f | b)[D["top_tris"]].all(1)]; edges = np.r_[tt[:, :2], tt[:, 1:]]; tr = tr.copy()
+    for i in range(F):
+        jacket = BVHTree.FromPolygons(top[i].tolist(), panels.tolist()); axis = tr[i].mean(0); way = (tr[i] - axis) * [1, 1, 0]; way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-9); back = np.zeros(len(way))
+        for j in np.flatnonzero(tr[i, :, 2] > top[i, f | b, 2].min() - .01):
+            far = jacket.ray_cast(Vector(tr[i, j] + way[j] * .008), Vector(-way[j]), .05)[3]; back[j] = max(far - .002, 0) if far is not None else 0      # 6 mm under it
+        for _ in range(3): near = back.copy(); np.maximum.at(near, edges[:, 0], back[edges[:, 1]] * .8); np.maximum.at(near, edges[:, 1], back[edges[:, 0]] * .8); back = near
+        tr[i] -= (way * back[:, None]).astype(np.float32)
     S["cloth"].add(tr, tt, np.c_[.02 + .001 * tr[0, :, 0], np.full(tr.shape[1], .985)], np.c_[np.full(len(tf), 4 if K.get("skirt") else 1), edge_, np.zeros(len(tf)), np.ones(len(tf))], pair(tr))
     grain = [uv, tuv]
     # ---- the apron lies on the gown wherever that is in the moment, a little smoother than it, with strings round neck and waist
@@ -132,11 +140,23 @@ def main(name, out, site):
         d_ = B0 + press - move_by - mid; l_ = np.linalg.norm(d_, axis=1); az = a_(d_); e_ = np.arcsin(np.clip(d_[:, 2] / l_, -1, 1)); u_, v_ = vuv[:, 0] * 1024, (1 - vuv[:, 1]) * 1024; ear_ = (abs(abs(u_ - 512) - 262) < 62) & (abs(v_ - 352) < 95); far = np.clip((d_[:, 2] + .012) / .02, 0, 1) * (abs(az) < 1.5) + np.clip((d_[:, 2] + .085) / .03, 0, 1) * (abs(az) >= 1.5); far[ear_ | (v_ > 640)] = 0; most = skull_r(np.c_[az, e_.clip(up_[0])]) + np.where(abs(az) < 1.5, .0015, .006); press += d_ * ((np.minimum(1, most / l_) - 1) * far)[:, None]
     if W["hat"]:
         d_ = B0 + press - move_by - mid; l_ = np.linalg.norm(d_, axis=1); az = a_(d_); e_ = np.arcsin(np.clip(d_[:, 2] / l_, -1, 1)); below = (edge_up(az) - e_).clip(0) if W["hat"] != "straw" else (.25 - e_).clip(0); most = skull_r(np.c_[az, e_.clip(up_[0])]) + .004 + .06 * below ** 1.5 + 9 * (e_ < -.45); less = np.minimum(1, most / l_); press += d_ * (less - 1)[:, None]
+    cut = np.zeros(len(B0), bool)
+    if W.get("bun"):                                                               # under a bun the ponytail is cut off, and smooth hair closes the place; its picture is that of the hair beside it
+        Q = B0 + press - move_by; d_ = Q - mid; far = np.linalg.norm(d_, axis=1); up_a = np.arcsin(d_[:, 2] / far); az = a_(d_) % (2 * np.pi); cut[tail] = True; whole = of("head"); whole = whole[~cut[whole].any(1)]; tree = BVHTree.FromPolygons(Q.tolist(), whole.tolist())
+        n1, n2 = 33, 37; aa, ee = np.meshgrid(np.linspace(np.pi - 1.0, np.pi + 1.0, n2), np.linspace(1.2, .2, n1)); hole = (abs(aa - np.pi) < .62) & (ee > .42) & (ee < 1.02); hits = [tree.ray_cast(Vector(mid), Vector(v)) for v in way_(aa, ee).reshape(-1, 3)]; rr = np.array([h[3] or .09 for h in hits]).reshape(n1, n2)
+        for _ in range(1500): g_ = (np.roll(rr, 1, 0) + np.roll(rr, -1, 0) + np.roll(rr, 1, 1) + np.roll(rr, -1, 1)) / 4; rr = np.where(hole, g_, rr)
+        level = RegularGridInterpolator((ee[::-1, 0], aa[0]), rr[::-1]); near = (abs(az - np.pi) < .60) & (up_a > .44) & (up_a < 1.0) & np.isin(np.arange(len(Q)), whole); cut[np.flatnonzero(near)[far[near] > level(np.c_[up_a[near], az[near]]) + .004]] = True      # what still stood up where the tail began
+        ring_ = ((abs(aa - np.pi) / .78) ** 3 + (abs(ee - .72) / .42) ** 3) ** (1 / 3); inside = ring_ <= 1.08; side = np.pi - .62 - .55 * (aa - (np.pi - .62)).clip(0); side = np.where(aa < np.pi - .62, aa, side); pad = mid + way_(aa, ee) * (rr + np.interp(ring_, [.8, 1.05], [.0012, -.0015]))[..., None]; pad_uv = []
+        huv = D["body_uv"][np.isin(im, [i for i, m in enumerate(mats) if "head" in m])]; allt = of("head"); keep = np.flatnonzero(~np.isin(allt, tail).any(1))
+        for v in way_(side, ee).reshape(-1, 3):
+            h = tree.ray_cast(Vector(mid), Vector(v)); t_ = Q[whole[h[2]]]; w3 = np.linalg.solve(np.c_[t_[0], t_[1], t_[2]], np.array(h[0])); pad_uv.append(w3 / w3.sum() @ huv[keep[h[2]]])
+        q_ = np.arange(n1 * n2).reshape(n1, n2); a1, b1, c1, d1 = q_[:-1, :-1].ravel(), q_[:-1, 1:].ravel(), q_[1:, 1:].ravel(), q_[1:, :-1].ravel(); t_ = np.r_[np.c_[a1, d1, c1], np.c_[a1, c1, b1]]; t_ = t_[inside.ravel()[t_].all(1)]; S["head"].add(move(pad.reshape(-1, 3), "Head"), t_, np.array(pad_uv) * [1, -1] + [0, 1], [1, 1, 1, 1])
     hit = np.intersect1d(np.flatnonzero(abs(press).max(1) > 0), of("head")); ear_y = B0[hv][(abs(abs(vuv[hv][:, 0] * 1024 - 512) - 262) < 30) & (abs((1 - vuv[hv][:, 1]) * 1024 - 352) < 60)][:, 1].mean() - eye[1]; body[:, hit] += np.einsum("fij,pj->fpi", mv[:, names.index("Head"), :3, :3], press[hit])
     for key, word in (("head", "head"), ("hair", "opacity")):
         on = np.isin(im, [i for i, m in enumerate(mats) if word in m])
         if not on.any() or key == "hair" and (W["hat"] or W["plait"]): continue
         if key == "head":                                                          # what lies under the collar is left out, or it comes through the cloth
+            on &= ~cut[D["body_tris"]].any(1)
             r_ = D["rest_body"] - D["joints"][1]; low = r_[:, 2] < foot(abs(np.arctan2(r_[:, 0], -r_[:, 1]))) + .004; on &= ~(low & (r_[:, 1] < .10))[D["body_tris"]].all(1)
         if key == "hair" and W.get("bun"): on &= (D["rest_body"][D["body_tris"]][:, :, 1] < cy - .03).all(1)
         v, u, t = corners(D["body_tris"][on], D["body_uv"][on]); S[key].add(body[:, v], t, u * [1, -1] + [0, 1], [1, 1, 1, 1], pair(body[:, v]))
@@ -162,7 +182,7 @@ def main(name, out, site):
         if band_: e1 = edge_up(np.zeros(1)) + .18; p, t, u = lathe([(.001, -.009), (.007, -.006), (.0095, 0), (.007, .006), (.001, .009)], 14); p = np.c_[p[:, 0], -p[:, 2] * .6, p[:, 1]]; put(move(p + mid + way_(np.zeros(1), e1) * (skull_r(np.c_[np.zeros(1), e1]) + .0088)[:, None], "Head"), t, u, [.10, .24, .15, 1])      # a green stone in the middle
         if W["hat"] == "cap": p, t, u = lathe([(.001, 0), (.006, .003), (.008, .008), (.006, .013), (.001, .0155)], 14); put(move(p + top_ - [0, 0, .001], "Head"), t, u, [.30, .02, .015, 1])
     if W.get("bun"):                                                               # hair wound three times and held by a silver pin
-        c_ = mid + way_(np.pi, .10) * (skull_r((2.35, .10)).item() + .022); k = 60; pr = [(.001, .030), (.012, .030), (.016, .026), (.020, .027), (.027, .024), (.031, .019), (.035, .018), (.041, .010), (.043, .0), (.040, -.012), (.030, -.022)]; p, t, u = lathe(pr, k); a = np.arctan2(p[:, 1], p[:, 0]); p *= W["bun"] * (1 + .02 * np.sin(a * 3 + p[:, 2:3].T[0] * 150))[:, None]; g = W.get("grey", 0); p = np.c_[p[:, 0], p[:, 2], p[:, 1] * .92]; h = R.random(len(p)) * .006; put(move(p + c_, "Head"), t[:, ::-1], u, np.c_[np.outer(h + .012 + g * .16, [1, .93, .86]), np.ones(len(p))])
+        c_ = mid + way_(np.pi, .10) * (skull_r((2.35, .10)).item() + .022); k = 60; pr = [(.001, .030), (.012, .030), (.016, .026), (.020, .027), (.027, .024), (.031, .019), (.035, .018), (.041, .010), (.043, .0), (.040, -.012), (.030, -.022)]; p, t, u = lathe(pr, k); a = np.arctan2(p[:, 1], p[:, 0]); p *= W["bun"] * (1 + .02 * np.sin(a * 3 + p[:, 2:3].T[0] * 150))[:, None]; g = W.get("grey", 0); p = np.c_[p[:, 0], p[:, 2], p[:, 1] * .92]; h = R.random(len(p)) * .006; put(move(p + c_, "Head"), t[:, ::-1], u, np.c_[np.outer(h + .012 + g * .30, [1, .95, .90]), np.ones(len(p))])
         p, t, u = lathe([(.0005, -.062), (.0014, -.058), (.0018, .055), (.0045, .058), (.005, .062), (.003, .067), (.0005, .068)], 10); p = np.c_[p[:, 2], p[:, 0] + .012 - p[:, 2] * .05, p[:, 1] + p[:, 2] * .35]; put(move(p + c_, "Head"), t, u, [.50, .33, .08, 1] if W.get("jewels") else [.42, .42, .40, 1])
         if W.get("jewels"):                                                        # two flowers of red silk beside the bun, and a green drop at each ear
             for sg, col, sz, dz_ in ((1, (.42, .012, .02), 1.0, .012), (1, (.55, .10, .10), .7, -.018), (-1, (.42, .012, .02), .75, .010)):
