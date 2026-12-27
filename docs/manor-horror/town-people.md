@@ -70,7 +70,7 @@ Measured on the four samples. **Not tried on a real computer or phone:** the mac
 | Triangles for one person | 37,000 to 56,000 | 6,000 (about 1 cm off the full shape) | 1,500 (about 3 cm off) |
 | State | done | the reduction was tried in numbers, not built or looked at | the same |
 
-- Download for a kind: 4 to 6 MB with its pictures. Ten kinds are about 50 MB, a third of the aim for a quarter on a computer. **Batch 1 should halve it** by storing fewer moments and packing them like the houses.
+- Download for a kind: 5 to 8 MB with its pictures. Ten kinds are about 60 MB, over a third of the aim for a quarter on a computer. **Batch 1 should halve it** by storing fewer moments and packing them like the houses.
 - On the graphics chip: 5 to 8 MB for the movement of a kind, and its pictures.
 - An aim, not measured: 60 people in sight on a computer, 12 on a phone.
 
