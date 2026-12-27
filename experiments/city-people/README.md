@@ -11,6 +11,7 @@ A sample of four people, 27 December 2026. The plan, the list and what is still 
 | `page.js` | a bare street to look at people |
 | `with_houses.js` | the same people in the street of `../city-pieces/kit` (branch `round-eleven-city-pieces`), whose page is used unchanged |
 | `look.py` | grey quick picture of a simulation, some moments and sides in one row |
+| `heads.sh` | heads and collars from the front, the side and behind, in one picture |
 | `shoot.js` | pictures and films without a graphics card |
 
 ## Steps
@@ -42,6 +43,18 @@ The finished people, simulations and pictures are in Winner's project files, `to
 - **The last round does not close exactly** (1 to 5 cm): the difference is spread over the round.
 - The clips go forward by themselves. The way per round is `stride`, so a person's speed is never set by hand, or feet slide.
 - Hair cards poke through caps: leave them out when there is a cap.
+
+## Batch 1: what is to be made next
+
+Winner's yes to the sample and to this batch: 27 December 2026. **For a computer, at full quality; the phone's copy comes later.** Time: 1890 to 1910.
+
+1. **Correct the four.** Another head for the elder (`Adults/Male_Adult_05` does not look Chinese), or his face changed; the clerk's modern hair at the temples (men shaved the front of the head); the woman's modern fringe and earrings.
+2. **Four new:** old woman, boy, shopkeeper with an apron, well-to-do woman. Faces: look through the avatars first in one small picture of heads. `Children/Male_Child_01` and `_02` have a skeleton of their own size: check whether the bare body `Sports_Male_01` can be scaled to it. An apron is one more garment, held at neck and waist.
+3. **All eight stand, turn and start to walk.** `m_walk_start`, `m_walk_stop` and the `f_` ones exist; look for idle and turning clips in the same folder. `person.py` now takes one clip that is a round; a start or stop is not a round, so it must begin and end in the pose of the walk or of standing.
+4. **Smaller files,** about half: fewer moments, packed like the houses.
+5. At the end: `heads.sh SITE OUT.jpg` (front, side, behind), then the four or eight walking, then one film. Add here what cost time.
+
+Winner looks at necks, hats and whether clothes fit the shoulders. Check these before showing anything.
 
 ## Licences
 

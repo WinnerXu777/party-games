@@ -1,6 +1,6 @@
 # The people of the city
 
-**Status, 27 December 2026: a plan with a first sample, for Winner and Caleb to judge. Nothing further is made until they say so.** Second version the same day, after Winner's look: the necks are seen, the hats are worn, the clothes fit. **The time stays 1890 to 1910** (Winner). Winner: *"we can start with the humans part, follow the similar token saving strategy, think about how we generate realistic humans, and we want them walking and moving ... this is harder than architecture."* The sample: four people who walk in front of Caleb's first two houses, `experiments/city-people/`. The city itself: [town.md](town.md), its pieces: [town-pieces.md](town-pieces.md).
+**Status, 27 December 2026: Winner has said yes to the sample and to batch 1** (brief: `experiments/city-people/README.md`). Second version the same day, after Winner's look: the necks are seen, the hats are worn, the clothes fit. **The time stays 1890 to 1910** (Winner). Winner: *"we can start with the humans part, follow the similar token saving strategy, think about how we generate realistic humans, and we want them walking and moving ... this is harder than architecture."* The sample: four people who walk in front of Caleb's first two houses, `experiments/city-people/`. The city itself: [town.md](town.md), its pieces: [town-pieces.md](town-pieces.md).
 
 ![Four kinds of people in the street](pictures/town-people-street.jpg)
 
@@ -94,7 +94,6 @@ The rules are in [rule.md](rule.md#save-tokens-build-in-a-fresh-session). For pe
 3. **Look at the grey quick version first** (about a minute, one small picture for four people). Only then the full simulation, four at a time in the background.
 4. Films last. The houses are drawn once and the people walk in front of that picture.
 
-## For Winner and Caleb to decide
+## Decided
 
-1. Are these four real enough to make the set at this quality?
-2. Which four come next? Recommended: old woman, boy, shopkeeper, well-to-do woman.
+Winner, 27 December: the four are real enough to make the set at this quality, after the necks, hats and the fit were corrected. Next come old woman, boy, shopkeeper and well-to-do woman, and all eight stand, turn and start to walk.
