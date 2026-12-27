@@ -50,7 +50,7 @@ Winner's yes to the sample and to this batch: 27 December 2026. **For a computer
 
 1. **Correct the four.** Another head for the elder (`Adults/Male_Adult_05` does not look Chinese), or his face changed; the clerk's modern hair at the temples (men shaved the front of the head); the woman's modern fringe and earrings.
 2. **Four new:** old woman, boy, shopkeeper with an apron, well-to-do woman. Faces: look through the avatars first in one small picture of heads. `Children/Male_Child_01` and `_02` have a skeleton of their own size: check whether the bare body `Sports_Male_01` can be scaled to it. An apron is one more garment, held at neck and waist.
-3. **All eight stand, turn and start to walk.** `m_walk_start`, `m_walk_stop` and the `f_` ones exist; look for idle and turning clips in the same folder. `person.py` now takes one clip that is a round; a start or stop is not a round, so it must begin and end in the pose of the walk or of standing.
+3. **All eight stand, turn and start to walk.** `m_walk_start`, `m_walk_stop` and the `f_` ones exist; standing (`m_idle_neutral_01` to `09`, `m_idle_look_around_01` to `03`) and turning (`m_turn_left_60`, `90`, `120`, `180` and `right`) lie in the sister folders `all_animations_max_motextr_static` and `_xyz`: find them with `git ls-tree -r --name-only HEAD Assets/Animations`. `person.py` now takes one clip that is a round; a start or stop is not a round, so it must begin and end in the pose of the walk or of standing.
 4. **Smaller files,** about half: fewer moments, packed like the houses.
 5. At the end: `heads.sh SITE OUT.jpg` (front, side, behind), then the four or eight walking, then one film. Add here what cost time.
 
