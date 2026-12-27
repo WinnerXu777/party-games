@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>One temple, two times</title>
+<meta name="claude:search" content="A first-person 3D walking test in plain grey boxes. A person starts in a dark Chinese temple in 1910, strikes a bell and stands in the same temple in the year 490, by day and full of people. A seed planted then is a giant tree now. A time travel puzzle, played with thumbs or keyboard and mouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0d13;color:#f4efe6;font:17px/1.45 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.shade{text-shadow:0 1px 3px #000c,0 0 14px #000a}#goal,#say,#year{pointer-events:none}#goal,#say{background:#0b0d13b8;border-radius:4px;padding:6px 12px}kbd{font:600 14px system-ui,sans-serif;border:1.5px solid #1b171288;border-radius:4px;padding:1px 7px;margin-right:10px}
+#year{position:fixed;left:calc(16px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+#goal{position:fixed;left:calc(12px + env(safe-area-inset-left));right:92px;top:calc(52px + env(safe-area-inset-top));max-width:520px;font-size:16px}
+#say{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 40px));text-align:center;font-size:18px;pointer-events:none;transition:opacity .5s;opacity:0}
+button{font:inherit;color:#1b1712;background:#e9c98e;border:0;border-radius:4px;min-height:48px;padding:8px 20px;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#acts{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;width:min(360px,60%)}
+#sound{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));background:#0009;color:#f4efe6;font-size:14px;min-height:44px;padding:0 12px}
+#mark{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px;border:2px solid #ffe2a8;transform:rotate(45deg);pointer-events:none;box-shadow:0 0 6px #000a}
+#dark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;display:grid;place-content:center;font-size:64px;font-variant-numeric:tabular-nums}
+#stick{position:fixed;width:108px;height:108px;margin:-54px;border-radius:50%;border:2px solid #fff6;pointer-events:none}#stick i{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:#fff8}
+.card{position:fixed;inset:0;display:grid;place-content:center;justify-items:start;gap:14px;padding:24px max(24px,calc(50% - 250px));background:#0b0d13d9;overflow:auto;touch-action:pan-y}
+.card h1{font-size:40px;line-height:1.05;margin:0;font-weight:600}.card p{margin:0}.card ul{margin:0;padding-left:20px}
+[hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script></head>
+<body><canvas id="c"></canvas>
+<div id="ui" hidden><div id="year" class="shade"></div><div id="goal" class="shade" aria-live="polite"></div><button id="sound">Sound on</button><div id="mark"></div><div id="say" class="shade" aria-live="polite"></div><div id="acts"></div></div>
+<div id="stick" hidden><i></i></div><div id="dark"></div>
+<section class="card" id="intro"><h1>One temple, two times</h1><p>A rough test in grey boxes, about four minutes, for one player. It looks plain on purpose: the question is whether the time travel is fun.</p><p><b>Phone:</b> left thumb walks, right thumb looks.<br><b>Computer:</b> W A S D or arrows walk, click and move the mouse to look, E acts (Q for a second choice), Shift runs.</p><button id="begin" disabled>Loading</button></section>
+<section class="card" id="end" hidden><h1>Inside lies a clay figure with your face.</h1><p>You have never seen it before. So you will have to go back once more.</p><p id="facts"></p><p>What we would like to know:</p><ul><li>Was the first moment in 490 a surprise?</li><li>Did you understand why the seed and the key worked?</li><li>Did you want to walk further into the city?</li></ul><button id="on">Keep walking</button><button id="again">Start again</button></section>
+<script type="module" src="./page.js"></script></body></html>
