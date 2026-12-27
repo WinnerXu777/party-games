@@ -152,7 +152,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
-- 27 December 2026, Caleb's side, `round-eleven-town` (a460952): **a proposal for the town below the manor, and round seven for Antigravity** (40 reference pictures). Documents and a map only, no game code and no model.
+- 27 December 2026, Caleb's side, `round-eleven-town` (eab9fe6): **a proposal for a walled city around the manor, and round seven for Antigravity** (60 reference pictures; replaces the small town of a460952). Documents and maps only, no game code and no model.
 - 27 December 2026, Winner's side, `claude/project-thread-hbl56k` (c94d092): **repairs after the second real night.**
 - 26 December 2026, Winner's side, `claude/project-thread-hbl56k` (f98be28): **the second critique of the screens**, merged from the thread `4ongvh`.
 - 26 December 2026, Winner's side, `claude/project-thread-hbl56k` (b980f5b): **playing sideways, and clearer words**, with the parts of the threads `7sva6r` and `quarkz`, and the design for computer players (documents only, for the next phase).
