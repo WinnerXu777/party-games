@@ -1,4 +1,4 @@
-# Draws the map of town.md as SVG in the current folder. Metres in the town's own axes (x east, y north, origin in the middle of the canal). Take a screenshot for the PNG.
+# Draws the map of town.md as SVG in the current folder. Metres in the town's own axes (x east, y north, origin in the middle of the canal, which is (-11, -45) in the axes of the manor). Take a screenshot for the PNG.
 PAPER,INK,RED,SOFT='#f6f1e6','#2b2320','#a8321f','#8a7d70'
 F="font-family='Noto Sans CJK SC, Noto Sans SC, WenQuanYi Zen Hei, sans-serif'"
 K,W,H,OX,OY=32,1700,1560,50,130
@@ -23,10 +23,10 @@ text(-12,17.9,'back lane',18,SOFT); text(-9,-16.1,'back lane',18,SOFT)
 # bridges, landing, gate
 rect(-18.5,-3.4,-15.5,3.4,'#cfc6b4',INK,3); text(-17,.5,'stone\nbridge\n拱桥',18)
 rect(15.2,-3.2,16.8,3.2,'#c9ad86',INK,3); text(17.2,.2,'plank bridge\n板桥',18,INK,'start')
-rect(5,-3,8,-1.6,'#cfc6b4',INK,2); text(4.7,-2.2,'the way in, by boat: landing 埠头',18,RED,'end')
-rect(-25,2.6,-22,7.4,ROOM,RED,3); text(-23.5,5.1,'TOWN\nGATE\n镇门',18,INK,w=700); 
-line([(22,5),(24.4,5)],SOFT,3,'4 7'); text(21.7,4.8,'up to the manor',18,SOFT,'end')
-line([(18,-15),(18,-17.6)],SOFT,3,'4 7'); text(16.5,-18.4,'to the graveyard 坟地\n(a place of its own)',18,SOFT,'start')
+rect(5,-3,8,-1.6,'#cfc6b4',INK,2); text(4.7,-2.2,'landing 埠头',18,INK,'end')
+rect(-25,2.6,-22,7.4,ROOM,RED,3); text(-23.5,5.1,'QUAR-\nTER\nGATE',18,INK,w=700); 
+line([(11,19),(11,20.6)],SOFT,3,'4 7'); text(11.6,19.6,'to the main gate of the manor',18,RED,'start')
+line([(18,-15),(18,-17.6)],SOFT,3,'4 7'); text(16.5,-18.4,'to the harbour',18,SOFT,'start')
 # rooms
 rect(-20,7,-12,16,ROOM,RED,4); text(-16,12.2,'PAWNSHOP\n当铺\n8 × 9 m',22,w=700)
 rect(-11,7,-5,15,SHUT); text(-8,11.2,'shut house A\n6 × 8 m',19,SOFT)
@@ -42,8 +42,8 @@ for y in (-9.8,-11.2,-12.6,-14,-15.4): line([(2.2,y),(6.6,y)],'#3f5f8f',5); line
 text(8,-8.6,'DYE HOUSE 染坊: yard full of cloth, 16 × 14 m',21,w=700)
 # doors
 for d in ((-17,7,-15.4,7),(-19.4,16,-18.4,16),(1.8,7,4.2,7),(2.4,12,3.6,12),(-4,17.6,-4,18.7),(10,17.6,10,18.7),(14,7,15,7),(12,9,12,10),(2.4,17.35,3.6,17.35),(-17.3,-7,-15.7,-7),(-19.4,-15,-18.4,-15),(6.8,-7,9.2,-7),(0,-16.4,0,-15.2),(2,13,2,13.9),(4,13,4,13.9),(2,15.6,2,16.5),(4,15.6,4,16.5)): door(*d)
-raw(50,58,'The town below the manor 小镇: a proposal',38,w=700); raw(50,98,'Two streets, two bridges, one ring. No dead ends: every room has two ways out.',22)
+raw(50,58,'Quarter 2, Canal Street 河街: a proposal',38,w=700); raw(50,98,'Two streets, two bridges, one ring. No dead ends: every room has two ways out.',22)
 y=H-32
 for i,(c,s,t) in enumerate(((ROOM,RED,'rooms to walk into'),(SHUT,INK,'outside only'),(WAY,SOFT,'where people walk'))): o.append(f"<rect x='{50+i*250}' y='{y-20}' width='26' height='26' fill='{c}' stroke='{s}' stroke-width='2'/>"); raw(86+i*250,y,t,21)
 o.append(f"<line x1='810' x2='{810+10*K}' y1='{y-6}' y2='{y-6}' stroke='{INK}' stroke-width='3'/>"); raw(822+10*K,y,'10 m',21); o.append(f"<line x1='1240' x2='1275' y1='{y-6}' y2='{y-6}' stroke='{RED}' stroke-width='5'/>"); raw(1286,y,'door',21); raw(W-50,y,'north is up',21,a='end')
-open('town-map.svg','w').write(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}'><rect width='{W}' height='{H}' fill='{PAPER}'/>{''.join(o)}</svg>")
+open('canal-map.svg','w').write(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}'><rect width='{W}' height='{H}' fill='{PAPER}'/>{''.join(o)}</svg>")

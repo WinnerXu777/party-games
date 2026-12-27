@@ -1,47 +1,75 @@
-# The town below the manor 小镇
+# The town around the manor 县城
 
-**Status, 27 December 2026: a proposal, nothing is modelled.** Caleb wants to go outside the house, so that nights differ more. The idea stands in "New places" of `small-plots.md` (`claude/project-thread-3jqf7m`): after the house a graveyard, an old inn and a small town, the town last because it is the largest. This page says what the town could consist of. Winner's side builds the game, so Caleb and Winner pick before anybody models.
+**Status, 27 December 2026: a proposal, nothing is modelled.** Caleb: *"The manor we already have should be part of the town, and the town can be much larger with more things, or even a city."* This replaces the first version of this page (one small street, loaded instead of the manor), and two lines of "New places" in `small-plots.md` (`claude/project-thread-3jqf7m`): that a night loads one place, and that the town comes last. Winner's side builds the game, so Caleb and Winner pick before anybody models.
 
-![Map of the town](pictures/town-map.png)
+![The whole town](pictures/city-map.png)
 
 ## In short
 
-- **One street with a canal, five rooms, one ring to walk.** Not a whole town. The inn from the plan is one of its rooms. The graveyard stays a place of its own.
-- **One night loads one place.** The town never loads together with the manor, because of the memory of an iPhone.
-- **It must not look like the manor.** The manor is rich: red lacquer, gold, silk. The town is poor and wet: grey timber, stained white plaster, black tiles, indigo cloth, water. That difference is the variety we want.
-- **Way in:** by boat, at the landing. **Way out:** the town gate.
-- **The question of the town,** from the plan: whom does the night watchman wake at three?
+- **A small walled city, about 230 × 200 m, with nine quarters.** The manor is quarter 1 and stays exactly where it is.
+- **A night opens the manor and two other quarters,** drawn anew each time. With eight others that makes 28 different towns.
+- **The gates between the quarters are locked at night.** Old Chinese cities did lock their street gates after dark, and it is what makes this possible on a phone: a gate opens when the next quarter has loaded.
+- **Every quarter has its own fear and its own colour,** so that nobody mistakes one for another in the dark.
+- **Way out:** the south gate of the city, at the end of the long street.
 
-## The places
+## The nine quarters
 
-| | Place | Size | What it is in the game | Why it frightens |
+| | Quarter | Size | What is there | Its own fear |
 | --- | --- | --- | --- | --- |
-| 1 | **Canal street** 河街 | 44 × 14 m | the outdoor part, open from the start | you see a friend's lantern across the water, and cannot get there quickly |
-| 2 | **Inn** 客栈 | 14 × 12 m | front hall, a corridor, four guest rooms | room four is made up for somebody, every night |
-| 3 | **Watchtower** 更楼 | 5 × 5 m | the watchman's room, on the ground floor only | his bed is cold, his round has begun |
-| 4 | **Dye house** 染坊 | 16 × 14 m | a yard full of long blue cloth to walk between | the cloth moves, and something stands behind the next strip |
-| 5 | **Pawnshop** 当铺 | 8 × 9 m | a counter higher than your head, shelves of tagged bundles | you cannot see who takes what you hand up |
-| 6 | **Paper shop** 纸扎铺 | 7 × 8 m | paper houses, horses and boats, made to be burned for the dead | one of the paper houses is the manor |
-| later | **Graveyard** 坟地 | 30 × 30 m | its own place, second in the plan | one grave has no name, and somebody sweeps it |
+| 1 | **The manor** 子夜深宅 | 90 × 45 m | everything modelled so far | |
+| 2 | **Canal Street** 河街 | 47 × 40 m | inn, pawnshop, watchtower, dye house, paper shop. [Map](pictures/canal-map.png) | your friend's lantern is across the water, and you cannot get there quickly |
+| 3 | **Market** 集市 | 56 × 39 m | rows of empty stalls, tea house, a small puppet stage | it is laid out for tomorrow, and somebody has already bought something |
+| 4 | **Temple of the City God** 城隍庙 | 57 × 56 m | forecourt with incense burner, hall of ten judges, bell | the judges look at whoever comes in. City Gods keep the book of the dead |
+| 5 | **Court** 县衙 | 74 × 48 m | the drum of complaint, courtroom, jail | your name is called, and somebody answers |
+| 6 | **Exam ground** 考棚 | 58 × 48 m | rows of tiny open cells, a lookout, the paper store | all cells are alike, and one is not empty. No exams since 1905 |
+| 7 | **Harbour** 码头 | 58 × 49 m | basin, grain warehouse, boats side by side | you walk from boat to boat, and one is lower in the water |
+| 8 | **Back lanes** 陋巷 | 56 × 48 m | a maze of poor houses, a shared well, a noodle kitchen | the lane was longer the first time |
+| 9 | **Graveyard** 坟地 | 32 × 36 m | outside the east gate: mounds, one rich tomb, the keeper's hut | one grave has no name, and somebody sweeps it |
 
-Everything in the last two columns is an idea. The town gate and the outsides of the shut houses belong to place 1.
+The fears are ideas. A quarter needs about three rooms to walk into and one outdoor part; the first of them, Canal Street, has five rooms because it lies in front of the manor's gate.
 
-## What keeps it cheap
+## How the manor and the town join
 
-- **Built from a few pieces.** Two shut houses (A and B) are used again and again, mirrored and with other shutters. One quay wall, one paving, one roof.
-- **Used again from the manor:** trees, stools, square tables, hanging lanterns, jars, benches, brooms, candles, paper windows, and the scans for stone, tile, plaster, timber and linen. Nobody draws or models these a second time.
-- **Budget:** the one in `experiments/manor-stage-3d/ROOMS.md`. The Counting House for phones, 121,000 triangles, is the measure for one room of this size.
-- **All floors are level,** except the stone bridge and the landing. Upper floors are only seen from outside.
+- **The manor's axes are the town's axes.** x east, y north, zero in the middle of the courtyard. Nothing in the manor moves. The main gate at (0, -11.2) opens onto Main Street, and an alley leads straight on to the canal.
+- **The gate still has to be built from outside:** its front, the manor's street wall and the roofs above it. From the street one sees only these.
+- **What is far away is a picture.** Behind roofs and walls the phone draws a flat skyline, not the next quarter.
+- **You see friends in other quarters** as the glow of a lantern over the roofs, as planned in [connected-manor.md](connected-manor.md).
+
+## Why a phone can carry this
+
+What the game does today (`ROOMS.md` and `src/yard.js` on `claude/project-thread-hbl56k`): only the rooms near you are on the graphics chip, 217 MB with the whole manor loaded and you in the courtyard, against a target of 200. But the shapes of all rooms stay in ordinary memory, 154 MB, and that part would grow with every quarter. So the town needs one new thing:
+
+| Where a quarter is | What the phone keeps |
+| --- | --- |
+| you stand in it | everything |
+| next to you, behind a gate | its shapes, ready to come in |
+| further away | **nothing.** It is thrown out, and read again from the phone's own store when somebody walks there |
+
+- **The aim for one quarter on a phone:** 300,000 triangles and 12 MB to download, like the Rockery Grotto for phones, and as few new picture layers as possible, because the scans of the manor are used again.
+- **Only the quarters of tonight are downloaded.**
+- **This is not proven.** The manor alone is already a little over its target. So the first step below is a test and not a model.
+- **For Winner's side:** the rules `NEAR` in `yard.js` have no limit to the south and west. For the garden, for example, x < 44 holds everywhere in Canal Street. They need one before anything is joined. The cellar is parked at y 65 to 71, north of the city wall, and can stay there.
+
+A night takes 12 to 14 minutes of searching, and errands lie at most 25 seconds apart, about 50 m. So a task stays within one quarter in each watch, and moves on with the bell: that is how the town opens up without making the night longer.
+
+## What keeps the work small
+
+- **One set of pieces for the whole city:** two shut houses, one row of shops, a wall, a street gate, a bridge, quay, paving, tiles. Most of every quarter is made of these.
+- **Used again from the manor:** trees, stools, square tables, hanging lanterns, jars, benches, candles, paper windows, and the scans for stone, tile, plaster, timber and linen.
+- **It must not look like the manor.** The manor is rich: red lacquer, gold, silk. The city is grey timber, stained plaster, brick and black tile. Each quarter adds one colour: indigo in Canal Street, dull red in the temple, straw in the harbour, white paper in the graveyard.
+- **Floors are level** except bridges, quays and a few steps.
 
 ## In which order
 
-1. Reference pictures, by Antigravity: [antigravity-task-list-seven.md](antigravity-task-list-seven.md).
-2. Caleb and Winner look at the pictures and choose which places get built.
-3. The canal street in rough blocks, walked on a phone, before any detail. If the ring is dull to walk, the map changes.
-4. The street in full, then one room at a time. The inn first.
+1. **Reference pictures** by Antigravity, 60 in six batches: [antigravity-task-list-seven.md](antigravity-task-list-seven.md). The first batch is the set of pieces.
+2. **A test in grey blocks:** the manor's main gate opens onto Canal Street and Main Street, without any detail. Walk it on a real phone, measure the memory, throw the manor out and bring it back. If that fails, the plan changes before anything is modelled.
+3. **The set of pieces,** then Canal Street in full. From then on the game has a town.
+4. One quarter after the other, whichever Caleb and Winner like best. Each can go into the game by itself, the others stay behind locked gates.
+
+**Open, for Winner:** the night ends at the manor's main gate today. With the town open it could end at the south gate instead.
 
 ## For whoever models from the pictures
 
-- **Open only the two to four pictures of the thing you build.** Each costs a little to read, and ten similar ones only contradict each other.
+- **Open only the two to four pictures of the thing you build.** Ten similar ones cost more to read and contradict each other.
 - **When picture and page disagree, the page wins:** sizes, number of doors, number of steps. Pictures decide shape, wear, material and mood.
 - The pictures are references. They never become textures; the materials stay the scans.

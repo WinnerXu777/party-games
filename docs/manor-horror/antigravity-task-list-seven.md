@@ -1,18 +1,18 @@
 # Round seven for Antigravity: pictures of the town
 
-27 December 2026, asked for by Caleb. **You make 40 reference pictures.** Claude then builds the 3D models in Blender from them. No models, no game code, no stories.
+27 December 2026, asked for by Caleb. **You make 60 reference pictures.** Claude then builds the 3D models in Blender from them. No models, no game code, no stories.
 
-The town is new and lies outside the manor. What it is: [town.md](town.md) and its map, [pictures/town-map.png](pictures/town-map.png). Look at both before the first picture. The mood is in [setting.md](setting.md).
+The manor we have becomes one part of a small walled city. What the city is: [town.md](town.md), with the big map [pictures/city-map.png](pictures/city-map.png) and the map of its first quarter, [pictures/canal-map.png](pictures/canal-map.png). Look at all three before the first picture. **This page was rewritten on 27 December. If you know a version with 40 pictures, forget it: the list and the numbers are new.** The mood is in [setting.md](setting.md).
 
 **Your branch:** `ag/round-eleven-town-pictures`, made from `origin/round-eleven-town`. **Your folder:** `docs/manor-horror/pictures/town/`, nothing outside it except the two status lines under "When you push". Never push to `main`.
 
 ## Order, and the image quota
 
-Four batches of ten. In December the quota ran out after ten images and came back about five hours later, so one batch should fit into one quota.
+Six batches of ten. In December the quota ran out after ten images and came back about five hours later, so one batch should fit into one quota.
 
 - Go strictly in the order of the numbers. The most useful pictures come first, and it is fine to stop after any batch.
 - Push after every batch, and at once when the quota runs out. Write into the README which number is next and when the quota is back. When you are started again, go on from there.
-- One new try for a picture that fails the check below, two if it is 01 or 02. Then keep the better one, write down what is wrong, and go on.
+- One new try for a picture that fails the check below, two if it is 01, 02 or 03. Then keep the better one, write down what is wrong, and go on.
 - **Picture 01 sets the look.** Give it to `generate_image` as a reference (`ImagePaths`) for every later picture, together with the ones named under "look at".
 
 ## The three kinds of picture
@@ -29,7 +29,7 @@ If the prompt names several separate things, replace the second sentence with "S
 
 > Cutaway view of a real place, photorealistic, seen from above at 45 degrees, roof and the two nearest walls removed so that the whole floor is visible. Soft even daylight, everything clearly visible, nothing hidden in the dark. Plain light grey background around it. Old, worn and handmade. Southern China, around 1910.
 
-For 02 and 32, which are outdoors, leave out "roof and the two nearest walls removed so that the whole floor is visible".
+For every picture whose name ends in `_above`, and for `dye_house`, which are outdoors, leave out "roof and the two nearest walls removed so that the whole floor is visible".
 
 **MOOD,** 16:9. For light and feeling only.
 
@@ -37,7 +37,9 @@ For 02 and 32, which are outdoors, leave out "roof and the two nearest walls rem
 
 **Never,** behind every prompt:
 
-> No people, no figures, no faces, no ghosts, no blood. No writing, letters, numbers, labels, arrows or measuring lines; all signs, tags and lanterns are blank. No electric light, wires, glass bottles, plastic or cars. Nothing Japanese: no sliding paper walls, no straw floor mats, no torii. No bright red or gold palace look unless named. No paper bride, no wedding things, nothing hanging that looks like a person.
+> No living people, no ghosts, no blood. No writing, letters, numbers, labels, arrows or measuring lines; all signs, tags and lanterns are blank. No electric light, wires, glass bottles, plastic or cars. Nothing Japanese: no sliding paper walls, no straw floor mats, no torii. No bright red or gold palace look unless named. No paper bride, no wedding things, nothing hanging that looks like a person.
+
+Statues appear only in 33 and 34. For all others add "no statues, no figures, no faces" to it.
 
 Do not put sizes into the prompt, the pictures would show them as writing. "Real size" is for the proportions you check and for whoever models.
 
@@ -47,13 +49,13 @@ Do not put sizes into the prompt, the pictures would show them as writing. "Real
 2. Straight on, without perspective, nothing cut off at the edge.
 3. The proportions fit "Real size" to about a fifth. A door is 2.1 m; compare with it.
 4. No writing anywhere, nothing from the "Never" list, nothing modern.
-5. It looks like the same town as picture 01: same plaster, tiles and timber.
+5. It looks like the same city as picture 01: same plaster, tiles and timber. Only the manor (02, 03) is red and rich, and the temple has faded red.
 
 ## The pictures
 
-### Batch 1: the street
+### Batch 1: the city and its pieces
 
-The most useful ten. With these alone the street can be modelled.
+The most useful ten. Every quarter is built from these pieces.
 
 **01 `street_night`** · MOOD · look at: none, this one sets the look
 
@@ -61,108 +63,107 @@ The most useful ten. With these alone the street can be modelled.
 
 Real size: canal 6 m wide, streets 4 m, eaves 5.6 m, ridge 7.8 m
 
-**02 `street_above`** · ROOM · look at: 01, and the map
+**02 `city_above`** · ROOM · look at: 01, and the big map
 
-> The whole street from above at 45 degrees, seen from the south-east, like an architectural model. A straight canal runs through the middle with one paved street on each side. A stone arch bridge crosses near the left end, a narrow plank bridge near the right end. North bank from left to right: town gate, pawnshop, small shut house, wide inn, square watchtower, narrow shut house. South bank from left to right: paper shop, narrow shut house, small shut house, large walled yard with rows of long blue cloth.
+> A small old walled Chinese city from above at 45 degrees, seen from the south, like an architectural model. A grey brick city wall runs all round. A canal enters from the left, turns down in the middle and widens into a harbour basin near the bottom. At the top in the middle a large rich mansion with red pillars, garden and pond, the only colourful place. Around it, separated by streets: a courthouse at the top left, a market square on the left, a temple with a big courtyard on the right, a maze of small houses at the bottom left, long rows of tiny identical cells at the bottom right. Everything else is grey plaster, dark timber and black tiled roofs. A small graveyard outside the wall on the right.
 
-Real size: as on the map, 47 × 40 m
+Real size: as on the map, about 230 × 200 m inside the wall
 
-**03 `stone_bridge`** · SHEET · look at: 01
+**03 `manor_front`** · SHEET · look at: 01, and `stage-by-lantern.jpg` for its colours
 
-> A small single-arch stone footbridge over a canal, worn granite blocks, shallow steps up and down, low solid stone parapets, ferns in the joints, a dark waterline on the arch.
+> The street front of a rich mansion, seen from outside: a high white plaster wall with a black tiled top, in the middle a wide gatehouse with two heavy vermilion doors with rows of iron studs and ring handles, two stone drums at the sides, a blank dark name board above, two unlit blank lanterns. The doors are shut.
 
-Real size: span 6 m, 3 m wide, crown of the arch 2.4 m above the water, parapet 0.6 m, 7 steps each side
+Real size: wall 4 m high; gatehouse 6 m wide, 3 m deep, 6.2 m to the ridge; doorway 4 × 3.2 m; stone drums 0.9 m
 
-**04 `plank_bridge`** · SHEET · look at: 01
-
-> A narrow wooden footbridge, thick uneven weathered planks on two pairs of timber posts standing in water, one rope handrail on one side only, one plank missing.
-
-Real size: span 6 m, 1.6 m wide, deck 1.2 m above the water, level with the streets, handrail 0.9 m
-
-**05 `inn_front`** · SHEET · look at: 01
-
-> A two-storey old inn, wide timber shopfront of removable vertical door boards with the middle two boards taken out, upper floor leaning out slightly over the street with a row of paper lattice windows, black tiled roof, a long blank wooden signboard over the door, one unlit plain paper lantern.
-
-Real size: 14 m wide, 12 m deep, door opening 2.4 × 2.4 m, eaves 5.6 m, ridge 7.8 m, upper floor leans out 0.5 m
-
-**06 `house_a`** · SHEET · look at: 01
+**04 `house_a`** · SHEET · look at: 01
 
 > A shut two-storey canal-side town house: ground floor of closed vertical timber boards, upper floor of stained white plaster with two small shuttered windows, black tiled roof, a stone step at the door.
 
 Real size: 6 m wide, 8 m deep, door 0.9 × 2.1 m, eaves 5.6 m, ridge 7.8 m
 
-**07 `house_b`** · SHEET · look at: 01
+**05 `house_b`** · SHEET · look at: 01
 
 > A narrow shut two-storey town house between two high stepped white plaster firewalls that rise above the black tiled roof, one plank door, one small barred window high up, rain streaks and moss on the plaster.
 
 Real size: 4.6 m wide, 8 m deep, door 0.9 × 2.1 m, eaves 5.4 m, firewall top 8.4 m
 
-**08 `watchtower`** · SHEET · look at: 01
+**06 `shop_row`** · SHEET · look at: 01
 
-> A small square watchtower: ground floor of grey brick with a plank door in front and another on the left side, above it an open timber storey with four posts, a low railing and a large old drum on a stand, a black tiled roof with four slopes.
+> A row of three small one-storey shops under one long black tiled roof, open timber fronts closed with removable vertical boards, one of them with three boards missing and darkness behind, a deep eave on wooden brackets, a stone kerb in front. All signs blank.
 
-Real size: 5 × 5 m, brick part 3.2 m high, open storey to 5.8 m, top of the roof 8 m, drum 0.9 m across
+Real size: each shop 3.6 m wide, 6 m deep, eaves 3 m, ridge 5 m, eave reaches out 1.1 m
 
-**09 `town_gate`** · SHEET · look at: 01
+**07 `quarter_gate`** · SHEET · look at: 01
 
-> A plain town gate in a grey brick wall: one arched passage closed by two heavy iron-studded plank doors with a thick wooden bar across the inside, a small tiled roof on top, a blank stone tablet over the arch. Left: the side facing the town. Right: the gate from the side.
+> A street gate that closes a quarter of an old city at night: two tall timber posts with a small tiled roof across, between them two gates of thick vertical wooden bars that one can see through, chained in the middle, a small watchman's sentry box at one side.
 
-Real size: 5 m wide, 3 m deep, arch 2.4 m wide and 3 m high, top of the wall 4.6 m, bar 2.6 m long
+Real size: 4.4 m wide between the posts, 4.2 m to the ridge, gates 2.6 m high, bars 8 cm thick with 10 cm between, box 1 × 1 × 2.2 m
 
-**10 `quay_and_boat`** · SHEET · look at: 01, 03
+**08 `stone_bridge`** · SHEET · look at: 01
+
+> A small single-arch stone footbridge over a canal, worn granite blocks, shallow steps up and down, low solid stone parapets, ferns in the joints, a dark waterline on the arch.
+
+Real size: span 6 m, 3 m wide, crown of the arch 2.4 m above the water, parapet 0.6 m, 7 steps each side
+
+**09 `quay_and_boat`** · SHEET · look at: 01, 08
 
 > Left: a stretch of canal quay wall of rough granite blocks with eight stone steps going down into the water and one stone mooring ring. Right: a small flat-bottomed canal boat with an arched black woven-bamboo cover, one long oar, a folded straw mat inside.
 
 Real size: quay 1.2 m above the water, landing 3 m wide and 1.4 m deep; boat 5.5 m long, 1.4 m wide, cover 1.2 m high
 
+**10 `city_gate`** · SHEET · look at: 01
 
-### Batch 2: inn, watchtower, dye house
+> The south gate of a small old city: a massive grey brick wall with battlements, one deep arched passage with two iron-covered doors standing a hand's width open, above it a two-storey timber gate tower with a dark tiled roof. Left: seen from inside the city. Right: from the side.
 
-The three strongest rooms.
+Real size: wall 7 m high and 6 m thick, arch 4 m wide and 4.6 m high, tower 12 m wide, top of the roof 16 m
 
-**11 `inn_hall`** · ROOM · look at: 05
+### Batch 2: Canal Street
+
+The quarter in front of the manor, so it is built first.
+
+**11 `canal_above`** · ROOM · look at: 01, and the map of Canal Street
+
+> One quarter of an old city: a street from above at 45 degrees, seen from the south-east, like an architectural model. A straight canal runs through the middle with one paved street on each side. A stone arch bridge crosses near the left end, a narrow plank bridge near the right end. North bank from left to right: barred street gate, pawnshop, small shut house, wide inn, square watchtower, narrow shut house. South bank from left to right: paper shop, narrow shut house, small shut house, large walled yard with rows of long blue cloth.
+
+Real size: as on its map, 47 × 40 m
+
+**12 `inn_front`** · SHEET · look at: 01
+
+> A two-storey old inn, wide timber shopfront of removable vertical door boards with the middle two boards taken out, upper floor leaning out slightly over the street with a row of paper lattice windows, black tiled roof, a long blank wooden signboard over the door, one unlit plain paper lantern.
+
+Real size: 14 m wide, 12 m deep, door opening 2.4 × 2.4 m, eaves 5.6 m, ridge 7.8 m, upper floor leans out 0.5 m
+
+**13 `inn_hall`** · ROOM · look at: 12
 
 > The front hall of a poor old inn: five square tables with benches, a counter against the back wall on the right, behind it a board with four hooks, three keys on it and one hook empty, a doorway in the middle of the back wall to a dark corridor, wide shopfront with two boards taken out. One table is laid for one person.
 
 Real size: 14 × 5 m, ceiling 3 m, corridor door 1.2 m wide
 
-**12 `inn_corridor`** · MOOD · look at: 11
+**14 `inn_corridor`** · MOOD · look at: 13
 
 > A long narrow timber corridor in an old inn at night, two plank doors on each side, a pair of cloth shoes in front of the first three doors. The last door on the right stands open a hand's width, warm light falls out of it, and there are no shoes.
 
 Real size: corridor 2 m wide, 5.3 m long, ceiling 2.6 m, doors 0.9 × 2 m
 
-**13 `inn_room`** · ROOM · look at: 11
+**15 `inn_room`** · ROOM · look at: 13
 
 > A small bare guest room in an old inn: a plank bed with a hemp mosquito net, quilt turned down as if for a guest, a washstand with a copper basin, one stool, a small square table with an oil lamp, one shuttered lattice window high in the wall.
 
 Real size: 6 × 2.6 m, ceiling 2.6 m, bed 2 × 1 m
 
-**14 `inn_counter`** · SHEET · look at: 11
+**16 `watchtower`** · SHEET · look at: 01
 
-> The counter of an old inn: worn dark timber, a flap to walk through on the left, a thick closed guest book, a brush on a rest, an abacus, an oil lamp, and on the wall behind it the key board with four hooks.
+> A small square watchtower: ground floor of grey brick with a plank door in front and another on the left side, above it an open timber storey with four posts, a low railing and a large old drum on a stand, a black tiled roof with four slopes.
 
-Real size: counter 2.6 m long, 1.05 m high, 0.6 m deep; key board 0.6 × 0.4 m
+Real size: 5 × 5 m, brick part 3.2 m high, open storey to 5.8 m, top of the roof 8 m, drum 0.9 m across
 
-**15 `inn_bed`** · SHEET · look at: 13
-
-> A plain plank bed with four thin posts and a patched hemp mosquito net tied open, a folded cotton quilt, a hard block pillow.
-
-Real size: 2 × 1 m, bed 0.45 m high, posts 2 m
-
-**16 `watch_room`** · ROOM · look at: 08
+**17 `watch_room`** · ROOM · look at: 16
 
 > The night watchman's one room on the ground floor of a brick tower: a narrow bed, a small clay stove with a kettle, a table with a water clock made of three copper pots on steps, a straw rain cape and a flat bamboo hat on a wall peg, a ladder up to a closed hatch, a door in front and a door in the left wall.
 
 Real size: 5 × 5 m, ceiling 3 m, doors 0.9 × 2.1 m
 
-**17 `watch_things`** · SHEET · look at: 16
-
-> Three separate things side by side, each seen from the front: a water clock of three copper pots on a stepped wooden stand with a floating measuring stick; a bamboo clapper with its striker; a square paper hand lantern on a short stick, unlit and blank.
-
-Real size: water clock 1.3 m high; clapper 0.3 m; lantern 0.35 m
-
-**18 `dye_house`** · ROOM · look at: 02
+**18 `dye_house`** · ROOM · look at: 11
 
 > A walled yard of a cloth dyer: ten tall timber drying racks, two columns of five, with a path down the middle, long strips of indigo cloth hanging from them almost to the ground, seen from the street side: a gate in the front wall, a small door at the far end of the right wall, and along the back an open tiled shed with six large round vats and a stone roller.
 
@@ -174,16 +175,15 @@ Real size: 16 × 14 m, wall 2.6 m, racks 4 m high and 4.4 m wide, 1.4 m between 
 
 Real size: path 1.4 m wide, strips 0.5 m wide and 3.7 m long
 
-**20 `dye_vats`** · SHEET · look at: 18
+**20 `plank_bridge`** · SHEET · look at: 01
 
-> Left: a large round wooden dye vat with bamboo hoops, dark blue liquid, a stirring pole across it and a round lid leaning on it. Right: a heavy polished U-shaped stone that rocks on a cloth roller lying in a hollowed stone bed, with a waist-high wooden handrail behind it.
+> A narrow wooden footbridge, thick uneven weathered planks on two pairs of timber posts standing in water, one rope handrail on one side only, one plank missing.
 
-Real size: vat 1.2 m across, 1 m high; rocking stone 1 m wide, 0.75 m high
+Real size: span 6 m, 1.6 m wide, deck 1.2 m above the water, level with the streets, handrail 0.9 m
 
+### Batch 3: the shops of Canal Street, and the market
 
-### Batch 3: pawnshop, paper shop, things of the street
-
-**21 `pawn_room`** · ROOM · look at: 02
+**21 `pawn_room`** · ROOM · look at: 11
 
 > A pawnshop: customers' side in front, empty with a stone floor; across the whole width a wall-high dark timber counter with a barred opening far above head height and one small plank door at its left end; behind it a low wooden step along the counter for the clerk, rows of shelves full of cloth bundles with blank paper tags, and a back door.
 
@@ -195,123 +195,246 @@ Real size: 8 × 9 m, ceiling 3.4 m, counter 1.9 m high at 3 m from the front doo
 
 Real size: 8 m wide, ledge 1.9 m above the floor, bars up to 2.8 m, gap 0.5 × 0.4 m
 
-**23 `pawn_shelf`** · SHEET · look at: 21
-
-> A tall open storage shelf packed with things people have pawned: tied cloth bundles, a pair of shoes, a winter coat folded, a lute in a cloth bag, a copper basin, a child's silver lock on a cord. A blank paper tag hangs on each.
-
-Real size: 2 m wide, 0.5 m deep, 2.4 m high, five boards
-
-**24 `paper_shop`** · ROOM · look at: 02
+**23 `paper_shop`** · ROOM · look at: 11
 
 > The workshop of a maker of paper offerings: a long workbench with bamboo strips, glue pot and folded coloured paper, finished paper things all round: a white paper horse, a big paper house on a table, a paper boat, stacks of round white lanterns. Bare bamboo frames stand in the back. A front door and a back door. No paper people anywhere.
 
 Real size: 7 × 8 m, ceiling 3 m, workbench 2.6 × 0.8 m
 
-**25 `paper_horse`** · SHEET · look at: 24
+**24 `paper_horse`** · SHEET · look at: 23
 
 > A horse made of white paper over a bamboo frame, an offering to be burned: visible folds and glued seams, a cut paper mane, painted bridle, a tear at the shoulder that shows the bamboo inside. The eyes have not been painted: two empty circles.
 
 Real size: 1.7 m long, 1.5 m to the ears
 
-**26 `paper_house`** · SHEET · look at: 24
+**25 `paper_house`** · SHEET · look at: 23, and `manor_front` (03): it is a copy of that mansion
 
 > A model of a rich two-storey courtyard mansion made of coloured paper over thin bamboo, an offering to be burned: vermilion paper pillars, gold paper trim, grey paper tiles, tiny paper windows, front gate open. One window is lit from inside.
 
 Real size: 1.2 m wide, 0.9 m deep, 1.1 m high
 
-**27 `paper_frames`** · SHEET · look at: 24
+**26 `market_above`** · ROOM · look at: 01, 02
 
-> Left: a workbench with split bamboo strips, a glue pot with a brush, scissors, a knife and folded sheets of white, red and gold paper. Right: the bare bamboo frame of a paper boat, tied with paper string, half covered.
+> A market square in an old city: paved square with an old bare tree in the middle, four rows of empty market stalls with cloth roofs, a two-storey tea house along the back, a tiny raised puppet stage with a closed curtain on the left, a row of small shops on the right, a stone well, a barred street gate on the right and one in front.
 
-Real size: bench 2.6 × 0.8 m, 0.8 m high; boat frame 1.4 m long
+Real size: 56 × 39 m, stalls 2.4 × 1.4 m, 1.6 m between the rows
 
-**28 `street_stall`** · SHEET · look at: 01
+**27 `market_night`** · MOOD · look at: 26
 
-> A night food stall left standing: a carrying pole with two tall wooden cabinets, one with a clay stove and a pot, the other with bowls and a drawer, a small oilcloth roof on bamboo sticks, two low stools.
+> Standing between two rows of deserted market stalls in the dark. The goods for tomorrow are laid out and covered with cloths. On one stall the cloth is folded back, one place in the neat row of bowls is empty, and three old coins lie there.
 
-Real size: 2.2 m wide, 0.6 m deep, roof 2.1 m high
+Real size: path 1.6 m wide, stalls 0.8 m high, cloth roofs 2.1 m
 
-**29 `street_things`** · SHEET · look at: 01
+**28 `market_stalls`** · SHEET · look at: 26
 
-> Four separate things side by side, each seen from the front: a paper lantern on a tall bamboo pole in a stone foot, blank; a wooden wheelbarrow with one big wheel in the middle; a stack of three bamboo baskets with a lid; a blank wooden shop sign that hangs from an iron arm.
+> Three separate market stalls side by side, each seen from the front: a butcher's block with hooks and cleavers, empty; a stall of masks and tops for children, the masks plain and white; a carrying pole with two tall wooden cabinets, one with a clay stove and a pot.
 
-Real size: pole 2.6 m; wheelbarrow 1.6 m long; baskets 0.6 m across; sign 0.4 × 1.2 m
+Real size: stalls 2.4 m wide, 2.1 m high; pole kitchen 2.2 m wide
 
-**30 `street_shrine`** · SHEET · look at: 01
+**29 `teahouse_front`** · SHEET · look at: 26
 
-> A tiny roadside shrine for the earth god, built of grey brick against a wall: a small tiled roof, a niche with only a worn stone tablet without writing in it, a stone incense bowl, three bowls of old offerings, candle stumps.
+> A two-storey tea house, open below with folding lattice doors half shut, a wide wooden balcony with a railing above, black tiled roof with slightly raised corners, long blank cloth banner at one post.
 
-Real size: 0.9 m wide, 0.6 m deep, 1.3 m high
+Real size: 12 m wide, 9 m deep, eaves 6 m, ridge 8.6 m, balcony 1.2 m deep
 
+**30 `teahouse_hall`** · ROOM · look at: 29
 
-### Batch 4: the graveyard
+> Inside an old tea house: nine square tables with benches, bowls with lids on every table, a storyteller's low platform with a small desk and a wooden clapper at the back, a big clay stove with rows of copper kettles, a steep stair with a closed gate, front doors and a back door.
 
-The place that comes before the town in the plan. Same shape, last in this list because Caleb asked for the town.
+Real size: 12 × 9 m, ceiling 3.2 m, platform 2.4 × 1.6 m and 0.3 m high
 
-**31 `grave_night`** · MOOD · look at: 01
+### Batch 4: the temple and the exam ground
+
+The two quarters that look least like the manor. In this batch painted temple statues are allowed.
+
+**31 `temple_above`** · ROOM · look at: 01, 02
+
+> The temple of the City God in an old Chinese city: a gate at the bottom with a small stage built over it, a large paved forecourt with a big iron incense burner in the middle, two long side galleries, a wide main hall at the top on a low stone terrace, a small bell pavilion at the left and a drum pavilion at the right, two old cypresses.
+
+Real size: 57 × 56 m, main hall 20 × 12 m, forecourt 26 × 24 m
+
+**32 `temple_night`** · MOOD · look at: 31
+
+> The forecourt of an old temple at night. A thin line of smoke rises from the big iron incense burner, although nobody is there. Behind it the open doors of the main hall, completely dark, except for one tiny red point of a burning incense stick deep inside.
+
+Real size: burner 2.4 m high, hall doors 3 m high
+
+**33 `temple_hall`** · ROOM · look at: 31
+
+> Inside the main hall of a City God temple: a large seated painted statue of a bearded official on a high altar in the middle of the back wall, along each side five smaller seated statues of judges, all in faded, peeling paint, an offering table with candle stumps, kneeling cushions, a huge abacus hanging over the door, a door behind the altar.
+
+Real size: 20 × 12 m, ceiling 6 m, main statue 2.6 m, judges 1.7 m, altar 1.2 m high
+
+**34 `temple_judge`** · SHEET · look at: 33
+
+> One seated wooden statue of a temple judge, painted long ago: official's robe and hat with two wings, an open blank book in the left hand, a raised brush in the right. Paint peels from the face, the eyes are worn away to bare wood.
+
+Real size: 1.7 m high, 0.9 m wide, on a base of 0.5 m
+
+**35 `temple_things`** · SHEET · look at: 31
+
+> Three separate things side by side, each seen from the front: a big three-tiered iron incense burner with a small roof; a bronze bell in a timber frame with a hanging striking beam; a shrine cabinet for a small god with open doors, empty.
+
+Real size: burner 2.4 m; bell 1.1 m high in a frame of 2.6 m; cabinet 1.2 m
+
+**36 `exam_above`** · ROOM · look at: 01, 02
+
+> An abandoned examination ground from above: a gate at the bottom, a straight middle lane, and on both sides long parallel rows of tiny identical brick cells, all open at the front, under narrow tiled roofs, a three-storey lookout tower in the middle of the lane, a low hall at the top. Weeds grow between the paving stones.
+
+Real size: 58 × 48 m, 8 rows with 14 cells on each side of the lane, passages 1.4 m wide
+
+**37 `exam_row`** · MOOD · look at: 36
+
+> Looking down a very long narrow passage at night: on the left an endless row of tiny identical open brick cells, on the right a blank wall. The cells are black inside. From one cell, far away, the corner of a white sheet of paper hangs over the edge of the writing board.
+
+Real size: passage 1.4 m wide, cells 1 m wide
+
+**38 `exam_cell`** · SHEET · look at: 36
+
+> One tiny brick examination cell, open at the front: two boards, one as a seat and one as a writing table, a niche for a lamp in the side wall, scratches in the plaster that are not writing, dead leaves on the floor. Left: from the front. Right: cut open from the side.
+
+Real size: 1 m wide, 1.3 m deep, 2 m high in front, writing board 0.75 m, seat 0.45 m
+
+**39 `exam_tower`** · SHEET · look at: 36
+
+> A slim three-storey timber lookout tower with open sides, railings and a small tiled roof with four corners, a steep ladder inside, a big blank flag hanging limp.
+
+Real size: 4 × 4 m, 11 m high, first floor at 3.4 m
+
+**40 `exam_store`** · ROOM · look at: 36
+
+> The room of the clerks in an old examination ground: a long table with ink stones and hundreds of thin folded papers in stacks, a wall of pigeonholes stuffed with rolled papers, one chair pulled back, a brazier full of burned paper, two doors.
+
+Real size: 9 × 5 m, ceiling 3.2 m, pigeonholes 2.2 m high
+
+### Batch 5: the court and the harbour
+
+**41 `court_above`** · ROOM · look at: 01, 02
+
+> An old county courthouse from above: a gate at the bottom with a big drum beside it, a bare paved forecourt with a stone path in the middle, a wide open courtroom at the top, a low row of clerks' offices on the right, a walled jail yard with a row of barred cells on the left.
+
+Real size: 74 × 48 m, courtroom 16 × 10 m, jail yard 16 × 20 m
+
+**42 `court_gate`** · SHEET · look at: 41
+
+> The gate of an old county courthouse: three doorways under one dark tiled roof, plain black doors, on the left side a large red-painted drum on a high wooden stand, its paint rubbed off where hands have struck it.
+
+Real size: 12 m wide, 6 m deep, middle door 3 × 3.2 m, ridge 7 m, drum 1.2 m across on a stand of 1.4 m
+
+**43 `court_room`** · ROOM · look at: 41
+
+> An old Chinese courtroom, open to the front: a raised platform with a heavy desk and a high-backed chair, a faded painting of a red sun over waves behind it, a wooden block and a holder with thin sticks on the desk, two racks of blank wooden boards on poles, two worn hollows in the stone floor where people knelt.
+
+Real size: 16 × 10 m, ceiling 5 m, platform 4 × 3 m and 0.4 m high
+
+**44 `jail_row`** · MOOD · look at: 41
+
+> A low dark passage in an old jail, cells with thick round wooden bars on the left side, straw on the floor. Every cell door is chained, except the last one, which stands open. A bowl of rice, still steaming, stands in front of it.
+
+Real size: passage 1.6 m wide, ceiling 2.3 m, bars 9 cm thick
+
+**45 `jail_cell`** · SHEET · look at: 44
+
+> One jail cell: front wall of thick round timber bars with a low barred door and an iron chain, inside a brick sleeping bench with straw, a wooden bucket, a hand-sized window high up.
+
+Real size: 2.6 m wide, 2.4 m deep, 2.3 m high, door 0.7 × 1.4 m
+
+**46 `harbour_above`** · ROOM · look at: 01, 02, 09
+
+> A small inland harbour in an old city: a rectangular stone basin full of moored flat-bottomed boats lying side by side so that one could walk across them, a long grain warehouse on the right, a row of low sheds and stacks of sacks and jars on the left, a wooden crane at the edge, a stone bridge at the top.
+
+Real size: 58 × 49 m, basin 28 × 38 m, quay 1.2 m above the water
+
+**47 `harbour_night`** · MOOD · look at: 46
+
+> Standing on the deck of an old cargo boat at night, planks lead from boat to boat over black water, mist between them. Most boats float level. One, further off, lies deeper in the water than the others.
+
+Real size: gangplanks 0.5 m wide, decks 0.8 m above the water
+
+**48 `cargo_boat`** · SHEET · look at: 46
+
+> An old flat-bottomed wooden cargo boat with a low curved bamboo cabin in the middle, a folded brown sail on a short mast, a long steering oar, coiled rope, an open hatch.
+
+Real size: 11 m long, 2.8 m wide, deck 0.8 m above the water, cabin 1.6 m high, hatch 1 × 1 m
+
+**49 `warehouse`** · ROOM · look at: 46
+
+> Inside a long grain warehouse: two rows of thick timber posts, tall round bins of woven bamboo matting filled with grain, stacks of sacks like walls with narrow ways between them, a big balance scale hanging from a beam, wide doors to the water and a small door at the other end.
+
+Real size: 18 × 8 m, ceiling 5 m, bins 2 m across and 2.4 m high, ways 1.2 m
+
+**50 `harbour_things`** · SHEET · look at: 46
+
+> Three separate things side by side, each seen from the front: a wooden harbour crane with a treadle wheel and a rope; a stack of large brown clay jars tied with straw rope; a tall wooden rack with fishing nets.
+
+Real size: crane 4.5 m; jars 0.8 m; rack 2.4 m
+
+### Batch 6: the back lanes and the graveyard
+
+**51 `lanes_above`** · ROOM · look at: 01, 02
+
+> A crowded poor quarter from above: about twenty small crooked one-storey and two-storey houses of brick, planks and patched plaster, packed together with very narrow winding lanes between them that form loops, a tiny square with a shared well in the middle, bamboo poles across the lanes, lean-to roofs.
+
+Real size: 56 × 48 m, lanes 1.2 to 1.6 m wide, square 6 × 6 m
+
+**52 `lanes_night`** · MOOD · look at: 51
+
+> A very narrow crooked lane between poor houses at night, wet walls close on both sides, bamboo poles overhead with a few wet white sheets. The lane bends to the right, and warm lantern light falls round the corner onto the wall.
+
+Real size: lane 1.3 m wide, eaves 2.6 m
+
+**53 `poor_house`** · SHEET · look at: 51
+
+> A tiny crooked house of a poor family: lower half of old mismatched bricks, upper half of planks and patched plaster, a sagging tiled roof mended with bark and stones, one plank door standing slightly open, one paper window with a hole.
+
+Real size: 3.6 m wide, 5 m deep, eaves 2.6 m, ridge 4 m, door 0.8 × 1.9 m
+
+**54 `poor_room`** · ROOM · look at: 53
+
+> The only room of a poor family: one wide bed for everybody with five rolled quilts, a clay cooking stove, a low table with bowls, a water jar, a loom in the corner with a half-finished cloth, a front door and a back door.
+
+Real size: 3.4 × 4.8 m, ceiling 2.4 m
+
+**55 `well_square`** · SHEET · look at: 51
+
+> A shared stone well in a poor quarter: a round well mouth worn into deep grooves by ropes, a timber frame with a pulley and a bucket, a stone washing trough next to it, and a heavy round wooden lid held down with three big stones.
+
+Real size: well mouth 0.8 m across and 0.6 m high, frame 2 m, trough 1.6 m
+
+**56 `grave_night`** · MOOD · look at: 01
 
 > An old hillside graveyard at night in ground mist: low round earth mounds with weathered blank stones in uneven rows, dead grass, two bent pines, a stone path that climbs to a small hut without light. One single grave in the middle is swept clean, a small oil lamp burns in front of it.
 
 Real size: mounds 1.8 m across, path 1.4 m wide
 
-**32 `grave_above`** · ROOM · look at: 31
+**57 `grave_above`** · ROOM · look at: 56
 
 > An old graveyard from above at 45 degrees, like a landscape model: a stone gateway at the bottom, a path that forms a ring, about thirty round earth mounds in uneven rows inside and outside the ring, one large horseshoe-shaped stone tomb at the top right, the keeper's hut at the top left, two bent pines, a low broken wall all round with a second gap at the top.
 
-Real size: 30 × 30 m, path 1.4 m wide, gateway 3 m wide
+Real size: 32 × 36 m, path 1.4 m wide, gateway 3 m wide
 
-**33 `grave_big`** · SHEET · look at: 31
+**58 `grave_big`** · SHEET · look at: 56
 
 > A rich family's horseshoe-shaped stone tomb: a low curved wall around a paved forecourt, a tall blank stone slab in the middle, a stone offering table with an incense bowl, moss and cracks, a grass mound behind.
 
 Real size: 6 m wide, 5 m deep, slab 1.4 m high, curved wall 0.9 m
 
-**34 `grave_mounds`** · SHEET · look at: 31
+**59 `grave_mounds`** · SHEET · look at: 56
 
 > Three separate poor graves side by side, each seen from the front: a round earth mound with a small blank stone; one sunken in with its stone leaning; one with only a wooden stake and a few stones.
 
 Real size: mounds 1.8 m across and 0.7 m high, stones 0.7 m, stake 0.9 m
 
-**35 `grave_swept`** · SHEET · look at: 34
-
-> One grave that somebody looks after every day: a clean round mound without a single weed, bare earth with fresh broom marks around it, a smooth blank stone, a bowl of fresh rice, a small oil lamp, a bamboo broom leaning on the stone.
-
-Real size: mound 1.8 m across, stone 0.8 m, broom 1.5 m
-
-**36 `keeper_hut`** · SHEET · look at: 31
+**60 `keeper_hut`** · SHEET · look at: 56
 
 > The hut of a graveyard keeper: rammed earth walls, thatched roof patched with tiles, one plank door, one small window with torn paper, a lean-to with spades and a coil of rope, firewood along the wall.
 
 Real size: 4.4 × 3.6 m, walls 2.2 m, ridge 3.6 m, door 0.9 × 1.9 m
 
-**37 `keeper_room`** · ROOM · look at: 36
-
-> Inside the hut of a graveyard keeper: an earth floor, a bed of planks on bricks, a clay stove, a table with two bowls although one person lives here, a stack of blank wooden stakes, spades on the wall, a back door.
-
-Real size: 4 × 3.2 m, ceiling 2.2 m at the walls
-
-**38 `grave_gate`** · SHEET · look at: 31
-
-> A simple stone gateway of a graveyard: two square posts, two crossbeams with a blank tablet between them, no doors, lichen and rain streaks, one crossbeam cracked.
-
-Real size: 3 m wide, 3.6 m high, posts 0.35 m
-
-**39 `grave_animals`** · SHEET · look at: 31
-
-> A pair of small weathered stone guardian animals from an old tomb path, a crouching ram and a crouching tiger, faces worn nearly smooth, half sunk in the earth, moss on their backs.
-
-Real size: each 1.1 m long, 0.8 m high
-
-**40 `grave_things`** · SHEET · look at: 31
-
-> Three separate things side by side, each seen from the front: an iron burner for paper offerings, rusted, with ash; a bent dead pine; a bamboo stick with long strips of plain white paper stuck in the ground.
-
-Real size: burner 0.9 m high; pine 4.5 m; stick 1.6 m
-
 ## Files
 
-- `NN_name.jpg`, for example `03_stone_bridge.jpg`. Longest side 1600 pixels, JPEG quality 88, under 700 KB. The untouched originals go to Google Drive, `partgameassets/town/`, if you can reach it. If not, say so.
-- `sheet-1.jpg` to `sheet-4.jpg`: the ten pictures of a batch as small pictures with their numbers, 1600 pixels wide, so that Caleb can look at a batch in one go. The numbers are written by a script, not by the image tool.
+- `NN_name.jpg`, for example `08_stone_bridge.jpg`. Longest side 1600 pixels, JPEG quality 88, under 700 KB. The untouched originals go to Google Drive, `partgameassets/town/`, if you can reach it. If not, say so.
+- `sheet-1.jpg` to `sheet-6.jpg`: the ten pictures of a batch as small pictures with their numbers, 1600 pixels wide, so that Caleb can look at a batch in one go. The numbers are written by a script, not by the image tool.
 - `README.md`: one table with number, file, "good" or what is wrong, and where the picture differs from this page. Above it, one line: which number is next, and when the quota is back. No long report.
 
 ## When you push
@@ -320,4 +443,4 @@ Real size: burner 0.9 m high; pine 4.5 m; stick 1.6 m
 - On `round-eleven-manor-horror`, and only there: your row in `under_implementation.md`, and one line per batch at the top of "Pushed lately" in `current-stage.md`. Fetch first, never force-push.
 - The repo is public: nothing personal or secret.
 
-After the last batch, or when you have to stop, say **"Round seven is ready for review"** and which numbers are there. Claude checks them against this page, Caleb and Winner choose which places get built.
+After the last batch, or when you have to stop, say **"Round seven is ready for review"** and which numbers are there. Claude checks them against this page, Caleb and Winner choose which quarters get built.
