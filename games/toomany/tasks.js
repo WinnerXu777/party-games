@@ -10,8 +10,13 @@
                 open   open the closet it is hidden in (anybody may try any closet; a friend's light shows the right one)
                 raise  hold your lantern up to it       still  stand beside it and do not move       back  turn your back on it
                 stare  look at it and nowhere else      strike touch it n times
+                reach  come up to it with your light
+     go       a task that moves on: where it goes after its first step, after its second, and so on. One place of each list is drawn
+     carry    what is in your hands on the way (cup, flame): whoever hurries spills it, and begins again. within: so many ms from the first step to the second
      n        how many times to strike        loud  the ghost hears every stroke
      prop     what comes to light once the closet is open        breaks  the converted can shatter it. The house has another one, but its owner loses a step
+   WAYS     other ways to do the same errand, `like` says which. They make a night varied: when somebody takes a task on, engine.js (deal) picks one way for each step, so that no two steps in a row
+            ask for the same, at most three of the twelve are only waiting (QUIET), nobody has two tables (TABLES), and players do not get each other's steps. The last step always is the one in the story
    STORIES  the long tasks, ten for each tale. Nobody is given one: each lies where its person left it, and whoever finds it and holds a hand on it takes it on. Each player finishes one (Winner, 26 December); there are always more than players.
               begin   the place where it lies. All ten of a night are open from the start, each somewhere else
               thing   what is found backstage in the first chapter and carried through the second, if there is one
@@ -44,6 +49,7 @@
     chimelamp: { region: "grotto", at: [60.86, 11.79, 0.52], r: 1.7 },            // the lamp on the ground by the stone chimes
   };
   const PLACES = {
+    ball1: { region: "house", at: [11.0, 25.0, 0.5], r: 1.5 }, ball2: { region: "house", at: [6.5, 22.3, 0.5], r: 1.5 }, ball3: { region: "house", at: [1.5, 14, 0.5], r: 1.5 },      // where the child's ball comes to rest
     drum: { region: "stage", at: [-7.2, 6.6, 1.9], r: 2.2 }, gong: { region: "stage", at: [-8.9, 6.2, 2.2], r: 2.1 }, zither: { region: "stage", at: [7.3, 6.6, 1.5], r: 2.2 },
     chestW: { region: "stage", at: [-9.3, 9.6, 1.35], r: 2.1, closet: true }, chestE: { region: "stage", at: [9.3, 9.6, 1.35], r: 2.1, closet: true },
     robesW: { region: "stage", at: [-7.2, 10.2, 2.0], r: 2.1, closet: true }, robesE: { region: "stage", at: [7.2, 10.2, 2.0], r: 2.1, closet: true },      // costumes on their racks: something can hang behind them
@@ -116,28 +122,55 @@
     blank:    { on: ["blank"], steps: ["strike"], hand: "wipe", n: 4 },                                              // wipe the tablet without a name
     dressing: { on: ["dressing"], steps: ["back"] }                                             // turn your back on the mirror in the hidden dressing place
   };
+  /* recall: one thing on the table has changed. echo: knock the same rhythm back. order: the same ones in the same order. choose: try one after the other. match: whose shadow is it. watch: go on only while nobody looks.
+     cover: pull the cloth down before somebody has turned round. hide: hold the door shut until it has passed. set: what it is played with (src/games.js draws it) */
+  const way = (like, hand, set, n, more) => Object.assign({ like, on: TASKS[like].on, steps: TASKS[like].prop ? ["open", "strike"] : ["strike"], hand, set, n }, TASKS[like].prop ? { prop: TASKS[like].prop, breaks: true } : {}, more), loud = { loud: true };
+  const WAYS = {
+    drum_echo: way("drum", "echo", "drum", 3, loud), bell_echo: way("bell", "echo", "bell", 3, loud), coffin_echo: way("coffin", "echo", "wood", 3, loud), door_echo: way("door", "echo", "wood", 3, loud),
+    zither_order: way("zither", "order", "string", 3, loud), bells_order: way("bells", "order", "bell", 3, loud), chimes_order: way("chimes", "order", "stone", 3, loud), abacus_order: way("abacus", "order", "bead", 3, loud), tablets_order: way("tablets", "order", "tablet", 3), flute_order: way("flute", "order", "hole", 3),
+    dinner_recall: way("dinner", "recall", "bowl", 2), table_recall: way("table", "recall", "cup", 2), rice_recall: way("rice", "recall", "bowl", 2), portrait_recall: way("portrait", "recall", "face", 2), drawing_recall: way("drawing", "recall", "man", 2), gogame_recall: way("gogame", "recall", "go", 2), brush_recall: way("brush", "recall", "book", 2), screen_recall: way("screen", "recall", "panel", 2),
+    robes_choose: way("robes", "choose", "sleeve", 2), front_choose: way("front", "choose", "cup", 1), ledgers_choose: way("ledgers", "choose", "book", 1), needle_choose: way("needle", "choose", "cup", 1), drawer_choose: way("drawer", "choose", "drawer", 1), figure_choose: way("figure", "choose", "point", 1),
+    washing_match: way("washing", "match", "man", 2), puppets_match: way("puppets", "match", "man", 2), puppet_match: way("puppet", "match", "man", 2),
+    servant_watch: way("servant", "watch", "paper", 3), sleeper_watch: way("sleeper", "watch", "quilt", 3), horse_watch: way("horse", "watch", "horse", 3), rice_watch: way("rice", "watch", "paper", 3),
+    vanity_cover: way("vanity", "cover", "mirror", 2), dressing_cover: way("dressing", "cover", "mirror", 2),
+    curtain_hide: way("curtain", "hide", "curtain", 1), trunk_hide: way("trunk", "hide", "trunk", 1),
+    tree_wipe: way("tree", "wipe", "", 4), well_turn: way("well", "turn", "", 3, loud),
+    // these move on through the house
+    table_carry: { like: "table", ends: "front", on: TASKS.table.on, steps: ["strike", "strike"], go: [TASKS.front.on], carry: "cup", n: 1 },                 // tea for the dead: from a guest's table to the front row
+    lamp_carry: { like: "lamp", ends: "rice", on: ["passageLamp"], steps: ["strike", "strike"], go: [["rice"]], carry: "flame", n: 1 },                       // the flame from behind the altar to the bowl of rice
+    alley_carry: { like: "alley", ends: "sleeper", on: ["alleyLamp"], steps: ["strike", "strike"], go: [["sleeper"]], carry: "flame", n: 1 },                 // a light for the old master
+    door_both: { like: "door", on: ["doorOut", "doorIn"], steps: ["strike", "strike"], go: [["doorIn", "doorOut"]], within: 9000, n: 1, loud: true },          // both stage doors, one right after the other. With a friend at the other one it is done at once
+    horse_ball: { like: "horse", on: ["ball1"], steps: ["reach", "reach", "reach"], go: [["ball2"], ["ball3"]] }                                               // the child's ball rolls away from the light
+  };
+  Object.assign(TASKS, WAYS);
+  const QUIET = ["raise", "still", "back", "stare"], TABLES = ["table", "front", "dinner"], like = k => TASKS[k].like || k;
+  /* what one does there, in one word: the kind of its last step */
+  const kind = k => { const t = TASKS[k], v = t.steps[t.steps.length - 1]; return v !== "strike" ? v : t.carry ? "carry" : t.within ? "both" : t.hand || "once"; };
+  const ways = k => [k].concat(Object.keys(WAYS).filter(q => WAYS[q].like === k));
+  /* every place an errand can be at, wherever it has got to */
+  const spotsOf = k => TASKS[k].on.concat(...(TASKS[k].go || []));
   const STORIES = {
-    son:       { begin: "doorOut", thing: "mirror", parts: [["portrait", "mirror", "drum"], ["sleeper", "puppets", "table", "puppet", "gong"], ["clock", "blank", "curtain", "shadow"]] },
-    cook:      { begin: "dinner", thing: "fan", parts: [["well", "rice", "fan"], ["trunk", "table", "bell", "washing", "ledgers"], ["gogame", "needle", "clock", "dinner"]] },
+    son:       { begin: "doorOut", thing: "mirror", parts: [["portrait", "mirror", "drum"], ["sleeper", "puppets", "lamp", "puppet", "gong"], ["clock", "blank", "curtain", "shadow"]] },
+    cook:      { begin: "dinner", thing: "fan", parts: [["well", "rice", "fan"], ["trunk", "bells", "bell", "washing", "ledgers"], ["gogame", "needle", "clock", "dinner"]] },
     porter:    { begin: "bells", thing: "letter", parts: [["alley", "letter", "door"], ["front", "brush", "servant", "lamp", "gong"], ["dressing", "drawing", "curtain", "bells"]] },
     lady:      { begin: "vanity", thing: "comb", parts: [["portrait", "comb", "robes"], ["tablets", "zither", "well", "ledgers", "servant"], ["blank", "curtain", "clock", "vanity"]] },
     nanny:     { begin: "horse", thing: "flute", parts: [["drawing", "flute", "screen"], ["alley", "puppet", "bell", "puppets", "gong"], ["chimes", "sleeper", "door", "horse"]] },
-    maid:      { begin: "washing", thing: "shoe", parts: [["well", "shoe", "table"], ["sluice", "robes", "lamp", "vanity", "front"], ["dressing", "tree", "rice", "washing"]] },
+    maid:      { begin: "washing", thing: "shoe", parts: [["well", "shoe", "horse"], ["sluice", "robes", "lamp", "vanity", "front"], ["dressing", "tree", "rice", "washing"]] },
     carpenter: { begin: "coffin", thing: "", parts: [["servant", "gong", "tree"], ["sleeper", "sluice", "brush", "bell", "trunk"], ["gogame", "figure", "tablets", "coffin"]] },
-    clerk:     { begin: "passageLamp", thing: "seal", parts: [["front", "tablets", "seal"], ["brush", "ledgers", "clock", "dinner", "drum"], ["portrait", "chimes", "drawer", "abacus"]] },
-    stagehand: { begin: "drum", thing: "mask", parts: [["zither", "mask", "table"], ["sluice", "puppet", "robes", "tree", "lamp"], ["chimes", "figure", "screen", "trunk"]] },
-    doctor:    { begin: "sleeper", thing: "", parts: [["bell", "drawing", "table"], ["washing", "ledgers", "gong", "puppet", "alley"], ["figure", "drawer", "gogame", "needle"]] },
+    clerk:     { begin: "passageLamp", thing: "seal", parts: [["front", "tablets", "seal"], ["brush", "ledgers", "clock", "coffin", "drum"], ["portrait", "chimes", "drawer", "abacus"]] },
+    stagehand: { begin: "drum", thing: "mask", parts: [["zither", "mask", "door"], ["sluice", "puppet", "robes", "tree", "lamp"], ["chimes", "figure", "screen", "trunk"]] },
+    doctor:    { begin: "sleeper", thing: "", parts: [["bell", "drawing", "rice"], ["washing", "ledgers", "gong", "puppet", "alley"], ["figure", "drawer", "gogame", "needle"]] },
     // the second story: the melon seeds (docs/manor-horror/task-pool/melon_seeds.md)
-    seeds_boy:        { begin: "drawing", thing: "flute", parts: [["dinner", "table", "flute"], ["tree", "rice", "puppets", "curtain", "bells"], ["well", "gogame", "portrait", "front"]] },
-    seeds_nanny:      { begin: "horse", thing: "shoe", parts: [["dinner", "shoe", "alley"], ["washing", "ledgers", "zither", "servant", "puppet"], ["front", "drawer", "sleeper", "table"]] },
-    seeds_cook:       { begin: "dinner", thing: "fan", parts: [["well", "rice", "fan"], ["horse", "abacus", "alley", "trunk", "portrait"], ["front", "drawer", "chimes", "dinner"]] },
-    seeds_steward:    { begin: "tablets", thing: "seal", parts: [["clock", "seal", "table"], ["brush", "horse", "bells", "puppet", "servant"], ["front", "dressing", "drawer", "ledgers"]] },
-    seeds_sweeper:    { begin: "alleyLamp", thing: "", parts: [["front", "portrait", "washing"], ["tree", "abacus", "dinner", "trunk", "tablets"], ["gong", "drawing", "gogame", "curtain"]] },
-    seeds_daughter:   { begin: "vanity", thing: "comb", parts: [["comb", "table", "zither"], ["alley", "portrait", "robes", "ledgers", "puppets"], ["bells", "gogame", "door", "vanity"]] },
-    seeds_gatekeeper: { begin: "well", thing: "", parts: [["drum", "alley", "coffin"], ["dinner", "abacus", "servant", "drawing", "puppet"], ["door", "sleeper", "lamp", "tree"]] },
-    seeds_brother:    { begin: "screen", thing: "mask", parts: [["drum", "table", "mask"], ["tablets", "ledgers", "sluice", "vanity", "servant"], ["needle", "gogame", "curtain", "screen"]] },
-    seeds_mother:     { begin: "portraitE", thing: "letter", parts: [["dinner", "letter", "vanity"], ["front", "bells", "brush", "washing", "lamp"], ["sleeper", "blank", "gong", "portrait"]] },
-    seeds_laundress:  { begin: "washing", thing: "", parts: [["well", "table", "horse"], ["rice", "abacus", "robes", "sluice", "tablets"], ["gogame", "needle", "clock", "washing"]] }
+    seeds_boy:        { begin: "drawing", thing: "flute", parts: [["clock", "washing", "flute"], ["tree", "rice", "puppets", "curtain", "bells"], ["well", "gogame", "portrait", "front"]] },
+    seeds_nanny:      { begin: "horse", thing: "shoe", parts: [["drawing", "shoe", "alley"], ["washing", "ledgers", "zither", "servant", "puppet"], ["tree", "drawer", "sleeper", "table"]] },
+    seeds_cook:       { begin: "dinner", thing: "fan", parts: [["well", "rice", "fan"], ["horse", "abacus", "alley", "trunk", "portrait"], ["screen", "drawer", "chimes", "dinner"]] },
+    seeds_steward:    { begin: "tablets", thing: "seal", parts: [["clock", "seal", "portrait"], ["brush", "horse", "bells", "puppet", "servant"], ["front", "dressing", "drawer", "ledgers"]] },
+    seeds_sweeper:    { begin: "alleyLamp", thing: "", parts: [["front", "portrait", "washing"], ["tree", "abacus", "horse", "trunk", "tablets"], ["gong", "drawing", "gogame", "curtain"]] },
+    seeds_daughter:   { begin: "vanity", thing: "comb", parts: [["comb", "tree", "zither"], ["alley", "portrait", "robes", "ledgers", "puppets"], ["bells", "gogame", "door", "vanity"]] },
+    seeds_gatekeeper: { begin: "well", thing: "", parts: [["drum", "alley", "coffin"], ["horse", "abacus", "servant", "drawing", "puppet"], ["door", "sleeper", "lamp", "tree"]] },
+    seeds_brother:    { begin: "screen", thing: "mask", parts: [["drum", "alley", "mask"], ["tablets", "ledgers", "sluice", "vanity", "servant"], ["needle", "gogame", "curtain", "screen"]] },
+    seeds_mother:     { begin: "portraitE", thing: "letter", parts: [["dinner", "letter", "vanity"], ["alley", "bells", "brush", "washing", "lamp"], ["sleeper", "blank", "gong", "portrait"]] },
+    seeds_laundress:  { begin: "washing", thing: "", parts: [["well", "tree", "horse"], ["rice", "abacus", "robes", "sluice", "tablets"], ["gogame", "needle", "clock", "washing"]] }
   };
   const TALES = [["master", 0], ["seeds", 10]].map(([id, from]) => ({ id, stories: Object.keys(STORIES).slice(from, from + 10) }));
   const STARTS = [[1.2, 6.6, 3.14], [5.6, 8, 0], [0, 20, 3.14], [2.6, 24.4, 0], [11, 24.4, 0.6], [-7.4, 28, 2.4], [-11.9, 24.6, 0], [7.1, 24.4, 0], [33, 4.5, 1.57], [45.5, 5.6, 3.14]];
@@ -146,6 +179,6 @@
     const first = {}, line = [from]; while (line.length) { const k = line.shift(); for (const [next, x, y] of (REGIONS[k] || {}).doors || []) if (next !== from && !first[next]) { first[next] = first[k] || { x, y }; line.push(next); } } return first[to] || null;
   }
   const area = (region, x, y) => ((REGIONS[region].areas || []).find(([, b]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) || [region])[0];
-  const VERBS = ["open", "raise", "still", "back", "stare", "strike"], api = { REGIONS, HATCH, FLAMES, PLACES, TASKS, STORIES, TALES, STARTS, VERBS, door, area };
+  const VERBS = ["open", "raise", "still", "back", "stare", "strike", "reach"], api = { REGIONS, HATCH, FLAMES, PLACES, TASKS, WAYS, QUIET, TABLES, like, kind, ways, spotsOf, STORIES, TALES, STARTS, VERBS, door, area };
   if (typeof module === "object" && module.exports) module.exports = api; else root.TooManyTasks = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
