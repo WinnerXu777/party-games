@@ -20,7 +20,7 @@ python3 -m venv V && V/bin/pip install bpy scipy pillow matplotlib; mkdir -p W/o
 GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/Microsoft-Rocketbox RB      # then git sparse-checkout add the avatars, both Sports_*_01 and Assets/Animations/all_animations_max_motextr_xy; the whole of it is very large
 export RB=$PWD/RB
 STEP=.018 ROUNDS=1 V/bin/python $P/person.py porter W/quick 4 && V/bin/python $P/look.py W/quick/porter.npz W/quick/porter.png 0,14 0.4,1.8,2.9      # a quick look, about a minute
-V/bin/python $P/person.py porter W/out 8           # for good, 5 to 6 minutes with four at once on 4 cores
+V/bin/python $P/person.py porter W/out 8           # for good, 7 to 9 minutes with four at once on 4 cores
 V/bin/python $P/finish.py porter W/out W/site      # 20 seconds
 npm i --prefix W three@0.187.0 esbuild; $P/build.sh W/site; node $P/shoot.js W/site W/a 1400 700 'n=4&row=0.2&turn=0.4' '0:[0,-5.6,1.5]:[0,0,0.92]:27'
 ```
@@ -35,7 +35,10 @@ The finished people, simulations and pictures are in Winner's project files, `to
 - **The clothes lie on a bare body** (`Sports_Male_01`, `Sports_Female_01`), not on the avatar with its modern clothes: pockets and belts came through.
 - **A swinging shin goes through trousers** unless they are worked out in many small steps (three times those of the jacket) and follow the leg bones a little (3 parts in 100).
 - **The skeletons of clips and avatars rest in different poses.** Take turns from bone to bone, never from the rest pose.
-- **The collar is held by the neck,** everything else hangs.
+- **The collar is held by the neck,** everything else hangs. It follows the measured neck (`foot` in `person.py`): in the pit of the throat in front, under the nape behind. At one height all round it hides the whole neck.
+- **Blender 5.3 does not use a "rest shape key"** and says nothing about it: the shape at the start is taken as the size of the cloth, 8 cm too wide at each seam. `fit` therefore brings every garment to the size of its pattern before the simulation.
+- **A hat is made on the bare skull** (`skull_r` in `finish.py`), and the hair below it is pressed flat. Made on the hair it stands on top of the head.
+- **Look from behind and from the side as well,** at head and collar, before the full simulation.
 - **The last round does not close exactly** (1 to 5 cm): the difference is spread over the round.
 - The clips go forward by themselves. The way per round is `stride`, so a person's speed is never set by hand, or feet slide.
 - Hair cards poke through caps: leave them out when there is a cap.

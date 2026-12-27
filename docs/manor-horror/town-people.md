@@ -1,6 +1,6 @@
 # The people of the city
 
-**Status, 27 December 2026: a plan with a first sample, for Winner and Caleb to judge. Nothing further is made until they say so.** Winner: *"we can start with the humans part, follow the similar token saving strategy, think about how we generate realistic humans, and we want them walking and moving ... this is harder than architecture."* The sample: four people who walk in front of Caleb's first two houses, `experiments/city-people/`. The city itself: [town.md](town.md), its pieces: [town-pieces.md](town-pieces.md).
+**Status, 27 December 2026: a plan with a first sample, for Winner and Caleb to judge. Nothing further is made until they say so.** Second version the same day, after Winner's look: the necks are seen, the hats are worn, the clothes fit. **The time stays 1890 to 1910** (Winner). Winner: *"we can start with the humans part, follow the similar token saving strategy, think about how we generate realistic humans, and we want them walking and moving ... this is harder than architecture."* The sample: four people who walk in front of Caleb's first two houses, `experiments/city-people/`. The city itself: [town.md](town.md), its pieces: [town-pieces.md](town-pieces.md).
 
 ![Four kinds of people in the street](pictures/town-people-street.jpg)
 
@@ -38,7 +38,7 @@
 | 1 | Dye of jacket and trousers, separately; height from 0.95 to 1.03; where in the step they are | a number, nothing to download |
 | 2 | Hat, headcloth, plait, bun, stockings or bare legs | small shapes made by script |
 | 3 | Face | a head from Rocketbox: a script, no modelling |
-| 4 | Cut: chest, length, sleeve, hem, slits | one line in `PEOPLE`, then 5 to 6 minutes of simulation without anybody watching |
+| 4 | Cut: chest, length, sleeve, hem, slits | one line in `PEOPLE`, then 7 to 9 minutes of simulation without anybody watching |
 | 5 | Walk | another recording, the same simulation |
 | 6 | What they carry: shoulder pole, basket, bird cage, umbrella, lantern | a model, and arms that hold it |
 
@@ -67,7 +67,7 @@ Measured on the four samples. **Not tried on a real computer or phone:** the mac
 
 | | Near | From 8 m | From 25 m, and phones |
 | --- | --- | --- | --- |
-| Triangles for one person | 34,000 to 52,000 | 6,000 (about 1 cm off the full shape) | 1,500 (about 3 cm off) |
+| Triangles for one person | 37,000 to 56,000 | 6,000 (about 1 cm off the full shape) | 1,500 (about 3 cm off) |
 | State | done | the reduction was tried in numbers, not built or looked at | the same |
 
 - Download for a kind: 4 to 6 MB with its pictures. Ten kinds are about 50 MB, a third of the aim for a quarter on a computer. **Batch 1 should halve it** by storing fewer moments and packing them like the houses.
@@ -77,8 +77,7 @@ Measured on the four samples. **Not tried on a real computer or phone:** the mac
 ## What is not good yet
 
 - **Too few faces.** Only a handful of the 115 look Chinese, judged by eye. The older man of the sample does not. More faces: new mixtures of the ones that fit, and Caleb's method.
-- The woman's hair is a modern ponytail with a fringe. She needs a bun, and combed hair.
-- **A thin white line round the ponytails** and a light one under the collars. Tried once, not solved.
+- The woman has a bun now, but still a modern fringe and earrings. The clerk's hair at the temples is a modern cut; men of the time shaved the front of the head.
 - Clothes are one layer. No padded winter jackets, no waistcoats.
 - Faces do not move. Blinking and a turn of the head are possible: the heads have the bones for it.
 - Everybody only walks. Standing, turning and stopping come with batch 1.
