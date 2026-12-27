@@ -8,7 +8,9 @@
 
 - *"You can also brainstorm on how to add more variety ... aside from poor, rich, older, newer ... the different version of each atomic building blocks."* And for later phases: *"an ever expanding map ... the player can keep on exploring, and there's no ending."*
 
-So: **every piece is modelled once, in several versions, and a house is a list of pieces.** The versions run along two lines, from rich to poor and from newer to older.
+- *"One Too Many is part of my plan. After we have constructed the entire town, city, or the endless map, we can explore and unlock additional playable modes. So do not be confined when constructing the model to only fit it for a scary game ... add variety to it, not just the scary part. The scary part is very needed to be retained, but we need additional to that."*
+
+So: **every piece is modelled once, in several versions, and a house is a list of pieces.** The versions run along two lines, from rich to poor and from newer to older. **The pieces themselves are neutral: an ordinary, believable city. What makes it cheerful or frightening is put on top.**
 
 ## How pieces fit together
 
@@ -26,6 +28,22 @@ The sizes on the [map of Canal Street](pictures/canal-map.png) already fit. All 
 
 The sizes are fixed when the test in grey blocks has been walked on a real phone.
 
+## Neutral pieces, and moods on top
+
+A wall, a roof or a street belongs to no game. Five layers lie over it, and each can be changed without touching the piece:
+
+| Layer | Everyday and lively | One Too Many |
+| --- | --- | --- |
+| **Light and hour** | morning, noon, evening with lit windows | night, weak moon, your own lantern |
+| **Weather** | sun, summer rain, snow | mist, wet stone |
+| **Houses in use** | open shop fronts, awnings out, smoke, laundry, flower pots, door gods and spring couplets without writing | shut, ajar, sealed with paper strips, white mourning cloth, burnt out |
+| **Goods and things** | baskets of fruit, cloth, tea, fish, toys, birds in cages, food stalls, bicycles and rickshaws of 1910 | the same baskets empty, one thing in the wrong place |
+| **Feast or damage** | lantern feast, wedding, market day, opera on a boat | boarded windows, broken tiles, weeds, a prop against the wall |
+
+- **Rules for whoever models:** no blood, no scratches, no paper strips and no darkness in a piece itself. Colours of a piece are those of daylight. Doors, shutters and shop boards are parts that can move, so that a house can be open or shut.
+- **The scary versions stay,** as layers of their own. For the horror game nothing is lost: it uses the same street, and the contrast makes it stronger.
+- **Other games in this city are for later.** None is designed here.
+
 ## Ten ways for two houses to differ
 
 From cheap to dear. The first six cost no new shape, only a number or a choice.
@@ -34,16 +52,16 @@ From cheap to dear. The first six cost no new shape, only a number or a choice.
 | --- | --- | --- | --- |
 | 1 | **Rich or poor** (Caleb) | cut stone and grey brick; stained plaster; planks and earth | other shapes: the main cost |
 | 2 | **Older or newer** (Caleb) | clean, stained, plaster falling off, moss, half repaired | a row of numbers for the material |
-| 3 | **Tonight** | shut; ajar; a lamp behind paper; sealed with strips of paper; boarded up; white mourning cloth over the door; burnt out | a choice of door and window, and small things |
-| 4 | **Colour and stain** | warm, cold or greenish plaster, darker timber, water marks at different heights | a number |
+| 3 | **What is going on** | open for business; shut; washing day; a feast; empty for years. In the horror game: ajar, sealed, in mourning, burnt out | a choice of door and window, and small things |
+| 4 | **Colour** | white, cream, ochre or pale blue plaster; timber plain, oiled dark, or painted green or blue; water marks at different heights | a number |
 | 5 | **Size and place** | 4, 6 or 8 m wide; one storey, one and a half, two; mirrored; 0.4 m forward or back; leaning by one degree | a number |
 | 6 | **Order of the pieces** | door left, middle or right; windows in pairs; a blind wall | a choice |
-| 7 | **Trade** | tailor, coffin maker, tea, medicine, rice, tofu, lantern maker, barber: a hanging sign by shape without writing, and one heap of goods | one or two small models each |
+| 7 | **Trade** | tea, cloth, noodles, medicine, rice, toys, lantern maker, barber, coffin maker: a hanging sign by shape without writing, and one heap of goods | one or two small models each |
 | 8 | **Who built it** | canal town white with firewalls; northern grey brick; timber on stone; and, around 1910, the first houses with brick arches after foreign models | other shapes for wall and window |
 | 9 | **What grew onto it** | awning, lean-to, balcony over the street, bridge room between two houses, outside stair, prop | small models, for every house |
 | 10 | **What the street does** | bends, narrows, widens into a tiny square, a well, a tree, a shrine in the wall, steps to the water | a plan in numbers and one thing |
 
-Number 3 suits this game best: the same street can be another one after midnight, and nothing is downloaded for it.
+Number 3 is worth the most: the same street is a market in the morning and another place after midnight, and nothing is downloaded for it.
 
 ## Versions of each piece
 
@@ -59,9 +77,10 @@ Number 3 suits this game best: the same street can be another one after midnight
 | **Eave** | short, or deep on brackets as over shops | cloth awning, bamboo blind |
 | **Street, 2 × 2 m** | cut slabs, worn slabs, cobbles, earth with planks | drain with a grating, a missing slab, brick on edge |
 | **Street wall** | plaster with tiles 4 m, brick 3 m, broken earth 2 m | with a moon gate, with a hole to look through, bamboo fence |
-| **Added to a house** | patched boards, prop, weeds, firewood, jars, laundry pole, empty sign, lantern hook | shrine, bird cage, coffin planks, stacked baskets, ladder |
+| **Added, everyday** | awning, laundry pole, flower pots, jars, baskets, hanging sign, lantern, bench | food stall, bird cage, hand cart, rickshaw, feast lanterns, couplets, bamboo chairs |
+| **Added, worn or scary** | patched boards, prop, weeds, firewood | paper strips, mourning cloth, broken tiles on the ground, coffin planks |
 
-**The first set, as recommended: about 30 shapes and 8 additions,** with ways 1 to 6 from the start and three trades (tailor, coffin maker, tea). A house front of three pieces on two floors can then be put together in several thousand ways. Ways 8 to 10 come with the next quarters, one new thing each time.
+**The first set, as recommended: about 30 neutral shapes, 8 everyday additions and 4 worn ones,** with ways 1 to 6 from the start and four trades (tea, cloth, noodles, coffin maker). A house front of three pieces on two floors can then be put together in several thousand ways. Ways 8 to 10 come with the next quarters, one new thing each time.
 
 Shared by all: quay, stone bridge, plank bridge, quarter gate, water stairs, boat. Furniture comes from the manor where it fits.
 
@@ -77,14 +96,14 @@ Shared by all: quay, stone bridge, plank bridge, quarter gate, water stairs, boa
 | Harbour | poor, warehouses of the middle kind | old |
 | Back lanes, graveyard keeper | poor | oldest, a few new planks |
 
-This changes the first plan, in which the whole town was grey and poor. It also helps to find the way in the dark: the ground under your lantern tells you where you are. The manor stays the only place with red lacquer, gold and silk.
+This changes the first plan, in which the whole town was grey and poor. It also helps to find the way: the ground under your feet tells you where you are. Red lacquer and gold on a building stay with the manor. Red paper, lanterns and cloth may be anywhere at a feast.
 
 ## So that nobody sees the repetition
 
 - The same house never stands next to itself, and of five houses in sight at least four differ in wealth, age, width or height.
 - Houses are mirrored, and stand up to 0.4 m forward or back.
 - Every street has one thing that exists only there.
-- A scare or a task never sits on a shared piece alone. What matters gets a model of its own.
+- What a game needs, such as a task or a scare, never sits on a shared piece alone. What matters gets a model of its own.
 
 ## So that the city can grow without end, later
 
@@ -107,4 +126,4 @@ What an endless city would still need: a reason to go on, tasks that can stand a
 - **Download and memory:** the phone gets each piece once. A piece has at most 1,500 triangles, and a quarter stays within 300,000.
 - **Pictures:** the pieces use the scans of the manor. At most 8 new layers for a quarter, as decided in [town.md](town.md).
 
-Reference pictures for the versions: batch 7 of [antigravity-task-list-seven.md](antigravity-task-list-seven.md#batch-7-the-versions-of-the-pieces). Shut houses A and B (pictures 04 and 05) are the middle kind, old.
+Reference pictures: batch 7 (the versions) and batch 8 (the everyday city) of [antigravity-task-list-seven.md](antigravity-task-list-seven.md#batch-7-the-versions-of-the-pieces). Shut houses A and B (pictures 04 and 05) are the middle kind, old.

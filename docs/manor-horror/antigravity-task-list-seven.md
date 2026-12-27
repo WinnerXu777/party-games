@@ -1,6 +1,6 @@
 # Round seven for Antigravity: pictures of the town
 
-27 December 2026, asked for by Caleb. **You make 70 reference pictures.** Claude then builds the 3D models in Blender from them. No models, no game code, no stories.
+27 December 2026, asked for by Caleb. **You make 78 reference pictures.** Claude then builds the 3D models in Blender from them. No models, no game code, no stories.
 
 The manor we have becomes one part of a small walled city. What the city is: [town.md](town.md), with the big map [pictures/city-map.png](pictures/city-map.png) and the map of its first quarter, [pictures/canal-map.png](pictures/canal-map.png). Look at all three before the first picture. **This page was rewritten on 27 December. If you know a version with 40 pictures, forget it: the list and the numbers are new.** The mood is in [setting.md](setting.md).
 
@@ -8,9 +8,9 @@ The manor we have becomes one part of a small walled city. What the city is: [to
 
 ## Order, and the image quota
 
-Seven batches of ten. In December the quota ran out after ten images and came back about five hours later, so one batch should fit into one quota.
+Eight batches of ten, the last one of eight. In December the quota ran out after ten images and came back about five hours later, so one batch should fit into one quota.
 
-- Go in the order of the numbers, with one exception: **batch 7 (61 to 70) comes right after batch 2,** because the pieces are modelled first. The most useful pictures come first, and it is fine to stop after any batch.
+- Go in the order of the numbers, with one exception: **batches 7 and 8 (61 to 78) come right after batch 2,** because the pieces are modelled first. So: 1, 2, 7, 8, 3, 4, 5, 6. The most useful pictures come first, and it is fine to stop after any batch.
 - Push after every batch, and at once when the quota runs out. Write into the README which number is next and when the quota is back. When you are started again, go on from there.
 - One new try for a picture that fails the check below, two if it is 01, 02 or 03. Then keep the better one, write down what is wrong, and go on.
 - **Picture 01 sets the look.** Give it to `generate_image` as a reference (`ImagePaths`) for every later picture, together with the ones named under "look at".
@@ -433,7 +433,7 @@ Real size: 4.4 × 3.6 m, walls 2.2 m, ridge 3.6 m, door 0.9 × 1.9 m
 
 ### Batch 7: the versions of the pieces
 
-**Make this batch right after batch 2.** Caleb decided on 27 December that the city is put together from pieces that are modelled once, and that there are rich and poor, older and newer versions of them, so that it does not look monotonous: [town-pieces.md](town-pieces.md). Houses 04 and 05 are the middle kind, old. For "several objects", take the sentence for several separate objects from "The three kinds of picture". In this batch a rich house may look rich, but red and gold belong to the manor alone.
+**Make this batch right after batch 2.** Every piece is neutral: worn or poor is fine, frightening is not. Caleb decided on 27 December that the city is put together from pieces that are modelled once, and that there are rich and poor, older and newer versions of them, so that it does not look monotonous: [town-pieces.md](town-pieces.md). Houses 04 and 05 are the middle kind, old. For "several objects", take the sentence for several separate objects from "The three kinds of picture". In this batch a rich house may look rich, but red and gold belong to the manor alone.
 
 **61 `walls_rich`** · SHEET, several objects · look at: 04
 
@@ -495,10 +495,66 @@ Real size: each 2 × 2 m
 
 Real size: 2 m wide each, 4, 3, 3 and 2 m high
 
+### Batch 8: the everyday city
+
+**Eight pictures, right after batch 7.** Caleb decided on 27 December that the city must also serve other, cheerful games later, not only the horror game ([town-pieces.md](town-pieces.md#neutral-pieces-and-moods-on-top)). The pieces of batch 7 are neutral already. These pictures show what makes the same streets lively.
+
+Here colours may be bright and red paper is allowed, but no red lacquer or gold on buildings, and still no people. The kind **DAY** (16:9) replaces MOOD:
+
+> Photorealistic film still, eye height 1.6 metres, 28 mm lens. Clear soft daylight, fresh colours, everything easy to see. Friendly and busy, but nobody in the picture. Southern China, around 1910.
+
+**71 `street_day`** · DAY · look at: 01
+
+> The same canal street as in the picture you look at, on a bright spring morning: the shop fronts are open, awnings are out, baskets of vegetables and rolls of cloth stand before the doors, washing hangs over the water, a covered boat with fruit lies at the steps, flower pots on the window sills. Cheerful and lived in.
+
+Real size: for the feeling only
+
+**72 `street_feast`** · DAY, but at dusk · look at: 71
+
+> The same street on the evening of a lantern feast: rows of round and fish-shaped paper lanterns in warm colours across the street and in the water, strips of red cloth, food stalls with steam, lit paper windows. Happy.
+
+Real size: for the feeling only
+
+**73 `house_painted`** · SHEET · look at: 04
+
+> An open two-storey shop of simple but proud people: pale ochre plaster, timber painted faded green, the lower front open with a counter, a striped cloth awning, flower pots on the upper window sill, plain black tiled roof in good repair. Blank sign.
+
+Real size: 6 m wide, 8 m deep, eaves 5.6 m, ridge 7.8 m
+
+**74 `shop_signs`** · SHEET, several objects · look at: 01
+
+> Eight hanging shop signs that say what is sold by their shape alone, side by side: a teapot, a gourd for medicine, a big coin, a pair of scissors, a bundle of noodles, a shoe, a round paper lantern, a cloth banner. No writing.
+
+Real size: 0.4 to 0.9 m high
+
+**75 `shop_goods`** · SHEET, several objects · look at: 71
+
+> Six separate heaps of goods as they stand before a shop, side by side: shallow baskets of vegetables, rolls of coloured cloth on a trestle, tea tins and a scale, bamboo steamers on a stove, paper toys and kites on a frame, clay jars tied with rope.
+
+Real size: each about 1.2 m wide
+
+**76 `street_things`** · SHEET, several objects · look at: 71
+
+> Six separate things of a street around 1910, side by side: a hand cart, a rickshaw, an old bicycle, a barber's stand with a stool and a basin, a noodle seller's shoulder pole with two boxes, a bamboo bench.
+
+Real size: rickshaw 2.4 m long, others 1 to 1.8 m
+
+**77 `feast_things`** · SHEET, several objects · look at: 72
+
+> Six separate decorations side by side: a round red paper lantern, a paper lantern like a fish, a string of small flags in many colours, a red cloth knot over a door, a pair of blank red paper strips for a door, a drum on a stand.
+
+Real size: lanterns 0.4 to 0.9 m, drum 1.1 m high
+
+**78 `plants`** · SHEET, several objects · look at: 71
+
+> Six separate plants of a town, side by side: a crooked old willow, a persimmon tree with fruit, a climbing plant on a bamboo frame, a potted pine, a pot of chrysanthemums, a clump of bamboo.
+
+Real size: willow 6 m, persimmon 4.5 m, others 0.5 to 3 m
+
 ## Files
 
 - `NN_name.jpg`, for example `08_stone_bridge.jpg`. Longest side 1600 pixels, JPEG quality 88, under 700 KB. The untouched originals go to Google Drive, `partgameassets/town/`, if you can reach it. If not, say so.
-- `sheet-1.jpg` to `sheet-7.jpg`: the ten pictures of a batch as small pictures with their numbers, 1600 pixels wide, so that Caleb can look at a batch in one go. The numbers are written by a script, not by the image tool.
+- `sheet-1.jpg` to `sheet-8.jpg`: the ten pictures of a batch as small pictures with their numbers, 1600 pixels wide, so that Caleb can look at a batch in one go. The numbers are written by a script, not by the image tool.
 - `README.md`: one table with number, file, "good" or what is wrong, and where the picture differs from this page. Above it, one line: which number is next, and when the quota is back. No long report.
 
 ## When you push
