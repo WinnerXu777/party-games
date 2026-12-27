@@ -50,9 +50,9 @@ export function createPad({ el, now, words, onPart, onRough, onRub = () => {}, o
     beat(t) { wood(60, '#d8b98a', '#8d5a2c'); g.strokeStyle = '#7a1712'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 57, 0, TAU); g.stroke(); sign(62, '#4a1a10', 0.85); const k = G.pulse(t), near = Math.min(1 - k, k) * GESTURES.beat.every < GESTURES.beat.slack; g.strokeStyle = near ? '#FFF3DF' : GOLD; g.globalAlpha = near ? 1 : 0.35 + 0.5 * (1 - k); g.lineWidth = near ? 7 : 3; g.beginPath(); g.arc(0, 0, 60 + 29 * k, 0, TAU); g.stroke(); g.globalAlpha = 1; },
   };
   const pad = {
-    get on() { return !!G; }, get job() { return job; }, get part() { return G ? G.part : 0; },
+    get on() { return !!G; }, get game() { return G; }, get job() { return job; }, get part() { return G ? G.part : 0; },
     /* j: { task, hand, place }. p: how much of the step is done already */
-    open(j) { job = j; finger = null; spin = 0; G = isGame(j.hand) ? createGame(j.hand, { t0: now() + 250 }) : createGesture(j.hand, { parts: 1e9, t0: now() + 700 }); bad = shake = 0; shown = 0; if (j.hand === 'wipe') dirty(); el.hidden = false; el.className = 'hud ' + j.hand; tell(); cv.setAttribute('aria-label', words('hand_' + j.hand)); },
+    open(j) { job = j; finger = null; spin = 0; G = isGame(j.hand) ? createGame(j.hand, { t0: now() + 250 }) : createGesture(j.hand, { parts: 1e9, t0: now() + 700 }); bad = shake = 0; shown = 0; if (j.hand === 'wipe') dirty(); el.hidden = false; el.className = 'hud'; tell(); cv.setAttribute('aria-label', words('hand_' + j.hand)); },
     shut() { if (!G) return; G = null; job = null; finger = null; el.hidden = true; onShut(); },
     /* in every frame. p: how much of the step is done, from the server */
     step(p) {
