@@ -1,0 +1,9 @@
+// node shoot.js SITE OUT W H view:mood ...   pictures from the page without a graphics card (Playwright). A view is a name from page.js or [[from],[to],angle]; DSF=2 for twice the points
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const [,,SITE,out,w,h,...jobs]=process.argv;
+const srv=http.createServer((q,r)=>{const f=''+SITE+'/'+decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'index.html');fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':f.endsWith('.jpg')?'image/jpeg':'application/octet-stream'});r.end(b)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:+w,height:+h},deviceScaleFactor:+(process.env.DSF||1)});
+ p.on('console',m=>['error','warning'].includes(m.type())&&!/GPU stall|swiftshader/i.test(m.text())&&console.log(m.type(),m.text().slice(0,600)));p.on('pageerror',e=>console.log('ERR',e.message));const t0=Date.now();
+ await p.goto(`http://localhost:${srv.address().port}/?still`);await p.waitForFunction('window.sample?.ready',null,{timeout:240000}).catch(async e=>console.log('not ready',await p.textContent('#say')));console.log('ready',(Date.now()-t0)/1000,await p.textContent('#count'));
+ for(const j of jobs){const [v,m]=j.split(':');const t=Date.now();const d=await p.evaluate(async([v,m])=>{const s=window.sample;if(window.now!==m){await s.set(m);window.now=m}if(v.startsWith('[')){const q=JSON.parse(v);s.VIEWS.x=q;s.look('x')}else s.look(v);s.draw();return document.querySelector('canvas').toDataURL('image/jpeg',.93)},[v,m]);const n=`${out}_${v.startsWith('[')?'x':v}_${m}.jpg`;fs.writeFileSync(n,Buffer.from(d.split(',')[1],'base64'));console.log(n,(Date.now()-t)/1000)}
+ await b.close();srv.close()});
