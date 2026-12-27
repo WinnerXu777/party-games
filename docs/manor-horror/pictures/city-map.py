@@ -32,10 +32,10 @@ rect(-104,-150,-48,-102,NEW,RED,4); name(-76,-122,8,'BACK LANES 陋巷','a maze 
 rect(128,-41,160,-5,NEW,RED,4); text(144,-17,'9  GRAVEYARD',21,w=700); text(144,-23,'坟地',20); text(144,-29,'outside the wall',17); line([(118,-21),(128,-21)],WAY,5*K)
 rect(80,-13,112,38,'#e2dac9','none'); text(96,13,'shut houses,\nonly seen',17,SOFT); rect(-34,-90,10,-70,'#e2dac9','none'); text(-12,-81.5,'shut houses, only seen',17,SOFT)
 def gate(x,y,v): rect(x-1,y-4,x+1,y+4,RED,RED) if v else rect(x-4,y-1,x+4,y+1,RED,RED)
-for g in ((-36,-39.5,1),(-46,-58,1),(-76,-91,0),(-67,-15,0),(52,-27,0),(0,-25,0),(-90,-15,0),(60,-100.5,0),(38,-101,0),(83,-60,1),(77,-100,0),(-10,-100,0),(-76,-100,0),(-46,-125,1),(118,-21,1)): gate(*g)
-rect(-46,-161,-36,-155,INK,INK); text(-41,-170,'SOUTH GATE 南门: the way out',19,RED,w=700); 
-raw(50,58,'The town around the manor 县城: a proposal',38,w=700); raw(50,98,'The manor stays as it is and becomes one of nine quarters. A night opens the manor and two others.',22)
+for g in ((-36,-39.5,1),(-46,-58,1),(-76,-91,0),(-67,-15,0),(52,-27,0),(0,-25,0),(-90,-15,0),(60,-100.5,0),(38,-101,0),(83,-60,1),(77,-100,0),(-10,-100,0),(-76,-100,0),(-46,-125,1)): gate(*g)
+rect(-46,-161,-36,-155,INK,INK); rect(-117,-26,-111,-16,INK,INK); rect(115,-26,121,-16,INK,INK); text(-109,-30.5,'WEST GATE 西门',18,RED,'start',700); text(114,-30.5,'EAST GATE 东门',18,RED,'end',700); text(-41,-170,'SOUTH GATE 南门',19,RED,w=700); 
+raw(50,58,'The town around the manor 县城: the plan',38,w=700); raw(50,98,'The manor stays as it is and becomes one of nine quarters. A city night opens the manor and two others, and ends at the nearest city gate.',22)
 y=H-32
-for i,(c,s,t) in enumerate(((HAVE,INK,'already modelled'),(NEW,RED,'new'),(RED,RED,'gate, locked at night'))): o.append(f"<rect x='{50+[0,220,320][i]}' y='{y-20}' width='26' height='26' fill='{c}' stroke='{s}' stroke-width='2'/>"); raw(86+[0,220,320][i],y,t,21)
-o.append(f"<line x1='680' x2='{680+50*K}' y1='{y-6}' y2='{y-6}' stroke='{INK}' stroke-width='3'/>"); raw(692+50*K,y,'50 m, about 25 seconds of walking',21); raw(W-50,y,'north is up',21,a='end')
+for i,(c,s,t) in enumerate(((HAVE,INK,'already modelled'),(NEW,RED,'new'),(RED,RED,'quarter gate, locked at night'),(INK,INK,'city gate, a way out'))): o.append(f"<rect x='{50+[0,205,300,625][i]}' y='{y-20}' width='26' height='26' fill='{c}' stroke='{s}' stroke-width='2'/>"); raw(86+[0,205,300,625][i],y,t,21)
+o.append(f"<line x1='915' x2='{915+50*K}' y1='{y-6}' y2='{y-6}' stroke='{INK}' stroke-width='3'/>"); raw(927+50*K,y,'50 m, 25 seconds of walking',21); raw(W-50,y,'north is up',21,a='end')
 open('city-map.svg','w').write(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}'><rect width='{W}' height='{H}' fill='{PAPER}'/>{''.join(o)}</svg>")
