@@ -23,6 +23,15 @@ $K/kit/build.sh W/site; node $K/sample/shoot.js W/site W/shot 1000 600 both:day 
 
 One picture takes about 20 s without a graphics card. Put four into one with ffmpeg before you look at them. Then copy `W/out/*.blend` (the masters) and `W/site` to `/mnt/project-files/town/pieces/`.
 
+## Copy each new batch to Google Drive (Caleb, 27 December 2026)
+
+Copy the new masters (`.blend`) and pictures, not the page files, and keep the originals in the project files.
+
+- [`partgameassets/town/pieces`](https://drive.google.com/drive/folders/1Nfoy2mqArfUIdhGTJ2Iehy4ZG0MAZ9xs): [`master`](https://drive.google.com/drive/folders/1P1B3oBqMqyf4WGHj487zjEjtW1odBsm_), [`pictures`](https://drive.google.com/drive/folders/1rpJxd6AIaUJ2IP5XLqqPhPwyDI7IVFMt)
+- [`partgameassets/town/sample-house`](https://drive.google.com/drive/folders/1oFMA1G-u8ttjeB0cjSzsEStwSc3cB6gL): [`master`](https://drive.google.com/drive/folders/15SvOzxAf2wQEJD069rAtsBXNcCK-cW8K), [`pictures`](https://drive.google.com/drive/folders/1_lhKWZKZOhlOacLjTd3UAEKlBlWjvlnt)
+
+How: files over 6.5 MB go up as parts (`split -b 6500000 --numeric-suffixes=1 -a 3 scene.blend scene.blend.`), with a `HOW_TO_JOIN.txt` beside them (join commands, sizes, SHA-256; there is one in each `master` folder to add to or replace with a newer one). Upload by file reference from a copy under `/home/user` (files in `/tmp` and the project files are refused). Set `disableConversionToGoogleType` on every file, pictures too, or a JPG becomes a Google Doc. Afterwards check each size in Drive against the original.
+
 ## A new version
 
 1. Is it a number (width, wear, colour, which sheet cut-out)? Then it is one line in `PIECES`. Another shape? Then a branch in the function of its kind.
