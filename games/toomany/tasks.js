@@ -33,7 +33,7 @@
     grotto: { open: true, far: true, from: 2, box: [48, -9, 73, 25], doors: [["hall", 48.3, 8.5], ["apothecary", 49.7, 10.5]], map: [48, 4, 64.4, 18.6], areas: [["dressing", [61.4, 9.5, 64, 11.9]], ["cleft", [56, 12.95, 58, 18.6]], ["passage", [53.4, 10.6, 61.6, 13]], ["forecourt", [48, 4, 52.9, 11]], ["cave", [48, 4, 64, 13]]], hides: [[58.9, 12.1], [62.9, 10.8], [51, 7.3], [60.4, 7.2], [57, 17]] },      // the Rockery Grotto at the end of the lane, in the last watch
   };
   /* The trapdoor: from the stage into the cellar and back. The cellar lies under the stage, but its ground is kept 60 metres further north, because the ground here has only one floor. at: where the hatch is on either side; to: where one arrives */
-  const HATCH = { down: { region: "stage", at: [0, 7.2], to: [0, 67.75], face: 0 }, up: { region: "cellar", at: [0, 67.2], to: [0, 6.1], face: Math.PI }, r: 1.7 };
+  const HATCH = { down: { region: "stage", at: [0, 7.2], to: [0, 67.75], face: 0 }, up: { region: "cellar", at: [0, 67.2], to: [0, 6.1], face: Math.PI }, r: 2.4 };
   /* Fire that burns all night. Whoever stands in the dark can light their own lantern at it, slower than a friend does it (FLAME in engine.js). at: where the flame stands, z over the floor of the model; r: how near one has to be.
      One in every larger part of the manor and none in the cellar, the Apothecary and the garden, so that a friend is still often nearer. */
   const FLAMES = {
@@ -45,8 +45,8 @@
   };
   const PLACES = {
     drum: { region: "stage", at: [-7.2, 6.6, 1.9], r: 2.2 }, gong: { region: "stage", at: [-8.9, 6.2, 2.2], r: 2.1 }, zither: { region: "stage", at: [7.3, 6.6, 1.5], r: 2.2 },
-    chestW: { region: "stage", at: [-9.3, 9.6, 1.35], r: 1.8, closet: true }, chestE: { region: "stage", at: [9.3, 9.6, 1.35], r: 1.8, closet: true },
-    robesW: { region: "stage", at: [-7.2, 10.2, 2.0], r: 1.6, closet: true }, robesE: { region: "stage", at: [7.2, 10.2, 2.0], r: 1.6, closet: true },      // costumes on their racks: something can hang behind them
+    chestW: { region: "stage", at: [-9.3, 9.6, 1.35], r: 2.1, closet: true }, chestE: { region: "stage", at: [9.3, 9.6, 1.35], r: 2.1, closet: true },
+    robesW: { region: "stage", at: [-7.2, 10.2, 2.0], r: 2.1, closet: true }, robesE: { region: "stage", at: [7.2, 10.2, 2.0], r: 2.1, closet: true },      // costumes on their racks: something can hang behind them
     judge: { region: "stage", at: [0, 8.35, 1.95], r: 2.1, closet: true },                                                                               // the judge's table, with its red cloth down to the floor
     screen: { region: "stage", at: [0, 10.2, 3.1], r: 3.5 }, curtainW: { region: "stage", at: [-2.85, 5.4, 2.6], r: 1.9 }, curtainE: { region: "stage", at: [2.85, 5.4, 2.6], r: 1.9 },
     doorOut: { region: "stage", at: [-2.62, 10.2, 2.6], r: 1.7 }, doorIn: { region: "stage", at: [2.62, 10.2, 2.6], r: 1.7 },

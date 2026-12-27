@@ -38,11 +38,14 @@ const unpack = (n, stride, src) => { const out = new Uint8Array(n * stride); Mes
 export const lampPars = `
   uniform vec4 uLamp; uniform vec3 uLampColor, uLampAt[6]; uniform highp samplerCubeShadow tLamp; uniform vec2 uLampClip;      // the lantern you carry: xyz, strength
   float noise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+  int lampSide(vec3 v){ vec3 g = abs(v); return g.x >= g.y && g.x >= g.z ? (v.x > 0.0 ? 0 : 1) : g.y >= g.z ? (v.y > 0.0 ? 2 : 3) : (v.z > 0.0 ? 4 : 5); }
   float lampShadow(vec3 w, vec3 n){                                                    // 1 = lit. Eight taps, each already smoothed over four texels by the hardware
-    vec3 v = w - uLamp.xyz, g = abs(v); v = w - uLampAt[g.x >= g.y && g.x >= g.z ? (v.x > 0.0 ? 0 : 1) : g.y >= g.z ? (v.y > 0.0 ? 2 : 3) : (v.z > 0.0 ? 4 : 5)]; float d = length(v);      // each side of the shadow cube remembers where the lantern was when it was drawn
-     v += n * (0.006 + 0.012 * d); vec3 dir = normalize(v), t = normalize(cross(dir, abs(dir.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), b = cross(dir, t);
+    // Each side of the shadow cube remembers where the lantern was when it was drawn. While you walk these places differ, and near the edge between two sides a point may belong to the one from here and to the other from there: then the other is asked,
+    // and what no side has seen is looked up at the very edge of its own side, never on the neighbour's. (Looking there gave hard black patches round a walking lantern.)
+    int f = lampSide(w - uLamp.xyz), f2 = lampSide(w - uLampAt[f]); if (f2 != f && lampSide(w - uLampAt[f2]) == f2) f = f2; vec3 v = w - uLampAt[f], e = f < 2 ? vec3(1.0, 0.0, 0.0) : f < 4 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); float d = length(v);
+    v += n * (0.006 + 0.012 * d); vec3 dir = normalize(v), t = normalize(cross(dir, abs(dir.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), b = cross(dir, t);
     float far = uLampClip.y, near = uLampClip.x, len = length(v), a = far / (far - near), k = -near * far / ((far - near) * len), phi = noise(gl_FragCoord.xy) * 6.2831853, s = 0.0; if (len > far * 0.98) return 1.0;
-    for (int i = 0; i < 8; i++) { float r = sqrt((float(i) + 0.5) / 8.0) * 0.016, f = float(i) * 2.399963 + phi; vec3 q = dir + (t * cos(f) + b * sin(f)) * r, m = abs(q); s += texture(tLamp, vec4(q, a + k / max(max(m.x, m.y), m.z))); }
+    for (int i = 0; i < 8; i++) { float r = sqrt((float(i) + 0.5) / 8.0) * 0.016, h = float(i) * 2.399963 + phi; vec3 q = dir + (t * cos(h) + b * sin(h)) * r; float m = max(dot(abs(q), e), 0.02), c = m * 0.998; q = mix(clamp(q, vec3(-c), vec3(c)), q, e); s += texture(tLamp, vec4(q, a + k / m)); }
     return s / 8.0;
   }`;
 export const morePars = `
