@@ -1,6 +1,6 @@
 # The town around the manor 县城
 
-**Status, 27 December 2026: a proposal, nothing is modelled.** Caleb: *"The manor we already have should be part of the town, and the town can be much larger with more things, or even a city."* This replaces the first version of this page (one small street, loaded instead of the manor), and two lines of "New places" in `small-plots.md` (`claude/project-thread-3jqf7m`): that a night loads one place, and that the town comes last. Winner's side builds the game, so Caleb and Winner pick before anybody models.
+**Status, 27 December 2026: in the master docs since Caleb said so (04:08 UTC). It waits for Winner's answers to [five questions](#for-winner-to-decide). Nothing is modelled.** Caleb: *"The manor we already have should be part of the town, and the town can be much larger with more things, or even a city."* This replaces the first version of this page (one small street, loaded instead of the manor), and two lines of "New places" in `small-plots.md` (`claude/project-thread-3jqf7m`): that a night loads one place, and that the town comes last. Winner's side builds the game, so Caleb and Winner pick before anybody models.
 
 ![The whole town](pictures/city-map.png)
 
@@ -66,7 +66,17 @@ A night takes 12 to 14 minutes of searching, and errands lie at most 25 seconds 
 3. **The set of pieces,** then Canal Street in full. From then on the game has a town.
 4. One quarter after the other, whichever Caleb and Winner like best. Each can go into the game by itself, the others stay behind locked gates.
 
-**Open, for Winner:** the night ends at the manor's main gate today. With the town open it could end at the south gate instead.
+## For Winner to decide
+
+Winner's side has the game, so nothing is modelled or joined before these are answered. The answers go under "Asks" in the row of this plan in [under_implementation.md](under_implementation.md).
+
+| | Question | Our suggestion |
+| --- | --- | --- |
+| 1 | Does a city around the manor fit the plans for the game? | yes, as the next big step after the manor |
+| 2 | Does a night open the manor and two drawn quarters, or something else? | manor first, one quarter with each bell |
+| 3 | Where does the night end: at the manor's main gate, as today, or at the south gate of the city? | the south gate, once a night leads out of the manor. The scene at the gate stays the same |
+| 4 | Which quarters come first? | Canal Street, because it lies in front of the manor, then the temple and the exam ground, because they look least like it |
+| 5 | Who makes the test in grey blocks, and when? It changes `yard.js` and the loader, which belong to Winner's side | Winner's game thread, when the version of now has been played on real phones. Caleb's side can make the grey blocks |
 
 ## For whoever models from the pictures
 
