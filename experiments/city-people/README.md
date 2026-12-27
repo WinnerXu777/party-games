@@ -54,7 +54,8 @@ The finished people, simulations and pictures are in Winner's project files, `to
 - **One simulation with everything in it,** cut up afterwards. The ends of each act are drawn to the same cloth, over 14 frames.
 - **Blender's cloth stops at frame 250** if `point_cache.frame_end` is not set, and says nothing.
 - **Do not judge sleeves in a test with fewer frames:** a clip played faster tears the arm out of the sleeve. Use `ONLY=40`. A full run stops by itself when a cuff is more than 15 cm from its wrist.
-- **The women's bare body has a swimsuit,** whose edge catches the cloth. It is smoothed away.
+- **The women's bare body has a swimsuit** with folded edges and strings, in which the cloth gets caught (knots at back and chest). Smoothing it, cutting it out and patching it made new edges. What works: `skin_round`, a second, closed, smooth body only for the cloth.
+- **The women's recorded arms lie at the hips.** Hand, sleeve and jacket squeezed one another until the arm came out. They are now 5 degrees further out.
 - **Photographs of all heads lie in the same way;** faces of one sex have the same points, and the boy the same as the men. A face can therefore be moved to another head point by point.
 - **The child's skeleton is a grown-up's at 0.79,** with bones called `Bip02`. He is made at full size and drawn smaller.
 - **An apron needs no simulation:** it is a smoothed copy of the front of the gown, a little further out. The gown is drawn in at the waist where the string goes.

@@ -151,6 +151,26 @@ def fit(o, d, skin, held, near=.010, rounds=1500):
     s = np.linalg.norm(x[j] - x[i], axis=1) / L; print(o.name, "threads against the pattern: middle", np.median(s).round(3), "longest of a hundred", np.quantile(s, .99).round(3), "worst", s.max().round(2), flush=True); o.data.vertices.foreach_set("co", x.astype(np.float32).ravel()); o.data.update(); return s, e, x
 
 
+def skin_round(under, V, h=.006, shut=.016):
+    """a second body for the cloth to lie on: one closed smooth skin round everything. Folds narrower than three centimetres are filled, strings and edges are smoothed away; it moves with the same bones"""
+    from scipy.ndimage import distance_transform_edt, label, gaussian_filter
+    from scipy.spatial import cKDTree
+    from skimage.measure import marching_cubes
+    under.data.calc_loop_triangles(); T = np.array([t.vertices[:] for t in under.data.loop_triangles]); a, b, c = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]; lo = V.min(0) - .06; dim = np.ceil((V.max(0) + .06 - lo) / h).astype(int); full = np.zeros(dim, bool); n = np.ceil(np.maximum(np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1)) / (h * .6)).astype(int) + 1
+    for k in np.unique(n): u, v = [w.ravel() for w in np.meshgrid(np.arange(k + 1) / k, np.arange(k + 1) / k)]; ok = u + v <= 1.0001; u, v = u[ok][None, :, None], v[ok][None, :, None]; m = n == k; p = a[m][:, None] * (1 - u - v) + b[m][:, None] * u + c[m][:, None] * v; i = ((p.reshape(-1, 3) - lo) / h).astype(int); full[i[:, 0], i[:, 1], i[:, 2]] = True
+    wide = distance_transform_edt(~full) * h < shut; outside = label(~wide)[0]; solid = outside != outside[0, 0, 0]; depth = (distance_transform_edt(solid) - distance_transform_edt(~solid)) * h - shut - h * .5; p, t, _, _ = marching_cubes(gaussian_filter(depth, 1.3), 0, step_size=3); p = p * h + lo + h * .5
+    me = bpy.data.meshes.new("solid"); MI = np.array(under.matrix_world.inverted()); me.from_pydata((p @ MI[:3, :3].T + MI[:3, 3]).tolist(), [], t.tolist()); me.update(); o = bpy.data.objects.new("solid", me); bpy.context.collection.objects.link(o)
+    f = me.polygons[len(me.polygons) // 2]; mid = p.mean(0); out_ = np.mean([np.dot(np.cross(p[q[1]] - p[q[0]], p[q[2]] - p[q[0]]), p[q[0]] - [0, mid[1], p[q[0]][2]]) for q in t[::50]]); out_ < 0 and me.flip_normals()
+    d, i = cKDTree(V).query(p, k=4); w = 1 / (d + .002); w /= w.sum(1, keepdims=True); names = {g.index: g.name for g in under.vertex_groups}; own = [{names[g.group]: g.weight for g in v.groups} for v in under.data.vertices]; groups = {}
+    for k in range(len(p)):
+        for j, x in zip(i[k], w[k]):
+            for b_, y in own[j].items(): groups.setdefault(b_, {}); groups[b_][k] = groups[b_].get(k, 0) + x * y
+    for b_, q in groups.items():
+        g = o.vertex_groups.new(name=b_)
+        for k, y in q.items(): g.add([k], y, "REPLACE")
+    print("a smooth skin of", len(t), "triangles,", round(1000 * float(np.median(d[:, 0])), 1), "mm from the points of the body"); return o
+
+
 def cloth(o, q, weight, bend, pin=None):
     m = o.modifiers.new("cloth", "CLOTH"); s = m.settings; s.quality = q; s.mass = weight; s.tension_stiffness = s.compression_stiffness = 18; s.shear_stiffness = 6; s.bending_stiffness = bend; s.tension_damping = s.compression_damping = 8; s.shear_damping = 5; s.bending_damping = .6; s.air_damping = 1.5
     c = m.collision_settings; c.distance_min = .004; c.collision_quality = 3; c.use_self_collision = True; c.self_distance_min = .003; c.friction = 8
@@ -176,6 +196,9 @@ def main(name, out, q=7):
     if K.get("stoop"):
         by = lambda b, a, own=True: (lambda M: (M.inverted() @ Matrix.Rotation(np.radians(a), 3, "X") @ M).to_quaternion())((W.to_3x3().normalized() @ B[b].bone.matrix_local.to_3x3() if own else W.to_3x3().normalized() @ B[b].parent.bone.matrix_local.to_3x3())); s_ = K["stoop"]
         bend = {"Bip01 Spine1": (1, by("Bip01 Spine1", s_ * .5)), "Bip01 Spine2": (1, by("Bip01 Spine2", s_ * .5)), "Bip01 Neck": (1, by("Bip01 Neck", s_ * .25)), "Bip01 Head": (1, by("Bip01 Head", -s_ * .75)), "Bip01 L UpperArm": (0, by("Bip01 L UpperArm", -s_ * 1.2, False)), "Bip01 R UpperArm": (0, by("Bip01 R UpperArm", -s_ * 1.2, False))}
+    if "Female" in n:                                                              # her recorded arms lie at the hips, where hand, sleeve and jacket would squeeze one another: 5 degrees further out
+        for sd in "LR":
+            b = f"Bip01 {sd} UpperArm"; M = W.to_3x3().normalized() @ B[b].parent.bone.matrix_local.to_3x3(); o_ = (M.inverted() @ Matrix.Rotation(np.radians(-5 * np.sign(J[sd + " UpperArm"][0])), 3, "Y") @ M).to_quaternion(); bend[b] = (0, o_ @ bend[b][1] if b in bend else o_)
     for b in B: b.rotation_mode = "QUATERNION"
     last = {}
     for i, (pose, _) in enumerate(seq):
@@ -194,47 +217,14 @@ def main(name, out, q=7):
     g = bmesh.new(); g.from_mesh(under.data); bmesh.ops.delete(g, geom=[f for f in g.faces if "opacity" in ma2[f.material_index]], context="FACES"); bmesh.ops.remove_doubles(g, verts=g.verts, dist=.01); belly = K.get("belly", 0); mid = 1.08
     for v in g.verts:                                                              # a stouter person
         p = under.matrix_world @ v.co; v.co += v.normal * (belly * np.exp(-((p.z - mid) / .16) ** 2) * (abs(p.x) < .24) * (.25 + 1.05 * max(0, -v.normal.y) ** 1.5)) / arm.scale[0]
-    if under_name == "Sports_Female_01":                                           # the swimming suit has edges in which cloth gets caught: everything between hip and shoulder is laid on one smooth surface
-        MW = under.matrix_world.copy(); MI = MW.inverted(); g.verts.ensure_lookup_table(); tree = BVHTree.FromPolygons([MW @ v.co for v in g.verts], [[v.index for v in f.verts] for f in g.faces]); hs, an = np.arange(.70, 1.46, .01), np.linspace(-np.pi, np.pi, 73); R_ = np.zeros((len(hs), 73)); inner = [MW @ v.co for v in g.verts]; axis = [np.mean([(p.y) for p in inner if abs(p.z - h) < .03 and abs(p.x) < .12]) for h in hs]; axis = gaussian_filter1d(axis, 3)
-        for a_, h in enumerate(hs):
-            for b_, t in enumerate(an):
-                d = Vector((np.sin(t), -np.cos(t), 0)); o = Vector((0, axis[a_], h)); far = 0; at = 0
-                while True:                                                        # the outermost skin that is not yet the arm
-                    hit = tree.ray_cast(o + d * (at + 1e-4), d, .25)[3]
-                    if hit is None or (at + hit) * abs(d.x) > .175: break
-                    at += hit + 1e-4; far = at
-                R_[a_, b_] = far
-        bad = R_ < .05; R_[bad] = np.nan
-        for a_ in range(len(hs)):
-            ok = ~np.isnan(R_[a_]); R_[a_] = np.interp(an, an[ok], R_[a_][ok], period=2 * np.pi) if ok.any() else .12
-        R_ = gaussian_filter(R_, (2.5, 2), mode=("nearest", "wrap")); prof = RegularGridInterpolator((hs, an), R_, bounds_error=False, fill_value=None)
-        for v, p in zip(g.verts, inner):
-            k = smooth((p.z - .80) / .06) * smooth((1.34 - p.z) / .06) * smooth((.19 - abs(p.x)) / .03)
-            if k > 0: y_ = float(np.interp(p.z, hs, axis)); t = np.arctan2(p.x, -(p.y - y_)); r_ = float(prof((p.z, t))); v.co = MI @ p.lerp(Vector((r_ * np.sin(t), y_ - r_ * np.cos(t), p.z)), k)
-    if under_name == "Sports_Female_01":                                           # and the trunk itself is taken out, with all its folded edges, for a new one of clean rings that moves with the same bones
-        from scipy.spatial import cKDTree; keep_ = [v for v, p in zip(g.verts, inner) if .74 < p.z < 1.42 and abs(p.x) < .19]; near = cKDTree([(MW @ v.co)[:] for v in keep_]); dl = g.verts.layers.deform.verify(); bones_ = [{k: w for k, w in v[dl].items()} for v in keep_]; out_ = []
-        for f_ in g.faces:
-            p = MW @ f_.calc_center_median(); y_ = float(np.interp(p.z, hs, axis)); m = MW.to_3x3().normalized() @ f_.normal; r_ = Vector((p.x, p.y - y_, 0)).normalized()
-            if .82 < p.z < 1.33 and (abs(p.x) < .165 or abs(p.x) < .19 and m.dot(r_) < .1): out_.append(f_)
-        bmesh.ops.delete(g, geom=out_, context="FACES"); rows = []
-        for h in np.arange(.80, 1.351, .025):
-            y_ = float(np.interp(h, hs, axis)); row = []
-            for t in np.linspace(-np.pi, np.pi, 37)[:-1]:
-                r_ = float(prof((h, t))); q_ = Vector((r_ * np.sin(t), y_ - r_ * np.cos(t), h)); v = g.verts.new(MI @ q_); dist, idx = near.query(q_[:], k=4); w4 = 1 / (dist + .003); w4 /= w4.sum(); all_ = {}
-                for k4, w_ in zip(idx, w4):
-                    for b_, x_ in bones_[k4].items(): all_[b_] = all_.get(b_, 0) + x_ * w_
-                for b_, x_ in all_.items(): v[dl][b_] = x_
-                row.append(v)
-            rows.append(row)
-        for lo_, hi_ in zip(rows[:-1], rows[1:]):
-            for c in range(36): g.faces.new((lo_[c], lo_[(c + 1) % 36], hi_[(c + 1) % 36], hi_[c]))
-        g.normal_update()
     g.to_mesh(under.data); g.free(); V2 = np.array([(under.matrix_world @ v.co)[:] for v in under.data.vertices])
-    col = under.modifiers.new("hit", "COLLISION"); under.collision.thickness_outer = .009; under.collision.cloth_friction = 6
+    solid = under
+    if under_name == "Sports_Female_01": solid = skin_round(under, V2); solid.parent = arm; solid.matrix_world = under.matrix_world.copy(); mo = solid.modifiers.new("bones", "ARMATURE"); mo.object = arm; bpy.context.view_layer.update()      # her swimming suit has edges and strings in which cloth gets caught
+    V3 = np.array([(solid.matrix_world @ v.co)[:] for v in solid.data.vertices]); solid.modifiers.new("hit", "COLLISION"); solid.collision.thickness_outer = .009; solid.collision.cloth_friction = 6
     S, E, H, P, T, C, A = (J[k] for k in ("L UpperArm", "L Forearm", "L Hand", "Neck", "L Thigh", "L Calf", "L Foot")); sx = np.sign(S[0]); S, E, H, T, C, A = (v * [sx, 1, 1] for v in (S, E, H, T, C, A))
     ax = (H - S)[[0, 2]]; L = np.linalg.norm(ax); ax /= L; nn = np.array([-ax[1], ax[0]]); s0 = S[[0, 2]]; tor = V2[(abs(V2[:, 0]) < .2) & (V2[:, 2] > T[2]) & (V2[:, 2] < S[2])]; yf, yb = tor[:, 1].min(), tor[:, 1].max(); ym = (yf + yb) / 2
     # ---- the collar stands where the neck begins: in the pit of the throat in front, on the shoulders at the sides, under the nape behind. It follows the measured neck, so that the neck above it is seen
-    skin = BVHTree.FromPolygons(V2.tolist(), [f.vertices[:] for f in under.data.polygons]); turns, heights = np.radians(np.arange(0, 181, 10)), np.arange(-.08, .0901, .01)
+    skin = BVHTree.FromPolygons(V3.tolist(), [f.vertices[:] for f in solid.data.polygons]); turns, heights = np.radians(np.arange(0, 181, 10)), np.arange(-.08, .0901, .01)
     def thick(a, h):                                                               # from the middle of the neck to the skin
         o = Vector((0, P[1], P[2] + h)); d = Vector((np.sin(a), -np.cos(a), 0)); hit = skin.ray_cast(o + d * .30, -d, .30)[3]; return .30 - hit if hit is not None else .06
     neck_r = RegularGridInterpolator((turns, heights), gaussian_filter1d(np.array([[thick(a, h) for h in heights] for a in turns]), 1, axis=0), bounds_error=False, fill_value=None)
@@ -272,7 +262,7 @@ def main(name, out, q=7):
     for b, k in G.items():
         h = top_o.vertex_groups.new(name=b)
         for i in np.flatnonzero(k > 0): h.add([int(i)], float(k[i]), "REPLACE")
-    for i in np.flatnonzero(arm_ > 0): g.add([int(i)], float(FOLLOW * arm_[i]), "REPLACE")
+    for i in np.flatnonzero(arm_ > 0): g.add([int(i)], float((.10 if "Female" in n else FOLLOW) * arm_[i]), "REPLACE")
     mo = top_o.modifiers.new("follow", "ARMATURE"); mo.object = arm; cloth(top_o, q, .28, .5, "pin")
     for o in (top_o, leg_o): o.modifiers["cloth"].point_cache.frame_start = 0; o.modifiers["cloth"].point_cache.frame_end = total      # it is 250 by itself, and the cloth stands still after that without a word
     def points(o): e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.data; v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); M = np.array(e.matrix_world); return v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
@@ -284,7 +274,7 @@ def main(name, out, q=7):
         for i in range(int(os.environ["ONLY"]) + 1):
             sc.frame_set(i)
             if i % 5 == 0: print("cuffs", i, worn(), flush=True)
-        np.savez(f"{out}/{name}_only.npz", top=points(top_o)[top_d["all"]][None], top_tris=top_d["tris"], trousers=points(leg_o)[leg_d["all"]][None], trousers_tris=leg_d["tris"], under=points(under)[None], under_tris=np.array([p.vertices[:3] for p in under.data.polygons]))
+        np.savez(f"{out}/{name}_only.npz", top=points(top_o)[top_d["all"]][None], top_tris=top_d["tris"], trousers=points(leg_o)[leg_d["all"]][None], trousers_tris=leg_d["tris"], under=points(solid)[None], under_tris=np.array([p.vertices[:3] for p in solid.data.polygons]))
         return
     for i in range(total + 1):
         sc.frame_set(i)
