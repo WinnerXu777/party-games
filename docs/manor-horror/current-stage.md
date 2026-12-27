@@ -131,6 +131,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-27, tasks thread, `claude/project-thread-yro2cf`: varied tasks. Steps are dealt so that no action comes twice in a row and nobody gets two tables; eight little games on the round pad, tea or a flame to carry, both stage doors, a rolling ball. Tested: all rules, words, whole nights in the simulation (about half a minute shorter than before), each new task on a simulated phone. Not tested: a real phone, the sounds by ear.
 - **27 December 2026, "Make the game more scary", `claude/project-thread-7sva6r`: a new look for the ghost, and new catches.** Winner: all scares look naive, "even the ghost itself is not that scary and the ending not scary enough".
   - **The Stand-In** (`src/dead.js`, new): takes Caleb's finished figure and changes its materials; `actors.js`, `people.js`, `caught.js` and `people/v2/` are untouched. Dead skin (`img/dead-*.webp`, painted over Caleb's sheets by `art/dead.py`), two holes torn into the skin with wet eyes behind them that follow the camera, wet locks over the face, a dark robe. To go back: `raiseDead(...)` in `main.js` and `dead(...)` in `closet.js` and `punish.js`.
   - **The catch** (`src/taken.js`, new) replaces `createCatch`: `behind`, `nearer`, `friend`. A long quiet, one shock of 0.6 s, then black. As before it says nothing about what caught you. The buttons are hidden while it runs.

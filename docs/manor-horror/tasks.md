@@ -10,6 +10,14 @@ An errand has two parts: **find the thing, then do something with it.** Nobody c
 
 **On `claude/project-thread-hbl56k` (25 December):** 40 errands in eight stories, in the courtyard, the stage, the garden, the Ancestral Hall, the family house and the grotto. The list that counts is `TASKS` and `STORIES` in `games/toomany/tasks.js`. Alone each takes longer, but it can be done.
 
+**On `claude/project-thread-yro2cf` (27 December), after Winner found the tables twice in one night:** the story still says where a player goes and in which order, but how a step is done there is dealt anew each night.
+
+- **Rules of the deal** (`deal` in `engine.js`, tested in `test-engine.js`): never the same action twice in a row, one table at most per player, three quiet steps at most out of twelve (stand still, hold up the light, turn your back), and players get different places as far as there are enough.
+- **Eight little games on the round pad** (`src/games.js`, drawn by `src/gameart.js`): find what has changed, knock a rhythm back, repeat an order, find the right one, whose shadow is it, go on only while it looks away, cover the mirror in time, hold it shut until it has passed. A slip shows at once; the third or second slip in a row makes a noise that the ghost hears.
+- **Three steps that lead on:** carry a full cup or a flame slowly to another place (hurry, and it is spilt), knock at both stage doors within nine seconds (at once with a friend at the other door), and follow the child's ball, which rolls away twice.
+- The list is `WAYS` in `tasks.js`: a new way is one line there and its words in `words.js`.
+- Looked at with `tools/toomany-tasks.js`, which plays each of them on a simulated phone in both languages.
+
 ## Opera Stage and courtyard: can be played now
 
 | Errand | Find | Then | Breaks |
