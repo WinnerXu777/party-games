@@ -1,16 +1,16 @@
 # The town around the manor 县城
 
-**Status, 27 December 2026: in the master docs since Caleb said so (04:08 UTC). It waits for Winner's answers to [five questions](#for-winner-to-decide). Nothing is modelled.** Caleb: *"The manor we already have should be part of the town, and the town can be much larger with more things, or even a city."* This replaces the first version of this page (one small street, loaded instead of the manor), and two lines of "New places" in `small-plots.md` (`claude/project-thread-3jqf7m`): that a night loads one place, and that the town comes last. Winner's side builds the game, so Caleb and Winner pick before anybody models.
+**Status, 27 December 2026: decided, nothing is modelled yet.** Caleb: *"The manor we already have should be part of the town, and the town can be much larger with more things, or even a city."* Caleb then left the open questions to this thread, without asking Winner first. The answers are under [Decided](#decided). This replaces the first version of this page (one small street, loaded instead of the manor), and two lines of "New places" in `small-plots.md` (`claude/project-thread-3jqf7m`): that a night loads one place, and that the town comes last.
 
 ![The whole town](pictures/city-map.png)
 
 ## In short
 
 - **A small walled city, about 230 × 200 m, with nine quarters.** The manor is quarter 1 and stays exactly where it is.
-- **A night opens the manor and two other quarters,** drawn anew each time. With eight others that makes 28 different towns.
+- **A city night opens the manor and two other quarters,** drawn anew each time. With eight others that makes 28 different towns. Nights in the manor alone stay as they are.
 - **The gates between the quarters are locked at night.** Old Chinese cities did lock their street gates after dark, and it is what makes this possible on a phone: a gate opens when the next quarter has loaded.
 - **Every quarter has its own fear and its own colour,** so that nobody mistakes one for another in the dark.
-- **Way out:** the south gate of the city, at the end of the long street.
+- **Way out:** the nearest of three city gates, a little over a minute away at most.
 
 ## The nine quarters
 
@@ -37,18 +37,28 @@ The fears are ideas. A quarter needs about three rooms to walk into and one outd
 
 ## Why a phone can carry this
 
-What the game does today (`ROOMS.md` and `src/yard.js` on `claude/project-thread-hbl56k`): only the rooms near you are on the graphics chip, 217 MB with the whole manor loaded and you in the courtyard, against a target of 200. But the shapes of all rooms stay in ordinary memory, 154 MB, and that part would grow with every quarter. So the town needs one new thing:
+Checked on 27 December against the newest game (`claude/project-thread-hbl56k`, 7889674), on a simulated phone with `tools/toomany-memory.js` and a private copy of the loader. **Not on a real phone.**
 
-| Where a quarter is | What the phone keeps |
-| --- | --- |
-| you stand in it | everything |
-| next to you, behind a gate | its shapes, ready to come in |
-| further away | **nothing.** It is thrown out, and read again from the phone's own store when somebody walks there |
+| All rooms of the manor loaded | Today | With far rooms thrown out |
+| --- | --- | --- |
+| Shapes and light kept in ordinary memory | 177 MB | **100 MB** |
+| On the graphics chip, seen from the courtyard | 211 MB (target 200) | the same |
 
-- **The aim for one quarter on a phone:** 300,000 triangles and 12 MB to download, like the Rockery Grotto for phones, and as few new picture layers as possible, because the scans of the manor are used again.
+- **Rooms can go and come back.** Twelve rooms were thrown out and read again from the phone's own store: all twelve came back byte for byte the same. Unpacking took at most half a second for the largest one, the grotto. How long the whole way takes on a real phone is not known; on the test computer it was 3 to 5 seconds, because it draws without a graphics chip.
+- **What a quarter costs:** the grotto for phones takes 17 MB in ordinary memory. Two quarters of that size are 34 MB, less than half of what throwing out the far rooms saves. So a city night can need **less** than the manor does today.
+
+What the loader (`live/live.js`, `src/yard.js`) needs for it:
+
+| | Today | For the city |
+| --- | --- | --- |
+| 1 | a far room leaves the graphics chip, but its shapes stay in memory for ever | they go too when it is two gates away, and come back while the gate before it opens |
+| 2 | **the courtyard never goes.** 43 MB in memory, and about as much on the chip | it can go like every other room when nobody stands in the manor |
+| 3 | `NEAR` has no limit to the south and west. For the garden, x < 44 holds everywhere in Canal Street | every rule gets four sides |
+| 4 | the number of picture layers is fixed at the start, and a layer never leaves the chip (148 MB of textures) | places are kept free for the two quarters of the night, at most 8 new layers for each. A quarter uses the scans of the manor first |
+
+- **The aim for one quarter on a phone:** 300,000 triangles and 12 MB to download, like the Rockery Grotto for phones.
 - **Only the quarters of tonight are downloaded.**
-- **This is not proven.** The manor alone is already a little over its target. So the first step below is a test and not a model.
-- **For Winner's side:** the rules `NEAR` in `yard.js` have no limit to the south and west. For the garden, for example, x < 44 holds everywhere in Canal Street. They need one before anything is joined. The cellar is parked at y 65 to 71, north of the city wall, and can stay there.
+- The cellar is parked at y 65 to 71, north of the city wall, and can stay there.
 
 A night takes 12 to 14 minutes of searching, and errands lie at most 25 seconds apart, about 50 m. So a task stays within one quarter in each watch, and moves on with the bell: that is how the town opens up without making the night longer.
 
@@ -62,21 +72,22 @@ A night takes 12 to 14 minutes of searching, and errands lie at most 25 seconds 
 ## In which order
 
 1. **Reference pictures** by Antigravity, 60 in six batches: [antigravity-task-list-seven.md](antigravity-task-list-seven.md). The first batch is the set of pieces.
-2. **A test in grey blocks:** the manor's main gate opens onto Canal Street and Main Street, without any detail. Walk it on a real phone, measure the memory, throw the manor out and bring it back. If that fails, the plan changes before anything is modelled.
+2. **A test in grey blocks,** on a branch of its own with a copy of the loader: the manor's main gate opens onto Main Street and Canal Street, without any detail. The four changes above are built there. Walk it on a real phone, measure, throw the manor out and bring it back. If that fails, the plan changes before anything is modelled.
 3. **The set of pieces,** then Canal Street in full. From then on the game has a town.
-4. One quarter after the other, whichever Caleb and Winner like best. Each can go into the game by itself, the others stay behind locked gates.
+4. The temple, then the exam ground. With three quarters there are three different city nights.
+5. Graveyard, market, harbour, court, back lanes. Each goes into the game by itself, the others stay behind locked gates.
 
-## For Winner to decide
+## Decided
 
-Winner's side has the game, so nothing is modelled or joined before these are answered. The answers go under "Asks" in the row of this plan in [under_implementation.md](under_implementation.md).
+By this thread on 27 December, at Caleb's request. Caleb can change any of it.
 
-| | Question | Our suggestion |
-| --- | --- | --- |
-| 1 | Does a city around the manor fit the plans for the game? | yes, as the next big step after the manor |
-| 2 | Does a night open the manor and two drawn quarters, or something else? | manor first, one quarter with each bell |
-| 3 | Where does the night end: at the manor's main gate, as today, or at the south gate of the city? | the south gate, once a night leads out of the manor. The scene at the gate stays the same |
-| 4 | Which quarters come first? | Canal Street, because it lies in front of the manor, then the temple and the exam ground, because they look least like it |
-| 5 | Who makes the test in grey blocks, and when? It changes `yard.js` and the loader, which belong to Winner's side | Winner's game thread, when the version of now has been played on real phones. Caleb's side can make the grey blocks |
+| | Question | Decision | Why |
+| --- | --- | --- | --- |
+| 1 | Does the city come at all? | Yes, as the next big step after the manor | the manor is modelled, and more rooms in it bring less new than a new place |
+| 2 | What does a night open? | **Two kinds of night.** Manor nights stay exactly as they are. A city night begins in the manor, the first bell opens one drawn quarter, midnight the second | nothing that works today breaks, and the stories written for the manor stay whole. City nights get stories of their own |
+| 3 | Where does it end? | A manor night at the main gate, as today. A city night at the city gate nearest to the last quarter: west, south or east. The scene at the gate is the same | with only the south gate, the way from the graveyard would be more than two and a half minutes. Now it is a little over a minute at most |
+| 4 | Which quarters first? | Canal Street, temple, exam ground. Then graveyard, market, harbour, court, back lanes | Canal Street lies in front of the manor. The other two look least like it |
+| 5 | Who makes the test in grey blocks? | Caleb's side, on `round-eleven-city-test`, with a copy of the loader | it touches no file that somebody else is working on. Bringing it into the game is a step of its own, agreed with whoever has the game then |
 
 ## For whoever models from the pictures
 

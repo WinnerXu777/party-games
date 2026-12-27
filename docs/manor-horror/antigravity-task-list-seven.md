@@ -113,7 +113,7 @@ Real size: quay 1.2 m above the water, landing 3 m wide and 1.4 m deep; boat 5.5
 
 **10 `city_gate`** · SHEET · look at: 01
 
-> The south gate of a small old city: a massive grey brick wall with battlements, one deep arched passage with two iron-covered doors standing a hand's width open, above it a two-storey timber gate tower with a dark tiled roof. Left: seen from inside the city. Right: from the side.
+> The gate of a small old city: a massive grey brick wall with battlements, one deep arched passage with two iron-covered doors standing a hand's width open, above it a two-storey timber gate tower with a dark tiled roof. Left: seen from inside the city. Right: from the side.
 
 Real size: wall 7 m high and 6 m thick, arch 4 m wide and 4.6 m high, tower 12 m wide, top of the roof 16 m
 
@@ -443,4 +443,4 @@ Real size: 4.4 × 3.6 m, walls 2.2 m, ridge 3.6 m, door 0.9 × 1.9 m
 - On `round-eleven-manor-horror`, and only there: your row in `under_implementation.md`, and one line per batch at the top of "Pushed lately" in `current-stage.md`. Fetch first, never force-push.
 - The repo is public: nothing personal or secret.
 
-After the last batch, or when you have to stop, say **"Round seven is ready for review"** and which numbers are there. Claude checks them against this page, Caleb and Winner choose which quarters get built.
+After the last batch, or when you have to stop, say **"Round seven is ready for review"** and which numbers are there. Claude checks them against this page, They are built in this order: Canal Street, temple, exam ground, then the others.
