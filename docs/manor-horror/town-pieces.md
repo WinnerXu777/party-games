@@ -152,6 +152,8 @@ What an endless city would still need: a reason to go on, tasks that can stand a
 
 The numbers for a computer are aims taken from the sample below. **They have not been measured on a real computer yet.** A plain laptop without a graphics card gets the further-away copies nearer by.
 
+The sample: a shut house A with the street in front, made by scripts in `experiments/city-pieces/sample/` on `round-eleven-city-test`. The same shapes by [evening](pictures/city-sample-evening.jpg) and by [night](pictures/city-sample-night.jpg); only the light and the wet ground differ.
+
 - **What is the same on both:** sizes, joints, where one can walk and hide, and which version stands where. So a phone and a computer can be in the same night.
 - **What a phone loses:** single tiles and boards become a picture on a flat shape. The outline of the roof stays.
 - **The test in grey blocks stays the measure for the phone.** Its frame rate no longer holds anything up.
