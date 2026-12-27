@@ -8,32 +8,14 @@
 import * as THREE from 'three';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { grab, read, shaper, stored } from './unpack.js'; export { stored };
 
-// Files on the web are big and never change in place (a new version gets a new folder, v1, v2 ...), so with `keep` the page stores them itself and a second visit downloads nothing.
-const STORE = 'manor-rooms', plain = u => u.replace(/\/v\d+\//, '/');
-async function grab(url, tell, keep) {
-  const full = new URL(url, location.href).href; let box = null, b; if (keep) try { box = await caches.open(STORE); } catch { /* private window, or an old browser */ }
-  const had = box && await box.match(full); if (had) b = new Uint8Array(await had.arrayBuffer());
-  else {
-    const r = await fetch(full); if (!r.ok) throw new Error('missing ' + url); const all = +r.headers.get('content-length') || 0, bits = [], from = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await from.read(); if (done) break; bits.push(value); n += value.length; tell(all ? n / all : 0.5); }
-    b = new Uint8Array(n); n = 0; for (const q of bits) { b.set(q, n); n += q.length; }
-    if (box) box.put(full, new Response(b.slice())).then(async () => { for (const k of await box.keys()) if (k.url !== full && plain(k.url) === plain(full)) box.delete(k); }).catch(() => {});      // no room left on the phone: it is downloaded again next time
-  }
-  tell(1); if (b[0] === 0x1f && b[1] === 0x8b && b[2] === 8) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return b;
-}
-export const stored = (url, keep = false, tell = () => {}) => grab(url, tell, keep);
 // a .ktx2 file as a texture. Everything that is loading shares one unpacker (half a megabyte), which goes away when nothing has needed it for a few seconds
 let ktx = null, busy = 0;
 export async function texture(renderer, basis, data) {
   ktx = ktx || new KTX2Loader().setTranscoderPath(basis).detectSupport(renderer); busy++;
   try { return await new Promise((yes, no) => ktx.parse(data.buffer, yes, no)); } finally { busy--; setTimeout(() => { if (!busy && ktx) { ktx.dispose(); ktx = null; } }, 5000); }
 }
-async function read(url, tell, keep) {
-  const b = await grab(url, tell, keep), n = new DataView(b.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), at = 4 + n;
-  return { head, part: k => b.subarray(at + head.parts[k][0], at + head.parts[k][0] + head.parts[k][1]) };
-}
-const unpack = (n, stride, src) => { const out = new Uint8Array(n * stride); MeshoptDecoder.decodeVertexBuffer(out, n, stride, src); return out; };
-
 // ------------------------------------------------------------------ shared by the room and by anything else that stands in it
 export const lampPars = `
   uniform vec4 uLamp; uniform vec3 uLampColor, uLampAt[6]; uniform highp samplerCubeShadow tLamp; uniform vec2 uLampClip;      // the lantern you carry: xyz, strength
@@ -166,67 +148,31 @@ const SKYF = `
 
 const CAST = 1; export const throws = scene => { scene.traverse(m => { if (m.isMesh && m.material.depthWrite && !m.material.transparent && !m.material.userData.glows) m.layers.enable(CAST); }); return scene; };
 const DIR = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-// `without`: boxes on the plan, [x0, y0, x1, y1] (y north), in which this part draws nothing, because another part brings its own version of what stands there
-function leaveOut(index, spot, { lo, size }, boxes) {
-  const q = size / 65535, B = boxes.map(([x0, y0, x1, y1]) => [(x0 - lo[0]) / q, (-y1 - lo[2]) / q, (x1 - lo[0]) / q, (-y0 - lo[2]) / q]), n = spot.length / 8, inside = new Uint8Array(n);
-  for (let i = 0; i < n; i++) { const x = spot[i * 8], z = spot[i * 8 + 2]; for (let k = 0; k < B.length; k++) { const b = B[k]; if (x > b[0] && x < b[2] && z > b[1] && z < b[3]) { inside[i] = k + 1; break; } } }
-  for (let i = 0; i < index.length; i += 3) { const k = inside[index[i]]; if (k && k === inside[index[i + 1]] && k === inside[index[i + 2]]) index[i + 1] = index[i + 2] = index[i]; }
+/* Hands unpacking to the worker at this address. Without one, or if it fails, everything is unpacked here as before */
+function helper(url) {
+  let w = null, n = 0; const open = new Map(); if (url) try { w = new Worker(url); } catch { /* this page may not have one */ } const fail = () => { w = null; for (const [, no] of open.values()) no(new Error('the worker failed')); open.clear(); };
+  if (w) { w.onmessage = ({ data }) => { const [yes, no] = open.get(data.id); open.delete(data.id); if (data.error) no(new Error(data.error)); else yes(data); }; w.onerror = fail; }
+  return { get works() { return !!w; }, ask(job, give = []) { return new Promise((yes, no) => { open.set(++n, [yes, no]); w.postMessage({ id: n, ...job }, give); }); }, dispose() { if (w) w.terminate(); w = null; } };
 }
-
-// `cut`: boxes like those of `without`, but every triangle is cut off exactly at their edges. For long walls, whose triangles reach far beyond the box. A fifth entry lists materials (their numbers in room.bin) that stay, such as the ground, or, as { only: [...], top, from }, those that go, and up to (and from) which height. A sixth gives the plug a name.
-// What was cut off becomes a block of its own, the plug, which is drawn until the part that brings the new version has arrived (join with `opens`: true, or the plug's name)
-function cutOut({ index, cells, spot, nor, lit, lo, size }, boxes) {
-  const q = size / 65535, B = boxes.map(([x0, y0, x1, y1]) => [(x0 - lo[0]) / q, (-y1 - lo[2]) / q, (x1 - lo[0]) / q, (-y0 - lo[2]) / q]), n = spot.length / 8, S = [], N = [], L = [], out = [], signed = v => (v > 127 ? v - 256 : v); let count = n;
-  const YY = i => (i < n ? spot[i * 8 + 1] : S[(i - n) * 8 + 1]), X = i => (i < n ? spot[i * 8] : S[(i - n) * 8]), Z = i => (i < n ? spot[i * 8 + 2] : S[(i - n) * 8 + 2]), get = (a, A, w, i, k) => (i < n ? a[i * w + k] : A[(i - n) * w + k]);
-  const between = (a, b, t) => {                                                       // a new corner on the edge from a to b
-    for (let k = 0; k < 8; k++) { const u = get(spot, S, 8, a, k), v = get(spot, S, 8, b, k); S.push(k === 3 || k === 7 ? u : Math.round(u + (v - u) * t)); const c = get(lit, L, 8, a, k), d = get(lit, L, 8, b, k); L.push(k < 4 ? Math.round(c + (d - c) * t) : Math.round(signed(c) + (signed(d) - signed(c)) * t) & 255); }
-    const near = t < 0.5 ? a : b; for (let k = 0; k < 4; k++) N.push(get(nor, N, 4, near, k)); return count++; };
-  const split = (P, at, edge, less) => { const keep = [], rest = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length], u = at(a) - edge, v = at(b) - edge, out = less ? u <= 0 : u >= 0; (out ? keep : rest).push(a); if (u * v < 0) { const c = between(a, b, u / (u - v)); keep.push(c); rest.push(c); } }); return [keep, rest]; };
-  const fan = P => { for (let i = 2; i < P.length; i++) out.push(P[0], P[i - 1], P[i]); };
-  const off = {}, stays = (list = [], m) => (list.only ? !list.only.includes(m) : list.includes(m)), part = (start, size, own) => { const from = out.length; for (let i = start; i < start + size; i += 3) {
-    let todo = [[index[i], index[i + 1], index[i + 2]]];
-    for (const [j, b] of B.entries()) { if (stays(boxes[j][4], spot[index[i] * 8 + 3] % 256)) continue; const next = []; for (const P of todo) { const xs = P.map(X), zs = P.map(Z); if (Math.max(...xs) <= b[0] || Math.min(...xs) >= b[2] || Math.max(...zs) <= b[1] || Math.min(...zs) >= b[3]) { next.push(P); continue; }
-      let rest = P; for (const [at, edge, less] of [[X, b[0], true], [X, b[2], false], [Z, b[1], true], [Z, b[3], false]]) { if (rest.length < 3) break; const [keep, r] = split(rest, at, edge, less); if (keep.length > 2) next.push(keep); rest = r; } const top = (boxes[j][4] || {}).top; if (top !== undefined && rest.length > 2) { const [over, r] = split(rest, P0 => -YY(P0), -(top - lo[1]) / q, true); if (over.length > 2) next.push(over); rest = r; } const from0 = (boxes[j][4] || {}).from; if (from0 !== undefined && rest.length > 2) { const [under, r] = split(rest, P0 => YY(P0), (from0 - lo[1]) / q, true); if (under.length > 2) next.push(under); rest = r; } if (own && rest.length > 2) (off[boxes[j][5] || ''] ||= []).push(rest); } todo = next; }
-    todo.forEach(fan); } return [from, out.length - from]; };
-  const done = cells.map(c => { const [start, count] = part(c.start, c.count, true); return { ...c, start, count, far: c.far && part(...c.far) }; }), more = (a, A) => { const t = new a.constructor(a.length + A.length); t.set(a); t.set(A, a.length); return t; };
-  for (const [name, cutoff] of Object.entries(off)) { const start = out.length, all = cutoff.flat(), Y = i => (i < n ? spot[i * 8 + 1] : S[(i - n) * 8 + 1]), span = [X, Y, Z].map((f, k) => { let a = 1e9, b = -1e9; for (const i of all) { const v = f(i) * q + lo[k]; if (v < a) a = v; if (v > b) b = v; } return [a, b]; }); cutoff.forEach(fan); done.push({ start, count: out.length - start, min: span.map(v => v[0]), max: span.map(v => v[1]), plug: name || true }); }
-  return { index: new Uint32Array(out), cells: done, spot: more(spot, S), nor: more(nor, N), lit: more(lit, L) };
-}
-
-const quarter = (n, spot, nor, lit) => {
-  const s8 = v => (v > 127 ? v - 256 : v), u8 = v => Math.max(-127, Math.min(127, Math.round(v))) & 255;
-  for (let i = 0; i < n; i++) {
-    const p = i * 8, x = spot[p]; spot[p] = 65535 - spot[p + 2]; spot[p + 2] = x; const l = p + 4, a = s8(lit[l]); lit[l] = u8(-s8(lit[l + 2])); lit[l + 2] = a & 255;
-    const o = i * 4; let u = s8(nor[o]) / 127, v = s8(nor[o + 1]) / 127, w = 1 - Math.abs(u) - Math.abs(v); if (w < 0) [u, v] = [(1 - Math.abs(v)) * (u >= 0 ? 1 : -1), (1 - Math.abs(u)) * (v >= 0 ? 1 : -1)];
-    let [e, f, g] = [-w, v, u]; const k = Math.abs(e) + Math.abs(f) + Math.abs(g) || 1; e /= k; f /= k; g /= k; if (g < 0) [e, f] = [(1 - Math.abs(f)) * (e >= 0 ? 1 : -1), (1 - Math.abs(e)) * (f >= 0 ? 1 : -1)]; nor[o] = u8(e * 127); nor[o + 1] = u8(f * 127);
-  }
-};
-/* The shapes of one part of the place as the graphics chip wants them. A function of its own, so that a part that was thrown out can be made again from its file, and so that it holds on to nothing but the file's head */
-const shaper = (h, { set, without, after, cut, turn, drop }) => (file, baked) => {
-  const n = h.vertices; let index = new Uint32Array(h.indices), cells = h.cells; MeshoptDecoder.decodeIndexBuffer(new Uint8Array(index.buffer), h.indices, 4, file.part('idx'));
-  let spot = new Uint16Array(unpack(n, 16, file.part('geo')).buffer), norA = unpack(n, 4, file.part('nor')), litA = baked ? unpack(n, 8, baked.part(set)) : new Uint8Array(n * 8).fill(90); if (turn) quarter(n, spot, norA, litA); if (without.length) leaveOut(index, spot, h, without); if (drop.length) for (let i = 0; i < index.length; i += 3) if (drop.includes(spot[index[i] * 8 + 3] % 256)) index[i + 1] = index[i + 2] = index[i]; if (after) for (let i = 7; i < spot.length; i += 8) if (spot[i]) spot[i] += after;
-  if (cut.length) ({ index, cells, spot, nor: norA, lit: litA } = cutOut({ index, cells, spot, nor: norA, lit: litA, lo: h.lo, size: h.size }, cut));
-  if (!baked) for (let i = 0; i < n * 8; i++) if (i % 8 > 3) litA[i] = 0;
-  return { index, cells, spot, norA, litA };
-};
 /* Lets go of the arrays of a part, and makes the same ones again from its files. from: { room, light, keep } */
-const BUFS = ['geo', 'nor', 'lit', 'idx'];
-const tenant = (make, buf, from) => ({
+const BUFS = ['geo', 'nor', 'lit', 'idx'], whole = u => u && new URL(u, location.href).href;
+const tenant = (head, options, buf, from, help) => ({
   buf, gone: false, bytes: () => BUFS.reduce((n, k) => n + buf[k].array.byteLength, 0), evict() { for (const k of BUFS) buf[k].array = new buf[k].array.constructor(0); this.gone = true; },
   async refill() {
-    const t = performance.now(), [f, m] = await Promise.all([read(from.room, () => {}, from.keep), from.light ? read(from.light, () => {}, from.keep) : null]), t1 = performance.now(), d = make(f, m);
-    buf.geo.array = d.spot; buf.nor.array = d.norA; buf.lit.array = d.litA; buf.idx.array = d.index; this.gone = false; this.took = { read: t1 - t, unpack: performance.now() - t1 };
+    let d, took; if (help.works) try { ({ d, took } = await help.ask({ head, options, room: whole(from.room), light: whole(from.light), keep: from.keep })); } catch (e) { console.warn(e.message); }
+    if (!d) { const t = performance.now(), [f, m] = await Promise.all([read(from.room, () => {}, from.keep), from.light ? read(from.light, () => {}, from.keep) : null]), t1 = performance.now(); d = shaper(head, options)(f, m); took = { read: t1 - t, unpack: performance.now() - t1 }; }
+    buf.geo.array = d.spot; buf.nor.array = d.norA; buf.lit.array = d.litA; buf.idx.array = d.index; this.gone = false; this.took = { ...took, beside: help.works };
   }
 });
 
 /* A trial copy of ../live/live.js for the test with the city (README.md). New: parts leave the memory too (lean.keeps), and the first part can go like the others. */
-/* lean: { col, nrm, art, half, wants, keeps }, for a phone. An iPhone closes a page that takes too much memory, and goes down as a whole when too much is drawn in one go. So:
+/* lean: { col, nrm, art, half, wants, keeps, worker }, for a phone. worker: the address of unpack.worker.js, bundled. An iPhone closes a page that takes too much memory, and goes down as a whole when too much is drawn in one go. So:
    - The three sheets get room for that many layers at once and never move (otherwise every joined room makes three new sheets out of the old ones); their copies in memory are forgotten. half: the colours half as sharp. The numbers are the layers of loadRoom's own sheets and of all rooms that will be joined.
    - A room's shapes are on the graphics chip only while wants(base, x, y) says so for the place of the camera (x east, y north; base as given to join). A room that is away is not drawn anywhere.
    - What a room's lacquer mirrors and where the moon throws shadows in it is drawn when the room comes in for the first time, one side in a frame, and only from the shapes that are there: see `jobs`. mirror() and moonShadow() are not for such a page.
    After the picture is lost (webglcontextlost) such a page has to start again. */
 export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024, keep = false, progress = null, without = [], cut = [], lean = null }) {
-  await MeshoptDecoder.ready; const share = [0.35, 0.2, 0.22, 0.18, 0.05], done = share.map(() => 0), tell = i => x => { done[i] = x; if (progress) progress(share.reduce((a, s, k) => a + s * done[k], 0)); }, scan = async (f, i) => { return texture(renderer, basis, await grab(tex + f, tell(i), keep)); };      // the shares are about how big the five files are
+  await MeshoptDecoder.ready; const help = helper(lean && lean.worker), share = [0.35, 0.2, 0.22, 0.18, 0.05], done = share.map(() => 0), tell = i => x => { done[i] = x; if (progress) progress(share.reduce((a, s, k) => a + s * done[k], 0)); }, scan = async (f, i) => { return texture(renderer, basis, await grab(tex + f, tell(i), keep)); };      // the shares are about how big the five files are
   let [room, baked, col, nrm, art, skyT] = await Promise.all([read(base + 'room.bin', tell(0), keep), light ? read(`${base}light_${light}.bin`, tell(1), keep) : null, scan('col.ktx2', 2), scan('nrm.ktx2', 3), scan('art.ktx2', 4), sky ? new THREE.TextureLoader().loadAsync(base + sky) : null]);
   /* a sheet with empty places, and how layers get into it: three.js asks for one layer after the other by its place in the whole sheet, which is never in memory as a whole */
   const smaller = t => { if (lean && t.isCompressedTexture && t.mipmaps.length > 2) { t.mipmaps.shift(); t.image.width = t.mipmaps[0].width; t.image.height = t.mipmaps[0].height; } return t; }, halved = a => { if (lean && lean.half && a.isCompressedTexture && a.mipmaps.length > 2) { a.mipmaps.shift(); a.image.width = a.mipmaps[0].width; a.image.height = a.mipmaps[0].height; } return a; };
@@ -259,8 +205,8 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   const surface = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, alphaToCoverage: h.materials.some(r => r[0][2] > 2.5) }), depthOnly = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tParts: U.tParts, tTable: { value: tTable } }, vertexShader: `${PARTS} uniform highp sampler2D tTable; in float aPart, aMat; void main(){ if (texelFetch(tTable, ivec2(0, int(mod(aMat, 256.0) + 0.5)), 0).z > 2.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } vec4 w = modelMatrix * vec4(position, 1.0); if (aPart > 0.5) { mat4 m = partAt(aPart); m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; } gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: 'layout(location = 0) out vec4 frag; void main(){ frag = vec4(1.0); }', side: THREE.DoubleSide, colorWrite: false });
   // geometry: one set of vertices for each part of the place, one draw per block of 4 x 4 m
   const sets = [], group = new THREE.Group(), blocks = [], inter = (a, k) => new THREE.InterleavedBuffer(a, k), attr = (b, k, o, u) => new THREE.InterleavedBufferAttribute(b, k, o, u);
-  function lay(file, baked, set, material, without, after = 0, cut = [], turn = false, drop = [], where0 = '', from = null) {                         // after: how many movable things there were before this part's own
-    const h = file.head, make = shaper(h, { set, without, after, cut, turn, drop }), { index, cells, spot, norA, litA } = make(file, baked);
+  function lay(file, baked, set, material, without, after = 0, cut = [], turn = false, drop = [], where0 = '', from = null, ready = null) {                         // after: how many movable things there were before this part's own
+    const h = file.head, options = { set, without, after, cut, turn, drop }, { index, cells, spot, norA, litA } = ready || shaper(h, options)(file, baked);      // ready: the worker has done it already
     const geo = inter(spot, 8), nor = inter(norA, 4), lit = inter(litA, 8), idx = new THREE.BufferAttribute(index, 1), out = [];
     const A = { position: attr(geo, 3, 0, false), aMat: attr(geo, 1, 3, false), aUvw: attr(geo, 3, 4, false), aPart: attr(geo, 1, 7, false), aNor: attr(nor, 4, 0, true), aLight: attr(lit, 4, 0, true), aSide: attr(lit, 4, 4, true) }, place = new THREE.Matrix4().makeScale(h.size / 65535, h.size / 65535, h.size / 65535).setPosition(...h.lo);
     for (const c of cells) { if (!c.count) continue;
@@ -268,7 +214,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
       const m = new THREE.Mesh(g, material); m.matrixAutoUpdate = false; m.matrix.copy(place); m.onBeforeRender = (a, b, c, d, now) => { if (now === depthOnly && now.uniforms.tTable.value !== material.uniforms.tTable.value) { now.uniforms.tTable.value = material.uniforms.tTable.value; now.uniformsNeedUpdate = true; } }; Object.assign(m.userData, { box, full: [c.start, c.count], far: c.far || [c.start, c.count], plug: c.plug || false }); group.add(m); blocks.push(m); out.push(m);
     }
     const away = !!lean && !!sets.length; if (away) for (const b of out) b.visible = false;      // the first part is there from the start
-    sets.push(Object.assign(tenant(make, { geo, nor, lit, idx }, from), { base: where0, blocks: out.slice(), all: out, away, seen: 0, kept: 0 }));      // all: may take in the blocks of later parts, blocks never does
+    sets.push(Object.assign(tenant(h, options, { geo, nor, lit, idx }, from, help), { base: where0, blocks: out.slice(), all: out, away, seen: 0, kept: 0 }));      // all: may take in the blocks of later parts, blocks never does
     return { blocks: out, place };
   }
   const first = lay(room, baked, light, surface, without, 0, cut, false, [], lean ? base : '', { room: base + 'room.bin', light: baked ? `${base}light_${light}.bin` : null, keep });
@@ -307,11 +253,16 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   }, moonShadow = area => { if (area) zones[0].ground = area; zones.forEach(moonOf); };
 
   /* for a lean page: which rooms are on the graphics chip. One comes in at a time; one that nobody wants goes after three seconds. Its shapes stay in memory, so it can come back at once */
+  /* the four buffers of a part go to the graphics chip one in a frame: all at once are 43 MB for the courtyard. true: not finished yet */
+  const porter = new THREE.Scene(), porterEye = new THREE.Camera(), tiny = new THREE.WebGLRenderTarget(1, 1), upload = q => {
+    const k = q.sent || 0; if (k > 3) { q.sent = 0; return false; } const from = q.blocks.find(b => b.geometry.index); if (!from) return false; const g = new THREE.BufferGeometry(), a = from.geometry.attributes; g.setAttribute('position', [a.position, a.aNor, a.aLight, a.position][k]); if (k === 3) g.setIndex(from.geometry.index); g.setDrawRange(0, 0);
+    const m = new THREE.Mesh(g, shape), keep = renderer.getRenderTarget(); m.frustumCulled = false; porter.add(m); renderer.setRenderTarget(tiny); renderer.render(porter, porterEye); renderer.setRenderTarget(keep); porter.remove(m); q.sent = k + 1; return true;
+  };
   const first3 = 3000; let fetching = null, tryAt = 0; const attend = eye => {
     const t = performance.now(), x = eye.x, y = -eye.z; let came = false, next = null;
     for (const q of sets) { if (!q.base) continue; const wanted = lean.wants(q.base, x, y), kept = wanted || !lean.keeps || lean.keeps(q.base, x, y);
       if (kept) { q.kept = t; if (q.gone && (!next || wanted && !next.wanted)) next = { q, wanted }; } else if (q.away && !q.gone && t - q.kept > first3) q.evict();      // lean.keeps: is it worth memory at all? If not, its shapes go too, and are read again from the files when somebody comes back
-      if (wanted) { q.seen = t; if (q.away && !q.gone && !came) { came = true; q.away = false; still = ''; const z = zones.find(y => y.blocks === q.all); if (z && !z.ready) { z.ready = true; prepare(z); } for (const y of zones) if (y.ready && y !== z && y.blocks.some(b => b.userData.box.intersectsBox(q.box ||= q.blocks.reduce((a, b) => a.union(b.userData.box), new THREE.Box3())))) { y.old = moonOld = true; } } }
+      if (wanted) { q.seen = t; if (q.away && !q.gone && !came) { came = true; if (upload(q)) continue; q.away = false; still = ''; const z = zones.find(y => y.blocks === q.all); if (z && !z.ready) { z.ready = true; prepare(z); } for (const y of zones) if (y.ready && y !== z && y.blocks.some(b => b.userData.box.intersectsBox(q.box ||= q.blocks.reduce((a, b) => a.union(b.userData.box), new THREE.Box3())))) { y.old = moonOld = true; } } }
       else if (!q.away && t - q.seen > first3) { q.away = true; still = ''; for (const b of q.blocks) b.geometry.dispose(); }
     }
     if (next && !fetching && t > tryAt) { fetching = next.q; next.q.refill().catch(e => { tryAt = performance.now() + 4000; console.warn('could not bring back', next.q.base, e); }).finally(() => { fetching = null; }); }
@@ -324,6 +275,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   // gate: { x, y0, y1, top, wall }: the only way in lies in a wall that runs north and south at x, open from y0 to y1 and up to `top`, and one sees over it at `wall`. What this wall hides is not drawn, on either side of it. opens: true (or a name) takes away the plugs that `cut` left in the parts before it. place: [x, y, z], how far to move a part that was made in axes of its own (y up, z south); turn: true if its north has to face east first. area: [x0, y0, x1, y1] on the plan, where people stand in the light of this room, if it is not behind a gate; the smallest one counts. sharp: the size of its mirror picture. sky: its own far picture beyond the gate, { url, at, top, far }. drop: materials (their numbers in room.bin) that are not drawn at all, such as the earth that a room was baked in
   async function join({ base, light: set = light, keep = false, progress = () => {}, without = [], cut = [], add = null, gate = null, opens = false, sky = null, moonSize = 1024, sharp = 256, place = null, turn = false, area = null, drop = [] }) {
     const [file, more, extra, far] = await Promise.all([read(base + 'room.bin', x => progress(x * 0.6), keep), read(`${base}light_${set}.bin`, x => progress(0.6 + x * 0.2), keep), add ? layers(add, keep) : null, sky ? grab(sky.url, () => {}, keep).then(async b => { const u = URL.createObjectURL(new Blob([b])); try { return await new THREE.TextureLoader().loadAsync(u); } finally { URL.revokeObjectURL(u); } }) : null]), H = place ? moved(turn ? turned90(file.head) : file.head, place) : file.head, mats = H.materials.map(r => r.flat()), after = parts.length, older = blocks.slice();
+    let ready = null; if (help.works) try { ready = (await help.ask({ head: H, options: { set, without, after, cut, turn, drop }, room: file.raw, light: more.raw })).d; } catch (e) { console.warn(e.message); }
     if (extra) {                                                                       // its own layers go behind the ones that are here, and its materials learn the new numbers
       const { shared, had } = extra, n = typeof shared === 'number' ? { col: shared, nrm: shared, art: 0 } : shared; for (const r of mats) { if (r[0] >= n.col) r[0] += had.col - n.col; const k = r[2] > 0.5 ? 'art' : 'nrm'; if (r[1] >= n[k]) r[1] += had[k] - n[k]; }      // shared: one number for all but the painted pictures, or one for each sheet
     }
@@ -331,7 +283,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
     const Z = { ...U, tTable: { value: table }, uUv: { value: H.uv }, uLightScale: { value: more.head.scale } }, room = !!H.probe; if (room) Object.assign(Z, { tProbe: { value: null }, tMoon: { value: null }, uMoonMatrix: { value: new THREE.Matrix4() }, uProbeAt: { value: new THREE.Vector3(...H.probe) }, uBoxLo: { value: new THREE.Vector3(...H.box[0]) }, uBoxHi: { value: new THREE.Vector3(...H.box[1]) } });
     const own = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: Z, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, alphaToCoverage: mats.some(r => r[2] > 2.5) }); joined.push(table, own); still = '';
     const list = H.things || []; if (list.length) { parts.push(...list); U.tParts.value = rows(); }
-    const laid = lay({ ...file, head: H, part: k => file.part(k) }, more, set, own, without, after, cut, turn, drop, base, { room: base + 'room.bin', light: `${base}light_${set}.bin`, keep }), z = room ? zone(Z, laid.blocks, lean ? 512 : moonSize, H.moon, sharp) : null; if (z) z.area = area; if (!room) zones[0].blocks.push(...laid.blocks); if (list.length) stir(list, after, laid, z || zones[0]); if (z) z.gate = gate;
+    const laid = lay({ ...file, head: H, part: k => file.part(k) }, more, set, own, without, after, cut, turn, drop, base, { room: base + 'room.bin', light: `${base}light_${set}.bin`, keep }, ready), z = room ? zone(Z, laid.blocks, lean ? 512 : moonSize, H.moon, sharp) : null; if (z) z.area = area; if (!room) zones[0].blocks.push(...laid.blocks); if (list.length) stir(list, after, laid, z || zones[0]); if (z) z.gate = gate;
     if (opens) for (const b of older) if (b.userData.plug === opens && b.parent) { blocks.splice(blocks.indexOf(b), 1); group.remove(b); for (const q of zones) if (q.blocks.includes(b)) q.blocks.splice(q.blocks.indexOf(b), 1); }
     if (far) { far.flipY = false; far.wrapS = THREE.RepeatWrapping; far.colorSpace = THREE.NoColorSpace; far.anisotropy = 2; distant(far, 1024); joined.push(far); beyond.push({ gate, t: far, at: new THREE.Vector3(...sky.at), top: sky.top || 1, far: sky.far || 45 }); }
     return z || laid;
@@ -424,5 +376,5 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
       if (camera) { for (const f of before) f(camera); hide(camera.getWorldPosition(eyeAt)); if (lean) attend(eyeAt); }
       for (const b of blocks) range(b, camera && b.userData.box.distanceToPoint(camera.position) > near ? 'far' : 'full');
     },
-    dispose() { joined.forEach(t => t.dispose()); for (const z of zones) { z.moon.dispose(); z.probe.dispose(); } for (const t of [col, nrm, art, ...sheets, tTable, tParts, S, cube, blank, dot]) t.dispose(); ids.dispose(); blocks.forEach(b => b.geometry.dispose()); surface.dispose(); depthOnly.dispose(); shape.dispose(); } };
+    dispose() { help.dispose(); joined.forEach(t => t.dispose()); for (const z of zones) { z.moon.dispose(); z.probe.dispose(); } for (const t of [col, nrm, art, ...sheets, tTable, tParts, S, cube, blank, dot]) t.dispose(); ids.dispose(); blocks.forEach(b => b.geometry.dispose()); surface.dispose(); depthOnly.dispose(); shape.dispose(); } };
 }
