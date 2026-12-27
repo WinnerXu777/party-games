@@ -188,6 +188,14 @@ Two people played 28 minutes on real phones. What changed:
 - **The phone can be held sideways** (Winner's question, 26 December). The angle of the view changes when the phone is turned, also in the middle of the night, except while a scene has the camera: then right after it. On a low, wide screen the notebook, papers and settings use the whole height, the guest book has two columns, and everything keeps clear of the camera on both sides. `--left` and `--right` in `index.html` hold that room. Upright nothing has moved.
 - **Clearer words,** after a first-time player tried it: the opening ends with "Which one?" in blood in place of the players' names, the help says that any of the ten tasks will do, and the line at the top says "First, find ..." while the story already speaks of a later thing.
 
+## After the second real night (Winner, 26 December, in the evening)
+
+Two people, about 27 minutes, finished 8 and 4 of their 12 steps; both were late at the last bell.
+
+- **The last page came 51 seconds too late when everybody was late.** `fall()` waited for the punishments a second time, though they had run since the bell. Now it does not, and `waiting()` shows how long the night can last at most.
+- **Hard black patches round a walking lantern.** The six sides of the lantern's shadow are drawn one after another, from where the lantern was at that moment. Near the edge between two sides a point was looked up on the wrong one (`lampShadow` in `experiments/manor-stage-3d/live/live.js`).
+- **What can be opened carries a small pale sign** from 6.5 m on, on every phone and whether there is something in it or not: the chests, the robes, the judge's table and both ends of the trapdoor. The reach is longer, and a tap on the thing itself works. A gate that is still barred says that the next drum opens it.
+
 ## Tried in the simulation
 
 **With the final rules at the gate** (26 December, 80 nights for 2 players, 60 for 3, 50 for 4, 40 for 5, 30 for 8). It assumes that 85, 60, 35, 15 and 6 of 100 pass the tests of 3.5, 5.5, 8, 11 and 15 seconds. That is a guess.

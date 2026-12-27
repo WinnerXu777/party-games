@@ -275,7 +275,7 @@ export function createPunishment(g, id) {
     what: which, why: g.why, get part() { return i; }, get s() { return s; }, get length() { return parts.reduce((k, p) => k + p.len, 0); }, get look() { return look; },
     step() {
       if (quit) return false; const t = now(); if (frozen !== null) { let q = frozen; const was = i; i = 0; while (i < parts.length - 1 && q >= parts[i].len) q -= parts[i++].len; s = q; if (i !== was && parts[i].begin) parts[i].begin(); } else {
-        s = (t - began) / 1000; const p = parts[i]; if (s >= p.len) { if (p.dark && H.room && H.room.waiting && waited < 4000) { waited += 16; s = p.len - 0.01; } else { if (++i >= parts.length) { i--; return false; } began = t; s = 0; look = { x: 0, y: 0 }; set = null; LIGHT.dim.value = dim0; g.dark(false); pl = player(parts[i].cues); onTouch = null; if (parts[i].begin) parts[i].begin(); } } pl.step(s); }
+        s = (t - began) / 1000; const p = parts[i]; if (s >= p.len) { if (p.dark && H.room && H.room.waiting && t - (waited = waited || t) < 4000) { s = p.len - 0.01; } else { if (++i >= parts.length) { i--; return false; } began = t; s = 0; look = { x: 0, y: 0 }; set = null; LIGHT.dim.value = dim0; g.dark(false); pl = player(parts[i].cues); onTouch = null; if (parts[i].begin) parts[i].begin(); } } pl.step(s); }
       glass.on = paper.on = false; theatre.W.what = ''; theatre.W.red = theatre.W.shake = 0; parts[i].step(s); const c = parts[i].cap(s); bill.say(c ? words(c) : ''); bill.skip(known && (i || s > 2) ? [] : null, false); if (H.post.uDread) H.post.uDread.value = 0; return true;
     },
     skip() { if (known) quit = true; }, get known() { return known; }, freeze(k) { frozen = k; },

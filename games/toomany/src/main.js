@@ -318,6 +318,7 @@ const ICON = (task, step) => { const t = K.TASKS[task], w = t.steps[step]; retur
 function painted() {
   if (!marks) return; const busy = !!at && (pad.on || !!held); marks.set('s', seen.map(z => ({ dim: z.who !== me ? (busy ? 0.18 : 1) : pad.on ? 0.02 : 1, id: z.id, x: z.x, y: z.y, z: z.z + (K.TASKS[z.task].prop && z.step ? 0.52 : 0), color: crew[z.who].color, icon: ICON(z.task, z.step), p: z.p, wet: z.wet, mine: z.who === me, size: z.who === me ? 0.72 : 0.6 })));
   marks.set('b', v.hunting ? offers.map(k => { const [x, y, z] = K.PLACES[K.STORIES[k].begin].at; return { id: k, x, y, z, color: '#efe3c4', icon: 'hand', p: taking ? clamp((now() - taking) / E.WAKE.hand, 0, 1) : 0, mine: true, size: 0.5 }; }) : []);
+  marks.set('u', pad.on ? [] : usable().filter(q => !seen.some(z => gap(z, q.x, q.y) < 0.6)).map(q => ({ id: q.id, x: q.x, y: q.y, z: q.z, color: '#efe3c4', icon: q.icon, p: 0, size: 0.42, dim: gap(q, my.x, my.y) < 3 ? 0.9 : 0.5 })));
   for (const z of v.done) if (!doneAt.has(z.id)) doneAt.set(z.id, now()); const clear = z => now() - doneAt.get(z.id) > 1600 && !seen.some(q => gap(q, z.x, z.y) < 0.7);      // the seal comes when the sign has faded, and never lies on another sign
   marks.set('d', v.hunting ? v.done.filter(clear).map(z => ({ id: z.id, x: z.x, y: z.y, z: z.z, color: '#d9a441', icon: 'done', p: 0, size: 0.30 })) : []); things.set(v.hunting ? v.props.map(z => ({ id: z.id, prop: z.prop, x: z.x, y: z.y, z: K.PLACES[z.place].at[2], p: (seen.find(q => q.id === z.id) || { p: 0 }).p, stand: true })) : []);
 }
@@ -347,6 +348,13 @@ function holdOn() {
   taking = 0; send(); grip(takes);
 }
 /* through the trapdoor, one way or the other: a moment in the dark, and you stand on the other side */
+/* everything that can be opened, close enough to be seen: it carries a small pale sign, the same on every phone, whether there is something in it or not. (Winner stood before the trapdoor and did not know that one can go down.) */
+const usable = () => {
+  if (!v || !v.hunting || scene || me === null || v.out[me] && side.shut) return []; const r = region(), l = v.out[me] ? [] : CLOSETS.filter(id => !v.opened.includes(id)).map(id => ({ id, x: K.PLACES[id].at[0], y: K.PLACES[id].at[1], z: K.PLACES[id].at[2], region: K.PLACES[id].region, icon: 'open' }));
+  if (!side.shut) for (const k of ['down', 'up']) l.push({ id: k, way: k, x: K.HATCH[k].at[0], y: K.HATCH[k].at[1], z: k === 'down' ? 1.02 + 0.55 : H.floorZ(...K.HATCH[k].at) + 1.5, region: K.HATCH[k].region, icon: k }); return l.filter(q => q.region === r && gap(q, my.x, my.y) < 6.5);
+};
+/* a gate that is still barred says so, instead of looking like one that cannot be found out */
+const barred = () => [side, mouth].some(d => d.shut && gap({ x: (d.x0 + d.x1) / 2, y: (d.y0 + d.y1) / 2 }, my.x, my.y) < 2.4);
 const nearHatch = () => (side.shut || climbing ? null : ['down', 'up'].find(k => K.HATCH[k].region === region() && gap({ x: K.HATCH[k].at[0], y: K.HATCH[k].at[1] }, my.x, my.y) < K.HATCH.r)) || null;
 function climb(way) {
   if (climbing || nearHatch() !== way) return; climbing = now(); const h = K.HATCH[way], black = document.createElement('div'); black.style.cssText = 'position:fixed;inset:0;z-index:4;background:#050304;opacity:0;transition:opacity .4s;pointer-events:none'; body.appendChild(black); sound.lid(null, 1); setTimeout(() => sound.creak(null, 0.6), 300); requestAnimationFrame(() => { black.style.opacity = 1; });
@@ -366,6 +374,7 @@ function context() {
   if (!v.stoked && gap(P.burner, my.x, my.y) < P.burner.r - 0.1) more = btn({ type: 'stoke' }, T('stoke'), T('stokeFor', { n: E.STOKE / 1000 }), 0, '');
   if (asks) { const s = Math.max(0, Math.ceil((e.wait - serverNow()) / 1000)), q = 'pick_' + v.task.story + '_'; h += `<p class="ask">${esc(T(s ? 'askWrong' : 'ask_' + v.task.story))}</p>` + e.ask.map(i => btn({ type: 'answer', pick: i }, T(q + i), s ? T('waitS', { n: s }) : '', s, '')).join(''); }
   const page = !reading && sheetNear(); if (page) h += btn({ type: 'read', id: page.id }, T('readIt'), '', 0, '');
+  if (!h && barred()) h = `<p class="ask">${esc(T('barred'))}</p>`;
   show(h + (v.haunted ? evil(more) : more));
 }
 /* the hands of the haunted. The words are kept dull, in case somebody looks over a shoulder */
@@ -410,11 +419,19 @@ function stamp(late) {
 }
 /* a finger on the thing itself: it works like the button, or says what is missing */
 function tapped(x, y) {
-  const e = v && v.errand; if (!e || phase !== 'search' || scene || me === null || v.out[me] || v.sniff || e.ask || pad.on || now() < doorBusy) return; const t = K.TASKS[e.task], verb = t.steps[e.step];
+  if (!ownThing(x, y)) opens(x, y);
+}
+const onGlass = (x, y, l) => { let best = null, far = 90; for (const q of l) { wv.set(q.x, q.z, -q.y).project(H.camera); if (wv.z > 1) continue; const d = Math.hypot((wv.x + 1) / 2 * innerWidth - x, (1 - wv.y) / 2 * innerHeight - y); if (d < far) { far = d; best = q; } } return best; };
+function opens(x, y) {
+  if (!v || phase !== 'search' || scene || v.sniff || v.errand && v.errand.ask || pad.on || now() < doorBusy) return; const q = onGlass(x, y, usable()); if (!q) return;
+  if (q.way ? nearHatch() !== q.way : !here(q.id)) { sound.knock(null, 1, 0.15); return say(T('closer'), 1800, true); } if (q.way) climb(q.way); else act({ type: 'touch', place: q.id });
+}
+function ownThing(x, y) {
+  const e = v && v.errand; if (!e || phase !== 'search' || scene || me === null || v.out[me] || v.sniff || e.ask || pad.on || now() < doorBusy) return false; const t = K.TASKS[e.task], verb = t.steps[e.step];
   const l = (verb === 'open' ? CLOSETS.filter(id => !v.opened.includes(id)) : t.prop ? v.props.filter(q => q.prop === e.task).map(q => q.place) : t.on).filter(id => K.PLACES[id].region === region() && gap({ x: K.PLACES[id].at[0], y: K.PLACES[id].at[1] }, my.x, my.y) < 7);
-  let best = '', far = 90; for (const id of l) { const [px, py, pz] = K.PLACES[id].at; wv.set(px, pz, -py).project(H.camera); if (wv.z > 1) continue; const d = Math.hypot((wv.x + 1) / 2 * innerWidth - x, (1 - wv.y) / 2 * innerHeight - y); if (d < far) { far = d; best = id; } } if (!best) return;
-  if (!here(best)) { sound.knock(null, 1, 0.15); return say(T('closer'), 1800, true); } if (verb === 'open') return act({ type: 'touch', place: best }); if (verb !== 'strike') return say(verbLine(e.task, verb), 3200, true);
-  const z = mineNow().find(z => placeOf(z.task, z.x, z.y) === best); if (z) byHand(best, z.task);
+  const q = onGlass(x, y, l.map(id => ({ id, x: K.PLACES[id].at[0], y: K.PLACES[id].at[1], z: K.PLACES[id].at[2] }))), best = q && q.id; if (!best) return false;
+  if (!here(best)) { sound.knock(null, 1, 0.15); say(T('closer'), 1800, true); return true; } if (verb === 'open') { act({ type: 'touch', place: best }); return true; } if (verb !== 'strike') { say(verbLine(e.task, verb), 3200, true); return true; }
+  const z = mineNow().find(z => placeOf(z.task, z.x, z.y) === best); if (z) byHand(best, z.task); return true;
 }
 
 /* the thing of the clue makes itself heard, once somebody has looked for it long enough */
@@ -695,7 +712,15 @@ function lose(why, past, by = null) {
   const part = losing = createPunishment(Object.assign(sceneTools(null, bill, X), { why, by, line: T({ late: 'gate_late', moved: 'gate_fail', trust: 'gate_warm_dead', seen: 'gate_out_of' }[why]), words, ghost, costume, lamp: (x, y, z) => LIGHT.lamp.value[1].set(x, z, -y, 1.5) }));
   play(() => { my.still = true; if (part.step()) return; part.stop(); losing = null; X.hush(); spook.on = false; LIGHT.lamp.value[1].w = 0; my.low = 0; drawList(); waiting(T('gate_stay')); });
 }
-function waiting(line) { const t0 = now(); play(t => { my.still = true; black(1); cue(0, t, () => { if (line) words(line); }); cue(line ? 2600 : 0, t, () => words(...(line ? [line] : []), T('gate_wait'))); if (now() - t0 > 240000) endScene(); }); }
+/* how long the night can still last for the others: a black page without a clock looks as if the game had stopped. It never goes up again, and it tells nothing about how they are doing */
+const longest = () => { const G = E.GATE, fall = G.fall + Math.max(G.grace + G.worst + G.after, E.PUNISH.ms), l = left(); return phase === 'fall' ? l : phase === 'choice' ? l + fall : l + fall + (v.n > 2 ? G.lesson + G.settle + G.choose : 0); };
+function waiting(line) {
+  const t0 = now(), from = line ? 2600 : 0; let most = Infinity, was = '';
+  play(t => {
+    my.still = true; black(1); cue(0, t, () => { if (line) words(line); }); cue(from, t, () => words(...(line ? [line] : []), T('gate_wait'), ' ')); if (t < from) return;
+    most = Math.min(most, longest()); const text = most > 500 ? T('gate_most', { time: clock(most) }) : ''; if (text !== was) { was = text; $('words').lastElementChild.textContent = text; } if (now() - t0 > 240000) endScene();
+  });
+}
 
 /* ---------------------------------------------------------------- hands: look, walk, raise */
 const ptr = new Map(); let lastMove = 0;

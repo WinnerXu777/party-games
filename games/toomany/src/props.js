@@ -117,6 +117,8 @@ const ICONS = {
   turn: c => { c.beginPath(); c.arc(128, 128, 70, -0.5, 4.5); c.stroke(); line(c, 86, 40, 116, 58, 92, 88); c.beginPath(); c.arc(128, 128, 20, 0, 7); c.fill(); },
   pull: c => { line(c, 128, 36, 128, 116); c.beginPath(); c.arc(128, 136, 24, 0, 7); c.fill(); line(c, 84, 172, 128, 214, 172, 172); },
   once: c => { c.beginPath(); c.arc(128, 188, 13, 0, 7); c.fill(); c.beginPath(); c.ellipse(118, 92, 42, 36, -0.5, 0, 7); c.fill(); line(c, 146, 72, 206, 34); },
+  down: c => { c.strokeRect(70, 60, 116, 40); line(c, 128, 112, 128, 196); line(c, 88, 158, 128, 200, 168, 158); },
+  up: c => { c.strokeRect(70, 160, 116, 40); line(c, 128, 148, 128, 62); line(c, 88, 102, 128, 60, 168, 102); },
   hand: c => { [[92, 74], [118, 56], [144, 58], [170, 78]].forEach(([x, y], i) => { c.lineWidth = 19; line(c, 98 + i * 21, 138, x, y); }); c.lineWidth = 19; line(c, 92, 168, 56, 128); c.beginPath(); c.ellipse(130, 164, 42, 40, 0, 0, 7); c.fill(); },      // a hand laid on something: a task that nobody has yet
   done: c => { c.lineWidth = 24; line(c, 74, 132, 114, 174, 186, 84); }
 };
