@@ -1,6 +1,6 @@
 # Town reference pictures (Round seven)
 
-Next: 12 (`inn_front`). Image quota back: 2026-12-27 09:11 UTC (01:11 PST). Originals for 01–11 uploaded to Google Drive `partgameassets/town/`.
+Next: 12 (`inn_front`) to finish Batch 2 (12–20), then Batch 7 (61–70) before Batch 3. Image quota back: 2026-12-27 09:11 UTC (01:11 PST). Originals for 01–11 uploaded to Google Drive `partgameassets/town/`.
 
 | # | File | Status | Differences from task list |
 | --- | --- | --- | --- |
