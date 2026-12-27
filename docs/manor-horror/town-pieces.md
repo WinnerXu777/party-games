@@ -1,6 +1,6 @@
 # The pieces the city is put together from
 
-**Decided by Caleb, 27 December 2026.** One sample house is modelled at the new quality and approved by Caleb. The set is made next, at that quality. The city itself: [town.md](town.md).
+**Decided by Caleb, 27 December 2026.** One sample house is modelled at the new quality and approved by Caleb. **The first batch is made** (`round-eleven-city-pieces`, 5546acc): wall, door and roof, each rich and poor, [put together to two houses](pictures/city-pieces-first.jpg). How to make the next ones: `experiments/city-pieces/kit/README.md` there. The rest of the set waits for Caleb. The city itself: [town.md](town.md).
 
 - *"We can modularize the building blocks of our city ... We build the building blocks first, and later on when we want to expand the city, we can just construct them together."* The manor was made house by house, and much of that work was done several times over.
 - *"When we are building the building blocks, the atomic level of the walls, the streets, etc., we need also respect this variety, so that our city will not look monotonic."*
