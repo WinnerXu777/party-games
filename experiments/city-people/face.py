@@ -13,7 +13,7 @@ RB = os.environ.get("RB", "RB") + "/Assets/Avatars/"
 FACES = {                                                                          # shape and skin: (head, how much); tone: colour of the cheek; shaved: the front of the head; old: how much of the old man's wrinkles
     "porter": dict(tone=(.72, .54, .42), shaved=1),
     "clerk": dict(tone=(.83, .65, .52), shaved=1, ear="Professions/Business_Male_02"),
-    "elder": dict(tone=(.74, .56, .43), shaved=1, grey=.6),
+    "elder": dict(shape=("Adults/Male_Adult_09", .85), skin=("Adults/Male_Adult_09", .8), old=.95, tone=(.73, .55, .41), shaved=1, grey=.6),
     "keeper": dict(tone=(.83, .66, .53), shaved=1),
     "boy": dict(shape=("Professions/Business_Male_02", .6), skin=("Professions/Business_Male_02", .85), soft=1, tone=(.83, .64, .51), shaved=1, big=.09),
     "woman": dict(tone=(.80, .62, .50)),

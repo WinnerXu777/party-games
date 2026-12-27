@@ -1,6 +1,6 @@
 # The people of the city
 
-**Status, 27 December 2026: Winner has said yes to the sample and to batch 1** (brief: `experiments/city-people/README.md`). Second version the same day, after Winner's look: the necks are seen, the hats are worn, the clothes fit. **The time stays 1890 to 1910** (Winner). Winner: *"we can start with the humans part, follow the similar token saving strategy, think about how we generate realistic humans, and we want them walking and moving ... this is harder than architecture."* The sample: four people who walk in front of Caleb's first two houses, `experiments/city-people/`. The city itself: [town.md](town.md), its pieces: [town-pieces.md](town-pieces.md).
+**Status, 27 December 2026: batch 1 is made and waits for Winner's look.** Eight people stand, turn, start, walk and stop. How to make more: `experiments/city-people/README.md`. **The time stays 1890 to 1910** (Winner). Winner: *"we can start with the humans part, follow the similar token saving strategy, think about how we generate realistic humans, and we want them walking and moving ... this is harder than architecture."* The sample: four people who walk in front of Caleb's first two houses, `experiments/city-people/`. The city itself: [town.md](town.md), its pieces: [town-pieces.md](town-pieces.md).
 
 ![Four kinds of people in the street](pictures/town-people-street.jpg)
 
@@ -49,15 +49,15 @@
 | Batch | People | Where |
 | --- | --- | --- |
 | **Sample, done** | porter with straw hat, clerk in a long gown with skullcap, stout older man, woman in a wide-sleeved jacket | everywhere |
-| **1** | the four corrected, and four more kinds: old woman, boy, shopkeeper with apron, well-to-do woman. **Each stands, turns and starts to walk as well** | Canal Street |
+| **1, made** | the four corrected, and four more kinds: old woman, boy, shopkeeper with apron, well-to-do woman. **Each stands, turns, starts, walks and stops** | Canal Street |
 | **2** | things to carry, sitting and talking in pairs, sweeping, a stall keeper | Market, Main Street |
 | **3** | monk, boatman, constable, scholar, beggar | temple, court, exam ground, harbour |
 | Later | animals; the moods of One Too Many: a passer-by who stops and looks, one who casts no shadow, a crowd that turns its heads | on top, never in the person |
 
 ## How they move through the street
 
-1. **Now:** straight lanes, wrapped round at the ends.
-2. **Batch 1:** each quarter gets a list of ways and places in its plan of numbers, like `city-test/map.js`. A person has a day in a few lines: come out of the door, walk to the well, stand, go back. Turns are recorded clips; between two clips the shapes are blended for a quarter of a second.
+1. **Now:** three of five walk through in straight lanes. Two of five have something to do: stand, go a little way, stand, turn round and come back (`day` in `people.js`).
+2. **Next:** each quarter gets a list of ways and places in its plan of numbers, like `city-test/map.js`. A person has a day in a few lines: come out of the door, walk to the well, stand, go back. All movements are recorded clips that meet in the same pose, so there is nothing to blend in the game.
 3. **Two people never go through each other:** whoever comes second waits or steps to the side, worked out on the grid of 2 m.
 4. **The same crowd for all players:** it is made from one number and the clock of the game, so nothing has to be sent. A person who reacts to a player (looks up, steps aside) is an event that the server sends.
 
@@ -72,17 +72,17 @@ Measured on the four samples. **Not tried on a real computer or phone:** the mac
 | Triangles for one person | 37,000 to 56,000 | 6,000 (about 1 cm off the full shape) | 1,500 (about 3 cm off) |
 | State | done | the reduction was tried in numbers, not built or looked at | the same |
 
-- Download for a kind: 5 to 8 MB with its pictures. Ten kinds are about 60 MB, over a third of the aim for a quarter on a computer. **Batch 1 should halve it** by storing fewer moments and packing them like the houses.
-- On the graphics chip: 5 to 8 MB for the movement of a kind, and its pictures.
+- Download for a kind: @DL@ with its pictures and all six movements (the sample: 5 to 8 MB for the walk alone).
+- On the graphics chip: about 25 to 35 MB for the movements of a kind, worked out, and its pictures.
 - An aim, not measured: 60 people in sight on a computer. For the phone, later: about 12.
 
 ## What is not good yet
 
-- **Too few faces.** Only a handful of the 115 look Chinese, judged by eye. The older man of the sample does not. More faces: new mixtures of the ones that fit, and Caleb's method.
-- The woman has a bun now, but still a modern fringe and earrings. The clerk's hair at the temples is a modern cut; men of the time shaved the front of the head.
+- **Few faces.** About ten of the 115 look Chinese, judged by eye. Shape, skin and wrinkles can now be mixed between heads (`face.py`), which gives more; Caleb's method is still open.
 - Clothes are one layer. No padded winter jackets, no waistcoats.
 - Faces do not move. Blinking and a turn of the head are possible: the heads have the bones for it.
-- Everybody only walks. Standing, turning and stopping come with batch 1.
+- Turns are 90 degrees to either side; to go back is two of them. Nobody sits, carries or talks yet.
+- The boy has a grown-up's hands and shoulders, made smaller.
 - Clothes are cut from general knowledge of the time around 1910, not checked against photographs.
 
 ## Saving tokens, as with the houses
@@ -96,4 +96,4 @@ The rules are in [rule.md](rule.md#save-tokens-build-in-a-fresh-session). For pe
 
 ## Decided
 
-Winner, 27 December: the four are real enough to make the set at this quality, after the necks, hats and the fit were corrected. Next come old woman, boy, shopkeeper and well-to-do woman, and all eight stand, turn and start to walk.
+Winner, 27 December: the four are real enough to make the set at this quality, after the necks, hats and the fit were corrected. Then came old woman, boy, shopkeeper and well-to-do woman, and all eight stand, turn and start to walk (batch 1).
