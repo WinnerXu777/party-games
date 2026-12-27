@@ -19,10 +19,10 @@ if (!ask.has('bare')) {
 }
 
 // ---- who walks here
-const n = +(ask.get('n') || 8), { kinds, tri } = await crowdOn(town, { n, who: ask.get('who') || undefined, row: ask.has('row') ? +ask.get('row') : null, turn: +(ask.get('turn') || 0) });
+const n = +(ask.get('n') || 8), { kinds, tri } = await crowdOn(town, { n, who: ask.get('who') || undefined, row: ask.has('row') ? +ask.get('row') : null, act: ask.get('act') || 'walk', show: ask.has('show'), turn: +(ask.get('turn') || 0) });
 const orbit = new OrbitControls(camera, three.domElement); const look = (from, to, fov = 32) => { camera.position.set(from[0], from[2], -from[1]); orbit.target.set(to[0], to[2], -to[1]); camera.fov = fov; camera.updateProjectionMatrix(); orbit.update(); sun.target.position.copy(orbit.target).setY(0); sun.position.copy(sun.target.position).add(new THREE.Vector3(...(ask.get('sun') || '-5,8,9').split(',').map(Number))); };
 look([-3.5, -7.5, 1.65], [0, .4, .95]); const size = () => { three.setSize(innerWidth, innerHeight); three.setPixelRatio(Math.min(devicePixelRatio, 2)); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', size); size();
 const draw = t => { kinds.forEach(k => k.people.length && k.place(t)); three.render(scene, camera); };
 await sky; await new Promise(r => { THREE.DefaultLoadingManager.onLoad = r; setTimeout(r, still ? 4000 : 1500); });
-window.street = { draw, look, camera, three, info: () => three.info.render, tri };
+window.street = { kinds, draw, look, camera, three, info: () => three.info.render, tri };
 if (still) { draw(0); say(''); window.street.ready = true; } else { let last = performance.now(), slow = 0; three.setAnimationLoop(now => { slow += (now - last - slow) * .05; last = now; draw(now / 1000); say(`${n} people, ${(tri / 1e6).toFixed(2)} million triangles, ${Math.round(1000 / slow)} pictures a second`); }); }

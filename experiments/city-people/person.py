@@ -14,14 +14,19 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import Delaunay, ConvexHull
 
 RB = os.environ.get("RB", "RB") + "/Assets/"
-PEOPLE = {                                                                         # avatar, clip, clothes in metres (flat widths, as a tailor measures them)
-    "porter": dict(avatar="Adults/Male_Adult_09", clip="m_walk_neutral_01", chest=.30, hem=.34, long=-.19, cuff=.10, sleeve=.12, leg=.16, short=.10),
-    "clerk": dict(avatar="Adults/Male_Adult_10", clip="m_walk_stroll_01", chest=.30, hem=.39, long=-.72, cuff=.11, sleeve=.13, leg=.15, short=.05, slit=.42),
-    "elder": dict(avatar="Adults/Male_Adult_05", clip="m_walk_slow_01", chest=.335, hem=.37, long=-.22, cuff=.11, sleeve=.13, leg=.16, short=.08, belly=.05),
-    "woman": dict(avatar="Adults/Female_Adult_12", clip="f_walk_neutral_03", chest=.28, hem=.35, long=-.30, cuff=.125, sleeve=.13, leg=.16, short=.09, slit=.16),
-}
+PEOPLE = {                                                                         # avatar, clips (walk, stand), clothes in metres (flat widths, as a tailor measures them)
+    "porter": dict(avatar="Adults/Male_Adult_09", clip="m_walk_neutral_01", stand="m_idle_look_around_01", chest=.30, hem=.34, long=-.19, cuff=.10, sleeve=.12, leg=.16, short=.10),
+    "clerk": dict(avatar="Adults/Male_Adult_10", clip="m_walk_stroll_01", stand="m_idle_neutral_01", chest=.30, hem=.39, long=-.72, cuff=.11, sleeve=.13, leg=.15, short=.05, slit=.42),
+    "elder": dict(avatar="Professions/Business_Male_07", clip="m_walk_slow_01", stand="m_idle_neutral_02", chest=.335, hem=.37, long=-.22, cuff=.11, sleeve=.13, leg=.16, short=.08, belly=.05),
+    "woman": dict(avatar="Adults/Female_Adult_11", clip="f_walk_neutral_03", stand="f_idle_look_around_01", chest=.28, hem=.35, long=-.30, cuff=.125, sleeve=.13, leg=.16, short=.09, slit=.16),
+    "granny": dict(avatar="Adults/Female_Adult_11", clip="f_walk_slow_01", stand="f_idle_neutral_01", chest=.30, hem=.37, long=-.34, cuff=.13, sleeve=.14, leg=.15, short=.10, slit=.18, belly=.03, stoop=13),
+    "boy": dict(avatar="Children/Male_Child_01", clip="m_walk_neutral_02", stand="m_idle_look_around_03", chest=.30, hem=.34, long=-.17, cuff=.10, sleeve=.125, leg=.155, short=.12, size=.79),
+    "keeper": dict(avatar="Professions/Business_Male_02", clip="m_walk_neutral_03", stand="m_idle_look_around_02", chest=.31, hem=.38, long=-.60, cuff=.10, sleeve=.125, leg=.15, short=.06, slit=.36, belly=.035),
+    "lady": dict(avatar="Adults/Female_Adult_11", clip="f_walk_stroll_01", stand="f_idle_neutral_02", chest=.29, hem=.42, long=-.36, cuff=.165, sleeve=.15, slit=.22, skirt=.39, short=.075),
+}                                                                                  # size: made as big as a grown-up, on whose bare body the clothes lie, and drawn smaller
+FOLLOW = float(os.environ.get("FOLLOW", .03))
 BAND = .030                                                                         # how high the collar stands
-STEP, EASE, SETTLE, ROUNDS = float(os.environ.get("STEP", .0135)), 24, 16, int(os.environ.get("ROUNDS", 2))                                      # mesh of the cloth; frames to take the first pose, to hang, rounds of two steps before the one that is kept
+STEP, EASE, SETTLE, ROUNDS = float(os.environ.get("STEP", .0135)), 24, 16, int(os.environ.get("ROUNDS", 1))                                      # mesh of the cloth; frames to take the first pose, to hang, rounds of two steps before the one that is kept
 
 
 def foot(a): return np.where(np.cos(a) > 0, -.045, .028) * np.cos(a) ** 2                  # where the collar begins, above or below the joint of the neck; a: 0 in front, pi behind
@@ -32,15 +37,68 @@ def load(path):
     return next(o for o in new if o.type == "ARMATURE"), [o for o in new if o.type == "MESH"]
 
 
-def clip(name):
+def clip(name, where="xy"):
     """the bones' own turns in every frame, and the way of the hips"""
-    arm, m = load(f"{RB}Animations/all_animations_max_motextr_xy/{name}.max.fbx"); a = arm.animation_data.action; r = [int(x) for x in a.frame_range]; out = []
+    arm, m = load(f"{RB}Animations/all_animations_max_motextr_{where}/{name}.max.fbx"); a = arm.animation_data.action; r = [int(x) for x in a.frame_range]; out = []
     for i in range(r[0], r[1] + 1): bpy.context.scene.frame_set(i); out.append({b.name: b.parent.matrix.inverted() @ b.matrix if b.parent else arm.matrix_world @ b.matrix for b in arm.pose.bones})
     for o in [arm, *m]: bpy.data.objects.remove(o)
     return out
 
 
 def mix(a, b, k): (p, q, _), (s, t, _) = a.decompose(), b.decompose(); return p.lerp(s, k), q.slerp(t, k)
+
+
+PEL = "Bip01 Pelvis"
+smooth = lambda k: (lambda k: k * k * (3 - 2 * k))(float(np.clip(k, 0, 1)))
+flat = lambda v: Vector((v[0], v[1], 0))
+
+
+def between(a, b, k):                                                              # two poses mixed
+    if k <= 0: return a
+    if k >= 1: return b
+    out = {}
+    for n in a:
+        if n in b: p, q = mix(a[n], b[n], k); out[n] = Matrix.Translation(p) @ q.to_matrix().to_4x4()
+    return out
+
+
+def apart(a, b):                                                                   # how different two poses are, legs and arms, in degrees
+    d = lambda q: np.degrees(2 * np.arccos(min(1, abs(q.w)))); return sum(d(a[n].to_quaternion().rotation_difference(b[n].to_quaternion())) for n in (f"Bip01 {s} {b_}" for s in "LR" for b_ in ("Thigh", "Calf", "UpperArm")))
+
+
+def night(K):
+    """everything a person does, one after the other: stand, turn left, turn right, start, walk, stop. All recorded clips begin and end in the same standing pose, only the walk is each person's own. Returns the pose and the ground under it for every frame, and where each act lies"""
+    g_ = K["clip"][0]; F = clip(K["clip"]); idle = clip(K["stand"], "static"); skip = max(1, round(len(idle) / (12 if os.environ.get("SHORT") else 160))); idle = idle[:-1][::skip] + idle[-1:]; stand = idle[0]; N = len(F) - 1; seq, acts = [], {}
+    P = np.array([f[PEL].translation[:2] for f in F]); stride = P[-1] - P[0]; own = lambda ph: P[ph % N] - P[0] - stride * (ph % N) / N              # where the hips are, seen from a point that goes evenly
+    def go(pose, xy=None, ground=(0, 0, 0), world=Matrix()):                       # xy: where the hips are; ground: the point under the person and the way it looks
+        m = pose[PEL].copy()
+        if xy is not None: m.translation[0], m.translation[1] = xy
+        x, y, a = ground; seq.append(({**pose, PEL: world @ m}, world @ Matrix.Translation((x, y, 0)) @ Matrix.Rotation(a, 4, "Z")))
+    def act(name, first, loop=False, step=1, **more): acts[name] = dict(first=first, count=len(seq) - first, loop=loop, step=step, **more)
+    for i in range(EASE + SETTLE): go(stand)
+    a = len(seq); [go(p) for p in idle]; act("stand", a, True, skip); world = Matrix()
+    for side in ("left", "right"):
+        T = clip(f"{g_}_turn_{side}_90", "xyz"); a = len(seq); rel = [t[PEL] @ stand[PEL].inverted() for t in T]; yaw = np.unwrap([np.arctan2(m[1][0], m[0][0]) for m in rel]); full = np.pi / 2 * (1 if side == "left" else -1); s = np.maximum.accumulate(np.clip(gaussian_filter1d(yaw / full, 3), 0, 1)); s = (s - s[0]) / (s[-1] - s[0]); end = np.array(T[-1][PEL].translation[:2])
+        for t, k in zip(T, s): go(t, None, (*(end * k), full * k), world)
+        world = world @ Matrix.Translation((*end, 0)) @ Matrix.Rotation(full, 4, "Z"); [go(stand, None, (0, 0, 0), world) for _ in range(10)]; act(side, a)
+    A, Z = clip(f"{g_}_walk_start"), clip(f"{g_}_walk_stop"); j = min(range(N), key=lambda k: apart(A[-1], F[k]) + .5 * apart(A[-3], F[k - 2])); jz = min(range(N), key=lambda k: apart(Z[0], F[k]) + .5 * apart(Z[2], F[(k + 2) % N])); print("the start comes into the walk at", j, "of", N, round(apart(A[-1], F[j]) / 6, 1), "degrees; the stop leaves it at", jz, round(apart(Z[0], F[jz]) / 6, 1))
+    B, S = 12, len(A) - 1; a = len(seq); pa = lambda C, i: np.array(C[i][PEL].translation[:2]); step = lambda ph: P[ph % N + 1] - P[ph % N]; way = [pa(A, 0)]; w = [smooth((i - S + B) / B) for i in range(S + 1)]
+    for i in range(S): k = (w[i] + w[i + 1]) / 2; way.append(way[-1] + (pa(A, i + 1) - pa(A, i)) * (1 - k) + step(j - S + i) * k)
+    off = own(j); g0 = way[-1] - off
+    for i in range(S + 1): go(between(A[i], F[(j - S + i) % N], w[i]), way[i], (*(way[i] - off * smooth(i / S) - way[0] * (1 - smooth(i / S))), 0), world)
+    ph = j; ground = lambda ph: g0 + stride * (ph - j) / N; walk = lambda ph: go(F[ph % N], ground(ph) + own(ph), (*ground(ph), 0), world)
+    for _ in range(12): ph += 1; walk(ph)                                          # the cloth gets used to the walk
+    act("start", a, into=ph % N); more = (-ph) % N + ROUNDS * N
+    for _ in range(more - 1): ph += 1; walk(ph)
+    a = len(seq)
+    for _ in range(N + 1): ph += 1; walk(ph)
+    act("walk", a, True)
+    while ph % N != (jz - 1) % N: ph += 1; walk(ph)
+    a = len(seq); ph += 1; S = len(Z) - 1; way = [ground(ph) + own(ph)]; w = [1 - smooth(i / B) for i in range(S + 1)]; off = own(ph)
+    for i in range(S): k = (w[i] + w[i + 1]) / 2; way.append(way[-1] + (pa(Z, i + 1) - pa(Z, i)) * (1 - k) + step(ph + i) * k)
+    for i in range(S + 1): go(between(Z[i], F[(ph + i) % N], w[i]), way[i], (*(way[i] - off * (1 - smooth(i / S))), 0), world)
+    for _ in range(16): go(stand, way[-1], (*way[-1], 0), world)
+    act("stop", a, out=ph % N); acts["walk"]["stride"] = stride.tolist(); return seq, acts, N, stride, skip
 
 
 def lattice(outline, h):
@@ -101,36 +159,45 @@ def cloth(o, q, weight, bend, pin=None):
 
 
 def main(name, out, q=7):
-    t0 = time.time(); K = PEOPLE[name]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.fps = 30; F = clip(K["clip"])
-    n = K["avatar"].split("/")[1]; arm, (body,) = load(f"{RB}Avatars/{K['avatar']}/Export/{n}.fbx"); u = "Sports_Female_01" if "Female" in n else "Sports_Male_01"; spare, (under,) = load(f"{RB}Avatars/Professions/{u}/Export/{u}.fbx")      # the avatar gives head and hands; the clothes lie on a bare body with the same skeleton
+    t0 = time.time(); K = PEOPLE[name]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.fps = 30; seq, acts, N, stride, _ = night(K); total = len(seq) - 1
+    n = K["avatar"].split("/")[1]; arm, (body,) = load(f"{RB}Avatars/{K['avatar']}/Export/{n}.fbx"); u = "Sports_Female_01" if "Female" in n else "Sports_Male_01"; under_name = u; spare, (under,) = load(f"{RB}Avatars/Professions/{u}/Export/{u}.fbx")      # the avatar gives head and hands; the clothes lie on a bare body with the same skeleton
     for o in (arm, body, spare, under): o.animation_data_clear()
+    if K.get("size"):                                                              # a child's skeleton is a grown-up's at 0.79; its names begin differently
+        k = (spare.matrix_world @ spare.data.bones["Bip01 Neck"].head_local).z / (arm.matrix_world @ arm.data.bones["Bip02 Neck"].head_local).z; print("grown by", k)
+        for b in list(arm.data.bones): b.name = b.name.replace("Bip02", "Bip01")
+        for g in body.vertex_groups: g.name = g.name.replace("Bip02", "Bip01")
+        at = body.matrix_world.copy(); body.data.transform(Matrix.Scale(k, 4)); arm.data.transform(Matrix.Scale(k, 4)); arm.location *= k; bpy.context.view_layer.update(); body.matrix_world = at; bpy.context.view_layer.update()
     for m in under.modifiers: m.object = arm
     under.parent = None; bpy.context.view_layer.update(); print("skeletons differ by (mm)", max(1000 * (spare.data.bones[b.name].head_local - b.head_local).length * arm.scale[0] for b in arm.data.bones if b.name in spare.data.bones and "Finger" not in b.name))
     bpy.context.view_layer.update()
-    W = arm.matrix_world.copy(); J = {b.name[6:]: np.array(W @ b.head_local) for b in arm.data.bones}; N = len(F) - 1; B = arm.pose.bones
-    # ---- the walk: first pose, hang, then rounds with the way walked for real, so that the air pushes the cloth
-    total = EASE + SETTLE + 10 + N * (ROUNDS + 1); way0, way1 = [f["Bip01 Pelvis"].translation for f in (F[0], F[-1])]; stride = np.array(way1 - way0)
-    def phase(i):                                                                  # which moment of the clip, counted over all rounds
-        i -= EASE + SETTLE
-        return 0 if i <= 0 else i * i / 40 if i < 20 else i - 10
-    pel = lambda f: W.inverted() @ f["Bip01 Pelvis"]                               # the clip's skeleton rests in another pose, so turns are taken from bone to bone, not from the rest
+    W = arm.matrix_world.copy(); J = {b.name[6:]: np.array(W @ b.head_local) for b in arm.data.bones}; B = arm.pose.bones
+    # ---- the movements, walked for real, so that the air pushes the cloth. Turns are taken from bone to bone, because the clips' skeleton rests in another pose
+    bend = {}                                                                      # an old back: forward in the spine, the head lifted again, the arms still hanging
+    if K.get("stoop"):
+        by = lambda b, a, own=True: (lambda M: (M.inverted() @ Matrix.Rotation(np.radians(a), 3, "X") @ M).to_quaternion())((W.to_3x3().normalized() @ B[b].bone.matrix_local.to_3x3() if own else W.to_3x3().normalized() @ B[b].parent.bone.matrix_local.to_3x3())); s_ = K["stoop"]
+        bend = {"Bip01 Spine1": (1, by("Bip01 Spine1", s_ * .5)), "Bip01 Spine2": (1, by("Bip01 Spine2", s_ * .5)), "Bip01 Neck": (1, by("Bip01 Neck", s_ * .25)), "Bip01 Head": (1, by("Bip01 Head", -s_ * .75)), "Bip01 L UpperArm": (0, by("Bip01 L UpperArm", -s_ * 1.2, False)), "Bip01 R UpperArm": (0, by("Bip01 R UpperArm", -s_ * 1.2, False))}
     for b in B: b.rotation_mode = "QUATERNION"
-    for i in range(total + 1):
-        ph = phase(i); r, k = divmod(ph, N); k0 = int(k); a, b = F[k0], F[k0 + 1]; e = min(1, i / EASE); e = e * e * (3 - 2 * e)
+    last = {}
+    for i, (pose, _) in enumerate(seq):
+        e = smooth(i / EASE)
         for pb in B:
-            if pb.name not in a: continue
-            if pb.name == "Bip01 Pelvis": p, u = mix(pel(a), pel(b), k - k0); p = p + (arm.matrix_world.to_3x3().inverted() @ Vector(stride * r)); M = pb.bone.matrix_local.inverted() @ (Matrix.Translation(p) @ u.to_matrix().to_4x4()); p, u, _ = M.decompose()
-            else: p, u = mix(a[pb.name], b[pb.name], k - k0); u = (pb.parent.bone.matrix_local.inverted() @ pb.bone.matrix_local).to_quaternion().inverted() @ u; p = Vector()
-            pb.location = p * e; pb.rotation_quaternion = Quaternion().slerp(u if u.w >= 0 else -u, e); pb.keyframe_insert("location", frame=i); pb.keyframe_insert("rotation_quaternion", frame=i)
-    sc.frame_start = 0; sc.frame_end = total; sc.frame_set(0); bpy.context.view_layer.update(); print("walk", time.time() - t0, "stride", stride.round(3), "frames", N, flush=True)
+            if pb.name not in pose: continue
+            if pb.name == PEL: M = pb.bone.matrix_local.inverted() @ (W.inverted() @ pose[PEL]); p, u, _ = M.decompose()
+            else: u = pose[pb.name].to_quaternion(); u = u @ bend[pb.name][1] if bend.get(pb.name, (0,))[0] else bend[pb.name][1] @ u if pb.name in bend else u; u = (pb.parent.bone.matrix_local.inverted() @ pb.bone.matrix_local).to_quaternion().inverted() @ u; p = Vector()
+            if i <= EASE: u = Quaternion().slerp(u if u.w >= 0 else -u, e)
+            elif u.dot(last[pb.name]) < 0: u = -u
+            last[pb.name] = u.copy(); pb.location = p * e; pb.rotation_quaternion = u; pb.keyframe_insert("location", frame=i); pb.keyframe_insert("rotation_quaternion", frame=i)
+    sc.frame_start = 0; sc.frame_end = total; sc.frame_set(0); bpy.context.view_layer.update(); print("movements", time.time() - t0, "stride", stride.round(3), "frames", total, {k: (a["first"], a["count"]) for k, a in acts.items()}, flush=True)
     # ---- the body as something the cloth lies on: skin without hair cards
     bm = body.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); V = np.array([(body.matrix_world @ v.co)[:] for v in bm.vertices]); ma = [m.name for m in body.data.materials]
-    under.parent = arm; under.matrix_parent_inverse = body.matrix_parent_inverse.copy(); under.matrix_basis = body.matrix_basis.copy(); under.name = "under"; bpy.context.view_layer.update(); ma2 = [m.name for m in under.data.materials]; import bmesh
+    under.parent = arm; under.matrix_world = body.matrix_world.copy(); under.name = "under"; bpy.context.view_layer.update(); ma2 = [m.name for m in under.data.materials]; import bmesh
     g = bmesh.new(); g.from_mesh(under.data); bmesh.ops.delete(g, geom=[f for f in g.faces if "opacity" in ma2[f.material_index]], context="FACES"); bmesh.ops.remove_doubles(g, verts=g.verts, dist=.01); belly = K.get("belly", 0); mid = 1.08
     for v in g.verts:                                                              # a stouter person
         p = under.matrix_world @ v.co; v.co += v.normal * (belly * np.exp(-((p.z - mid) / .16) ** 2) * (abs(p.x) < .24) * (.25 + 1.05 * max(0, -v.normal.y) ** 1.5)) / arm.scale[0]
+    if under_name == "Sports_Female_01":                                                    # the edge of the swimming suit is a step in which the cloth gets caught
+        for _ in range(12): bmesh.ops.smooth_vert(g, verts=[v for v in g.verts if .80 < (p := under.matrix_world @ v.co).z < 1.36 and abs(p.x) < .19], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     g.to_mesh(under.data); g.free(); V2 = np.array([(under.matrix_world @ v.co)[:] for v in under.data.vertices])
-    col = under.modifiers.new("hit", "COLLISION"); under.collision.thickness_outer = .004; under.collision.cloth_friction = 6
+    col = under.modifiers.new("hit", "COLLISION"); under.collision.thickness_outer = .009; under.collision.cloth_friction = 6
     S, E, H, P, T, C, A = (J[k] for k in ("L UpperArm", "L Forearm", "L Hand", "Neck", "L Thigh", "L Calf", "L Foot")); sx = np.sign(S[0]); S, E, H, T, C, A = (v * [sx, 1, 1] for v in (S, E, H, T, C, A))
     ax = (H - S)[[0, 2]]; L = np.linalg.norm(ax); ax /= L; nn = np.array([-ax[1], ax[0]]); s0 = S[[0, 2]]; tor = V2[(abs(V2[:, 0]) < .2) & (V2[:, 2] > T[2]) & (V2[:, 2] < S[2])]; yf, yb = tor[:, 1].min(), tor[:, 1].max(); ym = (yf + yb) / 2
     # ---- the collar stands where the neck begins: in the pit of the throat in front, on the shoulders at the sides, under the nape behind. It follows the measured neck, so that the neck above it is seen
@@ -150,13 +217,15 @@ def main(name, out, q=7):
     top_o, top_d = garment("top", O, sew, place, (set(range(2 * m - 1, len(O))), collar, neck, nz))
     fit(top_o, top_d, skin, top_d["held"])
     # ---- trousers: wide, held at the waist
-    wz, cz, hz = T[2] + .13, T[2] - .13, .0 + K["short"]; wa = V2[(abs(V2[:, 2] - wz) < .03) & (abs(V2[:, 0]) < .20)]; rx, ry, wy = np.ptp(wa[:, 0]) / 2 + .012, np.ptp(wa[:, 1]) / 2 + .012, (wa[:, 1].max() + wa[:, 1].min()) / 2; w = np.pi * (rx + ry) / 4 * 1.12; l = K["leg"]; cx = A[0]
+    wz, cz, hz = T[2] + .13, T[2] - .13, .0 + K["short"]; wa = V2[(abs(V2[:, 2] - wz) < .03) & (abs(V2[:, 0]) < .20)]; rx, ry, wy = np.ptp(wa[:, 0]) / 2 + .012, np.ptp(wa[:, 1]) / 2 + .012, (wa[:, 1].max() + wa[:, 1].min()) / 2; w = np.pi * (rx + ry) / 4 * 1.12; l = K.get("leg", .15); cx = A[0]
     r = [(w, wz), (max(w, T[0] + .15), cz + .05), (cx + l, hz), (cx - l + .02, hz), (.004, cz)]; O2 = r + [(-x, z) for x, z in r[:-1]][::-1]; sew2 = {0, 1, 3, 4, 6, 7}
+    if K.get("skirt"): O2 = [(w, wz), (K["skirt"], hz), (-K["skirt"], hz), (-w, wz)]; sew2 = {0, 2}
     def place2(p, s, d):
+        if K.get("skirt"): half = np.interp(p[1], [hz, wz], [K["skirt"], w]); k = np.clip((wz - p[1]) / .25, 0, 1); a = np.clip(p[0] / half, -1, 1) * np.pi / 2; r_ = 2 * half / np.pi; return ((rx * (1 - k) + r_ * k) * np.sin(a), wy + s * (ry * (1 - k) + r_ * k) * np.cos(a), p[1])
         k = np.clip((wz - p[1]) / .10, 0, 1); a = np.clip(p[0] / w, -1, 1) * np.pi / 2; e = np.array([rx * np.sin(a), wy + s * ry * np.cos(a)]); yl = np.interp(p[1], [A[2], C[2], T[2]], [A[1], C[1], T[1]]); fr = np.array([p[0], yl + s * round_(d, .09) * np.interp(p[1], [0, .3, .8, 1], [.15, .10, .13, .15])]); q = e * (1 - k) + fr * k; return (q[0], q[1], p[1])
     leg_o, leg_d = garment("trousers", O2, sew2, place2); g = leg_o.vertex_groups.new(name="pin"); g.add([i for i, z in enumerate(leg_d["z"]) if z > wz - .03], 1, "REPLACE"); 
     fit(leg_o, leg_d, skin, [i for i, z in enumerate(leg_d["z"]) if z > wz - .03])
-    fz = leg_d["z"]; fx = leg_d["x"]; soft = np.clip((cz - fz) / .25, 0, 1) * .03; low = np.clip((C[2] + .06 - fz) / .12, 0, 1); high = np.clip((T[2] + .02 - fz) / .16, 0, 1); G = {"Bip01 Pelvis": 1 - high}
+    fz = leg_d["z"]; fx = leg_d["x"]; soft = np.clip((cz - fz) / .25, 0, 1) * (0 if K.get("skirt") else .03); low = np.clip((C[2] + .06 - fz) / .12, 0, 1); high = np.clip((T[2] + .02 - fz) / .16, 0, 1); G = {"Bip01 Pelvis": 1 - high}
     for side in "LR": on = (fx * J[side + " Thigh"][0] > 0) * high; G[f"Bip01 {side} Thigh"] = on * (1 - low); G[f"Bip01 {side} Calf"] = on * low
     for b, k in G.items():
         h = leg_o.vertex_groups.new(name=b)
@@ -164,25 +233,52 @@ def main(name, out, q=7):
     for i in np.flatnonzero(soft > 0): g.add([int(i)], float(soft[i]), "REPLACE")
     mo = leg_o.modifiers.new("follow", "ARMATURE"); mo.object = arm
     cloth(leg_o, q * 3, .25, .35, "pin"); leg_o.modifiers.new("hit", "COLLISION"); leg_o.collision.thickness_outer = .003; g = top_o.vertex_groups.new(name="pin"); g.add([int(i) for i in top_d["held"]], 1, "REPLACE")
-    for b, k in (("Bip01 Neck", .45), ("Bip01 Spine2", .55)): g = top_o.vertex_groups.new(name=b); g.add(list(range(top_d["n"])), k, "REPLACE")
+    along = np.array([(np.array([abs(x), z]) - s0) @ ax for x, z in zip(top_d["x"], top_d["z"])]); arm_ = np.clip((along - .06) / .10, 0, 1) * (abs(top_d["x"]) > K["chest"] + .02); fore = np.clip((along - np.linalg.norm((E - S)[[0, 2]]) + .04) / .08, 0, 1)      # the sleeves follow the arms a little, or an arm swinging fast slips out
+    G = {"Bip01 Neck": .45 * (1 - arm_), "Bip01 Spine2": .55 * (1 - arm_)}
+    for side in "LR": on = (top_d["x"] * J[side + " UpperArm"][0] > 0) * arm_; G[f"Bip01 {side} UpperArm"] = on * (1 - fore); G[f"Bip01 {side} Forearm"] = on * fore
+    for b, k in G.items():
+        h = top_o.vertex_groups.new(name=b)
+        for i in np.flatnonzero(k > 0): h.add([int(i)], float(k[i]), "REPLACE")
+    for i in np.flatnonzero(arm_ > 0): g.add([int(i)], float(FOLLOW * arm_[i]), "REPLACE")
     mo = top_o.modifiers.new("follow", "ARMATURE"); mo.object = arm; cloth(top_o, q, .28, .5, "pin")
-    dg = bpy.context.evaluated_depsgraph_get(); keep = {}; first = EASE + SETTLE + 10 + N * ROUNDS
+    for o in (top_o, leg_o): o.modifiers["cloth"].point_cache.frame_start = 0; o.modifiers["cloth"].point_cache.frame_end = total      # it is 250 by itself, and the cloth stands still after that without a word
     def points(o): e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.data; v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); M = np.array(e.matrix_world); return v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
-    frames = []
+    kept = {i for a in acts.values() for i in range(a["first"], a["first"] + a["count"])}; got = {}; names = ("Head", "L Foot", "R Foot", "L Toe0", "R Toe0", "Spine2", "L Hand", "R Hand", "L Calf", "R Calf")
+    # ---- are the arms in the sleeves? How far the middle of the cuff is from the wrist: more than 14 cm means that an arm has come out
+    cuffs = {sd: np.flatnonzero((top_d["x"] * J[sd + " Hand"][0] > 0) & (abs(top_d["x"]) > abs(top_d["x"]).max() - .03)) for sd in "LR"}
+    def worn(): x = points(top_o); return {sd: round(100 * float(np.linalg.norm(x[c].mean(0) - np.array(arm.matrix_world @ B[f"Bip01 {sd} Hand"].head))), 1) for sd, c in cuffs.items()}
+    if os.environ.get("ONLY"):                                                     # ONLY=45: a look at the first moments, within a minute
+        for i in range(int(os.environ["ONLY"]) + 1):
+            sc.frame_set(i)
+            if i % 5 == 0: print("cuffs", i, worn(), flush=True)
+        return
     for i in range(total + 1):
         sc.frame_set(i)
-        if i >= first or i == first - N: frames.append((phase(i), points(top_o), points(leg_o), points(body), points(under)))
-    before, frames = frames[0], frames[1:]; back = lambda f: np.array(stride) * (f / N); D = dict(N=N, stride=stride, fps=30, joints=np.array([J[k] for k in ("Head", "Neck", "Pelvis")]))
-    shift = lambda f, x: (x - back(f)).astype(np.float32)
-    for k, (d, j) in dict(top=(top_d, 1), trousers=(leg_d, 2)).items():
-        X = np.array([shift(f[0], f[j][d["all"]]) for f in frames]); gap = X[-1] - X[0]; print(k, len(d["tris"]), "triangles; the round closes to (mm)", 1000 * np.linalg.norm(gap, axis=1).mean().round(5), "at worst", 1000 * np.linalg.norm(gap, axis=1).max().round(4)); X = X[:-1] - gap[None] * (np.arange(N) / N - .5)[:, None, None]
-        D |= {k: X, k + "_tris": d["tris"], k + "_uv": d["uv"], k + "_flat": d["flat"]}
-    X = np.array([shift(f[0], f[3]) for f in frames])[:-1]; me = body.data; me.calc_loop_triangles(); uv = me.uv_layers[0].data; D |= dict(body=X, body_tris=np.array([t.vertices[:] for t in me.loop_triangles]), body_uv=np.array([[uv[l].uv[:] for l in t.loops] for t in me.loop_triangles], np.float32), body_mat=np.array([t.material_index for t in me.loop_triangles]), mats=np.array(ma))
-    me = under.data; me.calc_loop_triangles(); uv = me.uv_layers[0].data; D |= dict(under=np.array([shift(f[0], f[4]) for f in frames])[:-1], under_tris=np.array([t.vertices[:] for t in me.loop_triangles]), under_uv=np.array([[uv[l].uv[:] for l in t.loops] for t in me.loop_triangles], np.float32), under_mat=np.array([t.material_index for t in me.loop_triangles]), under_rest=V2, under_mats=np.array(ma2))
-    bones = {b.name: np.array([0]) for b in B}; HM = []                             # how the head and the feet move, for what is put on them
-    for i in range(first, first + N): sc.frame_set(i); HM.append([np.array(Matrix.Translation(Vector(-back(phase(i)))) @ arm.matrix_world @ B["Bip01 " + b].matrix @ B["Bip01 " + b].bone.matrix_local.inverted() @ W.inverted()) for b in ("Head", "L Foot", "R Foot", "L Toe0", "R Toe0", "Spine2", "L Hand", "R Hand", "L Calf", "R Calf")])
-    D["moves"] = np.array(HM); D["rest_body"] = V; vg = {g.index: g.name for g in body.vertex_groups}; D["owner"] = np.array([vg[max(v.groups, key=lambda g: g.weight).group][6:] if v.groups else "" for v in body.data.vertices])
-    np.savez_compressed(f"{out}/{name}.npz", **D); bpy.ops.wm.save_as_mainfile(filepath=f"{out}/{name}.blend", compress=True); print("done", round(time.time() - t0), "s")
+        if i >= EASE and i % 40 == 39:
+            print("cuffs", worn(), flush=True)
+            if max(worn().values()) > 15: sys.exit("an arm has come out of its sleeve: stopped, before it costs half an hour")
+        if i % 100 == 0: print("frame", i, "of", total, round(time.time() - t0), "s", flush=True)
+        if i not in kept: continue
+        G = np.array(seq[i][1].inverted()); on = lambda x: (x @ G[:3, :3].T + G[:3, 3]).astype(np.float32); got[i] = (on(points(top_o)), on(points(leg_o)), on(points(body)), on(points(under)), np.array([G @ np.array(arm.matrix_world @ B["Bip01 " + b].matrix @ B["Bip01 " + b].bone.matrix_local.inverted() @ W.inverted()) for b in names]))
+    # ---- every act by itself, seen from the ground under the person; the ends are brought together, so that one act goes over into the next without a jump
+    D = dict(N=N, stride=stride, fps=30, joints=np.array([J[k] for k in ("Head", "Neck", "Pelvis")])); order = ["walk", "stand", "left", "right", "start", "stop"]; X = {}; table = []; o_ = 0
+    for n_ in order:
+        a = acts[n_]; f = list(range(a["first"], a["first"] + a["count"])); X[n_] = [np.array([got[i][k] for i in f]) for k in range(5)]
+        for k, (d, what) in enumerate(((top_d, "top"), (leg_d, "legs"))): X[n_][k] = X[n_][k][:, d["all"]]
+        g = [seq[a["first"]][1].inverted() @ seq[i][1] for i in f]; yaw = np.unwrap([np.arctan2(m[1][0], m[0][0]) for m in g]); a["ground"] = [[round(float(v), 5) for v in (*m.translation[:2], y)] for m, y in zip(g, yaw)]
+        for k in (0, 1):
+            x = X[n_][k]; m = len(x)
+            if a["loop"]: gap = x[-1] - x[0]; print(n_, "top legs".split()[k], "the round closes to (mm)", round(1000 * float(np.linalg.norm(gap, axis=1).mean()), 1), "at worst", round(1000 * float(np.linalg.norm(gap, axis=1).max()), 1)); x -= gap[None] * (np.arange(m) / (m - 1) - .5)[:, None, None]
+            else:
+                e0 = X["walk"][k][a["out"]] if "out" in a else X["stand"][k][0]; e1 = X["walk"][k][a["into"]] if "into" in a else X["stand"][k][0]; g0, g1 = e0 - x[0], e1 - x[-1]; print(n_, "top legs".split()[k], "is brought in by (mm)", round(1000 * float(np.linalg.norm(g0, axis=1).mean()), 1), round(1000 * float(np.linalg.norm(g1, axis=1).mean()), 1)); x += g0[None] * np.array([1 - smooth(i / 14) for i in range(m)])[:, None, None] + g1[None] * np.array([1 - smooth((m - 1 - i) / 14) for i in range(m)])[:, None, None]
+        if a["loop"]: X[n_] = [x[:-1] for x in X[n_]]
+        table.append(dict(name=n_, at=o_, count=len(X[n_][0]), loop=a["loop"], step=a["step"], ground=a["ground"], **{k: a[k] for k in ("into", "out") if k in a})); o_ += len(X[n_][0])
+    whole = [np.concatenate([X[n_][k] for n_ in order]) for k in range(5)]; import json; D["acts"] = json.dumps(table)
+    for k, d, j in (("top", top_d, 0), ("trousers", leg_d, 1)): D |= {k: whole[j], k + "_tris": d["tris"], k + "_uv": d["uv"], k + "_flat": d["flat"]}
+    me = body.data; me.calc_loop_triangles(); uv = me.uv_layers[0].data; D |= dict(body=whole[2], body_tris=np.array([t.vertices[:] for t in me.loop_triangles]), body_uv=np.array([[uv[l].uv[:] for l in t.loops] for t in me.loop_triangles], np.float32), body_mat=np.array([t.material_index for t in me.loop_triangles]), mats=np.array(ma))
+    me = under.data; me.calc_loop_triangles(); uv = me.uv_layers[0].data; D |= dict(under=whole[3], under_tris=np.array([t.vertices[:] for t in me.loop_triangles]), under_uv=np.array([[uv[l].uv[:] for l in t.loops] for t in me.loop_triangles], np.float32), under_mat=np.array([t.material_index for t in me.loop_triangles]), under_rest=V2, under_mats=np.array(ma2))
+    D["moves"] = whole[4]; D["rest_body"] = V; vg = {g.index: g.name for g in body.vertex_groups}; D["owner"] = np.array([vg[max(v.groups, key=lambda g: g.weight).group][6:] if v.groups else "" for v in body.data.vertices])
+    np.savez(f"{out}/{name}.npz", **D); bpy.ops.wm.save_as_mainfile(filepath=f"{out}/{name}.blend", compress=True); print("done", round(time.time() - t0), "s")
 
 
 if __name__ == "__main__": main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 7)

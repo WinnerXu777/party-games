@@ -1,16 +1,18 @@
 # The townspeople: how to make the next ones
 
-A sample of four people, 27 December 2026. The plan, the list and what is still wrong: `docs/manor-horror/town-people.md`. **For a new batch read this page and the tables `PEOPLE` (person.py) and `WEAR` (finish.py). Nothing else is needed.**
+Eight people who stand, turn, start, walk and stop, 27 December 2026. The plan, the list and what is still wrong: `docs/manor-horror/town-people.md`. **For a new batch read this page and the tables `PEOPLE` (person.py), `WEAR` (finish.py) and `FACES` (face.py). Nothing else is needed.**
 
 | File | What it does |
 | --- | --- |
-| `person.py` | body, recorded walk, clothes cut flat and simulated. Table `PEOPLE`: avatar, clip, flat widths in metres |
-| `finish.py` | shoes, hat, plait, buttons, shade, skin and the picture of the pattern; writes the files for the page. Table `WEAR` |
-| `people.js` | draws a crowd of one kind from its texture of movements |
+| `person.py` | body, all recorded movements one after the other (`night`), clothes cut flat and simulated. Table `PEOPLE`: avatar, clips, flat widths in metres; `skirt`, `stoop`, `size` |
+| `face.py` | faces: shape, skin, wrinkles and hair each from another head; the shaved front of the head. Table `FACES`. `python face.py OUT.jpg names` shows the pictures |
+| `finish.py` | shoes, hat, headband, plait, bun, flowers, beard, apron, buttons, shade and the picture of the pattern; writes the files for the page. Table `WEAR` |
+| `people.js` | unpacks a kind, draws a crowd of it. `kind.day(steps, from)` makes a routine: stand, left, right, start, walk, stop |
 | `crowd.js` | who walks where, dyes. The same number gives the same crowd |
 | `page.js` | a bare street to look at people |
 | `with_houses.js` | the same people in the street of `../city-pieces/kit` (branch `round-eleven-city-pieces`), whose page is used unchanged |
 | `look.py` | grey quick picture of a simulation, some moments and sides in one row |
+| `check.js` | in numbers: does one movement go over into the next without a jump, do standing feet stay where they are |
 | `heads.sh` | heads and collars from the front, the side and behind, in one picture |
 | `shoot.js` | pictures and films without a graphics card |
 
@@ -20,9 +22,11 @@ A sample of four people, 27 December 2026. The plan, the list and what is still 
 python3 -m venv V && V/bin/pip install bpy scipy pillow matplotlib; mkdir -p W/out W/quick W/site/ground; P=$PWD/experiments/city-people      # V, W: outside the repo
 GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/Microsoft-Rocketbox RB      # then git sparse-checkout add the avatars, both Sports_*_01 and Assets/Animations/all_animations_max_motextr_xy; the whole of it is very large
 export RB=$PWD/RB
-STEP=.018 ROUNDS=1 V/bin/python $P/person.py porter W/quick 4 && V/bin/python $P/look.py W/quick/porter.npz W/quick/porter.png 0,14 0.4,1.8,2.9      # a quick look, about a minute
-V/bin/python $P/person.py porter W/out 8           # for good, 7 to 9 minutes with four at once on 4 cores
-V/bin/python $P/finish.py porter W/out W/site      # 20 seconds
+ONLY=40 STEP=.020 V/bin/python $P/person.py porter W/quick 6      # does it go on, are the arms in the sleeves: under a minute
+STEP=.024 V/bin/python $P/person.py porter W/quick 4 && V/bin/python $P/look.py W/quick/porter.npz W/quick/porter.png 0,14,40 0.4,3      # a rough look at the cut, 3 to 4 minutes. Numbers: 0 to N the walk, then standing, left, right, start, stop
+STEP=.0146 V/bin/python $P/person.py porter W/out 7      # for good, 30 to 40 minutes with four at once on 4 cores
+V/bin/python $P/finish.py porter W/out W/site      # 30 seconds
+node $P/check.js W/site porter                     # with NODE_PATH or playwright at hand
 npm i --prefix W three@0.187.0 esbuild; $P/build.sh W/site; node $P/shoot.js W/site W/a 1400 700 'n=4&row=0.2&turn=0.4' '0:[0,-5.6,1.5]:[0,0,0.92]:27'
 ```
 
@@ -44,17 +48,17 @@ The finished people, simulations and pictures are in Winner's project files, `to
 - The clips go forward by themselves. The way per round is `stride`, so a person's speed is never set by hand, or feet slide.
 - Hair cards poke through caps: leave them out when there is a cap.
 
-## Batch 1: what is to be made next
+## What cost time in batch 1
 
-Winner's yes to the sample and to this batch: 27 December 2026. **For a computer, at full quality; the phone's copy comes later.** Time: 1890 to 1910.
-
-1. **Correct the four.** Another head for the elder (`Adults/Male_Adult_05` does not look Chinese), or his face changed; the clerk's modern hair at the temples (men shaved the front of the head); the woman's modern fringe and earrings.
-2. **Four new:** old woman, boy, shopkeeper with an apron, well-to-do woman. Faces: look through the avatars first in one small picture of heads. `Children/Male_Child_01` and `_02` have a skeleton of their own size: check whether the bare body `Sports_Male_01` can be scaled to it. An apron is one more garment, held at neck and waist.
-3. **All eight stand, turn and start to walk.** `m_walk_start`, `m_walk_stop` and the `f_` ones exist; standing (`m_idle_neutral_01` to `09`, `m_idle_look_around_01` to `03`) and turning (`m_turn_left_60`, `90`, `120`, `180` and `right`) lie in the sister folders `all_animations_max_motextr_static` and `_xyz`: find them with `git ls-tree -r --name-only HEAD Assets/Animations`. `person.py` now takes one clip that is a round; a start or stop is not a round, so it must begin and end in the pose of the walk or of standing.
-4. **Smaller files,** about half: fewer moments, packed like the houses.
-5. At the end: `heads.sh SITE OUT.jpg` (front, side, behind), then the four or eight walking, then one film. Add here what cost time.
-
-Winner looks at necks, hats and whether clothes fit the shoulders. Check these before showing anything.
+- **All recorded clips begin and end in one standing pose** (0.0 degrees apart), so every act can follow every other. `walk_start` ends in `m_walk_neutral_03`, 6 to 13 degrees from the other walks; `night` mixes over 12 frames.
+- **One simulation with everything in it,** cut up afterwards. The ends of each act are drawn to the same cloth, over 14 frames.
+- **Blender's cloth stops at frame 250** if `point_cache.frame_end` is not set, and says nothing.
+- **Do not judge sleeves in a test with fewer frames:** a clip played faster tears the arm out of the sleeve. Use `ONLY=40`. A full run stops by itself when a cuff is more than 15 cm from its wrist.
+- **The women's bare body has a swimsuit,** whose edge catches the cloth. It is smoothed away.
+- **Photographs of all heads lie in the same way;** faces of one sex have the same points, and the boy the same as the men. A face can therefore be moved to another head point by point.
+- **The child's skeleton is a grown-up's at 0.79,** with bones called `Bip02`. He is made at full size and drawn smaller.
+- **An apron needs no simulation:** it is a smoothed copy of the front of the gown, a little further out. The gown is drawn in at the waist where the string goes.
+- **Files:** not every point in every moment, but a middle shape and 70 to 90 ways of changing (principal components), packed with gzip. Six movements take less room than one walk did.
 
 ## Licences
 
