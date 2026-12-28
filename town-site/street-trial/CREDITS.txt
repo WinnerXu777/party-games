@@ -1,0 +1,7 @@
+Street trial: what it is made from
+
+People (bodies, faces, walking and standing): Microsoft Rocketbox, MIT, Copyright (c) 2020 Microsoft. Full text: people/LICENSE.txt
+Punching, falling, getting up: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+Photo scans of brick, stone, wood, plaster, earth, tiles, linen and wicker, and the skies: Poly Haven, CC0
+three.js: MIT, Copyright (c) 2010-2026 three.js authors
+Rapier: Apache License 2.0, Copyright (c) Dimforge EURL. https://www.apache.org/licenses/LICENSE-2.0
