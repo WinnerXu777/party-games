@@ -154,6 +154,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 28 December 2026, Winner's side, `claude/project-thread-t1htwq` (522db6d): **Canal Street, pass 1 of the realism roadmap: better surfaces,** on computers only. Waiting for Winner's review. Speed on a real computer is not measured. Details: [town-threejs.md](town-threejs.md#canal-street-for-computers-d79e8ff-28-december).
 - 28 December 2026, Winner's side, `claude/project-thread-t1htwq` (d79e8ff): **a richer Canal Street for computers,** with light that bounces off the walls, sun rays, lamps that cast shadows and finer surfaces. The phone version stays. Details: [town-threejs.md](town-threejs.md#canal-street-for-computers-d79e8ff-28-december).
 - 28 December 2026, Winner's side, straight here (Winner asked for it): **houses and streets of the city are made by three.js code from now on, people in Blender** (Winner's decision). A first Canal Street (`claude/project-thread-t1htwq`, da969b6), a street to try fighting and falling (`claude/project-thread-y6frns`, bd905cb) and a test site of their own (`town-site/` on `claude/project-thread-cbwu7p`): [town-threejs.md](town-threejs.md).
 - 27 December 2026, Caleb's side, straight here: **how to save tokens when building,** a new section in [rule.md](rule.md#save-tokens-build-in-a-fresh-session) (Caleb's yes), with a pointer from [town-pieces.md](town-pieces.md). Docs only, nothing to test.
