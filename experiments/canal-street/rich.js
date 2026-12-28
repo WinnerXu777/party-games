@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { LightProbeGridWebGL } from 'three/examples/jsm/lighting/LightProbeGridWebGL.js';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
-const ask = new URLSearchParams(location.search); export const phone = matchMedia('(pointer: coarse)').matches, rich = !phone && !ask.has('plain');
+const ask = new URLSearchParams(location.search); export const phone = matchMedia('(pointer: coarse)').matches && !(matchMedia('(any-pointer: fine)').matches && Math.min(screen.width, screen.height) >= 700), /* a laptop with a touch screen is a computer */ rich = !phone && !ask.has('plain');
 
 // ---- light that bounces: a grid of points that know what light arrives there from every side. Worked out once by bake() below, stored in light/, and read by every material.
 // [middle x, height, -middle y, width, height, depth, points each way, how softly it ends in metres]
