@@ -1,6 +1,6 @@
 // Canal Street: walking, looking, places to jump to, day and evening, another street from the same pieces.
 import * as THREE from 'three';
-import { three, camera, world, M, set, size, draw, lighter, ready, lampAt, still, phone, shade } from './look.js';
+import { three, camera, world, M, set, size, draw, lighter, ready, lampAt, still, phone, shade, work } from './look.js';
 import { make, another, choose, onlyFar, parts, facts, setReach, getReach } from './street.js';
 import { bridgeAt, TABLES } from './landmarks.js';
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), me = { x: 0, y: 5.6, z: 0, a: 0, look: 0, over: null }, EYE = 1.62; let time = 0;
@@ -41,5 +41,5 @@ for (const b of document.querySelectorAll('[data-mood]')) b.onclick = () => mood
 (async () => {
   size(); go(PLACES[0]); await Promise.all([ready(), make((i, all) => { $('say').textContent = `Building the street, ${Math.round(i / all * 100)} %`; }, pause)]); eye();
   lampAt(3, 9.4, 2.5, 9, 1.4); lampAt(-8.2, 6.2, 2.6, 7); lampAt(6.4, 4.2, 2.4, 7); lampAt(-12.2, 4.2, 2.4, 7); lampAt(-10.8, -4.2, 2.4, 7); lampAt(3.2, -4.2, 2.4, 7); lampAt(-16.6, -6, 2.4, 7);
-  onlyFar(true); await set('day'); onlyFar(false); $('hint').textContent = phone ? 'Left side: walk. Right side: look around.' : 'W A S D to walk, drag to look around.'; window.trial = { ready: true, step, draw: show, go: name => go(PLACES.find(p => p[0] === name)), me, eye, mood, another: k => another(k), parts, facts, free, info: () => ({ tri: three.info.render.triangles, calls: three.info.render.calls, geo: three.info.memory }), three, camera, M, setReach, shade, walk }; $('wait').hidden = true; if (!still) requestAnimationFrame(t => { last = t; frame(t); });
+  onlyFar(true); await set('day'); onlyFar(false); $('hint').textContent = phone ? 'Left side: walk. Right side: look around.' : 'W A S D to walk, drag to look around.'; window.trial = { ready: true, step, draw: show, go: name => go(PLACES.find(p => p[0] === name)), me, eye, mood, another: k => another(k), parts, facts, free, info: () => ({ tri: three.info.render.triangles, calls: three.info.render.calls, geo: three.info.memory }), three, camera, M, setReach, shade, walk, work }; $('wait').hidden = true; if (!still) requestAnimationFrame(t => { last = t; frame(t); });
 })().catch(e => { $('say').textContent = `This did not load: ${e.message}`; console.error(e); });

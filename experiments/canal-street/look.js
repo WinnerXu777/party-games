@@ -10,8 +10,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { SHOW } from './kit.js';
 import { WATER } from './landmarks.js';
+import { rich, phone, bounced, gain, dim, light, bake, Air } from './rich.js';
+export { phone, rich };
 
-export const still = new URLSearchParams(location.search).has('still'), phone = matchMedia('(pointer: coarse)').matches;
+export const still = new URLSearchParams(location.search).has('still');
 export const world = (x, y, z) => new THREE.Vector3(x, z, -y);                    // plan (east, north, up) to three
 export const three = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: still });
 three.shadowMap.enabled = true; three.shadowMap.type = THREE.PCFShadowMap; three.shadowMap.autoUpdate = false; three.toneMapping = THREE.AgXToneMapping; three.info.autoReset = false; document.body.prepend(three.domElement);
@@ -25,7 +27,7 @@ function part(material, { wind = false, head = '', colour = '', normal = '', glo
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvTint = vec4(tint.rgb * ${TINT}, tint.a); vAt = uv;\n#ifdef USE_INSTANCING\nvTint.rgb *= own.rgb * ${TINT}; vTint.a *= own.a;\n#endif${wind ? `
         { float k = min(uv.y, 3.0), a = uTime * 1.3 + position.x * 0.55 + position.y * 0.8; transformed.xy += vec2(sin(a) + 0.4 * sin(a * 2.7 + uv.y * 2.0), cos(a * 0.8) + 0.5 * sin(a * 2.1 + uv.x * 3.0 + uv.y * 1.5)) * k * ${wind}; }` : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vTint; varying vec2 vAt;\n${head}`).replace('#include <map_fragment>', `#include <map_fragment>\n${colour}\ndiffuseColor.rgb *= vTint.rgb;`).replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(6.0));\n#include <opaque_fragment>')
-      .replace('#include <aomap_fragment>', `float ambientOcclusion = mix(clamp(vTint.a, 0.0, 1.0), 1.0, 0.04);
+      .replace('#include <aomap_fragment>', `float ambientOcclusion = mix(clamp(vTint.a, 0.0, 1.0), 1.0, ${rich ? 0.35 : 0.04});
         #ifdef USE_AOMAP
         ambientOcclusion *= texture2D(aoMap, vAoMapUv).r;
         #endif
@@ -33,14 +35,15 @@ function part(material, { wind = false, head = '', colour = '', normal = '', glo
         #if defined(USE_ENVMAP) && defined(STANDARD)
         reflectedLight.indirectSpecular *= computeSpecularOcclusion(saturate(dot(geometryNormal, geometryViewDir)), ambientOcclusion, material.roughness);
         #endif`);
-    if (glow) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vTint.rgb * vTint.rgb;');
+    bounced(s); if (glow) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vTint.rgb * vTint.rgb;');
     if (normal) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, nonPerturbedNormal), R2 = cross(nonPerturbedNormal, sx); float det = dot(sx, R1), gHigh = ${normal}; normal = normalize(normal - sign(det) * (dFdx(gHigh) * R1 + dFdy(gHigh) * R2) / max(abs(det), 1e-9) * smoothstep(18.0, 5.0, length(vViewPosition))); }`);
   };
   material.customProgramCacheKey = () => JSON.stringify([wind, head, colour, normal, glow]); return material;
 }
-const load = new THREE.TextureLoader(), wide = Math.min(phone ? 4 : 8, three.capabilities.getMaxAnisotropy()), waiting = [];
-const pic = (name, colour) => { const t = new THREE.Texture(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = wide; t.flipY = false; if (colour) t.colorSpace = THREE.SRGBColorSpace; waiting.push(load.loadAsync(`code/${name}.jpg`).then(q => { t.image = q.image; t.needsUpdate = true; })); return t; };
+const load = new THREE.TextureLoader(), wide = Math.min(phone ? 4 : rich ? 16 : 8, three.capabilities.getMaxAnisotropy()), waiting = [];
+const FINE = new Set(['plaster_col', 'plaster_nor', 'timber_col', 'timber_nor', 'board_col', 'board_nor', 'stone_col', 'stone_nor', 'mud_col', 'wall_col']); // twice as sharp, for computers
+const pic = (name, colour) => { const t = new THREE.Texture(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = wide; t.flipY = false; if (colour) t.colorSpace = THREE.SRGBColorSpace; waiting.push(load.loadAsync(rich && FINE.has(name) ? `fine/${name}.webp` : `code/${name}.jpg`).then(q => { t.image = q.image; t.needsUpdate = true; })); return t; };
 const pics = {}, get = (n, c) => pics[n] ||= pic(n, c);
 const scan = (name, { bump = 1, rough = 0.9, arm = false, extra = {}, ...o } = {}) => part(new THREE.MeshStandardMaterial({ map: get(`${name}_col`, true), normalMap: get(`${name}_nor`), normalScale: new THREE.Vector2(bump, -bump), roughness: arm ? 1 : rough, metalness: 0, ...(arm ? { aoMap: get(`${name}_arm`), roughnessMap: get(`${name}_arm`) } : {}), ...extra }), o);
 const plain = (o, more) => part(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...o }), more);
@@ -84,11 +87,12 @@ const MOODS = {
   day: { sky: 'day', from: [-24, -30, 44], sun: 0xfff0dc, power: 4.2, air: 1.0, exposure: 1.12, fog: [0xb4c0c8, 0.0048], glow: 0.3, lamp: 0, paper: 0, lamps: 0.6, turn: 1.2, street: 1.5, back: 0.8, bloom: 0.05, murk: [0.05, 0.056, 0.03] },
   evening: { sky: 'evening', from: [-48, -14, 17], sun: 0xffa061, power: 2.2, air: 0.75, exposure: 1.02, fog: [0x8d7f7c, 0.009], glow: 3.2, lamp: 2.2, paper: 0.12, lamps: 7, turn: -0.9, street: 1.35, back: 0.8, bloom: 0.16, murk: [0.02, 0.024, 0.02] }
 };
-export const lamps = []; export function lampAt(x, y, z, far = 7, k = 1) { if (lamps.length >= (phone ? 3 : 7)) return; const l = new THREE.PointLight(0xff9d4f, 0, far, 1.6); l.position.copy(world(x, y, z)); l.k = k; scene.add(l); lamps.push(l); }
+if (rich) { Object.assign(MOODS.day, { power: 5.6, exposure: 1.06, inside: 1.9, back: 0.95, air: 1, street: 1, gain: 2.3, rays: 0.0016, bloom: 0.06 }); Object.assign(MOODS.evening, { sun: 0xffb27a, power: 3.0, inside: 1.2, exposure: 1.02, back: 0.42, air: 0.42, street: 1, gain: 0.85, fog: [0x4f4c5a, 0.006], glow: 1.5, lamp: 1.7, lamps: 8, rays: 0.0042, bloom: 0.12 }); }
+export const lamps = []; export function lampAt(x, y, z, far = 7, k = 1) { if (lamps.length >= (phone ? 3 : 7)) return; const l = new THREE.PointLight(rich ? 0xffad66 : 0xff9d4f, 0, far, 1.6); l.position.copy(world(x, y, z)); l.k = k; if (rich && [0, 2, 3].includes(lamps.length)) { l.castShadow = true; l.shadow.mapSize.setScalar(512); l.shadow.camera.near = 0.35; l.shadow.bias = -0.004; l.shadow.normalBias = 0.03; l.shadow.radius = 3; } scene.add(l); lamps.push(l); }
 const skies = {}, pm = new THREE.PMREMGenerator(three), sky = name => skies[name] ||= new HDRLoader().loadAsync(`sky/${name}.bin`).then(t => { t.mapping = THREE.EquirectangularReflectionMapping; return { t, env: pm.fromEquirectangular(t).texture }; });
 const cube = new THREE.WebGLCubeRenderTarget(phone ? 128 : 256, { type: THREE.HalfFloatType }), eye = new THREE.CubeCamera(0.1, 200, cube); let mood, air;
 export async function set(name) {
-  mood = name; const m = MOODS[name], s = await sky(m.sky); if (mood !== name) return;
+  mood = name; const m = MOODS[name], [s, put] = await Promise.all([sky(m.sky), light(name, scene)]); if (mood !== name) return; put?.(); if (rays) rays.amount = m.rays; gain.value = m.gain || 1;
   scene.background = s.t; scene.environment = s.env; scene.backgroundIntensity = m.back; scene.environmentIntensity = m.air; scene.backgroundRotation.y = scene.environmentRotation.y = m.turn; scene.fog = new THREE.FogExp2(...m.fog); sun.position.copy(MIDDLE).add(world(...m.from)); sun.color.set(m.sun); sun.intensity = m.power; three.toneMappingExposure = m.exposure; bloom.strength = m.bloom; M.glow.emissiveIntensity = m.glow; M.lamp.emissiveIntensity = m.lamp; M.paper.emissiveIntensity = m.paper; for (const l of lamps) l.intensity = m.lamps * l.k; water.material.uniforms.murk.value.set(...m.murk); shade();
   // the light that comes back from the street itself: the sky seen from the middle, with houses and ground in it
   eye.position.copy(world(2, 4.5, 2.6)); const tm = three.toneMapping; three.toneMapping = THREE.NoToneMapping; water.visible = false; eye.update(three, scene); water.visible = true; three.toneMapping = tm; air?.dispose(); air = pm.fromCubemap(cube.texture); scene.environment = air.texture; scene.environmentIntensity = m.street; scene.environmentRotation.y = 0;
@@ -115,11 +119,12 @@ const box = new THREE.Box3(new THREE.Vector3(-64, WATER - 0.05, -3), new THREE.V
 // ---- the picture
 const composer = new EffectComposer(three, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: phone ? 2 : 4 })); composer.addPass(new RenderPass(scene, camera));
 export const ao = new GTAOPass(scene, camera, 4, 4); ao.updateGtaoMaterial({ radius: 0.3, distanceExponent: 1.5, thickness: 0.6, scale: 1.0, samples: 10 }); ao.blendIntensity = 0.75; ao.enabled = !phone; composer.addPass(ao);
+const rays = rich ? new Air(camera, sun, () => ao.normalRenderTarget.depthTexture) : null; if (rays) composer.addPass(rays); export const work = () => bake(three, scene, water);
 const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.1, 0.6, 1.5); composer.addPass(bloom); composer.addPass(new OutputPass());
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 v; float r(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, v); vec2 q = v - .5; c.rgb *= 1. - dot(q, q) * .3; float g = dot(c.rgb, vec3(.2126, .7152, .0722)); c.rgb = mix(vec3(g), c.rgb, 1.14); c.rgb = mix(c.rgb, c.rgb * c.rgb * (3. - 2. * c.rgb), .42); c.rgb += (r(gl_FragCoord.xy) - .5) * .014; gl_FragColor = c; }' }));
 let ratio = Math.min(devicePixelRatio, phone ? 1.5 : 2);
-export function size() { const w = innerWidth, h = innerHeight, k = phone ? 0.4 : 0.6; three.setPixelRatio(ratio); three.setSize(w, h); composer.setPixelRatio(ratio); composer.setSize(w, h); pond.setSize(Math.round(w * ratio * k), Math.round(h * ratio * k)); camera.aspect = w / h; camera.fov = w > h ? 62 : 74; camera.updateProjectionMatrix(); } addEventListener('resize', size);
+export function size() { const w = innerWidth, h = innerHeight, k = phone ? 0.4 : rich ? 0.85 : 0.6; three.setPixelRatio(ratio); three.setSize(w, h); composer.setPixelRatio(ratio); composer.setSize(w, h); pond.setSize(Math.round(w * ratio * k), Math.round(h * ratio * k)); camera.aspect = w / h; camera.fov = w > h ? 62 : 74; camera.updateProjectionMatrix(); } addEventListener('resize', size);
 /** far(true) shows only the light versions while the mirror is drawn */
-export function draw(t, far) { time.value = t; three.info.reset(); camera.updateMatrixWorld(); cone.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); if (state.mirror && state.frame++ % state.mirror === 0 && cone.intersectsBox(box)) { far(true); reflect(); far(false); } composer.render(); }
+let used = 0; export function draw(t, far) { time.value = t; if (rich && mood) { used += (dim(camera.position) - used) * (still ? 1 : 0.035); three.toneMappingExposure = MOODS[mood].exposure * (1 + (MOODS[mood].inside - 1) * used); } three.info.reset(); camera.updateMatrixWorld(); cone.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); if (state.mirror && state.frame++ % state.mirror === 0 && cone.intersectsBox(box)) { far(true); reflect(); far(false); } composer.render(); }
 /** a slow device gets a simpler picture, step by step. Gives back how far the full versions reach now */
-let heavy = 0; export function lighter() { heavy++; if (ao.enabled) ao.enabled = false; else if (state.mirror < 2) state.mirror = 2; else if (ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.82); size(); } else state.mirror = Math.min(4, state.mirror + 1); return heavy; }
+let heavy = 0; export function lighter() { heavy++; if (rays?.enabled) rays.enabled = false; else if (ao.enabled) ao.enabled = false; else if (state.mirror < 2) state.mirror = 2; else if (ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.82); size(); } else state.mirror = Math.min(4, state.mirror + 1); return heavy; }

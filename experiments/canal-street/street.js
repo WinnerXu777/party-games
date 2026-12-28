@@ -4,7 +4,7 @@ import { collect, forget, within, solid, tileShapes, openness, U, chance, fine }
 import { house, width, G } from './pieces.js';
 import * as L from './landmarks.js';
 import { HOUSES, FREE, BEHIND, STREET, draw as drawHouse } from './plan.js';
-import { M, shape, plan, shade, phone } from './look.js';
+import { M, shape, plan, shade, phone, rich } from './look.js';
 const kinds = tileShapes(), FLAT = new Set(['mud', 'dye']); export const parts = [], facts = { ms: 0 };
 export let specs = HOUSES;
 
@@ -50,7 +50,7 @@ export async function another(n, pause) {
   let k = n * 104729 + 7; const r = () => { k = Math.imul(k ^ k >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0; return ((k ^ k >>> 13) >>> 0) / 4294967296; }; r(); specs = { ...HOUSES }; if (n) for (const name of FREE) { const h = HOUSES[name]; let spec, tries = 0; do spec = drawHouse(r, h.spec.ground.length); while (width(spec) > width(h.spec) + (name === 'tea' ? 0.1 : 0.02) && tries++ < 60); specs[name] = { ...h, seed: h.seed + n * 100, spec: { ...spec, depth: h.spec.depth || 8 } }; }
   const all = list(); forget(); for (const p of all) if (!p.back || p.name !== 'ends') collect(false, p.seed, p.make); for (const p of all) if (FREE.includes(p.name) || p.name === 'awningB') { const old = parts.findIndex(q => q.name === p.name); drop(parts[old].near); drop(parts[old].far); if (p.name === 'awningB' && n) p.make = () => {}; build(p); parts[old] = p; await pause?.(); } shade();
 }
-let reach = phone ? 13 : 24, mirroring = false; export const setReach = r => { reach = r; }, getReach = () => reach;
+let reach = phone ? 13 : rich ? 40 : 24, mirroring = false; export const setReach = r => { reach = r; }, getReach = () => reach;
 /** near or far version of each part, by the distance from the eye (plan axes) */
 export function choose(x, y, z, t) { for (const p of parts) { if (p.near) { const [a, b, c, d] = p.box, e = Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d), Math.max(0, z - 9)), was = p.close; p.close = e < reach + (was ? 1.5 : 0); p.near.visible = p.close; p.far.visible = !p.close; } if (p.at) for (const g of [p.near, p.far]) { g.position.z = L.WATER + 0.018 * Math.sin(t * 0.9 + p.bob * 2); g.rotation.x = 0.012 * Math.sin(t * 0.7 + p.bob); } } }
 export const onlyFar = on => { for (const p of parts) if (p.near) { p.near.visible = !on && p.close; p.far.visible = on || !p.close; } };
