@@ -1,5 +1,6 @@
 // The same two houses and three townspeople, twice in the same street: made by three.js code in the browser (pieces.js, people.js), or loaded as the
 // finished Blender pieces. Light, sky, wet stone and picture are one and the same for both, taken from ../city-pieces/kit/page.js.
+import "./bin-text.js";
 import { HOUSES } from '../city-pieces/kit/plan.js';
 import { M as MADE, TILES as MADE_TILES, shapes as tileShapes, reseed } from './kit.js';
 import { build, street as makeStreet, solids, things } from './pieces.js';
