@@ -19,14 +19,22 @@ The piece-by-piece way stays: a wall, roof, door or window is a small piece of c
 | | Canal Street | Street trial |
 | --- | --- | --- |
 | What | the whole street with canal, bridge, watchtower, inn hall and dye yard, by day and in the evening | two houses, Blender people walking, doors, pots to throw, a porter to punch |
-| Code | `experiments/canal-street`, `claude/project-thread-t1htwq`, da969b6 | `experiments/street-trial`, `claude/project-thread-y6frns`, bd905cb |
-| Download | about 8 MB | about 35 MB |
+| Code | `experiments/canal-street`, `claude/project-thread-t1htwq`, d79e8ff (first version: da969b6) | `experiments/street-trial`, `claude/project-thread-y6frns`, bd905cb |
+| Download | about 8 MB on a phone, 12 MB on a computer | about 35 MB |
 | Drive, in `partgameassets/town` | [canal-street](https://drive.google.com/drive/folders/1b-DQZlRHc299v8L-_BOsMDyJF6GbQ88I) | [street-trial](https://drive.google.com/drive/folders/1NLDU12lyHtgxvTxGulyBlikS6vNg3R4y) |
 | Not there yet | people, sounds, doors that open, rooms other than the inn hall | going inside, hitting anybody but the porter |
 
 - **Falls:** recorded ones are the normal ones. Physics (Rapier) is for special moments, such as falling off a roof.
 - **Speed:** Winner's phone showed 50 to 54 pictures a second on 28 December. Which of the two pages it was is still open.
-- **Next:** a richer Canal Street for computers, with better light. The phone version stays.
+
+### Canal Street for computers (d79e8ff, 28 December)
+
+A computer gets a richer picture of the same street. A phone still gets the version above.
+
+- **Light:** it bounces off walls and ground. This is worked out ahead and stored in `light/`. There are sun rays in the air, three lamps that cast shadows, a darker evening, and eyes that adjust inside the inn.
+- **Surfaces:** photo scans at 2K (Poly Haven, CC0), in `fine/`. Houses keep their full detail up to 40 m away instead of 24.
+- `?plain` at the end of the address shows a computer the plain version.
+- **Open:** the speed on a real computer is not measured. "Another street" keeps the bounced light of the first street. That a phone leaves out `fine/` and `light/` is read from the code, not tried on this version.
 
 ## The test site
 
