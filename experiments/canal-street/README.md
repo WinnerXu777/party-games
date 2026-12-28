@@ -22,6 +22,7 @@ A computer (a device with a mouse) gets more; a phone runs and downloads the sam
 - Bounced light: 1,212 points in three grids (street, inn hall, dye yard) that know what light arrives from every side, worked out once with two bounces and kept in `light/` (copy it into SITE). To redo it after a change of houses or light: open `?still&bake`, set the mood, hide the fine versions with `trial.setReach(-99)`, and save the `text` of `trial.work()`. It took 9 minutes per mood here without a graphics card. "Another street" keeps the light of the first street.
 - Sun rays in the air, lamps with shadows (3 of 7), an eye that gets used to the dark in the inn, and a darker evening.
 - `fine/*.webp`: 2K versions of the Poly Haven scans (CC0): white_rough_plaster, worn_brick_wall (wall), rough_wood (timber), wood_trunk_wall (board), rock_08 (stone), brown_mud_rocks_01 (mud), with colours matched to the 1K ones. Fine house versions reach 40 m, not 24.
+- `surfaces.js`: pass 1 of the realism roadmap. Three canvas pictures (stone, wood, plaster), each with tone, roughness and height, laid over the scans: wet and mossy stone at the waterline, damp flagstones, grain and sheen on wood, seams between floorboards, stains and cracks in plaster. The button "Pass 1" switches it off to compare.
 - A computer below 27 pictures a second loses the rays first, then the fine corner shade, then sharpness.
 
 Not done: people, sounds, doors that open, rooms other than the inn hall. A house takes about 0.1 s to build, so more streets need building ahead or off the main thread.
