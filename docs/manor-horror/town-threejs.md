@@ -19,7 +19,7 @@ The piece-by-piece way stays: a wall, roof, door or window is a small piece of c
 | | Canal Street | Street trial |
 | --- | --- | --- |
 | What | the whole street with canal, bridge, watchtower, inn hall and dye yard, by day and in the evening | two houses, Blender people walking, doors, pots to throw, a porter to punch |
-| Code | `experiments/canal-street`, `claude/project-thread-t1htwq`, 522db6d (first version: da969b6) | `experiments/street-trial`, `claude/project-thread-y6frns`, bd905cb |
+| Code | `experiments/canal-street`, `claude/project-thread-t1htwq`, e9f02db (first version: da969b6) | `experiments/street-trial`, `claude/project-thread-y6frns`, bd905cb |
 | Download | about 8 MB on a phone, 12 MB on a computer | about 35 MB |
 | Drive, in `partgameassets/town` | [canal-street](https://drive.google.com/drive/folders/1b-DQZlRHc299v8L-_BOsMDyJF6GbQ88I) | [street-trial](https://drive.google.com/drive/folders/1NLDU12lyHtgxvTxGulyBlikS6vNg3R4y) |
 | Not there yet | people, sounds, doors that open, rooms other than the inn hall | going inside, hitting anybody but the porter |
@@ -38,7 +38,7 @@ A computer gets a richer picture of the same street. A phone still gets the vers
 
 **Realism, pass by pass.** Winner's roadmap has four passes and Winner reviews each one before the next.
 
-- **Pass 1, surfaces (522db6d, 28 December): on the test site, waiting for Winner's review.** Layers drawn in code (tone, roughness, height) lie over the photo scans, in `surfaces.js`: wet and mossy stone at the waterline, damp flagstones, grain and sheen on wood, seams between floorboards, stains and fine cracks in plaster, cleaner brick joints. Nothing was moved or reshaped. The button "Pass 1" switches it off to compare. On computers only; that phones leave it out is read from the code, not tried.
+- **Pass 1, surfaces (522db6d, now e9f02db, 28 December): on the test site, waiting for Winner's review.** Layers drawn in code (tone, roughness, height) lie over the photo scans, in `surfaces.js`: wet and mossy stone at the waterline, damp flagstones, grain and sheen on wood, seams between floorboards, stains and fine cracks in plaster, cleaner brick joints. Nothing was moved or reshaped. The button "Pass 1" switches it off to compare. On computers only: a phone has no such button, and since e9f02db the page says so. A simulated iPhone shows that note and loads none of the computer files; a real phone and a laptop with a touch screen are not tried.
 - **Passes 2 to 4:** not started.
 
 ## The test site
