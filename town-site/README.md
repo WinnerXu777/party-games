@@ -7,3 +7,5 @@ A second free Render site, only for trying the open world town on a phone. It ha
 - `publish.sh NAME FOLDER` copies a finished page in.
 
 All free sites of this account share 5 GB of downloads a month (as of December 2026), so keep pages light.
+
+What was made, and where everything is kept: `docs/manor-horror/town-threejs.md`.
