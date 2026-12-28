@@ -1,5 +1,7 @@
 # The town around the manor 县城
 
+**Since 28 December 2026:** houses and streets are made by three.js code instead of Blender (Winner). A first Canal Street stands: [town-threejs.md](town-threejs.md).
+
 **Status, 27 December 2026: decided, nothing is modelled yet.** Caleb: *"The manor we already have should be part of the town, and the town can be much larger with more things, or even a city."* Caleb then left the open questions to this thread, without asking Winner first. The answers are under [Decided](#decided). This replaces the first version of this page (one small street, loaded instead of the manor), and two lines of "New places" in `small-plots.md` (`claude/project-thread-3jqf7m`): that a night loads one place, and that the town comes last.
 
 ![The whole town](pictures/city-map.png)

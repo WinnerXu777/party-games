@@ -22,6 +22,7 @@ A co-op horror escape room for 2 to 4 friends, each on their own phone, inside t
 | [computer-version.md](computer-version.md) | Ideas too big for phones: the open manor on a computer |
 | [town.md](town.md) | **The city around the manor:** nine quarters, with two maps. Decided, not modelled. Its reference pictures: [antigravity-task-list-seven.md](antigravity-task-list-seven.md) |
 | [town-pieces.md](town-pieces.md) | **The pieces of the city:** made once, in many versions, and put together to houses and streets (Caleb). Sizes, versions, joining rules |
+| [town-threejs.md](town-threejs.md) | **How the town is made now:** houses and streets by three.js code, people in Blender (Winner, 28 December). What exists, where it is, the test site |
 | [two-houses.md](two-houses.md) | **Two Houses 阴阳宅**, the next game or an expansion |
 | [scenes.md](scenes.md) | What the 3D scenes can and cannot do. Read this before inventing a scare |
 | [brief-for-gemini.md](brief-for-gemini.md) | What plot ideas were wanted for One Too Many (answered in `gemini-plot.md` on `ag/round-eleven-manor-plot`) |
