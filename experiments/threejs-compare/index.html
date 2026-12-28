@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two houses, two ways</title>
+<meta name="claude:search" content="Live 3D street of an old Chinese town with a rich brick house, a poor clay house and three people walking around. A person switches between a version made entirely by three.js code and one loaded from Blender, turns the view, follows a walker, and changes day to evening. For comparing how the two ways look and run.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#15130f;color:#efe9dc;font:15px/1.4 Georgia,"Songti SC",serif;overflow:hidden}canvas{display:block;position:fixed;inset:0;touch-action:none}[hidden]{display:none!important}
+nav{position:fixed;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:end;justify-content:space-between;pointer-events:none}nav div{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+button{font:inherit;color:inherit;background:rgba(20,17,13,.66);border:1px solid rgba(239,233,220,.25);border-radius:3px;padding:0 13px;min-height:44px;cursor:pointer}button:hover{border-color:rgba(239,233,220,.6)}button[aria-pressed=true]{background:#efe9dc;color:#1b1813}button:focus-visible{outline:2px solid #efe9dc;outline-offset:2px}
+#made{position:fixed;left:14px;top:12px;display:flex;gap:6px;flex-wrap:wrap}#count{position:fixed;left:16px;right:16px;top:58px;margin:8px 0;font-size:13px;text-shadow:0 1px 3px #000,0 0 8px #000}
+#wait,#ask{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#15130f}#ask{background:rgba(21,19,15,.88)}#ask p{max-width:32em}
+</style></head><body><div id="made" role="group" aria-label="Made with"><button data-made="code" aria-pressed="true">Made by three.js code</button><button data-made="blender">Made in Blender</button></div><p id="count"></p>
+<nav><div role="group" aria-label="Look at"><button data-view="both">Both houses</button><button data-view="street">Street</button><button data-view="rich">Rich house</button><button data-view="poor">Poor house</button><button data-view="roof">Roof</button><button id="near">Follow a person</button></div><div role="group" aria-label="Light"><button data-mood="day">Day</button><button data-mood="evening">Evening</button></div></nav>
+<div id="ask" hidden><div><p>The Blender version is about 60 MB and was made for a computer. A phone may close the page.</p><button id="yes">Load it anyway</button> <button id="no">Stay here</button></div></div>
+<div id="wait"><p id="say">Building the street</p></div><script src="page.bundle.js"></script></body></html>
