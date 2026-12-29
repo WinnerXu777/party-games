@@ -3,6 +3,7 @@
 import { three, camera, world, M, set, size, draw, lighter, ready, lampAt, still, phone, rich, pass, shade, work } from './look.js';
 import { make, choose, onlyFar, parts, facts, setReach, getReach } from './quarter.js';
 import { courtyardBridgeAt, hallStairAt, BASIN, TERRACE_Z } from './landmarks.js';
+import { toggleAudio, updateAudio } from './audio.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -168,6 +169,7 @@ function eye() {
   }
   const p = camera.position;
   choose(p.x, -p.z, p.y);
+  updateAudio(p.x, -p.z);
 }
 const show = () => draw(time, onlyFar);
 
@@ -213,6 +215,13 @@ if (rich) {
     pass.value = 1 - pass.value;
     b.textContent = `Pass 1+: ${pass.value ? 'on' : 'off'}`;
     b.setAttribute('aria-pressed', !!pass.value);
+  };
+}
+if ($('sound')) {
+  $('sound').onclick = () => {
+    const on = toggleAudio();
+    $('sound').textContent = `Sound: ${on ? 'on' : 'off'}`;
+    $('sound').setAttribute('aria-pressed', on);
   };
 }
 

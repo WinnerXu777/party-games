@@ -121,8 +121,8 @@ export const SKINS = {
     draw: 'stone', at: 'vAt / 1.6', deep: 0.0055,
     look: `
       vec2 g = W.xz;
-      float up = smoothstep(0.55, 0.85, N.y), side = 1.0 - up;
-      float m = pS(g / 9.5).r * 0.55 + pS(g / 3.1).g * 0.45;
+      float up = smoothstep(0.68, 0.90, N.y), side = 1.0 - up;
+      float m = pS(g / 9.5).r * 0.48 + pS(g / 3.1).g * 0.34 + pS(g / 1.05).b * 0.18;
       float d = W.y + 0.32;
       float reach = 0.34 + 0.18 * D.b + 0.08 * pS(vec2((W.x + W.z) / 1.8, 0.3)).b;
       float wetBasin = (1.0 - smoothstep(reach * 0.3, reach, d)) * step(W.y, 0.08) * step(abs(W.x), 6.6) * step(abs(W.z - 15.0), 3.2);
@@ -130,15 +130,23 @@ export const SKINS = {
       float inHall = (1.0 - smoothstep(-8.4, -7.2, W.z)) * step(abs(W.x), 12.2) * step(0.85, W.y);
       float inGallery = smoothstep(20.0, 21.0, abs(W.x)) * step(W.z, 22.0) * step(-7.0, W.z);
       float outdoors = clamp(1.0 - max(inHall, inGallery), 0.0, 1.0);
-      float puddleMask = up * outdoors * step(-0.15, W.y) * smoothstep(0.72, 0.98, m + 0.52 * (0.5 - D.g));
-      float dampRing = up * outdoors * step(-0.15, W.y) * smoothstep(0.46, 0.80, m + 0.42 * (0.5 - D.g));
-      float wet = clamp(max(wetBasin, max(dampRing * 0.68, puddleMask)), 0.0, 1.0);
-      diffuseColor.rgb *= T * mix(1.06, 0.56, wet);
-      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.58, 0.76, 0.40), slime * 0.75);
-      float worn = up * smoothstep(2.4, 0.5, abs(W.x));
-      pR = mix(D.r, D.r * 0.72, worn);
-      pR = mix(pR, 0.16 + 0.20 * (1.0 - D.g), dampRing * 0.82);
-      pR = mix(pR, 0.06, puddleMask * 0.94);
+      // Strictly keep rain puddles on ground courtyard flagstones (never on raised bridge railings, balustrades, or lotus posts!)
+      float onGround = step(-0.12, W.y) * (1.0 - smoothstep(0.06, 0.14, W.y));
+      float seamDip = 0.62 * (0.5 - D.g) + 0.18 * pS(g / 0.55).a;
+      float puddleMask = up * outdoors * onGround * smoothstep(0.68, 0.90, m + seamDip);
+      float dampRing = up * outdoors * onGround * smoothstep(0.42, 0.72, m + seamDip * 0.85);
+      // Subtle dark rainwater runoff grime on vertical stone balustrade/bridge faces below coping ledges
+      float grime = side * step(0.12, W.y) * smoothstep(0.38, 0.88, D.b * 0.55 + 0.45 * pS(vec2((W.x + W.z) * 1.9, W.y * 0.55)).g);
+      float wet = clamp(max(wetBasin, max(dampRing * 0.76, puddleMask)), 0.0, 1.0);
+      diffuseColor.rgb *= T * mix(1.04, 0.50, wet);
+      diffuseColor.rgb *= 1.0 - grime * 0.16;
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.56, 0.74, 0.38), slime * 0.78);
+      float worn = up * onGround * smoothstep(2.4, 0.5, abs(W.x));
+      // Raised carved granite rails/posts stay genuinely dry & tactile (high roughness)
+      float dryBase = mix(max(D.r, 0.80), D.r, onGround);
+      pR = mix(dryBase, dryBase * 0.78, worn);
+      pR = mix(pR, 0.22 + 0.22 * (1.0 - D.g), dampRing * 0.84);
+      pR = mix(pR, 0.055, puddleMask * 0.95);
     `
   },
   redwood: {
@@ -159,11 +167,11 @@ export const SKINS = {
   templeWall: {
     draw: 'plaster', at: 'vAt / 2.2', deep: 0.0038,
     look: `
-      float foot = exp(-max(0.0, vAt.y - 0.25) / 0.52) * (0.65 + 0.75 * D.b);
+      float foot = exp(-max(0.0, vAt.y - 0.25) / 0.62) * (0.72 + 0.75 * D.b);
       float off = smoothstep(-px, px + 0.03, hole);
       diffuseColor.rgb *= mix(T, vec3(1.0), off);
-      diffuseColor.rgb *= 1.0 - clamp(foot, 0.0, 1.0) * vec3(0.28, 0.30, 0.36);
-      pR = mix(D.r, 0.54, clamp(foot * 0.78, 0.0, 0.72));
+      diffuseColor.rgb *= 1.0 - clamp(foot, 0.0, 1.0) * vec3(0.32, 0.34, 0.40);
+      pR = mix(D.r, 0.56, clamp(foot * 0.78, 0.0, 0.72));
       pR = mix(pR, 0.96, off);
     `,
     rise: 'float t = pS(p / 8.8 + 0.13).r * 0.55 + pS(p / 2.56 + 0.4).g * 0.42 + pS(p / 0.72).b * 0.22 + pS(p / 0.19).a * 0.09 + exp(-max(0.0, p.y - 0.3) / 0.65) * 1.35 + BARE - 1.42; return -0.003 * smoothstep(-0.4, -0.2, t) - 0.009 * smoothstep(-0.08, 0.12, t);'

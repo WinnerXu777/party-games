@@ -186,25 +186,25 @@ const cypressTex = (() => {
   let q = 307;
   const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
 
-  // Rich high-contrast feathery Chinese cypress scale-needle frond (古柏细鳞叶云片)
+  // Fine feathered Chinese cypress scale-needle frond (古柏细鳞叶云片) with deep pine shadow core & sunlit olive tips
   const drawNeedleTuft = (x, y, ang, len, sun) => {
-    const steps = 9;
+    const steps = 12;
     for (let i = 0; i < steps; i++) {
       const f = i / steps;
       const px = x + Math.cos(ang) * len * f, py = y + Math.sin(ang) * len * f;
-      const nlBase = (1 - f * 0.54) * len * 0.44;
-      for (const side of [-1, -0.45, 0.45, 1]) {
-        const na = ang + side * (0.36 + r() * 0.28);
-        const nl = nlBase * (0.68 + r() * 0.52);
-        // Strong botanical contrast: deep shadowed pine inner core -> rich olive-emerald sunlit tips
-        const core = 0.48 + 0.55 * sun + 0.42 * f;
-        const jitter = 0.78 + r() * 0.44;
+      const nlBase = (1 - f * 0.58) * len * 0.38;
+      for (const side of [-1, -0.52, 0.52, 1]) {
+        const na = ang + side * (0.28 + r() * 0.24);
+        const nl = nlBase * (0.64 + r() * 0.56);
+        const core = 0.34 + 0.58 * sun + 0.44 * f;
+        const jitter = 0.72 + r() * 0.52;
         const k = core * jitter;
-        const R = Math.min(110, Math.round(30 * k + 18 * f * sun));
-        const G = Math.min(148, Math.round(58 * k + 28 * f * sun));
-        const B = Math.min(64, Math.round(20 * k + 8 * f * sun));
+        const warmTip = f * sun * (0.6 + 0.6 * r());
+        const R = Math.min(118, Math.round(24 * k + 26 * warmTip));
+        const G = Math.min(142, Math.round(48 * k + 34 * warmTip));
+        const B = Math.min(58, Math.round(20 * k + 6 * warmTip));
         ctx.strokeStyle = `rgb(${R},${G},${B})`;
-        ctx.lineWidth = Math.max(1.1, 2.1 - f * 0.85);
+        ctx.lineWidth = Math.max(0.85, 1.55 - f * 0.65);
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(px, py);
@@ -214,37 +214,37 @@ const cypressTex = (() => {
     }
   };
 
-  const drawFanlet = (x, y, ang, len, depth, sun = 0.45) => {
+  const drawFanlet = (x, y, ang, len, depth, sun = 0.40) => {
     const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
     if (depth === 0) {
       drawNeedleTuft(x, y, ang, len, sun);
       return;
     }
-    ctx.strokeStyle = depth === 2 ? '#452e1d' : '#2f3a1c';
-    ctx.lineWidth = depth === 2 ? 4.4 : 2.1;
+    ctx.strokeStyle = depth === 2 ? '#3d2a1c' : '#263118';
+    ctx.lineWidth = depth === 2 ? 3.8 : 1.7;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x2, y2);
     ctx.stroke();
 
-    const branches = depth === 2 ? 12 : 7;
+    const branches = depth === 2 ? 15 : 8;
     for (let i = 1; i <= branches; i++) {
-      const f = i / (branches + 0.25);
+      const f = i / (branches + 0.2);
       const bx = x + (x2 - x) * f, by = y + (y2 - y) * f;
-      const env = Math.sin(Math.pow(f, 0.70) * Math.PI * 0.94);
-      const subLen = len * (depth === 2 ? 0.34 : 0.45) * (0.48 + 0.62 * env) * (0.80 + r() * 0.36);
+      const env = Math.sin(Math.pow(f, 0.72) * Math.PI * 0.94);
+      const subLen = len * (depth === 2 ? 0.31 : 0.42) * (0.44 + 0.64 * env) * (0.78 + r() * 0.38);
       for (const s of [-1, 1]) {
-        const subA = ang + s * (0.46 + (1 - f) * 0.28 + (r() - 0.5) * 0.18);
-        drawFanlet(bx, by, subA, subLen, depth - 1, Math.min(1, sun * 0.55 + f * 0.62));
+        const subA = ang + s * (0.40 + (1 - f) * 0.26 + (r() - 0.5) * 0.16);
+        drawFanlet(bx, by, subA, subLen, depth - 1, Math.min(1, sun * 0.52 + f * 0.64));
       }
     }
-    drawFanlet(x2, y2, ang + (r() - 0.5) * 0.14, len * 0.30, depth - 1, Math.min(1, sun + 0.38));
+    drawFanlet(x2, y2, ang + (r() - 0.5) * 0.14, len * 0.28, depth - 1, Math.min(1, sun + 0.40));
   };
 
-  drawFanlet(N * 0.5, N * 0.97, -Math.PI / 2 + 0.02, N * 0.80, 2, 0.30);
-  drawFanlet(N * 0.5, N * 0.82, -Math.PI / 2 - 0.58, N * 0.40, 1, 0.26);
-  drawFanlet(N * 0.5, N * 0.80, -Math.PI / 2 + 0.56, N * 0.40, 1, 0.26);
+  drawFanlet(N * 0.5, N * 0.97, -Math.PI / 2 + 0.02, N * 0.80, 2, 0.26);
+  drawFanlet(N * 0.5, N * 0.82, -Math.PI / 2 - 0.55, N * 0.38, 1, 0.22);
+  drawFanlet(N * 0.5, N * 0.80, -Math.PI / 2 + 0.54, N * 0.38, 1, 0.22);
   dilateAlphaRGB(ctx, N, N, 5);
 
   const t = new THREE.CanvasTexture(cv);
@@ -386,23 +386,262 @@ const aoTex = (() => {
   return t;
 })();
 
+// ---- Procedural high-craft temple plaques (匾额), couplets (楹联), Qing beam painting (彩画), stele inscriptions & lotus petals
+function makeCalligraphyMat(text, { w = 1024, h = 384, vertical = false, border = true } = {}) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  let q = text.charCodeAt(0) * 97 + w;
+  const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
+
+  // Aged dark lacquered timber base with subtle wood grain & weathering patina
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#120e0b');
+  bg.addColorStop(0.5, '#1b1410');
+  bg.addColorStop(1, '#140f0c');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 180; i++) {
+    ctx.strokeStyle = `rgba(${28 + Math.floor(r() * 20)},${20 + Math.floor(r() * 14)},${14 + Math.floor(r() * 10)},${0.10 + r() * 0.14})`;
+    ctx.lineWidth = 1 + r() * 2.5;
+    ctx.beginPath();
+    if (vertical) { const x = r() * w; ctx.moveTo(x, 0); ctx.lineTo(x + (r() - 0.5) * 6, h); }
+    else { const y = r() * h; ctx.moveTo(0, y); ctx.lineTo(w, y + (r() - 0.5) * 6); }
+    ctx.stroke();
+  }
+
+  // Ornate antique-gold double border + corner key-fret (回纹)
+  if (border) {
+    const pad = Math.round(Math.min(w, h) * 0.075);
+    ctx.strokeStyle = 'rgba(196,154,74,0.82)';
+    ctx.lineWidth = Math.max(3, Math.round(Math.min(w, h) * 0.016));
+    ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+    ctx.strokeStyle = 'rgba(164,126,56,0.52)';
+    ctx.lineWidth = Math.max(2, Math.round(Math.min(w, h) * 0.008));
+    ctx.strokeRect(pad + 10, pad + 10, w - (pad + 10) * 2, h - (pad + 10) * 2);
+    const cs = Math.round(Math.min(w, h) * 0.085);
+    for (const [cx, cy, sx, sy] of [[pad + 10, pad + 10, 1, 1], [w - pad - 10, pad + 10, -1, 1], [pad + 10, h - pad - 10, 1, -1], [w - pad - 10, h - pad - 10, -1, -1]]) {
+      ctx.strokeStyle = 'rgba(196,154,74,0.72)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + sy * cs); ctx.lineTo(cx + sx * cs, cy + sy * cs); ctx.lineTo(cx + sx * cs, cy);
+      ctx.stroke();
+    }
+  }
+
+  // Carved gilded traditional calligraphy with subtle bevel emboss & aged gold leaf variation
+  const chars = [...text];
+  const fontFam = '"Kaiti SC","STKaiti","Songti SC","Noto Serif CJK SC","AR PL UKai CN","SimSun",Georgia,serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (vertical) {
+    const fs = Math.round(Math.min(w * 0.56, (h * 0.84) / chars.length));
+    ctx.font = `600 ${fs}px ${fontFam}`;
+    chars.forEach((ch, i) => {
+      const y = h * (0.095 + (i + 0.5) * 0.81 / chars.length);
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillText(ch, w * 0.5 + 2.5, y + 3.5);
+      const gg = ctx.createLinearGradient(0, y - fs * 0.45, 0, y + fs * 0.45);
+      gg.addColorStop(0, '#e2bf72'); gg.addColorStop(0.5, '#c89b44'); gg.addColorStop(1, '#9f7730');
+      ctx.fillStyle = gg;
+      ctx.fillText(ch, w * 0.5, y);
+    });
+  } else {
+    const fs = Math.round(Math.min(h * 0.54, (w * 0.78) / chars.length));
+    ctx.font = `700 ${fs}px ${fontFam}`;
+    chars.forEach((ch, i) => {
+      const x = w * (0.14 + (i + 0.5) * 0.72 / chars.length);
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillText(ch, x + 4, h * 0.53 + 5);
+      const gg = ctx.createLinearGradient(x, h * 0.22, x, h * 0.80);
+      gg.addColorStop(0, '#ebd08a'); gg.addColorStop(0.45, '#cfa24a'); gg.addColorStop(1, '#9c732c');
+      ctx.fillStyle = gg;
+      ctx.fillText(ch, x, h * 0.52);
+    });
+  }
+
+  // Subtle weathered dust & age softening across the whole lacquer face
+  for (let i = 0; i < 65; i++) {
+    ctx.fillStyle = `rgba(38,32,26,${0.03 + r() * 0.06})`;
+    ctx.beginPath();
+    ctx.arc(r() * w, r() * h, 6 + r() * 26, 0, 6.283);
+    ctx.fill();
+  }
+
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false;
+  t.anisotropy = wide;
+  t.needsUpdate = true;
+  return plain({ map: t, roughness: 0.44, metalness: 0.28 });
+}
+
+const caihuaTex = (() => {
+  // Weathered Ming/Qing Suzhou temple beam frieze (彩画: aged indigo-blue, malachite-green, muted vermilion & antique gold)
+  const W = 512, H = 128, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#243448';
+  ctx.fillRect(0, 0, W, H);
+  // Top & bottom vermilion/gold framing bands
+  ctx.fillStyle = '#5e241c'; ctx.fillRect(0, 0, W, 14); ctx.fillRect(0, H - 14, W, 14);
+  ctx.fillStyle = '#b48d46'; ctx.fillRect(0, 14, W, 4); ctx.fillRect(0, H - 18, W, 4);
+  // Alternating malachite-green & mineral-indigo Suzhou cartouche panels (苏式彩画包袱)
+  for (let i = 0; i < 2; i++) {
+    const x0 = i * 256;
+    ctx.fillStyle = '#274d3f';
+    ctx.fillRect(x0 + 18, 22, 220, H - 44);
+    ctx.strokeStyle = '#c59d4e'; ctx.lineWidth = 3;
+    ctx.strokeRect(x0 + 22, 26, 212, H - 52);
+    // Central oval cloud medallion
+    ctx.fillStyle = '#1f2e42';
+    ctx.beginPath(); ctx.ellipse(x0 + 128, H / 2, 64, 30, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#caa252'; ctx.lineWidth = 2.4; ctx.stroke();
+    // Subtle gold cloud-scroll motifs inside medallion
+    ctx.strokeStyle = 'rgba(210,174,98,0.72)'; ctx.lineWidth = 2.0;
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(x0 + 128 + sx * 24, H / 2, 13, 0.3, Math.PI * 1.45);
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(x0 + 128, H / 2, 9, 0, 6.283); ctx.stroke();
+    // Corner lotus scrolls
+    for (const sx of [x0 + 44, x0 + 212]) {
+      ctx.fillStyle = 'rgba(150,52,38,0.75)';
+      ctx.beginPath(); ctx.arc(sx, H / 2, 11, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = 'rgba(202,162,82,0.72)'; ctx.lineWidth = 1.8; ctx.stroke();
+    }
+  }
+  // Age & smoke patina darkening so beams harmonize naturally with the 1910 weathered wood
+  let q = 811;
+  const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
+  for (let i = 0; i < 160; i++) {
+    ctx.fillStyle = `rgba(26,22,18,${0.06 + r() * 0.14})`;
+    ctx.fillRect(r() * W, r() * H, 4 + r() * 24, 2 + r() * 14);
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false;
+  t.anisotropy = wide;
+  t.needsUpdate = true;
+  return t;
+})();
+
+const steleFaceTex = (() => {
+  // Weathered granite stele inscription tablet with engraved classical columns & subtle moss/lichen
+  const W = 512, H = 1024, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  let q = 613;
+  const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#a39c8e'); g.addColorStop(0.6, '#968f82'); g.addColorStop(1, '#7a7569');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  // Subtle stone grain speckle
+  for (let i = 0; i < 1400; i++) {
+    const v = 90 + Math.floor(r() * 85);
+    ctx.fillStyle = `rgba(${v},${v - 3},${v - 8},0.18)`;
+    ctx.fillRect(r() * W, r() * H, 2 + r() * 6, 2 + r() * 6);
+  }
+  // Carved recessed inner border line
+  ctx.strokeStyle = 'rgba(48,44,38,0.62)'; ctx.lineWidth = 4;
+  ctx.strokeRect(26, 26, W - 52, H - 52);
+  ctx.strokeStyle = 'rgba(210,202,188,0.35)'; ctx.lineWidth = 2;
+  ctx.strokeRect(30, 30, W - 60, H - 60);
+
+  // Engraved vertical classical stele calligraphy columns
+  const cols = [
+    '重修城隍庙碑记',
+    '盖闻城隍之神司一邑之阴骘',
+    '护民生于未萌察善恶于无形',
+    '本邑古庙建自前明历岁既久',
+    '栋宇倾颓丹青剥落乡绅父老',
+    '咸思鼎新乃鸠工庀材重修大殿',
+    '并建钟鼓二楼放生石池以昭诚敬',
+    '工竣勒石用垂久远是为记'
+  ];
+  ctx.font = '500 26px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  cols.forEach((line, ci) => {
+    const x = W - 68 - ci * 52;
+    const isTitle = ci === 0;
+    const chars = [...line];
+    chars.forEach((ch, ri) => {
+      const y = (isTitle ? 95 : 88) + ri * (isTitle ? 54 : 50);
+      if (y > H - 70) return;
+      const wear = 0.35 + 0.55 * r();
+      ctx.fillStyle = `rgba(38,35,30,${wear.toFixed(2)})`;
+      ctx.fillText(ch, x, y);
+      ctx.fillStyle = `rgba(212,205,192,${(wear * 0.35).toFixed(2)})`;
+      ctx.fillText(ch, x + 1.2, y + 1.2);
+    });
+  });
+  // Weathering rain streaks & subtle olive-grey lichen patches near base & edges
+  for (let i = 0; i < 48; i++) {
+    const lx = r() * W, ly = H * 0.45 + r() * H * 0.55;
+    ctx.fillStyle = `rgba(${78 + Math.floor(r() * 25)},${88 + Math.floor(r() * 25)},${62 + Math.floor(r() * 18)},${0.08 + r() * 0.14})`;
+    ctx.beginPath(); ctx.arc(lx, ly, 10 + r() * 34, 0, 6.283); ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false;
+  t.anisotropy = wide;
+  t.needsUpdate = true;
+  return t;
+})();
+
+const lotusFlowerTex = (() => {
+  const W = 128, H = 256, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#d86684');
+  g.addColorStop(0.28, '#ec9ab0');
+  g.addColorStop(0.68, '#f7d8df');
+  g.addColorStop(1, '#f4ebd4');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(205,98,128,0.22)';
+  ctx.lineWidth = 1.4;
+  for (let i = -4; i <= 4; i++) {
+    ctx.beginPath(); ctx.moveTo(W / 2, H);
+    ctx.quadraticCurveTo(W / 2 + i * 16, H * 0.45, W / 2 + i * 9, 8);
+    ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false;
+  t.anisotropy = wide;
+  t.needsUpdate = true;
+  return t;
+})();
+
 const sunDir = { value: new THREE.Vector3(-0.4, 0.7, 0.5).normalize() };
-const foliage = (tex, { rough = 0.94, env = 0.14, spec = 0.10, wind = 0.016, cut = 0.34, sss = 0.28 } = {}) => {
+const foliage = (tex, { rough = 0.94, env = 0.14, spec = 0.10, wind = 0.016, cut = 0.34, sss = 0.34 } = {}) => {
   const m = part(new THREE.MeshPhysicalMaterial({
     map: tex, alphaTest: cut, roughness: rough, metalness: 0, specularIntensity: spec, envMapIntensity: env, ...both
   }), {
     wind,
-    head: 'uniform vec3 uSunDir;',
+    head: `${NOISE} uniform vec3 uSunDir;`,
     colour: `{
+      vec3 Wf = ((vec4(-vViewPosition, 1.0) - viewMatrix[3]) * viewMatrix).xyz;
       vec3 vDir = normalize(-vViewPosition);
       vec3 sDir = normalize((viewMatrix * vec4(uSunDir, 0.0)).xyz);
-      float trans = pow(clamp(dot(vDir, -sDir), 0.0, 1.0), 2.8) * ${sss.toFixed(2)};
-      diffuseColor.rgb *= (0.86 + 0.24 * (1.0 - vAt.y));
-      diffuseColor.rgb += diffuseColor.rgb * vec3(1.15, 1.25, 0.45) * trans;
+      // Subtle 3D world-space botanical hue/value variation so canopies never look uniform green
+      vec4 fv = sp(Wf.xz * 0.32 + vec2(Wf.y * 0.19, -Wf.y * 0.14));
+      float trans = pow(clamp(dot(vDir, -sDir), 0.0, 1.0), 2.2) * ${sss.toFixed(2)};
+      float sunTop = clamp(dot(normalize(vNormal), sDir) * 0.5 + 0.5, 0.0, 1.0);
+      diffuseColor.rgb *= (0.82 + 0.28 * (1.0 - vAt.y));
+      diffuseColor.rgb *= vec3(1.0 + 0.09 * fv.r, 1.0 + 0.06 * fv.g, 1.0 - 0.08 * fv.r);
+      diffuseColor.rgb += diffuseColor.rgb * vec3(1.22, 1.28, 0.42) * (trans + 0.10 * sunTop * (1.0 - vAt.y));
     }`
   });
   const was = m.onBeforeCompile;
-  m.onBeforeCompile = s => { was(s); s.uniforms.uSunDir = sunDir; };
+  m.onBeforeCompile = s => { was(s); s.uniforms.uSunDir = sunDir; s.uniforms.spots = { value: spots }; };
   return m;
 };
 
@@ -432,18 +671,26 @@ export const M = {
   bronze: scan('stone', { skin: 'bronze', bump: 0.65, rough: 0.46, metal: 0.72 }),
   iron: plain({ color: 0x2c2723, roughness: 0.52, metalness: 0.65 }),
   dark: plain({ color: 0x070504, roughness: 1 }),
+  ash: plain({ color: 0xc2bdb2, roughness: 0.98, metalness: 0 }),
   paper: plain({ color: 0xa28e6c, emissive: 0xff9a48, emissiveIntensity: 0 }),
   lamp: plain({ color: 0xc4aa7a, emissive: 0xff9440, emissiveIntensity: 0 }),
   glow: plain({ color: 0xd8c8a8, emissive: 0xff9442, emissiveIntensity: 0.25, roughness: 0.78 }, { glow: true, colour: '{ float r = fract(vAt.x * 11.0); diffuseColor.rgb *= 0.82 + 0.25 * smoothstep(0.0, 0.2, r) * smoothstep(1.0, 0.8, r); }' }),
   ember: plain({ color: 0x601208, emissive: 0xff2a06, emissiveIntensity: 3.5, roughness: 0.6 }, { glow: true }),
   grass: plain({ color: 0xffffff, roughness: 0.84, envMapIntensity: 0.28, ...both }, { wind: 0.055 }),
   leaf: plain({ color: 0xffffff, roughness: 0.78, envMapIntensity: 0.28, ...both }, { wind: 0.04 }),
-  cypress: foliage(cypressTex, { rough: 0.96, env: 0.12, spec: 0.08, wind: 0.014, cut: 0.34, sss: 0.26 }),
-  bamboo: foliage(bambooTex, { rough: 0.86, env: 0.18, spec: 0.14, wind: 0.025, cut: 0.34, sss: 0.36 }),
+  cypress: foliage(cypressTex, { rough: 0.96, env: 0.12, spec: 0.08, wind: 0.016, cut: 0.32, sss: 0.36 }),
+  bamboo: foliage(bambooTex, { rough: 0.86, env: 0.18, spec: 0.14, wind: 0.028, cut: 0.34, sss: 0.42 }),
   bambooCulm: plain({ color: 0xffffff, roughness: 0.42 }),
   lotus: plain({ map: lotusTex, roughness: 0.62, envMapIntensity: 0.35, ...both }),
+  lotusFlower: plain({ map: lotusFlowerTex, roughness: 0.56, envMapIntensity: 0.25, ...both }, { wind: 0.012 }),
+  plaqueHall: makeCalligraphyMat('城隍大殿', { w: 1024, h: 384 }),
+  plaqueGate: makeCalligraphyMat('城隍庙', { w: 768, h: 320 }),
+  coupletR: makeCalligraphyMat('做个好人心正身安魂梦稳', { w: 256, h: 1024, vertical: true }),
+  coupletL: makeCalligraphyMat('行些善事天知地鉴鬼神钦', { w: 256, h: 1024, vertical: true }),
+  caihua: plain({ map: caihuaTex, roughness: 0.78, metalness: 0.06 }),
+  steleFace: plain({ map: steleFaceTex, roughness: 0.90, metalness: 0 }),
   ao: aoMat,
-  cloth: plain({ color: 0xffffff, roughness: 0.94, ...both }, { wind: 0.016, colour: weave(260, 0.8) }),
+  cloth: plain({ color: 0xffffff, roughness: 0.94, ...both }, { wind: 0.024, colour: weave(260, 0.8) }),
   pot: plain({ color: 0xffffff, roughness: 0.5 }, { colour: 'diffuseColor.rgb *= vTint.rgb * 0.9;' }),
   straw: plain({ color: 0x957f58, ...both }, { colour: weave(55, 0.45) }),
   mat: plain({ color: 0x6f624c, ...both }, { colour: weave(22, 0.4) }),
@@ -591,27 +838,27 @@ scene.add(sun, sun.target);
 
 const MOODS = {
   day: {
-    sky: 'day', from: [-28, -32, 42], sun: 0xfff0d8, power: 4.4, air: 1.0, exposure: 1.10,
-    fog: [0xb4bfc6, 0.0044], glow: 0.35, ember: 2.2, lamp: 0, paper: 0, lamps: 0.5,
-    turn: 1.15, street: 1.45, back: 0.85, bloom: 0.055, murk: [0.045, 0.058, 0.042],
-    smoke: [0xe6e0d4, 0.22], dust: [0xfff2d8, 0.20], nightTint: 0
+    sky: 'day', from: [-28, -32, 42], sun: 0xffe8c4, power: 4.5, air: 0.96, exposure: 1.10,
+    fog: [0xb9c7d2, 0.0046], glow: 0.35, ember: 2.6, lamp: 0, paper: 0, lamps: 0.5,
+    turn: 1.15, street: 1.40, back: 0.88, bloom: 0.055, murk: [0.032, 0.056, 0.044],
+    smoke: [0xe6e0d4, 0.22], dust: [0xfff2d8, 0.22], nightTint: 0
   },
   evening: {
     sky: 'evening', from: [-48, -16, 16], sun: 0xff9f60, power: 2.4, air: 0.72, exposure: 1.04,
-    fog: [0x7e7072, 0.0085], glow: 3.4, ember: 4.5, lamp: 2.0, paper: 0.14, lamps: 7.2,
-    turn: -0.9, street: 1.3, back: 0.72, bloom: 0.15, murk: [0.022, 0.026, 0.024],
+    fog: [0x7e7072, 0.0085], glow: 3.4, ember: 4.8, lamp: 2.0, paper: 0.14, lamps: 7.2,
+    turn: -0.9, street: 1.3, back: 0.72, bloom: 0.15, murk: [0.020, 0.028, 0.026],
     smoke: [0xdcc2aa, 0.26], dust: [0xffcfa0, 0.26], nightTint: 0
   },
   night: {
     sky: 'evening', from: [26, -34, 34], sun: 0x7ba4dc, power: 1.15, air: 0.24, exposure: 0.94,
-    fog: [0x121926, 0.0155], glow: 4.2, ember: 7.5, lamp: 1.8, paper: 0.08, lamps: 8.5,
+    fog: [0x121926, 0.0155], glow: 4.2, ember: 7.8, lamp: 1.8, paper: 0.08, lamps: 8.5,
     turn: 2.2, street: 0.42, back: 0.10, bloom: 0.24, murk: [0.008, 0.014, 0.020],
     smoke: [0x8aa4c2, 0.30], dust: [0x90b2d6, 0.15], nightTint: 1
   }
 };
 if (rich) {
-  Object.assign(MOODS.day, { power: 6.2, exposure: 1.04, inside: 2.1, fog: [0xb4c0c8, 0.0028], back: 0.95, air: 1.0, street: 1.05, gain: 1.6, rays: 0.00055, bloom: 0.06 });
-  Object.assign(MOODS.evening, { sun: 0xffb278, power: 3.2, inside: 1.35, exposure: 1.04, back: 0.42, air: 0.42, street: 1.0, gain: 0.9, fog: [0x4c4856, 0.0062], glow: 1.8, lamp: 1.6, lamps: 8.5, rays: 0.0040, bloom: 0.13 });
+  Object.assign(MOODS.day, { sun: 0xffe8c2, power: 6.4, exposure: 1.05, inside: 2.1, fog: [0xb9c7d2, 0.0036], back: 0.96, air: 0.96, street: 1.02, gain: 1.65, rays: 0.00062, bloom: 0.062 });
+  Object.assign(MOODS.evening, { sun: 0xffb278, power: 3.2, inside: 1.35, exposure: 1.04, back: 0.42, air: 0.42, street: 1.0, gain: 0.9, fog: [0x4c4856, 0.0064], glow: 1.8, lamp: 1.6, lamps: 8.5, rays: 0.0040, bloom: 0.13 });
   Object.assign(MOODS.night, { sun: 0x82ace4, power: 1.35, inside: 1.35, exposure: 0.96, back: 0.07, air: 0.18, street: 0.36, gain: 0.55, fog: [0x0f1622, 0.0135], glow: 2.8, ember: 8.5, lamps: 9.0, rays: 0.0032, bloom: 0.24 });
 }
 
@@ -681,6 +928,9 @@ export async function set(name) {
     l.intensity = l.baseIntensity;
   }
   water.material.uniforms.murk.value.set(...m.murk);
+  water.material.uniforms.uSunCol.value.set(m.sun);
+  water.material.uniforms.uSunPow.value = name === 'night' ? 0.25 : name === 'evening' ? 0.65 : 1.0;
+  koiGroup.children.forEach(k => { k.material.uniforms.uDim.value = name === 'night' ? 0.28 : name === 'evening' ? 0.68 : 1.0; });
   gradePass.uniforms.uNight.value = m.nightTint;
   shade();
   // Capture street-level IBL bounce from center of the courtyard
@@ -688,10 +938,12 @@ export async function set(name) {
   const tm = three.toneMapping;
   three.toneMapping = THREE.NoToneMapping;
   water.visible = false;
+  koiGroup.visible = false;
   burnerSmoke.visible = false;
   altarSmoke.visible = false;
   eye.update(three, scene);
   water.visible = true;
+  koiGroup.visible = true;
   burnerSmoke.visible = true;
   altarSmoke.visible = true;
   three.toneMapping = tm;
@@ -703,7 +955,7 @@ export async function set(name) {
 }
 export const shade = () => { three.shadowMap.needsUpdate = true; };
 
-// ---- planar reflection water in the courtyard ritual basin (放生池)
+// ---- planar reflection water in the courtyard ritual basin (放生池) with shallow-to-deep absorption & sun sparkles
 const pond = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 });
 const below = new THREE.PerspectiveCamera();
 const cut = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1000);
@@ -717,20 +969,36 @@ export const water = new THREE.Mesh(
     uniforms: {
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
       tMirror: { value: pond.texture }, at: { value: new THREE.Matrix4() },
-      uTime: time, spots: { value: spots }, murk: { value: new THREE.Color() }
+      uTime: time, spots: { value: spots }, murk: { value: new THREE.Color() },
+      uSunDir: sunDir, uSunCol: { value: new THREE.Color(0xffe8c4) }, uSunPow: { value: 1.0 },
+      uBasin: { value: new THREE.Vector4(BASIN.x0, BASIN.x1, -BASIN.y1, -BASIN.y0) }
     },
     fog: true,
     vertexShader: 'uniform mat4 at; varying vec4 vM; varying vec3 vW; varying float vFogDepth; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vM = at * w; vec4 mv = viewMatrix * w; vFogDepth = -mv.z; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: `uniform sampler2D tMirror, spots; uniform float uTime; uniform vec3 murk, fogColor; uniform float fogDensity; varying vec4 vM; varying vec3 vW; varying float vFogDepth;
-      vec2 slope(vec2 p) { return (texture2D(spots, p / 2.6 + vec2(uTime * 0.009, uTime * 0.003)).rg + texture2D(spots, p / 1.1 - vec2(uTime * 0.015, -uTime * 0.008)).ba - 1.0) + 0.4 * (texture2D(spots, p / 0.42 + uTime * 0.02).rb - 0.5); }
+    fragmentShader: `uniform sampler2D tMirror, spots; uniform float uTime, uSunPow; uniform vec3 murk, uSunDir, uSunCol, fogColor; uniform float fogDensity; uniform vec4 uBasin; varying vec4 vM; varying vec3 vW; varying float vFogDepth;
+      vec2 slope(vec2 p) {
+        return (texture2D(spots, p / 2.4 + vec2(uTime * 0.011, uTime * 0.004)).rg
+          + texture2D(spots, p / 1.0 - vec2(uTime * 0.018, -uTime * 0.009)).ba - 1.0)
+          + 0.48 * (texture2D(spots, p / 0.36 + vec2(uTime * 0.026, -uTime * 0.014)).rb - 0.5);
+      }
       void main() {
         vec3 v = normalize(cameraPosition - vW); float d = length(cameraPosition - vW);
-        vec2 n = slope(vW.xz) * mix(0.055, 0.022, smoothstep(3.0, 26.0, d));
+        vec2 n = slope(vW.xz) * mix(0.062, 0.024, smoothstep(3.0, 26.0, d));
         vec3 N = normalize(vec3(n.x, 1.0, n.y));
-        float f = 0.04 + 0.96 * pow(1.0 - max(0.0, dot(N, v)), 4.0);
-        vec2 q = vM.xy / vM.w + n * vec2(0.32, 0.7) / (1.0 + d * 0.12);
+        float f = 0.05 + 0.95 * pow(1.0 - max(0.0, dot(N, v)), 4.2);
+        vec2 q = vM.xy / vM.w + n * vec2(0.30, 0.65) / (1.0 + d * 0.12);
         vec3 m = min(texture2D(tMirror, q).rgb, vec3(5.5));
-        vec3 c = mix(murk * (1.0 + 0.45 * (texture2D(spots, vW.xz / 4.5).r - 0.5)) * 1.55, m, clamp(f * 1.18 + 0.16, 0.0, 1.0));
+        // Shallow-to-deep basin color absorption: warmer mossy stone undertone near basin walls -> deeper jade-teal center
+        float edgeD = min(min(vW.x - uBasin.x, uBasin.y - vW.x), min(vW.z - uBasin.z, uBasin.w - vW.z));
+        float shallow = 1.0 - smoothstep(0.05, 0.95, edgeD);
+        float texVar = 1.0 + 0.42 * (texture2D(spots, vW.xz / 3.8).r - 0.5);
+        vec3 deepCol = murk * vec3(0.85, 1.15, 1.08) * texVar * 1.45;
+        vec3 shallowCol = murk * vec3(1.55, 1.65, 1.05) * texVar * 1.55;
+        vec3 bodyCol = mix(deepCol, shallowCol, shallow * 0.72);
+        // Subtle sun specular sparkle on animated micro-ripples
+        vec3 h = normalize(uSunDir + v);
+        float spec = pow(max(0.0, dot(N, h)), 140.0) * 1.35 * uSunPow;
+        vec3 c = mix(bodyCol, m, clamp(f * 1.24 + 0.18, 0.0, 1.0)) + uSunCol * spec;
         gl_FragColor = vec4(mix(c, fogColor, 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)), 1.0);
       }`
   })
@@ -738,6 +1006,71 @@ export const water = new THREE.Mesh(
 water.rotation.x = -Math.PI / 2;
 water.position.copy(world(0, bcy, WATER));
 scene.add(water);
+
+// ---- Animated Koi Fish (锦鲤) gliding calmly beneath the ritual basin surface
+const koiGroup = new THREE.Group();
+const koiSpecs = [
+  { cx: -3.55, cy: bcy - 0.15, rx: 1.35, ry: 1.15, speed: 0.24, ph: 0.4, len: 0.34, colA: 0xe64a1c, colB: 0xf4ece0 },
+  { cx: -3.85, cy: bcy + 0.25, rx: 1.15, ry: 0.92, speed: -0.20, ph: 2.6, len: 0.29, colA: 0xf08c1e, colB: 0xd93814 },
+  { cx: -3.15, cy: bcy + 0.05, rx: 0.95, ry: 1.05, speed: 0.18, ph: 4.4, len: 0.26, colA: 0xf2e8da, colB: 0xd83214 },
+  { cx: 3.55, cy: bcy + 0.10, rx: 1.32, ry: 1.12, speed: -0.22, ph: 1.1, len: 0.33, colA: 0xe8501c, colB: 0xf4e8d8 },
+  { cx: 3.90, cy: bcy - 0.22, rx: 1.05, ry: 0.96, speed: 0.19, ph: 3.7, len: 0.28, colA: 0xf2a024, colB: 0xe04a18 },
+  { cx: 3.18, cy: bcy + 0.30, rx: 0.92, ry: 0.88, speed: 0.25, ph: 5.2, len: 0.25, colA: 0xf5efe2, colB: 0xd43818 }
+];
+const koiGeom = (() => {
+  // Sculpted streamlined fish body + forked tail silhouette along local -Z (head at +0.5, tail at -0.5)
+  const g = new THREE.PlaneGeometry(0.11, 1.0, 4, 14);
+  g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const z = p.getZ(i); // -0.5 (tail) to +0.5 (nose)
+    const u = z + 0.5;   // 0 at tail, 1 at nose
+    let w = 0.08;
+    if (u < 0.24) w = 0.18 + 0.72 * (1 - u / 0.24);        // flared tail fin
+    else if (u < 0.78) w = 0.22 + 0.92 * Math.sin((u - 0.24) / 0.54 * Math.PI * 0.85); // rounded body
+    else w = 0.86 * Math.sqrt(Math.max(0.01, 1 - Math.pow((u - 0.78) / 0.22, 2)));     // tapered nose
+    p.setX(i, p.getX(i) * w);
+  }
+  p.needsUpdate = true;
+  return g;
+})();
+for (const sp of koiSpecs) {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: {
+      uTime: time, uPhase: { value: sp.ph * 2.1 }, uDim: { value: 1.0 },
+      uColA: { value: new THREE.Color(sp.colA) }, uColB: { value: new THREE.Color(sp.colB) }
+    },
+    vertexShader: `
+      uniform float uTime, uPhase; varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec3 p = position;
+        float tail = smoothstep(0.35, -0.5, p.z);
+        p.x += sin(uTime * 6.2 + uPhase - p.z * 7.5) * 0.048 * tail;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 uColA, uColB; uniform float uDim, uPhase; varying vec2 vUv;
+      void main() {
+        float u = vUv.y;
+        float patchMask = smoothstep(0.42, 0.58, sin(u * 14.0 + uPhase) * 0.5 + 0.5);
+        vec3 col = mix(uColA, uColB, patchMask * 0.65);
+        // Subtle water depth attenuation + soft translucent edges so koi read naturally submerged
+        float body = smoothstep(0.0, 0.12, u) * smoothstep(1.0, 0.92, u);
+        float edge = 1.0 - pow(abs(vUv.x - 0.5) * 2.0, 2.2);
+        float a = clamp(body * edge * 0.66, 0.0, 0.68);
+        if (a < 0.02) discard;
+        gl_FragColor = vec4(col * uDim * 0.82, a);
+      }`
+  });
+  const m = new THREE.Mesh(koiGeom, mat);
+  m.scale.set(sp.len * 1.15, 1, sp.len);
+  m.userData = sp;
+  m.renderOrder = 3;
+  koiGroup.add(m);
+}
+scene.add(koiGroup);
 
 export const state = { mirror: 1, frame: 0 };
 function reflect() {
@@ -753,6 +1086,7 @@ function reflect() {
   water.material.uniforms.at.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(below.projectionMatrix).multiply(below.matrixWorldInverse);
   const tm = three.toneMapping;
   water.visible = false;
+  koiGroup.visible = false;
   cut.constant = -WATER;
   three.toneMapping = THREE.NoToneMapping;
   three.setRenderTarget(pond);
@@ -764,6 +1098,7 @@ function reflect() {
   three.toneMapping = tm;
   cut.constant = 1000;
   water.visible = true;
+  koiGroup.visible = true;
 }
 
 const box = new THREE.Box3(
@@ -793,7 +1128,12 @@ composer.addPass(ao);
 
 const rays = rich ? new Air(camera, sun, () => ao.normalRenderTarget.depthTexture) : null;
 if (rays) composer.addPass(rays);
-export const work = () => bake(three, scene, water);
+export const work = () => {
+  koiGroup.visible = false;
+  const out = bake(three, scene, water);
+  koiGroup.visible = true;
+  return out;
+};
 
 const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.1, 0.6, 1.45);
 composer.addPass(bloom);
@@ -835,6 +1175,18 @@ addEventListener('resize', size);
 let used = 0;
 export function draw(t, far) {
   time.value = t;
+  // Animate swimming koi along calm figure-8 / elliptical pond loops
+  for (const m of koiGroup.children) {
+    const s = m.userData;
+    const a = t * s.speed + s.ph;
+    const px = s.cx + Math.cos(a) * s.rx;
+    const py = s.cy + Math.sin(a) * s.ry + 0.16 * Math.sin(a * 2.0);
+    const vx = -Math.sin(a) * s.rx * s.speed;
+    const vy = (Math.cos(a) * s.ry + 0.32 * Math.cos(a * 2.0)) * s.speed;
+    const wPos = world(px, py, WATER + 0.008);
+    m.position.copy(wPos);
+    m.rotation.y = Math.atan2(vx, -vy);
+  }
   // Subtle organic flicker on warm lanterns/candles in evening & night
   if (mood && mood !== 'day') {
     for (const l of lamps) {

@@ -180,6 +180,120 @@ export function contactAO(x, y, z, rx, ry = rx, strength = 0.45) {
   for (let i = 0; i < n; i++) m.face(mid, first + 1 + i, first + 2 + i);
 }
 
+/** Exact-UV quad helper for crisp procedural plaques, couplets, painted friezes, and carved stele faces. */
+export function quad(mat, p0, p1, p2, p3, n, { tint = 1, u0 = 0, v0 = 0, u1 = 1, v1 = 1, open = 1 } = {}) {
+  const m = mesh(mat), c = tint.length ? tint : [tint, tint, tint];
+  const k0 = m.point(p0, n, u0, v1, c, open);
+  const k1 = m.point(p1, n, u1, v1, c, open);
+  const k2 = m.point(p2, n, u1, v0, c, open);
+  const k3 = m.point(p3, n, u0, v0, c, open);
+  m.face(k0, k1, k2);
+  m.face(k0, k2, k3);
+}
+
+/** Sculpted Chiwen (鸱吻) dragon-tail ridge-end finial sitting at roof ridge ends. */
+export function chiwen(x, y, z, { dir = 1, scale = 1 } = {}) {
+  const s = scale;
+  within([x, y, z], { angle: dir > 0 ? 0 : Math.PI }, () => {
+    // Open-jaw dragon head clamping the ridge + swept curled tail crest
+    block('stone', [0, 0, 0.14 * s], [0.34 * s, 0.24 * s, 0.28 * s], { r: 0.03 * s, tint: [0.46, 0.44, 0.40], keep: true });
+    const pts = [
+      [-0.04 * s, 0, 0.22 * s],
+      [-0.14 * s, 0, 0.48 * s],
+      [-0.06 * s, 0, 0.74 * s],
+      [0.14 * s, 0, 0.84 * s],
+      [0.24 * s, 0, 0.68 * s]
+    ];
+    splineTube('stone', pts, t => s * (0.14 * (1 - 0.55 * t) + 0.03 * Math.sin(t * 9)), {
+      rows: 10, sides: 8, scale: 0.4, tint: [0.48, 0.45, 0.40]
+    });
+    if (fine) {
+      // Back fin crest
+      block('stone', [-0.20 * s, 0, 0.50 * s], [0.10 * s, 0.09 * s, 0.40 * s], { r: 0.02 * s, tint: [0.42, 0.40, 0.36] });
+    }
+  });
+}
+
+/** Miniature walking roof ridge beasts (脊兽 / 蹲兽) stepping up a concave hip roof corner ridge. */
+export function ridgeBeasts(a, b, { count = 5, scale = 1, sag = 0.24 } = {}) {
+  if (!fine) return;
+  const s = scale, n = count;
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  for (let i = 0; i < n; i++) {
+    const t = mix(0.05, 0.36, i / Math.max(1, n - 1));
+    const px = mix(a[0], b[0], t), py = mix(a[1], b[1], t);
+    const pz = mix(a[2], b[2], t) - sag * Math.sin(t * Math.PI) - 0.04 * s;
+    const h = (i === 0 ? 0.24 : 0.19 - i * 0.012) * s;
+    within([px, py, pz], { angle: ang }, () => {
+      block('stone', [0, 0, h * 0.40], [0.12 * s, 0.09 * s, h * 1.0], { r: 0.02 * s, tint: [0.46, 0.44, 0.40] });
+      tube('stone', [-0.02 * s, 0, h * 0.68], [0.05 * s, 0, h * 1.12], 0.045 * s, { r1: 0.022 * s, sides: 6, tint: [0.50, 0.47, 0.42] });
+    });
+  }
+}
+
+/** Hanging cast-bronze eave wind-bell (檐铃) suspended beneath upturned pavilion roof corners. */
+export function eaveBell(x, y, z, scale = 1) {
+  if (!fine) return;
+  const s = scale;
+  tube('iron', [x, y, z], [x, y, z - 0.18 * s], 0.008 * s, { sides: 5 });
+  tube('bronze', [x, y, z - 0.17 * s], [x, y, z - 0.36 * s], 0.045 * s, {
+    r1: 0.075 * s, sides: 10, rows: 3, tint: BRONZE_WARM,
+    bulge: t => s * (0.042 + 0.036 * t * t)
+  });
+  // Thin wind-catcher vane hanging below bell clapper
+  cloth(x - 0.025 * s, y, z - 0.36 * s, 0.05 * s, 0.16 * s, BRONZE_WARM, { folds: 1 });
+}
+
+/** Sculpted pink-and-ivory Nelumbo lotus flower & bud rising slightly above pond lotus pads. */
+export function lotusBloom(x, y, waterZ, seed = 1) {
+  if (!fine) return;
+  chance(seed, 97);
+  const h = U(0.14, 0.30);
+  const leanX = U(-0.04, 0.04), leanY = U(-0.04, 0.04);
+  const bx = x + leanX, by = y + leanY, bz = waterZ + h;
+  tube('bambooCulm', [x, y, waterZ - 0.25], [bx, by, bz], 0.009, { sides: 5, tint: [0.18, 0.30, 0.14] });
+  const isBud = rnd() < 0.38;
+  const petals = isBud ? 6 : 10;
+  const m = mesh('lotusFlower');
+  for (let tier = 0; tier < (isBud ? 1 : 2); tier++) {
+    const n = tier === 0 ? petals : 7;
+    const tilt = isBud ? 0.28 : (tier === 0 ? 0.92 : 0.48);
+    const len = (isBud ? 0.085 : (tier === 0 ? 0.105 : 0.082)) * U(0.9, 1.15);
+    const wid = len * 0.48;
+    for (let i = 0; i < n; i++) {
+      const a = (i + tier * 0.5) / n * 6.2831853 + U(-0.1, 0.1);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const rx = -sa, ry = ca;
+      const tip = [bx + ca * Math.sin(tilt) * len, by + sa * Math.sin(tilt) * len, bz + Math.cos(tilt) * len];
+      const mid = [bx + ca * Math.sin(tilt * 0.72) * len * 0.54, by + sa * Math.sin(tilt * 0.72) * len * 0.54, bz + Math.cos(tilt * 0.72) * len * 0.54];
+      const nrm = unit([ca * Math.cos(tilt), sa * Math.cos(tilt), Math.sin(tilt) + 0.35]);
+      const tint = isBud ? [1.0, 0.74, 0.80] : [1.0, 0.82 + tier * 0.08, 0.86 + tier * 0.06];
+      const k0 = m.point([bx, by, bz], nrm, 0.5, 1, tint);
+      const k1 = m.point([mid[0] - rx * wid, mid[1] - ry * wid, mid[2]], nrm, 0.05, 0.45, tint);
+      const k2 = m.point(tip, nrm, 0.5, 0, tint);
+      const k3 = m.point([mid[0] + rx * wid, mid[1] + ry * wid, mid[2]], nrm, 0.95, 0.45, tint);
+      m.face(k0, k1, k2);
+      m.face(k0, k2, k3);
+    }
+  }
+  if (!isBud) {
+    tube('lotusFlower', [bx, by, bz], [bx, by, bz + 0.032], 0.024, { r1: 0.018, sides: 8, tint: [1.05, 0.86, 0.28] });
+  }
+}
+
+/** Carved wooden kneeling stool with woven straw prayer cushion (拜垫) for courtyard incense offering. */
+export function kneelingPad(x, y, z = 0) {
+  within([x, y, z], {}, () => {
+    contactAO(0, 0, 0, 0.62, 0.48, 0.45);
+    block('timber', [0, 0, 0.06], [0.96, 0.64, 0.12], { grain: 0, r: 0.016, tint: WOOD.dark, keep: true });
+    block('redwood', [0, 0, 0.135], [0.88, 0.56, 0.04], { grain: 0, r: 0.01, tint: TEMPLE_RED_DARK, keep: true });
+    tube('straw', [0, 0, 0.155], [0, 0, 0.27], 0.28, {
+      r1: 0.25, sides: fine ? 16 : 8, rows: 3, tint: [0.88, 0.74, 0.48], keep: true,
+      bulge: t => 0.26 + 0.03 * Math.sin(Math.PI * t)
+    });
+  });
+}
+
 /** Carved drum-shaped stone column base (柱础). */
 export function plinth(x, y, z, r = 0.22) {
   const s = r * 2.55;
@@ -254,10 +368,22 @@ export function balustrade(a, b, z, { span = 1.65, h = 0.92, tint = STONE } = {}
     for (let i = 0; i <= n; i++) {
       const x = L * i / n;
       block('stone', [x, 0, h * 0.52], [0.19, 0.19, h * 1.04], { r: 0.018, seg: 0.3, rough: 0.004, tint, keep: true });
-      block('stone', [x, 0, h * 1.06], [0.23, 0.23, 0.06], { r: 0.015, tint: STONE_WARM, keep: true });
-      tube('stone', [x, 0, h * 1.09], [x, 0, h * 1.29], 0.085, {
-        sides: fine ? 10 : 6, rows: fine ? 6 : 3, tint: STONE_WARM, keep: true,
-        bulge: t => 0.085 * (0.45 + 0.65 * Math.sin(Math.PI * Math.pow(t, 0.72))) * (1 - 0.7 * t * t * t)
+      block('stone', [x, 0, h * 1.05], [0.24, 0.24, 0.055], { r: 0.015, tint: STONE_WARM, keep: true });
+      // Sculpted lotus-petal collar + fluted lotus-bud finial (望柱莲花头)
+      if (fine) {
+        tube('stone', [x, 0, h * 1.075], [x, 0, h * 1.145], 0.105, {
+          sides: 16, rows: 3, tint: STONE_DARK,
+          bulge: t => 0.095 + 0.022 * Math.sin(Math.PI * t)
+        });
+      }
+      tube('stone', [x, 0, h * 1.12], [x, 0, h * 1.34], 0.088, {
+        sides: fine ? 14 : 6, rows: fine ? 8 : 3, tint: STONE_WARM, keep: true,
+        bulge: t => {
+          const neck = 0.055 * (1 - smooth(0, 0.18, t));
+          const bud = 0.092 * Math.sin(Math.PI * Math.pow(clamp((t - 0.08) / 0.92, 0, 1), 0.70));
+          const tip = 0.022 * (1 - t);
+          return Math.max(0.008, neck + bud + tip);
+        }
       });
     }
     for (let i = 0; i < n; i++) {
@@ -313,8 +439,9 @@ function foliageSpray(mat, origin, outDir, w, l, tint, { arch = 0.18, crossCards
   }
 }
 
-/** Raised carved octagonal stone tree planter (树池) with dark mossy soil mound and grass/fern tufts. */
+/** Raised carved octagonal stone tree planter (树池) with dark mossy soil mound, contact AO, fallen needles, and grass/fern tufts. */
 export function treePlanter(r = 1.48, h = 0.34) {
+  contactAO(0, 0, 0, r * 1.24, r * 1.24, 0.48);
   const n = 8;
   for (let i = 0; i < n; i++) {
     const a = (i + 0.5) / n * 6.2831853;
@@ -327,33 +454,43 @@ export function treePlanter(r = 1.48, h = 0.34) {
       R: turn(0, 0, a), grain: 1, r: 0.024, rough: 0.005, tint: STONE_WARM, keep: true
     });
   }
-  // Mounded dark loamy mossy earth inside the stone pit
+  // Mounded dark loamy mossy earth inside the stone pit (darkened toward trunk core for grounded root-flare AO)
   skin('mud', (a, b) => {
     const rad = a * (r - 0.06), ang = b * 6.2831853;
-    const dome = h * 0.58 + 0.22 * (1 - a * a) + 0.03 * wob(Math.cos(ang) * rad, Math.sin(ang) * rad, 0, 0.4);
+    const dome = h * 0.56 + 0.24 * (1 - a * a) + 0.03 * wob(Math.cos(ang) * rad, Math.sin(ang) * rad, 0, 0.4);
     return [Math.cos(ang) * rad, Math.sin(ang) * rad, dome];
-  }, fine ? 5 : 2, fine ? 14 : 8, { uv: (a, b, p) => [p[0] / 1.2, p[1] / 1.2], tint: [0.52, 0.54, 0.44] });
-  // Natural tufts of courtyard grass & ferns tucked inside the stone rim
+  }, fine ? 6 : 2, fine ? 16 : 8, { uv: (a, b, p) => [p[0] / 1.1, p[1] / 1.1], tint: [0.36, 0.39, 0.30] });
+  contactAO(0, 0, h * 0.72, 0.78, 0.78, 0.55);
+  // Natural tufts of courtyard grass, moss pads & scattered fallen dry cypress twigs/needles inside & outside the rim
   if (fine) {
-    for (let i = 0; i < 18; i++) {
-      const a = U(0, 6.283), rr = U(0.55, r - 0.22);
-      tuft(Math.cos(a) * rr, Math.sin(a) * rr, h * 0.65 + 0.14 * (1 - (rr / r) ** 2), U(0.10, 0.24), 7);
+    for (let i = 0; i < 24; i++) {
+      const a = U(0, 6.283), rr = U(0.46, r - 0.18);
+      tuft(Math.cos(a) * rr, Math.sin(a) * rr, h * 0.62 + 0.15 * (1 - (rr / r) ** 2), U(0.11, 0.26), 8);
+    }
+    // Fallen dry leaf/needle litter patches resting around the outer stone planter curb
+    for (let i = 0; i < 14; i++) {
+      const a = U(0, 6.283), rr = r + U(0.18, 0.72);
+      const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+      block('leaf', [px, py, 0.008], [U(0.08, 0.16), U(0.06, 0.12), 0.006], {
+        R: turn(0, 0, U(0, 6.28)), r: 0.002, tint: [U(0.28, 0.44), U(0.26, 0.36), U(0.14, 0.22)], even: true
+      });
     }
   }
 }
 
 /**
  * Photorealistic Ancient Chinese Cypress (古柏):
- * - Raised carved octagonal granite planter filled with mossy soil
- * - Continuous parallel-transport spline-swept fluted bark trunk with seamless flaring buttress roots (ZERO segment gaps!)
+ * - Raised carved octagonal granite planter filled with mossy soil & root-flare grounding
+ * - Continuous parallel-transport spline-swept fluted bark trunk with seamless flaring buttress roots
  * - Organic smoothly embedded primary, secondary, and fine tertiary limbs
- * - Layered curved alpha-cutout cypress needle branchlet sprays (512x512 procedural botanical texture)
+ * - Layered curved alpha-cutout cypress needle branchlet sprays with radial canopy-depth AO
+ * - Fluttering crimson temple prayer ribbons (祈福红绸) tied to lower boughs
  */
-export function cypress(high = 8.2, seed = 1) {
+export function cypress(high = 8.2, seed = 1, { ribbons = true } = {}) {
   chance(seed, 41, high);
   treePlanter(1.48, 0.34);
 
-  const barkTint = [0.86, 0.83, 0.78];
+  const barkTint = [0.84, 0.81, 0.76];
   const baseZ = 0.22;
 
   // 1. Continuous sinuous trunk spline (6 control points from below soil to upper crown)
@@ -368,11 +505,9 @@ export function cypress(high = 8.2, seed = 1) {
   ];
 
   const trunkRad = (t, a) => {
-    const base = mix(0.34, 0.055, Math.pow(t, 0.82));
-    // Smooth organic root-flare buttresses flowing continuously out of the soil at t < 0.22
-    const flare = 0.24 * Math.exp(-t * 10.5) * (0.48 + 0.52 * Math.cos(5 * a + 0.4));
-    // Ancient spiralling fluted cypress bark ridges
-    const flute = 0.095 * base * Math.sin(6 * a + t * 5.5) + 0.045 * base * Math.cos(11 * a - t * 3.0);
+    const base = mix(0.35, 0.055, Math.pow(t, 0.82));
+    const flare = 0.25 * Math.exp(-t * 10.5) * (0.48 + 0.52 * Math.cos(5 * a + 0.4));
+    const flute = 0.10 * base * Math.sin(6 * a + t * 5.5) + 0.048 * base * Math.cos(11 * a - t * 3.0);
     return base + flare + flute;
   };
   splineTube('bark', trunkPts, trunkRad, { rows: 24, sides: 16, scale: 0.95, tint: barkTint, twist: 0.55 });
@@ -381,7 +516,7 @@ export function cypress(high = 8.2, seed = 1) {
   const rootCount = 5;
   for (let i = 0; i < rootCount; i++) {
     const a = i / rootCount * 6.283 + 0.32 + U(-0.18, 0.18);
-    const len = U(0.86, 1.22);
+    const len = U(0.86, 1.24);
     const ca = Math.cos(a), sa = Math.sin(a);
     const rPts = [
       [ca * 0.06, sa * 0.06, baseZ + 0.36],
@@ -389,42 +524,44 @@ export function cypress(high = 8.2, seed = 1) {
       [ca * (len * 0.68), sa * (len * 0.68), baseZ + 0.11],
       [ca * len, sa * len, baseZ - 0.08]
     ];
-    splineTube('bark', rPts, (t, th) => mix(0.135, 0.032, t) * (1 + 0.12 * Math.sin(4 * th)), {
-      rows: 9, sides: 8, scale: 0.7, tint: barkTint.map(v => v * 0.84)
+    splineTube('bark', rPts, (t, th) => mix(0.138, 0.032, t) * (1 + 0.12 * Math.sin(4 * th)), {
+      rows: 9, sides: 8, scale: 0.7, tint: barkTint.map(v => v * 0.80)
     });
   }
 
   // 3. Sweeping gnarled ancient cypress boughs (embedded inside trunk core, graceful taper, zero blunt stubs!)
   const twigTips = [];
+  const ribbonSpots = [];
   const crownPt = evalSpline(trunkPts, 0.96);
-  twigTips.push({ p: crownPt, dir: [0, 0, 1], size: 1.05 });
+  twigTips.push({ p: crownPt, dir: [0, 0, 1], size: 1.05, outer: 1.0 });
 
-  const boughCount = 11;
+  const boughCount = 12;
   for (let i = 0; i < boughCount; i++) {
-    const frac = mix(0.36, 0.90, i / (boughCount - 1)) + U(-0.025, 0.025);
-    const start = evalSpline(trunkPts, clamp(frac, 0.34, 0.93));
-    const a = i * 2.39996 + U(-0.26, 0.26); // golden angle spiral so canopy fills all 360° naturally
-    const reach = high * mix(0.42, 0.20, (frac - 0.34) / 0.60) * U(0.86, 1.15);
-    const rise = reach * mix(0.24, 0.58, (frac - 0.34) / 0.60);
+    const frac = mix(0.35, 0.91, i / (boughCount - 1)) + U(-0.025, 0.025);
+    const start = evalSpline(trunkPts, clamp(frac, 0.33, 0.93));
+    const a = i * 2.39996 + U(-0.26, 0.26);
+    const reach = high * mix(0.42, 0.20, (frac - 0.33) / 0.60) * U(0.86, 1.15);
+    const rise = reach * mix(0.24, 0.58, (frac - 0.33) / 0.60);
     const dx = Math.cos(a), dy = Math.sin(a);
     const sx = -dy, sy = dx;
     const bend = U(-0.34, 0.34) * reach;
 
     const bPts = [
-      // Start at trunk spine centerline so the branch collar flows seamlessly out of the bark!
       [start[0], start[1], start[2] - 0.04],
       [start[0] + dx * reach * 0.34 + sx * bend * 0.30, start[1] + dy * reach * 0.34 + sy * bend * 0.30, start[2] + rise * 0.16],
       [start[0] + dx * reach * 0.70 + sx * bend * 0.72, start[1] + dy * reach * 0.70 + sy * bend * 0.72, start[2] + rise * 0.64],
       [start[0] + dx * reach + sx * bend * 0.38, start[1] + dy * reach + sy * bend * 0.38, start[2] + rise + U(0.10, 0.38)]
     ];
-    const r0 = mix(0.108, 0.052, (frac - 0.34) / 0.60);
+    const r0 = mix(0.108, 0.052, (frac - 0.33) / 0.60);
     splineTube('bark', bPts, (t, th) => {
       const collar = 1 + 0.24 * Math.exp(-t * 10.0);
       return mix(r0, 0.015, Math.pow(t, 0.80)) * collar * (1 + 0.06 * Math.sin(5 * th + t * 4));
     }, { rows: 12, sides: 10, scale: 0.72, tint: barkTint });
 
+    if (i < 4) ribbonSpots.push(evalSpline(bPts, 0.52), evalSpline(bPts, 0.74));
+
     const tipDir = unit([bPts[3][0] - bPts[2][0], bPts[3][1] - bPts[2][1], bPts[3][2] - bPts[2][2] + 0.28]);
-    twigTips.push({ p: bPts[3], dir: tipDir, size: 0.96 });
+    twigTips.push({ p: bPts[3], dir: tipDir, size: 0.96, outer: 0.92 });
 
     // Forked secondary branches growing out along each major bough
     const subCount = fine ? 4 : 2;
@@ -442,25 +579,49 @@ export function cypress(high = 8.2, seed = 1) {
       ];
       splineTube('bark', subPts, t => mix(r0 * 0.46, 0.011, t), { rows: 6, sides: 7, scale: 0.55, tint: barkTint });
       const sDir = unit([sdx, sdy, 0.42]);
-      twigTips.push({ p: subPts[2], dir: sDir, size: 0.84 });
-      twigTips.push({ p: subPts[1], dir: unit([sdx, sdy, 0.68]), size: 0.72 });
+      twigTips.push({ p: subPts[2], dir: sDir, size: 0.84, outer: 0.65 + 0.35 * sf });
+      twigTips.push({ p: subPts[1], dir: unit([sdx, sdy, 0.68]), size: 0.72, outer: 0.28 + 0.35 * sf });
     }
   }
 
-  // 4. Layered photorealistic alpha-cutout cypress foliage cloud-pads (云片) clustered at every woody twig tip!
-  const spraysPerTip = fine ? 9 : 3;
+  // 4. Layered photorealistic alpha-cutout cypress foliage cloud-pads (云片) with strong radial & vertical canopy AO!
+  const crownCenter = evalSpline(trunkPts, 0.66);
+  const spraysPerTip = fine ? 10 : 3;
   for (const tip of twigTips) {
     for (let k = 0; k < spraysPerTip; k++) {
-      const ang = U(0, 6.283), rad = U(0.04, 0.52) * tip.size;
+      const ang = U(0, 6.283), rad = U(0.03, 0.50) * tip.size;
       const off = [Math.cos(ang) * rad, Math.sin(ang) * rad, U(-0.14, 0.34) * tip.size];
       const orig = add(tip.p, off);
-      const out = unit([tip.dir[0] * 0.42 + Math.cos(ang) * 0.82, tip.dir[1] * 0.42 + Math.sin(ang) * 0.82, U(0.12, 0.65)]);
-      const sunH = clamp((orig[2] - high * 0.32) / (high * 0.65), 0, 1);
-      const brightness = U(0.68, 1.10) * (0.68 + 0.42 * sunH);
-      const w = U(0.48, 0.78) * tip.size;
-      const l = U(0.60, 0.94) * tip.size;
-      foliageSpray('cypress', orig, out, w, l, [brightness * 0.88, brightness, brightness * 0.82], {
-        arch: U(0.08, 0.22), crossCards: fine ? 2 : 1
+      const out = unit([tip.dir[0] * 0.42 + Math.cos(ang) * 0.82, tip.dir[1] * 0.42 + Math.sin(ang) * 0.82, U(0.08, 0.62)]);
+      // Deep cool shadowed pine core inside the crown -> warm sunlit olive-emerald outer upper tips
+      const sunH = clamp((orig[2] - high * 0.30) / (high * 0.66), 0, 1);
+      const distOut = clamp(Math.hypot(orig[0] - crownCenter[0], orig[1] - crownCenter[1]) / (high * 0.42), 0, 1);
+      const canopyAO = clamp(0.38 + 0.44 * sunH + 0.32 * distOut * tip.outer, 0.34, 1.16);
+      const jitter = U(0.82, 1.14);
+      const warm = smooth(0.55, 1.0, sunH * 0.65 + distOut * 0.35);
+      const rCol = canopyAO * jitter * mix(0.70, 0.96, warm);
+      const gCol = canopyAO * jitter * mix(0.84, 1.04, warm);
+      const bCol = canopyAO * jitter * mix(0.74, 0.72, warm);
+      const w = U(0.46, 0.76) * tip.size;
+      const l = U(0.58, 0.92) * tip.size;
+      foliageSpray('cypress', orig, out, w, l, [rCol, gCol, bCol], {
+        arch: U(0.10, 0.24), crossCards: fine ? 2 : 1
+      });
+    }
+  }
+
+  // 5. Fluttering crimson temple prayer ribbons (祈福红绸) tied gently to lower cypress boughs
+  if (fine && ribbons && ribbonSpots.length) {
+    for (let i = 0; i < Math.min(5, ribbonSpots.length); i++) {
+      const p = ribbonSpots[i];
+      const len = U(0.42, 0.68), w = U(0.045, 0.068);
+      const tone = [U(0.68, 0.84), U(0.11, 0.17), U(0.09, 0.13)];
+      within([p[0], p[1], p[2] - 0.02], { angle: U(0, 6.283) }, () => {
+        cloth(-w / 2, 0, 0, w, len, tone, { folds: 2 });
+        // Second twin tail slightly angled
+        within([0.015, 0.01, -0.02], { angle: U(0.4, 1.1) }, () => {
+          cloth(-w * 0.4, 0, 0, w * 0.8, len * 0.78, tone.map(v => v * 0.9), { folds: 1 });
+        });
       });
     }
   }
@@ -585,12 +746,16 @@ export function stele(x, y, z = 0, { angle = 0 } = {}) {
     if (fine) {
       for (const sx of [-0.39, 0.39]) block('stone', [sx, -0.105, 1.32], [0.065, 0.036, 1.76], { r: 0.008, tint: STONE });
       for (const sz of [0.44, 2.18]) block('stone', [0, -0.105, sz], [0.82, 0.036, 0.065], { grain: 0, r: 0.008, tint: STONE });
-      for (let i = -3; i <= 3; i++) block('stone', [i * 0.088, -0.112, 1.31], [0.014, 0.010, 1.50], { r: 0.003, tint: STONE_DARK });
+      // Weathered engraved calligraphy stone face (replaces crude vertical stone bars)
+      quad('steleFace',
+        [-0.355, -0.114, 0.475], [0.355, -0.114, 0.475],
+        [0.355, -0.114, 2.145], [-0.355, -0.114, 2.145],
+        [0, -1, 0], { tint: STONE_WARM });
     }
     // Moulded stone necking ledge below crown
     block('stone', [0, 0, 2.26], [0.94, 0.30, 0.10], { grain: 0, r: 0.018, tint: STONE, keep: true });
     // Sculpted arched Dragon-Cloud Stele Crown (螭首): stepped arched stone profile + 3D relief carving on front!
-    const segs = fine ? 10 : 5;
+    const segs = fine ? 12 : 5;
     for (let i = 0; i < segs; i++) {
       const f = i / segs, f1 = (i + 1) / segs;
       const w0 = 0.88 * Math.sqrt(Math.max(0.05, 1 - f * f));
@@ -599,14 +764,14 @@ export function stele(x, y, z = 0, { angle = 0 } = {}) {
     }
     if (fine) {
       // Low-relief intertwined twin dragons & pearl on front of the arched crown
-      relief('stone', -0.38, 0.38, 2.32, 2.80, -0.125, (rx, rz, u, v) => {
+      relief('stone', -0.38, 0.38, 2.32, 2.82, -0.125, (rx, rz, u, v) => {
         const arch = Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.5) * 2, 2)));
         if (v > arch * 0.96) return 0;
-        const border = smooth(0, 0.14, arch - v) * (1 - smooth(0.14, 0.26, arch - v)) * 0.036;
-        const pearl = Math.exp(-((u - 0.5) ** 2 + (v - 0.45) ** 2) / 0.025) * 0.045;
-        const scroll = (0.5 + 0.5 * Math.sin(rx * 24) * Math.cos(rz * 22)) * 0.025 * smooth(0.08, 0.25, arch - v);
-        return border + pearl + scroll;
-      }, { cell: 0.028, tint: STONE_WARM });
+        const border = smooth(0, 0.12, arch - v) * (1 - smooth(0.12, 0.24, arch - v)) * 0.044;
+        const pearl = Math.exp(-((u - 0.5) ** 2 + (v - 0.44) ** 2) / 0.018) * 0.054;
+        const dragonArc = Math.exp(-Math.pow((v - (0.38 + 0.24 * Math.sin(u * Math.PI))) / 0.16, 2)) * (0.5 + 0.5 * Math.sin(rx * 28 + rz * 16)) * 0.036 * smooth(0.08, 0.22, arch - v);
+        return border + pearl + dragonArc;
+      }, { cell: 0.022, tint: STONE_WARM });
     }
   });
 }

@@ -8,7 +8,8 @@ import {
   UP, STONE, STONE_WARM, STONE_DARK, MOSSY, TEMPLE_RED, TEMPLE_RED_DARK,
   TEMPLE_WALL, TEMPLE_OCHRE, BRONZE_DARK, BRONZE_WARM,
   relief, plinth, column, queti, dougong, sumeruBase, balustrade,
-  cypress, bambooClump, lotusPad, cauldron, stele, stoneLantern, contactAO
+  cypress, bambooClump, lotusPad, lotusBloom, cauldron, stele, stoneLantern,
+  contactAO, quad, chiwen, ridgeBeasts, eaveBell, kneelingPad
 } from './temple-kit.js';
 import { hipped, streetWall, paving, earth, lampPost, jarOn, bench } from '../canal-street/landmarks.js';
 
@@ -79,16 +80,22 @@ export function courtyardBasin() {
   balustrade([x0 - 0.18, y0 - 0.15], [x0 - 0.18, y1 + 0.15], 0.08, { span: 1.5, h: 0.68 });
   balustrade([x1 + 0.18, y0 - 0.15], [x1 + 0.18, y1 + 0.15], 0.08, { span: 1.5, h: 0.68 });
 
-  // Natural cupped organic lotus leaves (not flat discs!) + shoreline water reeds
+  // Natural cupped organic lotus leaves + sculpted pink/ivory lotus flowers & buds + shoreline reeds
   const pads = [
     [-4.35, cy - 0.85, 0.29], [-3.85, cy - 0.45, 0.22], [-3.45, cy + 0.95, 0.26], [-2.85, cy + 1.25, 0.20],
-    [-4.75, cy + 0.55, 0.24], [2.85, cy + 0.72, 0.27], [3.45, cy + 1.15, 0.21], [3.95, cy - 0.82, 0.30],
-    [4.55, cy - 0.42, 0.23], [4.65, cy + 0.88, 0.25], [2.65, cy - 1.18, 0.22]
+    [-4.75, cy + 0.55, 0.24], [-3.10, cy - 1.15, 0.25], [-4.15, cy + 0.15, 0.21],
+    [2.85, cy + 0.72, 0.27], [3.45, cy + 1.15, 0.21], [3.95, cy - 0.82, 0.30],
+    [4.55, cy - 0.42, 0.23], [4.65, cy + 0.88, 0.25], [2.65, cy - 1.18, 0.22], [3.30, cy - 0.35, 0.24]
   ];
   pads.forEach(([px, py, r], i) => lotusPad(px, py, WATER, r, 10 + i));
+  const blooms = [
+    [-4.05, cy - 0.62], [-3.22, cy + 1.05], [-4.55, cy + 0.38],
+    [3.12, cy + 0.92], [4.18, cy - 0.62], [3.55, cy - 0.45]
+  ];
+  blooms.forEach(([bx, by], i) => lotusBloom(bx, by, WATER, 30 + i));
   if (fine) {
-    for (const [rx, ry] of [[-5.35, y0 + 0.4], [-5.35, y1 - 0.4], [5.35, y0 + 0.4], [5.35, y1 - 0.4]]) {
-      tuft(rx, ry, WATER - 0.06, U(0.45, 0.72), 14);
+    for (const [rx, ry] of [[-5.35, y0 + 0.4], [-5.35, y1 - 0.4], [-5.15, cy], [5.35, y0 + 0.4], [5.35, y1 - 0.4], [5.15, cy]]) {
+      tuft(rx, ry, WATER - 0.06, U(0.45, 0.76), 16);
     }
   }
 
@@ -107,25 +114,35 @@ export function courtyardBasin() {
     }
     // Arch voussoirs & spandrel walls on east/west bridge faces
     for (const s of [0, 1]) within([0, 0], { quarter: s ? 1 : -1 }, () => {
-      const y = -SIDE, N = 13;
+      const y = -SIDE, N = fine ? 17 : 11;
       for (let i = 0; i < N; i++) {
         const a = mix(0.45, Math.PI - 0.45, (i + 0.5) / N);
-        block('stone', [Math.cos(a) * (R + 0.14), y + 0.14, cz + Math.sin(a) * (R + 0.14)], [0.28, 0.34, 0.32], {
-          R: turn(0, -a, 0), grain: 2, r: 0.018, rough: 0.006, tint: STONE.map(v => v * (i % 2 ? 0.93 : 1.04)), keep: true
+        block('stone', [Math.cos(a) * (R + 0.14), y + 0.14, cz + Math.sin(a) * (R + 0.14)], [0.24, 0.34, 0.32], {
+          R: turn(0, -a, 0), grain: 2, r: 0.016, rough: 0.005, tint: STONE.map(v => v * (i % 2 ? 0.93 : 1.04)), keep: true
         });
       }
       // Side spandrel stones
       for (const sx of [-1, 1]) {
         block('stone', [sx * 2.1, y + 0.16, 0.02], [1.7, 0.28, 0.72], { grain: 0, r: 0.02, rough: 0.008, tint: STONE_DARK, keep: true });
       }
-      // Sloped stone balustrades + lotus posts
+      // Sloped stone balustrades + sculpted lotus-petal posts
       const pts = [-HALF, -1.8, -FLAT, FLAT, 1.8, HALF];
       for (const x of pts) {
         const z = courtyardBridgeAt(cy + x);
         block('stone', [x, y + 0.1, z + 0.42], [0.20, 0.20, 0.86], { r: 0.02, rough: 0.004, tint: STONE, keep: true });
-        tube('stone', [x, y + 0.1, z + 0.84], [x, y + 0.1, z + 1.02], 0.08, {
-          sides: fine ? 10 : 6, rows: 4, tint: STONE_WARM, keep: true,
-          bulge: t => 0.08 * (0.45 + 0.65 * Math.sin(Math.PI * Math.pow(t, 0.7))) * (1 - 0.7 * t * t * t)
+        block('stone', [x, y + 0.1, z + 0.855], [0.24, 0.24, 0.05], { r: 0.014, tint: STONE_WARM, keep: true });
+        if (fine) {
+          tube('stone', [x, y + 0.1, z + 0.88], [x, y + 0.1, z + 0.935], 0.10, {
+            sides: 14, rows: 3, tint: STONE_DARK, bulge: t => 0.092 + 0.020 * Math.sin(Math.PI * t)
+          });
+        }
+        tube('stone', [x, y + 0.1, z + 0.915], [x, y + 0.1, z + 1.12], 0.085, {
+          sides: fine ? 14 : 6, rows: fine ? 7 : 3, tint: STONE_WARM, keep: true,
+          bulge: t => {
+            const neck = 0.052 * (1 - smooth(0, 0.18, t));
+            const bud = 0.088 * Math.sin(Math.PI * Math.pow(clamp((t - 0.08) / 0.92, 0, 1), 0.70));
+            return Math.max(0.008, neck + bud + 0.02 * (1 - t));
+          }
         });
       }
       for (let i = 0; i < pts.length - 1; i++) {
@@ -135,11 +152,11 @@ export function courtyardBasin() {
         block('stone', [m, y + 0.1, (za + zb) / 2 + 0.72], [L - 0.14, 0.17, 0.10], { R: turn(0, -e, 0), grain: 0, r: 0.02, rough: 0.004, tint: STONE_WARM, keep: true });
       }
     });
-    // Underside arch barrel vault
+    // Smooth underside arch barrel vault with warm water-bounced stone tone
     skin('stone', (a, b) => {
       const t = mix(0.45, Math.PI - 0.45, a);
       return [mix(-SIDE + 0.08, SIDE - 0.08, b), Math.cos(t) * R, cz + Math.sin(t) * R];
-    }, 18, 4, { uv: (a, b) => [a * 5, b * 2.5], tint: 0.56, flip: true });
+    }, fine ? 28 : 14, 5, { uv: (a, b) => [a * 5, b * 2.5], tint: [0.70, 0.69, 0.64], flip: true });
   });
 }
 
@@ -223,14 +240,19 @@ export function mountainGate() {
     });
   }
 
-  // Blank dark name board above the front gate (no text per rules)
-  block('timber', [0, -D / 2 - 0.16, 3.92], [2.5, 0.10, 0.92], { grain: 0, r: 0.015, tint: WOOD.dark, keep: true });
-  block('redwood', [0, -D / 2 - 0.19, 3.92], [2.3, 0.05, 0.74], { grain: 0, r: 0.01, tint: [0.16, 0.13, 0.11], keep: true });
+  // Carved gilded Mountain Gate plaque (城隍庙) above the front entrance
+  block('timber', [0, -D / 2 - 0.16, 3.92], [2.56, 0.11, 0.96], { grain: 0, r: 0.016, tint: WOOD.dark, keep: true });
+  quad('plaqueGate',
+    [-1.18, -D / 2 - 0.222, 3.51], [1.18, -D / 2 - 0.222, 3.51],
+    [1.18, -D / 2 - 0.222, 4.33], [-1.18, -D / 2 - 0.222, 4.33],
+    [0, -1, 0], { tint: 1 });
 
-  // Grand sweeping hipped-gable gate roof + ridge finials
+  // Grand sweeping hipped-gable gate roof + ridge finials & Chiwen
   within([0, 0], {}, () => {
     hipped(halfW + 1.15, D / 2 + 1.25, H + 0.15, 2.95, { lift: 0.62, flat: halfW - 1.9, tint: 0.72 });
     ridge(-(halfW - 1.9), halfW - 1.9, 0, () => H + 3.18, { kind: 'fine', tint: 0.56 });
+    chiwen(-(halfW - 1.9), 0, H + 3.14, { dir: -1, scale: 0.9 });
+    chiwen(halfW - 1.9, 0, H + 3.14, { dir: 1, scale: 0.9 });
   });
 
   // Inner overhanging Offering/Opera Stage (门楼戏台) projecting north into the forecourt (y = D/2 to D/2 + 3.2)
@@ -273,6 +295,7 @@ export function mountainGate() {
 export function incenseBurner(x, y) {
   within([x, y, 0], {}, () => {
     solid(-1.1, 1.1, -1.1, 1.1, 0, 2.4);
+    contactAO(0, 0, 0, 1.65, 1.65, 0.46);
     // Stepped octagonal granite altar base
     tube('stone', [0, 0, 0], [0, 0, 0.18], 1.38, { r1: 1.32, sides: 8, tint: STONE_DARK, keep: true });
     tube('stone', [0, 0, 0.18], [0, 0, 0.34], 1.12, { r1: 1.06, sides: 8, tint: STONE_WARM, keep: true });
@@ -292,16 +315,19 @@ export function incenseBurner(x, y) {
       beam([s * 0.66, 0, 1.25], [s * 0.78, 0, 1.56], 0.08, 0.08, { mat: 'bronze', tint: BRONZE_WARM, keep: true });
       beam([s * 0.78, 0, 1.56], [s * 0.58, 0, 1.62], 0.07, 0.07, { mat: 'bronze', tint: BRONZE_WARM, keep: true });
     }
-    // Ash bed & glowing charcoal embers inside the cauldron
-    tube('dark', [0, 0, 1.40], [0, 0, 1.47], 0.52, { sides: 14, tint: 0.6, keep: true });
-    tube('ember', [0, 0, 1.47], [0, 0, 1.50], 0.24, { sides: 10, tint: [1, 0.28, 0.08], keep: true });
-    // Upright burning incense sticks
+    // Conical pale grey incense ash mound + glowing orange-red charcoal ember bed inside the cauldron
+    tube('ash', [0, 0, 1.38], [0, 0, 1.54], 0.52, {
+      r1: 0.16, sides: 16, rows: 3, tint: [0.84, 0.82, 0.77], keep: true,
+      bulge: t => 0.52 * (1 - 0.68 * t * t)
+    });
+    tube('ember', [0, 0, 1.49], [0, 0, 1.55], 0.25, { r1: 0.12, sides: 12, tint: [1.15, 0.34, 0.08], keep: true });
+    // Upright burning incense sticks clustered in the ash mound
     if (fine) {
-      for (let i = 0; i < 11; i++) {
-        const a = i * 1.9, rr = U(0.03, 0.28), dx = U(-0.04, 0.04), dy = U(-0.04, 0.04);
-        const h = U(0.24, 0.38);
-        tube('timber', [Math.cos(a) * rr, Math.sin(a) * rr, 1.46], [Math.cos(a) * rr + dx, Math.sin(a) * rr + dy, 1.46 + h], 0.005, { sides: 4, tint: [0.5, 0.35, 0.2] });
-        tube('ember', [Math.cos(a) * rr + dx, Math.sin(a) * rr + dy, 1.46 + h], [Math.cos(a) * rr + dx, Math.sin(a) * rr + dy, 1.475 + h], 0.008, { sides: 5, tint: [1, 0.25, 0.05] });
+      for (let i = 0; i < 15; i++) {
+        const a = i * 2.1, rr = U(0.02, 0.30), dx = U(-0.045, 0.045), dy = U(-0.045, 0.045);
+        const h = U(0.24, 0.40);
+        tube('timber', [Math.cos(a) * rr, Math.sin(a) * rr, 1.48], [Math.cos(a) * rr + dx, Math.sin(a) * rr + dy, 1.48 + h], 0.005, { sides: 4, tint: [0.52, 0.35, 0.2] });
+        tube('ember', [Math.cos(a) * rr + dx, Math.sin(a) * rr + dy, 1.48 + h], [Math.cos(a) * rr + dx, Math.sin(a) * rr + dy, 1.50 + h], 0.009, { sides: 5, tint: [1.2, 0.28, 0.05] });
       }
     }
     // Pierced octagonal upper smoke tier + miniature upturned bronze pagoda roof
@@ -317,6 +343,8 @@ export function incenseBurner(x, y) {
       sides: 10, rows: 5, tint: BRONZE_WARM, keep: true,
       bulge: t => 0.08 * Math.sin(Math.PI * t) + 0.025
     });
+    // Wooden kneeling pad & straw prayer cushion (拜垫) south of the burner
+    kneelingPad(0, -2.15, 0);
   });
 }
 
@@ -325,7 +353,8 @@ function pavilionShell(kind) {
   const half = 2.6, H1 = 2.45, H2 = 5.65;
   solid(-half + 0.1, half - 0.1, -half + 0.1, half - 0.1, 0, H1);
   solid(-half - 0.9, half + 0.9, -half - 0.9, half + 0.9, H2, H2 + 0.4);
-  // Base brick podium with stone plinths and arched niches on four sides
+  const openSide = kind === 'bell' ? 1 : 3;
+  // Base brick podium with stone plinths and recessed timber doorways on four sides
   for (let q = 0; q < 4; q++) within([0, 0], { quarter: q }, () => {
     const y = -half;
     const hole = [[-0.75, 0.75, 0, 1.85]];
@@ -333,14 +362,29 @@ function pavilionShell(kind) {
     for (const [a, b] of [[-half - 0.04, -0.78], [0.78, half + 0.04]]) {
       stones(a, b, 0, 0.56, y - 0.06, 0.24, { long: 0.8, tint: STONE_DARK, grown: 0.35 });
     }
-    // Stone arch lintel & jambs
-    for (const x of [-0.82, 0.82]) block('stone', [x, y, 0.94], [0.18, 0.28, 1.88], { tint: STONE, r: 0.015, keep: true });
-    block('stone', [0, y, 1.94], [1.9, 0.3, 0.22], { grain: 0, tint: STONE_WARM, r: 0.018, keep: true });
-    block('dark', [0, y + 0.35, 0.95], [1.52, 0.05, 1.85], { keep: true });
-    // Upper stone cornice & red timber gallery
+    // Stone doorway jambs, lintel, stepped threshold & deep recessed brick/timber vestibule (ZERO flat grey rectangle!)
+    for (const x of [-0.82, 0.82]) block('stone', [x, y, 0.94], [0.18, 0.30, 1.88], { tint: STONE, r: 0.015, keep: true });
+    block('stone', [0, y, 1.94], [1.9, 0.32, 0.22], { grain: 0, tint: STONE_WARM, r: 0.018, keep: true });
+    block('stone', [0, y + 0.12, 0.06], [1.56, 0.44, 0.12], { grain: 0, tint: STONE_DARK, r: 0.015, keep: true });
+    // Deep recessed side brick reveals, soffit & inner timber doorframe
+    for (const sx of [-0.74, 0.74]) block('brick', [sx, y + 0.48, 0.96], [0.12, 0.90, 1.82], { tint: 0.62, keep: true });
+    block('timber', [0, y + 0.42, 1.82], [1.46, 0.72, 0.10], { grain: 0, tint: WOOD.dark, keep: true });
+    block('dark', [0, y + 1.05, 0.96], [1.54, 0.06, 1.84], { keep: true });
+    // Weathered dark-red wooden double doors (ajar on courtyard & south faces, closed on outer faces)
+    const ajar = (q === openSide || q === 0);
+    for (const s of [0, 1]) {
+      const ang = ajar ? (s ? 0.58 : -0.44) : 0;
+      within([s ? 0.68 : -0.68, y + 0.22, 0.12], { mirrored: !!s, angle: ang }, () => {
+        boards(0, 0.67, 0, 0, 1.66, TEMPLE_RED_DARK, { w: 0.22, thick: 0.055, loose: 0 });
+        for (const rz of [0.18, 0.85, 1.52]) beam([0, -0.035, rz], [0.67, -0.035, rz], 0.035, 0.075, { mat: 'timber', tint: WOOD.dark, keep: true });
+        tube('bronze', [0.54, -0.03, 0.84], [0.54, -0.065, 0.84], 0.055, { sides: 10, tint: BRONZE_WARM, keep: true });
+      });
+    }
+    // Upper stone cornice & red timber gallery + painted Qing beam frieze (彩画)
     block('stone', [0, y - 0.06, H1 + 0.06], [half * 2 + 0.24, 0.32, 0.16], { grain: 0, tint: STONE_WARM, r: 0.02, keep: true });
     for (const x of [-2.05, -0.72, 0.72, 2.05]) column(x, -2.05, H1 + 0.12, H2 + 0.15, 0.14);
     beam([-2.2, -2.05, H2 + 0.08], [2.2, -2.05, H2 + 0.08], 0.18, 0.22, { mat: 'redwood', tint: TEMPLE_RED_DARK, keep: true });
+    quad('caihua', [-2.05, -2.145, H2 - 0.22], [2.05, -2.145, H2 - 0.22], [2.05, -2.145, H2 - 0.02], [-2.05, -2.145, H2 - 0.02], [0, -1, 0], { u1: 2.0 });
     for (const x of [-1.4, 0, 1.4]) within([x, -2.05, H2 + 0.18], {}, () => dougong(0, 0, 0, { scale: 0.8 }));
     // Wooden upper balustrade
     for (const z of [H1 + 0.28, H1 + 0.98]) beam([-2.05, -2.05, z], [2.05, -2.05, z], 0.08, 0.08, { mat: 'redwood', tint: TEMPLE_RED, keep: true });
@@ -355,13 +399,18 @@ function pavilionShell(kind) {
   block('board', [0, 0, H1 + 0.14], [4.3, 4.3, 0.10], { scale: 2, tint: WOOD.dark, keep: true });
   block('dark', [0, 0, H2 + 0.25], [4.0, 4.0, 0.06], { keep: true });
 
-  // Double-tier upturned hipped tiled roofs + bronze finial
+  // Double-tier upturned hipped tiled roofs + bronze finial + walking corner ridge beasts + hanging bronze eave bells
   hipped(3.55, 3.55, H1 + 0.02, 2.2, { lift: 0.46, cut: 0.44, tint: 0.72 });
   hipped(3.35, 3.35, H2 + 0.15, 2.55, { lift: 0.64, tint: 0.70 });
   tube('bronze', [0, 0, H2 + 2.65], [0, 0, H2 + 3.62], 0.18, {
     sides: 12, rows: 12, tint: BRONZE_WARM, keep: true,
     bulge: t => 0.05 + 0.16 * Math.max(0, Math.sin(t * 9.5)) * (1 - t * 0.68)
   });
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    ridgeBeasts([sx * 3.12, sy * 3.12, H2 + 0.62], [0, 0, H2 + 2.58], { count: 4, scale: 0.76, sag: 0.36 });
+    eaveBell(sx * 3.18, sy * 3.18, H2 + 0.60, 0.85);
+    eaveBell(sx * 3.38, sy * 3.38, H1 + 0.38, 0.78);
+  }
 
   if (kind === 'bell') {
     // Heavy timber bell suspension frame
@@ -691,8 +740,13 @@ export function mainHall() {
     }
   }
 
-  // Front portico architrave + continuous multi-tier dougong bracket frieze
+  // Front portico architrave + painted Qing beam frieze (彩画) + continuous multi-tier dougong bracket frieze
   beam([-W / 2 - 0.3, yFront - 1.15, z0 + H - 0.18], [W / 2 + 0.3, yFront - 1.15, z0 + H - 0.18], 0.26, 0.30, { mat: 'redwood', tint: TEMPLE_RED_DARK, keep: true });
+  quad('caihua',
+    [-W / 2 + 0.2, yFront - 1.29, z0 + H - 0.56], [W / 2 - 0.2, yFront - 1.29, z0 + H - 0.56],
+    [W / 2 - 0.2, yFront - 1.29, z0 + H - 0.24], [-W / 2 + 0.2, yFront - 1.29, z0 + H - 0.24],
+    [0, -1, 0], { u1: 7.5 });
+  beam([-W / 2 + 0.1, yFront - 1.15, z0 + H - 0.58], [W / 2 - 0.1, yFront - 1.15, z0 + H - 0.58], 0.16, 0.12, { mat: 'redwood', tint: TEMPLE_RED, keep: true });
   for (let x = -W / 2 + 0.4; x <= W / 2 - 0.3; x += 1.48) {
     dougong(x, yFront - 1.15, z0 + H - 0.02, { scale: 1.0 });
   }
@@ -726,11 +780,19 @@ export function mainHall() {
       lattice(lx0, lx1 - 0.02, z0 + 0.94, z0 + 3.55, yFront + 0.04, { wood: TEMPLE_RED_DARK, kind: 'steps', lit: false, foot: 0.18 });
     }
   }
-  // Outer front bays: solid weathered temple walls with stone dado & high lattice transom
+  // Outer front bays: solid weathered temple walls with stone dado & deeply recessed framed lattice windows
   for (const [a, b] of [[-W / 2 + 0.2, -6.4], [6.4, W / 2 - 0.2]]) {
+    const wx = (a + b) / 2;
     stones(a, b, z0, z0 + 0.92, yFront - 0.04, 0.24, { long: 0.9, tint: STONE_DARK });
-    wall('templeWall', a, b, z0 + 0.92, z0 + H, yFront, { holes: [[(a + b) / 2 - 0.9, (a + b) / 2 + 0.9, z0 + 2.0, z0 + 3.5]], tint: TEMPLE_WALL, shift: a * 2 });
-    lattice((a + b) / 2 - 0.9, (a + b) / 2 + 0.9, z0 + 2.0, z0 + 3.5, yFront + 0.05, { wood: TEMPLE_RED_DARK, kind: 'grid', lit: false, foot: 0 });
+    wall('templeWall', a, b, z0 + 0.92, z0 + H, yFront, { holes: [[wx - 0.9, wx + 0.9, z0 + 2.0, z0 + 3.5]], tint: TEMPLE_WALL, shift: a * 2 });
+    // Projecting carved granite sill, wooden jambs & lintel, deep shadow reveal, and inset lattice screen
+    block('stone', [wx, yFront - 0.06, z0 + 1.94], [2.04, 0.28, 0.13], { grain: 0, r: 0.014, tint: STONE_WARM, keep: true });
+    block('redwood', [wx, yFront + 0.04, z0 + 3.54], [1.96, 0.24, 0.12], { grain: 0, r: 0.012, tint: TEMPLE_RED_DARK, keep: true });
+    for (const sx of [wx - 0.93, wx + 0.93]) {
+      block('redwood', [sx, yFront + 0.04, z0 + 2.75], [0.11, 0.24, 1.56], { r: 0.01, tint: TEMPLE_RED_DARK, keep: true });
+    }
+    block('dark', [wx, yFront + 0.26, z0 + 2.75], [1.80, 0.05, 1.50], { keep: true });
+    lattice(wx - 0.88, wx + 0.88, z0 + 2.01, z0 + 3.49, yFront + 0.14, { wood: TEMPLE_RED_DARK, kind: 'grid', lit: false, foot: 0 });
   }
 
   // Side walls (both exterior & interior faces!) & back wall (with dark back doorway behind the altar)
@@ -792,15 +854,27 @@ export function mainHall() {
   within([0, cy], {}, () => {
     // Lower skirt eave projecting around all four sides (cut open at 0.36 for upper clerestory)
     hipped(W / 2 + 1.85, D / 2 + 2.35, z0 + H - 0.05, 3.6, { lift: 0.65, flat: W / 2 - 2.4, cut: 0.36, tint: 0.72 });
-    // Upper recessed clerestory frieze box + upper dougong brackets
+    // Upper recessed clerestory frieze box + painted Qing beam band (彩画) + upper dougong brackets
     const uw = W - 2.2, ud = D - 1.6, uz = z0 + H + 1.15;
     prism('templeWall', -uw / 2, uw / 2, -ud / 2, ud / 2, z0 + H - 0.05, uz + 1.48, { tint: TEMPLE_RED_DARK, shift: 19 });
+    quad('caihua',
+      [-uw / 2 + 0.1, -ud / 2 - 0.025, uz + 0.56], [uw / 2 - 0.1, -ud / 2 - 0.025, uz + 0.56],
+      [uw / 2 - 0.1, -ud / 2 - 0.025, uz + 1.14], [-uw / 2 + 0.1, -ud / 2 - 0.025, uz + 1.14],
+      [0, -1, 0], { u1: 7.0 });
     for (let x = -uw / 2 + 0.8; x <= uw / 2 - 0.7; x += 1.6) {
       dougong(x, -ud / 2 - 0.02, uz + 1.2, { scale: 0.82 });
     }
-    // Towering main upper sweeping roof + ornamented ridge + dramatic corner dragon-tail finials
+    // Towering main upper sweeping roof + ornamented ridge + Chiwen dragon-tail finials + walking ridge beasts + bronze eave bells
     hipped(uw / 2 + 1.75, ud / 2 + 1.75, uz + 1.38, 3.75, { lift: 0.78, flat: uw / 2 - 2.2, tint: 0.68 });
-    ridge(-(uw / 2 - 2.2), uw / 2 - 2.2, 0, () => uz + 5.22, { kind: 'fine', tint: 0.52 });
+    const rHalf = uw / 2 - 2.2;
+    ridge(-rHalf, rHalf, 0, () => uz + 5.22, { kind: 'fine', tint: 0.52 });
+    chiwen(-rHalf, 0, uz + 5.18, { dir: -1, scale: 1.15 });
+    chiwen(rHalf, 0, uz + 5.18, { dir: 1, scale: 1.15 });
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      ridgeBeasts([sx * (uw / 2 + 1.50), sy * (ud / 2 + 1.50), uz + 1.94], [sx * rHalf, 0, uz + 5.02], { count: 5, scale: 0.90, sag: 0.42 });
+      eaveBell(sx * (uw / 2 + 1.58), sy * (ud / 2 + 1.58), uz + 1.94, 1.0);
+      eaveBell(sx * (W / 2 + 1.65), sy * (D / 2 + 2.15), z0 + H + 0.44, 0.92);
+    }
   });
 
   // 8. Interior Furnishings: Stone Tile Grid, Giant Abacus, High Altar, City God Statue, Ten Seated Judges, Offering Table!
@@ -886,16 +960,44 @@ export function mainHall() {
     block('timber', [sx, oy - 1.35, z0 + 0.05], [0.76, 0.56, 0.10], { r: 0.015, tint: WOOD.dark, keep: true });
     tube('straw', [sx, oy - 1.35, z0 + 0.10], [sx, oy - 1.35, z0 + 0.22], 0.27, { r1: 0.25, sides: 14, tint: [0.85, 0.72, 0.48], keep: true });
   }
-  // Carved wooden spandrel brackets (雀替) & blank vertical temple couplet plaques (楹联) on central portico pillars
+  // Carved wooden spandrel brackets (雀替), hero gilded Main Hall Plaque (城隍大殿), and gilded vertical couplets (楹联)
   for (const sx of [-2.35, 2.35]) {
     queti(sx - 0.18, yFront - 1.15, z0 + H - 0.30, { dir: -1, w: 0.62, h: 0.42 });
     queti(sx + 0.18, yFront - 1.15, z0 + H - 0.30, { dir: 1, w: 0.62, h: 0.42 });
-    block('timber', [sx, yFront - 1.38, z0 + 2.65], [0.28, 0.055, 2.55], { grain: 2, r: 0.012, tint: WOOD.dark, keep: true });
-    block('redwood', [sx, yFront - 1.40, z0 + 2.65], [0.21, 0.03, 2.38], { grain: 2, r: 0.008, tint: [0.16, 0.13, 0.11], keep: true });
+    block('timber', [sx, yFront - 1.38, z0 + 2.65], [0.30, 0.06, 2.62], { grain: 2, r: 0.014, tint: WOOD.dark, keep: true });
+    // Authentic traditional right-to-left couplet reading order: east (+2.35) = 上联, west (-2.35) = 下联
+    quad(sx > 0 ? 'coupletR' : 'coupletL',
+      [sx - 0.125, yFront - 1.416, z0 + 1.40], [sx + 0.125, yFront - 1.416, z0 + 1.40],
+      [sx + 0.125, yFront - 1.416, z0 + 3.90], [sx - 0.125, yFront - 1.416, z0 + 3.90],
+      [0, -1, 0], { tint: 1 });
+  }
+  // Monumental carved dark-lacquer & gold horizontal temple plaque (匾额: 城隍大殿), tilted slightly downward toward courtyard
+  {
+    const pz = z0 + H - 1.16, py = yFront - 1.34, pw = 2.96, ph = 1.04, tilt = 0.18;
+    const ct = Math.cos(tilt), st = Math.sin(tilt);
+    const pt = (dx, dz, dy = 0) => [dx, py + dy * ct + dz * st, pz - dy * st + dz * ct];
+    // Carved dark wood backing & raised antique-gold border molding
+    block('timber', [0, py + 0.055, pz], [pw + 0.18, 0.11, ph + 0.18], { R: turn(-tilt, 0, 0), grain: 0, r: 0.022, tint: WOOD.dark, keep: true });
+    for (const sz of [-ph / 2 - 0.04, ph / 2 + 0.04]) {
+      block('bronze', pt(0, sz, -0.01), [pw + 0.12, 0.045, 0.06], { R: turn(-tilt, 0, 0), grain: 0, r: 0.012, tint: [0.85, 0.68, 0.34], keep: true });
+    }
+    for (const sx of [-pw / 2 - 0.04, pw / 2 + 0.04]) {
+      block('bronze', pt(sx, 0, -0.01), [0.06, 0.045, ph + 0.12], { R: turn(-tilt, 0, 0), r: 0.012, tint: [0.85, 0.68, 0.34], keep: true });
+    }
+    // Iron suspension brackets linking plaque back to portico architrave
+    for (const sx of [-pw * 0.34, pw * 0.34]) {
+      tube('iron', [sx, py + 0.08, pz + ph * 0.45], [sx, yFront - 1.15, z0 + H - 0.25], 0.016, { sides: 6, keep: true });
+    }
+    // Crisp gilded calligraphy plaque face
+    const nrm = [0, -ct, -st];
+    quad('plaqueHall',
+      pt(-pw / 2, -ph / 2, -0.008), pt(pw / 2, -ph / 2, -0.008),
+      pt(pw / 2, ph / 2, -0.008), pt(-pw / 2, ph / 2, -0.008),
+      nrm, { tint: 1 });
   }
 
-  // Hanging interior & portico temple lanterns
-  for (const x of [-4.2, 4.2]) lantern(x, yFront - 1.55, z0 + H - 1.05, 0.26, [1, 0.36, 0.2], 0.55);
+  // Hanging interior & portico temple lanterns (symmetrically framing the gilded plaque)
+  for (const x of [-4.0, 4.0]) lantern(x, yFront - 1.55, z0 + H - 1.18, 0.26, [1, 0.36, 0.2], 0.55);
   for (const x of [-4.2, 4.2]) lantern(x, yFront + 2.8, z0 + H - 1.25, 0.24, [1, 0.55, 0.28], 0.75);
 }
 

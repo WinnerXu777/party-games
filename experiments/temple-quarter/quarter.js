@@ -2,7 +2,7 @@
 // Reuses the modular house kit (../canal-street/pieces.js) for the surrounding street houses so the
 // temple precinct sits seamlessly inside the 1910 town plan (docs/manor-horror/town.md).
 import * as THREE from 'three';
-import { collect, forget, within, tileShapes, openness } from '../canal-street/kit.js';
+import { collect, forget, within, tileShapes, openness, tuft, U } from '../canal-street/kit.js';
 import { house, width } from '../canal-street/pieces.js';
 import { draw as drawHouse } from '../canal-street/plan.js';
 import * as L from './landmarks.js';
@@ -105,6 +105,19 @@ function list() {
     L.bench(18.2, -14.5, 0, 1.4);
     L.jarOn(-19.4, 2.2, 1.3, 1);
     L.jarOn(19.4, 2.2, 1.3, 2);
+    // Subtle moss & sparse grass tufts tucked into flagstone seams along walls, stair cheeks, steles & pavilion bases
+    const spots = [
+      [-11.4, -11.3], [-16.3, -11.3], [-11.3, -5.8], [-16.3, -5.8],
+      [11.4, -11.3], [16.3, -11.3], [11.3, -5.8], [16.3, -5.8],
+      [-7.8, -11.3], [-6.6, -10.5], [7.8, -11.3], [6.6, -10.5],
+      [-9.1, 3.2], [-6.3, 3.2], [6.3, 3.2], [9.1, 3.2],
+      [-11.8, 5.9], [11.8, 5.9], [-20.2, -17.5], [-20.2, -4.5], [-20.2, 1.5],
+      [20.2, -17.5], [20.2, -4.5], [20.2, 1.5], [-5.9, -17.4], [5.9, -17.4],
+      [-5.9, -12.6], [5.9, -12.6]
+    ];
+    for (const [gx, gy] of spots) {
+      tuft(gx + U(-0.18, 0.18), gy + U(-0.18, 0.18), 0.005, U(0.08, 0.20), 6);
+    }
   });
 
   // 2b. Lush Bamboo & Cypress Side Gardens flanking & behind the Main Hall (replaces sterile grey gravel margins!)
