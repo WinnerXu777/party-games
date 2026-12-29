@@ -30,10 +30,12 @@ const THINGS = [
   // Ritual basin water (except the central stone bridge -1.45..1.45)
   [BASIN.x0 - 0.35, BASIN.y0 - 0.35, -1.48, BASIN.y1 + 0.35],
   [1.48, BASIN.y0 - 0.35, BASIN.x1 + 0.35, BASIN.y1 + 0.35],
-  // Incense burner & cypresses & Bell/Drum pavilions
+  // Incense burner, cypress planters, cauldrons & Bell/Drum pavilions
   [-1.55, -8.05, 1.55, -4.95],
-  [-9.7, -2.5, -7.1, 0.1],
-  [7.1, -2.5, 9.7, 0.1],
+  [-10.1, -2.9, -6.7, 0.5],
+  [6.7, -2.9, 10.1, 0.5],
+  [-6.0, 3.5, -4.4, 5.1],
+  [4.4, 3.5, 6.0, 5.1],
   [-16.8, -11.5, -10.8, -5.5],
   [10.8, -11.5, 16.8, -5.5],
   // Offering table & High Altar inside Main Hall
@@ -64,6 +66,7 @@ const PLACES = [
   ['Forecourt', -4.2, -19.0, 0.20, 0.08],
   ['Bridge', 0, -15.0, 0.0, 0.09],
   ['Incense Burner', -3.6, -11.0, 0.36, 0.08],
+  ['Cypress Close-up', -4.5, -4.5, -0.62, 0.06],
   ['Main Hall', 0, 1.0, 0.0, 0.14],
   ['Inside Hall', 0, 9.6, 0.0, 0.02],
   ['Altar & Judges', -4.2, 11.4, 0.56, 0.03],
@@ -71,7 +74,8 @@ const PLACES = [
   ['Bell Pavilion', -6.2, -13.2, -0.72, 0.18],
   ['Drum & Gate', 6.2, -13.2, 0.72, 0.18],
   ['Mountain Gate', 0, -33.5, 0.0, 0.12],
-  ['East Gallery', 21.6, -15.0, -0.18, 0.04],
+  ['West Gallery', -21.9, -13.8, -0.14, 0.04],
+  ['East Gallery', 21.9, -13.8, 0.14, 0.04],
   ['From above', null]
 ];
 

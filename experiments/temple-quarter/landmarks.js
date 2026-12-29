@@ -7,7 +7,8 @@ import {
   stones, boards, plank, prism, lattice, lantern, ridge, WOOD,
   UP, STONE, STONE_WARM, STONE_DARK, MOSSY, TEMPLE_RED, TEMPLE_RED_DARK,
   TEMPLE_WALL, TEMPLE_OCHRE, BRONZE_DARK, BRONZE_WARM,
-  relief, plinth, column, dougong, sumeruBase, balustrade, cypress, stele, stoneLantern
+  relief, plinth, column, queti, dougong, sumeruBase, balustrade,
+  cypress, bambooClump, lotusPad, cauldron, stele, stoneLantern, contactAO
 } from './temple-kit.js';
 import { hipped, streetWall, paving, earth, lampPost, jarOn, bench } from '../canal-street/landmarks.js';
 
@@ -24,10 +25,8 @@ export function courtyardBridgeAt(y) {
 }
 
 export function hallStairAt(x, y) {
-  // Three stairs rising from y = 3.2 (z = 0) to y = 6.2 (z = TERRACE_Z)
   if (y < 3.15 || y > 21.6) return 0;
   if (y >= 6.15 && Math.abs(x) <= 11.8) return TERRACE_Z;
-  // Side walkways on stairs: center (-2.4..-0.65 and 0.65..2.4), west (-8.8..-6.6), east (6.6..8.8)
   const onStair = (Math.abs(x) <= 2.45 && Math.abs(x) >= 0.58) || (Math.abs(x) >= 6.5 && Math.abs(x) <= 8.9);
   if (onStair && y >= 3.15 && y <= 6.15) return TERRACE_Z * clamp((y - 3.15) / 3.0, 0, 1);
   return 0;
@@ -36,7 +35,6 @@ export function hallStairAt(x, y) {
 // ---- grand courtyard stone paving with raised central Ceremonial Spirit Path (御道)
 export function templePaving(x0, x1, y0, y1, { holes = [] } = {}) {
   paving(x0, x1, y0, y1, { long: 1.15, wide: 0.62, tint: 0.94, holes });
-  // Central spirit path: broad cut granite slabs with curb stones along x = -2.1 to +2.1
   for (let y = y0; y < y1 - 0.1; y += 1.05) {
     const a = y, b = Math.min(y1, y + 1.05), ym = (a + b) / 2;
     if (holes.some(h => 0 > h[0] && 0 < h[1] && b > h[2] && a < h[3])) continue;
@@ -57,9 +55,7 @@ export function templePaving(x0, x1, y0, y1, { holes = [] } = {}) {
 // ---- reflective ritual lotus/rain basin (放生池) + low-arch granite bridge
 export function courtyardBasin() {
   const { x0, x1, y0, y1 } = BASIN, cy = (y0 + y1) / 2, W = x1 - x0, D = y1 - y0;
-  // Stone basin floor under water
   skin('mud', (a, b) => [mix(x0, x1, b), mix(y0, y1, a), WATER - 0.55], 3, 5, { uv: (a, b, p) => [p[0] / 1.6, p[1] / 1.6], flip: true, tint: 0.45 });
-  // Granite rim walls & coping slabs around all four sides
   const sideWall = (len) => {
     for (let r = 0; r < 3; r++) {
       const z = -0.06 - (r + 1) * 0.34, wet = smooth(0, 1.4, r);
@@ -76,7 +72,6 @@ export function courtyardBasin() {
   within([x0, y0], { quarter: 1 }, () => sideWall(D));
   within([x1, y1], { quarter: -1 }, () => sideWall(D));
 
-  // Perimeter low carved stone railings along north & south basin rims (leaving bridge open in center)
   for (const y of [y0 - 0.18, y1 + 0.18]) {
     balustrade([x0 - 0.15, y], [-1.75, y], 0.08, { span: 1.4, h: 0.68 });
     balustrade([1.75, y], [x1 + 0.15, y], 0.08, { span: 1.4, h: 0.68 });
@@ -84,12 +79,16 @@ export function courtyardBasin() {
   balustrade([x0 - 0.18, y0 - 0.15], [x0 - 0.18, y1 + 0.15], 0.08, { span: 1.5, h: 0.68 });
   balustrade([x1 + 0.18, y0 - 0.15], [x1 + 0.18, y1 + 0.15], 0.08, { span: 1.5, h: 0.68 });
 
-  // Floating lotus leaf pads on the dark reflective water
+  // Natural cupped organic lotus leaves (not flat discs!) + shoreline water reeds
+  const pads = [
+    [-4.35, cy - 0.85, 0.29], [-3.85, cy - 0.45, 0.22], [-3.45, cy + 0.95, 0.26], [-2.85, cy + 1.25, 0.20],
+    [-4.75, cy + 0.55, 0.24], [2.85, cy + 0.72, 0.27], [3.45, cy + 1.15, 0.21], [3.95, cy - 0.82, 0.30],
+    [4.55, cy - 0.42, 0.23], [4.65, cy + 0.88, 0.25], [2.65, cy - 1.18, 0.22]
+  ];
+  pads.forEach(([px, py, r], i) => lotusPad(px, py, WATER, r, 10 + i));
   if (fine) {
-    const pads = [[-4.1, cy - 0.9], [-3.5, cy + 0.8], [-2.7, cy - 1.1], [2.9, cy + 0.7], [3.8, cy - 0.8], [4.5, cy + 1.0], [-4.6, cy + 0.3], [3.4, cy + 1.2]];
-    for (const [px, py] of pads) {
-      const r = U(0.18, 0.32);
-      tube('cypress', [px, py, WATER + 0.012], [px, py, WATER + 0.026], r, { sides: 10, tint: [0.22, 0.38, 0.18] });
+    for (const [rx, ry] of [[-5.35, y0 + 0.4], [-5.35, y1 - 0.4], [5.35, y0 + 0.4], [5.35, y1 - 0.4]]) {
+      tuft(rx, ry, WATER - 0.06, U(0.45, 0.72), 14);
     }
   }
 
@@ -409,31 +408,36 @@ function pavilionShell(kind) {
 export const bellPavilion = (x, y) => within([x, y], {}, () => pavilionShell('bell'));
 export const drumPavilion = (x, y) => within([x, y], {}, () => pavilionShell('drum'));
 
-// ---- Side Galleries (东西廊庑), 26 m long, opening toward courtyard (-y in local coords)
+// ---- Side Galleries (东西廊庑), 26.5 m long, opening toward courtyard (-y in local coords)
 export function sideGallery(len = 26, bays = 10) {
   const D = 3.6, H = 3.55, z0 = 0.22;
   solid(0, len, D - 0.35, D, 0, H + 0.6);
   solid(0, len, -0.8, D + 0.5, H, H + 0.4);
   // Raised granite gallery floor & curb steps
   stones(0, len, 0, z0, -0.15, 0.36, { long: 1.05, tint: STONE_WARM });
-  paving(0.05, len - 0.05, 0.05, D - 0.25, { long: 0.9, wide: 0.55, tint: 0.88 });
+  within([0, 0, z0], {}, () => paving(0.05, len - 0.05, 0.05, D - 0.25, { long: 0.9, wide: 0.55, tint: 0.88 }));
   // Back weathered ochre-red gallery wall + stone dado
   wall('templeWall', 0, len, 0.65, H, D - 0.18, { tint: TEMPLE_WALL, shift: len });
   stones(0, len, z0, 0.68, D - 0.26, 0.14, { long: 0.95, tint: STONE_DARK });
-  // Front colonnade of tapered red columns + lean-back bench rail (美人靠)
+  // Front colonnade of tapered red columns + spandrel brackets (雀替) + lean-back bench rail (美人靠)
   for (let i = 0; i <= bays; i++) {
     const x = len * i / bays;
     column(x, 0.12, z0, H - 0.08, 0.15);
+    if (i > 0) queti(x - 0.13, 0.12, H - 0.22, { dir: -1, w: 0.46, h: 0.34 });
+    if (i < bays) queti(x + 0.13, 0.12, H - 0.22, { dir: 1, w: 0.46, h: 0.34 });
     beam([x, 0.12, H - 0.12], [x, D - 0.2, H - 0.12], 0.15, 0.18, { mat: 'redwood', tint: TEMPLE_RED_DARK, keep: true });
     if (i < bays && i !== 4 && i !== 5) {
-      // Lean-back wooden bench & low balustrade (open in middle two bays so you can walk in)
       const x0 = x + 0.18, x1 = len * (i + 1) / bays - 0.18;
-      plank((x0 + x1) / 2, 0.18, z0 + 0.46, x1 - x0, 0.34, 0.05, TEMPLE_RED_DARK, { grain: 0, keep: true });
-      beam([x0, -0.02, z0 + 0.86], [x1, -0.02, z0 + 0.86], 0.06, 0.06, { mat: 'redwood', tint: TEMPLE_RED, keep: true });
+      // Solid wooden seat plank & angled lean-back rest facing into the gallery walkway
+      plank((x0 + x1) / 2, 0.24, z0 + 0.46, x1 - x0, 0.40, 0.055, TEMPLE_RED_DARK, { grain: 0, keep: true });
+      for (const lx of [x0 + 0.12, x1 - 0.12]) {
+        beam([lx, 0.22, z0], [lx, 0.22, z0 + 0.44], 0.07, 0.07, { mat: 'redwood', up: UP, tint: TEMPLE_RED_DARK, keep: true });
+      }
+      beam([x0, 0.02, z0 + 0.88], [x1, 0.02, z0 + 0.88], 0.07, 0.065, { mat: 'redwood', tint: TEMPLE_RED, keep: true });
       if (fine) {
         for (let k = 1; k < 8; k++) {
           const bx = mix(x0, x1, k / 8);
-          beam([bx, 0.02, z0 + 0.46], [bx, -0.02, z0 + 0.86], 0.025, 0.025, { mat: 'redwood', up: UP, tint: TEMPLE_RED });
+          beam([bx, 0.08, z0 + 0.46], [bx, 0.02, z0 + 0.88], 0.026, 0.026, { mat: 'redwood', up: UP, tint: TEMPLE_RED });
         }
       }
     }
@@ -444,16 +448,38 @@ export function sideGallery(len = 26, bays = 10) {
   beam([-0.2, 0.12, H - 0.12], [len + 0.2, 0.12, H - 0.12], 0.18, 0.22, { mat: 'redwood', tint: TEMPLE_RED_DARK, keep: true });
   for (let x = 0.8; x < len - 0.5; x += 1.65) dougong(x, 0.12, H - 0.02, { scale: 0.75 });
 
-  // Three open wooden Shrine Cabinets (小神龛) mounted along the back wall
-  for (const sx of [len * 0.22, len * 0.5, len * 0.78]) {
-    within([sx, D - 0.62, z0], {}, () => {
-      block('timber', [0, 0.15, 0.52], [1.45, 0.58, 1.04], { grain: 0, r: 0.012, tint: WOOD.dark, keep: true });
-      // Open carved cabinet box above
-      block('dark', [0, 0.36, 1.62], [1.22, 0.05, 1.15], { keep: true });
-      for (const s of [-0.62, 0.62]) block('redwood', [s, 0.15, 1.62], [0.08, 0.48, 1.18], { tint: TEMPLE_RED_DARK, keep: true });
-      block('redwood', [0, 0.12, 2.24], [1.48, 0.62, 0.12], { grain: 0, tint: TEMPLE_RED, keep: true });
-      // Small bronze censer inside the empty shrine
-      tube('bronze', [0, 0.06, 1.04], [0, 0.06, 1.24], 0.12, { r1: 0.14, sides: 10, tint: BRONZE_DARK, keep: true });
+  // Three Ornate Carved Temple Shrines (神龛) tucked cleanly inside against the back wall!
+  for (const sx of [len * 0.20, len * 0.50, len * 0.80]) {
+    within([sx, D - 0.74, z0], {}, () => {
+      contactAO(0, 0.14, 0, 0.95, 0.45, 0.48);
+      // Carved wooden altar base table with recessed legs & crimson apron panel
+      plank(0, 0.14, 0.96, 1.56, 0.64, 0.065, TEMPLE_RED_DARK, { grain: 0, keep: true });
+      for (const lx of [-0.66, 0.66]) for (const ly of [-0.12, 0.40]) {
+        beam([lx, ly, 0], [lx, ly, 0.94], 0.085, 0.085, { mat: 'timber', up: UP, tint: WOOD.dark, keep: true });
+      }
+      block('timber', [0, 0.18, 0.48], [1.26, 0.46, 0.82], { grain: 0, r: 0.012, tint: [0.36, 0.26, 0.20], keep: true });
+      cloth(-0.56, -0.07, 0.92, 1.12, 0.72, [0.30, 0.08, 0.06], { folds: 4 });
+      // Carved Shrine Niche Cabinet (warm wood interior, miniature tablet, brass censer & candles)
+      block('timber', [0, 0.42, 1.62], [1.28, 0.06, 1.24], { grain: 0, tint: [0.24, 0.18, 0.15], keep: true });
+      for (const s of [-0.62, 0.62]) block('redwood', [s, 0.18, 1.62], [0.08, 0.52, 1.26], { tint: TEMPLE_RED_DARK, keep: true });
+      // Carved top cornice + miniature overhanging shrine eaves
+      block('redwood', [0, 0.14, 2.26], [1.52, 0.68, 0.10], { grain: 0, r: 0.014, tint: TEMPLE_RED, keep: true });
+      block('stone', [0, 0.10, 2.38], [1.66, 0.78, 0.12], { grain: 0, r: 0.02, tint: 0.48, keep: true });
+      block('stone', [0, 0.14, 2.50], [1.42, 0.32, 0.12], { grain: 0, r: 0.025, tint: 0.44, keep: true });
+      // Pair of carved lattice shrine doors standing half ajar!
+      for (const s of [0, 1]) {
+        within([s ? 0.58 : -0.58, -0.06, 1.00], { mirrored: !!s, angle: s ? 0.95 : -1.08 }, () => {
+          lattice(0, 0.56, 0, 1.18, 0, { wood: TEMPLE_RED, kind: 'grid', lit: false, foot: 0.34 });
+        });
+      }
+      // Interior wooden spirit tablet on stepped plinth + small bronze censer + wax candles
+      block('timber', [0, 0.28, 1.04], [0.32, 0.16, 0.10], { r: 0.01, tint: WOOD.dark, keep: true });
+      block('redwood', [0, 0.30, 1.38], [0.18, 0.045, 0.58], { r: 0.01, tint: [0.52, 0.16, 0.12], keep: true });
+      tube('bronze', [0, 0.04, 0.99], [0, 0.04, 1.18], 0.11, { r1: 0.13, sides: 10, tint: BRONZE_DARK, keep: true });
+      for (const cx of [-0.34, 0.34]) {
+        tube('bronze', [cx, 0.06, 0.99], [cx, 0.06, 1.15], 0.04, { r1: 0.025, sides: 8, tint: BRONZE_WARM });
+        tube('cloth', [cx, 0.06, 1.15], [cx, 0.06, 1.32], 0.018, { sides: 6, tint: [0.62, 0.14, 0.10] });
+      }
     });
   }
 
@@ -469,68 +495,83 @@ export function sideGallery(len = 26, bays = 10) {
 }
 
 // ---- Sculpted Seated Ceremonial Statue (City God or Temple Judge)
-// Crafted in weathered painted timber with flowing draped robes, winged official cap (乌纱帽),
-// open blank ledger in left hand, and raised judge's brush (or ceremonial tablet for City God).
+// Multi-part carved timber throne with armrests, pleated draped lower robe folds, sculpted shoulders,
+// layered wide sleeves, jade belt & chest badge, bearded head, and official winged gauze cap (乌纱帽).
 function statue(x, y, z, { scale = 1.0, role = 'judge', robeTint = [0.46, 0.24, 0.20], trimTint = [0.58, 0.46, 0.30], angle = 0 } = {}) {
   within([x, y, z], { angle }, () => {
     const s = scale;
-    // Carved wooden throne pedestal
-    block('timber', [0, 0, 0.26 * s], [0.92 * s, 0.82 * s, 0.52 * s], { r: 0.02, tint: WOOD.dark, keep: true });
-    block('redwood', [0, 0, 0.55 * s], [1.0 * s, 0.88 * s, 0.09 * s], { r: 0.015, tint: TEMPLE_RED_DARK, keep: true });
-    // High throne backrest for City God
-    if (role === 'god') {
-      block('redwood', [0, 0.36 * s, 1.38 * s], [1.05 * s, 0.10 * s, 1.62 * s], { r: 0.02, tint: TEMPLE_RED_DARK, keep: true });
-      block('timber', [0, 0.34 * s, 2.24 * s], [1.22 * s, 0.16 * s, 0.16 * s], { grain: 0, r: 0.03, tint: trimTint, keep: true });
+    // Carved stepped wooden throne pedestal + carved armrests
+    block('timber', [0, 0, 0.24 * s], [0.96 * s, 0.86 * s, 0.48 * s], { r: 0.022, tint: WOOD.dark, keep: true });
+    block('redwood', [0, 0, 0.52 * s], [1.04 * s, 0.92 * s, 0.09 * s], { r: 0.016, tint: TEMPLE_RED_DARK, keep: true });
+    for (const sx of [-0.44 * s, 0.44 * s]) {
+      beam([sx, -0.32 * s, 0.55 * s], [sx, -0.32 * s, 1.08 * s], 0.07 * s, 0.07 * s, { mat: 'redwood', up: UP, tint: TEMPLE_RED_DARK, keep: true });
+      beam([sx, 0.34 * s, 0.55 * s], [sx, 0.34 * s, 1.16 * s], 0.07 * s, 0.07 * s, { mat: 'redwood', up: UP, tint: TEMPLE_RED_DARK, keep: true });
+      beam([sx, -0.36 * s, 1.08 * s], [sx, 0.36 * s, 1.12 * s], 0.09 * s, 0.07 * s, { mat: 'redwood', tint: TEMPLE_RED, keep: true });
     }
-    // Draped seated lower robe (wide flared skirt + knee folds)
-    tube('redwood', [0, -0.06 * s, 0.58 * s], [0, -0.02 * s, 1.24 * s], 0.42 * s, {
-      r1: 0.31 * s, sides: fine ? 14 : 8, rows: 5, tint: robeTint, keep: true,
-      bulge: t => s * (0.42 - 0.11 * t + 0.035 * Math.sin(t * 9))
+    if (role === 'god') {
+      block('redwood', [0, 0.37 * s, 1.44 * s], [1.10 * s, 0.11 * s, 1.72 * s], { r: 0.022, tint: TEMPLE_RED_DARK, keep: true });
+      block('timber', [0, 0.35 * s, 2.34 * s], [1.32 * s, 0.18 * s, 0.18 * s], { grain: 0, r: 0.035, tint: trimTint, keep: true });
+    }
+    // Pleated draped lower robe & seated knees (sculpted organic drapery folds via skin!)
+    skin('redwood', (a, b) => {
+      const th = (b * 2 - 1) * Math.PI;
+      const zH = mix(0.56 * s, 1.24 * s, a);
+      const flare = mix(0.45 * s, 0.30 * s, a);
+      const knees = Math.exp(-Math.pow((a - 0.52) / 0.28, 2)) * 0.12 * s * Math.max(0, -Math.cos(th));
+      const pleats = 0.024 * s * Math.sin(th * 9) * (1 - a * 0.55);
+      const rx = (flare + pleats) * Math.sin(th);
+      const ry = -(flare * 0.88 + knees + pleats) * Math.cos(th) - 0.04 * s;
+      return [rx, ry, zH];
+    }, fine ? 8 : 4, fine ? 20 : 10, { uv: (a, b) => [b * 2.2, a * 1.4], tint: robeTint });
+    // Sculpted upper torso + draped ceremonial shoulders + jade belt + embroidered rank badge (补子)
+    tube('redwood', [0, 0.02 * s, 1.18 * s], [0, 0.04 * s, 1.70 * s], 0.31 * s, {
+      r1: 0.23 * s, sides: fine ? 14 : 8, rows: 5, tint: robeTint, keep: true,
+      bulge: t => s * (0.31 - 0.08 * t + 0.05 * Math.sin(Math.PI * t))
     });
-    // Wide official robe sleeves resting forward over knees
+    // Wide draped ceremonial sleeves curving naturally from shoulders forward to hands
     for (const sx of [-1, 1]) {
-      tube('redwood', [sx * 0.26 * s, 0.04 * s, 1.54 * s], [sx * 0.29 * s, -0.26 * s, 1.18 * s], 0.13 * s, {
-        r1: 0.17 * s, sides: fine ? 10 : 6, tint: robeTint, keep: true
+      tube('redwood', [sx * 0.25 * s, 0.04 * s, 1.62 * s], [sx * 0.31 * s, -0.22 * s, 1.18 * s], 0.12 * s, {
+        r1: 0.19 * s, sides: fine ? 12 : 6, rows: 4, tint: robeTint, keep: true
+      });
+      // Draped inner cuff trim (uncapped hollow sleeve opening)
+      tube('cloth', [sx * 0.31 * s, -0.22 * s, 1.18 * s], [sx * 0.29 * s, -0.29 * s, 1.14 * s], 0.15 * s, {
+        r1: 0.12 * s, sides: 10, cap: false, tint: trimTint.map(v => v * 0.62), keep: true
       });
     }
-    // Upper official torso + embroidered chest badge (补子) + jade belt
-    tube('redwood', [0, 0.02 * s, 1.18 * s], [0, 0.04 * s, 1.72 * s], 0.30 * s, {
-      r1: 0.24 * s, sides: fine ? 12 : 8, rows: 4, tint: robeTint, keep: true
-    });
-    block('cloth', [0, -0.23 * s, 1.46 * s], [0.24 * s, 0.04 * s, 0.22 * s], { r: 0.01, tint: trimTint, keep: true });
-    tube('bronze', [0, 0.0, 1.20 * s], [0, 0.0, 1.28 * s], 0.32 * s, { sides: 12, tint: trimTint, keep: true });
+    // Embroidered rank badge (补子), jade hoop belt (玉带), and ceremonial collar
+    block('cloth', [0, -0.26 * s, 1.47 * s], [0.24 * s, 0.04 * s, 0.22 * s], { r: 0.012, tint: trimTint, keep: true });
+    tube('bronze', [0, -0.02 * s, 1.20 * s], [0, -0.02 * s, 1.28 * s], 0.33 * s, { sides: 14, tint: trimTint, keep: true });
+    tube('cloth', [0, 0.02 * s, 1.66 * s], [0, 0.02 * s, 1.74 * s], 0.20 * s, { r1: 0.16 * s, sides: 12, tint: [0.82, 0.78, 0.70], keep: true });
 
-    // Sculpted wooden head (weathered pale aged wood/peeling pigment) + beard
+    // Sculpted wooden head (weathered pale aged wood/peeling pigment) + flowing layered beard
     const faceTint = [0.76, 0.69, 0.60];
-    tube('timber', [0, 0.02 * s, 1.70 * s], [0, 0.01 * s, 2.02 * s], 0.135 * s, {
+    tube('timber', [0, 0.02 * s, 1.72 * s], [0, 0.01 * s, 2.04 * s], 0.135 * s, {
       sides: fine ? 14 : 8, rows: 6, tint: faceTint, keep: true,
-      bulge: t => 0.135 * s * (0.62 + 0.42 * Math.sin(Math.PI * t))
+      bulge: t => 0.135 * s * (0.64 + 0.40 * Math.sin(Math.PI * t))
     });
-    // Flowing dark beard for City God (and half the judges)
-    if (role === 'god' || rnd() < 0.65) {
-      block('timber', [0, -0.11 * s, 1.66 * s], [0.12 * s, 0.06 * s, 0.26 * s], { r: 0.025, tint: [0.18, 0.16, 0.15], keep: true });
-    }
-    // Official winged black gauze hat (乌纱帽)
-    tube('dark', [0, 0.02 * s, 1.98 * s], [0, 0.03 * s, 2.22 * s], 0.155 * s, {
-      r1: 0.12 * s, sides: 12, rows: 3, tint: [0.22, 0.20, 0.19], keep: true
-    });
-    // Signature twin horizontal official hat wings (帽翅)
-    for (const sx of [-1, 1]) {
-      block('dark', [sx * 0.28 * s, 0.05 * s, 2.04 * s], [0.34 * s, 0.035 * s, 0.075 * s], {
-        r: 0.012, tint: [0.24, 0.22, 0.21], keep: true
+    if (role === 'god' || rnd() < 0.7) {
+      tube('timber', [0, -0.11 * s, 1.76 * s], [0, -0.15 * s, 1.44 * s], 0.068 * s, {
+        r1: 0.025 * s, sides: 8, tint: [0.16, 0.15, 0.14], keep: true
       });
     }
-
+    // Ornate winged black official gauze cap (乌纱帽) + curved cap wings + bronze cap pin
+    tube('dark', [0, 0.02 * s, 1.99 * s], [0, 0.04 * s, 2.26 * s], 0.155 * s, {
+      r1: 0.125 * s, sides: 14, rows: 4, tint: [0.20, 0.18, 0.18], keep: true,
+      bulge: t => 0.155 * s * (1 - 0.18 * t + (t > 0.55 ? 0.03 * Math.sin((t - 0.55) * 7) : 0))
+    });
+    for (const sx of [-1, 1]) {
+      block('dark', [sx * 0.29 * s, 0.05 * s, 2.06 * s], [0.36 * s, 0.032 * s, 0.072 * s], {
+        R: turn(0, 0, sx * -0.08), r: 0.014, tint: [0.22, 0.20, 0.20], keep: true
+      });
+    }
     if (role === 'god') {
-      // Ceremonial jade tablet (笏板) held upright before the chest
-      block('stone', [0, -0.34 * s, 1.44 * s], [0.10 * s, 0.025 * s, 0.46 * s], { r: 0.008, tint: [0.85, 0.88, 0.80], keep: true });
+      tube('bronze', [-0.18 * s, 0.02 * s, 2.05 * s], [0.18 * s, 0.02 * s, 2.05 * s], 0.014 * s, { sides: 6, tint: trimTint, keep: true });
+      block('stone', [0, -0.35 * s, 1.45 * s], [0.105 * s, 0.026 * s, 0.48 * s], { r: 0.008, tint: [0.86, 0.89, 0.82], keep: true });
     } else {
-      // Judge: open blank book in left hand (+x) and raised brush in right hand (-x)
       within([0.28 * s, -0.34 * s, 1.24 * s], { angle: 0.18 }, () => {
         block('paper', [-0.09 * s, 0, 0], [0.18 * s, 0.24 * s, 0.025 * s], { R: turn(0.25, 0.22, 0), tint: [0.88, 0.82, 0.70], keep: true });
         block('paper', [0.09 * s, 0, 0], [0.18 * s, 0.24 * s, 0.025 * s], { R: turn(0.25, -0.22, 0), tint: [0.88, 0.82, 0.70], keep: true });
       });
-      // Raised writing brush in right hand
       tube('timber', [-0.30 * s, -0.30 * s, 1.18 * s], [-0.34 * s, -0.36 * s, 1.62 * s], 0.015 * s, { sides: 6, tint: WOOD.plain, keep: true });
       tube('dark', [-0.34 * s, -0.36 * s, 1.62 * s], [-0.35 * s, -0.37 * s, 1.70 * s], 0.02 * s, { r1: 0.004 * s, sides: 6, keep: true });
     }
@@ -817,10 +858,10 @@ export function mainHall() {
   const oy = ay - 2.45;
   block('timber', [0, oy, z0 + 0.52], [3.6, 0.88, 1.04], { grain: 0, r: 0.018, tint: WOOD.dark, keep: true });
   plank(0, oy, z0 + 1.06, 3.85, 1.02, 0.07, TEMPLE_RED_DARK, { grain: 0, keep: true });
-  // Deep pleated embroidered altar skirt (桌围) with clean carved wooden gold-ochre top/bottom valance rails (zero z-fighting!)
-  cloth(-1.68, oy - 0.48, z0 + 1.00, 3.36, 0.88, [0.28, 0.07, 0.055], { folds: 7 });
-  block('timber', [0, oy - 0.53, z0 + 0.99], [3.42, 0.04, 0.07], { grain: 0, r: 0.008, tint: [0.58, 0.44, 0.20], keep: true });
-  block('timber', [0, oy - 0.53, z0 + 0.14], [3.38, 0.035, 0.055], { grain: 0, r: 0.008, tint: [0.52, 0.39, 0.18], keep: true });
+  // Deep pleated embroidered altar skirt (桌围) with clean carved wooden gold-ochre top/bottom valance rails (zero z-clipping!)
+  cloth(-1.68, oy - 0.51, z0 + 1.00, 3.36, 0.86, [0.28, 0.07, 0.055], { folds: 7 });
+  block('timber', [0, oy - 0.55, z0 + 0.99], [3.42, 0.04, 0.07], { grain: 0, r: 0.008, tint: [0.58, 0.44, 0.20], keep: true });
+  block('timber', [0, oy - 0.55, z0 + 0.14], [3.38, 0.035, 0.055], { grain: 0, r: 0.008, tint: [0.52, 0.39, 0.18], keep: true });
   // Central bronze ash censer + ONE SINGLE BURNING INCENSE STICK with glowing red tip (32_temple_night!)
   tube('bronze', [0, oy, z0 + 1.09], [0, oy, z0 + 1.38], 0.22, {
     sides: 16, rows: 5, tint: BRONZE_WARM, keep: true,
@@ -838,10 +879,19 @@ export function mainHall() {
     tube('glow', [sx, oy, z0 + 1.88], [sx, oy, z0 + 1.98], 0.022, { r1: 0.004, sides: 8, tint: [1, 0.82, 0.45], keep: true });
   }
 
-  // Three kneeling cushions (蒲团) in front of the offering table
+  // Three kneeling cushions (蒲团) in front of the offering table + soft Pass 3 contact-shadow grounding pads
+  contactAO(0, oy, z0, 2.15, 0.75, 0.45);
   for (const sx of [-1.25, 0, 1.25]) {
+    contactAO(sx, oy - 1.35, z0, 0.52, 0.42, 0.42);
     block('timber', [sx, oy - 1.35, z0 + 0.05], [0.76, 0.56, 0.10], { r: 0.015, tint: WOOD.dark, keep: true });
     tube('straw', [sx, oy - 1.35, z0 + 0.10], [sx, oy - 1.35, z0 + 0.22], 0.27, { r1: 0.25, sides: 14, tint: [0.85, 0.72, 0.48], keep: true });
+  }
+  // Carved wooden spandrel brackets (雀替) & blank vertical temple couplet plaques (楹联) on central portico pillars
+  for (const sx of [-2.35, 2.35]) {
+    queti(sx - 0.18, yFront - 1.15, z0 + H - 0.30, { dir: -1, w: 0.62, h: 0.42 });
+    queti(sx + 0.18, yFront - 1.15, z0 + H - 0.30, { dir: 1, w: 0.62, h: 0.42 });
+    block('timber', [sx, yFront - 1.38, z0 + 2.65], [0.28, 0.055, 2.55], { grain: 2, r: 0.012, tint: WOOD.dark, keep: true });
+    block('redwood', [sx, yFront - 1.40, z0 + 2.65], [0.21, 0.03, 2.38], { grain: 2, r: 0.008, tint: [0.16, 0.13, 0.11], keep: true });
   }
 
   // Hanging interior & portico temple lanterns
@@ -849,11 +899,16 @@ export function mainHall() {
   for (const x of [-4.2, 4.2]) lantern(x, yFront + 2.8, z0 + H - 1.25, 0.24, [1, 0.55, 0.28], 0.75);
 }
 
-// ---- Perimeter Temple Compound Walls (weathered ochre-red plaster with black tile coping)
+// ---- Perimeter Temple Compound Walls (weathered ochre-red plaster with architectural pilasters & black tile coping)
 export function templeWallSegment(len, high = 3.5, { shift = 0, both = true } = {}) {
   prism('templeWall', 0, len, 0, 0.34, 0.45, high, { tint: TEMPLE_WALL, shift, sides: both ? 'fblr' : 'f' });
-  stones(0, len, 0, 0.48, -0.05, 0.22, { long: 1.0, tint: STONE_DARK, grown: 0.45 });
-  if (both) within([len, 0.34], { quarter: 2 }, () => stones(0, len, 0, 0.48, -0.05, 0.14, { long: 1.0, tint: STONE_DARK, grown: 0.45 }));
+  stones(0, len, 0, 0.48, -0.05, 0.22, { long: 1.0, tint: STONE_DARK, grown: 0.55 });
+  if (both) within([len, 0.34], { quarter: 2 }, () => stones(0, len, 0, 0.48, -0.05, 0.14, { long: 1.0, tint: STONE_DARK, grown: 0.55 }));
+  // Architectural masonry pilasters (壁柱) every 6.5 m breaking up long blank wall expanses!
+  for (let x = 3.2; x < len - 2.0; x += 6.5) {
+    block('templeWall', [x, 0.17, high * 0.52], [0.46, 0.48, high - 0.1], { r: 0.015, tint: TEMPLE_WALL.map(v => v * 0.94), keep: true });
+    block('stone', [x, 0.17, 0.25], [0.54, 0.54, 0.50], { r: 0.02, tint: STONE_DARK, keep: true });
+  }
   const s = Math.hypot(0.46, 0.30);
   for (const d of [-1, 1]) tiled((u, v) => [u, 0.17 + d * 0.46 * (1 - v / s), high + 0.28 * v / s], -0.06, len + 0.06, s, { tint: 0.72, rafters: 0, slip: 0.04 });
   block('stone', [len / 2, 0.17, high + 0.37], [len + 0.12, 0.20, 0.14], { grain: 0, r: 0.03, tint: 0.5, keep: true });
@@ -906,4 +961,4 @@ export function cityWallAndGate() {
   });
 }
 
-export { cypress, stele, stoneLantern, streetWall, paving, earth, lampPost, jarOn, bench };
+export { cypress, bambooClump, cauldron, stele, stoneLantern, streetWall, paving, earth, lampPost, jarOn, bench };

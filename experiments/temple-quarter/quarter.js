@@ -9,7 +9,7 @@ import * as L from './landmarks.js';
 import { M, shape, plan, shade, phone, rich } from './look.js';
 
 const kinds = tileShapes();
-const FLAT = new Set(['mud', 'dye', 'ember']);
+const FLAT = new Set(['mud', 'dye', 'ember', 'ao']);
 export const parts = [], facts = { ms: 0 };
 
 function group(made) {
@@ -21,7 +21,8 @@ function group(made) {
     if (!mat) continue;
     const o = new THREE.Mesh(shape(m), mat);
     o.castShadow = !FLAT.has(k);
-    o.receiveShadow = k !== 'ember';
+    o.receiveShadow = k !== 'ember' && k !== 'ao';
+    if (k === 'ao') o.renderOrder = 2;
     o.name = k;
     g.add(o);
     g.tri += m.f.length / 3;
@@ -80,24 +81,20 @@ function list() {
   part('mountainGate', [-9, -30, 9, -20], 102, () => within([0, -26.5], {}, () => L.mountainGate()));
   part('bellPavilion', [-17.5, -12, -10.5, -5], 103, () => L.bellPavilion(-13.8, -8.5));
   part('drumPavilion', [10.5, -12, 17.5, -5], 104, () => L.drumPavilion(13.8, -8.5));
-  // West gallery at x = -20.6, facing east; East gallery at x = +20.6, facing west (clean gap from Bell/Drum eaves!)
-  part('westGallery', [-25, -22, -20, 6], 105, () => within([-20.6, 5.5], { quarter: -1 }, () => L.sideGallery(26.5, 10)));
-  part('eastGallery', [20, -22, 25, 6], 106, () => within([20.6, -21.0], { quarter: 1 }, () => L.sideGallery(26.5, 10)));
+  // West gallery: front colonnade at x = -20.6 facing EAST (+x); back wall & shrines tucked at x = -24.0
+  part('westGallery', [-25.5, -22, -19.5, 6.5], 105, () => within([-20.6, -21.0], { quarter: 1 }, () => L.sideGallery(26.5, 10)));
+  // East gallery: front colonnade at x = +20.6 facing WEST (-x); back wall & shrines tucked at x = +24.0
+  part('eastGallery', [19.5, -22, 25.5, 6.5], 106, () => within([20.6, 5.5], { quarter: -1 }, () => L.sideGallery(26.5, 10)));
 
-  // 2. Forecourt Focal Landmarks: Ritual Basin & Bridge, Three-Tiered Incense Burner, Ancient Cypresses, Steles, Lanterns
+  // 2. Forecourt Focal Landmarks: Ritual Basin & Bridge, Three-Tiered Incense Burner, Ancient Cypresses, Cauldrons, Steles, Lanterns
   part('basin', [-6.5, -18, 6.5, -12], 110, () => L.courtyardBasin());
   part('burner', [-2, -8.5, 2, -4.5], 111, () => L.incenseBurner(0, -6.5));
   part('cypressW', [-12, -5, -4, 3], 112, () => within([-8.4, -1.2], {}, () => L.cypress(8.4, 31)));
   part('cypressE', [4, -5, 12, 3], 113, () => within([8.4, -1.2], {}, () => L.cypress(7.9, 53)));
-  part('courtyardProps', [-19, -22, 19, 4], 114, () => {
-    for (const cx of [-8.4, 8.4]) {
-      for (let i = 0; i < 8; i++) {
-        const a = i / 8 * 6.283;
-        within([cx + Math.cos(a) * 1.15, -1.2 + Math.sin(a) * 1.15], { angle: a }, () => {
-          L.paving(-0.18, 0.18, -0.35, 0.35, { long: 0.7, wide: 0.36, tint: 0.9 });
-        });
-      }
-    }
+  part('courtyardProps', [-20, -22, 20, 5.5], 114, () => {
+    // Twin cast-bronze temple fire-water cauldrons (太平缸) flanking the Main Hall stairs
+    L.cauldron(-5.2, 4.3, 0);
+    L.cauldron(5.2, 4.3, 0);
     L.stele(-7.2, -10.8, 0, { angle: -0.25 });
     L.stele(7.2, -10.8, 0, { angle: 0.25 });
     L.stoneLantern(-3.2, -9.8, 0, { lit: true });
@@ -106,8 +103,26 @@ function list() {
     L.stoneLantern(3.5, 1.8, 0, { lit: true });
     L.bench(-18.2, -14.5, 0, 1.4);
     L.bench(18.2, -14.5, 0, 1.4);
-    L.jarOn(-18.8, 2.2, 1.3, 1);
-    L.jarOn(18.8, 2.2, 1.3, 2);
+    L.jarOn(-19.4, 2.2, 1.3, 1);
+    L.jarOn(19.4, 2.2, 1.3, 2);
+  });
+
+  // 2b. Lush Bamboo & Cypress Side Gardens flanking & behind the Main Hall (replaces sterile grey gravel margins!)
+  part('gardenW', [-26, 5.5, -11.5, 25], 115, () => {
+    L.paving(-25.2, -12.0, 5.6, 24.4, { long: 1.1, wide: 0.62, tint: 0.88 });
+    within([-18.2, 11.8], {}, () => L.cypress(7.2, 71));
+    within([-23.2, 8.8], {}, () => L.bambooClump(5.4, 11));
+    within([-23.4, 14.5], {}, () => L.bambooClump(5.8, 12));
+    within([-22.8, 20.6], {}, () => L.bambooClump(5.2, 13));
+    within([-16.4, 22.8], {}, () => L.bambooClump(5.0, 14));
+  });
+  part('gardenE', [11.5, 5.5, 26, 25], 116, () => {
+    L.paving(12.0, 25.2, 5.6, 24.4, { long: 1.1, wide: 0.62, tint: 0.88 });
+    within([18.2, 11.8], {}, () => L.cypress(7.0, 83));
+    within([23.2, 8.8], {}, () => L.bambooClump(5.4, 21));
+    within([23.4, 14.5], {}, () => L.bambooClump(5.8, 22));
+    within([22.8, 20.6], {}, () => L.bambooClump(5.2, 23));
+    within([16.4, 22.8], {}, () => L.bambooClump(5.0, 24));
   });
 
   // 3. Courtyard & Street Flagstone Paving (split cleanly around the Ritual Basin so mud never covers the reflective water!)
@@ -118,7 +133,10 @@ function list() {
     L.paving(-20.6, L.BASIN.x0 - 0.05, L.BASIN.y0 - 0.05, L.BASIN.y1 + 0.05, { long: 1.15, wide: 0.62, tint: 0.94 });
     L.paving(L.BASIN.x1 + 0.05, 20.6, L.BASIN.y0 - 0.05, L.BASIN.y1 + 0.05, { long: 1.15, wide: 0.62, tint: 0.94 });
   });
-  part('paveNorth', [-21, -11, 21, 6.2], 121, () => L.templePaving(-20.6, 20.6, -11.0, 6.1, { holes: stairHoles }));
+  part('paveNorth', [-21, -11, 21, 6.2], 121, () => {
+    L.templePaving(-20.6, 20.6, -11.0, 6.1, { holes: stairHoles });
+    L.paving(-12.2, 12.2, 21.6, 24.4, { long: 1.1, wide: 0.62, tint: 0.86 });
+  });
   part('pavePlaza', [-26, -37, 26, -25], 122, () => {
     L.templePaving(-25, 25, -36, -25.2);
     L.lampPost(-5.8, -31.2, 1);
