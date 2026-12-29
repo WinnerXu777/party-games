@@ -102,6 +102,7 @@ function part(material, { wind = false, head = '', colour = '', normal = '', glo
   return material;
 }
 
+const ASSET = document.querySelector('meta[name="asset-base"]')?.content || '';
 const load = new THREE.TextureLoader();
 const wide = Math.min(phone ? 4 : rich ? 32 : 8, three.capabilities.getMaxAnisotropy());
 const waiting = [];
@@ -112,7 +113,7 @@ const pic = (name, colour) => {
   t.anisotropy = wide;
   t.flipY = false;
   if (colour) t.colorSpace = THREE.SRGBColorSpace;
-  waiting.push(load.loadAsync(rich && FINE.has(name) ? `fine/${name}.webp` : `code/${name}.jpg`).then(q => { t.image = q.image; t.needsUpdate = true; }));
+  waiting.push(load.loadAsync(ASSET + (rich && FINE.has(name) ? `fine/${name}.webp` : `code/${name}.jpg`)).then(q => { t.image = q.image; t.needsUpdate = true; }));
   return t;
 };
 const pics = {}, get = (n, c) => pics[n] ||= pic(n, c);
@@ -366,7 +367,7 @@ export function lampAt(x, y, z, far = 9, k = 1, { color = 0xffa458, shadow = fal
 }
 
 const skies = {}, pm = new THREE.PMREMGenerator(three);
-const sky = name => skies[name] ||= new HDRLoader().loadAsync(`sky/${name}.bin`).then(t => {
+const sky = name => skies[name] ||= new HDRLoader().loadAsync(`${ASSET}sky/${name}.bin`).then(t => {
   t.mapping = THREE.EquirectangularReflectionMapping;
   return { t, env: pm.fromEquirectangular(t).texture };
 });
