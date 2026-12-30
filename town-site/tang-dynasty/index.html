@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="asset-base" content="../canal-street/"><title>Tang Dynasty City (大唐州城 · ~750 CE)</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#14100c;color:#f1e8d6;font:15px/1.4 Georgia,"Songti SC",serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{display:block;position:fixed;inset:0;touch-action:none}[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:rgba(30,18,12,.72);border:1px solid rgba(235,200,130,.34);border-radius:3px;padding:0 12px;min-height:44px;cursor:pointer;touch-action:manipulation;white-space:nowrap}button:hover{border-color:rgba(235,200,130,.75)}button[aria-pressed=true]{background:#e8cd94;color:#2a130b}button:focus-visible{outline:2px solid #f1e8d6;outline-offset:2px}
+#top,#places{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px;pointer-events:none}#top{top:max(12px,env(safe-area-inset-top));flex-wrap:wrap}#places{bottom:max(14px,env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none;pointer-events:auto}#places::-webkit-scrollbar{display:none}#top>*{pointer-events:auto}
+#hint,#count{position:fixed;left:max(16px,env(safe-area-inset-left));margin:0;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}#hint{bottom:calc(66px + max(14px,env(safe-area-inset-bottom)));right:16px;max-width:36em;transition:opacity .6s}#count{top:calc(54px + max(12px,env(safe-area-inset-top)));font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
+#stick{position:fixed;left:0;top:0;width:96px;height:96px;border:1px solid rgba(235,200,130,.5);border-radius:50%;pointer-events:none}#knob{position:absolute;left:26px;top:26px;width:44px;height:44px;border-radius:50%;background:rgba(235,200,130,.5)}
+#wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#14100c}
+</style></head><body>
+<div id="top"><button data-mood="day" aria-pressed="true">Day</button><button data-mood="evening" aria-pressed="false">Evening</button><button data-mood="night" aria-pressed="false">Night</button><button id="sound" aria-pressed="false">Sound: off</button></div>
+<p id="count"></p><p id="hint"></p><div id="places" role="group" aria-label="Go to"></div><div id="stick" hidden><i id="knob"></i></div><div id="wait"><p id="say" role="status">Loading</p></div>
+<script src="page.bundle.js?v=26dda163"></script></body></html>
