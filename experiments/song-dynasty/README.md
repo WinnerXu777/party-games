@@ -1,0 +1,37 @@
+# Song city: Bianjing, about 1100
+
+A city to walk through in the browser (three.js, WebGL 2): Rainbow Bridge, river gate, shop avenue, the Fan Lou wine house, a scholar's garden, a playhouse with its night market, and a glazed pagoda. Every building in the streets can be entered, and every stair climbed. The rows of roofs beyond the city's inner walls are a backdrop.
+
+Left thumb walks and right thumb looks. On a computer: W A S D or arrows, drag to look, Shift to hurry, 1 to 8 for the places.
+
+## How it is made
+
+Small parts make buildings, buildings make streets. Everything here belongs to the Song city alone.
+
+| File | What it holds |
+| --- | --- |
+| `kit.js` | The tools: skins, blocks, tubes, `atom` and `put`, walls and floors for walking |
+| `parts.js` | About 130 small parts: columns, brackets, tiles, doors, lanterns, trees, goods, furniture |
+| `arch.js` | Roofs, walls, floors and stairs |
+| `buildings.js` | Houses with 18 kinds of rooms, bridge, gate, boats, pagoda, playhouse |
+| `city.js` | Where everything stands, and the eight places |
+| `light.js` | Soft light measured once for the whole city: open sky, and lamps with one bounce |
+| `look.js` | Surfaces, sky, sun, water, haze and the finish of the picture |
+| `stage.js` | What is drawn from where one stands, and where one can stand |
+| `page.js`, `sound.js` | Controls and sound |
+
+## Build and check
+
+`./build.sh SITE NODE_MODULES`, with `three@0.187.0` and `esbuild` in NODE_MODULES, then serve SITE.
+
+`make/reach.js` is pasted into the console of the open page. It floods the city by the rules of walking and lists the rooms nobody can reach. The list should be empty.
+
+Add `?phone` or `?full` to force the light or the full version, `?fps` to see the speed, and `?still` to draw only on request.
+
+## Pictures
+
+`make/surfaces.py` and `make/pictures.py` made `art/`. Surfaces and skies come from [Poly Haven](https://polyhaven.com) (CC0). Signs are written in Yuji Boku (SIL Open Font License). Leaves, scrolls and patterns are drawn by the script.
+
+## History, and where it is free
+
+The bridge without piers, the festoon gates of the wine houses, the flying galleries of Fan Lou and the shop signs follow the scroll "Along the River at Qingming" and the book "Dreams of Splendor of the Eastern Capital". The pagoda follows the Iron Pagoda of Kaifeng (1049), with fewer floors and wider rooms. The street plan is shortened: in the real city these places lay far apart.
