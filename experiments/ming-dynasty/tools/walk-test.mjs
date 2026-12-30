@@ -1,0 +1,10 @@
+// node tools/walk-test.mjs : walks everywhere one can walk from the city gate, and names the rooms nobody can reach.
+import { collect, forget, rooms, units, floors } from '../kit.js'; import { PARTS, PLACES } from '../places.js'; import * as walk from '../walk.js';
+forget(); const count = []; let i = 100; for (const [n, f] of Object.entries(PARTS)) { const a = rooms.length; collect(i++, f); for (let k = a; k < rooms.length; k++) count[k] = n; } walk.lay();
+const S = 0.25, seen = new Set(), todo = [], spots = [], key = (x, y, z) => `${Math.round(x / S)},${Math.round(y / S)},${Math.round(z / 0.6)}`; const g0 = walk.ground(-10, -56, 0.5); todo.push([-10, -56, g0]); seen.add(key(-10, -56, g0));
+while (todo.length) { const [x, y, z] = todo.pop(); spots.push([x, y, z]); for (const [a, b] of [[S, 0], [-S, 0], [0, S], [0, -S], [S, S], [-S, S], [S, -S], [-S, -S]]) { const p = walk.step(x, y, z, a, b); if (Math.hypot(p[0] - x - a, p[1] - y - b) > 0.02) continue; p[0] = x + a; p[1] = y + b; const k = key(...p); if (!seen.has(k)) { seen.add(k); todo.push(p); } } }
+const got = rooms.map(() => 0); for (const [x, y, z] of spots) rooms.forEach((r, k) => { if (z > r.z0 - 0.4 && z < r.z1 - 1 && walk.within(r.c, x, y)) got[k]++; });
+let bad = 0; rooms.forEach((r, k) => { if (got[k] < 6) { bad++; const c = [0, 1].map(q => r.c.reduce((s, p) => s + p[q], 0) / 4); console.log('not reached', count[k], 'room', k, 'at', c.map(v => v.toFixed(1)).join(), 'z', r.z0.toFixed(1), r.z1.toFixed(1)); } });
+const high = f => spots.reduce((m, s) => f(s) ? Math.max(m, s[2]) : m, -9), top = high(s => Math.hypot(s[0], s[1] - 124) < 14); console.log('spots', spots.length, 'rooms', rooms.length, 'not reached', bad, 'highest in the pagoda', top.toFixed(1), 'highest on the wall', high(s => s[1] < 0).toFixed(1));
+for (const p of PLACES) if (!p.fly) { const d = spots.reduce((m, s) => Math.min(m, Math.hypot(s[0] - p.at[0], s[1] - p.at[1], s[2] + 1.62 - p.at[2])), 99); if (d > 0.6) console.log('place off the path', p.name, d.toFixed(2)); }
+export { spots, rooms, got, count };
