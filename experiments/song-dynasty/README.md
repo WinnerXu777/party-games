@@ -26,11 +26,13 @@ Small parts make buildings, buildings make streets. Everything here belongs to t
 
 `make/reach.js` is pasted into the console of the open page. It floods the city by the rules of walking and lists the rooms nobody can reach. The list should be empty.
 
+The city is made for computers: 1536 pixel surfaces (`art/surfaces-fine`), fine parts out to 45 m, 4096 pixel shadows. If a computer is slow, the page first draws fewer pixels, then shortens those distances. Phones get a lighter version by themselves.
+
 Add `?phone` or `?full` to force the light or the full version, `?fps` to see the speed, and `?still` to draw only on request.
 
 ## Pictures
 
-`make/surfaces.py` and `make/pictures.py` made `art/`. Surfaces and skies come from [Poly Haven](https://polyhaven.com) (CC0). Signs are written in Yuji Boku (SIL Open Font License). Leaves, scrolls and patterns are drawn by the script.
+`make/surfaces.py` and `make/pictures.py` made `art/` (run surfaces again with `SIZE=1536` and 2k scans for `surfaces-fine`). Surfaces and skies come from [Poly Haven](https://polyhaven.com) (CC0). Signs are written in Yuji Boku (SIL Open Font License). Leaves, scrolls and patterns are drawn by the script.
 
 ## History, and where it is free
 

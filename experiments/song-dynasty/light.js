@@ -7,7 +7,9 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 
 export const LOW = new THREE.Vector3(-76, -72, -3), SIZE = new THREE.Vector3(152, 214, 31);
-const N = [138, 194, 22];
+const ask = new URLSearchParams(location.search);
+export const phone = ask.has('phone') || (!ask.has('full') && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
+const N = phone ? [138, 194, 22] : [228, 321, 34], D = phone ? 1536 : 3072;
 const box = () => { const t = new THREE.WebGL3DRenderTarget(...N, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false }); t.texture.minFilter = t.texture.magFilter = THREE.LinearFilter; return t; };
 const sky = box(), lit = box(), ways = box();
 export const uniforms = { vSky: { value: sky.texture }, vLit: { value: lit.texture }, vWays: { value: ways.texture }, vLow: { value: LOW }, vSize: { value: SIZE } };
@@ -29,7 +31,7 @@ void main() { vec3 p = spot(), sum = vec3(0.0), dir = vec3(0.0); float back = 0.
   for (int i = 0; i < count; i++) { vec4 a = texelFetch(list, ivec2(i, 0), 0), b = texelFetch(list, ivec2(i, 1), 0); vec3 d = a.xyz - p; float q = dot(d, d) / (b.w * b.w); if (q > 1.0) continue; float k = a.w * (1.0 - q) * (1.0 - q) / (0.55 + dot(d, d)); sum += b.rgb * k; dir += normalize(d + 1e-4) * k * dot(b.rgb, vec3(0.3, 0.6, 0.1)); }
   gl_FragColor = which < 0.5 ? vec4(sum * lampOn, back) : vec4(dir * lampOn, 0.0); }`, { list: { value: null }, count: { value: 0 }, lampOn: { value: 1 }, which: { value: 0 } });
 
-const depth = new THREE.WebGLRenderTarget(1536, 1536, { depthTexture: new THREE.DepthTexture(1536, 1536, THREE.UnsignedIntType) }); depth.depthTexture.minFilter = depth.depthTexture.magFilter = THREE.NearestFilter;
+const depth = new THREE.WebGLRenderTarget(D, D, { depthTexture: new THREE.DepthTexture(D, D, THREE.UnsignedIntType) }); depth.depthTexture.minFilter = depth.depthTexture.magFilter = THREE.NearestFilter;
 const eye = new THREE.OrthographicCamera(-125, 125, 125, -125, 1, 520), flat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false });
 const HALF = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 function see(three, scene, way, quad) {                                                                        // what lies in the way, seen from one side of the sky

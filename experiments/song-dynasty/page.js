@@ -1,7 +1,7 @@
 // The page: walking, looking, jumping to places, the time of day, and sound.
 import { PLACES } from './city.js';
 import { three, scene, camera, world, still, phone, pictures, blink, mood, resize, tick, draw, work, now, moodName } from './look.js';
-import { build, choose, lightCity, float, groundAt, free, facts, walls, floors } from './stage.js';
+import { build, choose, ease, lightCity, float, groundAt, free, facts, walls, floors } from './stage.js';
 import { rooms } from './kit.js';
 import { sound, listen } from './sound.js';
 
@@ -37,7 +37,7 @@ function step(dt) {
 let last = 0, slow = 0, seen = 0, count = 0;
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(0.06, (t - last) / 1000); last = t; if (document.hidden) return; step(dt); tick(calm ? dt * 0.25 : dt); float(); if (choose()) dirty = true; count++; const shade = phone ? count % 2 === 0 && (dirty || count % 6 === 0) : dirty || count % 3 === 0; draw(shade); if (shade) dirty = false; listen(x, y, z);
-  slow += dt; if (++seen < 45) return; const fps = seen / slow, was = scale; seen = slow = 0; if (fps < (phone ? 36 : 40)) scale = Math.max(0.55, scale * 0.86); else if (fps > 57) scale = Math.min(1, scale * 1.05); if (was !== scale) resize(innerWidth, innerHeight, scale); if (ask.has('fps')) $('#count').textContent = `${fps.toFixed(0)} fps, ${(work().triangles / 1e6).toFixed(2)} M, ${work().calls} calls, ${scale.toFixed(2)}`;
+  slow += dt; if (++seen < 45) return; const fps = seen / slow, was = scale; seen = slow = 0; if (fps < (phone ? 36 : 40) && scale < 0.75 && ease()) dirty = true; else if (fps < (phone ? 36 : 40)) scale = Math.max(phone ? 0.55 : 0.6, scale * 0.9); else if (fps > 57) scale = Math.min(1, scale * 1.05); if (was !== scale) resize(innerWidth, innerHeight, scale); if (ask.has('fps')) $('#count').textContent = `${fps.toFixed(0)} fps, ${(work().triangles / 1e6).toFixed(2)} M, ${work().calls} calls, ${scale.toFixed(2)}`;
 }
 addEventListener('resize', () => { resize(innerWidth, innerHeight, scale); choose(true); dirty = true; });
 

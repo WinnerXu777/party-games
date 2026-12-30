@@ -4,10 +4,10 @@ import { SunLight } from 'three/examples/jsm/lights/SunLight.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { CELLS } from './kit.js';
-import { uniforms as soft, GLSL as SOFT } from './light.js';
+import { phone, uniforms as soft, GLSL as SOFT } from './light.js';
 
 const ask = new URLSearchParams(location.search);
-export const still = ask.has('still'), phone = ask.has('phone') || (!ask.has('full') && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
+export const still = ask.has('still'); export { phone };
 export const WATER = -2.3;
 export const world = (x, y, z) => new THREE.Vector3(x, z, -y);
 export const three = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: still });
@@ -15,15 +15,15 @@ three.shadowMap.enabled = true; three.shadowMap.type = THREE.PCFShadowMap; three
 export const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.12, 900), plan = new THREE.Group(); plan.rotation.x = -Math.PI / 2; scene.add(plan); plan.updateMatrixWorld();
 
 // ---- pictures
-const base = document.querySelector('meta[name="art"]')?.content || 'art/', wide = Math.min(phone ? 4 : 12, three.capabilities.getMaxAnisotropy());
+const base = document.querySelector('meta[name="art"]')?.content || 'art/', wide = Math.min(phone ? 4 : 16, three.capabilities.getMaxAnisotropy());
 const image = async (u, o) => createImageBitmap(await (await fetch(base + u)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...o });
 const NAMES = 'wood lacquer planks plaster brick paving slab earth rock roof thatch linen turf bark clay mat'.split(' ');
 const surf = (n, srgb) => { const t = new THREE.DataArrayTexture(new Uint8Array(n * n * 4 * 16), n, n, 16); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = wide; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
-const size = phone ? [1024, 512] : [1024, 1024], cols = surf(size[0], true), nors = surf(size[1], false), signs = new THREE.Texture(), leaf = new THREE.Texture();
+const size = phone ? [1024, 512] : [1536, 1536], cols = surf(size[0], true), nors = surf(size[1], false), signs = new THREE.Texture(), leaf = new THREE.Texture();
 export async function pictures(tell) {
   let done = 0; const all = 35, tick = () => tell?.(++done / all), pad = (n, w) => { const c = new OffscreenCanvas(n, n); return c.getContext('2d', { willReadFrequently: true }); };
   Object.assign(CELLS, await (await fetch(base + 'signs.json')).json()); tick();
-  const fill = async (t, n, end) => { const g = pad(n); for (let i = 0; i < 16; i++) { const p = await image(`surfaces/${String(i).padStart(2, '0')}_${NAMES[i]}_${end}.webp`); g.drawImage(p, 0, 0, n, n); p.close(); t.image.data.set(g.getImageData(0, 0, n, n).data, i * n * n * 4); tick(); } t.needsUpdate = true; };
+  const fill = async (t, n, end) => { const g = pad(n); for (let i = 0; i < 16; i++) { const p = await image(`surfaces${phone ? '' : '-fine'}/${String(i).padStart(2, '0')}_${NAMES[i]}_${end}.webp`); g.drawImage(p, 0, 0, n, n); p.close(); t.image.data.set(g.getImageData(0, 0, n, n).data, i * n * n * 4); tick(); } t.needsUpdate = true; };
   const flat = async (t, u) => { t.image = await image(u); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = wide; t.needsUpdate = true; tick(); };
   await Promise.all([fill(cols, size[0], 'col'), fill(nors, size[1], 'nor'), flat(signs, 'signs.webp'), flat(leaf, 'leaves.webp')]);
 }
@@ -123,7 +123,7 @@ const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), skyMat); dome.f
 const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(dome.geometry, skyMat)); const pmrem = new THREE.PMREMGenerator(three);
 
 // ---- sun or moon
-export const sun = new SunLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1536 : 2560); sun.shadow.camera.far = phone ? 95 : 140; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 1.6; scene.add(sun);
+export const sun = new SunLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1536 : 4096); sun.shadow.camera.far = phone ? 95 : 170; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 1.6; scene.add(sun);
 
 const C = h => new THREE.Color(h), MOODS = {
   day: { way: [0.60, -0.62, 0.66], sun: '#ffe9c8', power: 5.0, env: 0.92, floor: [0.30, 0.25, 0.18], bounce: [0.62, 0.50, 0.36], haze: [0.60, 0.69, 0.78], hazeSun: [1.05, 0.96, 0.80], thick: 0.0021, sky: 1.0, sunU: 0.595, tone: [1.0, 1.0, 0.98], lamp: 0.42, glow: 0.9, wet: 0.42, expose: 1.0, key: 0.24, disc: 0, deep: [0.030, 0.050, 0.036], bloom: 0.05, sat: 1.16, warm: [1.02, 1.0, 0.97] },
@@ -140,7 +140,7 @@ export async function mood(name) {
 }
 
 // ---- water: a true mirror of the banks, bent by ripples
-const mirror = new THREE.WebGLRenderTarget(phone ? 512 : 1024, phone ? 512 : 768, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), mirrorEye = new THREE.PerspectiveCamera(), mirrorMat = { value: new THREE.Matrix4() }, deep = { value: new THREE.Color() };
+const mirror = new THREE.WebGLRenderTarget(phone ? 512 : 1920, phone ? 512 : 1080, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), mirrorEye = new THREE.PerspectiveCamera(), mirrorMat = { value: new THREE.Matrix4() }, deep = { value: new THREE.Color() };
 const waterMat = new THREE.ShaderMaterial({ uniforms: { ...air, ...soft, mirror: { value: mirror.texture }, mirrorMat, deep, nors: { value: nors } },
   vertexShader: 'varying vec3 vW; varying vec4 vR; uniform mat4 mirrorMat; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vR = mirrorMat * w; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `varying vec3 vW; varying vec4 vR; uniform sampler2D mirror; uniform vec3 deep; ${HAZE} ${SOFT}
@@ -179,8 +179,8 @@ const ao = new FullScreenQuad(new THREE.ShaderMaterial({ depthTest: false, unifo
   vec3 at(vec2 q) { vec4 p = inv * vec4(vec3(q, texture2D(depth, q).r) * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
   void main() { vec3 p = at(vUv); if (-p.z > 120.0) { gl_FragColor = vec4(1.0); return; } vec3 a = at(vUv + vec2(px.x, 0.0)) - p, b = p - at(vUv - vec2(px.x, 0.0)), c = at(vUv + vec2(0.0, px.y)) - p, d = p - at(vUv - vec2(0.0, px.y)); vec3 n = normalize(cross(abs(a.z) < abs(b.z) ? a : b, abs(c.z) < abs(d.z) ? c : d));
     float r0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832, sum = 0.0, R = 0.75, s = min(reach * R / -p.z, 0.14);
-    for (int i = 0; i < 14; i++) { float f = (float(i) + 0.5) / 14.0, g = r0 + float(i) * 2.39996; vec3 v = at(vUv + vec2(cos(g) * px.x / px.y, sin(g)) * f * s) - p; float l = dot(v, v); sum += max(0.0, dot(v, n) - 0.012 * -p.z * 0.12 - 0.015) / (l + 0.004) * R * smoothstep(R * R * 1.6, 0.0, l); }
-    gl_FragColor = vec4(vec3(pow(clamp(1.0 - sum * 0.105, 0.0, 1.0), 1.25)), 1.0); }` }));
+    for (int i = 0; i < 24; i++) { float f = (float(i) + 0.5) / 24.0, g = r0 + float(i) * 2.39996; vec3 v = at(vUv + vec2(cos(g) * px.x / px.y, sin(g)) * f * s) - p; float l = dot(v, v); sum += max(0.0, dot(v, n) - 0.012 * -p.z * 0.12 - 0.015) / (l + 0.004) * R * smoothstep(R * R * 1.6, 0.0, l); }
+    gl_FragColor = vec4(vec3(pow(clamp(1.0 - sum * 0.0613, 0.0, 1.0), 1.25)), 1.0); }` }));
 const soften = new FullScreenQuad(new THREE.ShaderMaterial({ depthTest: false, uniforms: { ...eyeU, t: { value: null }, nearFar: { value: new THREE.Vector2(0.12, 900) } }, vertexShader: FS, fragmentShader: `varying vec2 vUv; uniform sampler2D t; uniform highp sampler2D depth; uniform vec2 px, nearFar; float z(vec2 q) { float d = texture2D(depth, q).r; return nearFar.x * nearFar.y / (nearFar.y - d * (nearFar.y - nearFar.x)); }
   void main() { float c = z(vUv), s = 0.0, w = 0.0; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { vec2 q = vUv + vec2(i, j) * px; float k = exp(-abs(z(q) - c) / (0.03 * c + 0.02)); s += texture2D(t, q).r * k; w += k; } gl_FragColor = vec4(vec3(s / w), 1.0); }` }));
 // the eye gets used to the light: a slow measure of how bright the picture is
@@ -195,7 +195,7 @@ const final = new FullScreenQuad(new THREE.ShaderMaterial({ depthTest: false, un
     c = tone(c * warm); vec2 v = vUv - 0.5; c *= 1.0 - 0.30 * smoothstep(0.32, 0.95, length(v)); float g = fract(52.9829189 * fract(dot(gl_FragCoord.xy + mod(uTime * 60.0, 64.0), vec2(0.06711056, 0.00583715)))) - 0.5; gl_FragColor = vec4(c + g / 200.0, 1.0); }` }));
 
 export function resize(w, h, scale = 1) {
-  const d = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.75) * scale; W = Math.round(w * d); H = Math.round(h * d); three.setPixelRatio(1); three.setSize(W, H, false); three.domElement.style.width = w + 'px'; three.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.fov = w < h ? 68 : 55; camera.updateProjectionMatrix();
+  const d = Math.min(devicePixelRatio || 1, phone ? 1.6 : 2) * scale; W = Math.round(w * d); H = Math.round(h * d); three.setPixelRatio(1); three.setSize(W, H, false); three.domElement.style.width = w + 'px'; three.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.fov = w < h ? 68 : 55; camera.updateProjectionMatrix();
   pic?.dispose(); pic = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, depthTexture: phone ? null : new THREE.DepthTexture(W, H, THREE.UnsignedIntType) }); aoRT.forEach(r => r.setSize(W, H)); bloom.setSize(Math.round(W / 2), Math.round(H / 2)); eyeU.px.value.set(1 / W, 1 / H); eyeU.depth.value = pic.depthTexture; ao.material.uniforms.reach.value = 0.5 / Math.tan(camera.fov * Math.PI / 360);
 }
 export const tick = dt => { time.value += dt; }; export const clock = time;

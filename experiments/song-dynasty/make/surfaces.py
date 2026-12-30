@@ -1,6 +1,6 @@
 """Makes the surface pictures and skies of the Song city from Poly Haven scans (CC0).
-surfaces.py SCANS HDRS OUT. Colours are divided by their mean, so a part's own tint decides its colour."""
-import sys, cv2, numpy as np
+surfaces.py SCANS HDRS OUT [names]. With SIZE=1536 and 2k scans it makes art/surfaces-fine for computers. Colours are divided by their mean, so a part's own tint decides its colour."""
+import os, sys, cv2, numpy as np
 from PIL import Image
 scans, hdrs, out = sys.argv[1:4]
 # layer order is the order in kit.js: name, scan, saturation kept, contrast, turn a quarter
@@ -8,7 +8,7 @@ LAYERS = [('wood','rough_wood',.35,1.0,0),('lacquer','fine_grained_wood',.3,.8,0
  ('brick','castle_brick_02_white',.25,.75,0),('paving','short_bricks_floor',.3,.8,0),('slab','large_grey_tiles',.6,1.0,0),('earth','park_dirt',.6,1.0,0),
  ('rock','rock_face_03',.25,1.1,0),('roof',None,0,1,0),('thatch','thatch_roof_angled',.5,1.1,0),('linen','rough_linen',0,1.0,0),
  ('turf','grass_ground',1.0,1.0,0),('bark','pine_bark',.25,1.0,0),('clay','beige_wall_001',.5,1.0,0),('mat','bamboo_wall',.6,1.0,0)]
-N = 1024
+N = int(os.environ.get('SIZE', 1024)); INTO = 'surfaces' if N == 1024 else 'surfaces-fine'; os.makedirs(f'{out}/{INTO}', exist_ok=True)
 rd = lambda p: cv2.resize(cv2.imread(p), (N, N))[..., ::-1].astype('f4') / 255
 rng = np.random.default_rng(7)
 def noise(n, beta):
@@ -35,9 +35,9 @@ for i, (name, scan, sat, con, q) in enumerate(LAYERS):
         lin = lin / flat * flat.mean((0, 1)) ; m = lin.mean((0, 1)); lin = lin / m
         g = lin.mean(2, keepdims=True); lin = g + (lin - g) * sat; lin = np.maximum(lin, 1e-3) ** con; lin /= lin.mean()
         col = np.clip(lin * .30, 0, 1) ** (1 / 2.2)          # the mean is 0.30 in linear light
-    Image.fromarray((np.clip(col, 0, 1) * 255).astype('u1')).save(f'{out}/surfaces/{i:02d}_{name}_col.webp', quality=80, method=6)
-    Image.fromarray((np.clip(np.dstack([nor[..., 0], nor[..., 1], rgh]), 0, 1) * 255).astype('u1')).save(f'{out}/surfaces/{i:02d}_{name}_nor.webp', quality=82, method=6)
-for name, src, mean in () if len(sys.argv) > 4 else (('day','kloofendal_48d_partly_cloudy_puresky',.42),('evening','kloppenheim_06_puresky',.36),('night','qwantani_moonrise_puresky',.10)):
+    Image.fromarray((np.clip(col, 0, 1) * 255).astype('u1')).save(f'{out}/{INTO}/{i:02d}_{name}_col.webp', quality=80, method=6)
+    Image.fromarray((np.clip(np.dstack([nor[..., 0], nor[..., 1], rgh]), 0, 1) * 255).astype('u1')).save(f'{out}/{INTO}/{i:02d}_{name}_nor.webp', quality=82, method=6)
+for name, src, mean in () if len(sys.argv) > 4 or N > 1024 else (('day','kloofendal_48d_partly_cloudy_puresky',.42),('evening','kloppenheim_06_puresky',.36),('night','qwantani_moonrise_puresky',.10)):
     a = cv2.imread(f'{hdrs}/{src}.hdr', -1)[..., ::-1][:1120]; k = mean / np.median(a.mean(2)[200:950]); a = a * k
     if name == 'night': a = np.minimum(a, 6)
     c = np.sqrt(np.clip(a / (a + 1), 0, .985)); Image.fromarray((c * 255 + rng.random(c.shape)).clip(0, 255).astype('u1')).save(f'{out}/sky/{name}.webp', quality=95, method=6)
