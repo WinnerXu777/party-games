@@ -5,12 +5,16 @@ import {
   riverAndCauseway, palisadeAndGates, highTerraceAndCourt,
   ganlanStiltVillage, bronzeFoundryAndBoatyard, perimeterClosure
 } from './landmarks.js';
+import { INTERIORS } from './interiors.js';
 import { M, shape, plan, shade, phone, rich } from './look.js';
 
 const kinds = tileShapes();
 const FLAT = new Set(['mud', 'ao', 'earthRoad']);
 export const parts = [];
-export const facts = { ms: 0 };
+export const facts = { ms: 0, interiorsBuilt: 0 };
+
+// Proximity-loaded building interiors (built ONLY when player walks near, hidden when far!)
+const interiorPool = INTERIORS.map(spec => ({ ...spec, built: false, group: null }));
 
 function group(made) {
   const g = new THREE.Group();
@@ -89,6 +93,9 @@ let reach = phone ? 15 : rich ? 24 : 18;
 export const setReach = r => { reach = r; };
 export const getReach = () => reach;
 
+const LOAD_DIST = phone ? 13.5 : 20.0;
+const DRAW_DIST = phone ? 11.5 : 17.5;
+
 export function choose(x, y, z) {
   for (const p of parts) {
     if (p.near) {
@@ -100,6 +107,23 @@ export function choose(x, y, z) {
       p.far.visible = !p.close;
     }
   }
+  // Lazy proximity load & draw for building interiors (zero wasted tris when far away!)
+  let newlyBuilt = false;
+  for (const item of interiorPool) {
+    const [cx, cy, cz] = item.center;
+    const dist = Math.hypot(x - cx, y - cy, (z - cz) * 0.6);
+    if (!item.built && dist < LOAD_DIST) {
+      item.group = group(collect(true, item.seed, item.make));
+      plan.add(item.group);
+      item.built = true;
+      facts.interiorsBuilt++;
+      newlyBuilt = true;
+    }
+    if (item.group) {
+      item.group.visible = dist < DRAW_DIST;
+    }
+  }
+  if (newlyBuilt) shade();
 }
 
 export const onlyFar = on => {

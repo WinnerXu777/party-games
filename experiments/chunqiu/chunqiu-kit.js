@@ -136,12 +136,13 @@ export function archaicHipRoof(w, d, z0, rise, { overX = 1.25, overY = 1.20, rid
   block('timber', [0, 0, z0 + 0.06], [ew * 1.90, ed * 1.90, 0.10], { tint: LOG_DARK });
 }
 
-// ---- Ganlan Wetland Stilt-House (干栏式竹木茅舍 — signature Wu-Yue Jiangnan commoner dwelling!)
+// ---- Ganlan Wetland Stilt-House (干栏式竹木茅舍 — true hollow enterable Wu-Yue dwelling!)
+// Exterior size, doorway, and open shuttered windows match the proximity-loaded interior 1:1!
 export function ganlanStiltHouse(w = 5.8, d = 4.4, {
-  deckH = 1.45, wallH = 2.45, seed = 1, ladderSide = -1
+  deckH = 1.45, wallH = 2.45, seed = 1, ladderSide = -1, wallTint = EARTH_WARM
 } = {}) {
   reseed(seed);
-  const hw = w / 2, hd = d / 2;
+  const hw = w / 2, hd = d / 2, t = 0.24;
   // Driven raw-log stilt pilings down into mud/water (-1.8 .. deckH)
   for (const sx of [-hw + 0.2, 0, hw - 0.2]) {
     for (const sy of [-hd - 0.65, -hd + 0.2, hd - 0.2]) {
@@ -152,41 +153,82 @@ export function ganlanStiltHouse(w = 5.8, d = 4.4, {
   beam([-hw + 0.2, -hd - 0.55, 0.05], [hw - 0.2, -hd - 0.55, deckH - 0.15], 0.08, 0.08, { mat: 'timber', tint: LOG_DARK });
   beam([hw - 0.2, -hd - 0.55, 0.05], [-hw + 0.2, -hd - 0.55, deckH - 0.15], 0.08, 0.08, { mat: 'timber', tint: LOG_DARK });
 
-  // Elevated plank veranda deck (with front porch extending -0.85 m)
-  block('board', [0, -0.38, deckH], [w + 0.45, d + 1.25, 0.12], { tint: LOG_RAW });
-  // Low split-bamboo porch railing along front edge
-  block('timber', [0, -hd - 0.90, deckH + 0.65], [w + 0.2, 0.08, 0.08], { tint: LOG_DARK });
-  for (const rx of [-hw, -hw * 0.35, hw * 0.35, hw]) {
-    tube('timber', [rx, -hd - 0.90, deckH], [rx, -hd - 0.90, deckH + wallH], 0.09, { sides: 7, tint: LOG_DARK });
+  // Elevated plank veranda deck (with front porch extending -0.95 m)
+  block('board', [0, -0.42, deckH - 0.06], [w + 0.45, d + 1.35, 0.12], { tint: LOG_RAW });
+  // Low split-bamboo porch railing along front edge (open cleanly at center x in [-1.05, 1.05] for entry ramp!)
+  for (const [x0, x1] of [[-hw, -1.05], [1.05, hw]]) {
+    block('timber', [(x0 + x1) / 2, -hd - 0.96, deckH + 0.65], [x1 - x0, 0.08, 0.08], { tint: LOG_DARK });
   }
-  // Notched-log climbing ladder from ground/wharf up to stilt porch!
-  const lx = ladderSide * (hw * 0.58);
-  beam([lx - 0.24, -hd - 1.75, -0.05], [lx - 0.24, -hd - 0.92, deckH + 0.05], 0.06, 0.06, { mat: 'timber', tint: LOG_RAW });
-  beam([lx + 0.24, -hd - 1.75, -0.05], [lx + 0.24, -hd - 0.92, deckH + 0.05], 0.06, 0.06, { mat: 'timber', tint: LOG_RAW });
-  for (let i = 1; i <= 5; i++) {
-    const f = i / 6;
-    block('timber', [lx, mix(-hd - 1.75, -hd - 0.92, f), mix(-0.05, deckH + 0.05, f)], [0.54, 0.08, 0.05], { tint: LOG_RAW });
+  for (const rx of [-hw, -1.05, 1.05, hw]) {
+    tube('timber', [rx, -hd - 0.96, deckH], [rx, -hd - 0.96, deckH + wallH], 0.09, { sides: 7, tint: LOG_DARK });
+  }
+  // Walkable stepped plank entry ramp rising from boardwalk (z=0.92, y=-hd-2.6) up to stilt porch (z=deckH, y=-hd-0.96)!
+  for (let s = 0; s < 5; s++) {
+    const f = (s + 0.5) / 5;
+    const ry = mix(-hd - 2.65, -hd - 0.95, f);
+    const rz = mix(0.92, deckH, (s + 1) / 5);
+    block('board', [0, ry, rz - 0.05], [1.95, 0.40, 0.09], { tint: LOG_RAW });
+  }
+  for (const sx of [-0.95, 0.95]) {
+    beam([sx, -hd - 2.65, 0.88], [sx, -hd - 0.95, deckH - 0.04], 0.09, 0.11, { mat: 'timber', tint: LOG_DARK });
   }
 
-  // Wattle-and-daub / woven timber cabin walls
+  // Hollow wattle-and-daub cabin walls with REAL doorway & daylight window openings (ZERO fake dark door!)
   const wz = deckH + wallH / 2;
-  block('rammed', [0, hd - 0.16, wz], [w, 0.28, wallH], { tint: EARTH_WARM });
-  block('rammed', [-hw + 0.16, 0, wz], [0.28, d, wallH], { tint: EARTH_WARM });
-  block('rammed', [hw - 0.16, 0, wz], [0.28, d, wallH], { tint: EARTH_WARM });
-  // Front wall with recessed woven-plank doorway
-  const dw = 1.15, dh = 1.85, sw = (w - dw) / 2;
-  block('rammed', [-hw + sw / 2, -hd + 0.16, wz], [sw, 0.28, wallH], { tint: EARTH_WARM });
-  block('rammed', [hw - sw / 2, -hd + 0.16, wz], [sw, 0.28, wallH], { tint: EARTH_WARM });
-  block('rammed', [0, -hd + 0.16, deckH + dh + (wallH - dh) / 2], [dw + 0.1, 0.28, wallH - dh], { tint: EARTH_WARM });
-  block('dark', [0, -hd + 0.55, deckH + dh / 2], [dw + 0.16, 0.10, dh], { tint: 0.20 });
-  block('timber', [-dw / 2, -hd + 0.25, deckH + dh / 2], [0.12, 0.34, dh], { tint: LOG_DARK });
-  block('timber', [dw / 2, -hd + 0.25, deckH + dh / 2], [0.12, 0.34, dh], { tint: LOG_DARK });
-  block('timber', [0, -hd + 0.25, deckH + dh + 0.05], [dw + 0.24, 0.34, 0.12], { tint: LOG_DARK });
+  const winW = 0.96, winH = 0.82, winZ0 = deckH + 0.96;
+  // Back wall (y = +hd - t/2) with open daylight window at center!
+  const bSw = (w - winW) / 2;
+  block('rammed', [-hw + bSw / 2, hd - t / 2, wz], [bSw, t, wallH], { tint: wallTint });
+  block('rammed', [hw - bSw / 2, hd - t / 2, wz], [bSw, t, wallH], { tint: wallTint });
+  block('rammed', [0, hd - t / 2, deckH + (winZ0 - deckH) / 2], [winW + 0.04, t, winZ0 - deckH], { tint: wallTint });
+  block('rammed', [0, hd - t / 2, winZ0 + winH + (deckH + wallH - (winZ0 + winH)) / 2], [winW + 0.04, t, deckH + wallH - (winZ0 + winH)], { tint: wallTint });
+  for (const dx of [-winW * 0.25, 0, winW * 0.25]) {
+    tube('timber', [dx, hd - t / 2, winZ0], [dx, hd - t / 2, winZ0 + winH], 0.022, { sides: 6, tint: LOG_RAW });
+  }
+  block('timber', [0, hd - t / 2, winZ0 - 0.04], [winW + 0.16, t + 0.06, 0.08], { tint: LOG_DARK });
+  block('timber', [0, hd - t / 2, winZ0 + winH + 0.04], [winW + 0.16, t + 0.06, 0.08], { tint: LOG_DARK });
 
-  // Hanging reed sun-mat & coarse red-clay pottery jars on stilt porch
-  tube('pottery', [-hw * 0.65, -hd - 0.42, deckH + 0.06], [-hw * 0.65, -hd - 0.42, deckH + 0.52], 0.18, { r1: 0.12, sides: 10, tint: POTTERY_RED });
-  // Steep overhanging horn-thatch roof (叉手人字茅顶)
-  hornThatchRoof(w, d + 1.0, deckH + wallH, d * 0.52, { overX: 0.68, overY: 0.78, tint: rnd() < 0.5 ? THATCH_GOLD : THATCH_DARK });
+  // Side walls (x = ±(hw - t/2)) with open daylight window on one side!
+  block('rammed', [-hw + t / 2, 0, wz], [t, d - t, wallH], { tint: wallTint });
+  const sSw = (d - winW) / 2;
+  block('rammed', [hw - t / 2, -hd + sSw / 2, wz], [t, sSw, wallH], { tint: wallTint });
+  block('rammed', [hw - t / 2, hd - sSw / 2, wz], [t, sSw, wallH], { tint: wallTint });
+  block('rammed', [hw - t / 2, 0, deckH + (winZ0 - deckH) / 2], [t, winW + 0.04, winZ0 - deckH], { tint: wallTint });
+  block('rammed', [hw - t / 2, 0, winZ0 + winH + (deckH + wallH - (winZ0 + winH)) / 2], [t, winW + 0.04, deckH + wallH - (winZ0 + winH)], { tint: wallTint });
+  for (const dy of [-winW * 0.25, 0, winW * 0.25]) {
+    tube('timber', [hw - t / 2, dy, winZ0], [hw - t / 2, dy, winZ0 + winH], 0.022, { sides: 6, tint: LOG_RAW });
+  }
+
+  // Front wall (y = -hd + t/2) with REAL open-through doorway (w = 1.15, h = 1.88)!
+  const dw = 1.15, dh = 1.88, sw = (w - dw) / 2;
+  block('rammed', [-hw + sw / 2, -hd + t / 2, wz], [sw, t, wallH], { tint: wallTint });
+  block('rammed', [hw - sw / 2, -hd + t / 2, wz], [sw, t, wallH], { tint: wallTint });
+  block('rammed', [0, -hd + t / 2, deckH + dh + (wallH - dh) / 2], [dw + 0.06, t, wallH - dh], { tint: wallTint });
+  // Door jambs, raised wooden threshold sill & lintel
+  block('timber', [0, -hd + t / 2, deckH + 0.04], [dw + 0.24, t + 0.06, 0.08], { tint: LOG_DARK });
+  block('timber', [-dw / 2 - 0.06, -hd + t / 2, deckH + dh / 2], [0.12, t + 0.06, dh], { tint: LOG_DARK });
+  block('timber', [dw / 2 + 0.06, -hd + t / 2, deckH + dh / 2], [0.12, t + 0.06, dh], { tint: LOG_DARK });
+  block('timber', [0, -hd + t / 2, deckH + dh + 0.06], [dw + 0.28, t + 0.08, 0.12], { tint: LOG_DARK });
+  // Corner timber posts & weathered ceiling tie-beams visible from inside!
+  for (const sx of [-hw + 0.14, hw - 0.14]) for (const sy of [-hd + 0.14, hd - 0.14]) {
+    tube('timber', [sx, sy, deckH], [sx, sy, deckH + wallH], 0.10, { sides: 7, tint: LOG_DARK });
+  }
+  block('timber', [0, 0, deckH + wallH - 0.06], [w - 0.2, 0.14, 0.14], { tint: LOG_DARK });
+
+  // Triangular wattle-and-daub gable end walls sealing the sloped roof attic from inside!
+  const roofH = d * 0.52;
+  for (const [gx, flip] of [[-hw + t / 2, true], [hw - t / 2, false]]) {
+    skin('rammed', (u, v) => {
+      const y = mix(-hd, hd, u);
+      const peak = (1 - Math.abs(u * 2 - 1)) * roofH;
+      return [gx, y, deckH + wallH + v * peak];
+    }, 2, 2, { uv: (u, v) => [u * d * 0.4, v * roofH * 0.4], tint: wallTint, both: true, flip });
+  }
+
+  // Porch pottery jar & reed basket outside front entrance
+  tube('pottery', [-hw * 0.65, -hd - 0.42, deckH + 0.01], [-hw * 0.65, -hd - 0.42, deckH + 0.48], 0.18, { r1: 0.12, sides: 10, tint: POTTERY_RED });
+  // Steep overhanging horn-thatch roof (叉手人字茅顶) with subtle patched wear tint!
+  hornThatchRoof(w, d + 1.1, deckH + wallH, roofH, { overX: 0.68, overY: 0.78, tint: rnd() < 0.5 ? THATCH_GOLD : THATCH_DARK });
 }
 
 // ---- Monumental 12-Bell Bronze Chime-Bell Altar Rack (春秋青铜编钟架!)

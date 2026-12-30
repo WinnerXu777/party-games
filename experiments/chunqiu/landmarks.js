@@ -17,28 +17,66 @@ import {
   bronzeChimeRack, squareBronzeDing, warChariot, ritualBanner,
   reedClump, wetlandWillow, fireBeacon
 } from './chunqiu-kit.js';
+import {
+  cqTimberStairs, cqWallWithOpening, cqDoorFrame, cqWindowFrame,
+  cqLaundryLine, cqBoatShedShell
+} from './chunqiu-pieces.js';
+import { INTERIOR_WAYS, INTERIOR_THINGS } from './interiors.js';
 
 export { WATER };
 
-// Smooth walkable elevation (Timber Causeway Bridge + Grand High Terrace Ceremonial Staircase + Stilt Boardwalk)
-export function deckZ(x, y) {
+// Smooth walkable elevation (Bridge + Terrace Stairs + Watchtower Stairs + Sluice Stairs + Stilt Boardwalk & House Ramps!)
+export function deckZ(x, y, curZ = 0) {
   // South Timber Causeway Bridge (x in [-5.4, 1.4], y in [-42, -23.5])
   if (x >= -5.5 && x <= 1.5 && y >= -42.2 && y <= -23.2) {
     const t = clamp((y - -42.0) / 18.5, 0, 1);
     return Math.sin(t * Math.PI) * 0.82;
   }
+  // Land-Gate Inner Rampart Staircase rising to Watch-Scaffold (x in [-7.8, -5.0], y in [-17.0, -11.0])
+  if (x >= -7.8 && x <= -5.0 && y >= -17.0 && y <= -11.0) {
+    return clamp((-11.2 - y) / 4.4, 0, 1) * 4.58;
+  }
+  // Land-Gate Watch-Scaffold Deck (above ground gate tunnel — active when already above z=2.6!)
+  if (curZ > 2.6 && x >= -5.8 && x <= 1.7 && y >= -18.5 && y <= -13.9) {
+    return 4.58;
+  }
+  // East Water-Gate Staircase rising from East Bank to Sluice House (x in [15.8, 18.6], y in [-17.0, -11.0])
+  if (x >= 15.8 && x <= 18.6 && y >= -17.0 && y <= -11.0) {
+    return clamp((-11.2 - y) / 4.4, 0, 1) * 4.76;
+  }
+  // East Water-Gate Sluice House Deck (x in [8.0, 16.2], y in [-18.0, -14.4])
+  if (x >= 8.0 && x <= 16.2 && y >= -18.0 && y <= -14.4) {
+    return 4.76;
+  }
   // Grand High Terrace Ceremonial Ramp/Stairs (x in [-5.5, 1.5], y in [2.5, 12.8])
   if (x >= -5.5 && x <= 1.5 && y >= 2.2 && y <= 13.0) {
     return clamp((y - 2.5) / 10.0, 0, 1) * 5.60;
   }
-  // High Terrace Top Platform (x in [-10, 6], y in [12.5, 24])
+  // High Terrace Top Platform & Royal Ritual Hall (x in [-10.5, 6.5], y in [12.5, 24.5])
   if (x >= -10.5 && x <= 6.5 && y >= 12.5 && y <= 24.5) {
-    return 5.60;
+    return y >= 16.6 ? 5.88 : 5.60;
   }
-  // West Stilt-Village Elevated Boardwalk (x in [-38, -15], y in [-2, 12])
-  if (x <= -14.5 && x >= -40.0 && y >= -3.0 && y <= 14.0) {
+  // Stilt-Village 6 Houses & Entry Ramps (rising smoothly from boardwalk z=0.92 up to stilt floor z=1.45!)
+  if (x <= -14.5 && x >= -43.0 && y >= -6.5 && y <= 12.5) {
+    // North stilt houses (stilt_1 & stilt_2)
+    if (y >= 4.4 && y <= 12.0 && ((x >= -24.1 && x <= -18.3) || (x >= -34.9 && x <= -28.7))) {
+      return mix(0.92, 1.45, clamp((y - 4.4) / 1.8, 0, 1));
+    }
+    // South stilt houses (stilt_4 & stilt_5)
+    if (y <= 1.6 && y >= -6.2 && ((x >= -23.9 && x <= -18.1) || (x >= -34.6 && x <= -28.6))) {
+      return mix(0.92, 1.45, clamp((1.6 - y) / 1.9, 0, 1));
+    }
+    // West stilt houses (stilt_3 & stilt_6 facing East onto x = -37.2 spur!)
+    if (x <= -36.6 && x >= -42.8 && ((y >= 4.4 && y <= 10.0) || (y >= -4.2 && y <= 1.2))) {
+      return mix(0.92, 1.45, clamp((-36.6 - x) / 1.8, 0, 1));
+    }
+    // Main boardwalk & spurs
     return clamp((-14.5 - x) / 3.0, 0, 1) * 0.92;
   }
+  // Foundry floor & Master Casting Room (z = 0.18)
+  if (x >= 25.4 && x <= 34.6 && y >= 1.6 && y <= 12.4) return 0.18;
+  // Boatyard Shed floor (z = 0.16)
+  if (x >= 24.9 && x <= 29.5 && y >= -10.6 && y <= -7.0) return 0.16;
   return 0;
 }
 
@@ -50,9 +88,10 @@ export const WAYS = [
   [-15, -13.5, 38, 4.5],   // Inner ceremonial forecourt & east foundry walk
   [-5.2, 2.0, 1.2, 13.2],  // High Terrace grand central staircase
   [-9.8, 12.2, 5.8, 23.5], // High Terrace top ritual deck
-  [-38, 1.2, -14, 4.8],    // West Ganlan Stilt-Village main boardwalk
+  [-38.5, 1.2, -14, 4.8],  // West Ganlan Stilt-Village main boardwalk
   [-28, -4.5, -24, 12.0],  // West Stilt-Village cross-boardwalk
-  [17.5, -12.5, 39, 14.0]  // East Sword Foundry & Boatyard yard
+  [17.5, -12.5, 39, 14.0], // East Sword Foundry & Boatyard yard
+  ...INTERIOR_WAYS
 ];
 
 export const THINGS = [
@@ -65,15 +104,16 @@ export const THINGS = [
   // High Terrace chime-bell rack
   [-4.8, 14.2, 0.8, 16.0],
   // Bronze foundry furnace
-  [27.5, 2.5, 32.5, 7.0]
+  [28.6, 3.8, 31.4, 6.4],
+  ...INTERIOR_THINGS
 ];
 
 export const PLACES = [
   { name: 'Water & Land Gates (水陆双门)', at: [5.5, -36.5, 2.35], yaw: -0.22, pitch: 0.08, hint: 'Palisade rampart, timber watch-scaffold, fire beacon & East Water-Gate sluice with bird-prow war canoes' },
   { name: 'High Terrace & Bells (姑苏高台)', at: [-2.0, -5.8, 2.25], yaw: 0.0, pitch: 0.24, hint: '3-tier rammed-earth High Terrace crowned with the Ritual Hall, square bronze Ding cauldrons & 12-bell chime rack' },
-  { name: 'Bronze Chime Altar (青铜编钟)', at: [-2.0, 10.6, 6.95], yaw: 0.0, pitch: 0.06, hint: 'Atop the High Terrace: 12 graduated bronze chime-bells (编钟), ritual bronze Ding & Wu-Yue feathered standards' },
-  { name: 'Ganlan Stilt Village (干栏水村)', at: [-16.2, 3.0, 2.25], yaw: -1.48, pitch: -0.04, hint: 'Wetland pile-dwellings (干栏) on driven logs over marsh water with crossed-horn reed thatch roofs' },
-  { name: 'Bronze Sword Foundry (吴越铸剑坊)', at: [20.5, -4.5, 2.05], yaw: 0.62, pitch: 0.03, hint: 'Glowing bronze-smelting furnace, Wu-Yue bronze sword & halberd rack, and canal-side war-galley boatyard' },
+  { name: 'Bronze Chime Altar (青铜编钟)', at: [-2.0, 10.6, 6.95], yaw: 0.0, pitch: 0.06, hint: 'Atop the High Terrace: 12 graduated bronze chime-bells (编钟), Ritual Hall & hidden back treasury chest' },
+  { name: 'Ganlan Stilt Village (干栏水村)', at: [-16.2, 3.0, 2.25], yaw: -1.48, pitch: -0.04, hint: 'Six enterable wetland pile-dwellings (干栏) over marsh water — walk up any ramp & open doors to explore inside!' },
+  { name: 'Bronze Sword Foundry (吴越铸剑坊)', at: [20.5, -4.5, 2.05], yaw: 0.62, pitch: 0.03, hint: 'Glowing smelting furnace, Master Smith’s Casting Back-Room with opening sword chest, and Boatyard Shed' },
   { name: 'War Chariot Court (春秋战车)', at: [-13.5, -7.8, 1.85], yaw: 0.65, pitch: 0.06, hint: 'Two-wheeled spoked Bronze-Age war chariot parked before the High Terrace ceremonial stairs' },
   { name: 'Bird’s-Eye (吴越俯瞰)', at: [-44.0, -48.0, 33.0], yaw: 0.66, pitch: -0.45, hint: 'Aerial overview of the ~500 BCE Spring & Autumn Wu-Yue wetland fortified river town' }
 ];
@@ -110,8 +150,11 @@ export const SMOKES = [
 export function riverAndCauseway() {
   // Silty river & marsh bed
   block('mud', [0, -33.0, -2.35], [140, 22.0, 0.4], { tint: [0.30, 0.29, 0.22] });
-  // South marsh bank (y = -52 .. -41.5)
+  // South marsh bank (y = -52 .. -41.5) + worn chariot wheel-ruts & damp mud wear!
   block('earthRoad', [0, -47.0, -0.18], [130, 11.5, 0.36], { tint: EARTH_ROAD });
+  for (const rx of [-3.15, -0.85]) {
+    block('mud', [rx, -46.8, 0.008], [0.42, 10.2, 0.025], { tint: [0.38, 0.34, 0.25] });
+  }
   skin('mud', (u, v) => [mix(-65, 65, u), mix(-41.5, -39.5, v), mix(0.0, -1.65, v)], 20, 3, {
     uv: (u, v) => [u * 24, v * 2], tint: [0.46, 0.43, 0.32]
   });
@@ -175,6 +218,13 @@ export function palisadeAndGates() {
   palisadeWall(0.8, 7.6, -16.2, 0, 4.4, 4.2, 2.5, { stakes: true, tint: EARTH_WARM });
   palisadeWall(16.4, 56, -16.2, 0, 4.4, 4.2, 2.5, { stakes: true, tint: EARTH_WARM });
 
+  // Walkable inner-rampart timber staircase climbing up to Land-Gate Watch-Scaffold (z = 0 -> 4.58)!
+  cqTimberStairs(-6.4, -11.2, 0.04, -6.4, -15.6, 4.58, 1.55, 13, { rails: true });
+  block('board', [-6.1, -16.2, 4.50], [1.45, 2.0, 0.14], { tint: LOG_RAW });
+  // Walkable east-bank timber staircase climbing up to East Water-Gate Sluice House (z = 0 -> 4.76)!
+  cqTimberStairs(17.2, -11.2, 0.04, 17.2, -15.6, 4.76, 1.55, 13, { rails: true });
+  block('board', [16.7, -16.2, 4.68], [1.65, 2.0, 0.14], { tint: LOG_RAW });
+
   // ---- LAND-GATE & ELEVATED TIMBER WATCH-SCAFFOLD (陆门 · 木望楼, centered at x = -2.0, y = -16.2)
   within([-2.0, -16.2, 0], {}, () => {
     const gw = 5.6, gh = 3.85;
@@ -200,11 +250,13 @@ export function palisadeAndGates() {
     // Elevated Open-Scaffold Pre-Qin Timber Watchtower (木望楼, z = 4.5 .. 10.6) with crossed-horn thatch roof & signal beacon!
     const tw = 7.4, td = 4.6, z0 = 4.50, th = 3.40;
     block('board', [0, 0, z0], [tw + 0.8, td + 0.8, 0.16], { tint: LOG_RAW });
-    // Timber defensive parapet around watch platform
+    // Timber defensive parapet around watch platform (open on West side for stair gate!)
     for (const sy of [-td / 2 - 0.25, td / 2 + 0.25]) {
       block('timber', [0, sy, z0 + 0.58], [tw + 0.6, 0.14, 1.05], { tint: LOG_DARK });
     }
-    // Four massive corner stilts + diagonal bracing X-struts
+    block('timber', [tw / 2 + 0.25, 0, z0 + 0.58], [0.14, td + 0.4, 1.05], { tint: LOG_DARK });
+    cqDoorFrame(-tw / 2 + 0.05, 0, z0 + 0.08, 1.05, 1.72, { axis: 'y', thick: 0.18 });
+    // Four massive corner stilts + architrave
     for (const sx of [-tw / 2 + 0.3, tw / 2 - 0.3]) for (const sy of [-td / 2 + 0.3, td / 2 - 0.3]) {
       tube('lacquer', [sx, sy, z0], [sx, sy, z0 + th], 0.18, { sides: 8, tint: LACQUER_RED });
     }
@@ -252,10 +304,14 @@ export function palisadeAndGates() {
     }
     block('timber', [0, -1.6, 2.15], [7.8, 0.16, 0.16], { tint: LOG_RAW });
     block('timber', [0, -1.6, 3.35], [7.8, 0.16, 0.16], { tint: LOG_RAW });
-    // Protective thatched gate-house hood over Water-Gate winch deck
+    // Protective thatched gate-house hood & timber parapet around Water-Gate winch chamber!
     for (const sx of [-3.8, 0, 3.8]) for (const sy of [-1.7, 1.7]) {
       tube('timber', [sx, sy, 4.68], [sx, sy, 6.85], 0.13, { sides: 7, tint: LOG_DARK });
     }
+    block('timber', [0, -1.75, 5.18], [7.6, 0.12, 0.92], { tint: LOG_DARK });
+    block('timber', [0, 1.75, 5.18], [7.6, 0.12, 0.92], { tint: LOG_DARK });
+    block('timber', [-3.85, 0, 5.18], [0.12, 3.6, 0.92], { tint: LOG_DARK });
+    cqDoorFrame(3.95, 0, 4.76, 1.05, 1.72, { axis: 'y', thick: 0.18 });
     hornThatchRoof(8.0, 3.6, 6.88, 1.85, { overX: 0.7, overY: 0.7, tint: THATCH_DARK });
   });
 }
@@ -266,6 +322,10 @@ export function palisadeAndGates() {
 export function highTerraceAndCourt() {
   // Inner ceremonial compacted-earth plaza (x = -15 .. 7.8, y = -14.5 .. 34) — stops cleanly West of East Canal Inlet (x=7.8) & East of West Stilt Lagoon (x=-15)!
   block('earthRoad', [-3.6, 9.5, -0.18], [23.2, 48.5, 0.36], { tint: EARTH_ROAD });
+  // Worn chariot wheel-tracks & damp earth paths leading from Land-Gate to High Terrace stairs!
+  for (const rx of [-3.15, -0.85]) {
+    block('mud', [rx, -5.8, 0.008], [0.42, 16.5, 0.025], { tint: [0.39, 0.35, 0.26] });
+  }
   // North terrace back apron behind East Canal Inlet & Stilt Lagoon (y = 18 .. 38)
   block('earthRoad', [0, 28.0, -0.18], [96.0, 22.0, 0.36], { tint: EARTH_ROAD });
 
@@ -325,12 +385,15 @@ export function highTerraceAndCourt() {
     ritualBanner(-6.6, -4.4, 5.60, { height: 7.4, yaw: 0.12, mat: 'banner' });
     ritualBanner(6.6, -4.4, 5.60, { height: 7.4, yaw: -0.12, mat: 'banner' });
 
-    // Open-Colonnade Pre-Qin Royal Timber Ritual Hall (姑苏台榭, z = 5.60 .. 12.8)
+    // Open-Colonnade Pre-Qin Royal Timber Ritual Hall + Enclosed Back Treasury (姑苏台榭, z = 5.60 .. 12.8)
     within([0, 1.8, 5.60], {}, () => {
       const hw = 11.4, hd = 6.2, hh = 4.20;
       block('stone', [0, 0, 0.14], [hw + 1.2, hd + 1.2, 0.28], { tint: STONE_RAW });
-      // Back & side dark-lacquer-trimmed rammed-earth enclosure (open colonnade front!)
-      block('rammed', [0, hd / 2 - 0.30, 0.28 + hh / 2], [hw - 0.4, 0.56, hh], { tint: EARTH_WARM });
+      // Back & rear-side rammed-earth sanctuary walls with open daylight side windows!
+      block('rammed', [0, hd / 2 - 0.25, 0.28 + hh / 2], [hw - 0.4, 0.46, hh], { tint: EARTH_WARM });
+      for (const sx of [-hw / 2 + 0.24, hw / 2 - 0.24]) {
+        block('rammed', [sx, 1.75, 0.28 + hh / 2], [0.42, 2.5, hh], { tint: EARTH_OCHRE });
+      }
       // Heavy vermilion & obsidian-black lacquered colonnade posts + archaic block-capitals (皿斗)
       const colXs = [-5.2, -2.6, 0, 2.6, 5.2];
       for (const cx of colXs) {
@@ -352,12 +415,12 @@ export function highTerraceAndCourt() {
         [pw / 2, -hd / 2 - 0.07, pz + ph / 2], [-pw / 2, -hd / 2 - 0.07, pz + ph / 2],
         [0, -1, 0], { tint: 1.0 });
 
-      // Bronze-Age ceremonial dais & woven ritual mats inside open hall
-      block('lacquer', [0, 0.8, 0.44], [5.4, 2.2, 0.32], { tint: LACQUER_BLK });
-      block('thatch', [0, 0.8, 0.62], [5.0, 1.9, 0.04], { tint: THATCH_GOLD });
+      // Bronze-Age ceremonial dais & woven ritual mats inside open hall (leaves rear doorway open!)
+      block('lacquer', [0, -0.25, 0.44], [4.8, 1.35, 0.32], { tint: LACQUER_BLK });
+      block('thatch', [0, -0.25, 0.62], [4.4, 1.12, 0.04], { tint: THATCH_GOLD });
       // Bronze ritual wine vessel (青铜尊) on low altar table
-      block('lacquer', [0, -0.5, 0.48], [1.6, 0.85, 0.36], { tint: LACQUER_RED });
-      tube('bronze', [0, -0.5, 0.66], [0, -0.5, 1.18], 0.14, { r1: 0.22, sides: 10, tint: BRONZE_GOLD });
+      block('lacquer', [0, -1.45, 0.46], [1.5, 0.76, 0.34], { tint: LACQUER_RED });
+      tube('bronze', [0, -1.45, 0.63], [0, -1.45, 1.12], 0.14, { r1: 0.22, sides: 10, tint: BRONZE_GOLD });
 
       // Broad straight-slope Archaic Royal Tiled Roof (早期庑殿瓦顶 with Wu-Yue bronze bird ridge-caps!)
       archaicHipRoof(hw, hd, 0.28 + hh + 0.32, 2.55, { overX: 1.45, overY: 1.35, ridgeRatio: 0.48 });
@@ -389,33 +452,45 @@ export function ganlanStiltVillage() {
     }
   }
   // North-South cross-boardwalk at x = -26.0 (y = -4.5 .. 12.0, z = 0.92)
-  block('board', [-26.0, 3.8, 0.92], [2.2, 16.5, 0.12], { tint: LOG_RAW });
+  block('board', [-26.0, 3.8, 0.88], [2.2, 16.5, 0.12], { tint: LOG_RAW });
   for (let py = -4.0; py <= 11.5; py += 2.6) {
     for (const sx of [-27.0, -25.0]) {
       tube('timber', [sx, py, -2.0], [sx, py, 0.92], 0.10, { sides: 7, tint: LOG_DARK });
     }
   }
+  // Western North-South boardwalk spur at x = -37.2 connecting Stilt-Houses #3 & #6 (y = -2.8 .. 8.8)!
+  block('board', [-37.2, 3.0, 0.88], [2.2, 11.8, 0.12], { tint: LOG_RAW });
+  for (let py = -2.5; py <= 8.5; py += 2.75) {
+    for (const sx of [-38.2, -36.2]) {
+      tube('timber', [sx, py, -2.0], [sx, py, 0.92], 0.10, { sides: 7, tint: LOG_DARK });
+    }
+  }
 
-  // Six authentic Wu-Yue Ganlan Stilt-Houses (干栏式茅屋) standing right over the marsh water!
+  // Six authentic enterable Wu-Yue Ganlan Stilt-Houses (干栏式茅屋) standing right over the marsh water!
+  // All 6 face directly onto the boardwalk with walkable entry ramps, varied wall hues & open doors!
   const houses = [
-    [-21.2, 9.2, 0, 5.8, 4.4, 401],
-    [-31.8, 9.5, 0, 6.2, 4.5, 402],
-    [-40.5, 7.2, -Math.PI / 2, 5.6, 4.2, 403],
-    [-21.0, -3.5, Math.PI, 5.8, 4.4, 404],
-    [-31.6, -3.8, Math.PI, 6.0, 4.4, 405],
-    [-40.5, -1.5, -Math.PI / 2, 5.4, 4.2, 406]
+    [-21.2, 9.2, 0, 5.8, 4.4, 401, EARTH_WARM],
+    [-31.8, 9.5, 0, 6.2, 4.5, 402, EARTH_OCHRE],
+    [-40.5, 7.2, Math.PI / 2, 5.6, 4.2, 403, [0.80, 0.70, 0.56]],
+    [-21.0, -3.5, Math.PI, 5.8, 4.4, 404, [0.84, 0.72, 0.54]],
+    [-31.6, -3.8, Math.PI, 6.0, 4.4, 405, EARTH_WARM],
+    [-40.5, -1.5, Math.PI / 2, 5.4, 4.2, 406, EARTH_OCHRE]
   ];
-  for (const [hx, hy, ang, hw, hd, seed] of houses) {
+  for (const [hx, hy, ang, hw, hd, seed, wallTint] of houses) {
     within([hx, hy, 0], { angle: ang }, () => {
-      ganlanStiltHouse(hw, hd, { deckH: 1.45, wallH: 2.45, seed, ladderSide: seed % 2 ? -1 : 1 });
+      ganlanStiltHouse(hw, hd, { deckH: 1.45, wallH: 2.45, seed, wallTint });
     });
   }
 
+  // Living village details: fluttering hemp laundry & drying nets strung between stilt porches!
+  cqLaundryLine(-24.2, 6.1, -28.6, 6.2, 3.15);
+  cqLaundryLine(-24.0, -0.4, -28.4, -0.6, 3.10);
+
   // Marsh reeds, lotus pads & wild bamboo groves framing the wetland stilt village
-  for (const [rx, ry] of [[-17.5, -1.0], [-24.0, 6.2], [-29.0, 0.2], [-36.5, 5.5], [-36.0, -0.5], [-18.5, 6.2]]) {
+  for (const [rx, ry] of [[-17.5, -1.0], [-24.0, 6.2], [-29.0, 0.2], [-35.5, 5.5], [-35.0, -0.5], [-18.5, 6.2]]) {
     reedClump(rx, ry, WATER - 0.05, { count: 12, height: 1.85, seed: Math.round(Math.abs(rx * 11 + ry * 9)) });
   }
-  for (const [lx, ly] of [[-23.5, 0.8], [-28.5, 5.8], [-34.5, 1.2], [-20.5, 4.8]]) {
+  for (const [lx, ly] of [[-23.5, 0.8], [-28.5, 5.8], [-34.0, 1.2], [-20.5, 4.8]]) {
     lotusPad(lx, ly, WATER + 0.02, 0.36, Math.round(Math.abs(lx * 7)));
     lotusBloom(lx + 0.2, ly - 0.15, WATER + 0.03, Math.round(Math.abs(lx * 9)));
   }
@@ -471,7 +546,6 @@ export function bronzeFoundryAndBoatyard() {
       block('lacquer', [0.95, 0, 0.75], [0.10, 0.36, 1.50], { tint: LACQUER_BLK });
       block('lacquer', [0, 0, 0.52], [2.05, 0.09, 0.09], { tint: LACQUER_RED });
       block('lacquer', [0, 0, 1.15], [2.05, 0.09, 0.09], { tint: LACQUER_RED });
-      // 4 gleaming Wu-Yue Bronze Jian Swords (吴越青铜剑) resting horizontally on rack!
       for (const sz of [0.64, 0.86, 1.08, 1.28]) {
         block('bronze', [0, -0.05, sz], [1.28, 0.025, 0.07], { tint: BRONZE_GOLD });
         block('lacquer', [-0.66, -0.05, sz], [0.22, 0.05, 0.05], { tint: LACQUER_BLK });
@@ -488,24 +562,37 @@ export function bronzeFoundryAndBoatyard() {
       [0, -1, 0], { tint: 1.0 });
   });
 
-  // ---- Canal-Side Timber War-Galley Boatyard (造船坞, at x = 22.5, y = -7.8)
+  // ---- Enclosed Master Smith's Casting Back-Room (铸剑秘室, seamlessly attached at x = 30.0, y = 10.1!)
+  within([30.0, 10.1, 0], {}, () => {
+    const rw = 8.4, rd = 4.4, rh = 3.05, t = 0.28;
+    block('stone', [0, 0, 0.09], [rw + 0.5, rd + 0.5, 0.18], { tint: STONE_RAW });
+    block('rammed', [-rw / 2 + t / 2, 0, 0.18 + rh / 2], [t, rd - t, rh], { tint: EARTH_OCHRE });
+    block('rammed', [rw / 2 - t / 2, 0, 0.18 + rh / 2], [t, rd - t, rh], { tint: EARTH_OCHRE });
+    // North back wall with open daylight shuttered window!
+    cqWallWithOpening(-rw / 2, rw / 2, rd / 2 - t / 2, 0.18, rh, t, 0, 1.35, 1.25, 0.92, { tint: EARTH_WARM });
+    cqWindowFrame(0, rd / 2 - t / 2, 1.71, 1.35, 0.92, { axis: 'x', thick: t, propOpen: false });
+    // South front wall opening right into the Foundry shed (doorway x in [-0.62, +0.62])!
+    cqWallWithOpening(-rw / 2, rw / 2, -rd / 2 + t / 2, 0.18, rh, t, 0, 1.24, 0.18, 1.98, { tint: EARTH_WARM });
+    cqDoorFrame(0, -rd / 2 + t / 2, 0.18, 1.24, 1.98, { axis: 'x', thick: t });
+    hornThatchRoof(rw, rd, 0.18 + rh, 2.05, { overX: 0.72, overY: 0.72, tint: THATCH_GOLD });
+  });
+
+  // ---- Canal-Side Timber War-Galley Boatyard (造船坞, at x = 22.5, y = -7.8) + Enterable Boatyard Shed (27.2, -8.8)!
   within([22.5, -7.8, 0], { angle: 0.22 }, () => {
-    // Timber keel blocks & half-built upturned cedar war-canoe hull ribs!
     for (const kx of [-2.4, 0, 2.4]) {
       block('timber', [kx, 0, 0.28], [0.32, 1.65, 0.56], { tint: LOG_DARK });
     }
-    // Keel spine & exposed curved hull ribs
     beam([-4.2, 0, 0.60], [4.2, 0, 0.60], 0.22, 0.24, { mat: 'timber', tint: LOG_DARK });
     for (let rx = -3.0; rx <= 3.0; rx += 0.75) {
       const w = 1.05 * Math.sqrt(Math.max(0.15, 1 - (rx / 3.8) ** 2));
       const pts = [[-w, 0.75], [-w * 0.6, 0.12], [0, 0], [w * 0.6, 0.12], [w, 0.75]].map(([y, z]) => [rx, y, 0.60 + z]);
       splineTube('timber', pts, () => 0.055, { rows: 8, sides: 6, tint: LOG_RAW });
     }
-    // Stacked felled cedar boat-building logs
     for (let i = 0; i < 4; i++) {
       tube('timber', [-3.5, 2.3 + i * 0.30, 0.15], [1.8, 2.3 + i * 0.30, 0.15], 0.15, { sides: 8, tint: LOG_RAW });
     }
   });
+  within([27.2, -8.8, 0], {}, () => cqBoatShedShell(4.6, 3.6, 2.45));
 }
 
 // ============================================================================
@@ -530,8 +617,8 @@ export function perimeterClosure() {
     palisadeWall(-30, 30, 0, 0, 4.2, 4.0, 2.4, { stakes: false, tint: EARTH_OCHRE });
   });
 
-  // Distant thatched huts on marsh islets & outer banks
-  for (const [hx, hy, ang] of [[-32, -48, 0.1], [30, -49, -0.1], [-48, 28, 0.05], [40, 30, -0.08], [32, 34, 0.04]]) {
+  // Distant thatched huts strictly OUTSIDE the walkable city perimeter (south marsh & north beyond wall y=44!)
+  for (const [hx, hy, ang] of [[-32, -52, 0.1], [30, -53, -0.1], [-44, 54, 0.05], [38, 55, -0.08], [26, 58, 0.04]]) {
     within([hx, hy, 0], { angle: ang }, () => {
       block('rammed', [0, 0, 1.3], [6.8, 4.4, 2.6], { tint: EARTH_OCHRE });
       hornThatchRoof(6.8, 4.4, 2.65, 2.05, { overX: 0.5, overY: 0.55, tint: THATCH_DARK });

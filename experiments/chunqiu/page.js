@@ -1,36 +1,70 @@
-// Viewer entry, walking/collision, viewpoints, audio toggle & window.trial hooks
-// for Spring & Autumn Wu-Yue River Town (春秋 · 吴越水城, ~500 BCE).
+// Viewer entry, walking/collision, viewpoints, interactive doors/chests, indoor lighting/audio
+// & window.trial hooks for Spring & Autumn Wu-Yue River Town (春秋 · 吴越水城, ~500 BCE).
 import { WAYS, THINGS, PLACES, deckZ } from './landmarks.js';
+import { inWhichRoom } from './interiors.js';
+import {
+  nearestInteract, autoOpenDoorNear, toggleNearest,
+  setDoorState, setAllDoors, setChestState
+} from './interact.js';
 import {
   three, scene, camera, world, still, ready, size, mood, step, draw,
-  currentMood, work, bake, rich, pass
+  currentMood, work, bake, rich, pass, updateInteriorLights
 } from './look.js';
 import { make, choose, onlyFar, facts } from './quarter.js';
-import { toggleSound, updateAudio } from './audio.js';
+import { toggleSound, updateAudio, playSfx } from './audio.js';
 
 const say = document.getElementById('say'), wait = document.getElementById('wait');
 const hint = document.getElementById('hint'), count = document.getElementById('count'), why = document.getElementById('why');
 const placesEl = document.getElementById('places'), passBtn = document.getElementById('pass'), soundBtn = document.getElementById('sound');
+const actionBtn = document.getElementById('action'), roomEl = document.getElementById('room');
 const stick = document.getElementById('stick'), knob = document.getElementById('knob');
 
 let pos = [...PLACES[0].at], yaw = PLACES[0].yaw, pitch = PLACES[0].pitch;
-let activePlace = 0, hintTimer = null, booted = false;
+let activePlace = 0, hintTimer = null, booted = false, lastRoomId = null;
 
 const inWays = (x, y) => WAYS.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
-const hitThings = (x, y, r = 0.42) => THINGS.some(([x0, y0, x1, y1]) => x >= x0 - r && x <= x1 + r && y >= y0 - r && y <= y1 + r);
+const hitThings = (x, y, r = 0.36) => THINGS.some(([x0, y0, x1, y1]) => x >= x0 - r && x <= x1 + r && y >= y0 - r && y <= y1 + r);
+
+function refreshPrompt() {
+  const near = nearestInteract(pos[0], pos[1], pos[2]);
+  if (!near || still) { actionBtn.hidden = true; return; }
+  actionBtn.hidden = false;
+  const verb = near.item.open ? 'Close' : 'Open';
+  actionBtn.textContent = `${verb} ${near.item.cfg.label} [E]`;
+}
 
 function applyCam() {
   camera.position.copy(world(pos[0], pos[1], pos[2]));
   camera.rotation.order = 'YXZ'; camera.rotation.y = -yaw; camera.rotation.x = pitch; camera.rotation.z = 0;
   choose(pos[0], pos[1], pos[2]);
-  updateAudio(pos[0], pos[1], pos[2]);
+  updateInteriorLights(pos[0], pos[1], pos[2]);
+  const room = inWhichRoom(pos[0], pos[1], pos[2]);
+  updateAudio(pos[0], pos[1], pos[2], room);
+  if ((room?.id || null) !== lastRoomId) {
+    lastRoomId = room?.id || null;
+    if (room) { roomEl.textContent = `Indoors · ${room.name}`; roomEl.hidden = false; }
+    else { roomEl.hidden = true; }
+  }
+  refreshPrompt();
 }
 
-function showHint(text) {
+function showHint(text, dur = 6500) {
   hint.textContent = text || ''; hint.style.opacity = text ? '1' : '0';
   clearTimeout(hintTimer);
-  if (text && !still) hintTimer = setTimeout(() => { hint.style.opacity = '0'; }, 6500);
+  if (text && !still) hintTimer = setTimeout(() => { hint.style.opacity = '0'; }, dur);
 }
+
+function doInteract() {
+  const res = toggleNearest(pos[0], pos[1], pos[2]);
+  if (!res) return null;
+  playSfx(res.kind);
+  showHint(res.text, res.kind === 'chest' ? 8000 : 4000);
+  refreshPrompt();
+  if (still) { step(0.5); draw(); }
+  return res;
+}
+
+actionBtn.onclick = () => doInteract();
 
 function go(idx) {
   const i = typeof idx === 'number' ? idx : PLACES.findIndex(p => p.name.toLowerCase().includes(String(idx).toLowerCase()));
@@ -73,6 +107,7 @@ const keys = new Set();
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   keys.add(e.code);
+  if (e.code === 'KeyE' || e.code === 'Space') { if (doInteract()) e.preventDefault(); }
   if (e.key >= '1' && e.key <= String(PLACES.length)) go(Number(e.key) - 1);
 });
 window.addEventListener('keyup', e => keys.delete(e.code));
@@ -112,15 +147,18 @@ function move(dt) {
   if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
   f -= stickVec[1]; s += stickVec[0];
   if (Math.abs(f) < 0.01 && Math.abs(s) < 0.01) return;
-  const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 9.5 : 4.8;
+  const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 9.2 : 4.6;
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   const dx = (sin * f + cos * s) * speed * dt, dy = (cos * f - sin * s) * speed * dt;
-  if (pos[2] > 10.5) { pos[0] += dx * 2.2; pos[1] += dy * 2.2; applyCam(); return; }
+  if (pos[2] > 11.5) { pos[0] += dx * 2.2; pos[1] += dy * 2.2; applyCam(); return; }
   const nx = pos[0] + dx, ny = pos[1] + dy;
+  // Auto-open doors smoothly when walking right up to them!
+  const opened = autoOpenDoorNear(nx, ny, pos[2]);
+  if (opened) { playSfx('door'); showHint(`Entered ${opened}`, 3200); }
   if (inWays(nx, ny) && !hitThings(nx, ny)) { pos[0] = nx; pos[1] = ny; }
   else if (inWays(nx, pos[1]) && !hitThings(nx, pos[1])) pos[0] = nx;
   else if (inWays(pos[0], ny) && !hitThings(pos[0], ny)) pos[1] = ny;
-  const targetZ = deckZ(pos[0], pos[1]) + 1.72;
+  const targetZ = deckZ(pos[0], pos[1], pos[2] - 1.72) + 1.72;
   pos[2] += (targetZ - pos[2]) * Math.min(1, dt * 10);
   applyCam();
 }
@@ -136,8 +174,12 @@ window.trial = {
   step: dt => step(dt),
   draw: () => draw(),
   onlyFar: on => { onlyFar(on); if (still) draw(); },
+  openDoor: (id, open = true) => { setDoorState(id, open, true); if (still) draw(); },
+  openAllDoors: (open = true) => { setAllDoors(open, true); if (still) draw(); },
+  openChest: (id, open = true) => { setChestState(id, open, true); if (still) draw(); },
+  inRoom: () => inWhichRoom(pos[0], pos[1], pos[2])?.name || null,
   bake: (b = 1) => bake(three, scene, b),
-  info: () => ({ mood: currentMood, place: PLACES[activePlace]?.name, pos, yaw, pitch, buildMs: Math.round(facts.ms), ...work() }),
+  info: () => ({ mood: currentMood, place: PLACES[activePlace]?.name, room: inWhichRoom(pos[0], pos[1], pos[2])?.id || null, interiorsBuilt: facts.interiorsBuilt, pos, yaw, pitch, buildMs: Math.round(facts.ms), ...work() }),
   work
 };
 

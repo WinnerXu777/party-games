@@ -14,6 +14,9 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { collect } from '../canal-street/kit.js';
 import { WATER, wuyueCanoe } from './chunqiu-kit.js';
 import { LAMPS, BOATS, SMOKES } from './landmarks.js';
+import { ROOMS } from './interiors.js';
+import { initInteract, stepInteract, interactGroup } from './interact.js';
+import { initLife, stepLife, lifeGroup } from './life.js';
 import { rich, phone, bounced, light, bake, Air } from './rich.js';
 import { dress, pass } from './surfaces.js';
 export { phone, rich, pass, bake };
@@ -434,10 +437,14 @@ function reflect() {
   three.toneMapping = THREE.NoToneMapping;
   for (const w of waterMeshes) w.visible = false;
   for (const s of smokeMeshes) s.visible = false;
+  interactGroup.visible = false;
+  if (phone) lifeGroup.visible = false;
   three.setRenderTarget(mirrorRT); three.clear(); three.render(scene, mirrorCam);
   three.setRenderTarget(prevRT); three.toneMapping = prevTM;
   for (const w of waterMeshes) w.visible = true;
   for (const s of smokeMeshes) s.visible = true;
+  interactGroup.visible = true;
+  lifeGroup.visible = true;
 }
 
 const sun = new THREE.DirectionalLight(0xffe6bc, 3.25);
@@ -576,13 +583,48 @@ export function size(w, h) {
   bloomPass.setSize(Math.round(w * dpr), Math.round(h * dpr));
 }
 
+// Interactive doors, discovery chests & living Wu-Yue people + wetland wildlife!
+initInteract(plan);
+initLife(plan, phone);
+
+// 3 pooled dynamic indoor hearth/lamp PointLights (zero shader light explosion, warm indoor glow!)
+const indoorLamps = Array.from({ length: 3 }, () => {
+  const pl = new THREE.PointLight(0xff9438, 0, 11.5, 2);
+  pl.userData = { base: 0, phase: Math.random() * 6.28 };
+  scene.add(pl);
+  return pl;
+});
+
+export function updateInteriorLights(x, y, z) {
+  const ranked = ROOMS
+    .map(r => ({ r, d: Math.hypot(x - r.lamp[0], y - r.lamp[1], (z - r.lamp[2]) * 0.7) }))
+    .filter(e => e.d < 18)
+    .sort((a, b) => a.d - b.d);
+  for (let i = 0; i < indoorLamps.length; i++) {
+    const pl = indoorLamps[i], hit = ranked[i];
+    if (hit) {
+      const [lx, ly, lz, col, pow] = hit.r.lamp;
+      pl.position.copy(world(lx, ly, lz + 0.45));
+      pl.color.setHex(col);
+      pl.userData.base = pow * 0.72;
+    } else {
+      pl.userData.base = 0;
+    }
+  }
+}
+
 export function step(dt) {
   time.value += dt;
   const baseMul = activeMood.lamp;
+  const inMul = Math.max(0.45, Math.min(1.6, baseMul * 0.92));
   for (const l of lamps) {
     const f = 1.0 + Math.sin(time.value * 5.2 + l.userData.phase) * l.userData.flicker
       + Math.sin(time.value * 11.7 + l.userData.phase * 1.7) * l.userData.flicker * 0.4;
     l.intensity = l.userData.base * baseMul * f;
+  }
+  for (const pl of indoorLamps) {
+    const f = 1.0 + Math.sin(time.value * 6.1 + pl.userData.phase) * 0.16;
+    pl.intensity = pl.userData.base * inMul * f;
   }
   for (const g of boatGroups) {
     const b = g.userData, t = time.value * 0.92 + b.phase;
@@ -590,6 +632,8 @@ export function step(dt) {
     g.rotation.x = Math.sin(t * 0.8 + 1.0) * 0.022;
     g.rotation.y = Math.cos(t * 0.6) * 0.015;
   }
+  stepInteract(dt);
+  stepLife(time.value);
 }
 
 export function draw() {
