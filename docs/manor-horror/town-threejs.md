@@ -1,6 +1,6 @@
 # The town made with three.js code
 
-**Status, 28 December 2026.** Winner's decision: houses, streets and scenes are made by three.js code in the browser, people are still made in Blender. This changes how the pieces of [town.md](town.md) are made, not which quarters there are.
+**Status, 30 December 2026.** Winner's decision: houses, streets and scenes are made by three.js code in the browser, people are still made in Blender. This changes how the pieces of [town.md](town.md) are made, not which quarters there are.
 
 ## Why
 
@@ -40,6 +40,20 @@ A computer gets a richer picture of the same street. A phone still gets the vers
 
 - **Pass 1, surfaces (522db6d, now e9f02db, 28 December): on the test site, waiting for Winner's review.** Layers drawn in code (tone, roughness, height) lie over the photo scans, in `surfaces.js`: wet and mossy stone at the waterline, damp flagstones, grain and sheen on wood, seams between floorboards, stains and fine cracks in plaster, cleaner brick joints. Nothing was moved or reshaped. The button "Pass 1" switches it off to compare. On computers only: a phone has no such button, and since e9f02db the page says so. A simulated iPhone shows that note and loads none of the computer files; a real phone and a laptop with a touch screen are not tried.
 - **Passes 2 to 4:** not started.
+
+## Cities of other times
+
+### Tang, about 750 (7f741b2, 30 December)
+
+- **What:** river and stone bridge, town gate and wall, great hall, a seven-storey pagoda to climb, West Market and rows of furnished houses, by day, in the evening and at night. Every building can be entered; a walking test reached all 92 rooms.
+- **Code:** `experiments/tang-dynasty`, `claude/project-thread-m2u7ct`. It has its own small parts: Winner decided that dynasties do not share them.
+- **Download:** about 5 MB. It reads some scans of the Canal Street page, so the two must stand side by side.
+- **Drive:** [tang-dynasty](https://drive.google.com/drive/folders/1zRp9Iyg7s5t6ltoGeKMgjO0WRPeOemSX).
+- **Open:** speed on a real phone is not measured. No people in the streets yet.
+
+### Made by Antigravity
+
+Code on `ag-canel-example`, folders under `experiments/`. On the test site since 30 December: Chunqiu (about 500 BCE), Qin (about 215 BCE), Six Dynasties (about 450), and for the town of 1910 the temple, graveyard, gate tower, exam ground, harbour, courthouse, back lanes, market, old town and the way to the manor. Here it was only checked that each page starts without errors.
 
 ## The test site
 
