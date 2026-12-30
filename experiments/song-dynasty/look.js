@@ -35,24 +35,50 @@ const HAZE = `float airy = 1.0; uniform vec3 haze, hazeSun, sunWay, sunTint; uni
 vec3 hazy(vec3 c, vec3 w) { vec3 d = w - cameraPosition; float l = length(d); vec3 v = d / l; float h = exp(-max(cameraPosition.y, 0.0) / 34.0) * (abs(v.y) > 0.002 ? (1.0 - exp(-l * v.y / 34.0)) / (v.y * l / 34.0) : 1.0);
   float f = airy - airy * exp(-l * thick * clamp(h, 0.0, 3.0)); float s = max(dot(v, sunWay), 0.0); return mix(c, mix(haze, hazeSun, 0.25 * pow(s, 3.0) + 0.6 * pow(s, 14.0)), f); }`;
 
+// ---- how people move: legs, skirts, arms and head, from a step (gait.x) and how wide it is (gait.y)
+const MOVE = `attribute vec4 trim, gait;
+vec2 roll(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+void alive(inout vec3 p, inout vec3 n, float part, float odd) {
+  if (part > 7.5) { float d = max(0.0, abs(p.x) - 0.08), a = gait.y * (0.62 * sin(gait.x) + 0.10) - 0.35 * gait.y * d * cos(gait.x); p.z += d * sin(a) + 0.05 * d; p.x = sign(p.x) * (0.08 + d * cos(a)); return; }
+  float s = part > 4.5 ? sign(p.x) : clamp(p.x / 0.11, -1.0, 1.0), st = sin(gait.x) * s, amp = gait.y;
+  if (part > 0.5 && part < 1.5 || part > 4.5) { float k = part > 4.5 ? 1.0 : 0.62, h = max(0.0, 0.88 - p.z), a = -0.38 * amp * st * k; vec2 q = roll(vec2(0.0, -h), -a); p.y += q.x; p.z += q.y + h; n.yz = roll(n.yz, -a * step(0.001, h));
+    if (part > 4.5) { float l = max(0.0, 0.48 - p.z), b = 0.95 * amp * max(0.0, cos(gait.x) * s); q = roll(vec2(0.0, -l), b); p.y += q.x; p.z += q.y + l; } else p.y += amp * 0.05 * smoothstep(0.5, 0.0, p.z) * (0.6 + 0.4 * sin(gait.x * 2.0 + p.x * 9.0)); }
+  if (part > 1.5 && part < 3.5) { float d = max(0.0, 1.36 - p.z), a = 0.40 * amp * st; vec2 q = roll(vec2(p.y, -d), -a); p.y = q.x; p.z = 1.36 + min(0.0, q.y) + max(0.0, p.z - 1.36); }
+  if (part > 3.5 && part < 4.5) { float a = 0.42 * sin(uTime * 0.23 + odd * 40.0) * smoothstep(0.1, 0.8, abs(sin(uTime * 0.11 + odd * 17.0))) * (1.0 - 0.6 * amp); p.xy = roll(p.xy, a); n.xy = roll(n.xy, a); }
+  float sway = 0.007 * sin(uTime * 0.8 + odd * 30.0) * (1.0 - amp); p.x += sway * p.z; if (part > 0.5) p.z += amp * 0.022 * cos(gait.x * 2.0) + 0.003 * sin(uTime * 1.5 + odd * 20.0) * smoothstep(0.7, 1.2, p.z); p.y -= gait.z * p.z; }`;
 // ---- the one surface material. Every vertex says which picture it wears
 const wet = { value: 0 }, glow = { value: 1 }, bounce = { value: new THREE.Color() }, damp = { value: 1 };
-function wear(m, leafy) {
+function wear(m, leafy, folk = false) {
+  if (folk) m.defines = { ...m.defines, FOLK: '' };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, air, soft, { cols: { value: cols }, nors: { value: nors }, signs: { value: signs }, leaf: { value: leaf }, wet, glow, bounce });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 tint, info; attribute vec2 uv0; varying vec4 vTint; varying vec2 vAt; varying vec3 vW, vNw; flat varying vec4 vInfo; varying float vOdd; uniform float uTime;
       #ifdef USE_INSTANCING
       attribute vec4 own;
+      #endif
+      ${folk ? MOVE : ''}`).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      #ifdef FOLK
+      vec3 stance = position; float part = floor(info.y * 10.0 + 0.5), dye = floor(info.z * 10.0 + 0.5); alive(stance, objectNormal, part, own.a);
       #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef FOLK
+      transformed = stance;
+      #endif
       vTint = vec4(tint.rgb * tint.rgb, tint.a); vInfo = vec4(floor(info.x * 255.0 + 0.5), info.yzw); vAt = uv0; vOdd = 0.0;
       #ifdef USE_INSTANCING
-      vTint.rgb *= own.rgb; vOdd = own.a; vec3 o = instanceMatrix[3].xyz + position;
+      #ifdef FOLK
+      vTint.rgb *= dye < 0.5 || dye > 3.5 ? vec3(1.0) : dye < 1.5 ? own.rgb : dye < 2.5 ? trim.rgb : mix(vec3(0.62, 0.36, 0.23), vec3(0.80, 0.55, 0.40), trim.a); vInfo.yz = vec2(dye > 3.5 ? 4.0 : dye > 2.5 ? 3.0 : 0.0, 0.0);
+      #else
+      vTint.rgb *= own.rgb;
+      #endif
+      vOdd = own.a; vec3 o = instanceMatrix[3].xyz + position;
       if (vInfo.x < 15.5) vAt += vec2(own.a * 7.31, own.a * 3.17);
       #else
       vec3 o = position;
       #endif
-      if (info.y > 0.0 && vInfo.x != 9.0) { float k = info.y * 0.3, a = uTime * 1.5 + o.x * 0.45 + o.y * 0.6; float gust = 0.6 + 0.4 * sin(uTime * 0.37 + o.x * 0.05); transformed.xy += gust * k * vec2(sin(a) + 0.4 * sin(a * 2.3 + o.z * 2.0), cos(a * 0.83) + 0.4 * sin(a * 1.9 + o.z * 1.6)); }`)
+      #ifndef FOLK
+      if (info.y > 0.0 && vInfo.x != 9.0) { float k = info.y * 0.3, a = uTime * 1.5 + o.x * 0.45 + o.y * 0.6; float gust = 0.6 + 0.4 * sin(uTime * 0.37 + o.x * 0.05); transformed.xy += gust * k * vec2(sin(a) + 0.4 * sin(a * 2.3 + o.z * 2.0), cos(a * 0.83) + 0.4 * sin(a * 1.9 + o.z * 1.6)); }
+      #endif`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wq = vec4(transformed, 1.0); vec3 wn = objectNormal;
       #ifdef USE_INSTANCING
@@ -69,12 +95,19 @@ function wear(m, leafy) {
         else {
           vec3 c = texture(cols, vec3(vAt, lay)).rgb / 0.30, n = texture(nors, vec3(vAt, lay)).xyz;
           float big = texture(cols, vec3(plan.xy * 0.045 + plan.z * 0.03, 3.0)).g / 0.30, mid = texture(cols, vec3(plan.xy * 0.21 + plan.z * 0.17, 8.0)).g / 0.30;
+          #ifdef FOLK
+          big = mid = 1.0;
+          #endif
           c *= mix(1.0, texture(cols, vec3(vAt * 0.31 + 0.37, lay)).g / 0.30, 0.3); rgh = n.z; bump = vec3(n.x * 2.0 - 1.0, 1.0 - n.y * 2.0, 0.0); bump.z = sqrt(max(0.05, 1.0 - dot(bump.xy, bump.xy)));
           c *= mix(1.0, big, 0.35) * mix(1.0, mid, 0.22);
           if (lay == 9.0) { float lane = abs(fract(vAt.x * 4.0) - 0.5) * 2.0, far = vInfo.y; float w = clamp(1.0 - fwidth(vAt.x * 4.0) * 1.2, 0.0, 1.0) * far; float g = fract(vAt.x * 4.0) * 6.2832; bump.x += sin(g) * -0.9 * w; c *= mix(1.0, 0.45 + 0.85 * smoothstep(0.15, 0.75, 1.0 - lane), w); c = mix(c, c * vec3(0.75, 0.95, 0.62), smoothstep(1.05, 1.6, mid) * 0.6); }
+          #ifdef FOLK
+          if (vInfo.y > 2.5) { c = vec3(1.0); bump = vec3(0.0, 0.0, 1.0); rgh = vInfo.y > 3.5 ? 0.8 : 0.52; if (vInfo.y > 3.5) c *= 0.86 + 0.28 * texture(cols, vec3(vAt * vec2(2.4, 0.5), 9.0)).g; }
+          #else
           if (lay < 5.0 || lay == 6.0) { float foot = exp(-max(plan.z, 0.0) * 1.9) * (1.0 - abs(up.y)) * step(-0.4, plan.z); c *= mix(vec3(1.0), vec3(0.62, 0.60, 0.52), foot * (0.55 + 0.45 * mid)); }
           if (plan.z < -0.5 && up.y < 0.7) c *= mix(vec3(0.42, 0.47, 0.34), vec3(1.0), smoothstep(-2.0, -0.7, plan.z + 0.4 * mid));
           if ((lay == 5.0 || lay == 6.0 || lay == 7.0) && up.y > 0.8 && plan.z < 0.45) { puddle = wet * smoothstep(0.35, 0.0, abs(plan.z) - 0.1) * smoothstep(0.98, 0.66, big * 0.75 + mid * 0.25) * smoothstep(0.75, 0.35, n.z * 0.4 + dot(c, vec3(0.1))); c *= 1.0 - 0.5 * puddle; bump.xy *= 1.0 - 0.93 * puddle; }
+          #endif
           diffuseColor.rgb = clamp(c * vTint.rgb, 0.0, 0.92); if (!(dot(vNw, vNw) > 1e-6)) discard;
         }
         rgh = mix(rgh, 0.24, vInfo.w); rgh = mix(clamp(rgh, 0.2, 1.0), 0.07, puddle);`)
@@ -95,10 +128,11 @@ function wear(m, leafy) {
         ${leafy ? 'outgoingLight += diffuseColor.rgb * sunTint * pow(max(dot(-Vw, sunWay), 0.0), 3.0) * 0.32 * seen;' : ''} airy = mix(1.0, mix(clamp(S.a * 3.0, 0.0, 1.0), 1.0, smoothstep(12.0, 45.0, length(cameraPosition - vW))), ins); outgoingLight = hazy(outgoingLight, vW);\n#include <opaque_fragment>`);
     if (leafy) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); normal = normalize(normal + 0.45 * normalize((viewMatrix * vec4(sunWay, 0.0)).xyz)); vec3 nonPerturbedNormal = normal;');
   };
-  m.customProgramCacheKey = () => 'song' + leafy; return m;
+  m.customProgramCacheKey = () => 'song' + leafy + folk; return m;
 }
 export const solid = wear(new THREE.MeshStandardMaterial({ metalness: 0, shadowSide: THREE.DoubleSide }), false);
 export const leaves = wear(new THREE.MeshStandardMaterial({ metalness: 0, side: THREE.DoubleSide, alphaToCoverage: true }), true);
+const folkWear = wear(new THREE.MeshStandardMaterial({ metalness: 0, shadowSide: THREE.DoubleSide }), false, true), folkShade = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); folkShade.onBeforeCompile = s => { s.uniforms.uTime = time; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime; attribute vec4 info, own; ${MOVE}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvec3 nn = vec3(0.0, 0.0, 1.0); alive(transformed, nn, floor(info.y * 10.0 + 0.5), own.a);`); };
 const leafShade = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide, map: leaf, alphaTest: 0.4 });
 
 export function geometry(s) {
@@ -109,6 +143,9 @@ export function mesh(s, leafy, count = 0) {
   const g = geometry(s), m = leafy ? leaves : solid, o = count ? new THREE.InstancedMesh(g, m, count) : new THREE.Mesh(g, m); if (count) { g.setAttribute('own', new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage)); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.count = 0; }
   o.castShadow = o.receiveShadow = true; if (leafy) { o.customDepthMaterial = leafShade; o.userData.leafy = true; } return o;
 }
+
+/** figures: like a small part placed many times, with two dyes and a step of their own */
+export function figures(s, count) { const o = mesh(s, false, count), g = o.geometry; for (const n of ['trim', 'gait']) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage)); o.material = folkWear; o.customDepthMaterial = folkShade; return o; }
 
 // ---- sky
 const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...air, pic: { value: null }, turn: { value: 0 }, power: { value: 1 }, floorTint: { value: new THREE.Color() }, sunU: { value: 0.6 }, disc: { value: 0 }, forEnv: { value: 0 }, tone: { value: new THREE.Color(1, 1, 1) } },

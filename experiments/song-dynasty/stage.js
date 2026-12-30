@@ -3,12 +3,13 @@
 import * as THREE from 'three';
 import { atoms, collect } from './kit.js';
 import './parts.js';
-import { CHUNKS, BOATS, SMOKES, boatMake, POND, pondEdge, PONDZ, WATER } from './city.js';
+import { CHUNKS, BOATS, SMOKES, boatMake, BANK, POND, pondEdge, PONDZ, WATER } from './city.js';
 import { mesh, plan, scene, camera, phone, three, water, pond, smoke, clock, world } from './look.js';
+import { gather, walk, hide } from './crowd.js';
 import { seeSky, seeLamps } from './light.js';
 
 export const walls = [], floors = [], lamps = [], boats = [], facts = {};
-const chunks = [], kinds = new Map(), cells = new Map(), CELL = 14;
+const staying = [], chunks = [], kinds = new Map(), cells = new Map(), CELL = 14;
 const NEAR = phone ? 15 : 45, MID = phone ? 42 : 140, REACH = phone ? 0.62 : 1.8, CLOSE = phone ? 22 : 75, ALWAYS = phone ? 24 : 50;
 const TINY = /^(bracket|eaveTile|rafter|beast|bell|petals|pad|grass|bowl|bun|silkBall)/;                          // too small for a shadow of their own
 const add = (o, to = plan) => { o.matrixAutoUpdate = false; o.updateMatrix(); to.add(o); o.updateMatrixWorld(true); return o; };
@@ -27,7 +28,7 @@ const send = (o, n) => { o.count = n; o.visible = n > 0; if (!n) return; for (co
 export async function build(tell, rest) {
   const t0 = performance.now(), all = CHUNKS.length + 8; let done = 0;
   for (const c of CHUNKS) {
-    const o = { ...c, near: [], far: [] }, got = collect(2, c.seed, c.make); walls.push(...got.walls); floors.push(...got.floors); lamps.push(...got.lamps); place(got.placed);
+    const o = { ...c, near: [], far: [] }, got = collect(2, c.seed, c.make); walls.push(...got.walls); floors.push(...got.floors); lamps.push(...got.lamps); staying.push(...got.people); place(got.placed);
     const show = (g, to) => { for (const [s, l] of shapes(g)) to.push(add(mesh(s, l))); };
     if (c.box) { show(got, o.near); show(collect(0, c.seed, c.make), o.far); } else show(phone && c.name === 'beyond' ? collect(0, c.seed, c.make) : got, o.near);
     chunks.push(o); tell(++done / all); await rest();
@@ -39,16 +40,16 @@ export async function build(tell, rest) {
   let i = 0; for (const [name, k] of kinds) { k.lod = [2, 1, 0].map(f => shapes(collect(f, k.a.seed, k.a.make, true)).map(([s, l]) => { const o = add(mesh(s, l, k.list.length)); o.name = name + f; if (phone && TINY.test(name)) o.castShadow = false; return o; })); if (++i % 12 === 0) { tell(Math.min(1, (done + i / 14) / all)); await rest(); } }
   const n = 96, edge = new THREE.Shape(Array.from({ length: n }, (_, i) => { const g = i / n * 2 * Math.PI, r = pondEdge(g) - 0.15; return new THREE.Vector2(r * Math.cos(g), r * Math.sin(g)); })); pond.geometry = new THREE.ShapeGeometry(edge).rotateX(-Math.PI / 2); pond.position.copy(world(POND[0], POND[1], PONDZ)); pond.visible = true;
   smoke(SMOKES); for (const w of walls) index(w, wallCells); for (const f of floors) index(f, floorCells);
-  facts.ms = Math.round(performance.now() - t0); facts.parts = [...kinds.values()].reduce((s, k) => s + k.list.length, 0); facts.kinds = kinds.size; facts.lamps = lamps.length;
+  facts.people = gather(staying, boats, free, groundAt); facts.ms = Math.round(performance.now() - t0); facts.parts = [...kinds.values()].reduce((s, k) => s + k.list.length, 0); facts.kinds = kinds.size; facts.lamps = lamps.length;
 }
 
 // ---- light: the whole city stands still in its far form while the light is measured
 export function lightCity(m) {
   for (const c of chunks) { const far = c.far.length > 0; c.near.forEach(o => { o.visible = !far; }); c.far.forEach(o => { o.visible = far; }); }
   for (const k of kinds.values()) k.lod.forEach((l, f) => l.forEach(o => { const n = f === 2 && k.a.reach >= 60 ? k.list.length : 0; if (n) k.list.forEach((p, i) => set(o, i, p)); send(o, n); }));
-  const hid = []; scene.traverse(o => { if (o.userData.leafy && o.visible) { o.visible = false; hid.push(o); } }); boats.forEach(b => { b.g.visible = false; }); water.visible = pond.visible = false;
+  hide(true); const hid = []; scene.traverse(o => { if (o.userData.leafy && o.visible) { o.visible = false; hid.push(o); } }); boats.forEach(b => { b.g.visible = false; }); water.visible = pond.visible = false;
   if (!facts.sky) { seeSky(three, scene, phone ? 20 : 56); facts.sky = true; } seeLamps(three, scene, m.dir, lamps, m.lamp);
-  hid.forEach(o => { o.visible = true; }); boats.forEach(b => { b.g.visible = true; }); water.visible = pond.visible = true; last = null;
+  hid.forEach(o => { o.visible = true; }); boats.forEach(b => { b.g.visible = true; }); water.visible = pond.visible = true; walk(0); last = null;
 }
 
 // ---- what is shown from here
@@ -71,5 +72,5 @@ export function float() { const t = clock.value; for (const { g, b } of boats) {
 // ---- where one can stand
 const GRID = 6, wallCells = new Map(), floorCells = new Map(), key = (x, y) => Math.floor(x / GRID) * 4096 + Math.floor(y / GRID);
 function index(b, map) { for (let i = Math.floor((b[0] - 0.4) / GRID); i <= Math.floor((b[2] + 0.4) / GRID); i++) for (let j = Math.floor((b[1] - 0.4) / GRID); j <= Math.floor((b[3] + 0.4) / GRID); j++) { const k = i * 4096 + j; if (!map.has(k)) map.set(k, []); map.get(k).push(b); } }
-export function groundAt(x, y, z) { let h = 0; for (const f of floorCells.get(key(x, y)) || []) if (x >= f[0] && x <= f[2] && y >= f[1] && y <= f[3]) { const v = f[4] + f[5] * x + f[6] * y; if (v <= z + 0.62 && v > h) h = v; } return h; }
+export function groundAt(x, y, z) { let h = y > BANK[0] && y < BANK[1] ? -9 : 0; for (const f of floorCells.get(key(x, y)) || []) if (x >= f[0] && x <= f[2] && y >= f[1] && y <= f[3]) { const v = f[4] + f[5] * x + f[6] * y; if (v <= z + 0.62 && v > h) h = v; } return h; }
 export function free(x, y, z, r = 0.24) { for (const w of wallCells.get(key(x, y)) || []) if (x > w[0] - r && x < w[2] + r && y > w[1] - r && y < w[3] + r && w[4] < z + 1.5 && w[5] > z + 0.5) return false; return true; }

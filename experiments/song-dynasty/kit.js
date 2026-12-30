@@ -38,11 +38,11 @@ export class Shape {
 let out = null, leaves = null, inside = 0;
 /** 2 near, 1 middle, 0 far */
 export let fine = 2;
-export const atoms = new Map(); let placed = null, lamps = null, walls = null, floors = null;
+export const atoms = new Map(); let placed = null, lamps = null, walls = null, floors = null, people = null;
 /** collects what make builds: one solid shape, one leafy shape, and the atoms it places */
 export function collect(level, seed, make, whole = false) {
-  const was = [out, leaves, placed, lamps, walls, floors, fine, T, inside]; out = new Shape(); leaves = new Shape(); placed = []; lamps = []; walls = []; floors = []; fine = level; T = ONE; inside = whole ? 1 : 0; reseed(seed);
-  try { make(); return { solid: out, leafy: leaves, placed, lamps, walls, floors }; } finally { [out, leaves, placed, lamps, walls, floors, fine, T, inside] = was; }
+  const was = [out, leaves, placed, lamps, walls, floors, fine, T, inside, people]; people = []; out = new Shape(); leaves = new Shape(); placed = []; lamps = []; walls = []; floors = []; fine = level; T = ONE; inside = whole ? 1 : 0; reseed(seed);
+  try { make(); return { solid: out, leafy: leaves, placed, lamps, walls, floors, people }; } finally { [out, leaves, placed, lamps, walls, floors, fine, T, inside, people] = was; }
 }
 /** names a small part. reach: how far away it is still drawn; near: up to where the fine version stands */
 export function atom(name, make, { reach = 200, near = 1, seed = 7 } = {}) { atoms.set(name, { name, make, reach, near, seed: seed + name.length * 31 }); return (at, o) => put(name, at, o); }
@@ -55,6 +55,8 @@ export function put(name, at, { turn = 0, size = 1, tilt = null, tint = 1 } = {}
 export function lamp(at, power = 1, warm = [1, 0.56, 0.22], far = 7) { if (!inside) lamps.push({ at: place(at), power, warm, far }); }
 /** the middle of a room, for the check that every room can be reached */
 export const rooms = []; export const mark = (name, at) => { if (!inside && fine > 1) rooms.push([name, ...place(at)]); };
+/** somebody who stands or sits here all day: a figure of people.js */
+export function folk(kind, at, turn = 0, o = {}) { if (!inside && people) { const p = place(at), x = aim([Math.cos(turn), Math.sin(turn), 0]); people.push({ kind, at: p, turn: Math.atan2(x[1], x[0]), ...o }); } }
 const corners = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => place([...p, 0]));
 /** a box nobody walks through: x0, y0, x1, y1 and its heights */
 export function stop(x0, y0, x1, y1, z0 = 0, z1 = 2.2) { if (inside) return; const c = corners(x0, y0, x1, y1), z = c[0][2]; walls.push([Math.min(...c.map(p => p[0])), Math.min(...c.map(p => p[1])), Math.max(...c.map(p => p[0])), Math.max(...c.map(p => p[1])), z + z0, z + z1]); }

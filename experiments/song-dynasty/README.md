@@ -1,6 +1,6 @@
 # Song city: Bianjing, about 1100
 
-A city to walk through in the browser (three.js, WebGL 2): Rainbow Bridge, river gate, shop avenue, the Fan Lou wine house, a scholar's garden, a playhouse with its night market, and a glazed pagoda. Every building in the streets can be entered, and every stair climbed. The rows of roofs beyond the city's inner walls are a backdrop.
+A city to walk through in the browser (three.js, WebGL 2): Rainbow Bridge, river gate, shop avenue, the Fan Lou wine house, a scholar's garden, a playhouse with its night market, and a glazed pagoda. Every building in the streets can be entered, and every stair climbed. About 450 people live here, with oxen, cats, ducks and cranes, and the three big boats at the quay can be boarded over a plank. The rows of roofs beyond the city's inner walls are a backdrop.
 
 Left thumb walks and right thumb looks. On a computer: W A S D or arrows, drag to look, Shift to hurry, 1 to 8 for the places.
 
@@ -14,6 +14,9 @@ Small parts make buildings, buildings make streets. Everything here belongs to t
 | `parts.js` | About 130 small parts: columns, brackets, tiles, doors, lanterns, trees, goods, furniture |
 | `arch.js` | Roofs, walls, floors and stairs |
 | `buildings.js` | Houses with 18 kinds of rooms, bridge, gate, boats, pagoda, playhouse |
+| `people.js` | 16 kinds of townspeople in Song dress, from heads, hats, robes, sleeves and legs |
+| `animals.js` | Oxen, cats, ducks, geese, cranes |
+| `crowd.js` | Who stands, sits or walks where, in which colours, and how they step |
 | `city.js` | Where everything stands, and the eight places |
 | `light.js` | Soft light measured once for the whole city: open sky, and lamps with one bounce |
 | `look.js` | Surfaces, sky, sun, water, haze and the finish of the picture |
@@ -36,4 +39,4 @@ Add `?phone` or `?full` to force the light or the full version, `?fps` to see th
 
 ## History, and where it is free
 
-The bridge without piers, the festoon gates of the wine houses, the flying galleries of Fan Lou and the shop signs follow the scroll "Along the River at Qingming" and the book "Dreams of Splendor of the Eastern Capital". The pagoda follows the Iron Pagoda of Kaifeng (1049), with fewer floors and wider rooms. The street plan is shortened: in the real city these places lay far apart.
+The bridge without piers, the festoon gates of the wine houses, the flying galleries of Fan Lou and the shop signs follow the scroll "Along the River at Qingming" and the book "Dreams of Splendor of the Eastern Capital". The pagoda follows the Iron Pagoda of Kaifeng (1049), with fewer floors and wider rooms. The dress follows Song paintings: robes close left over right, scholars wear the tall Dongpo hat, townsmen the soft black futou, women a long open beizi over a pleated skirt, workers a short tunic with a headcloth. The cranes over the gate follow the emperor Huizong's painting "Auspicious Cranes" (1112). The street plan is shortened: in the real city these places lay far apart.

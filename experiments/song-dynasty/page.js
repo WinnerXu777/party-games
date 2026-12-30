@@ -2,6 +2,7 @@
 import { PLACES } from './city.js';
 import { three, scene, camera, world, still, phone, pictures, blink, mood, resize, tick, draw, work, now, moodName } from './look.js';
 import { build, choose, ease, lightCity, float, groundAt, free, facts, walls, floors } from './stage.js';
+import { walk as stroll, met, everyone } from './crowd.js';
 import { rooms } from './kit.js';
 import { sound, listen } from './sound.js';
 
@@ -28,7 +29,7 @@ cv.addEventListener('pointermove', e => {
 const up = e => { if (move?.id === e.pointerId) { move = null; vec = [0, 0]; stick.hidden = true; } if (look?.id === e.pointerId) look = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
 /** walks a little way, sliding along walls and climbing stairs */
-function walk(dx, dy) { const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.12)), ok = (p, q) => { const g = groundAt(p, q, z); return free(p, q, g) && g > z - 1.4; }; for (let i = 0; i < n; i++) { const a = x + dx / n, b = y + dy / n; if (ok(a, b)) { x = a; y = b; } else if (ok(a, y)) x = a; else if (ok(x, b)) y = b; z = groundAt(x, y, z); } }
+function walk(dx, dy) { const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.12)), ok = (p, q) => { const g = groundAt(p, q, z); if (!free(p, q, g) || g <= z - 1.4) return false; const m = met(p, q, g); return !m || (m.x - p) ** 2 + (m.y - q) ** 2 > (m.x - x) ** 2 + (m.y - y) ** 2; }; for (let i = 0; i < n; i++) { const a = x + dx / n, b = y + dy / n; if (ok(a, b)) { x = a; y = b; } else if (ok(a, y)) x = a; else if (ok(x, b)) y = b; z = groundAt(x, y, z); } }
 function step(dt) {
   const on = (...k) => k.some(c => keys.has(c)) ? 1 : 0; let f = vec[1] + on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'), s = vec[0] + on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'); const l = Math.hypot(f, s);
   if (l > 0.02) { const v = (on('ShiftLeft', 'ShiftRight') ? 8 : 3.7) * dt * (fly ? 4 : 1) / Math.max(1, l), dx = (Math.sin(yaw) * f + Math.cos(yaw) * s) * v, dy = (Math.cos(yaw) * f - Math.sin(yaw) * s) * v; if (fly) { x += dx; y += dy; z = foot = Math.max(12, z + Math.sin(pitch) * f * v); } else walk(dx, dy); aim(); }
@@ -36,7 +37,7 @@ function step(dt) {
 }
 let last = 0, slow = 0, seen = 0, count = 0;
 function frame(t) {
-  requestAnimationFrame(frame); const dt = Math.min(0.06, (t - last) / 1000); last = t; if (document.hidden) return; step(dt); tick(calm ? dt * 0.25 : dt); float(); if (choose()) dirty = true; count++; const shade = phone ? count % 2 === 0 && (dirty || count % 6 === 0) : dirty || count % 3 === 0; draw(shade); if (shade) dirty = false; listen(x, y, z);
+  requestAnimationFrame(frame); const dt = Math.min(0.06, (t - last) / 1000); last = t; if (document.hidden) return; step(dt); tick(calm ? dt * 0.25 : dt); float(); if (choose()) dirty = true; stroll(calm ? dt * 0.5 : dt, fly ? null : { x, y, z }); count++; const shade = phone ? count % 2 === 0 && (dirty || count % 6 === 0) : dirty || count % 3 === 0; draw(shade); if (shade) dirty = false; listen(x, y, z);
   slow += dt; if (++seen < 45) return; const fps = seen / slow, was = scale; seen = slow = 0; if (fps < (phone ? 36 : 40) && scale < 0.75 && ease()) dirty = true; else if (fps < (phone ? 36 : 40)) scale = Math.max(phone ? 0.55 : 0.6, scale * 0.9); else if (fps > 57) scale = Math.min(1, scale * 1.05); if (was !== scale) resize(innerWidth, innerHeight, scale); if (ask.has('fps')) $('#count').textContent = `${fps.toFixed(0)} fps, ${(work().triangles / 1e6).toFixed(2)} M, ${work().calls} calls, ${scale.toFixed(2)}`;
 }
 addEventListener('resize', () => { resize(innerWidth, innerHeight, scale); choose(true); dirty = true; });
@@ -49,4 +50,4 @@ const rest = () => new Promise(r => setTimeout(r)), bar = (v, t) => { $('#bar i'
 })();
 
 // for the checks in make/
-window.song = { ready: () => ready, go, time, tick, draw: () => { float(); draw(); }, look: (a, b, c, d, e, f) => { x = a; y = b; z = foot = c - EYE; yaw = Math.atan2(d - a, e - b); pitch = Math.atan2(f - c, Math.hypot(d - a, e - b)); aim(); choose(true); }, stand: (a, b, c = 0.5) => { x = a; y = b; z = foot = groundAt(a, b, c); return z; }, walk: (a, b) => { walk(a, b); return [x, y, z]; }, info: () => ({ x, y, z, moodName, ...facts, ...work() }), free, groundAt, rooms, walls, floors, three, scene, camera };
+window.song = { ready: () => ready, go, time, tick, stroll, everyone, draw: () => { float(); stroll(0); draw(); }, look: (a, b, c, d, e, f) => { x = a; y = b; z = foot = c - EYE; yaw = Math.atan2(d - a, e - b); pitch = Math.atan2(f - c, Math.hypot(d - a, e - b)); aim(); choose(true); }, stand: (a, b, c = 0.5) => { x = a; y = b; z = foot = groundAt(a, b, c); return z; }, walk: (a, b) => { walk(a, b); return [x, y, z]; }, info: () => ({ x, y, z, moodName, ...facts, ...work() }), free, groundAt, rooms, walls, floors, three, scene, camera };
