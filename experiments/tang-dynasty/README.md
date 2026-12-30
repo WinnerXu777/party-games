@@ -23,7 +23,9 @@ Every building can be entered: the parts write down their own floors and obstacl
 ## Build
 `./build.sh SITE_DIR NODE_MODULES` (needs `three` and `esbuild`). Put the result beside the built `canal-street` page: some scans are read from there (`asset-base` in `index.html`).
 
-`?still` draws only when asked, for pictures: `trial.go(i)`, `trial.pose(x, y, z, yaw, pitch)`, `await trial.mood('night')`. `?plain` leaves out the contact shadows.
+`?still` draws only when asked, for pictures: `trial.go(i)`, `trial.pose(x, y, z, yaw, pitch)`, `await trial.mood('night')`. `?plain` shows the light version that phones get.
+
+**Made for computers:** 2K surfaces (`assets/fine/`), twelve lantern lights of which three throw shadows, contact shadows, and fine detail up to 52 m away. If a computer runs slowly the page lowers this step by step; `?full` keeps everything on. Phones get lighter pictures and fewer lights through a separate switch (`phone` in `surfaces.js`) that costs the computer version nothing.
 
 ## Credits
 Surfaces and skies in `assets/` are from [Poly Haven](https://polyhaven.com), CC0: pine_bark, dry_mud_field_001, leafy_grass, large_grey_tiles, red_plaster_weathered, old_sandstone_02, rock_face_03, rock_tile_floor; kloofendal_48d_partly_cloudy, kloppenheim_02 and kloppenheim_06 (pure skies).

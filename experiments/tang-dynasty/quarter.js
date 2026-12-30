@@ -20,7 +20,7 @@ export async function make(list, tell, pause) {
   for (const [i, p] of list.entries()) { const far = collect(false, p.seed, p.make); p.far = group(far, false); plan.add(p.far); parts.push(p); tell?.(i + 1, list.length); await pause?.(); }
   setLamps(WALK.lamps); facts.ms = performance.now() - t0; if (facts.missing.size) console.warn('no material for', [...facts.missing].join(', ')); shade();
 }
-let reach = phone ? 17 : rich ? 34 : 24; export const setReach = r => { reach = r; };
+let reach = phone ? 17 : rich ? 52 : 24; export const setReach = r => { reach = r; };
 const drop = g => { plan.remove(g); g.traverse(o => { if (o.isInstancedMesh) { o.geometry.deleteAttribute('own'); o.dispose(); } else if (o.isMesh) o.geometry.dispose(); }); };
 /** shows each piece near or far. The fine version is made when the visitor comes close, one piece a picture, and thrown away again on phones */
 export function choose(x, y, z, all = false) {

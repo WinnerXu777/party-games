@@ -6,11 +6,11 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { M, phone, spots, time, night, sunDir, haze, hazeSun, hazeAt, HAZE, hazeUniforms, part, ready as pictures, neutralise } from './surfaces.js';
+import { M, phone, rich, spots, time, night, sunDir, haze, hazeSun, hazeAt, HAZE, hazeUniforms, part, ready as pictures, neutralise } from './surfaces.js';
 import { wob, smooth, mix } from './kit.js';
-export { M, phone, part };
+export { M, phone, rich, part };
 const ask = new URLSearchParams(location.search);
-export const still = ask.has('still'), rich = !phone && !ask.has('plain'), WATER = -1.1;
+export const still = ask.has('still'), full = ask.has('full'), WATER = -1.1;
 export const world = (x, y, z) => new THREE.Vector3(x, z, -y);
 
 export const three = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: still });
@@ -28,12 +28,14 @@ const dome = new THREE.Mesh(new THREE.SphereGeometry(5, 48, 32), skyMat); dome.f
 const envScene = new THREE.Scene(), envDome = new THREE.Mesh(dome.geometry, skyMat); envDome.frustumCulled = false; envScene.add(envDome); const pmrem = new THREE.PMREMGenerator(three); let env = null;
 
 // ---- light
-const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); Object.assign(sun.shadow.camera, { near: 10, far: 300, left: -78, right: 78, top: 70, bottom: -70 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2.2; sun.target.position.copy(world(0, 8, 0)); scene.add(sun, sun.target);
+const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); Object.assign(sun.shadow.camera, { near: 10, far: 300, left: -78, right: 78, top: 70, bottom: -70 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2.2; sun.shadow.autoUpdate = false; sun.target.position.copy(world(0, 8, 0)); scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.3); scene.add(hemi);
 /** every lantern of the city could shine; only the nearest few are lit as real lights */
-const POOL = phone ? 4 : 8, pool = Array.from({ length: POOL }, () => { const l = new THREE.PointLight(0xffa050, 0, 15, 1.7); l.userData = { want: 0, have: 0, key: -1 }; scene.add(l); return l; }), KINDS = { 'lamp-red': [0xff7f42, 11], 'lamp-warm': [0xffa858, 7], 'lamp-big': [0xff8246, 22], 'lamp-small': [0xffa050, 3.4], 'lamp-oil': [0xffa050, 8], stonelamp: [0xffa050, 9] }; let lamps = [];
+const POOL = phone ? 4 : rich ? 12 : 8, CAST = rich ? 3 : 0, pool = Array.from({ length: POOL }, (_, i) => { const l = new THREE.PointLight(0xffa050, 0, 15, 1.7); if (i < CAST) { l.castShadow = true; l.shadow.mapSize.setScalar(1024); l.shadow.bias = -0.002; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.autoUpdate = false; Object.assign(l.shadow.camera, { near: 0.42, far: 30 }); } l.userData = { want: 0, have: 0, key: -1 }; scene.add(l); return l; }), KINDS = { 'lamp-red': [0xff7f42, 11], 'lamp-warm': [0xffa858, 7], 'lamp-big': [0xff8246, 22], 'lamp-small': [0xffa050, 3.4], 'lamp-oil': [0xffa050, 8], stonelamp: [0xffa050, 9] }; let lamps = [];
 export function setLamps(stamps) { lamps = []; for (const s of stamps) { const k = KINDS[s.name]; if (!k) continue; const p = [s.p[0], s.p[1], s.p[2] + (s.name === 'stonelamp' ? 2 : -0.1)], near = lamps.find(l => Math.hypot(l.p[0] - p[0], l.p[1] - p[1], l.p[2] - p[2]) < 3.2); if (near) near.w = Math.min(near.w + k[1] * 0.45, 44); else lamps.push({ p, c: k[0], w: k[1] }); } }
-export function chooseLamps(x, y, z, yaw) { const fx = Math.sin(yaw), fy = Math.cos(yaw), best = lamps.map((l, i) => { const dx = l.p[0] - x, dy = l.p[1] - y, d = Math.hypot(dx, dy, l.p[2] - z), ahead = (dx * fx + dy * fy) / Math.max(d, 0.1); return [d * (ahead > 0 ? 1 : 2.2) / Math.sqrt(l.w), i]; }).sort((a, b) => a[0] - b[0]).slice(0, POOL).map(v => v[1]); for (const l of pool) if (!best.includes(l.userData.key)) l.userData.want = 0; else best.splice(best.indexOf(l.userData.key), 1); for (const l of pool) if (l.userData.want === 0 && best.length && l.userData.have < 0.02) { const i = best.shift(), q = lamps[i]; l.userData.key = i; l.userData.want = q.w; l.position.copy(world(...q.p)); l.color.setHex(q.c); l.distance = 9 + q.w * 0.5; } }
+export function chooseLamps(x, y, z, yaw) { const fx = Math.sin(yaw), fy = Math.cos(yaw), best = lamps.map((l, i) => { const dx = l.p[0] - x, dy = l.p[1] - y, d = Math.hypot(dx, dy, l.p[2] - z), ahead = (dx * fx + dy * fy) / Math.max(d, 0.1); return [d * (ahead > 0 ? 1 : 2.2) / Math.sqrt(l.w), i]; }).sort((a, b) => a[0] - b[0]).slice(0, POOL).map(v => v[1]); share(pool.slice(0, CAST), best.slice(0, CAST)); share(pool.slice(CAST), best.slice(CAST)); }
+/** gives lamps to lights: a light keeps its lamp while that is wanted; a free one fades in at a new place. The first lights throw shadows, so they get the nearest lamps */
+function share(lights, best) { for (const l of lights) if (!best.includes(l.userData.key)) l.userData.want = 0; else best.splice(best.indexOf(l.userData.key), 1); for (const l of lights) if (l.userData.want === 0 && best.length && l.userData.have < 0.02) { const i = best.shift(), q = lamps[i]; l.userData.key = i; l.userData.want = q.w; l.position.copy(world(...q.p)); l.color.setHex(q.c); l.distance = 9 + q.w * 0.5; if (l.castShadow) { l.shadow.needsUpdate = true; three.shadowMap.needsUpdate = true; } } }
 
 // ---- moods
 const MOODS = {
@@ -50,7 +52,7 @@ export async function mood(name) {
   sun.position.copy(sun.target.position).addScaledVector(sunDir.value, 150); sun.color.setHex(m.col); sun.intensity = m.int; hemi.color.setHex(m.hemi[0]); hemi.groundColor.setHex(m.hemi[1]); hemi.intensity = m.hemi[2]; three.toneMappingExposure = m.exp; water.uniforms.uDeep.value.setHex(m.deep); water.uniforms.uSun.value.setHex(m.col).multiplyScalar(m.int);
   bloom.strength = m.bloom[0]; bloom.threshold = m.bloom[1]; grade.uniforms.uCon.value = m.grade[0]; grade.uniforms.uSat.value = m.grade[1]; grade.uniforms.uVig.value = m.grade[2]; grade.uniforms.uWarm.value.set(...m.warm); shade();
 }
-export const shade = () => { three.shadowMap.needsUpdate = true; };
+export const shade = () => { sun.shadow.needsUpdate = true; for (const l of pool) if (l.castShadow) l.shadow.needsUpdate = true; three.shadowMap.needsUpdate = true; };
 
 // ---- water: the river and the pond lie at one height, so one mirror picture serves both
 const mirror = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: phone ? 0 : 2 }), eye = new THREE.PerspectiveCamera(), toMirror = new THREE.Matrix4();
@@ -97,7 +99,7 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uCon: { va
   fragmentShader: 'uniform sampler2D tDiffuse; uniform float uCon, uSat, uVig; uniform vec3 uWarm; uniform vec2 uPx; varying vec2 vUv; void main() { vec3 c = texture2D(tDiffuse, vUv).rgb, n = (texture2D(tDiffuse, vUv + vec2(uPx.x, 0.0)).rgb + texture2D(tDiffuse, vUv - vec2(uPx.x, 0.0)).rgb + texture2D(tDiffuse, vUv + vec2(0.0, uPx.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.0, uPx.y)).rgb) * 0.25; c += clamp(c - n, -0.08, 0.08) * 0.35; c *= uWarm; c = (c - 0.46) * uCon + 0.46; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat); c *= 1.0 - smoothstep(0.35, 0.95, distance(vUv, vec2(0.5))) * uVig; gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }' }); composer.addPass(grade);
 
 let scaleNow = 1, wide = 1, high = 1; export const fineness = () => scaleNow;
-export function size(w, h, k = scaleNow) { wide = w; high = h; scaleNow = k; const d = Math.min(window.devicePixelRatio || 1, phone ? 2 : 1.75) * k; three.setPixelRatio(d); three.setSize(w, h, false); three.domElement.style.width = `${w}px`; three.domElement.style.height = `${h}px`; camera.aspect = w / h; camera.fov = w < h ? 68 : 56; camera.updateProjectionMatrix(); composer.setPixelRatio(d); composer.setSize(w, h); mirror.setSize(Math.round(w * d * (phone ? 0.4 : 0.6)), Math.round(h * d * (phone ? 0.4 : 0.6))); grade.uniforms.uPx.value.set(1 / (w * d), 1 / (h * d)); }
+export function size(w, h, k = scaleNow) { wide = w; high = h; scaleNow = k; const d = Math.min(window.devicePixelRatio || 1, 2) * k; three.setPixelRatio(d); three.setSize(w, h, false); three.domElement.style.width = `${w}px`; three.domElement.style.height = `${h}px`; camera.aspect = w / h; camera.fov = w < h ? 68 : 56; camera.updateProjectionMatrix(); composer.setPixelRatio(d); composer.setSize(w, h); mirror.setSize(Math.round(w * d * (phone ? 0.4 : 0.6)), Math.round(h * d * (phone ? 0.4 : 0.6))); grade.uniforms.uPx.value.set(1 / (w * d), 1 / (h * d)); }
 export const finer = k => size(wide, high, k);
 let eyeOpen = 1, eyeWant = 1; export const adapt = dark => { eyeWant = dark ? (now === MOODS.day ? 2.0 : 1.12) : 1; };
 export function step(dt) { time.value += dt; eyeOpen += (eyeWant - eyeOpen) * (still ? 1 : Math.min(1, dt * 2.2)); three.toneMappingExposure = now.exp * eyeOpen; for (const l of pool) { const u = l.userData; u.have += (u.want - u.have) * Math.min(1, still ? 1 : dt * 5); l.intensity = u.have * now.lamp * 2.4 * (1 + 0.05 * Math.sin(time.value * 9 + l.id) + 0.04 * Math.sin(time.value * 23 + l.id * 2)); } }

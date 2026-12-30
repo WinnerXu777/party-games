@@ -2,7 +2,7 @@
 import '../threejs-compare/bin-text.js';
 import * as THREE from 'three';
 import { PLACES, CHUNKS, BOATS, SMOKES, PETALS, RIVER, POND } from './city.js';
-import { three, scene, camera, plan, world, still, phone, ready, size, finer, fineness, mood, step, draw, currentMood, work, shape, M, WATER, pool2, hills, smoke, petals, chooseLamps, adapt, lighten } from './look.js';
+import { three, scene, camera, plan, world, still, phone, ready, size, finer, fineness, mood, step, draw, currentMood, work, shape, M, WATER, pool2, hills, smoke, petals, chooseLamps, adapt, lighten, full } from './look.js';
 import { make, choose, setReach, group, facts, parts } from './quarter.js';
 import { collect, WALK } from './kit.js';
 import { boat } from './parts.js';
@@ -41,6 +41,6 @@ async function boot() {
   pool2(-430, RIVER[0], 430, RIVER[1], { ny: 16 }); pool2(POND[0], POND[1], POND[2], POND[3], { nx: 12, ny: 10 }); hills((RIVER[0] + RIVER[1]) / 2);
   const pics = ready(); await make(CHUNKS, (i, n) => { say.textContent = `Building the Tang city… ${Math.round(i / n * 100)}%`; }, rest); prepare(); addBoats(); for (const s of SMOKES) smoke(...s); for (const p of PETALS) petals(...p);
   say.textContent = 'Loading surfaces and sky…'; await pics; await mood('day'); go(0); el('wait').hidden = true; booted = true; step(0.05); if (still) { draw(); return; }
-  let then = performance.now(), n = 0, since = then, t = 0, slow = 0, quick = 0, cuts = 0; const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - then) / 1000); then = now; t += dt; move(dt); look(); step(dt); float(t); draw(); n++; if (now - since > 1000) { const fps = n * 1000 / (now - since); count.textContent = `${Math.round(fps)} fps`; n = 0; since = now; if (fps < 27) { slow++; quick = 0; } else if (fps > 52) { quick++; slow = 0; } else slow = quick = 0; if (slow >= 2 && fineness() <= 0.7 && cuts < 2) { if (cuts++) setReach(phone ? 11 : 16); else lighten(); slow = 0; } else if (slow >= 2 && fineness() > 0.55) { finer(Math.max(0.55, fineness() - 0.15)); slow = 0; } if (quick >= 8 && fineness() < 1) { finer(Math.min(1, fineness() + 0.1)); quick = 0; } } }; requestAnimationFrame(loop);
+  let then = performance.now(), n = 0, since = then, t = 0, slow = 0, quick = 0, cuts = 0; const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - then) / 1000); then = now; t += dt; move(dt); look(); step(dt); float(t); draw(); n++; if (now - since > 1000) { const fps = n * 1000 / (now - since); count.textContent = `${Math.round(fps)} fps`; n = 0; since = now; if (full) return; if (fps < 27) { slow++; quick = 0; } else if (fps > 52) { quick++; slow = 0; } else slow = quick = 0; if (slow >= 2 && fineness() <= 0.7 && cuts < 2) { if (cuts++) setReach(phone ? 11 : 16); else lighten(); slow = 0; } else if (slow >= 2 && fineness() > 0.55) { finer(Math.max(0.55, fineness() - 0.15)); slow = 0; } if (quick >= 8 && fineness() < 1) { finer(Math.min(1, fineness() + 0.1)); quick = 0; } } }; requestAnimationFrame(loop);
 }
 boot().catch(e => { console.error(e); window.trialFailed = true; say.textContent = 'This page could not start its 3D picture.'; });
