@@ -16,6 +16,9 @@ Walk with W A S D or the arrow keys, or with the left thumb; look around by drag
 | `look.js` | light, haze, surfaces, river, fire, smoke, birds, the last grading of the picture |
 | `maker.js` | shapes the houses beside the picture (a worker), so that walking stays smooth |
 | `page.js`, `audio.js` | walking, touch, buttons, sound |
+| `figures.js` | people and animals, each in three finenesses, every point marked with its limb and stuff |
+| `folk.js` | who stands, works and walks where, and the motion of their bodies |
+| `walk.js` | where one can go, for the visitor and the townspeople alike |
 | `tools/bake.py` | makes the pictures in `tex/`; run it again with `FINE=2` for the `_2k` ones that computers load |
 
 `furnish(w, d, kind)` in `kit.js` fills a room: `home`, `weaver`, `store`, `bones`, `potter`, `jade`, `arms`, `rich`, `temple`. Each is dealt out a little differently in every house. A house has a near and a far version from the same call; `within` starts the chance afresh, so both are laid out alike.
@@ -23,6 +26,12 @@ Walk with W A S D or the arrow keys, or with the left thumb; look around by drag
 ## What is known and what is guessed
 
 It is a composite, not a plan of one site. The beaten-earth wall follows Zhengzhou and Yanshi, the walled palace courts Yanshi and Huanbei, bronze post shoes, oracle bones, chariots and casting moulds Yinxu near Anyang. No city wall has been found at Yinxu itself. Colours, wall paintings and the flags with the dark bird are guesses in the spirit of the finds.
+
+The dress follows small jade and stone figures from the tomb of Fu Hao and other finds at Anyang: a robe crossed left over right with narrow sleeves, a broad sash, an apron, patterned borders, headbands and bone hairpins, and jade at the belt. The guards' cast helmets with a beast's face follow those found at Anyang; their hide armour and all colours are guesses, since cloth and hide have rotted away.
+
+## Weather
+
+Clear, mist or rain, at any time of day. A picture of all roofs from above, made once at the start, says what stays dry.
 
 ## Pictures
 
