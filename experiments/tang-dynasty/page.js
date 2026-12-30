@@ -2,11 +2,11 @@
 import '../threejs-compare/bin-text.js';
 import * as THREE from 'three';
 import { PLACES, CHUNKS, BOATS, SMOKES, PETALS, RIVER, POND } from './city.js';
-import { three, scene, camera, plan, world, still, phone, ready, size, finer, fineness, mood, step, draw, currentMood, work, shape, M, WATER, pool2, hills, smoke, petals, chooseLamps, adapt } from './look.js';
-import { make, choose, group, facts, parts } from './quarter.js';
-import { collect } from './kit.js';
+import { three, scene, camera, plan, world, still, phone, ready, size, finer, fineness, mood, step, draw, currentMood, work, shape, M, WATER, pool2, hills, smoke, petals, chooseLamps, adapt, lighten } from './look.js';
+import { make, choose, setReach, group, facts, parts } from './quarter.js';
+import { collect, WALK } from './kit.js';
 import { boat } from './parts.js';
-import { prepare, go as walk, floorAt, inside } from './walk.js';
+import { prepare, go as walk, floorAt, free, inside } from './walk.js';
 import { toggleSound, updateAudio } from './audio.js';
 
 const el = id => document.getElementById(id), say = el('say'), hint = el('hint'), count = el('count'), stick = el('stick'), knob = el('knob');
@@ -34,13 +34,13 @@ function move(dt) {
 const boats = []; function addBoats() { for (const [i, b] of BOATS.entries()) { const g = group(collect(true, 900 + i, () => boat(b.l, b.w, b)), true); g.position.set(b.x, b.y, WATER - 0.02); g.rotation.z = b.yaw; plan.add(g); boats.push([g, i]); } }
 const float = t => { for (const [g, i] of boats) { g.position.z = WATER - 0.02 + 0.025 * Math.sin(t * 0.9 + i * 2); g.rotation.x = 0.012 * Math.sin(t * 0.7 + i); g.rotation.y = 0.006 * Math.cos(t * 0.5 + i * 3); } };
 addEventListener('resize', () => { size(innerWidth, innerHeight); if (still && booted) draw(); });
-window.trial = { three, scene, camera, PLACES, parts, M, THREE, ready: () => booted, go: i => { go(i); step(0.05); if (still) draw(); }, pose: (x, y, z, w, p, m = null) => { flying = true; feet = [x, y, z]; yaw = w; pitch = p; look(); step(0.05); if (still) draw(); }, mood: setMood, step, draw, walk, floorAt, feet: () => feet, finer, info: () => ({ mood: currentMood, place: PLACES[place].name, at: feet.map(v => +v.toFixed(2)), buildMs: Math.round(facts.ms), size: fineness(), ...work() }) };
+window.trial = { three, scene, camera, PLACES, parts, M, THREE, ready: () => booted, go: i => { go(i); step(0.05); look(); step(0.05); if (still) draw(); }, pose: (x, y, z, w, p, m = null) => { flying = true; feet = [x, y, z]; yaw = w; pitch = p; look(); step(0.05); look(); step(0.05); if (still) draw(); }, mood: setMood, step, draw, walk, floorAt, free, WALK, feet: () => feet, finer, info: () => ({ mood: currentMood, place: PLACES[place].name, at: feet.map(v => +v.toFixed(2)), buildMs: Math.round(facts.ms), size: fineness(), ...work() }) };
 
 async function boot() {
   size(innerWidth, innerHeight); const rest = () => new Promise(r => setTimeout(r, 0)); say.textContent = 'Building the Tang city…'; await rest();
   pool2(-430, RIVER[0], 430, RIVER[1], { ny: 16 }); pool2(POND[0], POND[1], POND[2], POND[3], { nx: 12, ny: 10 }); hills((RIVER[0] + RIVER[1]) / 2);
   const pics = ready(); await make(CHUNKS, (i, n) => { say.textContent = `Building the Tang city… ${Math.round(i / n * 100)}%`; }, rest); prepare(); addBoats(); for (const s of SMOKES) smoke(...s); for (const p of PETALS) petals(...p);
   say.textContent = 'Loading surfaces and sky…'; await pics; await mood('day'); go(0); el('wait').hidden = true; booted = true; step(0.05); if (still) { draw(); return; }
-  let then = performance.now(), n = 0, since = then, t = 0, slow = 0, quick = 0; const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - then) / 1000); then = now; t += dt; move(dt); look(); step(dt); float(t); draw(); n++; if (now - since > 1000) { const fps = n * 1000 / (now - since); count.textContent = `${Math.round(fps)} fps`; n = 0; since = now; if (fps < 27) { slow++; quick = 0; } else if (fps > 52) { quick++; slow = 0; } else slow = quick = 0; if (slow >= 2 && fineness() > 0.55) { finer(Math.max(0.55, fineness() - 0.15)); slow = 0; } if (quick >= 8 && fineness() < 1) { finer(Math.min(1, fineness() + 0.1)); quick = 0; } } }; requestAnimationFrame(loop);
+  let then = performance.now(), n = 0, since = then, t = 0, slow = 0, quick = 0, cuts = 0; const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - then) / 1000); then = now; t += dt; move(dt); look(); step(dt); float(t); draw(); n++; if (now - since > 1000) { const fps = n * 1000 / (now - since); count.textContent = `${Math.round(fps)} fps`; n = 0; since = now; if (fps < 27) { slow++; quick = 0; } else if (fps > 52) { quick++; slow = 0; } else slow = quick = 0; if (slow >= 2 && fineness() <= 0.7 && cuts < 2) { if (cuts++) setReach(phone ? 11 : 16); else lighten(); slow = 0; } else if (slow >= 2 && fineness() > 0.55) { finer(Math.max(0.55, fineness() - 0.15)); slow = 0; } if (quick >= 8 && fineness() < 1) { finer(Math.min(1, fineness() + 0.1)); quick = 0; } } }; requestAnimationFrame(loop);
 }
 boot().catch(e => { console.error(e); window.trialFailed = true; say.textContent = 'This page could not start its 3D picture.'; });
