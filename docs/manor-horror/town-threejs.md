@@ -43,13 +43,14 @@ A computer gets a richer picture of the same street. A phone still gets the vers
 
 ## Cities of other times
 
-### Tang, about 750 (7f741b2, 30 December)
+### Tang, about 750 (2ba5087, first version 7f741b2, 30 December)
 
 - **What:** river and stone bridge, town gate and wall, great hall, a seven-storey pagoda to climb, West Market and rows of furnished houses, by day, in the evening and at night. Every building can be entered; a walking test reached all 92 rooms.
 - **Code:** `experiments/tang-dynasty`, `claude/project-thread-m2u7ct`. It has its own small parts: Winner decided that dynasties do not share them.
-- **Download:** about 5 MB. It reads some scans of the Canal Street page, so the two must stand side by side.
+- **Made for computers:** Winner decided on computer quality, not phone level. A computer gets 2K surfaces (`assets/fine/`), twelve lantern lights, three of them with shadows, and fine detail up to 52 m away. If it runs slowly the page lowers this step by step; `?full` keeps everything on. A phone gets lighter pictures and fewer lights.
+- **Download:** about 14 MB on a computer, 5 MB on a phone, plus scans of Canal Street. It reads some scans of the Canal Street page, so the two must stand side by side.
 - **Drive:** [tang-dynasty](https://drive.google.com/drive/folders/1zRp9Iyg7s5t6ltoGeKMgjO0WRPeOemSX).
-- **Open:** speed on a real phone is not measured. No people in the streets yet.
+- **Open:** speed on a real computer or phone is not measured. No people in the streets yet.
 
 ### Made by Antigravity
 
