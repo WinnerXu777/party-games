@@ -4,7 +4,7 @@ A walk through a Shang city: river and timber bridge, a wall of beaten earth wit
 
     ./build.sh SITE NODE_MODULES      # NODE_MODULES holds three 0.187.0 and esbuild; then serve SITE
 
-Walk with W A S D or the arrow keys, or with the left thumb; look around by dragging. `?fps` shows the load, `?phone` forces the light version.
+Walk with W A S D or the arrow keys, or with the left thumb; look around by dragging. `?fps` shows the load, `?phone` forces the light version. The look is made for computers; phones get lighter surfaces, shadows and distances of their own, which take nothing from the computer version. A computer that cannot keep up draws fewer pixels, not fewer things.
 
 ## From small to large
 
@@ -16,7 +16,7 @@ Walk with W A S D or the arrow keys, or with the left thumb; look around by drag
 | `look.js` | light, haze, surfaces, river, fire, smoke, birds, the last grading of the picture |
 | `maker.js` | shapes the houses beside the picture (a worker), so that walking stays smooth |
 | `page.js`, `audio.js` | walking, touch, buttons, sound |
-| `tools/bake.py` | makes the pictures in `tex/` |
+| `tools/bake.py` | makes the pictures in `tex/`; run it again with `FINE=2` for the `_2k` ones that computers load |
 
 `furnish(w, d, kind)` in `kit.js` fills a room: `home`, `weaver`, `store`, `bones`, `potter`, `jade`, `arms`, `rich`, `temple`. Each is dealt out a little differently in every house. A house has a near and a far version from the same call; `within` starts the chance afresh, so both are laid out alike.
 

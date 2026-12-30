@@ -24,9 +24,10 @@ plan.rotation.x = -Math.PI / 2; scene.add(plan);
 const loader = new THREE.TextureLoader(), waiting = [], wide = Math.min(rich ? 16 : 4, three.capabilities.getMaxAnisotropy());
 export const ready = () => Promise.all(waiting);
 export const loaded = { n: 0, of: 0 };
+const FINER = new Set(['rammed', 'thatch', 'earth', 'grass', 'plank', 'log', 'bark', 'lime'].flatMap(n => [`${n}_col`, `${n}_nor`]));   // these come twice as fine on a computer
 function pic(name, { colour = false, size = 1, high = size, clampIt = false } = {}) {
   const t = new THREE.Texture(); t.flipY = false; t.anisotropy = wide; t.wrapS = t.wrapT = clampIt ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.repeat.set(1 / size, 1 / high); if (colour) t.colorSpace = THREE.SRGBColorSpace;
-  loaded.of++; waiting.push(loader.loadAsync(`tex/${name}.webp`).then(q => { t.image = q.image; t.needsUpdate = true; loaded.n++; })); return t;
+  loaded.of++; waiting.push(loader.loadAsync(`tex/${name}${rich && FINER.has(name) ? '_2k' : ''}.webp`).then(q => { t.image = q.image; t.needsUpdate = true; loaded.n++; })); return t;
 }
 const spots = (() => {                                            // four soft noises in one small picture that repeats
   const n = 256, d = new Uint8Array(n * n * 4); let q = 77; const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
@@ -156,9 +157,9 @@ const pmrem = new THREE.PMREMGenerator(three), envs = {}, skies = {};
 async function skyPic(n) { if (!skies[n]) { const t = await loader.loadAsync(`tex/sky_${n}${rich && three.capabilities.maxTextureSize >= 8192 ? '' : '_small'}.webp`); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; skies[n] = t; } return skies[n]; }
 
 // ---- light
-export const sun = new SunLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 2048); sun.shadow.camera.near = 0.5; sun.shadow.camera.far = phone ? 90 : 170; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 1.6; sun.shadow.autoUpdate = false; scene.add(sun);
+export const sun = new SunLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 4096); sun.shadow.camera.near = 0.5; sun.shadow.camera.far = phone ? 90 : 170; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 1.6; sun.shadow.autoUpdate = false; scene.add(sun);
 const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.3); scene.add(hemi);
-const LAMPS = [], pool = Array.from({ length: phone ? 3 : 6 }, () => { const l = new THREE.PointLight(0xff9340, 0, 16, 1.7); scene.add(l); return l; });
+const LAMPS = [], pool = Array.from({ length: phone ? 3 : 10 }, () => { const l = new THREE.PointLight(0xff9340, 0, 16, 1.7); scene.add(l); return l; });
 /** every fire of the city; only the nearest few really shine */
 export function fires(list) { LAMPS.push(...list); }
 
@@ -179,7 +180,7 @@ export async function setMood(name) {
 }
 
 // ---- the river: a mirror, ripples, mud that shines through where it is shallow
-const mirror = new THREE.WebGLRenderTarget(phone ? 384 : 1024, phone ? 384 : 640, { type: THREE.HalfFloatType, samples: rich ? 2 : 0 }), mirrorCam = new THREE.PerspectiveCamera(), mirrorM = new THREE.Matrix4();
+const mirror = new THREE.WebGLRenderTarget(phone ? 384 : 1600, phone ? 384 : 1000, { type: THREE.HalfFloatType, samples: rich ? 4 : 0 }), mirrorCam = new THREE.PerspectiveCamera(), mirrorM = new THREE.Matrix4();
 const waterU = { tMirror: { value: mirror.texture }, uM: { value: mirrorM }, uDeep: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() }, ...all };
 const waterMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: waterU, vertexShader: 'attribute float deep; varying float vDeep; varying vec3 vW; varying vec4 vR; uniform mat4 uM; void main() { vDeep = deep; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vR = uM * w; gl_Position = projectionMatrix * viewMatrix * w; }',
@@ -236,7 +237,7 @@ const birds = (() => {
 const composer = new EffectComposer(three, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, camera));
 export const noShade = [];                                          // leaves, water and cards take no part in the corner shadows
 const corner = rich ? new GTAOPass(scene, camera, 4, 4) : null;
-if (corner) { corner.updateGtaoMaterial({ radius: 0.7, distanceExponent: 1.4, thickness: 1.0, scale: 1.15, samples: 10 }); corner.blendIntensity = 0.85; const was = corner._overrideVisibility.bind(corner); corner._overrideVisibility = () => { was(); for (const o of [water, dome, ...unmirrored, ...noShade]) if (o.visible) { o.visible = false; corner._visibilityCache.push(o); } }; composer.addPass(corner); }
+if (corner) { corner.updateGtaoMaterial({ radius: 0.7, distanceExponent: 1.4, thickness: 1.0, scale: 1.15, samples: 16 }); corner.blendIntensity = 0.85; const was = corner._overrideVisibility.bind(corner); corner._overrideVisibility = () => { was(); for (const o of [water, dome, ...unmirrored, ...noShade]) if (o.visible) { o.visible = false; corner._visibilityCache.push(o); } }; composer.addPass(corner); }
 const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.1, 0.6, 1.25); composer.addPass(bloom);
 const last = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uExp: { value: 1 }, uCon: { value: 1 }, uSat: { value: 1 }, uVig: { value: 0.2 }, uWarm: { value: new THREE.Vector3(1, 1, 1) }, uTime: all.uTime }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float uExp, uCon, uSat, uVig, uTime; uniform vec3 uWarm; varying vec2 vUv;
@@ -244,7 +245,7 @@ const last = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uExp: { val
     void main() { vec3 c = film(max(texture2D(tDiffuse, vUv).rgb, 0.0)); c = pow(c, vec3(1.0 / 2.2)) * uWarm; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat); c = mix(c, c * c * (3.0 - 2.0 * c), clamp((uCon - 1.0) * 2.0, 0.0, 1.0)); c *= 1.0 - uVig * smoothstep(0.35, 0.95, distance(vUv, vec2(0.5)) * 1.15); c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uTime) * 43758.5453) - 0.5) / 160.0; gl_FragColor = vec4(c, 1.0); }` });
 composer.addPass(last);
 let W = 1, H = 1; export let sharp = 1;
-export function size(w = W, h = H, k = sharp) { W = w; H = h; sharp = k; const d = Math.min(devicePixelRatio || 1, phone ? 2 : 1.75) * k; three.setPixelRatio(d); three.setSize(w, h, false); three.domElement.style.width = '100%'; three.domElement.style.height = '100%'; camera.aspect = w / h; camera.fov = w < h ? 74 : 58; camera.updateProjectionMatrix(); composer.setPixelRatio(d); composer.setSize(w, h); }
+export function size(w = W, h = H, k = sharp) { W = w; H = h; sharp = k; const d = Math.min(devicePixelRatio || 1, 2) * k; three.setPixelRatio(d); three.setSize(w, h, false); three.domElement.style.width = '100%'; three.domElement.style.height = '100%'; camera.aspect = w / h; camera.fov = w < h ? 74 : 58; camera.updateProjectionMatrix(); composer.setPixelRatio(d); composer.setSize(w, h); }
 
 let shadows = 0; const seenFrom = new Float32Array(16); const eye = new THREE.Vector3();
 /** the dark rooms and the fires nearest to the eye */
@@ -257,5 +258,5 @@ const movers = []; export const onStep = f => movers.push(f);
 export function step(dt) {
   const t = all.uTime.value += dt; for (const l of pool) l.intensity = (l.userData.power || 0) * now.lamp * (1 + 0.13 * Math.sin(t * 9 + l.userData.beat) + 0.09 * Math.sin(t * 23 + l.userData.beat * 3)); for (const f of movers) f(dt, t);
 }
-export function draw() { three.info.reset(); scene.updateMatrixWorld(); { const m = camera.matrixWorld.elements, moved = m.some((v, i) => Math.abs(v - seenFrom[i]) > (i > 11 ? 0.04 : 0.004)); if (shadows++ % (moved ? (phone ? 2 : 1) : 5) === 0) { sun.shadow.needsUpdate = true; m.forEach((v, i) => { seenFrom[i] = v; }); } } const s = sun.shadow.needsUpdate; sun.shadow.needsUpdate = false; reflect(); sun.shadow.needsUpdate = s; composer.render(); }
+export function draw() { three.info.reset(); scene.updateMatrixWorld(); { const m = camera.matrixWorld.elements, moved = m.some((v, i) => Math.abs(v - seenFrom[i]) > (i > 11 ? 0.04 : 0.004)); if (shadows++ % (moved ? (phone ? 2 : 1) : phone ? 5 : 2) === 0) { sun.shadow.needsUpdate = true; m.forEach((v, i) => { seenFrom[i] = v; }); } } const s = sun.shadow.needsUpdate; sun.shadow.needsUpdate = false; reflect(); sun.shadow.needsUpdate = s; composer.render(); }
 export const work = () => ({ calls: three.info.render.calls, tris: three.info.render.triangles });

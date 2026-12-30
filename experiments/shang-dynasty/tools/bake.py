@@ -1,11 +1,11 @@
-"""bake.py RAW BIG OUT: makes the surfaces of the Shang city. RAW and BIG hold the CC0 scans named in the README (Poly Haven); everything drawn here is our own."""
-import sys, cv2, numpy as np
+"""bake.py RAW BIG OUT [names]: makes the surfaces of the Shang city. RAW and BIG hold the CC0 scans named in the README (Poly Haven); everything drawn here is our own."""
+import os, sys, cv2, numpy as np
 from scipy.ndimage import gaussian_filter as G
-RAW, BIG, OUT = sys.argv[1:4]
+RAW, BIG, OUT = sys.argv[1:4]; Z = int(os.environ.get('FINE', 1))      # FINE=2: twice as fine each way, for computers; saved as *_2k
 rs = np.random.RandomState(7)
 rd = lambda p: cv2.imread(p).astype('f4') / 255
 raw = lambda n: rd(f'{RAW}/{n}.jpg')
-def save(n, im, q=82): cv2.imwrite(f'{OUT}/{n}.webp', np.clip(im * 255 + .5, 0, 255).astype('u1'), [cv2.IMWRITE_WEBP_QUALITY, q])
+def save(n, im, q=82): cv2.imwrite(f'{OUT}/{n}{"_2k" if Z > 1 else ""}.webp', np.clip(im * 255 + .5, 0, 255).astype('u1'), [cv2.IMWRITE_WEBP_QUALITY, q])
 def noise(n, cells, seed=0, aspect=1):
     """smooth noise that repeats; aspect > 1 stretches it along x"""
     r = np.random.RandomState(seed + cells); cx = max(1, int(cells / aspect)); a = r.rand(cells, cx).astype('f4')
@@ -16,7 +16,7 @@ def normal(h, s):
     v = np.dstack([-dx, dy, np.ones_like(h)]); v /= np.linalg.norm(v, axis=2, keepdims=True); return (v * .5 + .5)[:, :, ::-1]
 def addn(a, b):
     p, q = a * 2 - 1, b * 2 - 1; v = np.dstack([p[:, :, 0] * q[:, :, 0], p[:, :, 1] + q[:, :, 1], p[:, :, 2] + q[:, :, 2]]); v /= np.linalg.norm(v, axis=2, keepdims=True); return v * .5 + .5
-fit = lambda im, n=1024: cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA)
+fit = lambda im, n=1024 * Z: cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA)
 def toned(im, bgr, keep=1.0, sat=.5):
     """the scan with its own light and dark, but around another colour"""
     g = im.mean(2, keepdims=True); k = g / g.mean(); tint = im / np.maximum(g, .02); tint = tint / tint.mean((0, 1)); return np.array(bgr, 'f4') * (1 + (k - 1) * keep) * (1 + (tint - 1) * sat)
@@ -24,7 +24,7 @@ def flat(im, s=90): g = im.mean(2, keepdims=True); return im * (g.mean() / np.ma
 def loopy(im, m):
     """makes the upper and lower edge meet"""
     h = im.shape[0] - m; a = np.linspace(0, 1, m)[:, None, None].astype('f4'); o = im[:h].copy(); o[:m] = im[:m] * a + im[h:h + m] * (1 - a); return o
-N = 1024
+N = 1024 * Z
 # ---- rammed earth: 3 m square, thirty beaten layers of about ten centimetres, each a little different, the joints washed out
 def rammed():
     y = np.arange(N)[:, None] / N; bend = fbm(N, 3, 5, 3) * .010 + fbm(N, 16, 9, 3) * .004
@@ -34,7 +34,7 @@ def rammed():
     grit = fbm(N, 64, 31, 3); holes = np.clip((noise(N, 48, 3) - .82) * 6, 0, 1); h = proud * .5 - joint * (.5 + 1.2 * deep) + grit * .5 + fbm(N, 10, 40, 3) * .35 - holes * .6
     soil = fit(flat(raw('excavated_soil_wall_Diffuse_2k'))); base = toned(soil, (.40, .565, .70), .75, .3)
     c = base * (1 + .085 * hue[..., None] + .10 * grit[..., None] - .26 * (joint * deep)[..., None] - .10 * holes[..., None] + .22 * fbm(N, 3, 77, 3)[..., None]); c[:, :, 0] *= 1 - .05 * hue
-    save('rammed_col', c); save('rammed_nor', addn(normal(G(h, 1.1, mode='wrap'), 3.0), (fit(raw('excavated_soil_wall_nor_gl_2k')) - np.array((1, .5, .5), 'f4')) * np.array((1, .3, .3), 'f4') + np.array((1, .5, .5), 'f4')), 88)
+    save('rammed_col', c); save('rammed_nor', addn(normal(G(h, 1.1 * Z ** .6, mode='wrap'), 3.0 * Z), (fit(raw('excavated_soil_wall_nor_gl_2k')) - np.array((1, .5, .5), 'f4')) * np.array((1, .3, .3), 'f4') + np.array((1, .5, .5), 'f4')), 88)
 # ---- thatch
 def thatch():
     c, n = [loopy(raw(f'reed_roof_04_{k}_2k')[300:2048 - 40, :], 330) for k in ('Diffuse', 'nor_gl')]
@@ -46,11 +46,13 @@ def ground():
     g = fit(flat(raw('leafy_grass_Diffuse_2k'))); h = fit(flat(raw('grass_ground_Diffuse_2k'))); m = np.clip(.5 + fbm(N, 4, 13, 5) * 2, 0, 1)[..., None]
     save('grass_col', toned(g, (.17, .335, .31), 1.15, .8) * (1 - m) + toned(h, (.19, .36, .36), 1.2, .9) * m); save('grass_nor', fit(raw('leafy_grass_nor_gl_2k')), 82)
 def woods():
-    save('plank_col', toned(raw('old_planks_02_Diffuse_1k'), (.30, .40, .49), 1.0, .6)); save('plank_nor', raw('old_planks_02_nor_gl_1k'), 86)
-    c, n = raw('japanese_cedar_bark_Diffuse_1k'), raw('japanese_cedar_bark_nor_gl_1k'); print(c.shape)
-    save('log_col', toned(cv2.resize(c, (512, 1024)), (.27, .37, .46), 1.0, .5)); save('log_nor', cv2.resize(n, (512, 1024)), 86)
-    save('bark_col', toned(raw('tree_small_02_branch_diff_1k'), (.34, .42, .47), 1.1, .5)[::2, ::2], 80); save('bark_nor', raw('tree_small_02_branch_nor_gl_1k')[::2, ::2], 84)
-    p = raw('patterned_clay_plaster_Diffuse_1k'); st = fbm(N, 4, 60, 5)[..., None]; save('lime_col', toned(flat(p), (.74, .83, .87), .55, .3) * (1 + .22 * np.minimum(st, 0) + .05 * st)); save('lime_nor', raw('patterned_clay_plaster_nor_gl_1k'), 84)
+    k = f'{Z}k'; tall = (512 * Z, 1024 * Z)
+    save('plank_col', toned(raw(f'old_planks_02_Diffuse_{k}'), (.30, .40, .49), 1.0, .6)); save('plank_nor', raw(f'old_planks_02_nor_gl_{k}'), 86)
+    c, n = raw(f'japanese_cedar_bark_Diffuse_{k}'), raw(f'japanese_cedar_bark_nor_gl_{k}')
+    save('log_col', toned(cv2.resize(c, tall, interpolation=cv2.INTER_AREA), (.27, .37, .46), 1.0, .5)); save('log_nor', cv2.resize(n, tall, interpolation=cv2.INTER_AREA), 86)
+    if Z == 1: save('bark_col', toned(raw('tree_small_02_branch_diff_1k'), (.34, .42, .47), 1.1, .5)[::2, ::2], 80); save('bark_nor', raw('tree_small_02_branch_nor_gl_1k')[::2, ::2], 84)
+    else: save('bark_col', toned(raw('tree_small_02_branch_diff_1k'), (.34, .42, .47), 1.1, .5), 80); save('bark_nor', raw('tree_small_02_branch_nor_gl_1k'), 84)
+    p = raw(f'patterned_clay_plaster_Diffuse_{k}'); st = fbm(N, 4, 60, 5)[..., None]; save('lime_col', toned(flat(p, 90 * Z), (.74, .83, .87), .55, .3) * (1 + .22 * np.minimum(st, 0) + .05 * st)); save('lime_nor', raw(f'patterned_clay_plaster_nor_gl_{k}'), 84)
 # ---- the beast mask of the bronzes, drawn as heights: thunder spirals below, the mask above them with its own cut lines
 def leiwen(w, h, cell):
     im = np.zeros((h, w), 'f4'); s = cell
