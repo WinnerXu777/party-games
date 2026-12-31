@@ -132,5 +132,19 @@
     "wanted": "the Longjiang shipyard quay",
     "used_instead": "the landing by the gate",
     "why": "Zheng He’s seventh fleet outfitted at Nanjing’s Longjiang Treasure Shipyard on the Yangtze; used the landing by the gate as the town’s nearest supply wharf."
+  },
+  {
+    "era": "late",
+    "kind": "action",
+    "wanted": "take_photograph",
+    "used_instead": "stand_wait",
+    "why": "No photography / camera exposure action exists in life.js ACTS; used stand_wait for operating the tripod camera and glass plates."
+  },
+  {
+    "era": "late",
+    "kind": "place",
+    "wanted": "the abandoned Exam Ground (空貢院)",
+    "used_instead": "the hall",
+    "why": "late/places.js maps town quarters generically; used the hall for the abandoned 1905-abolished exam compound and the street to the north for the hillside approach to Midnight Manor."
   }
 ]

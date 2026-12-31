@@ -79,3 +79,15 @@ This map shows how named townspeople, rivalries, debts, and side stories connect
 | `ming_liu_xiulan` & `ming_tang_lian` | `ming_lu_wen`, `ming_lin_qing`, `ming_chang_mei`, `ming_zheng_da`, `ming-03` | Sharp-brushed twin sister covering for her feverish brother and the retired Nanjing examiner who hires her to tutor his granddaughters (`ming-03`). |
 | `ming_zheng_da`, `ming_zhu_xiao` & `ming_lin_qing` | `ming_xu_fu`, `ming_shen_gu`, `ming_chen_shou`, `ming_chang_mei`, `ming-04` | Retired 3rd-voyage galley cook, Jingdezhen porcelain dealer, and young 7th-fleet sailor sealing Nanjing pickles and loose-leaf tea for the Indian Ocean monsoon (`ming-04`). |
 | `ming_chang_niang`, `ming_chang_mei` & `ming_chen_shou` | `ming_zhu_xiao`, `ming_shen_gu`, `ming_zheng_da`, `ming_song_guiying`, `ming-05` | South-bank indigo matriarch and retired Qinhuai ferryman reconciling a twelve-year barge feud over white alum so their grandchildren can walk the Lantern bridge (`ming-05`). |
+
+---
+
+## Late Qing, Canal Town (`late`, 1910 CE)
+
+| Person / Story | Connected To | Relationship / Thread |
+|---|---|---|
+| `late_pan_deming`, `late_zhou_changgen` & `late_xu_amei` | `late_wu_xunjing`, `late_qian_afu`, `late_shen_qiaoyun`, `late_fei_jinfeng`, `late-01` | Canal apothecary, retiring salt-boatman anonymously settling widows' herb debts at `軋神仙`, and washerwoman Widow Xu who tracks him by sweet pipe-ash (`late-01`). |
+| `late_gu_shuren` & `late_ye_yulan` | `late_jin_xiaomei`, `late_fei_jinfeng`, `late_lu_guisheng`, `late-02` | Elderly classical tutor searching empty 1905-abolished exam stalls and his former pupil now teaching modern school and saving the stone archway as a public library gate (`late-02`). |
+| `late_lu_guisheng`, `late_shen_qiaoyun` & `late_wu_xunjing` | `late_ye_yulan`, `late_fei_jinfeng`, `late_pan_deming`, `late-03` | Shanghai-trained glass-plate photographer, watchtower policeman, and terrified steam-stoker's mother dispelling May 1910's Halley's Comet panic (`late-03`). |
+| `late_qian_afu`, `late_fei_jinfeng` & `late_xu_genbao` | `late_zhou_changgen`, `late_wu_xunjing`, `late_pan_deming`, `late-04` | Honest rice merchant, *pingtan* newspaper-reader, and fleet-footed rickshaw puller breaking the 1910 rubber-share bank-run panic (`late-04`). |
+| `late_jin_xiaomei`, `late_xu_genbao` & `late_xu_amei` | `late_ye_yulan`, `late_gu_shuren`, `late-05` | *Liaozhai*-reading bookshop clerk unmasking the "blue ghost-lamp" outside Midnight Manor's outer gate as a cracked blue kerosene chimney while rescuing Widow Xu's gray cat (`late-05`). |

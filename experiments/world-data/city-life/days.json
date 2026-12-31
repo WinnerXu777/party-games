@@ -22069,5 +22069,5000 @@
         "says": null
       }
     ]
+  },
+  {
+    "person": "late_pan_deming",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [
+          "late_zhou_changgen"
+        ],
+        "says": {
+          "en": "Early morning tea and two steamed meat buns, Old Zhou — quiet canal today.",
+          "zh": "周老哥，早茶配兩隻鮮肉包——今早河面清靜。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the medicine shop",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Weigh dried tangerine peel, licorice, and honeysuckle — honest herbs beat flashy foreign syrups.",
+          "zh": "稱準陳皮、甘草、金銀花——正經草藥勝過洋藥水。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Midday rice and braised tofu behind the herb drawers.",
+          "zh": "藥櫃後吃午飯紅燒豆腐。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the medicine shop",
+        "does": "feel_pulse",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Your chest sounds clearer this week, Widow Xu — take two more packets and pay when you can.",
+          "zh": "許大嫂這禮拜肺音清多了——再拿兩服，寬裕再算。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17.5,
+        "place": "the rice shop",
+        "does": "talk",
+        "with": [
+          "late_qian_afu"
+        ],
+        "says": {
+          "en": "How are the Suzhou silver drafts holding up today, Brother Qian?",
+          "zh": "錢兄，蘇州那邊銀票今日兌得穩嗎？"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper upstairs with my wife.",
+          "zh": "樓上陪內人吃晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 21.5,
+        "place": "the medicine shop",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Read a chapter of Lao Can’s travels by kerosene lamp.",
+          "zh": "煤油燈下讀一章《老殘遊記》。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot scallion noodles to start the market morning.",
+          "zh": "早起吃碗熱蔥油麵。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the medicine shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Sorting northern herb parcels newly landed off the canal boat.",
+          "zh": "理清剛卸船的北地藥材包。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Plain rice and salted duck.",
+          "zh": "白米飯配鹽水鴨。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 16,
+        "place": "the tea house",
+        "does": "listen",
+        "with": [
+          "late_fei_jinfeng"
+        ],
+        "says": {
+          "en": "Miss Fei’s pipa never drops a single crisp beat!",
+          "zh": "費姑娘的琵琶粒粒珠玉，半拍不差！"
+        }
+      },
+      {
+        "from": 16,
+        "to": 17.5,
+        "place": "the medicine shop",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Balance copper cents (銅元) against silver dollars.",
+          "zh": "把銅元和大洋分開點清。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening broth and rice.",
+          "zh": "晚飯清湯米飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Fourth month, fourteenth day — Squeezing Past the Immortals (軋神仙)! Open the shutters wide!",
+          "zh": "四月十四軋神仙！早早卸門板！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 10.5,
+        "place": "the medicine shop",
+        "does": "sell",
+        "with": [
+          "late_zhou_changgen"
+        ],
+        "says": {
+          "en": "Wait — who left six exact silver dollars on my counter with three widows’ names written in neat ink?!",
+          "zh": "咦——誰在櫃台放下六塊大洋，還把三位寡婦藥帳全勾清了？！"
+        }
+      },
+      {
+        "from": 10.5,
+        "to": 12.5,
+        "place": "the temple",
+        "does": "talk",
+        "with": [
+          "late_wu_xunjing"
+        ],
+        "says": {
+          "en": "Officer Wu, a fake beggar-immortal is picking pockets by the gate — while a real good soul just paid my poor ledgers!",
+          "zh": "吳巡警，廟口有假神仙摸荷包——剛才卻有真善人替窮戶結清藥帳！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick bowl of holiday noodles amid the fair roar.",
+          "zh": "廟會喧天裡扒碗過節麵。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 17.5,
+        "place": "the medicine shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Selling wormwood and summer-fever pills to fair-goers.",
+          "zh": "給逛會鄉鄰配艾草與避暑丸。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper laughing over the mysterious pinch of pipe-ash on my counter.",
+          "zh": "晚飯笑談櫃台上那撮熟煙灰。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Damp canal weather — light the charcoal stove beneath the herb shelves.",
+          "zh": "天潮，藥架下生盆炭火防霉。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the medicine shop",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Pound dried ginger and mugwort indoors.",
+          "zh": "屋裡搗乾薑與艾絨。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot mutton-free ginger porridge.",
+          "zh": "熱薑粥暖身。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17.5,
+        "place": "the medicine shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Rainy-day cough remedies for rickshaw pullers and porters.",
+          "zh": "給淋雨車夫苦力配風寒散。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening meal upstairs.",
+          "zh": "樓上吃晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "A quack outside the street gate is hawking chalk powder as \"Halley’s Comet Antidote\" for fifty copper cents!",
+          "zh": "街口竟有騙子賣石灰粉充「避彗星神丹」，五十枚銅元一包！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the medicine shop",
+        "does": "feel_pulse",
+        "with": [],
+        "says": {
+          "en": "Calming anxious elders who thought the broom-star poisoned their well water while sending word for Officer Wu.",
+          "zh": "一面安撫怕彗星毒了井水的街坊，一面差人請吳巡警。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the street gate",
+        "does": "talk",
+        "with": [
+          "late_wu_xunjing"
+        ],
+        "says": {
+          "en": "Officer Wu, taste that powder — plain chalk and flour! Chase him off before he fleeces Widow Xu!",
+          "zh": "吳巡警看這藥粉——純粹白灰摻麵粉！快趕走他莫坑許大嫂！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Late lunch after seeing the chalk-pill quack sent packing.",
+          "zh": "趕走假藥騙子後才安心吃頓遲午飯。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17.5,
+        "place": "the medicine shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Honest herbal cooling tea for shaken neighbours.",
+          "zh": "給受驚街坊配幾服清心涼茶。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the medicine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper by kerosene light.",
+          "zh": "煤油燈下吃晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the medicine shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_zhou_changgen",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [
+          "late_pan_deming"
+        ],
+        "says": {
+          "en": "Nothing beats Suzhou morning tea at five-thirty, Old Pan — Shanghai won’t have water this sweet.",
+          "zh": "潘老弟，五點半的早茶最舒坦——去了上海哪喝得到這麼甜的河水。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 9,
+        "place": "the bank of the canal",
+        "does": "smoke",
+        "with": [],
+        "says": {
+          "en": "One quiet bamboo pipe watching the cargo boats slide under the bridge.",
+          "zh": "河岸抽一袋旱菸，看貨船鑽橋洞。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 11,
+        "place": "the landing",
+        "does": "watch",
+        "with": [
+          "late_shen_qiaoyun"
+        ],
+        "says": {
+          "en": "Hear that whistle, Auntie Shen? Your boy’s little steam launch is right on the dot!",
+          "zh": "沈大嫂聽那汽笛——你家小子的火輪準點得很！"
+        }
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Bowl of braised eel noodles before the afternoon storytelling.",
+          "zh": "聽評彈前吃碗鱔絲麵。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 16,
+        "place": "the tea house",
+        "does": "listen",
+        "with": [
+          "late_fei_jinfeng"
+        ],
+        "says": {
+          "en": "Play that old Zhejiang brine-boiler’s song again, Miss Fei — takes me back fifty years!",
+          "zh": "費姑娘再彈一回那支浙江煮海舊調——一聽像回五十年前！"
+        }
+      },
+      {
+        "from": 16,
+        "to": 17.5,
+        "place": "a house",
+        "does": "carry_arms",
+        "with": [],
+        "says": {
+          "en": "Pack my worn brass compass and oiled coat into one neat cane trunk.",
+          "zh": "把舊銅羅盤與油布衣裝進藤箱。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Plain rice, pickled fish, and a cup of warm Shaoxing yellow wine.",
+          "zh": "晚飯鹹魚米飯配一小杯溫黃酒。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 21.5,
+        "place": "a house",
+        "does": "smoke",
+        "with": [],
+        "says": {
+          "en": "Count six bright silver dollars to tuck inside my sleeve for the Immortals fair.",
+          "zh": "點出六塊亮晶晶的大洋，留待軋神仙還老街坊的情。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning tea and steamed crab-roe buns.",
+          "zh": "早茶配蟹黃小籠。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the landing",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Say quiet goodbyes to the old canal barges I used to pole.",
+          "zh": "去碼頭再看一眼老鹽船。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [
+          "late_shen_qiaoyun"
+        ],
+        "says": {
+          "en": "Stop stuffing rags in your keyhole, Auntie Shen — a star in the sky never sank a steamboat!",
+          "zh": "沈大嫂別拿破布塞鎖眼了——天上一顆星哪能沉得動小火輪！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 16.5,
+        "place": "the bank of the canal",
+        "does": "fish_rod",
+        "with": [],
+        "says": {
+          "en": "Drop a bamboo fishing line for one last canal perch.",
+          "zh": "最後釣一尾運河鱸魚。"
+        }
+      },
+      {
+        "from": 16.5,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed perch and rice at dusk.",
+          "zh": "清蒸鱸魚配晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Squeezing Past the Immortals morning — slip out early before anyone recognizes my old cotton coat.",
+          "zh": "軋神仙清早——趁街坊沒認出我這件舊布褂先出門。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 10.5,
+        "place": "the medicine shop",
+        "does": "pay",
+        "with": [
+          "late_pan_deming"
+        ],
+        "says": {
+          "en": "Just dropping six silver dollars quietly beside the brass bell — wipe off Widow Xu and her two neighbours’ tabs, Old Pan, and say nothing!",
+          "zh": "把六塊大洋悄悄放虎撐旁——把許大嫂三家藥帳勾了，莫問我是誰！"
+        }
+      },
+      {
+        "from": 10.5,
+        "to": 12.5,
+        "place": "the landing",
+        "does": "stand_wait",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Haha — you caught me by a pinch of sweet tobacco ash, Sister Xu! No tears now, the Shanghai launch boards at two.",
+          "zh": "哈哈——憑一撮菸灰就被許大嫂認出來了！別哭，兩點的小火輪要開往上海。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "One final bowl of Suzhou noodles with steamed greens.",
+          "zh": "臨行最後一碗蘇式清湯麵。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 17.5,
+        "place": "the bank of the canal",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Watch the bustling fair crowd shimmer on the water before my departure week.",
+          "zh": "臨別再看一回水影裡熱鬧的軋神仙。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Light supper with my cane trunk strapped shut.",
+          "zh": "藤箱紮妥，吃罷晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rainy canal morning — brew hot jasmine tea indoors.",
+          "zh": "雨天不出門，屋裡泡壺熱香片。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "a house",
+        "does": "smoke",
+        "with": [],
+        "says": {
+          "en": "Watch rain rings spread across the wet lane flagstones.",
+          "zh": "看雨點在青石板敲出圓圈。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot broth under the dry awning.",
+          "zh": "乾簷下喝碗熱麵湯。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "place": "the tea house",
+        "does": "listen",
+        "with": [],
+        "says": {
+          "en": "Rain and pipa music belong together in Jiangnan.",
+          "zh": "江南落雨最配評彈琵琶。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening rice and salted greens.",
+          "zh": "晚飯鹹菜米飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Fog so thick on the canal the morning steam launch can barely see the stone bridge!",
+          "zh": "運河大霧，小火輪幾乎看不見石橋洞！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the landing",
+        "does": "talk",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "I know every shoal between here and the bend, Genbao — pole my skiff out and we’ll guide Qian Afu’s silver tow straight in!",
+          "zh": "這段河灘我閉眼都認得，根寶——搖上我那條舊划子，去把錢掌櫃的銀船領進港！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm noodles after beating the fog.",
+          "zh": "破霧歸來吃碗熱麵。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the tea house",
+        "does": "smoke",
+        "with": [],
+        "says": {
+          "en": "Quiet pipe while the town breathes easy again.",
+          "zh": "聽全鎮鬆一口氣，抽袋安穩菸。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening meal at home.",
+          "zh": "回家吃晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_gu_shuren",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 7.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Thin rice gruel and salted ginger — an old scholar needs little.",
+          "zh": "薄粥配醬薑——老書生食量小。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11,
+        "place": "the hall",
+        "does": "sit_stool",
+        "with": [],
+        "says": {
+          "en": "Five years since the 1905 edict closed the examination stalls; weeds grow tall between the bricks.",
+          "zh": "光緒三十一年廢科舉已五載，舊試舍磚縫長滿野草。"
+        }
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [
+          "late_fei_jinfeng"
+        ],
+        "says": {
+          "en": "Read that Shanghai education column once more, Miss Fei — are they really tearing down the old archway?",
+          "zh": "費姑娘，再念一遍《申報》學堂那段——真連舊牌坊也要拆嗎？"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the books shop",
+        "does": "talk",
+        "with": [
+          "late_jin_xiaomei"
+        ],
+        "says": {
+          "en": "Keep these old classical primers dry, Xiaomei; someone will still want to read Mencius properly.",
+          "zh": "小妹把這幾部舊經書收乾爽；總還有人想好好讀《孟子》。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17.5,
+        "place": "the school",
+        "does": "talk",
+        "with": [
+          "late_ye_yulan"
+        ],
+        "says": {
+          "en": "Yulan — your blackboard handwriting still carries the exact crisp hook I taught you at eight!",
+          "zh": "玉蘭——你黑板上的粉筆字，勾挑還留著八歲時我教的筆意！"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening rice and steamed bean curd.",
+          "zh": "晚飯蒸豆腐配米飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 21.5,
+        "place": "a house",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Copy my late son’s 1898 trial poem into a fresh notebook.",
+          "zh": "燈下把亡兒戊戌年試詩重謄進新冊。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning tea and sesame cake.",
+          "zh": "早茶芝麻餅。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the trees by the wall",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Quiet walk beneath the old wall elms.",
+          "zh": "城牆老榆樹下緩步散心。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Clear broth noodles.",
+          "zh": "一碗清湯陽春麵。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 16.5,
+        "place": "the books shop",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Browsing old rubbings beside the counter.",
+          "zh": "書鋪櫃邊翻看舊拓本。"
+        }
+      },
+      {
+        "from": 16.5,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Light supper at home.",
+          "zh": "家裡吃清淡晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Fourth month, fourteenth day — even an old bookworm walks out for the Immortals breeze.",
+          "zh": "四月十四，老書生也出門沾沾軋神仙的春風。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the temple",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Buying a sprig of fresh \"immortal grass\" (神仙草) by the temple gate.",
+          "zh": "廟口買一束新鮮神仙草。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Holiday dumplings and green tea.",
+          "zh": "茶樓吃點心喝綠茶。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "place": "the school",
+        "does": "talk",
+        "with": [
+          "late_ye_yulan"
+        ],
+        "says": {
+          "en": "Seeing the old stone archway stand as the gate to your new public library warms my whole heart, Yulan.",
+          "zh": "玉蘭，見舊貢院石牌坊留作新圖書館大門，老夫心頭全暖了。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper with my son’s cleaned 1898 cedar plaque resting proudly on my desk.",
+          "zh": "書案擺著兒子戊戌年的柏木號牌，今晚吃飯格外香。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rain drips off the old tiles; hot porridge and tea.",
+          "zh": "雨打舊瓦，熱粥清茶。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "a house",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Wrap my classical primers in oilcloth to give to the new school.",
+          "zh": "用油布包好舊啟蒙書送去新學堂。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Simple midday rice.",
+          "zh": "簡單午飯。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "a house",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Reading Tang poems aloud against the rain.",
+          "zh": "聽雨朗讀唐詩。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm ginger noodles.",
+          "zh": "晚飯熱薑麵。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 7.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "The wrecking crew starts pulling down the empty exam brick cells tomorrow morning!",
+          "zh": "拆房工匠明早就要動手拆空貢院號舍了！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the hall",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Help me search Stall 14 in the tall grass — my late son wedged his carved cedar name-plaque under the desk ledge in 1898!",
+          "zh": "快幫我在深草裡找第十四號舍——亡兒戊戌年把刻名柏木牌卡在案板底下了！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the school",
+        "does": "talk",
+        "with": [
+          "late_ye_yulan"
+        ],
+        "says": {
+          "en": "Here are my classical primers for your shelves, Yulan — let the new school carry the good parts forward.",
+          "zh": "玉蘭，這捆舊經籍捐給你書架——讓新學堂把好東西傳下去。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steaming bowl of noodles with tears of relief.",
+          "zh": "熱湯麵裡滿是寬慰。"
+        }
+      },
+      {
+        "from": 15,
+        "to": 19,
+        "place": "a house",
+        "does": "sit_stool",
+        "with": [],
+        "says": {
+          "en": "Wipe the dust gently off my son’s 1898 cedar plaque.",
+          "zh": "輕輕拭去戊戌年柏木牌上的塵土。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_ye_yulan",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 7.5,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed buns and hot soybean milk before the morning pupils arrive.",
+          "zh": "豆漿饅頭吃罷迎學生進門。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the school",
+        "does": "teach",
+        "with": [],
+        "says": {
+          "en": "Geography of the Yangtze, arithmetic, and clear Chinese prose — girls and boys alike!",
+          "zh": "長江地理、算術、白話作文——男女童一樣用心學！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Midday rice and stir-fried greens in the teacher’s room.",
+          "zh": "教員室用午飯。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the photo shop",
+        "does": "talk",
+        "with": [
+          "late_lu_guisheng"
+        ],
+        "says": {
+          "en": "Guisheng, if you catch Halley’s Comet on a glass plate, I will print fifty flyers with the 240 BCE Shiji date right beside it!",
+          "zh": "桂生，你若拍下哈雷彗星玻璃片，我便印五十張傳單把《史記》秦始皇七年記載並排寫上！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17.5,
+        "place": "the school",
+        "does": "talk",
+        "with": [
+          "late_gu_shuren"
+        ],
+        "says": {
+          "en": "Old Teacher Gu — of course I remember your brush-lessons! Come inspect our plans for the library gate.",
+          "zh": "顧先生——怎敢忘您的筆法！請看新圖書館留舊牌坊的圖樣。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper and grading exercise slates.",
+          "zh": "吃罷晚飯批改習字本。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 21.5,
+        "place": "the school",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Draft the county petition to preserve the 1905 exam archway.",
+          "zh": "燈下草擬保留舊貢院石坊的呈文。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning green tea and sweet cake.",
+          "zh": "早茶配甜糕。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the books shop",
+        "does": "talk",
+        "with": [
+          "late_jin_xiaomei"
+        ],
+        "says": {
+          "en": "Xiaomei, put down that Liaozhai ghost book long enough to check the new atlas off the steamer!",
+          "zh": "小妹先把《聊齋》放下，來看小火輪剛帶到的新地圖冊！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Noodles and listening to Shanghai news.",
+          "zh": "茶樓吃麵聽新聞。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 16.5,
+        "place": "the school",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Cataloguing donated books for the town reading room.",
+          "zh": "給鎮裡閱報室新捐書目編號。"
+        }
+      },
+      {
+        "from": 16.5,
+        "to": 19,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening rice and greens.",
+          "zh": "晚飯清菜白米。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Fair day holiday — no classes, yet plenty of reading-room work.",
+          "zh": "軋神仙放學一日，正好整理閱報室。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the street",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk through the lively fair crowd greeting pupils’ mothers.",
+          "zh": "逛廟會街市，向學生母親們問好。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Holiday noodles at Auntie Shen’s bench.",
+          "zh": "在沈大嫂這兒吃過節麵。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "place": "the school",
+        "does": "talk",
+        "with": [
+          "late_gu_shuren"
+        ],
+        "says": {
+          "en": "We won the council vote, Teacher Gu — the front stone archway stays standing as our public library gate!",
+          "zh": "顧先生，議事會准了——舊貢院石坊原樣留作公眾書樓大門！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper celebrating with fresh pastries.",
+          "zh": "吃點心慶賀。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Keep dry rags by the school door for muddy cloth shoes.",
+          "zh": "學堂門口備乾布給孩子擦泥鞋。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the school",
+        "does": "teach",
+        "with": [],
+        "says": {
+          "en": "Explain why comets return every seventy-six years like clockwork — no poison gas, no doom!",
+          "zh": "講解彗星每七十六年循軌重返——哪有什麼毒氣災星！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot rice and bean broth.",
+          "zh": "熱米飯配豆湯。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the school",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Prepare woodblock stencils for the comet-fact leaflet.",
+          "zh": "刻寫哈雷彗星白話說帖。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm evening soup.",
+          "zh": "晚飯熱湯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 7.5,
+        "place": "the school",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Half the mothers kept their children home today over Halley’s Comet panic!",
+          "zh": "街上傳彗星毒氣，今早半數孩子不敢來上學！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the photo shop",
+        "does": "talk",
+        "with": [
+          "late_lu_guisheng"
+        ],
+        "says": {
+          "en": "Print fifty copies of your glass-plate comet print and my plain leaflet — we’ll post them on the street gate just like the Weihaiwei notices!",
+          "zh": "桂生，把你拍的彗星像和我的白話說帖印五十張——貼滿城門街口！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the school",
+        "does": "talk",
+        "with": [
+          "late_gu_shuren"
+        ],
+        "says": {
+          "en": "Thank you for your classical primers, Teacher Gu — and I swear the stone archway will stay!",
+          "zh": "多謝顧先生贈書——我定保住舊石坊！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick noodles after handing leaflets to Miss Fei for newspaper reading.",
+          "zh": "把說帖交給費姑娘代念，匆匆吃碗麵。"
+        }
+      },
+      {
+        "from": 15,
+        "to": 19,
+        "place": "the school",
+        "does": "teach",
+        "with": [],
+        "says": {
+          "en": "Reassure returning pupils and parents.",
+          "zh": "向回校的家長孩童講明道理。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the school",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_lu_guisheng",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 7.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [
+          "late_shen_qiaoyun"
+        ],
+        "says": {
+          "en": "Hot noodles, Auntie Shen — and stop worrying over that broom-star; I will show you its portrait!",
+          "zh": "沈大嫂來碗熱麵——別怕掃帚星，過兩日給您看它的相片！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the photo shop",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Clean the brass lens, check the darkroom baths, and seat an elder for a family portrait.",
+          "zh": "擦亮銅鏡頭，調好暗房藥水，給鄉紳拍全家福。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice and salted pork in the back courtyard.",
+          "zh": "後院吃午飯。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the photo shop",
+        "does": "talk",
+        "with": [
+          "late_ye_yulan"
+        ],
+        "says": {
+          "en": "Look at the lens opening, Miss Ye — ten steady minutes on the watchtower roof before dawn will catch the comet tail!",
+          "zh": "葉先生看這鏡頭——拂曉前在更樓頂穩穩曝十分鐘，定能拍出彗尾！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17.5,
+        "place": "the bank of the canal",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Measure the eastern horizon clear of roofs for tonight’s star tripod.",
+          "zh": "先量好河岸東邊天際線，找不擋鏡頭的機位。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper and load two fresh dry glass plates in the dark closet.",
+          "zh": "晚飯罷進暗房裝兩塊新乾片。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 22,
+        "place": "the watchtower",
+        "does": "stand_wait",
+        "with": [
+          "late_wu_xunjing"
+        ],
+        "says": {
+          "en": "Hold your lantern low, Officer Wu — the plate is open to the sky!",
+          "zh": "吳巡警把燈遮低些——玻璃底片正對天曝光呢！"
+        }
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning tea and reading the Shanghai paper.",
+          "zh": "早茶看《申報》。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the landing",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Pick up a wooden box of imported dry glass plates off the morning steam launch.",
+          "zh": "從小火輪接一箱上海運來的新乾片。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Midday rice noodles.",
+          "zh": "午飯湯米線。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 16.5,
+        "place": "the photo shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Mount sepia portraits in stamped cardboard frames.",
+          "zh": "把棕褐色相片裱進印金卡框。"
+        }
+      },
+      {
+        "from": 16.5,
+        "to": 19,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening meal at home.",
+          "zh": "鋪裡吃晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Immortals fair morning — hang my brightest sample portraits by the window!",
+          "zh": "軋神仙廟會——窗前掛出最亮堂的樣片！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the photo shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Half the town wants a holiday portrait in their new spring jackets!",
+          "zh": "半鎮人穿著春新衣來拍留影！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick noodles between sittings.",
+          "zh": "趁空檔扒碗麵。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the photo shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Hold still three seconds — do not blink!",
+          "zh": "別眨眼，穩住三秒！"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper smelling faintly of fixing-bath vinegar.",
+          "zh": "滿手定影藥味吃晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rain clouds hide the comet tonight; time to print glass negatives.",
+          "zh": "雨雲遮星，正好印洗底片。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the photo shop",
+        "does": "paint",
+        "with": [],
+        "says": {
+          "en": "Retouch dust specks off the portrait plates with a fine sable brush.",
+          "zh": "用細毫筆修去底片灰點。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot broth and steamed rice.",
+          "zh": "熱湯白飯。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the photo shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Hand finished portraits to customers under umbrellas.",
+          "zh": "把裱好的相片遞給撐傘來取的客。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening rice and roasted sweet potatoes.",
+          "zh": "晚飯配烤番薯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 4.5,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 4.5,
+        "to": 6.5,
+        "place": "the watchtower",
+        "does": "stand_wait",
+        "with": [
+          "late_wu_xunjing"
+        ],
+        "says": {
+          "en": "Clear dawn break — exposed the glass plate for twelve steady minutes! There is Halley’s Comet plain as a smudge of silver chalk!",
+          "zh": "拂曉雲開——穩穩曝了十二分鐘！哈雷彗星清晰印在玻璃片上，不過一抹銀白光暈！"
+        }
+      },
+      {
+        "from": 6.5,
+        "to": 7.5,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Coffee-dark green tea and a bun while the plate dries.",
+          "zh": "趁底片晾乾喝濃茶啃饅頭。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the photo shop",
+        "does": "talk",
+        "with": [
+          "late_ye_yulan"
+        ],
+        "says": {
+          "en": "Look at the print, Miss Ye — nothing demonic, just a pale tail of sunlit dust! Let’s run off the leaflets!",
+          "zh": "葉先生看這張印像——哪有妖氣，不過日光照亮的塵尾！快印說帖吧！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [
+          "late_shen_qiaoyun"
+        ],
+        "says": {
+          "en": "Hold this photograph in your own hands, Auntie Shen — just a regular seventy-six-year visitor in the sky!",
+          "zh": "沈大嫂親自拿著這張相片瞧——不過七十六年來一回的天上過客！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the tea house",
+        "does": "talk",
+        "with": [
+          "late_fei_jinfeng"
+        ],
+        "says": {
+          "en": "Pass the comet prints around the tea benches while you read Miss Ye’s leaflet aloud, Miss Fei!",
+          "zh": "費姑娘念葉先生說帖時，把彗星相片傳給茶客看！"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the photo shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Best night’s work since I left Shanghai.",
+          "zh": "離開上海以來最痛快的一趟活。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the photo shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_shen_qiaoyun",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 4.5,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 4.5,
+        "to": 6,
+        "place": "the noodle kitchen",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Boil the morning bone broth and slice fresh green scallions before dawn.",
+          "zh": "四點半熬開頭鍋湯，切好翠綠蔥花。"
+        }
+      },
+      {
+        "from": 6,
+        "to": 7.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [
+          "late_lu_guisheng"
+        ],
+        "says": {
+          "en": "Eat while it’s steaming, Master Lu — you young city men laugh at comets, yet my boy works a steam boiler!",
+          "zh": "陸師父趁熱吃——你們上海回來的後生笑話彗星，我兒可在火輪鍋爐房呢！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 9,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Hot scallion-oil noodles — four copper cents a bowl!",
+          "zh": "熱騰騰蔥油麵——四枚銅元一碗！"
+        }
+      },
+      {
+        "from": 9,
+        "to": 11,
+        "place": "the landing",
+        "does": "watch",
+        "with": [
+          "late_zhou_changgen"
+        ],
+        "says": {
+          "en": "Thank heaven — there’s his white smoke rounding the willow bend!",
+          "zh": "謝天謝地——那股白煙轉過柳灣來了！"
+        }
+      },
+      {
+        "from": 11,
+        "to": 13.5,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Midday rush of boatmen, clerks, and rickshaw pullers.",
+          "zh": "午市船夫書吏車夫擠滿長凳。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Sit down for my own bowl of noodles and pickled greens.",
+          "zh": "歇腳吃自己一碗雪菜麵。"
+        }
+      },
+      {
+        "from": 15,
+        "to": 17.5,
+        "place": "the noodle kitchen",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Knead fresh wheat dough and simmer soy broth for evening.",
+          "zh": "揉好晚市麵團，煨上紅湯。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper behind the counter while counting copper cents.",
+          "zh": "櫃後吃晚飯數銅元。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the noodle kitchen",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Market-day cauldron needs double noodles.",
+          "zh": "趕集日多備一倍細麵。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Steaming bowls moving non-stop.",
+          "zh": "一碗接一碗端個不停。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [
+          "late_zhou_changgen"
+        ],
+        "says": {
+          "en": "Easy for you to tease, Old Zhou — wait till you see that pale broom hanging over the roof at four in the morning!",
+          "zh": "周老哥就會取笑我——你四更天抬頭瞧瞧屋頂那把大掃帚！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17.5,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Afternoon tea snacks and hot soup.",
+          "zh": "午後賣點心與熱湯麵。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening meal and close up.",
+          "zh": "吃晚飯收攤。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the noodle kitchen",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Squeezing Past the Immortals — cook extra longevity noodles for fair-goers!",
+          "zh": "軋神仙廟會——多下長壽麵給逛會人吃！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12.5,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Every bench packed shoulder to shoulder!",
+          "zh": "條凳擠得肩碰肩！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Gobble a bowl of broth behind the stove.",
+          "zh": "灶後扒口熱湯麵。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 17.5,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Hot noodles until the temple drums fade.",
+          "zh": "一直賣到廟會散場。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rest my tired feet and sup on leftover dumplings.",
+          "zh": "歇歇酸腿吃剩餘點心。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the noodle kitchen",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Rainy day means double demand for hot scallion soup.",
+          "zh": "下雨天熱蔥湯最受歡迎。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Step under the dry eaves, boys — hot bowls right off the pot!",
+          "zh": "進簷下躲雨——剛出鍋的熱麵！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot noodle soup with ginger.",
+          "zh": "加薑絲吃碗熱麵。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Keeping the fire brisk till dusk.",
+          "zh": "燒旺灶火直到天黑。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper and dry out my apron.",
+          "zh": "吃晚飯烤乾圍裙。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 7.5,
+        "place": "the noodle kitchen",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "My hands shook seeing that broom-star glow so bright before dawn — I nearly told my boy not to board the launch!",
+          "zh": "拂曉見掃帚星那麼亮，我手直發抖——險些叫兒子別上火輪！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Half the street is whispering about poison sky-mist!",
+          "zh": "半條街都在傳毒彗霧！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [
+          "late_lu_guisheng"
+        ],
+        "says": {
+          "en": "Wait — that little pale smudge on your glass-print is the whole terrifying broom-star? And it came by in Emperor Qin’s time too?! Take those rags out of my keyhole!",
+          "zh": "啥——相片裡這抹淡灰影子就是嚇死人的掃帚星？秦始皇那會兒就來過？！快把鎖眼破布扯出來！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the noodle kitchen",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Showing Master Lu’s comet photograph to every nervous customer who walks in!",
+          "zh": "逢進門擔驚受怕的街坊就遞給他們看陸師父的彗星相片！"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "First peaceful dinner all week.",
+          "zh": "這禮拜頭一頓安生晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the noodle kitchen",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_qian_afu",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning porridge and salted duck egg before opening the grain bins.",
+          "zh": "早粥鹹蛋吃罷開米倉門。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the rice shop",
+        "does": "weigh",
+        "with": [],
+        "says": {
+          "en": "Measure clean Jiangnan white rice by the peck — honest scales in silver or copper cents.",
+          "zh": "量清江南新白米——銀元銅元皆照實價。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [
+          "late_fei_jinfeng"
+        ],
+        "says": {
+          "en": "Read the Shanghai market page slowly, Miss Fei — how many native banks closed over those rubber shares?",
+          "zh": "費姑娘慢些念《申報》商情——上海因橡皮股倒了幾家錢莊？"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the rice shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Steady afternoon sacks for inns and noodle kitchens.",
+          "zh": "午後照常給客棧麵館發米。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17.5,
+        "place": "the rice shop",
+        "does": "talk",
+        "with": [
+          "late_pan_deming"
+        ],
+        "says": {
+          "en": "Every single Qian-shop note is backed by hard silver, Brother Pan — not a copper gambled in Shanghai rubber!",
+          "zh": "潘老弟放心，我錢字號每張錢票皆有實銀打底，半文也沒去上海賭橡皮股！"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper with my wife behind the shop.",
+          "zh": "後堂陪內人吃晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 21.5,
+        "place": "the rice shop",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Check the Suzhou silver-tow receipt and lock the iron strongbox.",
+          "zh": "核對蘇州銀船貨單，鎖好鐵櫃。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning tea with neighbouring merchants.",
+          "zh": "與街坊商戶吃早茶。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the warehouse",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Inspect dry rice sacks stacked high off the damp floor.",
+          "zh": "查倉庫米袋防受潮。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Midday rice and braised pork.",
+          "zh": "午飯紅燒肉配白米。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "place": "the rice shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Market-day buyers filling cloth grain bags.",
+          "zh": "趕集鄉鄰來糴米。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening meal at home.",
+          "zh": "家裡吃晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Immortals fair morning — donate two pecks of white rice to the temple kitchen.",
+          "zh": "軋神仙節——捐兩斗白米給廟灶。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the temple",
+        "does": "offer_incense",
+        "with": [],
+        "says": {
+          "en": "Pray for calm markets and honest trade.",
+          "zh": "焚香祈商市平穩。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the wine shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Holiday duck and yellow wine.",
+          "zh": "過節吃鴨飲黃酒。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the rice shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Half-day counter kept open for regular neighbours.",
+          "zh": "半日開門照應老主顧。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper with family.",
+          "zh": "全家晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Close the lower vents so canal rain does not mist the grain.",
+          "zh": "關緊下氣窗免得米受潮。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the rice shop",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Tally monthly credit slips cleanly.",
+          "zh": "清點月結帳簿。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot rice and ginger fish.",
+          "zh": "熱飯配薑魚。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the rice shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Quiet rainy afternoon.",
+          "zh": "雨天午後清靜守鋪。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening meal.",
+          "zh": "吃晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "A rumour flew off the morning steamer that three Shanghai banks failed — thirty depositors are hammering my shutters demanding silver!",
+          "zh": "早班火輪傳來上海錢莊倒閉風聲——三十個儲戶堵門擠兌大洋！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the rice shop",
+        "does": "talk",
+        "with": [
+          "late_wu_xunjing"
+        ],
+        "says": {
+          "en": "Officer Wu, keep the lane calm! My two chests of silver dollars are simply fog-bound two miles downriver — Genbao rode out to bring the bill of lading!",
+          "zh": "吳巡警穩住街口！我兩箱大洋只是起霧擱在兩里外——根寶已經拉車去取貨單了！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the landing",
+        "does": "load_unload",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "There comes the steam-tow through the mist! Open both chests right on the quay and pay every single note in shining silver!",
+          "zh": "霧裡拖輪到了！當場在碼頭開箱，見票即兌亮堂堂的銀元！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the rice shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hands finally steady — half the crowd put their silver right back on deposit once they saw the chests!",
+          "zh": "手總算穩了——大夥見了實銀，半數人又笑著存回來了！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 19,
+        "place": "the rice shop",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Reward Genbao with two bright silver dollars and double-check every ledger line.",
+          "zh": "賞根寶兩塊大洋，細細核清每筆帳。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the rice shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_fei_jinfeng",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm jasmine tea and soft egg-drop porridge to guard my singing voice.",
+          "zh": "潤嗓喝茉莉花茶配滑蛋粥。"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 10,
+        "place": "the tea house",
+        "does": "play_music",
+        "with": [],
+        "says": {
+          "en": "Tune the silk pipa strings before the morning steamer drops off the Shanghai Shen Bao.",
+          "zh": "小火輪送來《申報》前先調準琵琶絲弦。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "place": "the tea house",
+        "does": "read_news",
+        "with": [],
+        "says": {
+          "en": "Shanghai paper is in — read the front news clear and steady for the canal porters!",
+          "zh": "《申報》到了——清清楚楚念給碼頭腳夫聽！"
+        }
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [
+          "late_gu_shuren",
+          "late_qian_afu"
+        ],
+        "says": {
+          "en": "Sit down, Teacher Gu and Brother Qian — here are the exact Shen Bao lines on both the school and the banks.",
+          "zh": "顧先生、錢掌櫃請坐——報上寫學堂與錢莊的原話都在這兒。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 16,
+        "place": "the tea house",
+        "does": "tell_story",
+        "with": [
+          "late_zhou_changgen"
+        ],
+        "says": {
+          "en": "Tap the wooden clapper! Today’s pingtan opens with the old coastal salt-boiler’s song, then Three Kingdoms!",
+          "zh": "醒木一拍！今日評彈先唱一支老煮海調，再說《三國》！"
+        }
+      },
+      {
+        "from": 16,
+        "to": 17.5,
+        "place": "the bank of the canal",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Rest my voice watching sunset gild the arched canal bridge.",
+          "zh": "歇歇嗓子，看夕陽染金拱橋。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Light rice and steamed river fish upstairs.",
+          "zh": "樓上吃清蒸河魚配米飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 21.5,
+        "place": "the tea house",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Mark fresh cues in my hand-copied pingtan prompt-book.",
+          "zh": "燈下在評彈腳本上標新腔口。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning tea and sweet pear slices.",
+          "zh": "早茶配梨片潤喉。"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 11.5,
+        "place": "the tea house",
+        "does": "read_news",
+        "with": [],
+        "says": {
+          "en": "Double market crowd listening to Shanghai and Beijing dispatches.",
+          "zh": "趕集日聽讀報的茶客多一倍。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed buns and clear broth.",
+          "zh": "小籠包配清湯。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 16,
+        "place": "the tea house",
+        "does": "tell_story",
+        "with": [
+          "late_pan_deming"
+        ],
+        "says": {
+          "en": "Thank you for the warm applause, Apothecary Pan — next session brings a Ming Nanjing tale!",
+          "zh": "謝潘先生捧場——下回書講明朝南京趣事！"
+        }
+      },
+      {
+        "from": 16,
+        "to": 19,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening supper and tea.",
+          "zh": "晚飯清茶。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Squeezing Past the Immortals — wear my embroidered pale-green silk jacket!",
+          "zh": "軋神仙廟會——換上繡花水綠襖！"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 12,
+        "place": "the tea house",
+        "does": "read_news",
+        "with": [],
+        "says": {
+          "en": "Read the holiday notice and Lü Dongbin folk yarns for smiling visitors.",
+          "zh": "給過節客念報又講呂洞賓趣聞。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Holiday noodles upstairs.",
+          "zh": "樓上吃過節麵。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17,
+        "place": "the tea house",
+        "does": "tell_story",
+        "with": [],
+        "says": {
+          "en": "Full house all afternoon — three encores of Suzhou ballads!",
+          "zh": "午後滿堂彩——連加三支蘇州小調！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper with hot ginger honey tea for my throat.",
+          "zh": "晚飯配熱薑蜜茶護嗓。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Damp air loosens pipa pegs; warm the soundboard gently.",
+          "zh": "雨天弦易鬆，烤暖琵琶面板。"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 12,
+        "place": "the tea house",
+        "does": "read_news",
+        "with": [],
+        "says": {
+          "en": "Reading the damp newspaper pages off the steamer.",
+          "zh": "念小火輪冒雨帶來的報紙。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot rice porridge.",
+          "zh": "熱稀飯。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17,
+        "place": "the tea house",
+        "does": "tell_story",
+        "with": [],
+        "says": {
+          "en": "Rainy afternoons pack the tea house warmest of all.",
+          "zh": "落雨午後茶館聽書最暖和。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper indoors.",
+          "zh": "樓上吃晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rumours are flying faster than the morning steamboat — time to read the real facts loud and clear.",
+          "zh": "流言比小火輪跑得還快——今日定要大聲念清實情。"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 12,
+        "place": "the tea house",
+        "does": "read_news",
+        "with": [],
+        "says": {
+          "en": "Read the exact list of failed Shanghai rubber-speculation firms — notice Qian Afu’s shop is NOT on it!",
+          "zh": "逐行念清上海倒閉的橡皮投機錢莊——裡頭根本沒有咱鎮錢字號！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick noodles before the afternoon crowd.",
+          "zh": "匆匆吃碗麵。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the tea house",
+        "does": "talk",
+        "with": [
+          "late_lu_guisheng"
+        ],
+        "says": {
+          "en": "Hold up Master Lu’s Halley’s Comet glass-print so every bench can see there is no demon in the sky!",
+          "zh": "大夥瞧陸師父拍的哈雷彗星相片——天上哪有什麼妖魔！"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the tea house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hoarse voice, happy heart.",
+          "zh": "嗓子雖啞，心頭暢快。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the tea house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_xu_genbao",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Hot porridge, Ma — don’t lift the heavy wet sheets until I get back at noon.",
+          "zh": "娘，喝完熱粥我去出車——沉被單留著我中午回來搬。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 11.5,
+        "place": "the landing",
+        "does": "pull_rickshaw",
+        "with": [],
+        "says": {
+          "en": "Rickshaw! Smooth ride from the steam launch straight to Canal Street for eight copper cents!",
+          "zh": "洋車！小火輪碼頭直拉運河街，八枚銅元穩穩當當！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Big bowl of scallion noodles and a roasted sweet potato.",
+          "zh": "一大碗蔥油麵加一隻烤番薯。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the street",
+        "does": "pull_rickshaw",
+        "with": [],
+        "says": {
+          "en": "Steady trot over the stone bridge — mind the brass bell!",
+          "zh": "穩穩拉過石橋——借光，聽銅鈴！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17.5,
+        "place": "the books shop",
+        "does": "talk",
+        "with": [
+          "late_jin_xiaomei"
+        ],
+        "says": {
+          "en": "Xiaomei, don’t go creeping up the hill road at twilight over some Liaozhai dare — take a lantern at least!",
+          "zh": "小妹，別為了《聊齋》打賭天黑摸上山路——起碼帶盞燈！"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Supper with Ma and count today’s shiny ten-cash copper cents.",
+          "zh": "回家陪娘吃晚飯，數今日掙的銅元。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 21.5,
+        "place": "a house",
+        "does": "sit_stool",
+        "with": [],
+        "says": {
+          "en": "Oil the rickshaw axle and stitch a loose wheel-strap.",
+          "zh": "給車軸上油，縫緊車把帶。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 7.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Market morning means brisk fares from dawn.",
+          "zh": "趕集早上生意最好。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the street",
+        "does": "pull_rickshaw",
+        "with": [],
+        "says": {
+          "en": "Two trips to the cloth shop and one up to the school.",
+          "zh": "拉兩趟布莊，一趟學堂。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Midday rice with Ma.",
+          "zh": "回家陪娘吃午飯。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "place": "the landing",
+        "does": "pull_rickshaw",
+        "with": [],
+        "says": {
+          "en": "Afternoon passengers off the Suzhou boat.",
+          "zh": "接蘇州船上下來的客。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Evening meal and rest my legs.",
+          "zh": "晚飯歇歇腿。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Immortals fair — everyone wants a rickshaw to the temple gate!",
+          "zh": "軋神仙廟會——人人都搶著坐車去廟口！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the temple",
+        "does": "pull_rickshaw",
+        "with": [],
+        "says": {
+          "en": "Careful in the dense crowd — ring the bell gently!",
+          "zh": "廟口人擠，輕搖銅鈴慢行！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Holiday bowl of meat noodles.",
+          "zh": "過節吃碗肉絲麵。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the street",
+        "does": "pull_rickshaw",
+        "with": [],
+        "says": {
+          "en": "Earned double fares today — halfway to buying rubber tires!",
+          "zh": "今日掙了雙倍車資——買膠輪車又近一步！"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Buy roasted chestnuts on the way home for Ma!",
+          "zh": "順路買包糖炒栗子帶給娘！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Tie down the oiled canvas hood on the rickshaw.",
+          "zh": "綁牢洋車油布雨篷。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the landing",
+        "does": "pull_rickshaw",
+        "with": [],
+        "says": {
+          "en": "Step in dry, sir — oilcloth apron keeps the rain off your boots!",
+          "zh": "先生快上車——油布簾擋雨不濕靴！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger broth to warm rain-chilled shins.",
+          "zh": "熱薑湯暖暖濕透的小腿。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the street",
+        "does": "pull_rickshaw",
+        "with": [],
+        "says": {
+          "en": "Careful down the slick stone bridge.",
+          "zh": "石橋濕滑慢步下坡。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Dry trousers and hot rice at home.",
+          "zh": "換乾褲吃熱飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "A panic run broke out at Qian Afu’s rice shop — I can run the towpath faster than any boat!",
+          "zh": "錢掌櫃米行鬧擠兌——沿纖道拉車比船快！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the landing",
+        "does": "talk",
+        "with": [
+          "late_zhou_changgen"
+        ],
+        "says": {
+          "en": "Jump aboard, Old Zhou — let’s get the steam-tow through the fog and bring Qian Afu’s silver chests straight to the quay!",
+          "zh": "周老伯快上划子——咱們把霧裡銀船領進碼頭，救下錢字號！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the landing",
+        "does": "load_unload",
+        "with": [
+          "late_qian_afu"
+        ],
+        "says": {
+          "en": "Here are both chests safe and sound, Master Qian — ring those silver dollars loud so the whole street hears!",
+          "zh": "錢掌櫃，兩箱大洋完好無損——敲響銀元叫全街聽見！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Two bright silver dollars in my pocket and a hot bowl of noodles!",
+          "zh": "兜裡兩塊大洋賞錢，配一大碗熱麵！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Set two bright silver dollars beside Ma’s teapot before she gets home — winter coal and roof tiles both paid for!",
+          "zh": "把兩塊大洋擺在娘茶壺旁等她回來——冬煤和修屋瓦全夠了！"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_jin_xiaomei",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning porridge and sweet flatbread before unlatching the bookshop shutters.",
+          "zh": "吃罷早粥甜燒餅，開書鋪門板。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the books shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Classical woodblocks, Shanghai newspapers, and freshly printed illustrated Liaozhai volumes!",
+          "zh": "古籍線裝、上海新報、石印繪圖《聊齋志異》！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Midday rice while sneaking two pages of \"The Painted Skin.\"",
+          "zh": "扒口午飯偷看兩頁《畫皮》。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the books shop",
+        "does": "talk",
+        "with": [
+          "late_gu_shuren"
+        ],
+        "says": {
+          "en": "Always dry on the top cedar shelf, Teacher Gu — nobody will let damp touch your Mencius.",
+          "zh": "顧先生放心，上層柏木架最乾爽——絕不教《孟子》受潮。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17.5,
+        "place": "the books shop",
+        "does": "talk",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Don’t tease, Genbao — two classmates swore they saw a blue ghost-lamp up by the hillside manor gate!",
+          "zh": "別笑根寶——兩位同學發誓看見山坡大宅門後飄著藍鬼燈！"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper with Uncle behind the book stacks.",
+          "zh": "書堆後陪叔父吃晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 21.5,
+        "place": "the books shop",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Evening reading lamp and lithograph illustrations.",
+          "zh": "燈下翻看石印繪本。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning buns and tea.",
+          "zh": "早飯包子配茶。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 11.5,
+        "place": "the books shop",
+        "does": "talk",
+        "with": [
+          "late_ye_yulan"
+        ],
+        "says": {
+          "en": "Look at the ocean routes on this new Shanghai atlas, Miss Ye!",
+          "zh": "葉先生看這本上海新地圖上的海路！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Midday scallion noodles.",
+          "zh": "午飯蔥油麵。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "place": "the books shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Sorting new crates of schoolbooks and magazines.",
+          "zh": "整理新到的新式課本與畫報。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper upstairs.",
+          "zh": "樓上吃晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Immortals fair morning — set out almanacs and picture sheets by the threshold.",
+          "zh": "軋神仙廟會——門檻擺出皇曆與年畫。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the books shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Fair visitors buying cheap story-pamphlets.",
+          "zh": "逛會人愛買石印唱本。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Holiday dumplings.",
+          "zh": "吃過節點心。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the street",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk the fair stalls buying candied hawthorns.",
+          "zh": "逛廟會買串冰糖葫蘆。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening rice.",
+          "zh": "吃晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rainy days are best for reading inside a quiet bookshop.",
+          "zh": "落雨天靜坐書鋪讀書最愜意。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the books shop",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Mend loose thread bindings on old woodblock volumes.",
+          "zh": "修補鬆線的舊線裝書。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice and soup.",
+          "zh": "熱湯白飯。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the books shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Dry shelter for browsing students.",
+          "zh": "迎幾位躲雨看書的學生。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper indoors.",
+          "zh": "屋裡吃晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "The Liaozhai dare is tonight at twilight — my knees are already knocking!",
+          "zh": "今晚黃昏就要赴《聊齋》之約上山坡看大宅——膝蓋都在打顫！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "the books shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Distracted all morning thinking about blue ghost-lamps.",
+          "zh": "一早心不在焉老想著那盞藍鬼燈。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Barely touched my noon rice.",
+          "zh": "午飯幾乎沒動筷。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17,
+        "place": "the books shop",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Gather my classmates and a spare lantern before twilight.",
+          "zh": "天黑前喊齊同學並備一盞燈。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the street to the north",
+        "does": "talk",
+        "with": [
+          "late_xu_amei"
+        ],
+        "says": {
+          "en": "Haha — the \"ghostly blue lamp\" up by the manor gate was just the old caretaker’s cracked blue-glass kerosene storm-lantern — and we found Widow Xu’s runaway gray cat on the bridge!",
+          "zh": "哈哈——大宅門外那盞「藍鬼燈」竟只是老門房裂了藍罩的煤油馬燈——還順手在橋上抱回許大嫂跑丟的灰貓！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 21.5,
+        "place": "the books shop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Laughing over roasted chestnuts back at the shop.",
+          "zh": "回鋪吃著糖炒栗子笑個不停。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "the books shop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_wu_xunjing",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 4,
+        "place": "the street",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Quiet late-night beat along Canal Street — shutters bolted and kerosene streetlamps low.",
+          "zh": "深夜巡運河街——門板緊閉，煤油路燈微明。"
+        }
+      },
+      {
+        "from": 4,
+        "to": 7.5,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 7.5,
+        "to": 9,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot rice gruel and salted radish before the daytime beat.",
+          "zh": "早粥鹹菜吃罷上白班。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "place": "the landing",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Keep the steam-launch landing orderly as crates and passengers come ashore.",
+          "zh": "守小火輪碼頭，維持上下客貨秩序。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the noodle kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Midday scallion noodles at Auntie Shen’s.",
+          "zh": "沈大嫂店裡吃午麵。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17,
+        "place": "the street",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Walk Canal Street, the temple gate, and the market corner.",
+          "zh": "巡運河街、廟口與市角。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper and shine my brass tunic buttons.",
+          "zh": "吃晚飯擦亮巡警銅扣。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 22,
+        "place": "the watchtower",
+        "does": "stand_wait",
+        "with": [
+          "late_lu_guisheng"
+        ],
+        "says": {
+          "en": "Keep your tripod steady, Master Lu — I will hold the lantern low while you catch that broom-star!",
+          "zh": "陸師父穩住三腳架——我遮低提燈讓你拍掃帚星！"
+        }
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning tea and buns.",
+          "zh": "早茶包子。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the street",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Heavy market crowd; keep an eye out for nimble fingers.",
+          "zh": "趕集人多，留神三隻手。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Noon rice and greens.",
+          "zh": "午飯米飯青菜。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "place": "the court",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "File the weekly beat log at the county court.",
+          "zh": "去衙署交這週巡邏簿。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening rice.",
+          "zh": "晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Immortals fair day — double watch around the temple crowd!",
+          "zh": "軋神仙廟會——廟口加倍當心！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 10.5,
+        "place": "the temple",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Watch that ragged fake beggar drifting a little too close to silk purses.",
+          "zh": "盯緊那個靠著綢緞荷包轉悠的假叫花子。"
+        }
+      },
+      {
+        "from": 10.5,
+        "to": 12.5,
+        "place": "the temple",
+        "does": "talk",
+        "with": [
+          "late_pan_deming"
+        ],
+        "says": {
+          "en": "Got the pickpocket by the sleeve right by the gate, Old Pan — three copper purses returned whole!",
+          "zh": "潘老弟，廟口人贓並獲——三個銅錢荷包原樣歸還！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick noodles on duty.",
+          "zh": "當值扒碗麵。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 18,
+        "place": "the street",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Keep the afternoon fair lanes clear for children and elders.",
+          "zh": "護著孩童老人平安逛完廟會。"
+        }
+      },
+      {
+        "from": 18,
+        "to": 20,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Supper off duty.",
+          "zh": "下班吃晚飯。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Oiled raincoat over my police tunic today.",
+          "zh": "警服外披上油布雨衣。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 12,
+        "place": "the street",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Check canal bank railings in the rain.",
+          "zh": "雨中檢視運河護欄。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger soup and rice.",
+          "zh": "熱薑湯配飯。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "the watchtower",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Update watch rosters indoors.",
+          "zh": "更樓裡整巡班表。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Evening meal.",
+          "zh": "吃晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 4.5,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 4.5,
+        "to": 6.5,
+        "place": "the watchtower",
+        "does": "stand_wait",
+        "with": [
+          "late_lu_guisheng"
+        ],
+        "says": {
+          "en": "Watch the sky clear over the east canal — good work catching that comet on glass, Master Lu!",
+          "zh": "東運河雲散了——陸師父這張彗星片拍得真好！"
+        }
+      },
+      {
+        "from": 6.5,
+        "to": 7.5,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick buns before answering a street shout.",
+          "zh": "匆匆啃口饅頭去應街口吵嚷。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the rice shop",
+        "does": "talk",
+        "with": [
+          "late_qian_afu"
+        ],
+        "says": {
+          "en": "Step back, neighbours! Qian Afu’s silver tow is rounding the bend — and wait, Old Pan just called about a chalk-pill quack at the gate too!",
+          "zh": "街坊們且退一步！錢掌櫃的銀船正轉過彎——待會還得去街口拿賣假藥的！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the street gate",
+        "does": "talk",
+        "with": [
+          "late_pan_deming"
+        ],
+        "says": {
+          "en": "Sent the \"anti-comet pill\" quack packing down the west road — good nose for chalk powder, Old Pan!",
+          "zh": "把賣假「避彗丹」的騙子趕出西街口了——潘老弟辨假藥好眼力！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the watchtower",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Late lunch after a busy morning.",
+          "zh": "忙過半天吃頓遲午飯。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 19,
+        "place": "the street",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "All calm again from the rice shop to the landing.",
+          "zh": "從米行到碼頭又歸平靜。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the watchtower",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "late_xu_amei",
+    "era": "late",
+    "feast_id": "immortals",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Watch the wet stones on the bridge, Genbao — and eat your porridge hot.",
+          "zh": "根寶過橋留神石板滑——趁熱把粥喝完。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 11.5,
+        "place": "the lane with the washing",
+        "does": "wash_clothes",
+        "with": [],
+        "says": {
+          "en": "Scrub, wring, and hang the bright white cotton sheets in the canal breeze.",
+          "zh": "搓淨擰乾，趁河風把白棉單晾高。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Plain midday rice and salted greens.",
+          "zh": "午飯鹹菜白米。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the medicine shop",
+        "does": "talk",
+        "with": [
+          "late_pan_deming"
+        ],
+        "says": {
+          "en": "You are too kind, Apothecary Pan — I will pay every copper as soon as Genbao saves his tire money.",
+          "zh": "潘先生太厚道——等根寶攢下餘錢定逐文還清。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17.5,
+        "place": "the lane with the washing",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Patch torn collar cuffs and call my cheeky gray cat down off the wall.",
+          "zh": "補好衣領袖口，喊那愛爬牆的灰貓下來。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Supper with my boy — nothing tastes better than hot rice after a day of laundry.",
+          "zh": "陪兒子吃晚飯——洗一天衣裳，熱飯最香。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 21.5,
+        "place": "a house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Mend socks by the small kerosene lamp.",
+          "zh": "小煤油燈下補襪底。"
+        }
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 7.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Morning rice porridge with Genbao.",
+          "zh": "陪根寶喝早粥。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "a stall in the street",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Pick out sweet cabbage and a small salted fish for supper.",
+          "zh": "街攤挑棵甜白菜與一條小鹹魚。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Midday meal with my son.",
+          "zh": "陪兒子吃午飯。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "place": "the lane with the washing",
+        "does": "wash_clothes",
+        "with": [],
+        "says": {
+          "en": "Fold dry sun-scented sheets into wicker baskets.",
+          "zh": "把曬出日頭香的床單疊進竹籃。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Supper with Genbao.",
+          "zh": "陪根寶吃晚飯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Immortals fair — Apothecary Pan just sent word someone paid off my entire winter herb bill!",
+          "zh": "軋神仙節——潘先生剛遣人說有人替我結清了一冬藥帳！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 10.5,
+        "place": "the temple",
+        "does": "offer_incense",
+        "with": [],
+        "says": {
+          "en": "Burn incense in thanks — wait, I recognized Old Boatman Zhou’s sweet pipe-ash on Pan’s counter!",
+          "zh": "上香謝恩——等等，櫃台那撮甜菸灰分明是周老伯的！"
+        }
+      },
+      {
+        "from": 10.5,
+        "to": 12.5,
+        "place": "the landing",
+        "does": "talk",
+        "with": [
+          "late_zhou_changgen"
+        ],
+        "says": {
+          "en": "You cannot fool an old washerwoman’s nose, Uncle Zhou! Take this bag of hot chestnuts for your boat to Shanghai!",
+          "zh": "周老伯可瞞不過洗衣婆的鼻子！這包熱栗子帶上船去上海吃！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Light holiday lunch with a full heart.",
+          "zh": "滿心歡喜吃午飯。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 17.5,
+        "place": "the street",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Stroll the fair lanes debt-free for the first time in two years.",
+          "zh": "兩年來頭一回無債一身輕地逛廟會。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Share Genbao’s roasted chestnuts at supper.",
+          "zh": "晚飯和根寶分吃糖炒栗子。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Take your oiled hat, Genbao.",
+          "zh": "根寶戴好油布笠。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "place": "a house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "No outdoor drying in rain; mend coats indoors.",
+          "zh": "雨天晾不得衣，屋裡縫補衣裳。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 13.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice porridge.",
+          "zh": "熱稀飯。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17.5,
+        "place": "a house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Stitch new cloth soles for Genbao’s running shoes.",
+          "zh": "給根寶納新布鞋底。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "Hot supper when Genbao comes home soaked.",
+          "zh": "給淋濕歸家的根寶端熱飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [
+          "late_xu_genbao"
+        ],
+        "says": {
+          "en": "My cheeky gray cat slipped out the lane gate chasing a sparrow up the north hill road!",
+          "zh": "那調皮灰貓追麻雀鑽出巷門往北山路跑了！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 11.5,
+        "place": "the lane behind the houses",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Calling \"Xiao-Hui!\" down every garden wall.",
+          "zh": "沿著園牆一路喊「小灰」！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "a house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick rice hoping he turns up before twilight.",
+          "zh": "扒口飯盼牠天黑前自己回來。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 17,
+        "place": "the street to the north",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk up the hill road toward the old stone bridge.",
+          "zh": "順北街往山坡石橋找貓。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the street to the north",
+        "does": "talk",
+        "with": [
+          "late_jin_xiaomei"
+        ],
+        "says": {
+          "en": "Bless you, Xiaomei! You and the manor caretaker rescued my gray rascal off the bridge — and cured your own ghost-fright into the bargain!",
+          "zh": "謝謝你小妹！多虧你和莊園老門房把小灰抱回來——順帶還治好了你的怕鬼病！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
   }
 ]

@@ -43,3 +43,16 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 - **What happens there:** Sailors stow sea stores, quartermasters weigh spices and salt pork, and families wave farewell to young crewmen joining the seventh Western Ocean fleet.
 - **Did it really exist?** Yes — Nanjing's Longjiang Treasure Shipyard (`龍江寶船廠`) built and outfitted Zheng He's treasure fleets between 1405 and 1431.
 - **Source:** **read** ([Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)).
+
+---
+
+## Late Qing, Canal Town (`late`, 1910 CE)
+
+### 1. The Abandoned Exam Ground (`空貢院`)
+- **City:** `late` (Canal Town, 1910 CE)
+- **What it is:** Rows of cramped brick examination cells (`號舍`) overgrown with spring grass behind a tall weathered stone archway, standing empty five years after the 1905 abolition of the imperial examinations and slated for conversion into a modern normal school and public library.
+- **Which story needs it:** `late-02` (*The Grass in the Exam Stalls*).
+- **Rough size:** One walled compound (~30 m × 24 m) with a front stone memorial arch, two rows of narrow roofless/half-tiled brick stalls (including Stall 14), and stacked demolition timber.
+- **What happens there:** Retired scholars sit remembering old exam years, modern teachers sketch library blueprints, and players search Stall 14 for a hidden 1898 cedar candidate plaque.
+- **Did it really exist?** Yes — provincial and county examination compounds across China stood idle or were repurposed into modern schools, libraries, and barracks immediately after the September 1905 abolition edict.
+- **Source:** **read** ([Britannica: Chinese Examination System](https://www.britannica.com/topic/Chinese-examination-system)).

@@ -195,3 +195,49 @@ Unlike pre-Song homes, Ming Nanjing rooms are furnished with **square tables, wo
 3. **No Spanish/Mexican silver dollars (`銀元`) yet:** Those arrive in late Ming via Manila in the late 16th century (**read**, [Britannica: Coinage of China](https://www.britannica.com/place/China/Coinage)); use weighed bulk silver taels (`兩`), copper cash, and `大明寶鈔`.
 4. **No *Peony Pavilion*, *Journey to the West*, or *Liaozhai*:** All three are written more than a century later! Stick to 1430-contemporary works like *Jiandeng Xinhua* (1378).
 5. **Do not make Nanjing the sole imperial court:** Remember Beijing became primary capital in 1421, giving 1430 Nanjing its distinctive bittersweet pride as the grand southern auxiliary capital (`留都`).
+
+---
+
+## Late Qing, Canal Town (`late`, 1910 CE — Xuantong Year 2, 宣統二年)
+
+### What People Worry About and Hope For
+Our Jiangnan canal town in 1910 — the second year of the child Emperor Xuantong (`宣統二年`) — lives between two centuries at once. Five years earlier, in September 1905, the Qing court abolished the 1,300-year imperial examination system (`廢科舉`), leaving the town's brick exam stalls overgrown with weeds while young teachers open modern schools teaching arithmetic, geography, and girls' classes (**read**, [Britannica: Chinese Examination System](https://www.britannica.com/topic/Chinese-examination-system)). In spring 1910, **Halley's Comet (`哈雷彗星` / `掃帚星`)** blazes across the pre-dawn sky (April 20 – May 20, 1910), sparking dread of war, flood, or dynastic ruin until newspapers and Chinese official notices post plain astronomical explanations on city gates (**read**, [The Gale Review / British Colonial Office 1910 Files](https://review.gale.com/2022/10/04/state-papers-online-colonial-asia-part-i/); [Science Museum](https://www.sciencemuseum.org.uk/objects-and-stories/halleys-comet-collisions-history)). Meanwhile, speculative **Shanghai rubber-share collapses (`橡皮風潮`)** send tremors through Jiangnan native banks (*qianzhuang*, `錢莊`) and shop-notes (**read**, [Cambridge Journal of Chinese History](https://www.cambridge.org/core/journals/journal-of-chinese-history/article/family-banking-firms-shanxi-piaohao-and-the-north-chinese-interior-18201930/ED79C0DFB404330BE262766A438BC47D)). Ordinary families hope their silver savings stay safe, their sons find steady wages on steam launches (`小火輪`) or in Shanghai workshops, and the dynasty holds together without another war.
+
+### What People Eat and Drink
+Townsfolk eat **three meals a day** (`6:00–8:00`, `11:30–13:00`, `17:30–19:00`), starting with beloved **dawn morning tea (`早茶`, 4:42–7:30)** at canal tea houses — steeped green or jasmine loose-leaf tea with steamed meat buns, crab-roe dumplings, and scallion-oil noodles (**usual**). By 1910, New World foods are everyday staples: street braziers sell hot **roasted sweet potatoes (`烤番薯`)**, elders smoke long bamboo **tobacco pipes (`旱菸`)**, and **peanuts, chillies, and maize** sit beside traditional Jiangnan white rice, eel noodles, salted duck, and Shaoxing yellow wine. Imported kerosene lamps (`煤油燈`), safety matches (`洋火`), and glass bottles sit right beside traditional clay soup pots.
+
+### What People Fear and Believe
+Temple incense and modern print rub shoulders on the same street. On the 14th of the 4th lunar month, thousands pack the temple lanes for Suzhou's joyful **Squeezing Past the Immortals (`軋神仙`)** fair, hoping to brush shoulders with the disguised Daoist immortal Lü Dongbin (`呂洞賓`) (**usual**). Bookshops sell Shanghai lithographs of Pu Songling's *Liaozhai Zhiyi* (`聊齋志異`, **read**, [ChinaKnowledge.de](http://www.chinaknowledge.de/Literature/Terms/chuanqi.html)) and Liu E's *The Travels of Lao Can* (`老殘遊記`, 1903–1907, **usual**) alongside modern atlases and *Shen Bao* newspapers (`讀報`). People fear comet-tail poison rumours, quack "anti-comet pills" (**read**, [Science Museum](https://www.sciencemuseum.org.uk/objects-and-stories/halleys-comet-collisions-history)), native-bank runs, and losing their foothold between old craft guilds and Shanghai's factories.
+
+### Who Has Power
+The county magistrate still sits at the yamen court, yet traditional yamen runners are giving way to uniformed **New Policies street policemen (`巡警`)** with brass buttons and whistles (`eras.js`: `guard: 0`, replaced by `policeman` and `watchman`). Real day-to-day sway rests with the local Chamber of Commerce, rice and silk merchants who issue credit notes (`錢票`), and the Shanghai newspapers arriving off the 9:00 steam launch.
+
+### How Families Live
+Multi-generational households live in whitewashed Jiangnan timber-and-brick houses lining the canals, furnished with wooden tables, chairs, clocks, and glass-framed studio portraits (`the photo shop`). Men still legally wear the **Manchu queue (`辮子`)** — though young students and Shanghai-trained craftsmen quietly coil or crop their hair beneath Western felt caps. Women run noodle kitchens, tea-house *pingtan* (`評彈`) tables, laundry lanes, and — for the first time — teach in public modern schools. Money is a busy tangle of milled **silver dragon-dollars (`銀元`)**, minted **ten-cash copper cents (`銅元`)**, old holed brass cash, and local shop-notes (`錢票`).
+
+### What a Stranger Must Not Do
+1. **Never yank or mock a man's braided queue (`辮子`) — nor shout in public if you spot a young man with cropped hair beneath his cap** — in 1910, hair is live political dynamite (**usual**).
+2. **Never shout "bankrupt!" or spread unverified Shanghai rumours inside a crowded tea house or rice shop** — a single panic shout can spark a destructive run on solvent local shopkeepers (**read**, [Cambridge JCH](https://www.cambridge.org/core/journals/journal-of-chinese-history/article/family-banking-firms-shanxi-piaohao-and-the-north-chinese-interior-18201930/ED79C0DFB404330BE262766A438BC47D)).
+3. **Never talk loudly or clink teacups during a quiet *pingtan* (`評彈`) pipa passage** — Jiangnan tea-house audiences treat storytelling rhythm as sacred (**usual**).
+4. **Never step across a photographer's tripod cord or wave a lantern during a glass-plate exposure** — imported Shanghai dry plates cost hard silver (**usual**).
+5. **Never buy "anti-comet pills" or "foreign cure-all" powders from unlicensed street peddlers** — 1910's comet panic brought out dozens of chalk-powder swindlers (**read**, [Science Museum](https://www.sciencemuseum.org.uk/objects-and-stories/halleys-comet-collisions-history)).
+
+### What Is on Everyone's Lips in 1910 CE
+- **Halley's Comet (`哈雷彗星`)** blazing in the April–May 1910 sky and the printed leaflets posted on gates explaining it returns every 75–76 years (**read**, [The Gale Review](https://review.gale.com/2022/10/04/state-papers-online-colonial-asia-part-i/); [Science Museum](https://www.sciencemuseum.org.uk/objects-and-stories/halleys-comet-collisions-history)).
+- The **Shanghai rubber-share crisis (`橡皮風潮`)** shutting down reckless *qianzhuang* native banks and rattling credit across Jiangnan (**read**, [Cambridge JCH](https://www.cambridge.org/core/journals/journal-of-chinese-history/article/family-banking-firms-shanxi-piaohao-and-the-north-chinese-interior-18201930/ED79C0DFB404330BE262766A438BC47D)).
+- What to build on the empty, weed-grown **Exam Ground (`貢院`)** five years after the 1905 abolition of imperial examinations (**read**, [Britannica](https://www.britannica.com/topic/Chinese-examination-system)).
+- The daily 9:00 **steam launch (`小火輪`)** whistling in from Shanghai with *Shen Bao* newspapers, dry photo plates, and kerosene lanterns.
+
+### Five Things That Exist Only in This Era
+1. **Daily canal steam launches (`小火輪`) and rickshaws (`東洋車`)** linking quiet Jiangnan canal towns directly to Shanghai's morning newspapers (`讀報`).
+2. **Portrait photography studios (`照相館`)** using mahogany tripod cameras and silver-nitrate glass dry plates — capturing even Halley's Comet in 1910 (**read**, [Science Museum](https://www.sciencemuseum.org.uk/objects-and-stories/halleys-comet-collisions-history)).
+3. **Weed-grown abandoned examination compounds (`空貢院`)** standing right beside brand-new modern normal schools five years after the 1905 abolition (**read**, [Britannica](https://www.britannica.com/topic/Chinese-examination-system)).
+4. **Uniformed Late Qing New Policies policemen (`巡警`)** patrolling streets lit by imported kerosene lamps (`煤油燈`), alongside Suzhou *pingtan* (`評彈`) tea-house storytelling.
+5. **Milled silver dragon-dollars (`銀元`) and ten-cash copper cents (`銅元`)** trading beside local native-bank notes (`錢票`), tobacco pipes, and roasted sweet potatoes.
+
+### Five Mistakes to Avoid
+1. **Do NOT make the Republic of China already exist:** 1910 is **Xuantong Year 2** — the Xinhai Revolution is still a year away (October 1911); the Qing emperor still reigns and queues are still law (**read**, [The Gale Review](https://review.gale.com/2022/10/04/state-papers-online-colonial-asia-part-i/)).
+2. **No imperial examinations still running:** They were abolished in **1905**; the exam stalls stand silent and empty (**read**, [Britannica](https://www.britannica.com/topic/Chinese-examination-system)).
+3. **No radios, motorcars, or electric streetlights in a small Jiangnan canal town:** News arrives by steam-launch newspapers (`讀報`), travel is by boat, rickshaw, or foot, and nights are lit by kerosene and oil lamps.
+4. **No traditional yamen `guard` patrols:** `eras.js` disables `guard` (`guard: 0`) in 1910 — use `policeman` (`巡警`) and `watchman`.
+5. **Do not make Midnight Manor dominate 1910:** Keep Midnight Manor strictly confined to one single, lighthearted optional side story (`late-05`).

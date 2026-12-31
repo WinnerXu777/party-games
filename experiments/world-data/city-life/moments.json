@@ -1412,5 +1412,327 @@
     "if_player_steps_in": "Test three teapots by sound and glaze spot; picking the clearest bell-ring earns Lin Qing’s respect and a fair silver valuation.",
     "sure": "read",
     "source": "https://www.britannica.com/art/pottery/Ming-dynasty-1368-1644"
+  },
+  {
+    "id": "late_moment_01",
+    "era": "late",
+    "title": "Nine O’Clock Steam Whistle",
+    "zh": "九點小火輪汽笛",
+    "place": "the landing",
+    "hours": [
+      9,
+      10.5
+    ],
+    "who": [
+      "late_zhou_changgen",
+      "late_shen_qiaoyun",
+      "late_xu_genbao"
+    ],
+    "what_happens": "A sharp white plume of steam rises beyond the stone arch as the daily Shanghai steam launch (小火輪) whistles into the landing. Shen Qiaoyun waves to her stoker son while Xu Genbao rings his rickshaw bell for disembarking passengers and bundles of Shen Bao newspapers.",
+    "lines": [
+      {
+        "speaker": "late_shen_qiaoyun",
+        "en": "There he is by the coal box — safe and black-faced as ever!",
+        "zh": "他在煤箱邊揮手呢——照舊黑著一張臉平平安安！"
+      },
+      {
+        "speaker": "late_zhou_changgen",
+        "en": "Used to take three days by oar to reach Shanghai; now that iron kettle gets you there before supper.",
+        "zh": "從前搖船去上海要三日；現今這鐵茶壺晚飯前就拉到了。"
+      },
+      {
+        "speaker": "late_xu_genbao",
+        "en": "Rickshaw! Eight copper cents to Canal Street — fresh Shanghai papers right behind me!",
+        "zh": "洋車！八枚銅元到運河街——新鮮《申報》就在後頭！"
+      }
+    ],
+    "if_player_steps_in": "Help toss the damp newspaper bundle ashore to catch the morning headlines first, or ride Genbao’s rickshaw down Canal Street.",
+    "sure": "usual",
+    "source": "1910 Jiangnan canal steam launches (小火輪) connecting market towns with Suzhou and Shanghai."
+  },
+  {
+    "id": "late_moment_02",
+    "era": "late",
+    "title": "Reading Shen Bao Aloud at Ten",
+    "zh": "茶樓十點讀報",
+    "place": "the tea house",
+    "hours": [
+      10,
+      12
+    ],
+    "who": [
+      "late_fei_jinfeng",
+      "late_gu_shuren",
+      "late_qian_afu"
+    ],
+    "what_happens": "At ten o’clock sharp, pingtan storyteller Fei Jinfeng unfolds the crisp Shanghai newspaper beside her pipa and reads both national and financial news aloud for crowded canal benches, while Old Teacher Gu listens for school notices and Qian Afu tracks Shanghai bank failures.",
+    "lines": [
+      {
+        "speaker": "late_fei_jinfeng",
+        "en": "Listen clear, gentlemen: three Shanghai native banks shut over foreign rubber shares — none in our prefecture!",
+        "zh": "諸位聽真切：上海三家錢莊因投機橡皮股倒閉——咱本府一家也沒事！"
+      },
+      {
+        "speaker": "late_qian_afu",
+        "en": "Thank you for reading every word straight, Miss Fei — half the alley only hears the word \"bankrupt\" and runs!",
+        "zh": "多謝費姑娘照實念清——半條巷只聽見「倒閉」兩字便亂跑！"
+      },
+      {
+        "speaker": "late_gu_shuren",
+        "en": "Now read the education corner — what did the county decide on the old exam archway?",
+        "zh": "再念念學堂那欄——縣裡對舊貢院牌坊怎樣定奪？"
+      }
+    ],
+    "if_player_steps_in": "Ask Fei Jinfeng to read the back astronomy notice about Halley’s Comet, seeding late-03.",
+    "sure": "read",
+    "source": "https://www.cambridge.org/core/journals/journal-of-chinese-history/article/family-banking-firms-shanxi-piaohao-and-the-north-chinese-interior-18201930/ED79C0DFB404330BE262766A438BC47D"
+  },
+  {
+    "id": "late_moment_03",
+    "era": "late",
+    "title": "Broom-Star Panic at the Noodle Pot",
+    "zh": "麵攤議彗星",
+    "place": "the noodle kitchen",
+    "hours": [
+      6,
+      7.5
+    ],
+    "who": [
+      "late_shen_qiaoyun",
+      "late_lu_guisheng"
+    ],
+    "what_happens": "Steam curls from Shen Qiaoyun’s noodle cauldron as she nervously points toward the pale eastern sky where May 1910’s Halley’s Comet faded minutes earlier. Photographer Lu Guisheng laughs gently over his bowl and promises to show her a glass-plate photograph of the star.",
+    "lines": [
+      {
+        "speaker": "late_shen_qiaoyun",
+        "en": "They say Earth passes straight through the broom-star’s poisonous tail next week — I stuffed rags in my keyhole already!",
+        "zh": "街上傳下禮拜地氣要穿過掃帚星毒尾——我連鎖眼都塞上破布了！"
+      },
+      {
+        "speaker": "late_lu_guisheng",
+        "en": "Pull those rags out, Auntie Shen! Give me one clear dawn on the watchtower and I will hand you its plain photograph.",
+        "zh": "快把破布拔了吧沈大嫂！給我一個晴朗拂曉上更樓，我把它的明白相片交您手裡。"
+      }
+    ],
+    "if_player_steps_in": "Offer to help Lu Guisheng carry his heavy wooden tripod and dark-cloth up to the watchtower, launching late-03.",
+    "sure": "read",
+    "source": "https://www.sciencemuseum.org.uk/objects-and-stories/halleys-comet-collisions-history"
+  },
+  {
+    "id": "late_moment_04",
+    "era": "late",
+    "title": "Weeds in the 1905 Exam Archway",
+    "zh": "空貢院前舊師徒",
+    "place": "the school",
+    "hours": [
+      15.5,
+      17.5
+    ],
+    "who": [
+      "late_gu_shuren",
+      "late_ye_yulan"
+    ],
+    "what_happens": "Outside the new modern school, elderly tutor Gu Shuren stops beside his former pupil Ye Yulan to inspect chalk sketches showing the old 1905-abolished examination archway repurposed as the entrance to a public town library.",
+    "lines": [
+      {
+        "speaker": "late_gu_shuren",
+        "en": "Five years since the examinations ended, and I thought every brick of the old compound would be carted away for roads.",
+        "zh": "廢科舉五年了，我原以為舊試舍的磚石全要拆去鋪路。"
+      },
+      {
+        "speaker": "late_ye_yulan",
+        "en": "Never while I teach here, Teacher Gu — the stalls come down for bright windows, but the stone archway stays to welcome every reader.",
+        "zh": "有我在便不會，顧先生——窄號舍改亮堂書室，舊石坊原樣留著迎天下讀書人。"
+      }
+    ],
+    "if_player_steps_in": "Volunteer to help Old Teacher Gu search Stall 14 before the masons start tomorrow, opening late-02.",
+    "sure": "read",
+    "source": "https://www.britannica.com/topic/Chinese-examination-system"
+  },
+  {
+    "id": "late_moment_05",
+    "era": "late",
+    "title": "Tobacco Ash by the Brass Medicine-Bell",
+    "zh": "虎撐旁一撮菸灰",
+    "place": "the medicine shop",
+    "hours": [
+      13,
+      15
+    ],
+    "who": [
+      "late_pan_deming",
+      "late_xu_amei"
+    ],
+    "what_happens": "Apothecary Pan Deming waves off Widow Xu Amei’s handful of copper cents and points to the neat ink mark beside her name in his ledger, while Xu Amei sniffs a tiny speck of sweet pipe-ash resting beside his brass tiger-bell.",
+    "lines": [
+      {
+        "speaker": "late_pan_deming",
+        "en": "Your winter cough bill is paid in full, Sister Xu — some passing gentleman settled three widows’ accounts in silver dollars!",
+        "zh": "許大嫂，你一冬藥帳已全清——有位過客拿大洋替三家寡婦全結了！"
+      },
+      {
+        "speaker": "late_xu_amei",
+        "en": "Wait a moment, Master Pan... only one stubborn old salt-boatman in this town smokes sweet leaf that smells like that!",
+        "zh": "慢著潘先生……全鎮只有一位嘴硬老鹽船頭抽這種帶甜香的旱菸！"
+      }
+    ],
+    "if_player_steps_in": "Follow the trail of sweet tobacco scent down toward the steam-launch landing before Old Boatman Zhou boards (late-01).",
+    "sure": "usual",
+    "source": "Suzhou 4/14 Squeezing Past the Immortals (軋神仙) anonymous charity folklore."
+  },
+  {
+    "id": "late_moment_06",
+    "era": "late",
+    "title": "The Salt-Boiler’s Tune on Silk Strings",
+    "zh": "評彈老調煮海歌",
+    "place": "the tea house",
+    "hours": [
+      13,
+      15.5
+    ],
+    "who": [
+      "late_fei_jinfeng",
+      "late_zhou_changgen"
+    ],
+    "what_happens": "During the afternoon pingtan session, Fei Jinfeng strikes a haunting minor cadence on her pipa — an eight-hundred-year-old coastal salt-boiler’s lament — making retired salt-boatman Zhou Changgen tap his pipe stem silently on the table edge.",
+    "lines": [
+      {
+        "speaker": "late_fei_jinfeng",
+        "en": "Before today’s chapter begins, a short opening air passed down from Song river folk: scraping salt-frost in the winter tide...",
+        "zh": "開書前先唱一支宋代船家傳下來的開篇小調：冬風刮鹽霜……"
+      },
+      {
+        "speaker": "late_zhou_changgen",
+        "en": "Keep that tune alive after I leave for Shanghai, Miss Fei — no gramophone horn sings it like live silk strings.",
+        "zh": "費姑娘，我去了上海，你可得把這老調留住——洋留聲機唱不出活絲弦的味兒。"
+      }
+    ],
+    "if_player_steps_in": "Clap at the turn of the verse and ask Miss Fei where her grandmother learned the tune (linking straight back to song-05!).",
+    "sure": "usual",
+    "source": "Suzhou pingtan opening ballads (開篇) preserving older Song-era southern melodies."
+  },
+  {
+    "id": "late_moment_07",
+    "era": "late",
+    "title": "The Liaozhai Bet at the Bookshop",
+    "zh": "書鋪聊齋賭約",
+    "place": "the books shop",
+    "hours": [
+      15.5,
+      17.5
+    ],
+    "who": [
+      "late_jin_xiaomei",
+      "late_xu_genbao"
+    ],
+    "what_happens": "Bookshop clerk Jin Xiaomei clutches a new Shanghai lithograph of Pu Songling’s Liaozhai Zhiyi while rickshaw puller Xu Genbao laughs at her dusk dare to peek past the hillside garden gate up the north road.",
+    "lines": [
+      {
+        "speaker": "late_jin_xiaomei",
+        "en": "Laugh all you want, Genbao — my classmates swore they saw a blue fox-lantern bobbing behind the hillside wall last twilight!",
+        "zh": "根寶儘管笑——同學發誓昨兒黃昏看見山坡牆後飄著藍狐燈！"
+      },
+      {
+        "speaker": "late_xu_genbao",
+        "en": "If Pu Songling’s foxes live anywhere near this canal, they’re probably chasing my mother’s runaway gray cat!",
+        "zh": "蒲松齡的狐仙若真住這運河邊，多半是在追我娘跑丟的那隻灰貓！"
+      }
+    ],
+    "if_player_steps_in": "Offer to escort Jin Xiaomei up the north hill road at twilight with a calm head, launching late-05.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Terms/chuanqi.html"
+  },
+  {
+    "id": "late_moment_08",
+    "era": "late",
+    "title": "Ringing the Silver Dragon-Dollar",
+    "zh": "彈銀辨大洋",
+    "place": "the rice shop",
+    "hours": [
+      15.5,
+      17.5
+    ],
+    "who": [
+      "late_qian_afu",
+      "late_pan_deming"
+    ],
+    "what_happens": "Qian Afu balances a minted Qing silver dragon-dollar on his thumbnail and flicks it so a crisp silver chime rings across the grain counter, reassuring Apothecary Pan Deming that real silver backs his local shop-notes.",
+    "lines": [
+      {
+        "speaker": "late_qian_afu",
+        "en": "Hear that clean ring, Brother Pan? Real silver dragon-dollar, not hollow rubber-share paper!",
+        "zh": "潘老弟聽這清脆聲兒？實打實的龍洋，不是空頭橡皮股票！"
+      },
+      {
+        "speaker": "late_pan_deming",
+        "en": "Good — as long as your Suzhou tow beats the fog tomorrow, half this street sleeps soundly.",
+        "zh": "好——只要明天蘇州拖輪穿過大霧進港，半條街都能睡安穩覺。"
+      }
+    ],
+    "if_player_steps_in": "Test a silver dragon-dollar beside a worn ten-cash copper cent; Qian Afu teaches you how 1910 Jiangnan traders spot lead-filled counterfeit dollars by sound.",
+    "sure": "read",
+    "source": "https://www.cambridge.org/core/journals/journal-of-chinese-history/article/family-banking-firms-shanxi-piaohao-and-the-north-chinese-interior-18201930/ED79C0DFB404330BE262766A438BC47D"
+  },
+  {
+    "id": "late_moment_09",
+    "era": "late",
+    "title": "Exposure on the Watchtower Roof",
+    "zh": "更樓拍彗星",
+    "place": "the watchtower",
+    "hours": [
+      19.5,
+      21.5
+    ],
+    "who": [
+      "late_lu_guisheng",
+      "late_wu_xunjing"
+    ],
+    "what_happens": "On the quiet wooden deck of the watchtower after dusk, Lu Guisheng lifts the brass lens cap off his mahogany box camera while Officer Wu shields his kerosene lantern under his dark police cape.",
+    "lines": [
+      {
+        "speaker": "late_lu_guisheng",
+        "en": "Don’t shift a boot-heel, Officer Wu — even a single board creak blurs the comet’s tail on glass!",
+        "zh": "吳巡警千萬別挪腳——木板一晃，底片上的彗尾就虛了！"
+      },
+      {
+        "speaker": "late_wu_xunjing",
+        "en": "Strange year, 1910: policemen in brass buttons standing still so a wooden box can trap a star!",
+        "zh": "宣統二年真是稀奇：穿銅扣的巡警屏住氣，看木頭箱子捉天上的星！"
+      }
+    ],
+    "if_player_steps_in": "Count off the steady seconds aloud on Ye Yulan’s borrowed pocket watch to help Lu Guisheng time the lens cap cleanly.",
+    "sure": "read",
+    "source": "https://www.sciencemuseum.org.uk/objects-and-stories/halleys-comet-collisions-history"
+  },
+  {
+    "id": "late_moment_10",
+    "era": "late",
+    "title": "Morning Tea Before the Fog Lifts",
+    "zh": "早茶煙火氣",
+    "place": "the tea house",
+    "hours": [
+      5.5,
+      7
+    ],
+    "who": [
+      "late_pan_deming",
+      "late_zhou_changgen"
+    ],
+    "what_happens": "At half past five, while canal mist still curls beneath the stone bridge, Apothecary Pan and retired salt-boatman Zhou Changgen share steaming cups of green tea and fresh meat buns at the window bench of the canal tea house.",
+    "lines": [
+      {
+        "speaker": "late_zhou_changgen",
+        "en": "In Shanghai, my grandson says they drink black coffee out of foreign white cups — I’ll stick to green leaf and canal mist.",
+        "zh": "孫子說上海時興白瓷杯喝洋咖啡——老頭還是認這口綠茶配河霧。"
+      },
+      {
+        "speaker": "late_pan_deming",
+        "en": "Come back next spring for Squeezing Past the Immortals, Old Zhou — this window bench stays yours.",
+        "zh": "明年四月十四再搭火輪回來軋神仙，周老哥——這臨河窗座永遠給你留著。"
+      }
+    ],
+    "if_player_steps_in": "Pull up a stool for early morning tea (早茶); both elders share warm local gossip pointing toward all five 1910 side stories.",
+    "sure": "usual",
+    "source": "Jiangnan dawn morning-tea (早茶) social ritual in 1910 canal towns."
   }
 ]
