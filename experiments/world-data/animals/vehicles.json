@@ -1,0 +1,2794 @@
+[
+  {
+    "era": "shang",
+    "thing": "chariot",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Two-horse single-pole spoked war and royal hunting chariot; introduced to Late Shang Anyang ~1200 BCE."
+  },
+  {
+    "era": "shang",
+    "thing": "chariot4",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Late Shang Yinxu chariots were standardly two-horse; four-horse teams with sunshade umbrellas developed in Zhou and peaked in Qin."
+  },
+  {
+    "era": "shang",
+    "thing": "carriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Double-shaft one-horse light carriages had not yet evolved from single-pole chariots."
+  },
+  {
+    "era": "shang",
+    "thing": "cart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Shang horses wore throat-and-girth chariot yokes unsuited to heavy double-shaft freight carts; oxen pulled heavy freight."
+  },
+  {
+    "era": "shang",
+    "thing": "oxcart",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "carter",
+      "farmer",
+      "builder"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Heavy wooden freight carts pulled by yoked oxen carried grain, bronze ore, and timber at Anyang."
+  },
+  {
+    "era": "shang",
+    "thing": "oxcarriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Did not exist in Shang; nobles rode open horse chariots."
+  },
+  {
+    "era": "shang",
+    "thing": "plough",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Our rides.js plough is the Tang curved-shaft (quyuan) iron plough; Shang farmers tilled with foot-spades (leisi) and stone/wood tools, not curved-beam ploughs."
+  },
+  {
+    "era": "shang",
+    "thing": "millstone",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Stone animal-turned roller mills (shinian) did not exist in Shang; grain was pounded in mortars or rubbed on saddle querns."
+  },
+  {
+    "era": "shang",
+    "thing": "millbeam",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "No animal-turned roller mill in Shang Anyang."
+  },
+  {
+    "era": "shang",
+    "thing": "coveredcart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "The blue-cloth arched-hood northern covered cart (Peking cart) is a Ming-Qing type, absent in Shang."
+  },
+  {
+    "era": "shang",
+    "thing": "bridle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Bronze cheekpieces, bits, and leather headstalls are abundantly excavated from Shang Yinxu chariot pits."
+  },
+  {
+    "era": "shang",
+    "thing": "halter",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "cow",
+      "goat"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "priest"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Simple rope/leather head halter for leading oxen, cows, and goats in Anyang."
+  },
+  {
+    "era": "shang",
+    "thing": "yoke",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "ox"
+    ],
+    "who_uses": [
+      "warrior",
+      "carter",
+      "farmer"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Curved wooden neck yokes harnessed both two-horse Shang chariots and ox freight carts."
+  },
+  {
+    "era": "shang",
+    "thing": "harness",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Breast-strap trace harness did not exist in Shang; chariot horses pulled from throat-and-girth neck yokes."
+  },
+  {
+    "era": "shang",
+    "thing": "cloth",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Saddlecloths for riding animals were not used in Shang Anyang (horses pulled chariots, donkeys/camels absent)."
+  },
+  {
+    "era": "shang",
+    "thing": "pad",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "No riding pads in chariot-era Shang Anyang."
+  },
+  {
+    "era": "shang",
+    "thing": "saddle",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Wooden-tree riding saddles with stirrups (our horse.py saddle mesh) did not exist in Shang."
+  },
+  {
+    "era": "shang",
+    "thing": "stirrups",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Anachronistic by 1,500 years; Shang horses pulled chariots only."
+  },
+  {
+    "era": "shang",
+    "thing": "pack",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Camel pack frames did not exist in Shang Anyang (no camels)."
+  },
+  {
+    "era": "shang",
+    "thing": "baskets",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Donkey pannier baskets did not exist in Shang Anyang (no donkeys)."
+  },
+  {
+    "era": "shang",
+    "thing": "sacks",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Donkey pack sacks did not exist in Shang Anyang (no donkeys)."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "chariot",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Apogee of Chinese chariot warfare; Wu and Yue used two-horse chariots on dry approaches alongside river fleets."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "chariot4",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Four-horse aristocratic chariots (si-ma) existed in Zhou/Spring and Autumn states, though rare on wet Wu-Yue roads."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "carriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Not yet invented in 500 BCE; single-pole chariots were the passenger vehicle."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "cart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Breast-strap horse harness arose in the Warring States (481-221 BCE); 500 BCE Wu-Yue moved freight by boat and oxcart."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "oxcart",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "carter",
+      "farmer",
+      "builder"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Used on dry roads and outside city gates of Wu-Yue alongside riverboats."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "oxcarriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Did not exist in Spring and Autumn; aristocrats rode chariots or boats."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "plough",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Pre-dates the curved-shaft iron plough by over a millennium; Wu-Yue used early straight-beam or spade tillage."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "millstone",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Animal-turned circular stone roller-mill tables had not yet developed in 500 BCE."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "millbeam",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "No animal-turned roller mill in 500 BCE Wu-Yue."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "coveredcart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Anachronistic by two millennia; absent in Spring and Autumn."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "bridle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Standard bronze-bitted bridle for Wu-Yue chariot teams."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "halter",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "water buffalo",
+      "cow",
+      "goat"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "priest"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Rope halter or nose-ring lead for oxen, cows, goats, and early wetland buffaloes."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "yoke",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "ox",
+      "water buffalo"
+    ],
+    "who_uses": [
+      "warrior",
+      "carter",
+      "farmer"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Used on Wu-Yue horse chariots and ox carts, plus early buffalo/ox draught work."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "harness",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Breast-strap harness developed in the Warring States period (481-221 BCE), after 500 BCE."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "cloth",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Riding blankets were used by steppe nomads, not in 500 BCE chariot-and-boat Wu-Yue."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "pad",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Earliest leather riding pad is from Turpan Xinjiang (727-396 BCE), not humid Wu-Yue in 500 BCE."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "saddle",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Absent in 500 BCE Wu-Yue; even steppe riders only had soft treeless cushions."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "stirrups",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Did not exist anywhere in 500 BCE China."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "pack",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "No camels in 500 BCE Wu-Yue."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "baskets",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "No donkeys in 500 BCE Wu-Yue; produce moved by boat and shoulder pole."
+  },
+  {
+    "era": "chunqiu",
+    "thing": "sacks",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "No donkeys in 500 BCE Wu-Yue."
+  },
+  {
+    "era": "qin",
+    "thing": "chariot",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Still used by Qin officers and patrol units alongside the larger four-horse command chariot."
+  },
+  {
+    "era": "qin",
+    "thing": "chariot4",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard",
+      "clerk"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Signature Qin imperial and commander chariot with 30-spoke wheels, umbrella, two yoked inner horses and two trace-harnessed outer horses (Terracotta Army)."
+  },
+  {
+    "era": "qin",
+    "thing": "carriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Double-shaft one-horse carriages developed during the Qin-Han transition and became predominant only in Han."
+  },
+  {
+    "era": "qin",
+    "thing": "cart",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "convict",
+      "builder"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Double-shaft horse supply carts with breast-strap harnesses supported Qin road logistics in Guanzhong."
+  },
+  {
+    "era": "qin",
+    "thing": "oxcart",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "carter",
+      "farmer",
+      "convict",
+      "builder"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Workhorse freight cart for Qin grain taxes, stone, and rammed-earth building supplies."
+  },
+  {
+    "era": "qin",
+    "thing": "oxcarriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Did not exist in Qin; officials and nobles used horse chariots."
+  },
+  {
+    "era": "qin",
+    "thing": "plough",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Qin used early iron straight-beam ploughs, not the short curved-shaft quyuan plough."
+  },
+  {
+    "era": "qin",
+    "thing": "millstone",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Rotary stone mills were just emerging in late Warring States/Qin; heavy circular animal roller-mill beds spread from Han onward."
+  },
+  {
+    "era": "qin",
+    "thing": "millbeam",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Animal-turned edge-runner roller mills had not yet spread in Qin."
+  },
+  {
+    "era": "qin",
+    "thing": "coveredcart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Absent in Qin; officials rode open or umbrella-shaded chariots."
+  },
+  {
+    "era": "qin",
+    "thing": "bridle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard",
+      "carter",
+      "clerk"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Used on all Qin chariot horses, cavalry mounts, and shaft-cart horses."
+  },
+  {
+    "era": "qin",
+    "thing": "halter",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "cow",
+      "goat",
+      "donkey",
+      "camel"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "convict"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Standard head halter for leading draught oxen, cows, goats, and rare frontier donkeys/camels."
+  },
+  {
+    "era": "qin",
+    "thing": "yoke",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "ox"
+    ],
+    "who_uses": [
+      "warrior",
+      "carter",
+      "farmer",
+      "convict"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Inner chariot horses wore wooden neck yokes; oxen wore yokes for carts and straight-beam ploughs."
+  },
+  {
+    "era": "qin",
+    "thing": "harness",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "carter",
+      "convict"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Breast-strap trace harness used on outer horses of Qin four-horse chariots and shafted supply carts."
+  },
+  {
+    "era": "qin",
+    "thing": "cloth",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "camel",
+      "donkey"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard",
+      "carter"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Woven or felt cloth placed under Qin cavalry riding pads and rare frontier pack animals."
+  },
+  {
+    "era": "qin",
+    "thing": "pad",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "warrior",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Stuffed leather/felt riding pad (no wooden tree, no stirrups) worn by Qin Terracotta Army cavalry horses (~210 BCE)."
+  },
+  {
+    "era": "qin",
+    "thing": "saddle",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Qin cavalry used treeless padded cushions (\"pad\") with NO stirrups; our wooden-tree stirruped \"saddle\" is anachronistic for Qin."
+  },
+  {
+    "era": "qin",
+    "thing": "stirrups",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Completely absent in Qin Terracotta Army cavalry (~210 BCE)."
+  },
+  {
+    "era": "qin",
+    "thing": "pack",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Although isolated frontier camels were known, organized commercial camel pack trains did not enter Qin Xianyang markets."
+  },
+  {
+    "era": "qin",
+    "thing": "baskets",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Donkeys were too rare in Qin Guanzhong for standard town pannier-basket delivery."
+  },
+  {
+    "era": "qin",
+    "thing": "sacks",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Donkeys were too scarce in Qin Guanzhong for routine grain-sack pack work."
+  },
+  {
+    "era": "han",
+    "thing": "chariot",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "guard",
+      "official"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Largely superseded in combat by cavalry and in daily travel by one-horse carriages; retained mainly for ceremony and frontier wagons."
+  },
+  {
+    "era": "han",
+    "thing": "chariot4",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Reserved for highest imperial and princely processions; ordinary Luoyang officials rode one-horse carriages."
+  },
+  {
+    "era": "han",
+    "thing": "carriage",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "scholar",
+      "lady",
+      "merchant"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Predominant Eastern Han passenger vehicle (yaoche / ziche): one horse between rising double shafts with an umbrella canopy, ubiquitous in Luoyang reliefs."
+  },
+  {
+    "era": "han",
+    "thing": "cart",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant",
+      "grain_seller"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Standard northern freight cart pulled by one horse in a breast-strap harness around Luoyang."
+  },
+  {
+    "era": "han",
+    "thing": "oxcart",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "carter",
+      "farmer",
+      "grain_seller",
+      "builder"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Ubiquitous heavy goods cart entering Luoyang gates loaded with grain sacks and timber."
+  },
+  {
+    "era": "han",
+    "thing": "oxcarriage",
+    "fits": "rare",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "official",
+      "lady"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Began appearing in late Eastern Han during horse shortages before becoming a prestige fashion in Wei-Jin."
+  },
+  {
+    "era": "han",
+    "thing": "plough",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Science_and_technology_of_the_Han_dynasty",
+    "note": "Han farms used heavy long straight-beam iron moldboard ploughs pulled by 1-2 oxen, NOT the later curved-beam plough."
+  },
+  {
+    "era": "han",
+    "thing": "millstone",
+    "fits": "rare",
+    "pulled_by": [],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Science_and_technology_of_the_Han_dynasty",
+    "note": "Stationary stone bed paired with millbeam; Han farmyard tomb models show early rotary gristmills, though the large circular edge-runner roller table became commoner after Han."
+  },
+  {
+    "era": "han",
+    "thing": "millbeam",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey",
+      "ox"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Science_and_technology_of_the_Han_dynasty",
+    "note": "Revolving stone roller and wooden beam paired with millstone; early animal-driven mills appear in Han farmyard records around Luoyang."
+  },
+  {
+    "era": "han",
+    "thing": "coveredcart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Han had umbrella-topped light carriages and covered baggage wagons, not the Ming-Qing blue Peking cart."
+  },
+  {
+    "era": "han",
+    "thing": "bridle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "carter",
+      "merchant",
+      "trader"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Universal horse headstall, iron/bronze bit, and reins for carriages, carts, and riding."
+  },
+  {
+    "era": "han",
+    "thing": "halter",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "cow",
+      "donkey",
+      "camel",
+      "goat"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "peddler",
+      "trader"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Universal rope or leather halter for oxen, donkeys, camels, cows, and goats."
+  },
+  {
+    "era": "han",
+    "thing": "yoke",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "ox"
+    ],
+    "who_uses": [
+      "official",
+      "carter",
+      "farmer"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Science_and_technology_of_the_Han_dynasty",
+    "note": "Used on Han one-horse rising-shaft carriages, oxcarts, and 1-2 ox straight-beam ploughs."
+  },
+  {
+    "era": "han",
+    "thing": "harness",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant",
+      "grain_seller"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Well documented in Han reliefs (e.g., 147 CE) enabling one horse between double shafts to haul heavy loads without choking."
+  },
+  {
+    "era": "han",
+    "thing": "cloth",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "donkey",
+      "camel"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "peddler",
+      "trader"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Blanket/saddlecloth worn under Han riding pads and pack frames on horses, donkeys, and camels."
+  },
+  {
+    "era": "han",
+    "thing": "pad",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "donkey",
+      "camel"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "trader",
+      "peddler"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Cushioned riding pad without stirrups used by Han riders on horses, donkeys, and frontier camels."
+  },
+  {
+    "era": "han",
+    "thing": "saddle",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Early framed saddles were emerging by late Han, but our \"saddle\" asset includes paired stirrups, which did not yet exist in Han."
+  },
+  {
+    "era": "han",
+    "thing": "stirrups",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Sources debated 1981 Wenwu claims on two Eastern Han plaques, but Yang Hong (1984) showed they were ornaments on unsaddled horses; first mounting stirrup is Western Jin (302 CE)."
+  },
+  {
+    "era": "han",
+    "thing": "pack",
+    "fits": "rare",
+    "pulled_by": [
+      "camel"
+    ],
+    "who_uses": [
+      "trader",
+      "merchant"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Double-bale camel packs arrived occasionally in Luoyang with Silk Road caravans, though camels worked mainly on NW frontier relays."
+  },
+  {
+    "era": "han",
+    "thing": "baskets",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "peddler",
+      "farmer",
+      "greens"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Twin woven straw pannier baskets slung over a wooden pack frame on donkeys bringing vegetables and fruit into Luoyang."
+  },
+  {
+    "era": "han",
+    "thing": "sacks",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller",
+      "carter"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Twin hemp grain or salt sacks slung across a donkey's wooden saddle frame entering Luoyang."
+  },
+  {
+    "era": "six",
+    "thing": "chariot",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Pre-Qin single-pole war chariots had disappeared from living use by Six Dynasties Jiankang."
+  },
+  {
+    "era": "six",
+    "thing": "chariot4",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Replaced by aristocratic ox carriages and saddled horses in Six Dynasties Jiankang."
+  },
+  {
+    "era": "six",
+    "thing": "carriage",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "scholar"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Still seen occasionally in early Six Dynasties, but Jiankang elites overwhelmingly preferred covered ox carriages."
+  },
+  {
+    "era": "six",
+    "thing": "cart",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Usable on main avenues of Jiankang, though canals and oxcarts handled most heavy cargo."
+  },
+  {
+    "era": "six",
+    "thing": "oxcart",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "water buffalo"
+    ],
+    "who_uses": [
+      "carter",
+      "farmer",
+      "builder"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Pulled heavy stone, timber, and grain sacks on Jiankang's dry roads and quay approaches."
+  },
+  {
+    "era": "six",
+    "thing": "oxcarriage",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "official",
+      "lady",
+      "scholar",
+      "servant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Signature aristocratic carriage of Six Dynasties Jiankang: bowed roof, lacquer frame, lattice windows, rear entry, prized by Wang and Xie nobles for smooth, unhurried travel."
+  },
+  {
+    "era": "six",
+    "thing": "plough",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Six Dynasties still used straight-beam ploughs; the short curved-shaft plough had not yet appeared."
+  },
+  {
+    "era": "six",
+    "thing": "millstone",
+    "fits": "rare",
+    "pulled_by": [],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Stationary bed paired with millbeam; less common in rice-pounding southern Jiankang than in northern wheat regions."
+  },
+  {
+    "era": "six",
+    "thing": "millbeam",
+    "fits": "rare",
+    "pulled_by": [
+      "ox",
+      "donkey"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Revolving roller beam used on occasional northern-style estates in Jiankang; foot/water trip-hammers hulled most southern rice."
+  },
+  {
+    "era": "six",
+    "thing": "coveredcart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Six Dynasties Jiankang used bowed-roof aristocratic ox carriages, not blue-cloth horse Peking carts."
+  },
+  {
+    "era": "six",
+    "thing": "bridle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "scholar",
+      "carter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Standard iron-bitted bridle for saddled horses and carriage/cart horses in Jiankang."
+  },
+  {
+    "era": "six",
+    "thing": "halter",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "water buffalo",
+      "cow",
+      "donkey",
+      "goat"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "servant",
+      "child"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Used to lead carriage oxen, paddy water buffaloes, cows, goats, and rare donkeys in Jiankang."
+  },
+  {
+    "era": "six",
+    "thing": "yoke",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "water buffalo",
+      "horse"
+    ],
+    "who_uses": [
+      "servant",
+      "carter",
+      "farmer",
+      "official"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Essential for Jiankang ox carriages, oxcarts, and water-buffalo paddy tillage (fading out on horses)."
+  },
+  {
+    "era": "six",
+    "thing": "harness",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Breast-strap harness standard for horse carts; rigid padded horse collar first appears in Northern Wei murals (477-499 CE)."
+  },
+  {
+    "era": "six",
+    "thing": "cloth",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "donkey"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "scholar",
+      "peddler"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Woven saddlecloth worn beneath wooden-tree horse saddles and donkey pads in Jiankang."
+  },
+  {
+    "era": "six",
+    "thing": "pad",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "scholar",
+      "peddler"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Horses in 450 CE Jiankang had upgraded to wooden-tree saddles with stirrups; simple pads remained for rare donkeys."
+  },
+  {
+    "era": "six",
+    "thing": "saddle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "scholar"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Solid wooden-tree saddles with high pommel/cantle and paired stirrups were well established by 450 CE Jiankang (322 CE Nanjing tomb)."
+  },
+  {
+    "era": "six",
+    "thing": "stirrups",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "scholar"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Paired riding stirrups were invented in Jin China (earliest reliable double stirrup from a 322 CE Eastern Jin tomb near Nanjing; extant pair 415 CE; widespread by 477 CE)."
+  },
+  {
+    "era": "six",
+    "thing": "pack",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "No camel pack trains in humid southern Jiankang."
+  },
+  {
+    "era": "six",
+    "thing": "baskets",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "peddler",
+      "farmer"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Occasional on the few donkeys in Jiankang; boats and shoulder-pole baskets dominated southern markets."
+  },
+  {
+    "era": "six",
+    "thing": "sacks",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Rare in humid Jiankang, where boats and oxcarts moved bulk grain sacks."
+  },
+  {
+    "era": "tang",
+    "thing": "chariot",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Obsolete centuries before Tang Chang'an (only archaic imperial ritual carriages remained)."
+  },
+  {
+    "era": "tang",
+    "thing": "chariot4",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Not used in everyday Tang Chang'an streets."
+  },
+  {
+    "era": "tang",
+    "thing": "carriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Replaced in Tang Chang'an by direct horseback riding (with stirrups) and covered ox carriages."
+  },
+  {
+    "era": "tang",
+    "thing": "cart",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant",
+      "grain_seller",
+      "trader"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Common freight cart on Chang'an's broad grid avenues, now often paired with the padded horse collar."
+  },
+  {
+    "era": "tang",
+    "thing": "oxcart",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "carter",
+      "farmer",
+      "grain_seller",
+      "builder"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Daily freight hauler bringing rural grain, firewood, and charcoal into Chang'an markets."
+  },
+  {
+    "era": "tang",
+    "thing": "oxcarriage",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "lady",
+      "official",
+      "elder",
+      "servant"
+    ],
+    "sure": "read",
+    "source": "https://www.metmuseum.org/art/collection/search/53686",
+    "note": "Still widely used by Tang noblewomen, elders, and high families in Chang'an (attested by 7th-8th c. earthenware tomb ox carts such as Met 13.100.14a-c)."
+  },
+  {
+    "era": "tang",
+    "thing": "plough",
+    "fits": "rare",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "farmer"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Sources note a dating/regional caveat: Lu Guimeng's Classic of the Plough (Leisijing, c. 880 CE) describes the Tang curved-shaft plough in Jiangnan over a century after 750 CE, so in 750 CE northern Chang'an it was at most rare/emerging."
+  },
+  {
+    "era": "tang",
+    "thing": "millstone",
+    "fits": "yes",
+    "pulled_by": [],
+    "who_uses": [
+      "farmer",
+      "grain_seller",
+      "servant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Stationary stone bed paired with millbeam for hulling millet and grinding wheat in northern Chang'an yards and grain shops."
+  },
+  {
+    "era": "tang",
+    "thing": "millbeam",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey",
+      "ox"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller",
+      "servant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Classic blindfolded donkey or ox walking in circles turning the stone roller on Chang'an grain yards."
+  },
+  {
+    "era": "tang",
+    "thing": "coveredcart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Tang Chang'an used ox carriages and riding horses, not Ming-Qing Peking carts."
+  },
+  {
+    "era": "tang",
+    "thing": "bridle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "lady",
+      "guard",
+      "merchant",
+      "trader",
+      "carter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Ornate gilt-bronze or iron-fitted bridles for Tang riders and plain leather bridles for cart horses."
+  },
+  {
+    "era": "tang",
+    "thing": "halter",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "cow",
+      "camel",
+      "donkey",
+      "goat"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "trader",
+      "peddler",
+      "servant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Everyday halter on Chang'an oxen, Silk Road camels, donkeys, cows, and goats."
+  },
+  {
+    "era": "tang",
+    "thing": "yoke",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "servant"
+    ],
+    "sure": "read",
+    "source": "https://www.metmuseum.org/art/collection/search/53686",
+    "note": "Curved wooden ox yoke for Chang'an oxcarts, ox carriages, and ploughs; horses had switched to breast-strap/collar harnesses."
+  },
+  {
+    "era": "tang",
+    "thing": "harness",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant",
+      "grain_seller",
+      "trader"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Breast-strap and mature padded collar harnesses (cf. Dunhuang 851 CE mural) standard for Chang'an horse carts."
+  },
+  {
+    "era": "tang",
+    "thing": "cloth",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "camel",
+      "donkey"
+    ],
+    "who_uses": [
+      "official",
+      "lady",
+      "trader",
+      "scholar",
+      "peddler"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Brightly bordered saddlecloths under Tang horse saddles, camel packs, and donkey pads (classic sancai motif)."
+  },
+  {
+    "era": "tang",
+    "thing": "pad",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey",
+      "camel"
+    ],
+    "who_uses": [
+      "scholar",
+      "peddler",
+      "trader",
+      "farmer"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Soft riding pads remained standard on Chang'an donkeys and ridden caravan camels (horses used wooden-tree saddles)."
+  },
+  {
+    "era": "tang",
+    "thing": "saddle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "lady",
+      "guard",
+      "merchant",
+      "trader"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Classic Tang high-cantle wooden-tree saddle with leather flaps and iron stirrups, ridden by both men and women in Chang'an."
+  },
+  {
+    "era": "tang",
+    "thing": "stirrups",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "lady",
+      "guard",
+      "merchant",
+      "trader"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Cast-iron oval paired stirrups were universal on Tang riding horses in Chang'an."
+  },
+  {
+    "era": "tang",
+    "thing": "pack",
+    "fits": "yes",
+    "pulled_by": [
+      "camel"
+    ],
+    "who_uses": [
+      "trader",
+      "merchant",
+      "carter"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Iconic Tang Chang'an West Market sight: wooden pack rails with twin bales of silk, spices, and rolled textiles slung across Bactrian camels."
+  },
+  {
+    "era": "tang",
+    "thing": "baskets",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "peddler",
+      "farmer",
+      "greens",
+      "stall_keeper"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Everyday Chang'an market delivery: donkeys carrying twin straw baskets of greens, fruit, charcoal, and pots."
+  },
+  {
+    "era": "tang",
+    "thing": "sacks",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller",
+      "carter",
+      "peddler"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Everyday flour, grain, and charcoal sacks hauled by donkeys through Chang'an wards and mills."
+  },
+  {
+    "era": "song",
+    "thing": "chariot",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Not used in Northern Song Bianjing."
+  },
+  {
+    "era": "song",
+    "thing": "chariot4",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Not used in Song Bianjing."
+  },
+  {
+    "era": "song",
+    "thing": "carriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Open kneeling Han-style carriages were long obsolete in chair-sitting Song Bianjing."
+  },
+  {
+    "era": "song",
+    "thing": "cart",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant",
+      "grain_seller"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Busy freight cart along Bianjing's wide dry roads and market approaches."
+  },
+  {
+    "era": "song",
+    "thing": "oxcart",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "carter",
+      "farmer",
+      "grain_seller",
+      "builder"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Main heavy-freight road vehicle around Bianjing, hauling grain, coal, and building stone."
+  },
+  {
+    "era": "song",
+    "thing": "oxcarriage",
+    "fits": "rare",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "lady",
+      "elder",
+      "official"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Declining in Northern Song Bianjing as sedan chairs, horses, and donkeys replaced aristocratic ox carriages for city streets."
+  },
+  {
+    "era": "song",
+    "thing": "plough",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "farmer"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Curved-shaft single-ox plough was well established by Northern Song, though northern dryland farms also used straight-beam ploughs."
+  },
+  {
+    "era": "song",
+    "thing": "millstone",
+    "fits": "yes",
+    "pulled_by": [],
+    "who_uses": [
+      "farmer",
+      "grain_seller",
+      "servant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Stationary stone bed paired with millbeam; ubiquitous in Northern Song Bianjing grain yards and suburban mills."
+  },
+  {
+    "era": "song",
+    "thing": "millbeam",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey",
+      "ox"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller",
+      "servant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Everyday sight in Northern Song Bianjing grain shops and suburban yards."
+  },
+  {
+    "era": "song",
+    "thing": "coveredcart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Song Bianjing used sedan chairs, horses, donkeys, and plain carts, not Ming-Qing blue Peking carts."
+  },
+  {
+    "era": "song",
+    "thing": "bridle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "carter",
+      "merchant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Standard riding and driving bridle across Bianjing."
+  },
+  {
+    "era": "song",
+    "thing": "halter",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "cow",
+      "camel",
+      "donkey",
+      "goat"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "peddler",
+      "grain_seller",
+      "merchant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Universal lead halter for Bianjing's oxen, donkeys, goats, and occasional camels."
+  },
+  {
+    "era": "song",
+    "thing": "yoke",
+    "fits": "yes",
+    "pulled_by": [
+      "ox"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Wooden neck yoke for Bianjing oxcarts and curved-shaft ploughs."
+  },
+  {
+    "era": "song",
+    "thing": "harness",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant",
+      "grain_seller"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Standard cart-horse breast/collar harness in Northern Song Bianjing."
+  },
+  {
+    "era": "song",
+    "thing": "cloth",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "donkey",
+      "camel"
+    ],
+    "who_uses": [
+      "official",
+      "scholar",
+      "peddler",
+      "merchant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Everyday saddlecloth under horse saddles, donkey pads/panniers, and occasional caravan camels."
+  },
+  {
+    "era": "song",
+    "thing": "pad",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey",
+      "camel"
+    ],
+    "who_uses": [
+      "scholar",
+      "peddler",
+      "farmer",
+      "merchant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Everyday cushioned riding pad for Bianjing donkeys and occasional ridden camels."
+  },
+  {
+    "era": "song",
+    "thing": "saddle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "merchant"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Standard horse saddle for Northern Song officials, cavalry guards, and prosperous travellers."
+  },
+  {
+    "era": "song",
+    "thing": "stirrups",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "merchant"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Standard iron paired stirrups on all saddled Song horses."
+  },
+  {
+    "era": "song",
+    "thing": "pack",
+    "fits": "rare",
+    "pulled_by": [
+      "camel"
+    ],
+    "who_uses": [
+      "merchant",
+      "carter"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Seen on occasional northern frontier caravans or tribute trains entering Bianjing."
+  },
+  {
+    "era": "song",
+    "thing": "baskets",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "peddler",
+      "farmer",
+      "greens",
+      "stall_keeper"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Ubiquitous in Northern Song Bianjing lanes and markets."
+  },
+  {
+    "era": "song",
+    "thing": "sacks",
+    "fits": "yes",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller",
+      "carter",
+      "peddler"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Constant Bianjing street traffic of donkeys carrying twin sacks of grain, flour, and coal."
+  },
+  {
+    "era": "ming",
+    "thing": "chariot",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Not used in Ming Nanjing."
+  },
+  {
+    "era": "ming",
+    "thing": "chariot4",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Not used in Ming Nanjing."
+  },
+  {
+    "era": "ming",
+    "thing": "carriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Obsolete; Ming officials used sedan chairs or rode saddled horses."
+  },
+  {
+    "era": "ming",
+    "thing": "cart",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Seen on Nanjing's outer roads and gates; river boats and wheelbarrows carried most local cargo."
+  },
+  {
+    "era": "ming",
+    "thing": "oxcart",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "water buffalo"
+    ],
+    "who_uses": [
+      "carter",
+      "farmer",
+      "builder"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Hauling heavy bricks, timber, and grain on Nanjing's outer avenues and river quays."
+  },
+  {
+    "era": "ming",
+    "thing": "oxcarriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Replaced by sedan chairs and riverboats for elite travel in Ming Nanjing."
+  },
+  {
+    "era": "ming",
+    "thing": "plough",
+    "fits": "yes",
+    "pulled_by": [
+      "water buffalo",
+      "ox"
+    ],
+    "who_uses": [
+      "farmer"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Standard wet-paddy plough across Ming Nanjing's Yangtze fields, pulled by a single water buffalo or ox."
+  },
+  {
+    "era": "ming",
+    "thing": "millstone",
+    "fits": "rare",
+    "pulled_by": [],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Stationary stone bed paired with millbeam; used for wheat, beans, and oilseeds around Nanjing while rice used hulling mortars."
+  },
+  {
+    "era": "ming",
+    "thing": "millbeam",
+    "fits": "rare",
+    "pulled_by": [
+      "ox",
+      "donkey"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Occasionally turned by an ox or donkey in Nanjing grain/sesame yards; water and foot mills dominated rice hulling."
+  },
+  {
+    "era": "ming",
+    "thing": "coveredcart",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "merchant",
+      "carter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Blue covered passenger carts belonged primarily to northern China (Beijing/North China plain); rare on Nanjing's outer roads where sedan chairs and boats ruled."
+  },
+  {
+    "era": "ming",
+    "thing": "bridle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "carter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Used on official, courier, and garrison horses in Nanjing."
+  },
+  {
+    "era": "ming",
+    "thing": "halter",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "water buffalo",
+      "cow",
+      "donkey",
+      "goat"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "child",
+      "peddler"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Lead halter/nose-rope for Nanjing's water buffaloes, yellow oxen, cows, goats, and occasional donkeys."
+  },
+  {
+    "era": "ming",
+    "thing": "yoke",
+    "fits": "yes",
+    "pulled_by": [
+      "water buffalo",
+      "ox"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Curved wooden yoke for single-buffalo/ox paddy ploughs and oxcarts around Nanjing."
+  },
+  {
+    "era": "ming",
+    "thing": "harness",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter",
+      "merchant"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Used on the fewer horse carts operating on Nanjing's outer roads and gates."
+  },
+  {
+    "era": "ming",
+    "thing": "cloth",
+    "fits": "yes",
+    "pulled_by": [
+      "horse",
+      "donkey"
+    ],
+    "who_uses": [
+      "official",
+      "guard",
+      "scholar",
+      "peddler"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Worn under official horse saddles and occasional outer-road donkey pads in Nanjing."
+  },
+  {
+    "era": "ming",
+    "thing": "pad",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "scholar",
+      "peddler"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Used on the relatively few ridden donkeys around Nanjing."
+  },
+  {
+    "era": "ming",
+    "thing": "saddle",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Used by Ming Nanjing officials, couriers, and military guards."
+  },
+  {
+    "era": "ming",
+    "thing": "stirrups",
+    "fits": "yes",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "official",
+      "guard"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Standard on Ming official and military mounts in Nanjing."
+  },
+  {
+    "era": "ming",
+    "thing": "pack",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "No camel pack trains in southern Ming Nanjing."
+  },
+  {
+    "era": "ming",
+    "thing": "baskets",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "peddler",
+      "farmer"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Occasional at Nanjing's outer gates; southern produce arrived mainly by riverboat and carrying pole."
+  },
+  {
+    "era": "ming",
+    "thing": "sacks",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller",
+      "peddler"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Seen mainly at Nanjing's northern gates and mills; boats carried bulk rice sacks."
+  },
+  {
+    "era": "late",
+    "thing": "chariot",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Not used in 1910 Suzhou."
+  },
+  {
+    "era": "late",
+    "thing": "chariot4",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Not used in 1910 Suzhou."
+  },
+  {
+    "era": "late",
+    "thing": "carriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Obsolete; 1910 Suzhou used boats, sedan chairs, and rickshaws."
+  },
+  {
+    "era": "late",
+    "thing": "cart",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Limited to outer dry roads beyond Suzhou's canals; narrow stone bridges barred horse carts from inner streets."
+  },
+  {
+    "era": "late",
+    "thing": "oxcart",
+    "fits": "rare",
+    "pulled_by": [
+      "ox",
+      "water buffalo"
+    ],
+    "who_uses": [
+      "carter",
+      "farmer"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Only on rural outskirts of 1910 Suzhou; canals, boats, and handbarrows handled urban transport."
+  },
+  {
+    "era": "late",
+    "thing": "oxcarriage",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Long obsolete by 1910; Suzhou elites used sedan chairs, private boats, and rickshaws."
+  },
+  {
+    "era": "late",
+    "thing": "plough",
+    "fits": "yes",
+    "pulled_by": [
+      "water buffalo",
+      "ox"
+    ],
+    "who_uses": [
+      "farmer"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Classic single-buffalo Jiangnan paddy plough still in daily use around 1910 Suzhou."
+  },
+  {
+    "era": "late",
+    "thing": "millstone",
+    "fits": "rare",
+    "pulled_by": [],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Stationary stone bed paired with millbeam; occasional in Suzhou grain/oil yards, less common than in dry northern China."
+  },
+  {
+    "era": "late",
+    "thing": "millbeam",
+    "fits": "rare",
+    "pulled_by": [
+      "ox",
+      "water buffalo",
+      "donkey"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Occasionally turned by an ox or buffalo in outer Suzhou grain/oil yards; primarily a northern Chinese fixture."
+  },
+  {
+    "era": "late",
+    "thing": "coveredcart",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Rickshaw",
+    "note": "Clear regional trap: the blue Peking cart fits 1910 Beijing, NOT canal-laced 1910 Suzhou, where humpback bridges barred wheeled horse coaches and boats, sedan chairs, and rickshaws (introduced 1873-74) moved passengers."
+  },
+  {
+    "era": "late",
+    "thing": "bridle",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "policeman",
+      "carter",
+      "merchant"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Only on the few riding or outer-road cart horses around 1910 Suzhou."
+  },
+  {
+    "era": "late",
+    "thing": "halter",
+    "fits": "yes",
+    "pulled_by": [
+      "ox",
+      "water buffalo",
+      "cow",
+      "donkey",
+      "goat"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter",
+      "child",
+      "peddler"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Everyday rope halter and nose-ring tether for Suzhou water buffaloes, goats, cows, and outer-road oxen/donkeys."
+  },
+  {
+    "era": "late",
+    "thing": "yoke",
+    "fits": "yes",
+    "pulled_by": [
+      "water buffalo",
+      "ox"
+    ],
+    "who_uses": [
+      "farmer",
+      "carter"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/The_Classic_of_the_Plough",
+    "note": "Traditional wooden single-animal yoke for Suzhou water buffaloes pulling bent-beam ploughs."
+  },
+  {
+    "era": "late",
+    "thing": "harness",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "carter"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Horse_collar",
+    "note": "Only on occasional outer-road horse carts beyond Suzhou's canal quarters."
+  },
+  {
+    "era": "late",
+    "thing": "cloth",
+    "fits": "rare",
+    "pulled_by": [
+      "horse",
+      "donkey"
+    ],
+    "who_uses": [
+      "policeman",
+      "merchant",
+      "peddler"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Seen only on the sparse riding horses or outer-road donkeys around 1910 Suzhou."
+  },
+  {
+    "era": "late",
+    "thing": "pad",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "peddler",
+      "farmer"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Rare in 1910 Suzhou since donkeys themselves were scarce in Jiangnan canal towns."
+  },
+  {
+    "era": "late",
+    "thing": "saddle",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "policeman",
+      "merchant"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Used on the few garrison/official horses on outer roads of 1910 Suzhou."
+  },
+  {
+    "era": "late",
+    "thing": "stirrups",
+    "fits": "rare",
+    "pulled_by": [
+      "horse"
+    ],
+    "who_uses": [
+      "policeman",
+      "merchant"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Present on the few riding horses outside Suzhou's canal alleys."
+  },
+  {
+    "era": "late",
+    "thing": "pack",
+    "fits": "no",
+    "pulled_by": [],
+    "who_uses": [
+      "nobody"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Coal and caravan camel packs belonged to 1910 Beijing and Inner Mongolia, not southern Suzhou."
+  },
+  {
+    "era": "late",
+    "thing": "baskets",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "peddler",
+      "farmer"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Rare on outer roads of 1910 Suzhou; inner canal lanes used boats and shoulder baskets."
+  },
+  {
+    "era": "late",
+    "thing": "sacks",
+    "fits": "rare",
+    "pulled_by": [
+      "donkey"
+    ],
+    "who_uses": [
+      "farmer",
+      "grain_seller"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Rare on outer rural tracks around Suzhou; grain arrived by canal barge and human porter."
+  }
+]

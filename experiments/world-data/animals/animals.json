@@ -1,0 +1,3346 @@
+[
+  {
+    "era": "shang",
+    "animal": "ox",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "gate",
+      "temple",
+      "palace"
+    ],
+    "does": "Heavy carting, royal sacrifices, oracle scapulae, and early draught work",
+    "who_with": [
+      "farmer",
+      "carter",
+      "priest",
+      "diviner"
+    ],
+    "coats": [
+      "yellow",
+      "red",
+      "brown",
+      "black"
+    ],
+    "wears": [
+      "halter",
+      "yoke"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Yellow oxen were central to Late Shang Anyang (Yellow River plain) for carts, rituals, and bone divination."
+  },
+  {
+    "era": "shang",
+    "animal": "water buffalo",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not kept as domestic livestock in Shang Anyang",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Bubalus_mephistopheles",
+    "note": "Sources overturned older assumptions: 2004/2008/2026 DNA and age-profile studies prove Shang Yinxu buffalo bones were extinct wild Bubalus mephistopheles hunted for meat and oracle bones, not domestic water buffalo."
+  },
+  {
+    "era": "shang",
+    "animal": "cow",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "yard",
+      "temple"
+    ],
+    "does": "Breeding draught and sacrificial cattle herds outside Anyang",
+    "who_with": [
+      "farmer",
+      "priest"
+    ],
+    "coats": [
+      "yellow",
+      "pied"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept for herd reproduction and sacrifices; milk was not a regular Shang dietary staple."
+  },
+  {
+    "era": "shang",
+    "animal": "camel",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not present in Shang Anyang",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "2026 osteological review (PMC12984582) shows Neolithic-Bronze Age camel bones only in arid Ordos/northern Shaanxi frontiers with no evidence of transport use in Anyang."
+  },
+  {
+    "era": "shang",
+    "animal": "donkey",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not present in Shang Anyang",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Ancient DNA study (PMC8554150) notes textual claims of donkeys in Xinjiang during Shang, but no archaeological evidence supports domestic donkeys in Anyang or the Central Plains."
+  },
+  {
+    "era": "shang",
+    "animal": "goat",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "yard",
+      "temple"
+    ],
+    "does": "Meat, hides, and ritual sacrifices alongside sheep",
+    "who_with": [
+      "farmer",
+      "priest"
+    ],
+    "coats": [
+      "brown",
+      "black",
+      "white"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Caprines (sheep and goats) were well established in Late Shang Anyang subsistence and sacrifices."
+  },
+  {
+    "era": "shang",
+    "animal": "sheep",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "temple",
+      "palace"
+    ],
+    "does": "Major sacrificial animals, meat, wool felt, and sheepskin",
+    "who_with": [
+      "farmer",
+      "priest",
+      "diviner"
+    ],
+    "coats": [
+      "white",
+      "cream"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Sheep were among the most frequent sacrificial animals recorded on Shang oracle bones at Anyang."
+  },
+  {
+    "era": "shang",
+    "animal": "pig",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "temple"
+    ],
+    "does": "Primary household meat, kitchen-scrap recycling, and ancestor sacrifices",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "priest"
+    ],
+    "coats": [
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Core domesticate since Neolithic China; traditional Chinese pigs were black or pied, never modern European pink breeds."
+  },
+  {
+    "era": "shang",
+    "animal": "dog",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "gate",
+      "road",
+      "temple",
+      "palace"
+    ],
+    "does": "Guarding homes, royal hunting packs, and ritual foundation/tomb sacrifices",
+    "who_with": [
+      "farmer",
+      "warrior",
+      "priest",
+      "housewife",
+      "nobody"
+    ],
+    "coats": [
+      "yellow",
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "One of the earliest Chinese domesticates; ubiquitous in Anyang yards, royal hunts, and sacrificial pits."
+  },
+  {
+    "era": "shang",
+    "animal": "hen",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "temple"
+    ],
+    "does": "Eggs, meat, and small domestic sacrifices",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "child"
+    ],
+    "coats": [
+      "brown",
+      "yellow",
+      "black"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Domestic chickens were well established in northern China long before Late Shang Anyang."
+  },
+  {
+    "era": "shang",
+    "animal": "rooster",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "yard",
+      "field",
+      "temple"
+    ],
+    "does": "Dawn timekeeping, flock breeding, and ritual offerings",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "priest"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept with backyard hen flocks and used in minor rites."
+  },
+  {
+    "era": "shang",
+    "animal": "duck",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Domestic duck flocks not clearly established in northern Shang Anyang",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Domestic_duck",
+    "note": "Genetic/historical evidence places mallard domestication in southern China ~2000 BCE with earliest Central China written records only around ~500 BCE; wild ducks were hunted in Shang, not kept as town flocks."
+  },
+  {
+    "era": "shang",
+    "animal": "goose",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "river",
+      "yard",
+      "field"
+    ],
+    "does": "Meat, eggs, feathers, and noisy yard guarding near Anyang water",
+    "who_with": [
+      "farmer",
+      "housewife"
+    ],
+    "coats": [
+      "grey"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838169/",
+    "note": "Genomic and archaeological evidence (PMC12838169) traces Chinese domestic goose (Anser cygnoides) back ~7,000 years in eastern China; early flocks were mostly ancestral grey."
+  },
+  {
+    "era": "shang",
+    "animal": "horse",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "palace",
+      "gate",
+      "road"
+    ],
+    "does": "Pulling two-horse royal war and hunting chariots (not ridden)",
+    "who_with": [
+      "warrior",
+      "guard"
+    ],
+    "coats": [
+      "bay",
+      "darkbay",
+      "chestnut",
+      "dun",
+      "black",
+      "grey"
+    ],
+    "wears": [
+      "bridle",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Introduced ~1200 BCE via the northern steppes; Shang Anyang horses pulled bronze-fitted spoked chariots and were not normally ridden bareback or saddled."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "ox",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "road",
+      "gate",
+      "temple"
+    ],
+    "does": "Pulling freight carts on dry roads, sacrifices, and upland ploughing",
+    "who_with": [
+      "farmer",
+      "carter",
+      "priest"
+    ],
+    "coats": [
+      "yellow",
+      "red",
+      "brown",
+      "black"
+    ],
+    "wears": [
+      "halter",
+      "yoke"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Wet Wu-Yue relied heavily on boats, but yellow oxen worked dry avenues, outer fields, and state sacrifices."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "water buffalo",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "field",
+      "river"
+    ],
+    "does": "Early wet-paddy trampling and light wetland tillage in the Taihu basin",
+    "who_with": [
+      "farmer"
+    ],
+    "coats": [
+      "buffalo"
+    ],
+    "wears": [
+      "horns",
+      "halter",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Bubalus_mephistopheles",
+    "note": "Sources disagree on exact timing: domestic Bubalus bubalis spread from South/Southeast Asia during the 1st millennium BCE/CE, so its presence in 500 BCE Wu-Yue paddies is plausible but still debated and likely limited."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "cow",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "field",
+      "yard"
+    ],
+    "does": "Breeding local yellow cattle on upland pastures outside Wu-Yue wetlands",
+    "who_with": [
+      "farmer"
+    ],
+    "coats": [
+      "yellow",
+      "pied"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Smaller dryland herds in the humid Taihu basin than in the northern plains."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "camel",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not present in humid southern Wu-Yue",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Iron Age camel bones cluster in Xinjiang and Inner Mongolia; camels did not reach Lower Yangtze Wu-Yue wetlands."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "donkey",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not present in southern Wu-Yue",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Far south humid wetlands before domestic donkeys spread across the Central Plains."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "goat",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "field",
+      "yard",
+      "market"
+    ],
+    "does": "Browsing hillside scrub outside Wu-Yue wetlands for meat and hides",
+    "who_with": [
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "black",
+      "white"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Goats tolerated damp southern hills better than wool sheep, though pigs and fish dominated Wu-Yue diets."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "sheep",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "field",
+      "temple"
+    ],
+    "does": "Small upland flocks or traded northern sheep for state rituals",
+    "who_with": [
+      "farmer",
+      "priest"
+    ],
+    "coats": [
+      "white",
+      "cream"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Humid Taihu wetlands did not favour large wool-sheep flocks; pigs, fish, and waterfowl dominated local food."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "pig",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Backyard meat and manure production in Wu-Yue settlements",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "stall_keeper"
+    ],
+    "coats": [
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Raised in household pens throughout Wu-Yue; dark/black bristles and pied coats only."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "dog",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "gate",
+      "road",
+      "field"
+    ],
+    "does": "Guarding stilt-houses and yards, hunting, and roaming lanes",
+    "who_with": [
+      "farmer",
+      "warrior",
+      "housewife",
+      "nobody"
+    ],
+    "coats": [
+      "yellow",
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Native Chinese tugou (yellow, black, pied) guarded homes and followed hunters and villagers."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "hen",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Backyard eggs and meat in Wu-Yue settlements",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "child"
+    ],
+    "coats": [
+      "brown",
+      "yellow",
+      "black"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept loose around stilt-houses and yards."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "rooster",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Dawn crowing, breeding, and early cockfighting pastime",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "warrior"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Cockfighting is already documented in Spring and Autumn texts alongside ordinary yard keeping."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "duck",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "river",
+      "field",
+      "yard",
+      "market"
+    ],
+    "does": "Foraging in wet rice paddies and canals for meat and eggs",
+    "who_with": [
+      "farmer",
+      "fisher",
+      "housewife"
+    ],
+    "coats": [
+      "brown",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Domestic_duck",
+    "note": "Lower Yangtze Wu-Yue is the heartland of early southern Chinese duck keeping and rice-duck wetland ecology (~500 BCE written attestation)."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "goose",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "river",
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Grazing marsh banks, meat, eggs, and guarding lakeside yards",
+    "who_with": [
+      "farmer",
+      "fisher",
+      "housewife"
+    ],
+    "coats": [
+      "grey",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838169/",
+    "note": "Eastern/Lower Yangtze wetlands of Wu-Yue were ideal for domestic Chinese geese."
+  },
+  {
+    "era": "chunqiu",
+    "animal": "horse",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "palace",
+      "gate",
+      "road"
+    ],
+    "does": "Pulling noble war and ceremonial chariots on dry avenues (not ridden)",
+    "who_with": [
+      "warrior",
+      "guard"
+    ],
+    "coats": [
+      "bay",
+      "darkbay",
+      "chestnut",
+      "dun",
+      "black",
+      "grey"
+    ],
+    "wears": [
+      "bridle",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Wu and Yue adopted northern chariots by 500 BCE, though wet terrain kept horses scarcer than on the Yellow River plain; horseback riding was not yet adopted here."
+  },
+  {
+    "era": "qin",
+    "animal": "ox",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "gate",
+      "market"
+    ],
+    "does": "Ploughing Guanzhong grain fields and hauling grain and timber carts",
+    "who_with": [
+      "farmer",
+      "carter",
+      "convict",
+      "builder"
+    ],
+    "coats": [
+      "yellow",
+      "red",
+      "brown",
+      "black"
+    ],
+    "wears": [
+      "halter",
+      "yoke"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Qin law tightly protected draught oxen as essential to Guanzhong agriculture and state logistics."
+  },
+  {
+    "era": "qin",
+    "animal": "water buffalo",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not kept in dry, cold-winter Guanzhong",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Water_buffalo",
+    "note": "Swamp water buffalo require warm wetlands and mud wallows and did not fit dry northern Qin Guanzhong."
+  },
+  {
+    "era": "qin",
+    "animal": "cow",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "yard",
+      "road"
+    ],
+    "does": "Breeding plough oxen and occasional light farm haulage",
+    "who_with": [
+      "farmer"
+    ],
+    "coats": [
+      "yellow",
+      "pied"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept on Guanzhong farms mainly to maintain draught-ox stock; Qin statutes penalized unauthorized cattle slaughter."
+  },
+  {
+    "era": "qin",
+    "animal": "camel",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "gate",
+      "palace"
+    ],
+    "does": "Rare northwestern tribute or frontier baggage beast seen near imperial Xianyang",
+    "who_with": [
+      "guard",
+      "carter"
+    ],
+    "coats": [
+      "sand",
+      "dark",
+      "pale"
+    ],
+    "wears": [
+      "halter",
+      "cloth"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Sources disagree on everyday visibility: PMC12984582 records Iron Age bones at Baoji (Shaanxi) and Warring States bronze camel lamps, showing camels were known via NW contacts, but routine transport remained in the arid frontier."
+  },
+  {
+    "era": "qin",
+    "animal": "donkey",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "gate",
+      "road"
+    ],
+    "does": "Rare frontier pack or riding beast entering Guanzhong from the northwest",
+    "who_with": [
+      "carter",
+      "porter"
+    ],
+    "coats": [
+      "grey",
+      "brown",
+      "dark"
+    ],
+    "wears": [
+      "halter",
+      "cloth"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Sources disagree: traditional texts place donkey introduction in the Han dynasty, but PMC8554150 radiocarbon-dated a domestic donkey tooth from Gaoling (Shaanxi, near Xianyang) to 2349-2301 cal BP (c. 400-350 BCE)."
+  },
+  {
+    "era": "qin",
+    "animal": "goat",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "road",
+      "market"
+    ],
+    "does": "Meat, hides, and grazing dry Guanzhong slopes",
+    "who_with": [
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "black",
+      "white"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Well suited to dry loess hills around Xianyang."
+  },
+  {
+    "era": "qin",
+    "animal": "sheep",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "market"
+    ],
+    "does": "Meat, wool felt, and winter sheepskins on the dry Guanzhong plain",
+    "who_with": [
+      "farmer",
+      "carter",
+      "stall_keeper"
+    ],
+    "coats": [
+      "white",
+      "cream"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Dry northwestern Guanzhong and neighboring pastoral corridors supplied large flocks to Xianyang."
+  },
+  {
+    "era": "qin",
+    "animal": "pig",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Household meat, lard, and farmyard manure",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "stall_keeper"
+    ],
+    "coats": [
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Ubiquitous peasant livestock across Guanzhong; black and pied native breeds."
+  },
+  {
+    "era": "qin",
+    "animal": "dog",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "gate",
+      "road",
+      "market"
+    ],
+    "does": "Guarding courtyards, patrolling with watchmen, and street scavenging",
+    "who_with": [
+      "farmer",
+      "watchman",
+      "housewife",
+      "nobody"
+    ],
+    "coats": [
+      "yellow",
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Common in Xianyang alleys, farmyards, and garrison posts."
+  },
+  {
+    "era": "qin",
+    "animal": "hen",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Eggs and meat in peasant courtyards and town markets",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "yellow",
+      "black"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Standard household poultry across Guanzhong."
+  },
+  {
+    "era": "qin",
+    "animal": "rooster",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Dawn crowing and flock breeding in Guanzhong yards",
+    "who_with": [
+      "housewife",
+      "farmer"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Standard dawn timekeeper in towns and villages."
+  },
+  {
+    "era": "qin",
+    "animal": "duck",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "river",
+      "yard"
+    ],
+    "does": "Small flocks kept near Wei River ponds and ditches",
+    "who_with": [
+      "farmer",
+      "housewife"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Domestic_duck",
+    "note": "Dry northern Guanzhong had far less wetland habitat for domestic ducks than the Yangtze basin."
+  },
+  {
+    "era": "qin",
+    "animal": "goose",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "river",
+      "yard"
+    ],
+    "does": "Kept in modest numbers near water for meat, eggs, and guarding",
+    "who_with": [
+      "farmer",
+      "housewife"
+    ],
+    "coats": [
+      "grey",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838169/",
+    "note": "Present in northern Qin farms near streams, though rarer than chickens in dry Guanzhong."
+  },
+  {
+    "era": "qin",
+    "animal": "horse",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "gate",
+      "road",
+      "palace"
+    ],
+    "does": "Pulling two- and four-horse chariots, cavalry riding on stuffed pads, postal couriers, and supply carts",
+    "who_with": [
+      "warrior",
+      "guard",
+      "carter",
+      "clerk"
+    ],
+    "coats": [
+      "bay",
+      "darkbay",
+      "chestnut",
+      "sorrel",
+      "black",
+      "grey",
+      "white",
+      "dun",
+      "pied"
+    ],
+    "wears": [
+      "bridle",
+      "cloth",
+      "pad",
+      "harness",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Saddle",
+    "note": "Qin Xianyang stood next to prime northwestern horse pastures; Terracotta Army proves both 4-horse chariots and cavalry riding on padded saddles WITHOUT stirrups."
+  },
+  {
+    "era": "han",
+    "animal": "ox",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "gate",
+      "market"
+    ],
+    "does": "Pulling heavy iron straight-beam ploughs (1-2 oxen), seed drills, and freight carts",
+    "who_with": [
+      "farmer",
+      "carter",
+      "grain_seller"
+    ],
+    "coats": [
+      "yellow",
+      "red",
+      "brown",
+      "black"
+    ],
+    "wears": [
+      "halter",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Science_and_technology_of_the_Han_dynasty",
+    "note": "Han iron moldboard ploughs and seed drills around Luoyang relied on one or two yoked oxen; oxen also drew freight carts."
+  },
+  {
+    "era": "han",
+    "animal": "water buffalo",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not kept in northern Luoyang",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Water_buffalo",
+    "note": "Water buffaloes belonged to southern Yangtze rice zones, not dry northern Henan around Eastern Han Luoyang."
+  },
+  {
+    "era": "han",
+    "animal": "cow",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "yard",
+      "market"
+    ],
+    "does": "Breeding stock for plough teams and light suburban carting",
+    "who_with": [
+      "farmer",
+      "grain_seller"
+    ],
+    "coats": [
+      "yellow",
+      "pied"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Essential breeding base behind Han ox-plough agriculture around Luoyang."
+  },
+  {
+    "era": "han",
+    "animal": "camel",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "gate",
+      "market",
+      "road"
+    ],
+    "does": "Long-distance Silk Road caravans and imperial tribute arriving at Luoyang",
+    "who_with": [
+      "trader",
+      "merchant",
+      "guard"
+    ],
+    "coats": [
+      "sand",
+      "dark",
+      "pale"
+    ],
+    "wears": [
+      "halter",
+      "cloth",
+      "pad",
+      "pack"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "33 camels were buried at Emperor Zhao's Pingling pit and texts record frontier Camel Corps, yet PMC12984582 notes sparse osteological remains in Central China because camels operated mainly on NW relays and visited capitals only periodically."
+  },
+  {
+    "era": "han",
+    "animal": "donkey",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "road",
+      "gate",
+      "market",
+      "yard"
+    ],
+    "does": "Light pack carrying, modest riding, and early mill turning around Luoyang",
+    "who_with": [
+      "peddler",
+      "farmer",
+      "carter",
+      "merchant"
+    ],
+    "coats": [
+      "grey",
+      "brown",
+      "dark"
+    ],
+    "wears": [
+      "halter",
+      "cloth",
+      "pad",
+      "baskets",
+      "sacks"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Confirmed by Western Han samples (PMC8554150) and Eastern Han tomb art; used across northern China though still less common than oxen and horses."
+  },
+  {
+    "era": "han",
+    "animal": "goat",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "market",
+      "road"
+    ],
+    "does": "Meat, hides, and small suburban flocks near Luoyang",
+    "who_with": [
+      "farmer",
+      "stall_keeper",
+      "cook"
+    ],
+    "coats": [
+      "brown",
+      "black",
+      "white"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Common northern meat animal sold live at Luoyang markets."
+  },
+  {
+    "era": "han",
+    "animal": "sheep",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "market"
+    ],
+    "does": "Mutton, sheepskins, and wool felt for Luoyang markets",
+    "who_with": [
+      "farmer",
+      "stall_keeper",
+      "cook"
+    ],
+    "coats": [
+      "white",
+      "cream"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Plentiful across northern Han China and a prestige banquet meat in Luoyang."
+  },
+  {
+    "era": "han",
+    "animal": "pig",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market",
+      "road"
+    ],
+    "does": "Sty-raised pork, lard, and fertilizer (classic Han latrine-pigsty models)",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "cook"
+    ],
+    "coats": [
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Han pottery tomb models famously depict black/dark pigs kept in courtyard sties; pork was the staple commoner meat."
+  },
+  {
+    "era": "han",
+    "animal": "dog",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "gate",
+      "road",
+      "market"
+    ],
+    "does": "Watchdogs at courtyard gates, hunting companions, and village strays",
+    "who_with": [
+      "farmer",
+      "watchman",
+      "housewife",
+      "nobody"
+    ],
+    "coats": [
+      "yellow",
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Frequently modeled in Han courtyard tomb pottery as alert gate watchdogs."
+  },
+  {
+    "era": "han",
+    "animal": "hen",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Eggs, meat, and courtyard foraging around Luoyang",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "yellow",
+      "black"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Regularly depicted in Han farmyard tomb models alongside pigs and dogs."
+  },
+  {
+    "era": "han",
+    "animal": "rooster",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Dawn crowing, breeding, and popular cockfighting",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Roosters were both farmyard staples and famed for Han urban cockfighting."
+  },
+  {
+    "era": "han",
+    "animal": "duck",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "river",
+      "market",
+      "yard"
+    ],
+    "does": "Meat and eggs from ponds, moats, and Luo River banks",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Domestic_duck",
+    "note": "Well attested in Han farmyard models and writings, kept near moats and rivers around Luoyang."
+  },
+  {
+    "era": "han",
+    "animal": "goose",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "river",
+      "yard",
+      "market"
+    ],
+    "does": "Meat, eggs, wedding-gift symbolism, and courtyard watchbirds",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "stall_keeper"
+    ],
+    "coats": [
+      "grey",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838169/",
+    "note": "Common across Han China along rivers and in farmyards; geese were prized banquet birds."
+  },
+  {
+    "era": "han",
+    "animal": "horse",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "gate",
+      "road",
+      "palace",
+      "market"
+    ],
+    "does": "Drawing light official carriages and goods carts, plus riding on stuffed pads without stirrups",
+    "who_with": [
+      "official",
+      "guard",
+      "carter",
+      "merchant",
+      "trader"
+    ],
+    "coats": [
+      "bay",
+      "darkbay",
+      "chestnut",
+      "sorrel",
+      "black",
+      "grey",
+      "white",
+      "dun",
+      "pied"
+    ],
+    "wears": [
+      "bridle",
+      "cloth",
+      "pad",
+      "harness",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China",
+    "note": "Eastern Han Luoyang streets bustled with one-horse carriages, goods carts, and riders on treeless/early-framed pads (still no paired riding stirrups)."
+  },
+  {
+    "era": "six",
+    "animal": "ox",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "road",
+      "gate",
+      "palace",
+      "market",
+      "field"
+    ],
+    "does": "Drawing aristocratic ox carriages in Jiankang and hauling dry-land carts",
+    "who_with": [
+      "servant",
+      "carter",
+      "official",
+      "farmer"
+    ],
+    "coats": [
+      "yellow",
+      "brown",
+      "black"
+    ],
+    "wears": [
+      "halter",
+      "yoke"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "In southern Jiankang, yellow oxen pulled aristocratic bowed-roof carriages and street carts, while water buffaloes dominated wet paddies."
+  },
+  {
+    "era": "six",
+    "animal": "water buffalo",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "river",
+      "road"
+    ],
+    "does": "Ploughing flooded rice paddies and hauling timber or mud along Jiankang waterways",
+    "who_with": [
+      "farmer",
+      "child"
+    ],
+    "coats": [
+      "buffalo"
+    ],
+    "wears": [
+      "horns",
+      "halter",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Water_buffalo",
+    "note": "Warm, wet Lower Yangtze Jiankang suited domestic swamp buffalo for rice-paddy agriculture (yellow oxen still pulled noble carriages)."
+  },
+  {
+    "era": "six",
+    "animal": "cow",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "field",
+      "yard"
+    ],
+    "does": "Breeding yellow cattle on drier hills around Jiankang",
+    "who_with": [
+      "farmer"
+    ],
+    "coats": [
+      "yellow"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept mostly in dry suburban farms; dairy remained uncommon in southern Jiankang despite northern aristocratic tastes."
+  },
+  {
+    "era": "six",
+    "animal": "camel",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not present in southern Jiankang",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Humid Yangtze Jiankang was cut off from northern steppe trade and ecologically unsuited to Bactrian camels."
+  },
+  {
+    "era": "six",
+    "animal": "donkey",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "gate",
+      "road",
+      "market"
+    ],
+    "does": "Occasional riding or pack animal brought south by northern émigrés and travellers",
+    "who_with": [
+      "scholar",
+      "peddler",
+      "merchant"
+    ],
+    "coats": [
+      "grey",
+      "brown",
+      "dark"
+    ],
+    "wears": [
+      "halter",
+      "cloth",
+      "pad",
+      "baskets",
+      "sacks"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "PMC8554150 shows donkeys expanded rapidly in northern China during 420-589 CE, but humid Yangtze Jiankang relied far more on boats and oxen."
+  },
+  {
+    "era": "six",
+    "animal": "goat",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "field",
+      "market",
+      "yard"
+    ],
+    "does": "Small hillside flocks around Jiankang supplying mutton markets",
+    "who_with": [
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "black",
+      "white"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Less central than pork and river fish in Jiankang, but kept on dry hills around the city."
+  },
+  {
+    "era": "six",
+    "animal": "sheep",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "field",
+      "market"
+    ],
+    "does": "Prized mutton for northern-descended Jiankang aristocrats, scarce locally",
+    "who_with": [
+      "farmer",
+      "merchant",
+      "cook"
+    ],
+    "coats": [
+      "white",
+      "cream"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Southern Jiankang's wet climate limited local sheep raising; northern émigré nobles famously missed northern mutton."
+  },
+  {
+    "era": "six",
+    "animal": "pig",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Household meat and urban market supply in Jiankang",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "cook"
+    ],
+    "coats": [
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Dominant meat animal of southern Jiankang alongside river fish and ducks; black or pied coats."
+  },
+  {
+    "era": "six",
+    "animal": "dog",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "gate",
+      "road",
+      "market"
+    ],
+    "does": "Guarding villas and alleys, accompanying servants and villagers",
+    "who_with": [
+      "housewife",
+      "servant",
+      "watchman",
+      "nobody"
+    ],
+    "coats": [
+      "yellow",
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Everyday presence in Jiankang alleys, market edges, and aristocratic compounds."
+  },
+  {
+    "era": "six",
+    "animal": "hen",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Courtyard eggs and meat in Jiankang lanes and suburbs",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "yellow",
+      "black"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept in town backyards and brought in woven coops to market."
+  },
+  {
+    "era": "six",
+    "animal": "rooster",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Dawn crowing, breeding, and market sale in Jiankang",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Present in residential backyards and suburban farms."
+  },
+  {
+    "era": "six",
+    "animal": "duck",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "river",
+      "field",
+      "yard",
+      "market"
+    ],
+    "does": "Canal and rice-paddy foraging for meat and eggs in Jiankang",
+    "who_with": [
+      "farmer",
+      "fisher",
+      "housewife",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Domestic_duck",
+    "note": "Wet Lower Yangtze Jiankang supported abundant domestic duck flocks along canals and paddies."
+  },
+  {
+    "era": "six",
+    "animal": "goose",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "river",
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Canal-bank flocks, meat, and celebrated aesthetic/literati favourites (Wang Xizhi)",
+    "who_with": [
+      "farmer",
+      "scholar",
+      "housewife",
+      "stall_keeper"
+    ],
+    "coats": [
+      "grey",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838169/",
+    "note": "Iconic in Six Dynasties Jiangnan (Jiankang) — Wang Xizhi's love of white geese became a hallmark of the period."
+  },
+  {
+    "era": "six",
+    "animal": "horse",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "gate",
+      "road",
+      "palace"
+    ],
+    "does": "Official and military riding with wooden-tree saddles and paired stirrups; rarer than in the North",
+    "who_with": [
+      "official",
+      "guard",
+      "scholar"
+    ],
+    "coats": [
+      "bay",
+      "darkbay",
+      "chestnut",
+      "sorrel",
+      "black",
+      "grey",
+      "white",
+      "dun",
+      "pied"
+    ],
+    "wears": [
+      "bridle",
+      "cloth",
+      "saddle",
+      "harness",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Jiankang (Nanjing) had fewer horses than northern capitals (nobles favoured ox carriages), but paired stirrups and treed saddles were already in use here (322 CE Nanjing tomb!)."
+  },
+  {
+    "era": "tang",
+    "animal": "ox",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "gate",
+      "market"
+    ],
+    "does": "Ploughing northern fields, turning grain mills, and drawing freight carts and noble ox carriages",
+    "who_with": [
+      "farmer",
+      "carter",
+      "servant",
+      "grain_seller"
+    ],
+    "coats": [
+      "yellow",
+      "red",
+      "brown",
+      "black"
+    ],
+    "wears": [
+      "halter",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://www.metmuseum.org/art/collection/search/53686",
+    "note": "Yellow oxen were the workhorse of dry northern Chang'an farms, markets, and aristocratic ox-carriage processions."
+  },
+  {
+    "era": "tang",
+    "animal": "water buffalo",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not kept in northern dryland Chang'an",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Water_buffalo",
+    "note": "Chang'an lay north of the Qinling line in a dry winter-frost climate unsuited to swamp water buffalo."
+  },
+  {
+    "era": "tang",
+    "animal": "cow",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "yard",
+      "market"
+    ],
+    "does": "Breeding draught cattle and supplying milk for fermented dairy (lao and su) in Chang'an",
+    "who_with": [
+      "farmer",
+      "stall_keeper",
+      "servant"
+    ],
+    "coats": [
+      "yellow",
+      "pied"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Northern Tang elites in Chang'an famously consumed fermented milk, butter, and curds alongside using cows for breeding."
+  },
+  {
+    "era": "tang",
+    "animal": "camel",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "gate",
+      "market",
+      "road"
+    ],
+    "does": "Silk Road pack trains bringing Central Asian wares into Chang'an West Market",
+    "who_with": [
+      "trader",
+      "merchant",
+      "carter"
+    ],
+    "coats": [
+      "sand",
+      "dark",
+      "pale"
+    ],
+    "wears": [
+      "halter",
+      "cloth",
+      "pad",
+      "pack"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Peak Silk Road era: PMC12984582 documents five domestic camel bones directly from Tang Chang'an's West Market plus abundant sancai camel figurines."
+  },
+  {
+    "era": "tang",
+    "animal": "donkey",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "road",
+      "gate",
+      "market",
+      "yard"
+    ],
+    "does": "Everyday urban riding (scholars, commoners), carrying charcoal/produce panniers, and turning stone roller mills",
+    "who_with": [
+      "scholar",
+      "peddler",
+      "farmer",
+      "grain_seller",
+      "carter"
+    ],
+    "coats": [
+      "grey",
+      "brown",
+      "dark"
+    ],
+    "wears": [
+      "halter",
+      "cloth",
+      "pad",
+      "baskets",
+      "sacks"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Thriving in dry northern Chang'an; famous mount of poets, commoners, and mill/market workers."
+  },
+  {
+    "era": "tang",
+    "animal": "goat",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "market",
+      "road"
+    ],
+    "does": "Mutton supply for Chang'an markets and wine houses",
+    "who_with": [
+      "farmer",
+      "stall_keeper",
+      "cook"
+    ],
+    "coats": [
+      "brown",
+      "black",
+      "white"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Northern Chang'an had huge demand for mutton (sheep and goat meat alike)."
+  },
+  {
+    "era": "tang",
+    "animal": "sheep",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "gate",
+      "market"
+    ],
+    "does": "Primary banquet meat in Chang'an, plus felt and sheepskin coats",
+    "who_with": [
+      "farmer",
+      "stall_keeper",
+      "cook",
+      "trader"
+    ],
+    "coats": [
+      "white",
+      "cream"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Mutton was the most prized everyday and festive meat of northern Tang Chang'an."
+  },
+  {
+    "era": "tang",
+    "animal": "pig",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Commoner meat and suburban farmyard raising outside Chang'an wards",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "cook"
+    ],
+    "coats": [
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Widely eaten by ordinary people in Tang Chang'an even while elites preferred mutton; black and pied native breeds."
+  },
+  {
+    "era": "tang",
+    "animal": "dog",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "gate",
+      "road",
+      "market",
+      "palace"
+    ],
+    "does": "Courtyard watchdogs, aristocratic hunting hounds, and street dogs",
+    "who_with": [
+      "housewife",
+      "watchman",
+      "servant",
+      "nobody"
+    ],
+    "coats": [
+      "yellow",
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept across Chang'an wards and suburbs; noblemen also kept swift hounds for hunting outside the city."
+  },
+  {
+    "era": "tang",
+    "animal": "hen",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Household eggs and market poultry in Chang'an",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "yellow",
+      "black"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Everyday poultry in suburban farms and residential yards."
+  },
+  {
+    "era": "tang",
+    "animal": "rooster",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Dawn timekeeping, breeding, and Tang cockfighting amusements",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Roosters crowed across wards at dawn and were famously matched in Tang cockfights."
+  },
+  {
+    "era": "tang",
+    "animal": "duck",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "river",
+      "market",
+      "yard"
+    ],
+    "does": "Ponds, canal banks, and Chang'an market poultry",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "stall_keeper",
+      "cook"
+    ],
+    "coats": [
+      "brown",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Domestic_duck",
+    "note": "Raised near suburban ponds and canals around Chang'an, though less dominant than in the southern deltas."
+  },
+  {
+    "era": "tang",
+    "animal": "goose",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "river",
+      "yard",
+      "market"
+    ],
+    "does": "Suburban ponds, market poultry, and yard guarding around Chang'an",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "stall_keeper",
+      "cook"
+    ],
+    "coats": [
+      "grey",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838169/",
+    "note": "Regularly sold in Chang'an markets and kept in suburban water-side yards."
+  },
+  {
+    "era": "tang",
+    "animal": "horse",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "gate",
+      "road",
+      "palace",
+      "market"
+    ],
+    "does": "Everyday elite riding (both men and women), polo, couriers, guards, and pulling goods carts",
+    "who_with": [
+      "official",
+      "lady",
+      "guard",
+      "merchant",
+      "trader",
+      "carter"
+    ],
+    "coats": [
+      "bay",
+      "darkbay",
+      "chestnut",
+      "sorrel",
+      "black",
+      "grey",
+      "white",
+      "dun",
+      "pied"
+    ],
+    "wears": [
+      "bridle",
+      "cloth",
+      "saddle",
+      "harness"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Stirrup",
+    "note": "Golden age of Chinese horsemanship in Chang'an: well-bred steppe mounts with high-cantle wooden saddles, iron stirrups, and breast/collar cart harnesses."
+  },
+  {
+    "era": "song",
+    "animal": "ox",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "gate",
+      "market"
+    ],
+    "does": "Hauling grain and coal carts into Bianjing, ploughing fields, and turning roller mills",
+    "who_with": [
+      "farmer",
+      "carter",
+      "grain_seller"
+    ],
+    "coats": [
+      "yellow",
+      "red",
+      "brown",
+      "black"
+    ],
+    "wears": [
+      "halter",
+      "yoke"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Northern Song Bianjing on the dry Yellow River plain depended on oxen for heavy road haulage and suburban grain farming."
+  },
+  {
+    "era": "song",
+    "animal": "water buffalo",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not kept in northern Bianjing",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Water_buffalo",
+    "note": "Northern Song Bianjing (Kaifeng) sat on the dry Yellow River plain; water buffaloes worked south of the Huai River."
+  },
+  {
+    "era": "song",
+    "animal": "cow",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "yard",
+      "market"
+    ],
+    "does": "Breeding work oxen and minor urban dairy supply",
+    "who_with": [
+      "farmer",
+      "grain_seller"
+    ],
+    "coats": [
+      "yellow",
+      "pied"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Suburban Bianjing farms bred draught cattle; dairy declined from Tang highs but persisted in specialty foods."
+  },
+  {
+    "era": "song",
+    "animal": "camel",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "gate",
+      "market",
+      "road"
+    ],
+    "does": "Occasional northern caravan and tribute pack trains entering Bianjing",
+    "who_with": [
+      "merchant",
+      "carter"
+    ],
+    "coats": [
+      "sand",
+      "dark",
+      "pale"
+    ],
+    "wears": [
+      "halter",
+      "cloth",
+      "pad",
+      "pack"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Songshi records camels in frontier logistics and tribute, though Western Xia and Liao controlled the main desert corridors outside Northern Song Bianjing."
+  },
+  {
+    "era": "song",
+    "animal": "donkey",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "road",
+      "gate",
+      "market",
+      "yard"
+    ],
+    "does": "Delivering sacks and baskets through Bianjing streets, turning grain mills, and everyday riding",
+    "who_with": [
+      "peddler",
+      "grain_seller",
+      "farmer",
+      "scholar",
+      "carter"
+    ],
+    "coats": [
+      "grey",
+      "brown",
+      "dark"
+    ],
+    "wears": [
+      "halter",
+      "cloth",
+      "pad",
+      "baskets",
+      "sacks"
+    ],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8554150/",
+    "note": "Ubiquitous in Northern Song Bianjing (featured throughout Qingming Shanghe Tu street and bridge traffic)."
+  },
+  {
+    "era": "song",
+    "animal": "goat",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "market",
+      "road"
+    ],
+    "does": "Driven to Bianjing markets for mutton dishes and hides",
+    "who_with": [
+      "farmer",
+      "butcher",
+      "cook"
+    ],
+    "coats": [
+      "brown",
+      "black",
+      "white"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Mutton was the premier elite meat of Northern Song Bianjing."
+  },
+  {
+    "era": "song",
+    "animal": "sheep",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "road",
+      "gate",
+      "market"
+    ],
+    "does": "Driven in flocks to Bianjing imperial kitchens, taverns, and butchers",
+    "who_with": [
+      "farmer",
+      "butcher",
+      "cook",
+      "merchant"
+    ],
+    "coats": [
+      "white",
+      "cream"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Northern Song Bianjing had an immense mutton trade, especially for court and tavern banquets."
+  },
+  {
+    "era": "song",
+    "animal": "pig",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "road",
+      "gate",
+      "market",
+      "yard"
+    ],
+    "does": "Driven in large herds through Bianjing gates to urban butchers",
+    "who_with": [
+      "farmer",
+      "butcher",
+      "cook",
+      "housewife"
+    ],
+    "coats": [
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Meng Yuanlao's Bianjing accounts describe vast herds of black pigs driven into the city daily for slaughter (referenced in eras.js)."
+  },
+  {
+    "era": "song",
+    "animal": "dog",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "gate",
+      "road",
+      "market"
+    ],
+    "does": "Watchdogs, household pets (including small lapdogs), and alley scavengers",
+    "who_with": [
+      "housewife",
+      "watchman",
+      "elder",
+      "nobody"
+    ],
+    "coats": [
+      "yellow",
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Common throughout Bianjing residential lanes, shops, and suburban farmyards."
+  },
+  {
+    "era": "song",
+    "animal": "hen",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market",
+      "road"
+    ],
+    "does": "Live poultry market stalls, tavern cooking, and backyard eggs",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper",
+      "cook"
+    ],
+    "coats": [
+      "brown",
+      "yellow",
+      "black"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Sold in bamboo baskets across Bianjing morning markets."
+  },
+  {
+    "era": "song",
+    "animal": "rooster",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Dawn crowing, breeding, and live poultry markets",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Common in suburban yards and market coops in Bianjing."
+  },
+  {
+    "era": "song",
+    "animal": "duck",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "river",
+      "market",
+      "yard"
+    ],
+    "does": "Bian Canal banks, suburban ponds, and Bianjing roast-duck shops",
+    "who_with": [
+      "farmer",
+      "stall_keeper",
+      "cook",
+      "housewife"
+    ],
+    "coats": [
+      "brown",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Domestic_duck",
+    "note": "Sold widely in Northern Song Bianjing markets and cooked in urban taverns."
+  },
+  {
+    "era": "song",
+    "animal": "goose",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "river",
+      "yard",
+      "market"
+    ],
+    "does": "Roast goose stalls, Bian Canal banks, and suburban farms",
+    "who_with": [
+      "farmer",
+      "stall_keeper",
+      "cook",
+      "housewife"
+    ],
+    "coats": [
+      "grey",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838169/",
+    "note": "Roast goose was a favourite Bianjing tavern and street delicacy."
+  },
+  {
+    "era": "song",
+    "animal": "horse",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "gate",
+      "road",
+      "palace",
+      "market"
+    ],
+    "does": "Officials, military patrols, couriers, and freight carts (fewer than Tang due to pasture loss)",
+    "who_with": [
+      "official",
+      "guard",
+      "carter",
+      "merchant"
+    ],
+    "coats": [
+      "bay",
+      "darkbay",
+      "chestnut",
+      "sorrel",
+      "black",
+      "grey",
+      "white",
+      "dun",
+      "pied"
+    ],
+    "wears": [
+      "bridle",
+      "cloth",
+      "saddle",
+      "harness"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Northern Song Bianjing used horses for officials, guards, and carts, though loss of northern steppe pastures made horses costlier than in Tang."
+  },
+  {
+    "era": "ming",
+    "animal": "ox",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "road",
+      "gate",
+      "field",
+      "market"
+    ],
+    "does": "Pulling outer-road freight carts and dry-land ploughing around Nanjing",
+    "who_with": [
+      "farmer",
+      "carter",
+      "builder"
+    ],
+    "coats": [
+      "yellow",
+      "red",
+      "brown",
+      "black"
+    ],
+    "wears": [
+      "halter",
+      "yoke"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Around Ming Nanjing, yellow oxen worked dry hilly fields and outer supply roads while water buffaloes worked flooded paddies."
+  },
+  {
+    "era": "ming",
+    "animal": "water buffalo",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "river",
+      "road",
+      "gate"
+    ],
+    "does": "Ploughing wet rice paddies with the bent-beam plough and turning irrigation chain pumps",
+    "who_with": [
+      "farmer",
+      "child"
+    ],
+    "coats": [
+      "buffalo"
+    ],
+    "wears": [
+      "horns",
+      "halter",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Water_buffalo",
+    "note": "Standard heavy paddy-working animal across Ming Nanjing's Yangtze wetlands and suburbs."
+  },
+  {
+    "era": "ming",
+    "animal": "cow",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "field",
+      "yard"
+    ],
+    "does": "Breeding yellow cattle on upland farms outside Nanjing",
+    "who_with": [
+      "farmer"
+    ],
+    "coats": [
+      "yellow"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Modest numbers in southern Nanjing compared with water buffaloes and pigs."
+  },
+  {
+    "era": "ming",
+    "animal": "camel",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not kept in humid southern Nanjing",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Ming camels worked northern frontier garrisons and Beijing routes, not humid Yangtze Nanjing."
+  },
+  {
+    "era": "ming",
+    "animal": "donkey",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "gate",
+      "road",
+      "market"
+    ],
+    "does": "Occasional pack or riding donkey on dry northern approaches to Nanjing",
+    "who_with": [
+      "peddler",
+      "carter",
+      "scholar"
+    ],
+    "coats": [
+      "grey",
+      "brown",
+      "dark"
+    ],
+    "wears": [
+      "halter",
+      "cloth",
+      "pad",
+      "baskets",
+      "sacks"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Southern river Nanjing relied mainly on boats, porters, and wheelbarrows; donkeys were far less common than in Beijing."
+  },
+  {
+    "era": "ming",
+    "animal": "goat",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "market",
+      "yard"
+    ],
+    "does": "Hillside grazing outside Nanjing walls for meat and skins",
+    "who_with": [
+      "farmer",
+      "butcher",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "black",
+      "white"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Goats fared well on the hills around Nanjing (Purple Mountain and outer ridges)."
+  },
+  {
+    "era": "ming",
+    "animal": "sheep",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "field",
+      "market"
+    ],
+    "does": "Stall-fed Hu-type sheep and northern imports sold at Nanjing markets",
+    "who_with": [
+      "farmer",
+      "butcher",
+      "merchant"
+    ],
+    "coats": [
+      "white",
+      "cream"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "In humid Ming Nanjing, pork and duck dwarfed mutton; sheep were kept in small stall-fed numbers or brought from the north."
+  },
+  {
+    "era": "ming",
+    "animal": "pig",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "road",
+      "market",
+      "field"
+    ],
+    "does": "Primary meat of Nanjing households and taverns, raised in backyard pens",
+    "who_with": [
+      "farmer",
+      "butcher",
+      "housewife",
+      "cook"
+    ],
+    "coats": [
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Pork was the defining meat of Ming Jiangnan; native Taihu/Lower Yangtze pigs were black or pied."
+  },
+  {
+    "era": "ming",
+    "animal": "dog",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "gate",
+      "road",
+      "market"
+    ],
+    "does": "Guarding shophouse courtyards, warehouses, and lanes in Nanjing",
+    "who_with": [
+      "housewife",
+      "watchman",
+      "farmer",
+      "nobody"
+    ],
+    "coats": [
+      "yellow",
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Familiar native yellow, black, and pied watchdogs across Nanjing quarters."
+  },
+  {
+    "era": "ming",
+    "animal": "hen",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Household eggs and meat in Nanjing yards and markets",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "yellow",
+      "black"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Ubiquitous in suburban farms and back lanes of Nanjing."
+  },
+  {
+    "era": "ming",
+    "animal": "rooster",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Dawn crowing, breeding, and festival offerings (New Year/ancestors)",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept in backyard flocks and sacrificed whole at ancestor feasts."
+  },
+  {
+    "era": "ming",
+    "animal": "duck",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "river",
+      "field",
+      "yard",
+      "market"
+    ],
+    "does": "Massive Qinhuai and Yangtze canal flocks supplying Nanjing's famed salted and roast duck",
+    "who_with": [
+      "farmer",
+      "fisher",
+      "cook",
+      "stall_keeper",
+      "child"
+    ],
+    "coats": [
+      "brown",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Domestic_duck",
+    "note": "Ming Nanjing was legendary for duck farming and duck dishes (the ancestor of Peking roast duck moved north with the Ming court)."
+  },
+  {
+    "era": "ming",
+    "animal": "goose",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "river",
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Canal-edge grazing, meat, and yard guarding around Nanjing",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "stall_keeper",
+      "cook"
+    ],
+    "coats": [
+      "grey",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838169/",
+    "note": "Thrived along Nanjing's waterways and suburban ponds."
+  },
+  {
+    "era": "ming",
+    "animal": "horse",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "gate",
+      "road",
+      "palace"
+    ],
+    "does": "Imperial guards, officials, post couriers, and occasional outer-road carts in Nanjing",
+    "who_with": [
+      "official",
+      "guard",
+      "carter"
+    ],
+    "coats": [
+      "bay",
+      "darkbay",
+      "chestnut",
+      "sorrel",
+      "black",
+      "grey",
+      "white",
+      "dun",
+      "pied"
+    ],
+    "wears": [
+      "bridle",
+      "cloth",
+      "saddle",
+      "harness"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Southern river Nanjing relied more on boats and sedan chairs for civil travel; horses belonged mainly to officials, couriers, and military guards."
+  },
+  {
+    "era": "late",
+    "animal": "ox",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "field",
+      "road",
+      "gate"
+    ],
+    "does": "Outer-suburb dry-field tillage and occasional rural carts outside Suzhou canals",
+    "who_with": [
+      "farmer",
+      "carter"
+    ],
+    "coats": [
+      "yellow",
+      "brown"
+    ],
+    "wears": [
+      "halter",
+      "yoke"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "In 1910 Suzhou (Jiangnan canal town), water buffaloes outnumbered yellow oxen in wet paddies and boats replaced road carts inside town."
+  },
+  {
+    "era": "late",
+    "animal": "water buffalo",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "field",
+      "river",
+      "road"
+    ],
+    "does": "Ploughing Jiangnan rice paddies, driving waterwheels, and grazing canal banks",
+    "who_with": [
+      "farmer",
+      "child"
+    ],
+    "coats": [
+      "buffalo"
+    ],
+    "wears": [
+      "horns",
+      "halter",
+      "yoke"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Water_buffalo",
+    "note": "Iconic farm animal of 1910 Suzhou/Jiangnan canal countryside, often tended along dikes by farm children."
+  },
+  {
+    "era": "late",
+    "animal": "cow",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "field",
+      "yard"
+    ],
+    "does": "Breeding upland cattle and rare small-scale dairy near treaty-influenced towns",
+    "who_with": [
+      "farmer"
+    ],
+    "coats": [
+      "yellow",
+      "pied"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Scarce inside canal-laced Suzhou; mostly in outer villages, with pied/dairy stock still unusual outside major ports."
+  },
+  {
+    "era": "late",
+    "animal": "camel",
+    "fits": "no",
+    "number": "none",
+    "where": [],
+    "does": "Not present in humid 1910 Suzhou/Jiangnan canal town",
+    "who_with": [
+      "nobody"
+    ],
+    "coats": [],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12984582/",
+    "note": "Clear regional trap: PMC12984582 confirms Qing camels hauled coal into Beijing and worked Inner Mongolian post stations, NOT southern Jiangnan canal towns like Suzhou."
+  },
+  {
+    "era": "late",
+    "animal": "donkey",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "gate",
+      "road"
+    ],
+    "does": "Rare pack donkey on outer dry roads; absent from narrow Suzhou canal alleys",
+    "who_with": [
+      "peddler",
+      "farmer"
+    ],
+    "coats": [
+      "grey",
+      "brown",
+      "dark"
+    ],
+    "wears": [
+      "halter",
+      "cloth",
+      "pad",
+      "baskets",
+      "sacks"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Humid Jiangnan canal towns moved freight by sampan and shoulder pole; donkeys remained a northern Chinese staple."
+  },
+  {
+    "era": "late",
+    "animal": "goat",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "field",
+      "market",
+      "road"
+    ],
+    "does": "Grazing canal embankments and dry hills around Suzhou for winter mutton",
+    "who_with": [
+      "farmer",
+      "butcher",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown",
+      "black",
+      "white"
+    ],
+    "wears": [
+      "halter"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept in small tethered groups along embankments and sold in late-autumn/winter mutton markets."
+  },
+  {
+    "era": "late",
+    "animal": "sheep",
+    "fits": "yes",
+    "number": "few",
+    "where": [
+      "field",
+      "market",
+      "yard"
+    ],
+    "does": "Stall-fed Taihu Hu sheep raised for winter Suzhou mutton and lambskin",
+    "who_with": [
+      "farmer",
+      "butcher",
+      "cook"
+    ],
+    "coats": [
+      "white",
+      "cream"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "While humid Jiangnan lacks open sheep pasture, the Suzhou/Taihu region developed indoor stall-fed Hu sheep (huyang) famous for winter mutton."
+  },
+  {
+    "era": "late",
+    "animal": "pig",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "road",
+      "market",
+      "field"
+    ],
+    "does": "Household sty raising and butcher-stall pork across Suzhou",
+    "who_with": [
+      "farmer",
+      "butcher",
+      "housewife",
+      "cook"
+    ],
+    "coats": [
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Native black and pied Taihu pigs remained standard in 1910 Jiangnan; pink Western breeds were not yet ordinary local stock."
+  },
+  {
+    "era": "late",
+    "animal": "dog",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "gate",
+      "road",
+      "market"
+    ],
+    "does": "Courtyard watchdogs, canal-wharf strays, and household companions",
+    "who_with": [
+      "housewife",
+      "watchman",
+      "farmer",
+      "nobody"
+    ],
+    "coats": [
+      "yellow",
+      "black",
+      "pied"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Present in nearly every lane and farmyard around 1910 Suzhou."
+  },
+  {
+    "era": "late",
+    "animal": "hen",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "yard",
+      "field",
+      "market",
+      "road"
+    ],
+    "does": "Backyard eggs, live poultry stalls, and lane foraging in Suzhou",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper",
+      "child"
+    ],
+    "coats": [
+      "brown",
+      "yellow",
+      "black"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Kept in nearly every rural yard and sold live along Suzhou market streets."
+  },
+  {
+    "era": "late",
+    "animal": "rooster",
+    "fits": "yes",
+    "number": "some",
+    "where": [
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Dawn crowing, breeding, and live market sale in Suzhou",
+    "who_with": [
+      "housewife",
+      "farmer",
+      "stall_keeper"
+    ],
+    "coats": [
+      "brown"
+    ],
+    "wears": [],
+    "sure": "usual",
+    "source": null,
+    "note": "Familiar sight and sound at dawn in Suzhou's outer lanes and farmyards."
+  },
+  {
+    "era": "late",
+    "animal": "duck",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "river",
+      "field",
+      "yard",
+      "market"
+    ],
+    "does": "Herded in flocks along Suzhou canals and rice paddies by bamboo-pole herders",
+    "who_with": [
+      "farmer",
+      "boatman",
+      "cook",
+      "stall_keeper",
+      "child"
+    ],
+    "coats": [
+      "brown",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Domestic_duck",
+    "note": "Classic 1910 Jiangnan canal scene: flocks of brown and white ducks swimming beside stone quays and paddy dikes."
+  },
+  {
+    "era": "late",
+    "animal": "goose",
+    "fits": "yes",
+    "number": "many",
+    "where": [
+      "river",
+      "yard",
+      "field",
+      "market"
+    ],
+    "does": "Canal banks, village threshing yards, loud watchbirds, and roast goose",
+    "who_with": [
+      "farmer",
+      "housewife",
+      "stall_keeper",
+      "child"
+    ],
+    "coats": [
+      "grey",
+      "white"
+    ],
+    "wears": [],
+    "sure": "read",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12838169/",
+    "note": "Abundant grey and white geese along 1910 Suzhou canals and village banks."
+  },
+  {
+    "era": "late",
+    "animal": "horse",
+    "fits": "rare",
+    "number": "few",
+    "where": [
+      "gate",
+      "road"
+    ],
+    "does": "Garrison officers, mounted patrols, or travellers arriving on outer dry roads",
+    "who_with": [
+      "policeman",
+      "merchant",
+      "carter"
+    ],
+    "coats": [
+      "bay",
+      "darkbay",
+      "chestnut",
+      "black",
+      "grey"
+    ],
+    "wears": [
+      "bridle",
+      "cloth",
+      "saddle",
+      "harness"
+    ],
+    "sure": "usual",
+    "source": null,
+    "note": "Suzhou's narrow stone-flagged canal streets and stepped humpback bridges kept riding and cart horses mostly outside the inner canal quarters."
+  }
+]
