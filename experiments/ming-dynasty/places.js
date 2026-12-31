@@ -1,6 +1,6 @@
 // The city itself: river and bridge, wall and gate, the avenue with its shops, the temple with the Porcelain Pagoda, a garden in the west and a school in the east.
 // x east, y north, z up, in metres. Zero is the middle of the avenue just inside the wall.
-import { person, here, U, rnd, pick, clamp, mix, smooth, noise, fbm, put, at, indoors, fine, furnish, building, chamber, floor, hole, box, bar, sheet, turned, rope, wall, picture, plate, shape, solid, stop, lamp, smoke } from './kit.js';
+import { coarse, whole, steady, person, here, U, rnd, pick, clamp, mix, smooth, noise, fbm, put, at, indoors, fine, furnish, building, chamber, floor, hole, box, bar, sheet, turned, rope, wall, picture, plate, shape, solid, stop, lamp, smoke } from './kit.js';
 import * as P from './parts.js'; import { C } from './parts.js';
 import * as F from './furniture.js'; import * as H from './houses.js'; import * as G from './plants.js';
 
@@ -18,7 +18,7 @@ export const PLACES = [
   { name: 'Bird’s-Eye', cn: '俯瞰', at: [-58, -78, 52], look: [4, 46, 4], fly: true, hint: 'The whole city from the south-west.' }
 ];
 export const trees = [];
-const tree = (kind, x, y, s = 1, z = 0) => { trees.push({ kind, at: at(x, y, z), s, turn: U(0, 6.28) }); stop(x - 0.35, x + 0.35, y - 0.35, y + 0.35); };
+const tree = (kind, x, y, s = 1, z = 0) => { const turn = U(0, 6.28); if (coarse) return; trees.push({ kind, at: at(x, y, z), s, turn }); stop(x - 0.35, x + 0.35, y - 0.35, y + 0.35); };
 const ground = (mat, x0, x1, y0, y1, z, tint, cell = 3) => sheet(mat, (a, b) => [mix(x0, x1, a), mix(y0, y1, b), z], Math.max(1, Math.ceil((x1 - x0) / cell)), Math.max(1, Math.ceil((y1 - y0) / cell)), { tint, uv: (a, b, p) => [p[0], p[1]] });
 
 // ======== river and bridge ========
@@ -97,7 +97,8 @@ const SHOPS = {
 function shops(side) { const e = side === 'w' ? -1 : 1; for (const [y, spec] of SHOPS[side]) put([e * 8.2, y, 0], { turn: -e * Math.PI / 2 }, () => building(`${side}${spec.trade}`, -spec.w / 2, spec.w / 2, -1, 9, () => H.house(spec))); }
 export const westShops = () => shops('w'), eastShops = () => shops('e');
 /** the stone archway with four posts and five small roofs */
-export function archway(word, { tint = C.marble, w = 5.4, s = 3.1, h = 5.0 } = {}) {
+export const archway = (word, o) => whole(() => arch(word, o));
+function arch(word, { tint = C.marble, w = 5.4, s = 3.1, h = 5.0 } = {}) {
   const xs = [-w / 2 - s, -w / 2, w / 2, w / 2 + s], hs = [h * 0.86, h + 2.5, h + 2.5, h * 0.86]; xs.forEach((x, i) => { box('marble', [x, 0, hs[i] / 2], [0.56, 0.56, hs[i]], { tint, soft: 0.05, vary: 0.03 }); for (const e of [-1, 1]) { box('marble', [x, e * 0.62, 0.32], [0.62, 0.95, 0.64], { tint, soft: 0.04 }); put([x, e * 0.62, 1.02], { turn: Math.PI / 2, tilt: Math.PI / 2 }, () => turned('marble', 0, 0, -0.17, [[0.0, 0], [0.42, 0.02], [0.46, 0.08], [0.46, 0.26], [0.42, 0.32], [0, 0.34]], { sides: 18, tint })); bar('marble', [x, e * 0.32, 2.1], [x, e * 0.62, 1.4], 0.3, 0.4, { tint }); } stop(x - 0.35, x + 0.35, -1.1, 1.1); });
   const lay = (a, b, z, dh) => { box('marble', [(a + b) / 2, 0, z + dh / 2], [b - a, 0.42, dh], { tint, soft: 0.03 }); for (const back of [false, true]) { const n = Math.max(1, Math.round((b - a) / 1.3)); for (let i = 0; i < n; i++) picture('relief2', mix(a, b, i / n) + 0.05, mix(a, b, (i + 1) / n) - 0.05, z + 0.05, z + dh - 0.05, back ? 0.214 : -0.214, [0, 0, 1, 1], { tint, back }); } };
   lay(-w / 2, w / 2, h - 0.62, 0.62); lay(-w / 2, w / 2, h + 1.28, 0.55); for (const e of [-1, 1]) { const [a, b] = e < 0 ? [xs[0], xs[1]] : [xs[2], xs[3]]; lay(a, b, h * 0.62, 0.5); lay(a, b, h * 0.62 + 1.02, 0.45); box('marble', [(a + b) / 2, 0, h * 0.62 + 0.76], [b - a, 0.26, 0.54], { tint: tint.map(v => v * 0.9) }); } box('marble', [0, 0, h + 0.64], [w, 0.26, 1.3], { tint: tint.map(v => v * 0.9) }); for (const back of [false, true]) P.plaque(word, 0, h + 0.12, 3.4, 1.05, back ? 0.17 : -0.17, { back, frame: tint });

@@ -1,6 +1,6 @@
 // The small parts that only the Ming city has: roofs, ridges, brackets, painted beams, lattice, railings, horse-head walls, lanterns, signs and goods.
 // Each part is one small function. Buildings are made from parts, streets from buildings.
-import { person, here, U, rnd, pick, clamp, mix, smooth, noise, fbm, put, at, indoors, fine, box, bar, sheet, turned, rope, wall, picture, plate, shape, solid, stop, lamp, smoke, flags } from './kit.js';
+import { person, here, steady, whole, coarse, U, rnd, pick, clamp, mix, smooth, noise, fbm, put, at, indoors, fine, box, bar, sheet, turned, rope, wall, picture, plate, shape, solid, stop, lamp, smoke, flags } from './kit.js';
 
 // ---- colours. Pictures only carry light and dark; the hue comes from here
 export const C = {
@@ -22,7 +22,8 @@ function side(r) {
 }
 const LANE = 0.27;
 /** the tiles of one side: each lane a pan and a round cover, with drip plates and round ends at the eave */
-export function tiles(r) {
+export const tiles = r => steady(() => lanes(coarse && !r.rough ? { ...r, rough: true } : r));
+function lanes(r) {
   const { half, run, high, k = 1, cap = 1, top = 1, glaze = 0, tint = C.grey, trim = tint, lane = LANE, rough = false, under = C.brown, deep = 1.2, soffit = 'paint' } = r, P = side(r), n = Math.max(2, Math.round(2 * half / lane)), w = 2 * half / n, mat = glaze ? 'glaze' : 'tile', len = Math.hypot(run, high), rows = Math.max(3, Math.min(9, Math.round(len / 0.9)));
   const end = u => { const d = half - Math.abs(u); if (!k) return top; const t = d / (run * k); return t >= cap ? top : Math.min(t, top); };
   const frame = (u, t) => { const a = P(u, t), d = 0.02, b = P(u, Math.min(1, t + d)), c = P(u, Math.max(0, t - d)), e = P(u + 0.1, t), f = P(u - 0.1, t), s = [b[0] - c[0], b[1] - c[1], b[2] - c[2]], x = [e[0] - f[0], e[1] - f[1], e[2] - f[2]], nn = [x[1] * s[2] - x[2] * s[1], x[2] * s[0] - x[0] * s[2], x[0] * s[1] - x[1] * s[0]], l = Math.hypot(...nn); return [a, nn.map(v => v / l), x.map(v => v / Math.hypot(...x))]; };
@@ -63,7 +64,7 @@ export function guards(P, n, s, o) { fine(() => { for (let i = 0; i < n; i++) { 
 /** a whole roof over a body w wide and d deep, whose eaves begin at height z (at the wall's top). Kinds: hip, half (hip and gable), gable, flush, peak (four sides to a point). Gives back the height of the ridge */
 export function roof(kind, w, d, z, { over = 1.1, high = null, lift = 0.35, swing = 0.25, reach = 3, tint = C.grey, trim = tint, cap = tint, glaze = 0, ridgeH = 0.4, ends = 'dragon', beasts = 0, under = C.brown, raft = null, raftEnd = null, rough = false, lane = LANE, gableTint = C.palace, skirt = 0.4 } = {}) {
   const A = w / 2 + (kind === 'flush' ? 0.02 : kind === 'gable' ? Math.min(over, 0.7) : over), B = d / 2 + over, H = high ?? B * 0.62, sag = H * bow(over / B), base = z - sag, mat = glaze ? 'glaze' : 'tile', o = { tint, glaze, cap }, all = { tint, trim, glaze, under, raft, raftEnd, rough, lane, deep: over + 0.1, lift, swing, reach };
-  return put([0, 0, base], {}, () => {
+  return whole(() => put([0, 0, base], {}, () => {
     if (kind === 'gable' || kind === 'flush') {
       const f = { ...all, half: A, out: B, run: B, high: H, k: 0, lift: 0, swing: 0 }; tiles(f); put([0, 0, 0], { turn: Math.PI }, () => tiles(f));
       const pts = Array.from({ length: 9 }, (_, i) => { const u = mix(-A, A, i / 8); return [u, 0, H + 0.06 + lift * 0.5 * Math.pow(Math.abs(u) / A, 4)]; }); ridge(pts, ridgeH, ridgeH * 0.6, o);
@@ -89,7 +90,7 @@ export function roof(kind, w, d, z, { over = 1.1, high = null, lift = 0.35, swin
       if (!rough) { turned('gold', s * (R + 0.02), 0, H - 0.42, [[0.02, -0.18], [0.12, -0.1], [0.14, 0.05], [0.03, 0.16]], { sides: 8 }); }
     }
     return base + H + ridgeH;
-  });
+  }));
 }
 const high0 = (P, R, t) => P(R, t)[2] - 0.1;
 /** a ring of roof round a tower with n flat sides: inner wall at r, eave at r + over */
@@ -210,7 +211,7 @@ export function upright(word, x, y, z, h = 1.9, w = 0.42) { put([x, y - 0.32, 0]
 /** an awning of cloth or matting that leans out from a wall */
 export function awning(x0, x1, y, z, l, { tint = [0.62, 0.55, 0.42], drop = 0.55, mat = 'cloth0', poles = true } = {}) { sheet(mat, (a, b) => { const x = mix(x0, x1, a), s = Math.sin(a * Math.PI * Math.max(1, Math.round((x1 - x0) / 1.4))); return [x, mix(y - l, y, b), mix(z - drop, z, b) - 0.08 * Math.sin(Math.PI * b) - 0.03 * s * s * (1 - b)]; }, Math.ceil((x1 - x0) * 3), 5, { both: true, tint: (a, b) => { const k = Math.floor(a * (x1 - x0) / 0.35) % 2 && mat === 'cloth0' ? 0.8 : 1; return tint.map(v => v * k); }, uv: (a, b, p) => [p[0], p[1]] }); if (poles) for (const x of [x0 + 0.1, x1 - 0.1]) { rope('timber', [[x, y - l, 0], [x, y - l, z - drop + 0.05]], 0.035, { sides: 5, tint: C.natural }); } rope('timber', [[x0, y - l, z - drop - 0.01], [x1, y - l, z - drop - 0.01]], 0.025, { sides: 4, tint: C.natural }); }
 /** a tall pole with a long flag */
-export function flagpole(x, y, z, h, word, { w = 0.9, long = 4.2 } = {}) { turned('marble', x, y, z, [[0.45, 0], [0.45, 0.25], [0.3, 0.4], [0.3, 0.7]], { sides: 8, tint: C.granite }); turned('lacquer', x, y, z + 0.4, [[0.1, 0], [0.055, h - 0.4]], { sides: 8, tint: C.red }); turned('gold', x, y, z + h, [[0.04, 0], [0.11, 0.1], [0.06, 0.2], [0, 0.42]], { sides: 8 }); const p = at(x, y, z + h - 0.5); flags.push({ at: p, w, long, word }); stop(x - 0.35, x + 0.35, y - 0.35, y + 0.35); }
+export function flagpole(x, y, z, h, word, { w = 0.9, long = 4.2 } = {}) { turned('marble', x, y, z, [[0.45, 0], [0.45, 0.25], [0.3, 0.4], [0.3, 0.7]], { sides: 8, tint: C.granite }); turned('lacquer', x, y, z + 0.4, [[0.1, 0], [0.055, h - 0.4]], { sides: 8, tint: C.red }); turned('gold', x, y, z + h, [[0.04, 0], [0.11, 0.1], [0.06, 0.2], [0, 0.42]], { sides: 8 }); const p = at(x, y, z + h - 0.5); if (!coarse) flags.push({ at: p, w, long, word }); stop(x - 0.35, x + 0.35, y - 0.35, y + 0.35); }
 
 // ======== things that people leave standing ========
 export const jar = (x, y, z, s = 1, tint = [0.16, 0.09, 0.05]) => turned('glazeware', x, y, z, [[0.14 * s, 0], [0.235 * s, 0.17 * s], [0.268 * s, 0.34 * s], [0.20 * s, 0.50 * s], [0.125 * s, 0.555 * s], [0.145 * s, 0.61 * s], [0.115 * s, 0.61 * s], [0.095 * s, 0.55 * s], [0.12 * s, 0.48 * s]], { sides: 10, tint });

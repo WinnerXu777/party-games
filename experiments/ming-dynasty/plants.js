@@ -4,11 +4,12 @@ import { C } from './parts.js';
 
 /** a card with a bunch of leaves; it is lit as part of the round crown whose middle is c */
 function card(mat, p, dir, s, c, tint, ao) {
+  if (thin) { if (rnd() > 0.3) return; s *= 1.75; }
   const m = shape(mat), z = unit(dir), a = unit(cross(z, [U(-1, 1), U(-1, 1), U(-1, 1)])), n = unit([p[0] - c[0], p[1] - c[1], (p[2] - c[2]) * 1.1 + 0.4]), k = [[-0.5, 0, 0, 1], [0.5, 0, 1, 1], [0.5, 1, 1, 0], [-0.5, 1, 0, 0]].map(([x, y, u, v]) => m.add(p[0] + a[0] * x * s + z[0] * y * s, p[1] + a[1] * x * s + z[1] * y * s, p[2] + a[2] * x * s + z[2] * y * s, n[0], n[1], n[2], u, v, tint, ao)); m.quad(...k);
 }
 function grow(p, dir, len, r, depth, o, tips) {
   const pts = [p], n = 4; let d = dir, q = p; for (let i = 0; i < n; i++) { d = unit([d[0] + U(-1, 1) * o.bend, d[1] + U(-1, 1) * o.bend, d[2] + U(-1, 1) * o.bend * 0.6 + o.rise]); q = [q[0] + d[0] * len / n, q[1] + d[1] * len / n, q[2] + d[2] * len / n]; pts.push(q); }
-  const e = r * o.thin; if (r > 0.018) rope('bark', pts, t => mix(r, e, t), { sides: depth > 2 ? 9 : depth > 1 ? 6 : 4, tint: o.bark });
+  const e = r * o.thin; if (r > (thin ? 0.075 : 0.018)) rope('bark', thin ? [pts[0], pts[2], pts[n]] : pts, t => mix(r, e, t), { sides: thin ? 3 : depth > 2 ? 9 : depth > 1 ? 6 : 4, tint: o.bark });
   if (depth === 0) { tips.push({ pts, d }); return; } if (depth <= 1) tips.push({ pts, d, side: true });
   const k = depth >= o.depth ? o.first : o.split; for (let i = 0; i < k; i++) { const a = i / k * 6.283 + U(-0.5, 0.5), s = o.wide * U(0.7, 1.2), x = unit(cross(d, Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), y = cross(d, x), nd = unit([0, 1, 2].map(j => d[j] + (x[j] * Math.cos(a) + y[j] * Math.sin(a)) * s)), start = i < k - 1 && depth < o.depth ? pts[pick([2, 3, 4])] : pts[n]; grow(start, nd, len * U(0.62, 0.85) * o.shrink, e * U(0.6, 0.85), depth - 1, o, tips); }
 }
@@ -19,15 +20,18 @@ const KINDS = {
   plum: { bend: 0.34, rise: 0.02, thin: 0.7, depth: 4, first: 3, split: 3, wide: 0.85, shrink: 0.8, bark: [0.1, 0.075, 0.065], len: 1.25, r: 0.13, leaf: 'leafPlum', size: 0.5, many: 4, tint: [0.95, 0.32, 0.4] },
   maple: { bend: 0.2, rise: 0.03, thin: 0.7, depth: 4, first: 3, split: 3, wide: 0.9, shrink: 0.85, bark: [0.17, 0.14, 0.12], len: 1.5, r: 0.14, leaf: 'leafMaple', size: 0.65, many: 4, tint: [0.5, 0.07, 0.02] }
 };
-export function tree(kind) {
+let thin = false;
+/** plain: for the distance, with a third of the leaves, each larger */
+export function tree(kind, plain = false) { thin = plain; try { return leafy(kind); } finally { thin = false; } }
+function leafy(kind) {
   if (kind === 'willow') return willow(); if (kind === 'pine') return pine();
   const o = KINDS[kind], tips = []; grow([0, 0, -0.1], unit([U(-0.12, 0.12), U(-0.12, 0.12), 1]), o.len, o.r, o.depth, o, tips); roots(o.r, o.bark);
   const all = tips.map(t => t.pts[4]), c = [0, 1, 2].map(i => all.reduce((s, p) => s + p[i], 0) / all.length), R = Math.max(...all.map(p => Math.hypot(...sub(p, c)))); for (const t of tips) for (let i = 0; i < o.many; i++) { const p = t.pts[t.side ? pick([2, 3, 4]) : pick([1, 2, 3, 4])], q = [p[0] + U(-0.3, 0.3), p[1] + U(-0.3, 0.3), p[2] + U(-0.2, 0.2)], l = clamp(Math.hypot(...sub(q, c)) / R), g = U(0.75, 1.25), w = U(-0.12, 0.12); card(o.leaf, q, [t.d[0] + U(-0.8, 0.8), t.d[1] + U(-0.8, 0.8), t.d[2] + U(-0.5, 0.5)], o.size * U(0.75, 1.25), c, [o.tint[0] * g * (1 + w), o.tint[1] * g, o.tint[2] * g], mix(0.35, 1, l * l * 0.7 + 0.3 * clamp((q[2] - c[2]) / R + 0.5))); }
 }
-function roots(r, tint) { for (let i = 0; i < 6; i++) { const a = i * 1.05 + U(-0.3, 0.3), l = r * U(2, 3.2); rope('bark', [[Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 1.8], [Math.cos(a) * r * 1.1, Math.sin(a) * r * 1.1, r * 0.6], [Math.cos(a) * l, Math.sin(a) * l, -0.08]], t => r * mix(0.55, 0.16, t), { sides: 6, tint }); } }
+function roots(r, tint) { if (!thin) for (let i = 0; i < 6; i++) { const a = i * 1.05 + U(-0.3, 0.3), l = r * U(2, 3.2); rope('bark', [[Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 1.8], [Math.cos(a) * r * 1.1, Math.sin(a) * r * 1.1, r * 0.6], [Math.cos(a) * l, Math.sin(a) * l, -0.08]], t => r * mix(0.55, 0.16, t), { sides: 6, tint }); } }
 function willow() {
   const tips = [], o = { bend: 0.2, rise: 0.06, thin: 0.72, depth: 3, first: 5, split: 4, wide: 0.7, shrink: 0.85, bark: [0.2, 0.17, 0.13] }; grow([0, 0, -0.1], unit([U(-0.2, 0.2), U(-0.2, 0.2), 1]), 2.7, 0.27, 3, o, tips); roots(0.27, o.bark);
-  const m = shape('leafWillow'); for (const t of tips) for (let i = 0; i < (t.side ? 3 : 5); i++) { const p = t.pts[pick([2, 3, 4])], a = Math.atan2(p[1], p[0]) + U(-0.9, 0.9), out = U(0.5, 1.4), len = Math.min(p[2] - U(0.7, 1.8), U(2.2, 4.6)), w = U(0.3, 0.5); if (len < 1) continue; const g = U(0.75, 1.25), c = [0.17 * g, 0.24 * g, 0.045 * g], b = a + U(-1.2, 1.2), sx = -Math.sin(b) * w / 2, sy = Math.cos(b) * w / 2, k = []; for (let j = 0; j <= 6; j++) { const s = j / 6, x = p[0] + Math.cos(a) * out * (1 - (1 - s) ** 2.2), y = p[1] + Math.sin(a) * out * (1 - (1 - s) ** 2.2), z = p[2] + 0.35 * Math.sin(Math.min(1, s * 3) * 1.57) * out - len * s ** 1.35; for (const e of [-1, 1]) k.push(m.add(x + e * sx, y + e * sy, z, Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0.6 + 0.3 * (1 - s), e < 0 ? 0 : 1, s * len / 2.2, c, mix(0.55, 1, s))); } for (let j = 0; j < 6; j++) m.quad(k[j * 2], k[j * 2 + 1], k[j * 2 + 3], k[j * 2 + 2]); }
+  const m = shape('leafWillow'); for (const t of tips) if (!thin || rnd() < 0.2) for (let i = 0; i < (t.side ? 3 : 5); i++) { const p = t.pts[pick([2, 3, 4])], a = Math.atan2(p[1], p[0]) + U(-0.9, 0.9), out = U(0.5, 1.4), len = Math.min(p[2] - U(0.7, 1.8), U(2.2, 4.6)), w = U(0.3, 0.5) * (thin ? 2.8 : 1); if (len < 1) continue; const g = U(0.75, 1.25), c = [0.17 * g, 0.24 * g, 0.045 * g], b = a + U(-1.2, 1.2), sx = -Math.sin(b) * w / 2, sy = Math.cos(b) * w / 2, k = []; for (let j = 0; j <= 6; j++) { const s = j / 6, x = p[0] + Math.cos(a) * out * (1 - (1 - s) ** 2.2), y = p[1] + Math.sin(a) * out * (1 - (1 - s) ** 2.2), z = p[2] + 0.35 * Math.sin(Math.min(1, s * 3) * 1.57) * out - len * s ** 1.35; for (const e of [-1, 1]) k.push(m.add(x + e * sx, y + e * sy, z, Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0.6 + 0.3 * (1 - s), e < 0 ? 0 : 1, s * len / 2.2, c, mix(0.55, 1, s))); } for (let j = 0; j < 6; j++) m.quad(k[j * 2], k[j * 2 + 1], k[j * 2 + 3], k[j * 2 + 2]); }
 }
 function pine() {
   const H = U(6.5, 8.5), lean = U(-0.9, 0.9), P = t => [lean * Math.sin(t * 2.2) + 0.3 * Math.sin(t * 6), 0.5 * Math.sin(t * 4 + lean), H * t]; const bark = [0.22, 0.13, 0.09]; rope('bark', Array.from({ length: 12 }, (_, i) => P(i / 11)), t => mix(0.26, 0.06, t), { sides: 9, tint: bark }); roots(0.26, bark);

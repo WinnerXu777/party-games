@@ -1,5 +1,6 @@
 // Pictures that are drawn, not photographed: lattice, painted beams, carvings, signs, leaves. Nothing here is downloaded.
 import * as THREE from 'three';
+import { farColours } from './kit.js';
 export const WORDS = {
   gate: '聚寶門', arch: '南都繁會', temple: '敕建大報恩寺', hall: '大雄寶殿', pagoda: '琉璃寶塔', school: '欞星門', schoolhall: '大成殿', schoolarch: '天下文樞', garden: '瞻園', pavilion: '聽雨', gallery: '曲水', tower: '南京',
   silk: '綢緞莊', tea: '茶莊', drug: '藥材鋪', book: '書坊', wine: '醉仙樓', china: '瓷器行', rice: '米行', fans: '傘扇鋪', lamps: '燈籠鋪', spice: '香料鋪', bank: '銀莊', inn: '客棧'
@@ -7,6 +8,7 @@ export const WORDS = {
 export const FLAGS = { wine: ['酒', '#8c2f1c', '#f0dfb8'], tea: ['茶', '#2f4a33', '#efe3c2'], rice: ['米', '#c9b88e', '#2b2018'], drug: ['藥', '#dccfa8', '#6b1d14'], dye: ['染', '#27405e', '#e9dcc0'], silk: ['綢', '#6a2036', '#f0dcae'], book: ['書', '#e2d6b4', '#241a14'], bank: ['當', '#1f1a18', '#d9a945'], ming: ['大明', '#8e1f16', '#e8b34a'], capital: ['南京', '#b9812c', '#3a120c'] };
 const STELE = ['大明永樂十年敕建寶塔於長干', '高三十二丈九級八面五色琉璃', '晝則金碧照耀雲霄夜則篝燈', '百四十有四光徹江淮行者百里', '可望焉工匠軍夫十萬歷十九年', '始成立石紀之以示後世永寶之'];
 const FONT = '"Ming Kai","LXGW WenKai TC","Kaiti TC","STKaiti","Songti TC",serif';
+for (const [k, [, c]] of Object.entries(FLAGS)) farColours[k] = [1, 3, 5].map(i => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2);
 let q = 7; const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296), R = (a, b) => a + (b - a) * r();
 function draw(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); f(g, w, h); return c; }
 function tex(c, { srgb = true, repeat = false, wide = 8 } = {}) { const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = wide; if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
