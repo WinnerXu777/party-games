@@ -1072,5 +1072,345 @@
     "if_player_steps_in": "Suggest a closing image for Bai Yu’s poem (a bridge in autumn mist, a West Market drum, or a single pagoda lamp); Bai Yu inks your line into his fair copy.",
     "sure": "read",
     "source": "http://www.chinaknowledge.de/Literature/Terms/chuanqi.html"
+  },
+  {
+    "id": "ming_moment_01",
+    "era": "ming",
+    "title": "Silver Scales Versus Paper Baochao",
+    "zh": "銀秤與寶鈔",
+    "place": "the silver shop",
+    "hours": [
+      13,
+      15
+    ],
+    "who": [
+      "ming_xu_fu",
+      "ming_lin_qing"
+    ],
+    "what_happens": "Outside the silver shop, Xu Fu and Lin Qing compare a crisp clipped lump of silver against a worn stack of Great Ming Treasure Notes (大明寶鈔) whose stamped face value buys barely a fraction of its ink.",
+    "lines": [
+      {
+        "speaker": "ming_xu_fu",
+        "en": "A boatman just offered me ten strings of Baochao for Huizhou spring tea — I cannot buy two sacks of rice with them!",
+        "zh": "船戶拿十貫大明寶鈔來買徽州春茶——如今連兩袋米都換不來！"
+      },
+      {
+        "speaker": "ming_lin_qing",
+        "en": "Keep a clean pocket scale for silver taels, Brother Xu; save the paper notes solely for the tax clerk.",
+        "zh": "徐兄還是備把準銀秤吧；寶鈔只留著交官稅。"
+      }
+    ],
+    "if_player_steps_in": "Inspect Xu Fu’s small brass balance beam; spotting a slightly worn copper weight earns his gratitude and unlocks a discount on loose-leaf tea.",
+    "sure": "read",
+    "source": "https://www.britannica.com/place/China/Coinage"
+  },
+  {
+    "id": "ming_moment_02",
+    "era": "ming",
+    "title": "The White-Clad Shadow by the Bridge",
+    "zh": "秦淮橋畔白衣燈",
+    "place": "the inn by the bridge",
+    "hours": [
+      18.5,
+      19.75
+    ],
+    "who": [
+      "ming_lu_wen",
+      "ming_song_guiying"
+    ],
+    "what_happens": "Just before the 20:00 curfew drum, Widow Song Guiying hurries past the bridge inn in pale hemp work-clothes shielding a softly glowing bridal peony lantern from the breeze. Upstairs, Lu Wen slams his shutter half-closed clutching Qu You’s Jiandeng Xinhua.",
+    "lines": [
+      {
+        "speaker": "ming_lu_wen",
+        "en": "A woman in white with a double-peony lamp at twilight! That is word for word Master Qu’s ghost tale!",
+        "zh": "黃昏白衣女子提雙牡丹燈！這與瞿先生《牡丹燈記》字字吻合！"
+      },
+      {
+        "speaker": "ming_song_guiying",
+        "en": "Mind your head up there, young scholar — a gust almost blew my madder-dye shade into the canal!",
+        "zh": "樓上相公留神窗板——險些把我的茜草燈罩刮下河去！"
+      }
+    ],
+    "if_player_steps_in": "Step onto the lane and introduce the terrified scholar to the brisk lantern-maker, launching or softening ming-01.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Terms/chuanqi.html"
+  },
+  {
+    "id": "ming_moment_03",
+    "era": "ming",
+    "title": "Loose Leaves After 1391",
+    "zh": "洪武廢團茶",
+    "place": "the tea house, upstairs",
+    "hours": [
+      13,
+      15
+    ],
+    "who": [
+      "ming_shen_gu",
+      "ming_lin_qing",
+      "ming_tang_lian"
+    ],
+    "what_happens": "Auntie Shen pours steaming clear green tea from a white Jingdezhen teapot while Lin Qing shows Master Tang Lian a dark Northern Song Jian-ware bowl from his private box, contrasting how Ming tea-drinking changed after Hongwu’s 1391 decree.",
+    "lines": [
+      {
+        "speaker": "ming_lin_qing",
+        "en": "See this old Song black glaze, Master Tang? Three hundred years ago they whisked powdered cakes to show white foam against black.",
+        "zh": "湯先生看這隻宋代黑釉建盞？三百年前點末茶，全靠黑碗襯白沫。"
+      },
+      {
+        "speaker": "ming_shen_gu",
+        "en": "Good riddance to ground tea cakes! Emperor Hongwu spared ten thousand tea-pickers when he ordered loose leaf, and white porcelain lets the green shoot dance.",
+        "zh": "廢了團茶才好！洪武爺下詔改進散葉，救活多少茶農，白瓷壺裡嫩芽舒展才叫清雅。"
+      },
+      {
+        "speaker": "ming_tang_lian",
+        "en": "Drink to clear water and light hands, then — no golden whisk needed.",
+        "zh": "敬一壺清泉輕手——再不必勞民傷財造龍團鳳餅。"
+      }
+    ],
+    "if_player_steps_in": "Join the tasting table and compare the aroma of steeped loose leaf; Master Tang shares a historical note connecting Song Bianjing and Ming Nanjing.",
+    "sure": "read",
+    "source": "https://www.chunshuitang.com.tw/en/knowledge-detail/ming_dynasty/"
+  },
+  {
+    "id": "ming_moment_04",
+    "era": "ming",
+    "title": "The Calicut Hand-Clasp",
+    "zh": "古里擊掌定價",
+    "place": "the spice shop",
+    "hours": [
+      14,
+      16
+    ],
+    "who": [
+      "ming_zheng_da",
+      "ming_xu_fu",
+      "ming_zhu_xiao"
+    ],
+    "what_happens": "Old Zheng Da demonstrates to Xu Fu and Zhu Xiao how Indian Ocean merchants at Calicut settle a whole ship’s silk-and-pepper cargo with one firm hand-clasp and a single clap of the assembly.",
+    "lines": [
+      {
+        "speaker": "ming_zheng_da",
+        "en": "Hold my palm, Xu Fu — once the broker names the day and everybody claps once, high or low, nobody reopens the price!",
+        "zh": "徐兄握我手——牙人報過日期眾人齊拍一掌，高了低了再無反悔！"
+      },
+      {
+        "speaker": "ming_xu_fu",
+        "en": "One clap and no haggling afterwards? Half of Nanjing’s brokers would faint dead away!",
+        "zh": "一掌定音再不討價？南京城半數牙行都要暈過去！"
+      },
+      {
+        "speaker": "ming_zhu_xiao",
+        "en": "By next autumn I will hear that clap myself at Calicut, Uncle!",
+        "zh": "明年秋天我也去古里親耳聽一回拍掌，鄭叔！"
+      }
+    ],
+    "if_player_steps_in": "Clasp hands with Old Zheng Da for a fair spice sample; he slips you a pinch of aromatic Malabar black pepper.",
+    "sure": "read",
+    "source": "https://mingdynastyhistory.com/zheng-he-voyage-map/"
+  },
+  {
+    "id": "ming_moment_05",
+    "era": "ming",
+    "title": "Twelve Years Across One Street",
+    "zh": "一街隔十二年",
+    "place": "the dyers’ corner",
+    "hours": [
+      10,
+      11.5
+    ],
+    "who": [
+      "ming_chang_niang",
+      "ming_chang_mei",
+      "ming_chen_shou"
+    ],
+    "what_happens": "Old Boatman Chen walks past the south-bank indigo vats carrying an oar, clears his throat awkwardly, and keeps walking without turning his head while Grandmother Chang stirs her indigo vat twice as hard.",
+    "lines": [
+      {
+        "speaker": "ming_chang_niang",
+        "en": "Look at that old mule — walks right past my door every morning and still cannot say one civil word!",
+        "zh": "瞧那頭老倔驢——天天從我門前過，連句人話都吐不出來！"
+      },
+      {
+        "speaker": "ming_chen_shou",
+        "en": "(muttering to himself) Fine blue froth on the south vat today... better not stop or she’ll splash me.",
+        "zh": "（自語）今日南缸靛花起得倒厚……還是莫停步，免得挨她潑水。"
+      },
+      {
+        "speaker": "ming_chang_mei",
+        "en": "Grandmother, both of you are muttering at the exact same puddle!",
+        "zh": "阿婆，您二老對著同一窪水各嘀咕各的！"
+      }
+    ],
+    "if_player_steps_in": "Chat with Chang Mei or catch up to Old Chen by the river steps to learn about the wrapped jar of white alum sitting on his shelf (ming-05).",
+    "sure": "usual",
+    "source": "Ming Nanjing south-bank artisan neighbourhood life along the Qinhuai."
+  },
+  {
+    "id": "ming_moment_06",
+    "era": "ming",
+    "title": "The Sharpest Brush in the Study Rooms",
+    "zh": "南齋隔窗字",
+    "place": "the court of the school",
+    "hours": [
+      15.5,
+      17
+    ],
+    "who": [
+      "ming_liu_xiulan",
+      "ming_lu_wen",
+      "ming_tang_lian"
+    ],
+    "what_happens": "Outside the school court, Liu Xiulan passes a ginger-root packet for her feverish twin to Lu Wen while Master Tang Lian pauses beneath the cypress eaves, quietly recognizing the confident cadence of Xiulan’s spoken quotation from Mencius.",
+    "lines": [
+      {
+        "speaker": "ming_liu_xiulan",
+        "en": "Tell Xiuwen to remember Mencius’s line on steady hearts — fever passes, hasty ink stays.",
+        "zh": "請轉告秀文記住《孟子》不動心之語——熱病會退，急墨難改。"
+      },
+      {
+        "speaker": "ming_lu_wen",
+        "en": "Your brother quotes that very passage better than anyone in our hall, Miss Liu.",
+        "zh": "令弟在齋裡引這一段最見功力，劉姑娘。"
+      },
+      {
+        "speaker": "ming_tang_lian",
+        "en": "(quietly smiling) Indeed... I begin to suspect who taught him the rhythm.",
+        "zh": "（含笑低語）果然……老夫倒猜出是誰教他的句讀了。"
+      }
+    ],
+    "if_player_steps_in": "Ask Master Tang Lian about the upcoming prefectural essay day, opening the thread to ming-03.",
+    "sure": "usual",
+    "source": "Ming prefectural school exam culture in Nanjing."
+  },
+  {
+    "id": "ming_moment_07",
+    "era": "ming",
+    "title": "Glazed Tiles for the Great Pagoda",
+    "zh": "琉璃塔尾工",
+    "place": "the last work on the pagoda",
+    "hours": [
+      9,
+      11
+    ],
+    "who": [
+      "ming_lin_qing",
+      "ming_zhu_xiao"
+    ],
+    "what_happens": "Lin Qing and young sailor Zhu Xiao crane their necks beside the scaffolding of Da Bao’en Temple’s Porcelain Pagoda as masons hoist the last glistening white-and-amber glazed eaves up toward the summit.",
+    "lines": [
+      {
+        "speaker": "ming_zhu_xiao",
+        "en": "Once our treasure ships drop down past the Yangtze bend, that nine-tier glazed tower will be the last piece of Nanjing we see!",
+        "zh": "等寶船轉出長江灣，這九層琉璃塔便是南京最後一抹影！"
+      },
+      {
+        "speaker": "ming_lin_qing",
+        "en": "Nineteen years of kiln fire in one tower — when you sail back from Hormuz, look north for its lamps.",
+        "zh": "十九年窯火鑄成一塔——將來從忽魯謨斯歸航，往北望塔燈便到家了。"
+      }
+    ],
+    "if_player_steps_in": "Examine the spare cobalt-and-amber glaze shards at the scaffolding foot; Lin Qing explains the difference between architectural lead-glaze and high-fired Jingdezhen porcelain.",
+    "sure": "read",
+    "source": "https://www.britannica.com/art/pottery/Ming-dynasty-1368-1644"
+  },
+  {
+    "id": "ming_moment_08",
+    "era": "ming",
+    "title": "The Vinegar-Smelling \"Treasure Basin\"",
+    "zh": "醋味聚寶盆",
+    "place": "before the city gate",
+    "hours": [
+      9,
+      11
+    ],
+    "who": [
+      "ming_xu_fu",
+      "ming_shen_gu"
+    ],
+    "what_happens": "Before the city gate, Xu Fu holds a suspiciously green-tarnished brass bowl up to the morning light while Auntie Shen walks past, catches one whiff of sharp rice vinegar, and snorts loudly.",
+    "lines": [
+      {
+        "speaker": "ming_xu_fu",
+        "en": "Look at that patina, Auntie Shen — the broker swore it was dug out beneath the old Treasure Gate!",
+        "zh": "沈姑瞧這層銅綠——牙人發誓是從聚寶門底下挖出來的！"
+      },
+      {
+        "speaker": "ming_shen_gu",
+        "en": "That \"patina\" is warm rice vinegar and salt brushed on last night! Come upstairs before you throw away fifteen taels!",
+        "zh": "這「銅綠」是昨夜拿熱米醋加鹽刷出來的！快跟我上樓，別白扔十五兩銀子！"
+      }
+    ],
+    "if_player_steps_in": "Smell the brass rim or inspect the hammer marks underneath to confirm Auntie Shen’s sharp nose, launching ming-02.",
+    "sure": "usual",
+    "source": "Shen Wansan folklore around Nanjing’s Jubao Gate (聚寶門) in early Ming."
+  },
+  {
+    "id": "ming_moment_09",
+    "era": "ming",
+    "title": "Indigo Scarf on the Washing Steps",
+    "zh": "浣衣石畔藍布巾",
+    "place": "the washing steps",
+    "hours": [
+      15.5,
+      17
+    ],
+    "who": [
+      "ming_chang_mei",
+      "ming_zhu_xiao"
+    ],
+    "what_happens": "Kneeling on the Qinhuai washing steps, Chang Mei wrings out a newly dyed indigo scarf stitched with a tiny bridge pattern while Zhu Xiao poles his skiff close enough to pass her a smooth river pebble.",
+    "lines": [
+      {
+        "speaker": "ming_zhu_xiao",
+        "en": "Three months till the monsoon turns — if Grandmother Chang still blocks the door, I will wave from the midstream deck.",
+        "zh": "再過三個月季風就起——常婆婆若還攔門，我只好在江心甲板衝你揮手。"
+      },
+      {
+        "speaker": "ming_chang_mei",
+        "en": "Do not talk like that! Keep your eyes on the stone bridge during Lantern night — I have a plan for both elders.",
+        "zh": "別說這喪氣話！上元夜盯緊石橋——我已有法子治那兩位老人家。"
+      }
+    ],
+    "if_player_steps_in": "Offer to carry Chang Mei’s heavy wet cloth basket up the bank so she has an extra minute to speak with Zhu Xiao.",
+    "sure": "usual",
+    "source": "Qinhuai River washing steps and canal life in Ming Nanjing."
+  },
+  {
+    "id": "ming_moment_10",
+    "era": "ming",
+    "title": "Ring the Rim for Xuande Blue",
+    "zh": "彈瓷辨宣德青",
+    "place": "the porcelain shop",
+    "hours": [
+      15.5,
+      17
+    ],
+    "who": [
+      "ming_lin_qing",
+      "ming_tang_lian",
+      "ming_xu_fu"
+    ],
+    "what_happens": "Lin Qing flicks the rim of a freshly unpacked Xuande blue-and-white teapot with his fingernail; a clear bell-note rings across the shop as Master Tang Lian admires the dark \"heaped and piled\" cobalt spots in the lotus petals.",
+    "lines": [
+      {
+        "speaker": "ming_lin_qing",
+        "en": "Listen to that ring — high-fired Jingdezhen kaolin clay and imported Persian blue, dark as iron where the brush paused.",
+        "zh": "聽這聲兒——景德鎮高火白胎配回回青，落筆厚處如鐵斑沉韻。"
+      },
+      {
+        "speaker": "ming_tang_lian",
+        "en": "Sturdier and livelier than the pale Song bowls — our Xuande kilns will be remembered five hundred years from now.",
+        "zh": "比宋瓷更見雄渾生氣——宣德窯五百年後必為世人所重。"
+      },
+      {
+        "speaker": "ming_xu_fu",
+        "en": "Wrap two for my Huizhou clients — paid in clean silver taels!",
+        "zh": "給我包兩把送徽州老客——現稱好銀！"
+      }
+    ],
+    "if_player_steps_in": "Test three teapots by sound and glaze spot; picking the clearest bell-ring earns Lin Qing’s respect and a fair silver valuation.",
+    "sure": "read",
+    "source": "https://www.britannica.com/art/pottery/Ming-dynasty-1368-1644"
   }
 ]

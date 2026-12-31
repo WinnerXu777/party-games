@@ -283,3 +283,93 @@
 - **Reward:** A hand-built Tang oiled-silk twin-willow lantern (`雙柳油紗燈`) and a riddle-solving grace note shared with scholars and weavers.
 - **What changes in the city afterwards:** On rest days (`旬休`), Pei Tao and Yang Zhen are seen drinking boiled ginger tea together at `the fruit and cake shop` or strolling beside `the lotus pond`, and every lantern on `the lamp tree of the West Market` carries a small willow leaf beside a silk thread.
 - **Thread to another city or story:** The Upper Yuan curfew-free lantern tradition blossoms into Yongle's ten-day Lantern holiday and bridge-walking (`走百病`) in `ming` (1430 Nanjing).
+
+---
+
+## Ming, Nanjing (`ming`, 1430 CE)
+
+### ming-01: The Peony Lantern After Dusk (燈下幽影)
+- **Kind:** Funny / Spooky-turned-Warm *(adapted and deepened from `docs/time-story/side-stories.md` 8.1 — heart: literary imagination, superstition vs artisan craft; no forgery, theft, or hidden debt)*
+- **Source / Origin:** Grounded in Qu You's (*瞿佑*, 1347–1433) classical tale collection *New Tales Told by Trimming the Lamp* (*Jiandeng Xinhua*, 《剪燈新話》, 1378) — especially *The Peony Lantern* (`牡丹燈記`), actively read in 1430 Nanjing before its 1442 ban (**read**, [ChinaKnowledge.de](http://www.chinaknowledge.de/Literature/Terms/chuanqi.html)).
+- **Who asks:** Lu Wen (`ming_lu_wen`, 陸文) at `the inn by the bridge`.
+- **How the player comes across it naturally:** Sitting upstairs in `the inn by the bridge` just before the 20:00 curfew drum, pale exam candidate Lu Wen slams his wooden shutter half-closed clutching a worn woodblock copy of *Jiandeng Xinhua* and begs you to stop the white-clad "peony ghost" gliding past the canal below before his nerves ruin his prefectural exam registration tomorrow.
+- **Step by step:**
+  1. Speak with Master Tang Lian (`ming_tang_lian`) at `the hall of Confucius`, who chuckles that Qu You's prose is a little too vivid for young nerves and urges you to investigate by daylight before twilight returns.
+  2. Walk along `the bank of the Qinhuai` and `the south bank lane` following faint crimson dye specks dropped on the flagstones — leading straight to `the lantern shop` and `the silk shop`.
+  3. Escort Lu Wen calmly past `the stone bridge over the Qinhuai` at twilight to catch the white-clad figure in the open — discovering Widow Song Guiying (`ming_song_guiying`) hurrying in plain white hemp work-clothes to deliver freshly dyed double-peony bridal lanterns after sunset so noon glare will not fade her madder-root vegetable dye!
+- **Choice & outcomes:**
+  - **Outcome A (Introduce them openly and laugh the ghost away):** You step into the lamplight so Lu Wen sees the warm bamboo frame and smells the tung oil. Song Guiying bursts out laughing at his terror, sells him a bright study-lantern at half price, and Lu Wen walks into the prefectural hall the next morning sleeping sound as a bell.
+  - **Outcome B (Help Song Guiying stage a gentle lesson before revealing herself):** If you let Song Guiying tease the superstitious bookworm by quoting one line of *Jiandeng Xinhua* from the lantern shade before lifting her hood, Lu Wen blushes crimson, swears off reading ghost stories after dusk, and writes her a glowing poetic signboard for `the lantern shop` in apology.
+- **Twist:** There is no spirit — Song Guiying wore plain white hemp simply because she is a widow working with red madder dye, and carried her lanterns after sunset strictly to protect her craft from sunlight!
+- **Reward:** A hand-painted Qinhuai peony study-lantern (`秦淮牡丹燈`) and a half-price voucher at `the lantern shop`.
+- **What changes in the city afterwards:** Lu Wen keeps his window open at dusk and studies without trembling; Song Guiying hangs a fresh pair of crimson peony lanterns outside `the lantern shop` (plus Lu Wen's poetic signboard in Outcome B).
+- **Thread to another city or story:** Qu You's *Jiandeng Xinhua* forms the literary bridge between Tang *chuanqi* (`tang-02`, `tang-03`) and Qing *Liaozhai* (`late-05`), where a worn Ming woodblock reprint still sits on the high shelf of `the books shop` in 1910.
+
+### ming-02: The Vinegar Treasure Basin (假聚寶盆)
+- **Kind:** Mystery / Trade *(adapted and deepened from `docs/time-story/side-stories.md` 8.2 — scam debunked through craft inspection & family history)*
+- **Source / Origin:** Grounded in early Ming Nanjing folklore surrounding Suzhou merchant Shen Wansan (`沈萬三`, who helped finance Nanjing's south wall around Jubao Gate, **usual**) combined with 1430 Nanjing's silver-vs-Baochao trade anxieties (**read**, [Britannica: Coinage of China](https://www.britannica.com/place/China/Coinage)).
+- **Who asks:** Xu Fu (`ming_xu_fu`, 徐福) outside `before the city gate` / `the silver shop`.
+- **How the player comes across it naturally:** Outside `the silver shop`, tea broker Xu Fu hesitates with fifteen taels of weighed silver in his sleeve while a glib broker hawks a green-crusty brass bowl claimed to be "a genuine shard of Shen Wansan's magic Treasure Basin dug up beneath the south gate."
+- **Step by step:**
+  1. Examine the brass bowl closely — notice the sharp smell of warm rice vinegar and salt rather than earth, plus fresh metal-file scuffs beneath the foot-ring.
+  2. Carry a description upstairs to Auntie Shen (`ming_shen_gu`) at `the tea house, upstairs`, who snorts in disgust and invites you to check `the smith’s place by the east gate` where a young apprentice admits a glib broker paid two hundred coppers last week for a freshly hammered brass basin soaked in vinegar brine.
+  3. Check Lin Qing (`ming_lin_qing`) at `the porcelain shop` to verify genuine Yuan/early-Ming burial metal patina, then confront the broker publicly at `the market by the arch`.
+- **Choice & outcomes:**
+  - **Outcome A (Expose the swindler publicly at `the market by the arch`):** With Auntie Shen and the smith's apprentice as witnesses, you unmask the vinegar trick in front of fifty traders; the broker flees past the south bridge, Xu Fu saves his fifteen taels, and Auntie Shen shares her great-uncle's real lesson in front of the crowd.
+  - **Outcome B (Quietly force the broker to repay two poorer victims first):** Before calling the ward bailiff, you corner the broker behind `the rice shop` and compel him to return silver coins he already cheated from two country rice-carriers in exchange for letting him leave town unwhipped. Xu Fu loses his public spectacle, yet two poor families get their winter money back.
+- **Twist:** The elderly tea-keeper pouring Huizhou loose-leaf tea upstairs is herself a real Shen-family grand-niece from Suzhou/Zhouzhuang, keeping a 1375 family tea-ledger proving Shen Wansan never owned a magic bowl — his "treasure basin" was simply honest scales, silk, and tea.
+- **Reward:** A Shen-family wooden tea-account token (`沈氏茶牌`, giving fairer loose-leaf tea and silk margins) and a free pot of first-flush Huizhou tea from Auntie Shen.
+- **What changes in the city afterwards:** Xu Fu stops chasing quick magic fortunes and switches cleanly to weighed silver tea contracts with Lin Qing; Auntie Shen displays her old 1375 ledger leaf framed upstairs at `the tea house, upstairs`.
+- **Thread to another city or story:** Connects 1430 Nanjing straight to our 1910 Jiangnan canal town (`late`), where descendants of the Suzhou Shen clan still keep shops along Canal Street.
+
+### ming-03: The Twin's Ink-Box (雙生硯匣)
+- **Kind:** Clever / Touching *(adapted and deepened from `docs/time-story/side-stories.md` 8.3 — heart: sibling devotion, women's learning, and a fair teacher; no theft or hidden debt)*
+- **Source / Origin:** Grounded in Ming dynasty Neo-Confucian examination culture in the auxiliary southern capital (`讀書考課`, **read**, [Britannica: Coinage & Culture](https://www.britannica.com/place/China/Coinage)) and the living Jiangnan gentry-daughter literacy tradition (**usual**).
+- **Who asks:** Liu Xiulan (`ming_liu_xiulan`, 劉秀蘭) beside `the gate of the school`.
+- **How the player comes across it naturally:** On the morning of the prefectural practice-essay test, nineteen-year-old weaver Liu Xiulan paces outside `the gate of the school` clutching a warm clay medicine flask and a lacquer ink-box: her twin brother Xiuwen collapsed with autumn fever at dawn, and if he misses roll call without leave, their modest household loses its scholar-tax exemption.
+- **Step by step:**
+  1. Speak with Lu Wen (`ming_lu_wen`) in `the court of the school` to learn that the fussy hall proctor refuses sick-leave petitions unless signed by senior teacher Master Tang Lian (`ming_tang_lian`) at `the hall of Confucius`.
+  2. Fetch a fresh brush and clean pine-soot ink-cake from `the bookshop` to help calm the proctor while checking Xiuwen's shaking fever at `a weaver’s home` — realizing he truly cannot hold a brush steady for three hours.
+  3. Stand with Liu Xiulan outside the lattice of `the south study rooms` and decide how to handle the practice essay before Master Tang Lian collects the papers.
+- **Choice & outcomes:**
+  - **Outcome A (Slip the medicine flask in and submit Xiulan's crisp essay under Xiuwen's name):** You distract the proctor while Xiulan passes in both the medicine and her fair-copied essay. Within an hour Master Tang Lian spots the cleaner, sharper brush-hand on the third line — and instead of expelling them, summons Xiulan quietly to `the garden hall` to offer her four taels of silver a season as private tutor for his own two granddaughters!
+  - **Outcome B (Bring Xiulan straight to Master Tang Lian openly before the test begins):** You refuse any trick and escort Xiulan straight into `the hall of Confucius` with her brother's fever-script and her own clean commentary notes. Impressed by her honesty and mastery of *Mencius*, Master Tang grants Xiuwen full medical leave on the spot and invites Xiulan to teach his granddaughters every morning at `the garden hall`.
+- **Twist:** Master Tang Lian already suspected for weeks that the brightest parallel phrases in Xiuwen's autumn drafts came from a steadier, sharper hand behind the household curtain — and had been looking for a way to hire Xiulan without offending conservative clerks.
+- **Reward:** A fragrant Nanjing pine-soot ink-cake (`金陵松煙墨`) and Master Tang Lian's scholar pass opening `the garden hall` and `the hall of Confucius`.
+- **What changes in the city afterwards:** On rest days and feast mornings, Liu Xiulan sits visibly teaching Master Tang's granddaughters inside `the garden hall`, while Xiuwen recovers and credits his sister openly at `the north study rooms`.
+- **Thread to another city or story:** Forms the midpoint of a 1,780-year arc from Han Luoyang's Imperial Academy (`han-02`) through Ming Nanjing's study rooms to the weed-grown, abolished 1910 `exam-ground` (`late-02`).
+
+### ming-04: The Cinnamon Jar for the Seventh Fleet (下洋桂香)
+- **Kind:** Craft / Farewell *(original — heart: ocean wonder, an old sailor's homesickness, and sending the taste of Nanjing across the Indian Ocean; no forgery, theft, or hidden debt)*
+- **Source / Origin:** Grounded in Emperor Xuande's June 1430 order launching Admiral Zheng He's seventh Western Ocean treasure voyage (1431–1433) from Nanjing's Longjiang shipyards, Ma Huan's firsthand accounts of Malacca and Calicut, and Xuande Jingdezhen porcelain kilns (**read**, [Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/); [Britannica: Ming Pottery](https://www.britannica.com/art/pottery/Ming-dynasty-1368-1644); [Chun Shui Tang](https://www.chunshuitang.com.tw/en/knowledge-detail/ming_dynasty/)).
+- **Who asks:** Old Zheng Da (`ming_zheng_da`, 鄭達) at `the spice shop`.
+- **How the player comes across it naturally:** Inside `the spice shop`, retired third-voyage galley cook Zheng Da stares glumly at a cracked stoneware jar dripping pickled-mustard brine onto his counter — his nephew Zhu Xiao's (`ming_zhu_xiao`) supply lighter sails down the Yangtze for the seventh treasure fleet in three days, and salt air past Malacca rots ordinary unglazed lids in a month.
+- **Step by step:**
+  1. Visit Lin Qing (`ming_lin_qing`) at `the porcelain shop` and test three thick-lipped Jingdezhen jars by flicking their rims for a clear bell-ring with zero pinholes — trading a rare parcel of Zheng Da's Malabar black pepper for three sea-grade blue-and-white lidded jars.
+  2. Stop by Auntie Shen (`ming_shen_gu`) at `the tea house` to pick out tightly rolled Huizhou loose-leaf green tea and dried osmanthus blossoms that keep their fragrance inside beeswaxed porcelain.
+  3. Return to `the spice shop` to help Zheng Da melt yellow beeswax around the porcelain lips while he shows you his cherished third-voyage ebony star-board (`牽星板`) and teaches you how Calicut brokers seal a bargain with one hand-clasp.
+  4. Walk down to `the landing by the gate` with Zhu Xiao to stow the sealed jars aboard the Longjiang supply barge before the fleet sails.
+- **Choice & outcomes:**
+  - **Outcome A (Seal two jars for the whole mess deck and one small personal jar for Zhu Xiao):** You follow Zhu Xiao's generous wish and pack spiced pickled greens and loose-leaf tea for his entire lower-deck crew; the supply quartermaster is so touched he gifts Old Zheng Da a fresh bundle of Ceylon cinnamon and invites the player to inspect the fleet's compass-bearing tallies.
+  - **Outcome B (Pack all three jars with Zheng Da's private family tea-and-ginger remedy plus his old ebony star-board):** You persuade Zheng Da to tuck his third-voyage star-board (`牽星板`) safely inside Zhu Xiao's dry chest alongside the waxed tea jars. Zhu Xiao swears to bring the ebony board back to Nanjing intact when the monsoon turns in two years.
+- **Twist:** Old Zheng Da is not fussing over pickles merely out of habit — an old shipmate from the Longjiang yards just whispered to him that Beijing ministers intend to shut the shipyards for good after this seventh sailing, making Zhu Xiao's voyage the last time a Nanjing boy will ever smell Malabar pepper straight off an imperial treasure deck.
+- **Reward:** A waxed tin of Calicut black pepper and osmanthus loose-leaf tea (`古里胡椒桂花茶`) plus Zheng Da's hand-clasp bargaining knack.
+- **What changes in the city afterwards:** Old Zheng Da hangs a painted treasure-ship lantern outside `the spice shop`, and sailors passing `the landing by the gate` stop by to trade sea-songs and monsoon news with him.
+- **Thread to another city or story:** Echoes forward to `late` (1910), where Nanjing porcelain fragments and ocean steamship news at `the landing` show how the closed sea-gate of Ming eventually broke open again.
+
+### ming-05: Walking the Three Bridges (走百病過三橋)
+- **Kind:** Romantic / Family / Festival *(original — heart: healing a twelve-year neighbourhood feud during Nanjing's Lantern Festival bridge-walk; no forgery, theft, or hidden debt)*
+- **Source / Origin:** Grounded in Ming Nanjing's ten-day Upper Yuan Lantern holiday (`燈節`) and the beloved Ming custom of walking three bridges at night to "walk off all ailments" (`走百病`, **usual**), set across Nanjing's Qinhuai River dyeing and ferry quarters (**usual**).
+- **Who asks:** Chang Mei (`ming_chang_mei`, 常梅) at `the washing steps` and Zhu Xiao (`ming_zhu_xiao`, 朱曉) at `the landing on the south bank`.
+- **How the player comes across it naturally:** At `the dyers’ corner`, Grandmother Chang (`ming_chang_niang`) splashes her indigo stirring-pole furiously as retired ferryman Old Boatman Chen (`ming_chen_shou`) walks past staring hard at his own boots — while young Chang Mei whispers at `the washing steps` that unless the two stubborn elders bury their twelve-year grudge over a storm-swamped dye barge, her grandmother will forbid her from walking `the stone bridge over the Qinhuai` with Zhu Xiao on his last Lantern night before sailing!
+- **Step by step:**
+  1. Speak with Auntie Shen (`ming_shen_gu`) at `the tea house` to learn both halves of the secret: Old Chen has kept a wrapped jar of fine white dye-fixing alum on his shelf at `the inn on the south bank` for three winters waiting for an excuse to apologize, while Grandmother Chang already forgave him years ago and is just too proud to speak first.
+  2. Visit Old Boatman Chen at `the inn on the south bank` and encourage him to lift down his wrapped alum jar; walk beside him past `the south bank lane` so he does not lose his nerve at the dye-yard threshold.
+  3. Stand by `the dyers’ corner` as the two sixty-something rivals finally face each other over one jar of white alum and two cups of steeped green tea, then escort both elders and both young sweethearts onto `the stone bridge over the Qinhuai` under the glowing Upper Yuan lanterns.
+- **Choice & outcomes:**
+  - **Outcome A (Let Old Chen offer the white alum quietly at `the dyers’ corner` before sunset):** Away from gossiping neighbours, Old Chen owns up to his stubborn twelve-year tongue; Grandmother Chang sets out two teacups without scolding him, and by evening all four walk `the stone bridge over the Qinhuai` together as Grandmother Chang pretends not to notice Chang Mei slipping her stitched Nanjing-indigo scarf around Zhu Xiao's neck.
+  - **Outcome B (Stage a cheerful public "Calicut Hand-Clasp" truce on `the stone bridge over the Qinhuai` with Old Zheng Da):** You enlist Zheng Da (`ming_zheng_da`) to call a smiling festival crowd around both elders on the lantern-lit bridge; caught between laughter and Lantern-night good luck, Grandmother Chang and Old Chen clap hands once to seal peace, turning the whole south bank into a jubilant send-off for Zhu Xiao.
+- **Twist:** Neither elder actually hated the other — both had been secretly worrying about each other's aging knees every winter, and Grandmother Chang had even burned an extra stick of incense at `the temple court` hoping young Zhu Xiao would return safely from the Western Ocean!
+- **Reward:** A Nanjing true-indigo cotton wrist-cord (`金陵靛藍絲帶`) dyed by Chang Mei and Grandmother Chang, plus free Qinhuai ferry crossings from Old Chen.
+- **What changes in the city afterwards:** Old Boatman Chen stops scurrying past `the dyers’ corner` and sits drinking steeped tea on Grandmother Chang's bench in the afternoon; Chang Mei hangs Zhu Xiao's small carved bone compass-box beside her drying poles until the seventh fleet returns.
+- **Thread to another city or story:** Connects directly back to `ming-04` (Zhu Xiao's departure on the 7th voyage) and echoes forward to `late` (1910), where Qinhuai/Suzhou canal families still walk stone bridges on Lantern night to cast off winter ailments.

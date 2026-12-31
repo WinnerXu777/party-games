@@ -30,3 +30,16 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 - **What happens there:** Potters wedge white clay, press burial horses and camels into two-piece moulds, grind cobalt and lead glazes, and tend the kiln spy-hole through an afternoon firing.
 - **Did it really exist?** Yes — High Tang Chang'an and Gongxian kilns mass-produced moulded *sancai* burial figurines (`mingqi`) and 8th-century cobalt-glazed wares.
 - **Source:** **read** ([UW Silk Road / British Museum](https://depts.washington.edu/silkroad/museums/bm/bmtang.html); [Met Museum](https://www.metmuseum.org/art/collection/search/73219)).
+
+---
+
+## Ming, Nanjing (`ming`, 1430 CE)
+
+### 1. The Longjiang Supply Quay (`龍江補給碼頭`)
+- **City:** `ming` (Nanjing, 1430 CE)
+- **What it is:** A timber river wharf at the northern mouth of the Qinhuai leading out toward the Yangtze where lighters load beeswaxed food jars, hemp cables, compass boxes, and tea chests bound for the Longjiang Treasure Shipyard.
+- **Which story needs it:** `ming-04` (*The Cinnamon Jar for the Seventh Fleet*).
+- **Rough size:** One wide planked wharf (~22 m × 10 m) with a tiled customs weigh-shed, stacked sea-barrels, and a moored supply lighter flying a Ming naval pennant.
+- **What happens there:** Sailors stow sea stores, quartermasters weigh spices and salt pork, and families wave farewell to young crewmen joining the seventh Western Ocean fleet.
+- **Did it really exist?** Yes — Nanjing's Longjiang Treasure Shipyard (`龍江寶船廠`) built and outfitted Zheng He's treasure fleets between 1405 and 1431.
+- **Source:** **read** ([Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)).

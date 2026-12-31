@@ -149,3 +149,49 @@ Households live behind plastered courtyard walls inside numbered wards, sitting 
 3. **No chairs in ordinary homes and no Song whisked tea or Ming teapots:** people sit on floor mats/couches and drink salted, gingered boiled brick-tea (`煎茶`).
 4. **No all-night markets or free nighttime wandering:** outside the three Lantern nights (and special imperial carnivals), the `19:30–4:30` ward curfew is iron law.
 5. **No treating later *chuanqi* tales as already written:** *The Governor of Nanke* (~794) and *The Tale of Li Wa* (~795) belong to the generation *after* 750; use the living street seeds behind them, never the finished texts.
+
+---
+
+## Ming, Nanjing (`ming`, 1430 CE — Xuande Year 5, 宣德五年)
+
+### What People Worry About and Hope For
+Nanjing in 1430 CE — the fifth year of the Xuande Emperor (`宣德五年`) — is no longer the primary imperial seat (the Yongle Emperor moved the main court north to Beijing in 1421), yet as the southern auxiliary capital (`留都`) it still hums with imperial shipyards, Confucian schools, silk looms, and porcelain trade. Merchants and artisans worry most about money: the nonconvertible Great Ming Treasure Notes (`大明寶鈔`, first issued in 1375) have lost value disastrously, so shopkeepers scramble for copper cash and weighed bulk silver taels (`兩`) while saving paper notes only for certain state taxes (**read**, [Britannica: Coinage of China](https://www.britannica.com/place/China/Coinage)). Families also watch two great imperial projects reach their climax at once: the nine-tier Porcelain Pagoda of Da Bao'en Temple (`大報恩寺琉璃塔`) is receiving its final glazed tiles, and on June 29, 1430 Emperor Xuande ordered Admiral Zheng He to outfit his seventh — and quietly rumoured final — Western Ocean treasure voyage out of Nanjing's Longjiang shipyards (**read**, [Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)). People hope for honest silver weights, fair winds for kin aboard the fleet, and their sons passing the prefectural examination rolls (`放榜`).
+
+### What People Eat and Drink
+Ming Nanjing households eat **three meals a day** — morning (~6:00–8:00), midday (~11:30–13:00), and evening (~17:00–18:30) — centred on southern white rice, salted Qinhuai duck, river perch, braised tofu, noodles, pickled mustard greens, and sweet osmanthus rice cakes (**usual**). Tea has undergone a revolution: in 1391 Emperor Hongwu abolished compressed tribute tea cakes in favour of **loose-leaf tea (`散茶`)**, so Nanjing tea houses now steep fresh green leaves in boiling water inside white or blue-and-white **Jingdezhen porcelain teapots** (**read**, [Chun Shui Tang Tea History](https://www.chunshuitang.com.tw/en/knowledge-detail/ming_dynasty/); [Britannica: Ming Pottery](https://www.britannica.com/art/pottery/Ming-dynasty-1368-1644)). Spices brought by the treasure fleet — Malabar black pepper, cloves, and cinnamon — scent wealthy kitchens (**read**, [Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)). **No New World foods exist yet:** 1430 is sixty-two years before Columbus, so there are no chillies, maize, sweet potatoes, peanuts, or tobacco.
+
+### What People Fear and Believe
+Households follow a lively blend of Zhu Xi Neo-Confucian school orthodoxy, Buddhist merit-making around Da Bao'en Temple, Daoist almanacs, and fierce local devotion to the **City God (`城隍出巡`)** and **Kitchen God (`送灶`)** (**read**, [Britannica: Coinage & Culture](https://www.britannica.com/place/China/Coinage)). Bookshops also circulate Qu You's classical ghost-and-romance tales *Jiandeng Xinhua* (`剪燈新話`, 1378) — widely read in 1430 before its 1442 ban (**read**, [ChinaKnowledge.de](http://www.chinaknowledge.de/Literature/Terms/chuanqi.html)) — leaving nervous young examinees eyeing twilight lanterns along the Qinhuai. At Mid-Autumn (`中秋`), families now share round mooncakes, and during the ten-day Upper Yuan Lantern holiday women and elders "walk off all ailments" (`走百病`) across the Qinhuai stone bridges (**usual**).
+
+### Who Has Power
+Nanjing retains a full shadow court of six auxiliary ministries alongside eunuch Grand Directors (including Admiral Zheng He as Defender of Nanjing) and garrison commanders guarding the colossal brick walls (**read**, [Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)). Beneath them, hereditary household registers (`里甲` and artisan/military households) bind families to tax, labour, and craft quotas, while the local Confucian school (`儒學`) and examination ladders elevate gentry families who enjoy scholar tax exemptions (**usual**).
+
+### How Families Live
+Unlike pre-Song homes, Ming Nanjing rooms are furnished with **square tables, wooden chairs, stools, tall desks, and canopy beds** (`eras.js`: `floor: false`). Merchants live directly above their shopfronts along the north-south avenue; weavers, indigo dyers, potters, and boatmen cluster along the south bank of the Qinhuai. Women manage silk looms, dye yards, lantern workshops, and upstairs tea houses, though gentry daughters are largely kept indoors and study behind curtains beside their brothers.
+
+### What a Stranger Must Not Do
+1. **Never try to force depreciated `大明寶鈔` paper notes on a private silk, tea, or porcelain merchant at full face value** — weigh clean silver taels or count copper cash (**read**, [Britannica: Coinage of China](https://www.britannica.com/place/China/Coinage)).
+2. **Never stay out on the avenues after the 20:00 dusk curfew bell (`暮鼓晨鐘`)** except on permitted festival nights such as Upper Yuan Lanterns and Mid-Autumn (**usual**).
+3. **Never insult the Nanjing brick walls or call the auxiliary capital a "dead city"** — Nanjing folk still take fierce pride in having built the dynasty's first capital (**usual**).
+4. **Never enter the prefectural examination study rooms without a student tally** — proctors guard the lattice windows strictly during practice-essay days (**usual**).
+5. **Never claim private trade with foreign ocean ships** — the Ming maritime ban (`海禁`) reserves ocean voyages strictly to imperial tribute fleets like Zheng He's (**usual**).
+
+### What Is on Everyone's Lips in 1430 CE
+- Admiral Zheng He preparing the seventh Western Ocean treasure fleet at Longjiang shipyards (ordered June 1430, sailing January 1431) — and whispers from Beijing officials that there will never be an eighth (**read**, [Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)).
+- The finishing glaze-tiles rising onto the ninth tier of Da Bao'en Temple's Porcelain Pagoda (`大報恩寺琉璃塔`) (**read**, [Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)).
+- How far `大明寶鈔` paper notes have fallen against silver taels in the market (**read**, [Britannica: Coinage of China](https://www.britannica.com/place/China/Coinage)).
+- New Xuande reign Jingdezhen blue-and-white porcelain arriving on Jiangxi river boats with rich dark-spotted Kashan cobalt (**read**, [Britannica: Ming Pottery](https://www.britannica.com/art/pottery/Ming-dynasty-1368-1644)).
+
+### Five Things That Exist Only in This Era
+1. **The final work on Da Bao'en Temple's nine-tier Porcelain Pagoda (`大報恩寺琉璃塔`)** gleaming above Nanjing's southern gate (**usual**; Zheng He supervision 1428–1431).
+2. **The outfitting of Zheng He's seventh Western Ocean treasure fleet** (ordered 1430, sailing early 1431) with ebony star-boards (`牽星板`) and Calicut spice cargo (**read**, [Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)).
+3. **Steeped loose-leaf green tea in white or Xuande blue-and-white Jingdezhen porcelain teapots** following Hongwu's 1391 abolition of compressed tea cakes (**read**, [Chun Shui Tang](https://www.chunshuitang.com.tw/en/knowledge-detail/ming_dynasty/); [Britannica: Ming Pottery](https://www.britannica.com/art/pottery/Ming-dynasty-1368-1644)).
+4. **Collapsing `大明寶鈔` mulberry-bark banknotes circulating side by side with clipped, weighed bulk silver taels** (**read**, [Britannica: Coinage of China](https://www.britannica.com/place/China/Coinage)).
+5. **Yongle's ten-day Upper Yuan Lantern holiday and Qinhuai bridge-walking (`走百病`)**, alongside open circulation of Qu You's *Jiandeng Xinhua* (`剪燈新話`) before its 1442 ban (**read**, [ChinaKnowledge.de](http://www.chinaknowledge.de/Literature/Terms/chuanqi.html)).
+
+### Five Mistakes to Avoid
+1. **Zero New World crops:** No chillies, maize, sweet potatoes, peanuts, tomatoes, or tobacco — 1430 is 62 years before Columbus.
+2. **No Yixing purple-clay (`紫砂`) teapots yet:** Yixing stoneware teapots arise in the 16th century (earliest dated ~1513 / Wanli bloom); in 1430 use **Jingdezhen porcelain teapots** (**read**, [Chun Shui Tang](https://www.chunshuitang.com.tw/en/knowledge-detail/ming_dynasty/)).
+3. **No Spanish/Mexican silver dollars (`銀元`) yet:** Those arrive in late Ming via Manila in the late 16th century (**read**, [Britannica: Coinage of China](https://www.britannica.com/place/China/Coinage)); use weighed bulk silver taels (`兩`), copper cash, and `大明寶鈔`.
+4. **No *Peony Pavilion*, *Journey to the West*, or *Liaozhai*:** All three are written more than a century later! Stick to 1430-contemporary works like *Jiandeng Xinhua* (1378).
+5. **Do not make Nanjing the sole imperial court:** Remember Beijing became primary capital in 1421, giving 1430 Nanjing its distinctive bittersweet pride as the grand southern auxiliary capital (`留都`).

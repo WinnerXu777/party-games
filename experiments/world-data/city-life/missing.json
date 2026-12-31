@@ -111,5 +111,26 @@
     "wanted": "the West Market office",
     "used_instead": "the West Market",
     "why": "Market weights, price-checks, and the 300-beat opening drum / 300-stroke closing gong were run from the central market office (市署); used the West Market."
+  },
+  {
+    "era": "ming",
+    "kind": "action",
+    "wanted": "steep_tea",
+    "used_instead": "cook",
+    "why": "Ming loose-leaf tea is steeped in porcelain teapots (泡茶) rather than Song whisk_tea; used cook for heating water and brewing."
+  },
+  {
+    "era": "ming",
+    "kind": "action",
+    "wanted": "seal_jar_wax",
+    "used_instead": "cook",
+    "why": "No jar-waxing or food-preserving action exists in life.js ACTS; used cook for melting beeswax and sealing sea-voyage jars."
+  },
+  {
+    "era": "ming",
+    "kind": "place",
+    "wanted": "the Longjiang shipyard quay",
+    "used_instead": "the landing by the gate",
+    "why": "Zheng He’s seventh fleet outfitted at Nanjing’s Longjiang Treasure Shipyard on the Yangtze; used the landing by the gate as the town’s nearest supply wharf."
   }
 ]

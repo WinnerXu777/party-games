@@ -67,3 +67,15 @@ This map shows how named townspeople, rivalries, debts, and side stories connect
 | `tang_pei_tao` & `tang_yang_zhen` | `tang_cui_yong`, `tang_du_niang`, `tang_wang_guinian`, `tang_wang_qing`, `tang-05` | Sixty-six-year-old deaf lantern-maker and forty-eight-year-old widowed silk-gauze weaver united after seven years of anonymous Upper Yuan lantern riddles (`tang-05`). |
 | `tang_du_niang` (Du Daniang) | `tang_cui_yong`, `tang_wang_qing`, `tang_yang_zhen`, `tang_pei_tao`, `tang-01`, `tang-04` | Sesame-cake and boiled-tea shopkeeper whose brother is on the frontier; hands warm flatbreads to departing conscripts (`tang-01`) and dried ginger for Qing's caravan parcel (`tang-04`). |
 | `tang_hui_neng` (Brother Huiyuan) | `tang_kang_laosan`, `tang_li_chong`, `tang_cui_yong`, `tang_wang_guinian`, `tang_pei_tao`, `tang-02` | Great Goose Pagoda monk who invents the gentle ant-hill cure for Li Chong's bragging (`tang-02`) and shelters neighbours in the gallery. |
+
+---
+
+## Ming, Nanjing (`ming`, 1430 CE)
+
+| Person / Story | Connected To | Relationship / Thread |
+|---|---|---|
+| `ming_lu_wen` & `ming_song_guiying` | `ming_tang_lian`, `ming_liu_xiulan`, `ming_xu_fu`, `ming_shen_gu`, `ming-01` | Bookish examinee terrified by *Jiandeng Xinhua* ghost tales and the brisk silk-lantern widow delivering madder-dyed peony lanterns after sunset (`ming-01`). |
+| `ming_xu_fu` & `ming_shen_gu` | `ming_lin_qing`, `ming_zheng_da`, `ming_song_guiying`, `ming_chen_shou`, `ming-02` | Loose-leaf tea broker nearly tricked by a vinegar-aged "Treasure Basin" and the real Suzhou Shen-clan grand-niece who brews tea in Jingdezhen porcelain upstairs (`ming-02`). |
+| `ming_liu_xiulan` & `ming_tang_lian` | `ming_lu_wen`, `ming_lin_qing`, `ming_chang_mei`, `ming_zheng_da`, `ming-03` | Sharp-brushed twin sister covering for her feverish brother and the retired Nanjing examiner who hires her to tutor his granddaughters (`ming-03`). |
+| `ming_zheng_da`, `ming_zhu_xiao` & `ming_lin_qing` | `ming_xu_fu`, `ming_shen_gu`, `ming_chen_shou`, `ming_chang_mei`, `ming-04` | Retired 3rd-voyage galley cook, Jingdezhen porcelain dealer, and young 7th-fleet sailor sealing Nanjing pickles and loose-leaf tea for the Indian Ocean monsoon (`ming-04`). |
+| `ming_chang_niang`, `ming_chang_mei` & `ming_chen_shou` | `ming_zhu_xiao`, `ming_shen_gu`, `ming_zheng_da`, `ming_song_guiying`, `ming-05` | South-bank indigo matriarch and retired Qinhuai ferryman reconciling a twelve-year barge feud over white alum so their grandchildren can walk the Lantern bridge (`ming-05`). |
