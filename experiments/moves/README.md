@@ -28,6 +28,19 @@ Names follow `daily-life/activities-first-list.md` in the project files. Names t
 - Riders (`ride.py`) are clips of people in the space of the horse: `ride_stand ride_walk ride_trot ride_gallop` and all changes, `ride_pad_...` for the way without stirrups, `mount`, `dismount` (once, at the left side), `polo_swing` (5 rounds of the gallop), `groom_horse`. They play with the same `u` as the horse: `rider(moves, horse.at(t), sex, pad)` in `rides.js` gives the clip. `clips.json` names the `horse` clip, its `rounds`, and `mounted`: the height of the seat. For a person of size S put them `mounted * (1 - S)` higher, as `dressed.js` does, so that the seat and not the ground stays in place. `ride_horse` is `ride_walk`.
 - `rides.js`: `new Rides(H, moves, mats, town)`; `team(kind, road, { pace, coats })` gives the horses, the axle and places on the cart; `put(kind, [{ at: team.axle }])` draws it with turning wheels; `reins(herd, numbers, person, hands)` ties bits to hands; `line()` is any other rope; `place(t)` every frame after people and horses have been placed. Kinds: `chariot` (Shang, Chunqiu: two horses), `chariot4` (Qin: four, umbrella), `carriage` (Han), `cart` (goods, any period), `coveredcart` (Ming, 1910). Drivers: `drive_chariot`, `drive_kneel`, `drive_cart`. All of it together: `show_horse.js`.
 
+## Oxen, camels, donkeys and the small animals
+
+`beasts.py` takes twelve animals of Microsoft Rocketbox (MIT, no credit on screen needed) and gives them movements: `ox cow camel donkey goat sheep pig dog hen rooster duck goose`. The models have none of their own; all are made here.
+
+- Clips: `stand eat walk start stop head_down head_up`; `trot walk_trot trot_walk` for donkey, goat, sheep, pig, dog and birds; `lie lie_down get_up` for all but the birds.
+- `beasts.js`: `const B = await new Beasts('ox').load()`, then the calls of `horses.js` (`trip herd at point`), but clip names have no `h_`. `COLOURS` lists the coats; `buffalo` with `wear: ['horns']` is a water buffalo.
+- Worn (`beast_wear.py`): `halter`; ox `yoke horns`; donkey `cloth pad baskets sacks`; camel `cloth pad pack`.
+- Riders (`herds.py`): `ride_donkey_*`, `ride_camel_*`, and `side_donkey_*` for a woman with both legs on one side; `mounted()` in `rides.js` picks the clip that belongs to what the animal does.
+- Walking with animals: `lead_animal`, `herd_beasts` (a long switch), `plough`. Play their steps by the way covered, not by time, so that the feet keep up with the animal (`walk` and `lead` in `show_beasts.js`). A person with `bare: true` gets no ready-made rope in the hand; draw one with `Rides.line`.
+- Vehicles in `rides.js`: `oxcart oxcarriage plough millstone millbeam`. `Rides.team(kind, road, { animal: B })` for anything that is not a horse. The donkey of the mill walks 1.95 m from the post.
+- When (from general knowledge, not checked against sources): ox cart, goats, sheep, pigs, dogs and hens in every town; pack donkeys and camels from Han on; `oxcarriage` in 450 and Tang; `plough` with the bent beam from Tang on, so not in the earlier towns; camel trains also in 1910.
+- `show_beasts.js?scene=0..9` is the film. Still open: a straight-beam plough with two oxen for Han, mounting a donkey or a kneeling camel, a dog running.
+
 ## Files
 | | |
 |---|---|
