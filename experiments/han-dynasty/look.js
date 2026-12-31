@@ -39,10 +39,23 @@ in vec4 tint; in vec4 aLight; in vec4 aDir; out vec3 vP, vN; out vec4 vL, vD, vC
 #ifdef CLOTH
 vec3 wave(vec3 p, float a) { float t = uTime * 2.4 + p.x * 1.7 + p.y * 1.3; return p + vec3(sin(t + p.z * 3.) * .10, cos(t * .83 + p.z * 2.6) * .14, sin(t * 1.4) * .03) * a * a; }
 #endif
+#ifdef FOLK
+in vec4 aBone; uniform highp sampler2D uBones;
+mat4 bone(float i) { ivec2 q = ivec2(int(i) % 256 * 3, int(i) / 256); return transpose(mat4(texelFetch(uBones, q, 0), texelFetch(uBones, q + ivec2(1, 0), 0), texelFetch(uBones, q + ivec2(2, 0), 0), vec4(0., 0., 0., 1.))); }
+#endif
 #ifdef LEAF
 vec3 wave(vec3 p, float a) { float t = uTime * 1.1 + p.x * .35 + p.y * .28; float g = .6 + .4 * sin(uTime * .37 + p.x * .05); return p + vec3(sin(t) + .4 * sin(t * 3.1 + p.z), cos(t * .8) * .7, .25 * sin(t * 2.3)) * a * .09 * g; }
 #endif
-void main() { vec4 w = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vC = tint; vT = uv; vL = uBaked > .5 ? aLight : vec4(.85, .45, .3, 0.); vD = aDir;
+void main() {
+#ifdef FOLK
+  mat4 J = bone(aBone.x) * (1. - aBone.z / 65535.) + bone(aBone.y) * (aBone.z / 65535.); vec4 w = modelMatrix * (J * vec4(position, 1.)); vN = normalize(mat3(modelMatrix) * (mat3(J) * normal));
+#else
+  vec4 w = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal);
+#endif
+  vC = tint; vT = uv; vL = uBaked > .5 ? aLight : vec4(.85, .45, .3, 0.); vD = aDir;
+#ifdef FOLK
+  vL.yz = max(vL.yz, vec2(.17, .14)); // people move, so the light worked out for them is never quite dark
+#endif
 #ifdef CLOTH
   w.xyz = wave(w.xyz, max(0., tint.b * tint.b * 2. - 1.));
 #endif
@@ -61,6 +74,10 @@ void main() { if (vP.z < uClip) discard; int k = int(vC.a * 255. + .5); vec4 K =
   vec3 albedo = vC.rgb * vC.rgb * c * 2.; float r = clamp(n.z * K.y, .08, 1.);
   float old = mix(1., .72 + .56 * big, .75) * mix(1., .8 + .4 * mid, .45); albedo *= old; if (far < 14.) albedo *= mix(1., .55 + .9 * texture(uMap, vec3(vT * 4.7, 1.)).g, .45 * smoothstep(14., 5., far)); // nothing is quite even: weather, hands, dust
   if (K.z < .5) { float dust = smoothstep(.55, 0., vP.z - floor((vP.z + 60.) / 1000.) * 1000.) * step(G.z, .5) * smoothstep(.25, .75, mid + .15) * .5; albedo = mix(albedo, vec3(.33, .25, .165), dust * step(-.3, vP.z)); r = mix(r, 1., dust); }
+  
+#ifdef FOLK
+  albedo = mix(vC.rgb * vC.rgb * c * 2., albedo, .45);
+#endif
   O = vec4(air(light(min(albedo, vec3(.92)), N, G, r, K.z, 0., hash(gl_FragCoord.xy)), vP), 1.); }
 `.replace('void main()', 'float det2(vec2 a, vec2 b) { return a.x * b.y - a.y * b.x; }\nvoid main()');
 const PAINTED = /* glsl */`
@@ -114,11 +131,11 @@ export async function look(canvas, { fine = true, say = () => {}, base = '' } = 
   const target = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, ...o });
   const shadowMap = n => { const t = new THREE.WebGLRenderTarget(n, n, { depthBuffer: true, format: THREE.RedFormat, type: THREE.UnsignedByteType }); t.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); t.depthTexture.compareFunction = THREE.LessEqualCompare; t.depthTexture.magFilter = t.depthTexture.minFilter = THREE.LinearFilter; return t; };
   const NS = fine ? 4096 : 2048, FS = fine ? 4096 : 2048, near = shadowMap(NS), far = shadowMap(FS), nearCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 400), farCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 700); nearCam.up.set(0, 0, 1); farCam.up.set(0, 0, 1);
-  const U = { uTime: 0, uClip: -99, uSun: V3(), uSunCol: V3(), uNine: Array.from({ length: 9 }, () => V3()), uBounce: V3(), uLampCol: V3(), uFogCol: V3(), uFog: new THREE.Vector4(), uMood: new THREE.Vector4(), uSky: null, uSkyK: V3(), uNear: near.depthTexture, uFar: far.depthTexture, uNearM: new THREE.Matrix4(), uFarM: new THREE.Matrix4(), uTexel: new THREE.Vector2(1 / NS, 1 / FS), uShadowOn: 1, uMap: map, uNor: nor, uKind: kinds, uPaint: paint, uLeaf: leaf, uBaked: 0, uFlames: 1, uStars: 0, uDisc: 1, uRipple: ripples(), uMirrorT: null, uMirrorOn: 0, uMirror: new THREE.Matrix4() };
+  const U = { uTime: 0, uClip: -99, uSun: V3(), uSunCol: V3(), uNine: Array.from({ length: 9 }, () => V3()), uBounce: V3(), uLampCol: V3(), uFogCol: V3(), uFog: new THREE.Vector4(), uMood: new THREE.Vector4(), uSky: null, uSkyK: V3(), uNear: near.depthTexture, uFar: far.depthTexture, uNearM: new THREE.Matrix4(), uFarM: new THREE.Matrix4(), uTexel: new THREE.Vector2(1 / NS, 1 / FS), uShadowOn: 1, uMap: map, uNor: nor, uKind: kinds, uPaint: paint, uLeaf: leaf, uBaked: 0, uBones: null, uFlames: 1, uStars: 0, uDisc: 1, uRipple: ripples(), uMirrorT: null, uMirrorOn: 0, uMirror: new THREE.Matrix4() };
   for (const k in U) U[k] = { value: U[k] };
   const mat = (v, f, defs = {}, more = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: v.includes('uniform float uTime') ? v : COMMON + v, fragmentShader: COMMON + f, defines: { TAPS: fine ? 12 : 5, KN: kinds.length, ...defs }, ...more });
   const DEPTH_F = `in vec4 vC; in vec2 vT; uniform sampler2D uLeaf; out vec4 O; void main() {\n#ifdef LEAF\n if (texture(uLeaf, vT).a < .45) discard;\n#endif\n O = vec4(1.); }`;
-  const M = { all: mat(VERT, LIGHT + STUFF), paint: mat(VERT, LIGHT + PAINTED, { CLOTH: 1 }), leaf: mat(VERT, LIGHT + LEAVES, { LEAF: 1 }, { side: THREE.DoubleSide, alphaToCoverage: true }), glow: mat(GLOW_V, GLOW, {}, { blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, side: THREE.DoubleSide }), water: mat(WATER_V, WATER), sky: mat(SKY_V, SKY, {}, { side: THREE.BackSide, depthWrite: false }), dAll: mat(VERT, DEPTH_F, {}, { side: THREE.DoubleSide, colorWrite: false }), dPaint: mat(VERT, DEPTH_F, { CLOTH: 1 }, { side: THREE.DoubleSide, colorWrite: false }), dLeaf: mat(VERT, DEPTH_F, { LEAF: 1 }, { side: THREE.DoubleSide, colorWrite: false }) };
+  const M = { all: mat(VERT, LIGHT + STUFF), folk: mat(VERT, LIGHT + STUFF, { FOLK: 1 }), dFolk: mat(VERT, DEPTH_F, { FOLK: 1 }, { side: THREE.DoubleSide, colorWrite: false }), paint: mat(VERT, LIGHT + PAINTED, { CLOTH: 1 }), leaf: mat(VERT, LIGHT + LEAVES, { LEAF: 1 }, { side: THREE.DoubleSide, alphaToCoverage: true }), glow: mat(GLOW_V, GLOW, {}, { blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, side: THREE.DoubleSide }), water: mat(WATER_V, WATER), sky: mat(SKY_V, SKY, {}, { side: THREE.BackSide, depthWrite: false }), dAll: mat(VERT, DEPTH_F, {}, { side: THREE.DoubleSide, colorWrite: false }), dPaint: mat(VERT, DEPTH_F, { CLOTH: 1 }, { side: THREE.DoubleSide, colorWrite: false }), dLeaf: mat(VERT, DEPTH_F, { LEAF: 1 }, { side: THREE.DoubleSide, colorWrite: false }) };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), M.sky); dome.frustumCulled = false; dome.renderOrder = 5; scene.add(dome);
   function ripples() { const n = 256, W = []; let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 46; i++) { const f = 2 + Math.floor(r() ** 1.6 * 22), a = r() * 6.283; W.push([Math.round(Math.cos(a) * f), Math.round(Math.sin(a) * f), r() * 6.283, 1 / (f + 3)]); } const d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let u = 0, v = 0; for (const [a, b, p, k] of W) { const c = Math.cos((a * x + b * y) / n * 6.28318 + p) * k; u += a * c; v += b * c; } const i = (y * n + x) * 4; d[i] = Math.max(0, Math.min(255, 127.5 + u * 22)); d[i + 1] = Math.max(0, Math.min(255, 127.5 + v * 22)); d[i + 2] = 255; d[i + 3] = 255; } const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; }
   /** the light of the whole sky as nine numbers, already spread over a half ball; under the horizon lies sunlit ground */
@@ -128,12 +145,15 @@ export async function look(canvas, { fine = true, say = () => {}, base = '' } = 
   // ---- meshes
   const all = [];
   /** one shape of kit.js as a mesh; bake: its light as { light, dir } */
-  function mesh(sort, s, bake, tier = 'big') {
+  function mesh(sort, s, bake, tier = 'big', first = 0) {
     const g = new THREE.BufferGeometry(), k = s.k; g.setAttribute('position', new THREE.BufferAttribute(s.p.slice(0, k * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(s.q.slice(0, k * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(s.t.slice(0, k * 2), 2)); g.setAttribute('tint', new THREE.BufferAttribute(s.c.slice(0, k * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(k > 65535 ? s.f.slice(0, s.n) : new Uint16Array(s.f.subarray(0, s.n)), 1));
-    if (bake) { g.setAttribute('aLight', new THREE.BufferAttribute(bake.light, 4, true)); g.setAttribute('aDir', new THREE.BufferAttribute(bake.dir, 4, true)); } g.computeBoundingSphere(); g.boundingSphere.radius += .3; for (const a of Object.values(g.attributes)) a.onUpload(function () { this.array = null; }); g.index.onUpload(function () { this.array = null; });
+    if (s.b) { const b = new Uint16Array(s.b.subarray(0, k * 4)); for (let i = 0; i < k; i++) { b[i * 4] += first; b[i * 4 + 1] += first; } g.setAttribute('aBone', new THREE.BufferAttribute(b, 4)); }
+    if (bake) { g.setAttribute('aLight', new THREE.BufferAttribute(bake.light, 4, true)); g.setAttribute('aDir', new THREE.BufferAttribute(bake.dir, 4, true)); } g.computeBoundingSphere(); g.boundingSphere.radius += s.b ? .9 : .3; for (const a of Object.values(g.attributes)) a.onUpload(function () { this.array = null; }); g.index.onUpload(function () { this.array = null; });
     const m = new THREE.Mesh(g, M[sort]); m.matrixAutoUpdate = false; m.renderOrder = sort === 'glow' ? 9 : sort === 'leaf' ? 2 : tier === 'tiny' ? 0 : 1; scene.add(m); const o = { m, tier, sort, c: g.boundingSphere.center, r: g.boundingSphere.radius };
-    if (sort !== 'glow') { o.s = new THREE.Mesh(g, M[sort === 'all' ? 'dAll' : sort === 'paint' ? 'dPaint' : 'dLeaf']); o.s.matrixAutoUpdate = false; shade.add(o.s); } all.push(o); return o;
+    if (sort !== 'glow') { o.s = new THREE.Mesh(g, M[sort === 'folk' ? 'dFolk' : sort === 'all' ? 'dAll' : sort === 'paint' ? 'dPaint' : 'dLeaf']); o.s.matrixAutoUpdate = false; shade.add(o.s); } all.push(o); return o;
   }
+  /** room for the bones of all people: three rows of four numbers each; gives back the numbers and a way to send them */
+  function bones(n) { const h = Math.max(1, Math.ceil(n / 256)), d = new Float32Array(768 * h * 4), t = new THREE.DataTexture(d, 768, h, THREE.RGBAFormat, THREE.FloatType); for (let i = 0; i < 256 * h; i++) d[i * 12] = d[i * 12 + 5] = d[i * 12 + 10] = 1; t.needsUpdate = true; U.uBones.value = t; return { d, send: () => { t.needsUpdate = true; } }; }
   /** the river: a net of points [x, y] with, for each, how far it is from the shore (0..1) */
   function water(pts, idx, shore, z) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(p => [p[0], p[1], z]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(shore.flatMap(s => [s, 0]), 2)); g.setIndex(idx); g.computeBoundingSphere(); const m = new THREE.Mesh(g, M.water); m.matrixAutoUpdate = false; m.renderOrder = 3; scene.add(m); river = { m, z }; }
   /** smoke over the kitchens and stoves, birds over the roofs */
@@ -180,5 +200,5 @@ export async function look(canvas, { fine = true, say = () => {}, base = '' } = 
     let from = main; P.uK.value.set(1, 0, 0, 0); for (const g of glowT) { P.uA.value = from.texture; P.uStep.value.set(.5 / from.width * (from === main ? 1 : 1), .5 / from.height); run(down, g); P.uK.value.x = 0; from = g; } for (let i = glowT.length - 2; i >= 0; i--) { P.uA.value = from.texture; P.uB.value = glowT[i].texture; P.uStep.value.set(1 / from.width, 1 / from.height); run(up, glowU[i]); from = glowU[i]; }
     const want = mood.expo * (1 + (mood.roomExpo - 1) * dark); eye += (want - eye) * (1 - Math.exp(-dt * 2.2)); P.uExpo.value = eye; P.uA.value = main.texture; P.uB.value = from.texture; P.uC.value = half.texture; P.uStep.value.set(1 / W, 1 / H); P.uK.value.set(mood.bloom, 0, .35, fine ? .85 : .7); run(final, null); }
   const pc = new THREE.Camera(); function passCam(p) { pc.position.copy(p); pc.matrixWorld.makeTranslation(p.x, p.y, p.z); pc.matrixWorldAutoUpdate = false; pc.matrixAutoUpdate = false; return pc; }
-  return Object.assign(api, { THREE, renderer, scene, shade, camera, U, M, all, mesh, water, life, size, setMood, draw, MOODS, setBox: b => { box = b; wantFar = true; }, dirty: () => { wantFar = true; nearAt = null; }, snapEye: d => { eye = mood.expo * (1 + (mood.roomExpo - 1) * d); }, reach });
+  return Object.assign(api, { THREE, renderer, scene, shade, camera, U, M, all, mesh, bones, water, life, size, setMood, draw, MOODS, setBox: b => { box = b; wantFar = true; }, dirty: () => { wantFar = true; nearAt = null; }, snapEye: d => { eye = mood.expo * (1 + (mood.roomExpo - 1) * d); }, reach });
 }

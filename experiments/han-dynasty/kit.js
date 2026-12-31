@@ -15,7 +15,7 @@ export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * 
 
 // ---- colours. A tint is the true colour of a thing, as #rrggbb; kept as the root of its light, so that dark ones stay fine
 const known = new Map();
-export function ink(c, k = 1) { let v = known.get(c); if (!v) { const n = parseInt(c.slice(1), 16); v = [n >> 16, n >> 8 & 255, n & 255].map(s => { s /= 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); known.set(c, v); } return [v[0] * k, v[1] * k, v[2] * k]; }
+export function ink(c, k = 1) { let v = Array.isArray(c) ? c : known.get(c); if (!v) { const n = parseInt(c.slice(1), 16); v = [n >> 16, n >> 8 & 255, n & 255].map(s => { s /= 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); known.set(c, v); } return [v[0] * k, v[1] * k, v[2] * k]; }
 
 // ---- what things are made of: picture (a layer of the big sheet), metres it covers, roughness, metal, depth of its grain, colour when none is given
 export const LAYERS = ['earth', 'plaster', 'timber', 'smooth', 'boards', 'slab', 'ashlar', 'brick', 'tile', 'thatch', 'bark', 'mat', 'linen', 'grass', 'dirt', 'gravel', 'clay'];
@@ -27,7 +27,7 @@ export const KINDS = {
   linen:   ['linen', .7, 1, 0, .7, '#cfc3a6'],   silk:    ['linen', .5, .42, 0, .3, '#8e2b22'],    grass:   ['grass', 5, 1, 0, 1, '#6c7040'],
   dirt:    ['dirt', 3, 1, 0, .9, '#a88c68'],     gravel:  ['gravel', 2.4, 1, 0, 1, '#8d7a60'],    clay:    ['clay', 1.2, .8, 0, .5, '#7f5b3e'],
   glaze:   ['clay', 1.2, .22, 0, .3, '#4c5a2e'], bronze:  ['clay', .8, .42, .85, .35, '#8a6a38'], old:     ['clay', .5, .62, .55, .8, '#4f6a58'],
-  skin:    ['clay', 2.2, .78, 0, .10, '#c08d66'], hair: ['timber', .5, .5, 0, .5, '#15110f'],
+  skin:    ['clay', 2.2, .78, 0, .10, '#c08d66'], hair: ['clay', .6, .82, 0, .25, '#1a1512'],
   iron:    ['clay', .6, .55, .7, .7, '#3a3835'], stone:   ['clay', 1.5, .95, 0, 1.4, '#8d8a80'],  field:   ['gravel', 9, 1, 0, .5, '#7f7a4c']
 };
 export const KIND = Object.fromEntries(Object.keys(KINDS).map((k, i) => [k, i]));
@@ -48,9 +48,9 @@ export function at(x, y, z, make, { turn = 0, angle = 0, mirror = false } = {}) 
 class Shape {
   constructor() { this.k = 0; this.n = 0; this.p = new Float32Array(3072); this.q = new Int8Array(4096); this.t = new Float32Array(2048); this.c = new Uint8Array(4096); this.f = new Uint32Array(4096); }
   point(p, n, u, v, c, w) {
-    if (this.k * 3 + 3 > this.p.length) for (const a of 'pqtc') { const b = new this[a].constructor(this[a].length * 2); b.set(this[a]); this[a] = b; }
+    if (this.k * 3 + 3 > this.p.length) for (const a of this.b ? 'pqtcb' : 'pqtc') { const b = new this[a].constructor(this[a].length * 2); b.set(this[a]); this[a] = b; }
     const k = this.k++; p = place(p); n = aim(n); this.p[k * 3] = p[0]; this.p[k * 3 + 1] = p[1]; this.p[k * 3 + 2] = p[2];
-    for (let i = 0; i < 3; i++) { this.q[k * 4 + i] = Math.round(clamp(n[i], -1, 1) * 127); this.c[k * 4 + i] = Math.round(Math.sqrt(clamp(c[i])) * 255); } this.c[k * 4 + 3] = w; this.t[k * 2] = u; this.t[k * 2 + 1] = v; return k;
+    for (let i = 0; i < 3; i++) { this.q[k * 4 + i] = Math.round(clamp(n[i], -1, 1) * 127); this.c[k * 4 + i] = Math.round(Math.sqrt(clamp(c[i])) * 255); } this.c[k * 4 + 3] = w; this.t[k * 2] = u; this.t[k * 2 + 1] = v; if (this.b) { const [a, b, f] = joint(p); this.b[k * 4] = a; this.b[k * 4 + 1] = b; this.b[k * 4 + 2] = Math.round(f * 65535); } return k;
   }
   /** a triangle whose front is the side that its three normals look to */
   tri(a, b, c) {
@@ -61,9 +61,17 @@ class Shape {
   quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); }
 }
 let made = null, tier = 'big';
-const shape = s => made.shapes[tier + ' ' + s] ||= new Shape();
+// people have joints: while a body is made, all goes to the sheet 'folk', and each point knows which two bones it hangs on
+export const BONES = 13;
+let body = null, hang = 0;
+function joint(p) { const o = body.id * BONES; if (typeof hang === 'number') return [o + hang, o + hang, 0]; const t = body.T, x = p[0] - t.p[0], y = p[1] - t.p[1], v = hang([(t.c * x + t.s * y) * t.m, t.c * y - t.s * x, p[2] - t.p[2]]); return [o + v[0], o + v[1], clamp(v[2])]; }
+/** makes a body here; rec: how it moves (see act.js) */
+export function jointed(rec, make) { const was = [body, hang]; body = { ...rec, id: made.folk.length, T }; hang = 0; made.folk.push(body); try { return make(); } finally { [body, hang] = was; } }
+/** what is made hangs on one bone, or on two: on(p) gives [bone, bone, how much of the second] */
+export function hangs(b, make) { const was = hang; hang = b; try { return make(); } finally { hang = was; } }
+const shape = s => { if (body && s === 'all') { const S = made.shapes[tier + ' folk'] ||= new Shape(); S.b ||= new Uint16Array(4096); return S; } return made.shapes[tier + ' ' + s] ||= new Shape(); };
 /** runs make and gives back what it made */
-export function collect(make, s = 1) { const was = [made, tier, T]; made = { shapes: {}, lamps: [], floors: [], blocks: [], rooms: [], smokes: [], flags: [] }; tier = 'big'; T = ONE; reseed(s); try { make(); return made; } finally { [made, tier, T] = was; } }
+export function collect(make, s = 1) { const was = [made, tier, T]; made = { shapes: {}, lamps: [], floors: [], blocks: [], rooms: [], smokes: [], flags: [], folk: [] }; tier = 'big'; T = ONE; reseed(s); try { make(); return made; } finally { [made, tier, T] = was; } }
 const on = t => make => { const was = tier; if (tier !== 'tiny') tier = t; try { return make(); } finally { tier = was; } };
 /** trim: rafters, window bars and the like, not drawn from very far. tiny: what stands in the rooms, only drawn from near */
 export const trim = on('trim'), tiny = on('tiny');
@@ -119,7 +127,7 @@ export function rod(m, a, b, r0, { r1 = r0, prof = null, sides = 10, tint, k = 1
 export function pot(m, x, y, z, prof, { sides = 14, tint, k = 1, s = 1 } = {}) { const H = prof[prof.length - 1][1]; let low = Math.min(...prof.map(p => p[1])), l = H - low; if (l < 1e-6) l = 1e-6; rod(m, [x, y, z + low * s], [x, y, z + H * s], 0.1, { prof: prof.map(([r, h]) => [(h - low) / l, r * s]), sides, tint, k, cap: true }); }
 /** any surface P(a, b), a and b from 0 to 1. both: seen from both sides */
 export function sheet(m, P, na, nb, { tint, k = 1, uv = null, both = false, flip = false, normal = null } = {}) {
-  const [K, id] = kindOf(m), S = shape('all'), c = ink(tint || K[5], k); surface(S, P, na, nb, uv ? (a, b, p) => { const t = uv(a, b, p); return [t[0] / K[1], t[1] / K[1]]; } : (a, b, p) => [(p[0] + p[1]) / K[1], p[2] / K[1]], c, id, both, flip, normal);
+  const [K, id] = kindOf(m), S = shape('all'), c = typeof tint === 'function' ? tint : ink(tint || K[5], k); surface(S, P, na, nb, uv ? (a, b, p) => { const t = uv(a, b, p); return [t[0] / K[1], t[1] / K[1]]; } : (a, b, p) => [(p[0] + p[1]) / K[1], p[2] / K[1]], c, id, both, flip, normal);
 }
 /** a free net: points, triangles, one stuff; normals [x, y, z] for each point */
 export function net(m, pts, nor, tri, { tint, k = 1, tints = null } = {}) { const [K, id] = kindOf(m), S = shape('all'), c = ink(tint || K[5], k), f = S.k; pts.forEach((p, i) => S.point(p, nor[i], p[0] / K[1], p[1] / K[1], tints ? tints[i] : c, id)); for (let i = 0; i < tri.length; i += 3) S.tri(f + tri[i], f + tri[i + 1], f + tri[i + 2]); }
@@ -153,4 +161,4 @@ const SPOT = { grass: [1664, 1408], dry: [1722, 1938] };
 /** one real blade of grass: its root, where its tip goes, its width; it bends over on the way */
 export function blade(kind, p, tip, w, { k = 1, sway = 0.4, tint = [1, 1, 1] } = {}) { const S = shape('leaf'), f = S.k, a = Math.atan2(tip[0], -tip[1]) + U(-0.5, 0.5), sd = [Math.cos(a) * w / 2, Math.sin(a) * w / 2, 0], o = SPOT[kind], u = o[0] + U(0, 36), v = o[1] + U(0, 36), n = unit([tip[0] * 0.5, tip[1] * 0.5, 1]); for (const [t, s] of [[0, -1], [0, 1], [0.55, -0.8], [0.55, 0.8], [1, 0]]) { const l = k * mix(0.55, 1.12, t) / 2; S.point([p[0] + tip[0] * t * t + sd[0] * s, p[1] + tip[1] * t * t + sd[1] * s, p[2] + tip[2] * (1.25 * t - 0.25 * t * t)], n, (u + 5 * s) / 2048, (v + 12 * t) / 2048, [l * tint[0], l * tint[1], l * tint[2]], Math.round(255 * sway * t)); } S.tri(f, f + 1, f + 3); S.tri(f, f + 3, f + 2); S.tri(f + 2, f + 3, f + 4); }
 /** a ready shape (from sculpt.js) put into the sheet */
-export function cast(m, s, x, y, z, { size = 1, angle = 0, tint, k = 1 } = {}) { const [K, id] = kindOf(m), S = shape('all'), c = ink(tint || K[5], k), f = S.k; at(x, y, z, () => { for (let i = 0; i < s.p.length; i += 3) { const p = [s.p[i] * size, s.p[i + 1] * size, s.p[i + 2] * size], n = [s.n[i], s.n[i + 1], s.n[i + 2]]; S.point(p, n, (p[0] + p[1]) / K[1], p[2] / K[1], c, id); } for (let i = 0; i < s.f.length; i += 3) S.tri(f + s.f[i], f + s.f[i + 1], f + s.f[i + 2]); }, { angle }); }
+export function cast(m, s, x, y, z, { size = 1, angle = 0, tint, k = 1 } = {}) { const [K, id] = kindOf(m), S = shape('all'), c = typeof tint === 'function' ? null : ink(tint || K[5], k), f = S.k; at(x, y, z, () => { const dye = typeof tint === 'function'; for (let i = 0; i < s.p.length; i += 3) { const p = [s.p[i] * size, s.p[i + 1] * size, s.p[i + 2] * size], n = [s.n[i], s.n[i + 1], s.n[i + 2]]; S.point(p, n, (p[0] + p[1]) / K[1], p[2] / K[1], dye ? tint(p, n) : c, id); } for (let i = 0; i < s.f.length; i += 3) S.tri(f + s.f[i], f + s.f[i + 1], f + s.f[i + 2]); }, { angle }); }

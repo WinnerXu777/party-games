@@ -11,11 +11,15 @@ Address options: `?at=palace`, `?time=day|evening|night`, `?quality=light|full` 
 | --- | --- |
 | `kit.js` | the smallest tools: box, beam, rod, pot, sheet, plate, painted cloth, leaf; stuffs and colours; floors, walls that stop you, rooms, lamps |
 | `parts.js` | parts of a house: walls, columns, block-and-arm brackets, lattices, doors, tiled and straw roofs, stairs, rails, name boards, flags |
-| `sculpt.js`, `people.js`, `trees.js` | camels, horses, beasts and birds; townspeople in robes; locust, mulberry, pine, willow, reeds |
+| `sculpt.js`, `trees.js` | bronze and stone beasts, and the way a skin is drawn over a few limbs; locust, mulberry, pine, willow, reeds |
+| `people.js` | the bodies of the people: faces, hair, hands, robes and work clothes of the Eastern Han, tools |
+| `beasts.js` | the living animals: ox, horse, camel, pig, goat, dog, hen, duck, crane |
+| `act.js` | how people and animals move: for each task where the hands are at a moment in time; thirteen bones a body, worked out on the processor, bent on the graphics card |
+| `folk.js` | who does what and where, and who is on the way (carts, the camel caravan, dogs, ducks) |
 | `furnish.js` | about 60 things that stand in rooms: lamps, couches, looms, bells, forge, paper vats, the quake vessel |
 | `house.js` | how parts become a house or a tower of several floors |
 | `buildings.js` | the buildings, each with its rooms and trades |
-| `city.js` | the plan: where everything stands, the river, the land, the people, the places to jump to |
+| `city.js` | the plan: where everything stands, the river, the land, the places to jump to |
 | `look.js` | stuffs, sun, moon, shadows, water, sky, haze, beams of light, bloom, colour |
 | `walk.js`, `audio.js`, `page.js`, `index.html` | walking, sounds, the page |
 
@@ -34,3 +38,11 @@ Scans of surfaces and leaves and the three skies: Poly Haven (CC0). Lettering: Y
 ## What is true and what is not
 
 The plan follows what is known of Eastern Han Luoyang (Pingcheng gate, que towers, the Golden Market, the Lingtai of Zhang Heng, the academy, Deyang hall), but the city is shortened to a walk of about 190 metres and the houses are free rebuildings after tomb models and reliefs. The academy and the Lingtai stood outside the southern wall. The farms and hills outside the walls can be seen but not reached.
+
+## Putting other people in
+
+`folk.js` only says who stands, works or walks where, and at what. How a figure looks and moves is behind three calls, so other models can take their place without touching the plan:
+
+- `person({ act, o, woman, dress, hat, hold, beard, old, robe, trim, … })` in `people.js` (and `stand`, `guard`, `official`, which only choose clothes) and `beast(kind, x, y, z, angle, { act })` in `beasts.js` draw one figure at the current place, feet at 0, looking to -y.
+- `act` is the name of the task (`hammer`, `weave`, `pour`, `walk`, …) and `o.h` the height of the work above the floor; the list is in `act.js`.
+- `WALKERS` in `folk.js` gives the ways, the speed and what follows what; `page.js` moves a figure along them.
