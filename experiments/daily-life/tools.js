@@ -7,7 +7,7 @@ import { WORK_TOOLS, WORK_STAGE } from 'things_work.js';
 import { MOVES, HELD } from './moves.js';
 const PAINT = { wood: '#8a6240', dark: '#4e3826', bamboo: '#b0935a', iron: '#45484b', brass: '#a37c34', straw: '#a88b55', basket: '#957744', grain: '#c4a45f', green: '#56713a', leaf: '#74904a', sack: '#a58d62', net: '#7d755d', cloth: '#7f8f97', dyecloth: '#2f4d6e', dyewater: '#1d3247', paddywater: '#4a5344', water: '#3f5654', paper: '#ddd3b8', rice: '#e6dfcd', red: '#8e2f24', skin: '#b98360', stone: '#807a70', brick: '#7a7670', claybrick: '#8d8377', claywet: '#7d5a40', mud: '#6f5840', plaster: '#d5cdbd', glaze: '#b4c6b4', glow: '#ff9a4a' };
 const OWN = {
-  cloth: () => [{ m: 'cloth', g: rod(V(-.13, 0, 0), V(.13, 0, 0), .036, .036) }], lamp: () => [{ m: 'wood', g: rod(V(0, 0, -.1), V(0, 0, .02), .012) }, { m: 'dark', g: box(.1, .1, .012, 0, 0, -.1) }, { m: 'glow', g: round([[0, -.34], [.05, -.33], [.1, -.27], [.112, -.22], [.1, -.17], [.05, -.11], [0, -.1]], 14) }].map(p => ({ ...p, upright: true })),
+  cloth: () => [{ m: 'cloth', g: rod(V(-.13, 0, 0), V(.13, 0, 0), .036, .036) }], lamp: () => [{ m: 'wood', g: rod(V(0, 0, -.1), V(0, 0, .02), .012) }, { m: 'dark', g: box(.1, .1, .012, 0, 0, -.1) }, { m: 'glow', g: round([[0, -.34], [.05, -.33], [.1, -.27], [.112, -.22], [.1, -.17], [.05, -.11], [0, -.1]], 14) }].map(p => ({ ...p, upright: true })), torch: () => [{ m: 'wood', g: rod(V(0, 0, -.16), V(0, 0, .36), .015, .022) }, { m: 'dark', g: round([[0, .3], [.034, .32], [.04, .4], [.03, .43], [0, .43]], 10) }, { m: 'glow', g: round([[0, .4], [.04, .43], [.05, .48], [.034, .55], [.014, .62], [0, .67]], 10) }].map(p => ({ ...p, g: p.g.rotateX(.38), upright: true })),
   dishes: () => [{ m: 'red', g: box(.5, .34, .025, 0, -.05, .02) }, ...[[-.14, -.02], [.14, -.08], [.02, .03]].map(([x, y]) => ({ m: 'glaze', g: round([[0, .035], [.03, .035], [.062, .085], [.055, .085], [.025, .045], [0, .045]], 14).translate(x, y, 0) }))]
 }, MAKE = { ...WORK_STAGE, ...STAGE, ...WORK_TOOLS, ...TOOLS, ...OWN };
 const painted = p => { const g = p.g.index ? p.g.toNonIndexed() : p.g.clone(), n = g.attributes.position.count, c = new THREE.Color(PAINT[p.m] || PAINT.wood), C = new Float32Array(n * 3); for (let i = 0; i < n; i++) C.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); return g; };
@@ -26,7 +26,7 @@ export class Things {
   put(k, m) { for (const p of k) { const n = p.n || 0; if (n >= this.room) return; p.o.setMatrixAt(n, m[p.up ? 1 : 0]); p.n = n + 1; } }
   /** in somebody's hands. m: { A, B, K } as moves.js leaves it */
   hold(what, sex, x, y, z, turn, size, m) {
-    if (what === 'pole') { this.hang('load', 'L Shoulder', sex, x, y, z, turn, size, m); this.hang('load', 'Back', sex, x, y, z, turn, size, m); } this.hang(what, HELD[what], sex, x, y, z, turn, size, m);
+    if (what === 'pole') { this.hang('load', 'L Shoulder', sex, x, y, z, turn, size, m); this.hang('load', 'Back', sex, x, y, z, turn, size, m); } this.hang(what, HELD[what] || HELD.lamp, sex, x, y, z, turn, size, m);
   }
   hang(what, socket, sex, x, y, z, turn, size, m) { const k = this.kind(what), s = this.socket(sex, socket); this.body(x, y, z, turn, size); bone(sex, m.A, m.B, m.K, s.i, M); N.multiply(M); this.put(k, [A.multiplyMatrices(N, s.way), B.multiplyMatrices(N, s.up)]); }
   /** on the ground before somebody */

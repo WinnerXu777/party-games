@@ -31,7 +31,7 @@ export async function settle({ L, walk: way, W, walkers, small }) {
   cam = L.camera; look(); const scene = turned(), shade = turned(); L.scene.add(scene); L.shade.add(shade); L.folk = shade; keep(NOTE.list, W.rooms, walkers);
   // nobody lives on the edge of the quay or of the landing, nor on the way of the carts at the gate
   const spots = { ground: (x, y, z) => way.under(x, y, z + .1) ?? -9, free: (x, y, z) => !way.hit(x, y, z) };
-  await open({ city: places(NOTE.list, W.rooms), spots, era: 'han', dynasty: 'han', wardrobe: HAN, scene, plan: L.scene, camera: eye, people: small ? 200 : 460, seen: small ? 55 : 130, far: small ? [4, 14] : [9, 28], seatTop: .05, paint: painter(L.U, floor.done()) });
+  await open({ city: places(NOTE.list, W.rooms), spots, era: 'han', dynasty: 'han', wardrobe: HAN, scene, plan: L.scene, camera: eye, people: small ? 200 : 460, seen: small ? 55 : 130, far: small ? [4, 14] : [9, 28], seatTop: .05, light: 'torch', paint: painter(L.U, floor.done()) });
   for (const m of meshes()) { const s = new THREE.Mesh(m.geometry, m.customDepthMaterial); m.customDepthMaterial.colorWrite = false; s.frustumCulled = false; shade.add(s); } ready = true;
 }
 /** is anybody near enough for the shadows to move? */

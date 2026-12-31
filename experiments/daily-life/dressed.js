@@ -18,7 +18,7 @@ const SITS = new Set(['sit', 'write', 'music', 'weave', 'mould_clay']), DOWN = n
 const known_ = a => known(a) || a === 'stand' || a === 'walk' || a === 'sleep_side';
 
 export async function open(o) {
-  H = { people: 480, small: 45, seen: 120, chairs: false, name: 'people', seatTop: 0.12, group: () => null, under: null, shade: null, ...o }; const net = H.net || makeNet({ ...H.spots, seeds: [H.city.start], box: H.city.box, wide: 0.24 }); town = new Town({ ...H.city, net }, H.era, { people: H.people, day: 100 });
+  H = { people: 480, small: 45, seen: 120, chairs: false, name: 'people', seatTop: 0.12, light: 'lamp', group: () => null, under: null, shade: null, ...o }; const net = H.net || makeNet({ ...H.spots, seeds: [H.city.start], box: H.city.box, wide: 0.24 }); town = new Town({ ...H.city, net }, H.era, { people: H.people, day: 100 });
   await load(H.moves || 'moves/'); crowd = await new Crowd({ base: H.kit || 'kit/', dynasty: H.dynasty, wardrobe: H.wardrobe, moves: { M: MOVES.tex.M.value, F: MOVES.tex.F.value }, most: H.people + 60, far: H.far || [9, 28], weave: H.weave || 'kit/rough_linen' }).load();
   things = new Things(H.plan, { name: H.toolName || H.name }); for (const p of town.people) { join(p); everyone.push(p); } for (const p of posts) join(p); H.scene.add(crowd);
   crowd.traverse(m => { if (!m.isMesh) return; m.name = H.name; m.castShadow = false; m.visible = false; });
@@ -28,6 +28,8 @@ export async function open(o) {
   skip(10); return crowd;
 }
 export const meshes = () => crowd.children.filter(m => m.isMesh);
+/** the shape of the people as normals, for the shade in corners */
+const shapes = new Map(); export const inShape = depth => { let n = shapes.get(depth); if (n) return n; n = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide, blending: THREE.NoBlending }); n.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '').replace('#include <defaultnormal_vertex>', '').replace('#include <normal_vertex>', ''); depth.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('#include <morphtarget_vertex>', '#include <defaultnormal_vertex>\n#include <normal_vertex>\n#include <morphtarget_vertex>'); }; n.customProgramCacheKey = () => depth.customProgramCacheKey() + 'n'; shapes.set(depth, n); return n; };
 function join(p) {
   const group = H.group(p) || { rank: 'rank', craft: 'craft', home: 'home', child: 'child', guard: 'guard', monk: 'monk', priest: 'monk', stage: 'craft' }[p.group] || 'worker', sex = p.woman ? 'F' : 'M', id = crowd.add({ group, sex, age: p.age, build: p.build ** 2 * 0.7 - 0.15, seed: 1000 + p.id * 7, family: p.family || undefined });
   p.out = { id, last: null, open: 1, ox: 1e9, oy: 0, oz: 0, m: { id: null, u: odd(p.id), a: -1, odd: odd(p.id) }, sit: 0, bed: false }; const b = crowd.people[id]; b.hidden = true; p.sex = b.sex; p.size = b.size; b.own = b.data[5][3]; if (H.shade) b.data[5][3] = b.own + 5000;
@@ -65,5 +67,5 @@ function draw(p, dt, cx, cy, cz) {
   if (H.shade && hypot(p.x - o.ox, p.y - o.oy) + abs(p.z - o.oz) > 0.45) { o.ox = p.x; o.oy = p.y; o.oz = p.z; o.want = min(0.96, max(0.08, H.shade(p.x, p.y, p.z + 1))); if (o.open === 1) o.open = o.want; } if (H.shade) { o.open += (o.want - o.open) * (dt ? min(1, dt * 3) : 1); b.data[5][3] = b.own + 100 * floor(o.open * 50 + .5); }
   crowd.eyes(o.id, o.bed ? 1 : 0);
   if (H.under && l < 50 && !o.bed) H.under(p.x, p.y, z, S * (o.sit ? 0.5 : 0.36));
-  if (l < H.small || rec[1].includes('lamp')) { if (shown(m)) for (const t of rec[1]) things.hold(t, sex, p.x, p.y, z, p.turn, S, m); const g = rec[2]; if (g && !(s && !s.free && !p.way && ['weave', 'mould_clay', 'cook', 'write'].includes(s.act)) && !(s && s.bare && !p.way && g !== 'stool')) things.stand(g, p.x, p.y, p.z, p.turn, S); }
+  if (l < H.small || rec[1].includes('lamp')) { if (shown(m)) for (const t of rec[1]) things.hold(t === 'lamp' ? H.light : t, sex, p.x, p.y, z, p.turn, S, m); const g = rec[2]; if (g && !(s && !s.free && !p.way && ['weave', 'mould_clay', 'cook', 'write'].includes(s.act)) && !(s && s.bare && !p.way && g !== 'stool')) things.stand(g, p.x, p.y, p.z, p.turn, S); }
 }

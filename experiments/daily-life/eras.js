@@ -9,7 +9,7 @@ const SHOPS = { grain: 'grain_seller', cloth: 'cloth_seller', pots: 'pot_seller'
 const era = (id, o) => ({ id, meals: [[8, 9.5], [15.5, 17]], market: [7, 17], curfew: [20, 5], floor: true, tea: false, coins: true, months: 12, ...o, jobs: { ...BASE, ...o.jobs }, shops: { ...SHOPS, ...o.shops }, festivals: o.festivals.map(q => ({ ...q })), daily: o.daily || [] });
 
 export const ERAS = {
-  shang: era('shang', { taste: { eat_out: -3, tea: -1.5, shop: -0.5 }, name: 'Shang', zh: '商', year: '1200 BCE', coins: false, festivals: [
+  shang: era('shang', { never: ['board_game'], taste: { eat_out: -3, tea: -1.5, shop: -0.5 }, name: 'Shang', zh: '商', year: '1200 BCE', coins: false, festivals: [
     f('new_year', { name: 'The first sacrifice of the cycle', zh: '祀', at: ['altar', 'hall'], acts: ['ritual_dance', 'beat_drum', 'bow_deep'], sure: 'guess', does: 'A new round of offerings to the royal ancestors begins; one round takes about a year' }),
     f('spring_she', { name: 'Offering to the earth', zh: '土', acts: ['offer_incense', 'beat_drum', 'ritual_dance'], sure: 'read', does: 'Millet wine and cattle for the earth, with drums' }),
     { id: 'rain_dance', name: 'Dancing for rain', zh: '舞雨', day: [5, 10], hours: [9, 15], at: ['altar', 'field', 'square'], acts: ['ritual_dance', 'beat_drum', 'bow_deep'], pull: 1.3, sure: 'read', does: 'Dancers with feathers and ox tails ask the powers for rain' },
