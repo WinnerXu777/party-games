@@ -8,7 +8,7 @@ export const RULES = {
   meals: 3, larder: 3, stock: 3, usual: 2.2, porterage: 14, tax: 0.03, rent: 4, comfort: 400, land: 0.06, visitors: 6, remittance: 28, opening: 6, full: 240, giveUp: 2880, alms: true
 };
 export class Economy {
-  constructor(town, saved) { this.T = town; this.s = saved ? { ...saved, book: new Book(saved.book) } : { book: new Book(), houses: {}, shops: {}, orders: [], n: 0, r: (town.r ^ 0x5bd1e995) >>> 0, factor: {}, demand: {}, homeOf: [], shopOf: [], minutes: [], part: [], load: {}, hungry: [], today: null, history: [], news: [] }; this.book = this.s.book; this.pays = town.people.map(p => payOf(p.job)); if (!saved) this.settle(); this.index(); }
+  constructor(town, saved) { this.T = town; this.s = saved ? { ...saved, book: new Book(saved.book) } : { book: new Book(), houses: {}, shops: {}, orders: [], n: 0, r: (town.r ^ 0x5bd1e995) >>> 0, factor: {}, demand: {}, homeOf: [], shopOf: [], minutes: [], part: [], load: {}, hungry: [], today: null, history: [], news: [] }; this.book = this.s.book; this.pays = town.people.map(p => payOf(p.job)); if (!saved) this.settle(); this.index(); for (const o of this.s.orders) if (!o.carried && o.from !== OUTSIDE) this.promised[o.from + o.good] = (this.promised[o.from + o.good] || 0) + o.n; }
   rnd() { let t = (this.s.r = (this.s.r + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   f(g) { return this.s.factor[g] ?? 1; }
   price(g, n = 1) { return ask(GOODS[g], this.f(g), n); } dish(d) { return ceil(sum(Object.entries(DISHES[d].of).map(([g, n]) => GOODS[g].value * GOODS[g].markup * this.f(g) * n)) + DISHES[d].work); }
