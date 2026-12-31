@@ -2,7 +2,7 @@
 // blocks with three cups over the posts and forked struts between them, windows of upright bars, plank doors, fretwork railings, tile and thatch roofs with fish-tailed ridges.
 // A part is made with its front at the south; its measures are arguments, so that no two houses need be the same.
 import { box, beam, rod, pot, sheet, plate, painted, picture, roundel, lying, trim, tiny, at, floor, solid, U, rnd, pick, mix, clamp, add, sub, cross, unit, len } from './kit.js';
-export const RED = '#7a2a1c', DEEP = '#4f1d15', BLACK = '#1c1817', WOOD = '#5a3d2a', PALE = '#8a6a45', WHITE = '#e2dccb', CREAM = '#d2c4a0', GREY = '#50565a', GREEN = '#4a6a52', STONE = '#9a9c94', CANE = '#8c8a4c';
+export const RED = '#7c2f17', DEEP = '#4f1d15', BLACK = '#1c1817', WOOD = '#5a3d2a', PALE = '#8a6a45', WHITE = '#e2dccb', CREAM = '#d2c4a0', GREY = '#50565a', GREEN = '#4a6a52', STONE = '#9a9c94', CANE = '#8c8a4c';
 
 // ---- walls
 const cuts = (a, b, more, cell) => { const s = [...new Set([a, ...more.filter(v => v > a + .01 && v < b - .01), b])].sort((p, q) => p - q), o = [a]; for (let i = 1; i < s.length; i++) { const n = Math.max(1, Math.ceil((s[i] - s[i - 1]) / cell)); for (let j = 1; j <= n; j++) o.push(s[i - 1] + (s[i] - s[i - 1]) * j / n); } return o; };

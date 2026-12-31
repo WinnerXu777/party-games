@@ -162,7 +162,13 @@ for n in ('eave lotus', 'eave face', 'eave human'):
             g, d = '#a2a4a6', '#47484a'; area([(40, 80), (60, 40), (100, 30), (140, 40), (160, 80), (150, 130), (100, 168), (50, 130)], g, d, 4)
             for s in (-1, 1): dot(100 + s * 26, 84, 14 if n == 'eave face' else 7, d); dot(100 + s * 26, 84, 6 if n == 'eave face' else 3, g); line([(100 + s * 8, 66), (100 + s * 30, 58), (100 + s * 48, 68)], d, 7 if n == 'eave face' else 4)
             area([(90, 90), (110, 90), (116, 108), (84, 108)], g, d, 3); area([(64, 122), (100, 116), (136, 122), (126, 144), (74, 144)] if n == 'eave face' else [(78, 128), (100, 122), (122, 128), (100, 138)], d, None); n == 'eave face' and [area([(72 + i * 14, 122), (84 + i * 14, 122), (78 + i * 14, 136)], g, None) for i in range(4)]
-with cell('ring face', 200, 200, '#6b4a22') as (w, h): box(0, 0, w, h, '#4c3016'); dot(100, 92, 74, GOLD); [dot(100 + s * 28, 74, 13, INK) for s in (-1, 1)]; [line([(100 + s * 12, 52), (100 + s * 34, 46), (100 + s * 56, 58)], INK, 7) for s in (-1, 1)]; area([(80, 84), (120, 84), (128, 110), (72, 110)], '#a97c34', INK, 3); C.drawCircle(100, 140, 44, P(INK, 14)); C.drawCircle(100, 140, 44, P('#e0b860', 8))
+with cell('ring face', 200, 200, '#6b4a22') as (w, h):                                                                        # the beast that holds the door ring: horns, heavy brows, a broad nose, fangs
+    B, D, H = '#a97c34', '#5c3f1a', '#d9b05c'; box(0, 0, w, h, D)
+    for s in (-1, 1):
+        q = lambda *P: [(100 + s * x, y) for x, y in P]
+        area(q((0, 34), (26, 12), (40, 34), (66, 8), (92, 22), (86, 44), (94, 74), (80, 108), (56, 128), (0, 128)), B); area(q((26, 40), (62, 22), (84, 28), (66, 38), (40, 54)), H, INK, 2); area(q((8, 58), (44, 48), (76, 60), (56, 66), (12, 72)), H, INK, 3)
+        area(q((20, 76), (52, 68), (58, 80), (36, 90)), '#efe0b0', INK, 3); dot(100 + s * 40, 79, 6, INK); area(q((0, 74), (10, 78), (24, 104), (0, 110)), H, INK, 2); line(q((60, 92), (76, 88), (86, 74)), D, 4); line(q((52, 104), (70, 104), (82, 92)), D, 4); area(q((30, 116), (42, 116), (37, 134)), '#efe0b0', INK, 2)
+    C.drawCircle(100, 146, 40, P(INK, 14)); C.drawCircle(100, 146, 40, P('#e0b860', 8))
 with cell('drum skin', 256, 256, '#d8c08e') as (w, h): dot(128, 128, 126, '#d2b880'); C.drawCircle(128, 128, 112, P(RED, 16)); lotus(128, 128, 60, 8, CIN, WHITE); aged(w, h, k=20)
 with cell('chess', 256, 256, '#b98a4c') as (w, h): [(line([(20 + i * 13.5, 20), (20 + i * 13.5, 236)], INK, 1.2), line([(20, 20 + i * 13.5), (236, 20 + i * 13.5)], INK, 1.2)) for i in range(17)]; [dot(20 + 13.5 * R.randint(0, 16), 20 + 13.5 * R.randint(0, 16), 6, (INK, WHITE)[i % 2]) for i in range(46)]                      # 17 lines, as then
 with cell('star chart', 700, 700, '#1c2436') as (w, h):
@@ -223,4 +229,4 @@ for n, x, y, w, h, pic in lay(K)[0]: rects[n] = [round(v / N, 5) for v in (x + P
 a = surf.toarray()[:, :, :3].astype('f4'); r = np.random.default_rng(1); a *= 1 + .035 * cv2.resize(r.standard_normal((2048, 2048)).astype('f4'), (N, N)) [..., None] + .03 * cv2.resize(r.standard_normal((160, 160)).astype('f4'), (N, N), interpolation=cv2.INTER_CUBIC)[..., None]; a = a.clip(0, 255).astype('u1')
 if surf.toarray()[0, 0, 0] is None: pass
 cv2.imwrite(f'{OUT}/fine/paint.webp', a, [cv2.IMWRITE_WEBP_QUALITY, 86]); cv2.imwrite(f'{OUT}/small/paint.webp', cv2.resize(a, (2048, 2048), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 84])
-open(f'{OUT}/../paint.js', 'w').write('// Written by tools/paint.py: where each picture lies on the painted sheet, as [x, y, w, h].\nexport const PAINT = ' + json.dumps(rects, ensure_ascii=False).replace('], "', '],\n  "') + ';\n'); print(len(rects), 'pictures, scale', round(K, 2)); cv2.imwrite('/home/user/work/c.jpg', cv2.resize(a, (1800, 1800), interpolation=3)) if len(sys.argv) > 3 else None
+open(f'{OUT}/../paint.js', 'w').write('// Written by tools/paint.py: where each picture lies on the painted sheet, as [x, y, w, h].\nexport const PAINT = ' + json.dumps(rects, ensure_ascii=False).replace('], "', '],\n  "') + ';\n'); print(len(rects), 'pictures, scale', round(K, 2))

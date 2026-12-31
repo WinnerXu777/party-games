@@ -1,5 +1,5 @@
 """The clothes, hair, hats and handheld things of about 450, cut on the bodies of unpack.py and hung on the bones and nets of move.py.
-python dress.py X move.npz TEX OUT   (TEX: pictures of the heads and beasts, layers in the order of SKINS)   writes OUT/people.bin and OUT/people.json
+python3 dress.py X move.npz OUT   (X: what unpack.py wrote)   writes OUT/people.bin and OUT/people.json
 Sources for the cut: the Seven Sages bricks of Xishanqiao, the Nymph of the Luo scroll, the brick pictures of Dengxian, the painted screen of Sima Jinlong."""
 import sys, json, gzip, numpy as np
 from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
@@ -84,7 +84,7 @@ def skirt(rig, v0, v1, off=0., fold=.02, u0=0., u1=1., nu=88, nv=22, trim=.05, s
     a = u * NU; i = np.floor(a).astype(int); f = a - i; b = np.clip(v * (NV - 1), 0, NV - 1 - 1e-6); j = np.floor(b).astype(int); g = b - j; I = np.stack([(i % NU) * NV + j, ((i + 1) % NU) * NV + j, (i % NU) * NV + j + 1, ((i + 1) % NU) * NV + j + 1], -1); W = np.stack([(1 - f) * (1 - g), f * (1 - g), (1 - f) * g, f * g], -1); ang = u * 2 * np.pi; c = CUT[rig.sex]; r = np.array(c['r']); x, y = np.interp(v, r[:, 0], r[:, 1]), np.interp(v, r[:, 0], r[:, 2]); P = np.stack([np.sin(ang) * x, -np.cos(ang) * y + c['y'] * (1 - v * .6) + (.05 * v if rig.sex == 'F' else 0), c['top'] + (c['hem'] - c['top']) * v], -1)
     N = unit(np.stack([np.sin(ang) / x, -np.cos(ang) / y, 0 * u], -1)); ph = rng.random(4) * 6; w = .5 * np.sin(ang * 13 + ph[0] + .8 * np.sin(ang * 3 + ph[1])) + .3 * np.sin(ang * 21 + ph[2]) + .35 * np.sin(ang * 7 + ph[3] + v); P += N * (off + fold * w * np.clip(v * 1.6, 0, 1))[..., None]; S = np.full(u.shape, slot)
     if trim: S[:, -max(1, int(round(trim * nv / (v1 - v0) * 1.0))) - 1:] = edge
-    n = nu + 1; m = nv + 1; T = quads(n, m, False); per = 2 * np.pi * .24; return P.reshape(-1, 3), T, np.stack([u * per, v * .95], -1).reshape(-1, 2), S.reshape(-1), (I + rig.nb).reshape(-1, 4), W.reshape(-1, 4), S
+    n = nu + 1; m = nv + 1; T = quads(n, m, False)[:, ::-1]; per = 2 * np.pi * .24; return P.reshape(-1, 3), T, np.stack([u * per, v * .95], -1).reshape(-1, 2), S.reshape(-1), (I + rig.nb).reshape(-1, 4), W.reshape(-1, 4), S
 def sleeves(p, slot=MAIN, edge=TRIM, kind='linen', wide=1.):
     rig = p.rig
     for q, S in enumerate('LR'):
@@ -177,7 +177,7 @@ def trousers(p, slot=UNDER, tied=True, end=2., w=.105, kind='linen'):
         r = [(.0, .115, .125, 0), (.12, .118, .125, 0), (.4, .112, .118, 0), (.75, .1, .108, 0), (.93, .094, .1, 0)] + ([(1.06, .068, .074, 0), (1.10, .066, .072, 0), (1.18, .098, .102, 0), (1.5, w * 1.12, w * 1.15, 0), (1.8, w * 1.24, w * 1.3, 0), (1.93, w * 1.25, w * 1.32, 0)] if tied else [(1.1, .092, .1, 0), (1.5, .085, .092, 0), (1.8, .08, .088, 0), (1.9, .078, .086, 0)]); r = [q for q in r if q[0] <= end]; sl = [slot] * len(r)
         tube(p, [f'{S} {n}' for n in ('Thigh', 'Calf', 'Foot')], r, sl, kind)
         if tied: tube(p, [f'{S} {n}' for n in ('Thigh', 'Calf', 'Foot')], [(1.05, .074, .08, 0), (1.12, .074, .08, 0)], SASH, 'silk')
-    P, T, U, I, W = widened(p.rig, lambda c: (c[:, 2] > .74) & (c[:, 2] < 1.08) & (np.abs(c[:, 0]) < .3), lambda P: .022 + 0 * P[:, 0], 6); p.add(P, T, U, slot, kind, I, W)
+    P, T, U, I, W = widened(p.rig, lambda c: (c[:, 2] > .74) & (c[:, 2] < 1.08) & (np.abs(c[:, 0]) < .3), lambda P: .008 + 0 * P[:, 0], 6); p.add(P, T, U, slot, kind, I, W)
 @outfit('scholar', 'M')
 def _(p): gown(p, collar_deep=.03); belt(p, .985, 1.075); hang(p, .015, .035, .72); hang(p, -.03, .032, .60, off=.026); hang(p, .5, .05, .001 + .4, TRIM); shoes(p); hands(p, 'men')
 @outfit('official', 'M')
@@ -187,7 +187,7 @@ def _(p):
     P = gown(p, trim=0, edge=False); belt(p, 1.0, 1.05, MAIN, kind='linen'); rig = p.rig                      # the patched cloth over the left shoulder
     K, T, U, I, W = torso(rig, .036, 1.0); f = K[T].mean(1); keep = (f[:, 0] * .75 + (f[:, 2] - 1.24)) > -.02; p.add(K, T[keep], U, TRIM, 'linen', I, W); s = skirt(rig, .0, .74, .016, .018, -.38, .30, 60, 16, 0, TRIM, shape=lambda u, v: v * (1 - .25 * np.abs(u + .04) / .34)); p.add(*s[:4], 'linen', *s[4:6]); band(p, K, [(.14, 1.44), (.03, 1.25), (-.10, 1.09), (-.15, 1.03)], .035, SASH, 'linen', .004); shoes(p, 'straw', STRAW); hands(p, 'men')
 def short(p, down, kind='linen'):
-    rig = p.rig; P, T, U, I, W = torso(rig, .022, 1.0); p.add(P, T, U, MAIN, kind, I, W); s = skirt(rig, 0, down, -.004, .016, nu=66, nv=10, trim=.045); p.add(*s[:4], kind, *s[4:6]); collar(p, P, 1.05); return P
+    rig = p.rig; P, T, U, I, W = torso(rig, .022, 1.0); p.add(P, T, U, MAIN, kind, I, W); s = skirt(rig, 0, down, .030, .014, nu=66, nv=10, trim=.045); p.add(*s[:4], kind, *s[4:6]); collar(p, P, 1.05); return P
 @outfit('townsman', 'M')
 def _(p): short(p, .56); mid_sleeves(p); trousers(p, tied=False); belt(p, .99, 1.05); hang(p, .03, .03, .34); shoes(p, 'flat'); hands(p, 'men')
 @outfit('rider', 'M')

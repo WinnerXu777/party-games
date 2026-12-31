@@ -15,7 +15,7 @@ void main() { vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); int f0 = int(iAnim.
 `;
 const SHOW = /* glsl */`
 uniform sampler2DArray uSkin; flat in float vSkin, vGilt;
-void main() { if (vP.z < uClip) discard; vec3 G = normalize(vN + 1e-5); float s = hash(gl_FragCoord.xy);
+void main() { if (vP.z < uClip) discard; vec3 G = normalize((gl_FrontFacing ? vN : -vN) + 1e-5); float s = hash(gl_FragCoord.xy);
   if (vGilt > .5) { O = vec4(air(light(vec3(.66, .38, .09), G, G, .36, .9, 0., s), vP), 1.); return; }
   if (vSkin > .5) { vec3 c = texture(uSkin, vec3(vT, vSkin - 1.)).rgb * vC.rgb * vC.rgb; vec3 V = normalize(cameraPosition - vP); float rim = pow(1. - max(dot(G, V), 0.), 3.); vec3 o = light(min(c, vec3(.9)), G, G, .62, 0., .12, s) + c * vec3(.30, .10, .06) * rim * vL.x; O = vec4(air(o, vP), 1.); return; }
   stuff(); }
@@ -53,7 +53,7 @@ export async function crowd(L, W, WALKS, walk, light, say = () => {}) {
   table('M', P, ['M']); say(.7); table('F', P, ['F']); say(.85); table('B', B, Object.keys(B.j.rigs));
   const dress = new Float32Array(looks.length * 48); looks.forEach((l, i) => l.forEach((c, k) => { dress.set(c, (i * 12 + k) * 4); dress[(i * 12 + k) * 4 + 3] = 1; })); const uDress = new THREE.DataTexture(dress, 12, looks.length, THREE.RGBAFormat, THREE.FloatType); uDress.needsUpdate = true;
   // ---- one mesh for each thing that is worn, drawn once for all who wear it
-  const size = names.map(n => KINDS[n][1]), mats = {}; for (const id of 'MFB') { const u = { ...U, uMoves: { value: moves[id] }, uDress: { value: uDress }, uSkin: { value: skin }, uSize: { value: size } }; mats[id] = [L.figure(VERT, SHOW, u, { SKINK: KIND.skin }), L.figure(VERT, null, u, { SKINK: KIND.skin })]; }
+  const size = names.map(n => KINDS[n][1] * ({ linen: .42, silk: .3, mat: .6 }[n] || 1)), mats = {}; for (const id of 'MFB') { const u = { ...U, uMoves: { value: moves[id] }, uDress: { value: uDress }, uSkin: { value: skin }, uSize: { value: size } }; mats[id] = [L.figure(VERT, SHOW, u, { SKINK: KIND.skin }), L.figure(VERT, null, u, { SKINK: KIND.skin })]; }
   const groups = {}; for (const o of all) for (const n of o.meshes) (groups[n] ||= { n: 0, rig: o.rig, max: 0 }).max++;
   for (const [n, G] of Object.entries(groups)) { const src = G.rig === 'B' ? B : P, m = src.j.meshes[n]; if (!m) throw Error('no such thing to wear: ' + n); const g = new THREE.InstancedBufferGeometry(), arr = (T, k) => new T(src.b, ...m[k]); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(arr(Int16Array, 'P'), v => v / 8000), 3)); g.setAttribute('normal', new THREE.BufferAttribute(arr(Int8Array, 'N'), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(arr(Uint16Array, 'U'), 2, true));
     const K = arr(Uint8Array, 'K').slice(), kinds = src.j.kinds.map(k => KIND[k]); for (let i = 1; i < K.length; i += 2) K[i] = kinds[K[i]]; g.setAttribute('aKind', new THREE.BufferAttribute(K, 2)); g.setAttribute('aBone', new THREE.BufferAttribute(arr(Uint16Array, 'I'), 4)); g.setAttribute('aWeight', new THREE.BufferAttribute(arr(Uint8Array, 'W'), 4, true)); g.setIndex(new THREE.BufferAttribute(arr(Uint16Array, 'T'), 1)); G.a = {}; for (const [k, s, T] of [['iPos', 4, Float32Array], ['iAnim', 4, Float32Array], ['iLook', 2, Float32Array], ['aLight', 4, Uint8Array], ['aDir', 4, Uint8Array]]) { const b = G.a[k] = new THREE.InstancedBufferAttribute(new T(s * G.max), s, T === Uint8Array); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); } g.instanceCount = 0; G.g = g; const o = L.addFigure(g, ...mats[G.rig]); G.o = o; }

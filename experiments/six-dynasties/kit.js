@@ -24,13 +24,13 @@ export const KINDS = {
   lacquer: ['smooth', 1.4, .5, 0, .3, '#7a2a1c'], boards: ['boards', 1.9, .9, 0, .9, '#6a4c33'],   slab:    ['slab', 2.6, 1, 0, .9, '#8d8f88'],
   brick:   ['brick', 2.4, .95, 0, 1, '#6f7274'], lotus:   ['lotus', 2.1, .9, 0, 1, '#767873'],     tile:    ['tile', 2.4, 1, 0, 1, '#50565a'],
   thatch:  ['thatch', 1.8, 1, 0, 1.2, '#a08a58'], bark:   ['bark', 1.1, 1, 0, 1.2, '#5f5244'],     mat:     ['mat', .9, 1, 0, .9, '#b8a064'],
-  linen:   ['linen', .7, 1, 0, .6, '#d5c9ac'],   silk:    ['linen', .35, .42, 0, .3, '#a14a34'],   grass:   ['grass', 3.6, 1, 0, 1, '#66703a'],
-  dirt:    ['dirt', 2.6, 1, 0, .8, '#9c7f5c'],   gravel:  ['gravel', 2.6, 1, 0, 1, '#857a68'],     clay:    ['clay', 1.2, .85, 0, .5, '#8a6444'],
+  linen:   ['linen', .7, 1, 0, .6, '#d5c9ac'],   silk:    ['linen', .35, .42, 0, .3, '#a14a34'],   grass:   ['grass', 3.6, 1.35, 0, 1, '#66703a'],
+  dirt:    ['dirt', 2.6, 1.35, 0, .8, '#9c7f5c'],   gravel:  ['gravel', 2.6, 1.25, 0, 1, '#857a68'],     clay:    ['clay', 1.2, .85, 0, .5, '#8a6444'],
   glaze:   ['clay', 1.6, .24, 0, .2, '#8b9a6c'], bronze:  ['clay', .8, .42, .85, .35, '#94703a'],  gilt:    ['clay', 1.3, .34, .9, .18, '#d6a248'],
   iron:    ['clay', .6, .55, .7, .7, '#3a3835'], stone:   ['rock', 2.2, .95, 0, .5, '#9a9c94'],    rock:    ['rock', 2.6, 1, 0, 1.3, '#7f817a'],
-  bamboo:  ['bamboo', .9, .9, 0, 1, '#8c8a4c'],  cane:    ['smooth', .8, .5, 0, .15, '#7f8a44'],   hair:    ['timber', .3, .5, 0, .5, '#15110f'],
+  bamboo:  ['bamboo', .9, .9, 0, 1, '#8c8a4c'],  cane:    ['smooth', .8, .5, 0, .15, '#7f8a44'],   hair:    ['timber', .3, .8, 0, .5, '#15110f'],
   skin:    ['clay', 2.2, .78, 0, .1, '#c99a74'], lamel:   ['lamel', .42, .8, .25, 1, '#5a544c'],   leaf:    ['clay', 1.1, .55, 0, .25, '#54713c'],
-  field:   ['gravel', 9, 1, 0, .5, '#7f7a4c'],   paddy:   ['grass', 6, 1, 0, .6, '#7d8a3e']
+  field:   ['gravel', 9, 1, 0, .5, '#7f7a4c'],   paddy:   ['grass', 6, 1.3, 0, .6, '#7d8a3e']
 };
 export const KIND = Object.fromEntries(Object.keys(KINDS).map((k, i) => [k, i]));
 
