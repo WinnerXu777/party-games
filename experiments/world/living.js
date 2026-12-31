@@ -1,9 +1,9 @@
 // Winner's town with goods and money. Nothing of the daily life is changed: this class steps in where a person eats, shops, works or carries.
-import { Town } from '../daily-life/town.js'; import { Memory } from '../daily-life/memory.js'; import './newjobs.js'; import { Economy } from './economy.js'; import { wake, remember } from './save.js'; import { Players } from './players.js';
+import { Town } from '../daily-life/town.js'; import { Memory } from '../daily-life/memory.js'; import './newjobs.js'; import { Economy } from './economy.js'; import { wake, remember } from './save.js'; import { Players } from './players.js'; import { names } from './talk.js'; import { GOODS } from './goods.js';
 const { floor, hypot } = Math;
 export class LivingTown extends Town {
   constructor(city, era, o = {}) {
-    super(city, era, o); const d = o.saved; if (d) { wake(this, d); this.memory = new Memory(this.people.length); remember(this, d); } this.eco = new Economy(this, d?.eco); this.looked = d ? d.looked : floor(this.t / 30); this.mornings = d ? d.mornings : this.day; this.players = new Players(this);
+    super(city, era, o); names(this.places); const d = o.saved; if (d) { wake(this, d); this.memory = new Memory(this.people.length); remember(this, d); } this.eco = new Economy(this, d?.eco); this.looked = d ? d.looked : floor(this.t / 30); this.mornings = d ? d.mornings : this.day; this.players = new Players(this);
   }
   options(p) {
     const E = this.eco, out = super.options(p); if (!E) return out; const h = E.house(p), child = p.group === 'child', mine = out.filter(o => o.o === 'eat_home' ? E.food(h) > 0 : o.o === 'tea' ? this.kitchen(o.place, h, o.place.kind === 'wine' ? 'wine' : 'tea') : o.o !== 'shop' && o.o !== 'eat_out');
@@ -16,7 +16,7 @@ export class LivingTown extends Town {
   choose(p, stay) { return p.player ? null : super.choose(p, stay); }
   meet(p) { if (!p.player) super.meet(p); }
   /** people talk to a player who stands about, not to one who has something to do */
-  chat(p, q) { if (q.player && (q.way || this.players.of(q)?.task || q.opt === 'work')) return; super.chat(p, q); }
+  chat(p, q) { if (q.player && (q.way || this.players.of(q)?.task || q.opt === 'work')) return; super.chat(p, q); this.players?.overhear(p, q); }
   pair(p, q) { super.chat(p, q); }
   events() { const l = this.people.filter(p => p.player).map(p => [p, p.inside, p.act]); for (const [p] of l) { p.inside = true; p.act = 'sleep_side'; } super.events(); for (const [p, i, a] of l) { p.inside = i; p.act = a; } }
   act(p, c) { if (this.eco && c.o === 'shop') { const h = this.eco.house(p); h.shopper = p.id; h.till = this.t + 120; p.stops = 0; } return super.act(p, c); }
@@ -27,7 +27,7 @@ export class LivingTown extends Town {
     else if (o === 'shop' && p.act === 'haggle') { const b = E.all.filter(b => b.place === pl.id && E.keeper(b, p.id)); let got = 0; for (const q of b) got += E.buy(h, q); if (!got) { h.till = 0; return turn(); } const on = p.stops < 4 && E.errands(p, h, pl.id)[0]; if (on) { const pl2 = this.places[on[0].place]; p.then = () => { const k = E.keeper(on[0], p.id), n = p.stops + 1; if (!k) return false; const ok = this.act(p, { o: 'shop', place: pl2, who: k.id }); p.stops = n; return ok; }; } else h.till = 0; }
     super.done(p, o);
   }
-  arrive(p) { super.arrive(p); const E = this.eco; if (!E) return; const o = p.opt === 'work' && E.s.load[p.id] && E.job(p); if (o && o.carried && p.where === this.places[p.to] && p.to !== undefined) { E.deliver(p, o); p.to = undefined; } }
+  arrive(p) { super.arrive(p); const E = this.eco; if (!E) return; const o = p.opt === 'work' && E.s.load[p.id] && E.job(p); if (o && o.carried && p.where === this.places[p.to] && p.to !== undefined) { const h = E.house(p), had = E.book.cash(h.id), to = this.places[p.to].name; E.deliver(p, o); p.to = undefined; if (p.player) { this.players.note(this.players.of(p), `${E.book.cash(h.id) - had} coins for carrying ${o.n} ${GOODS[o.good].name} to ${to}.`); p.until = this.t + 0.5; } } }
   /** a piece of work is over: count it once */
   credit(p) { const E = this.eco; if (!E || p.opt !== 'work' || p.way || p.trail || p.counted === p.since || p.act === 'talk' || p.act === 'listen') return; p.counted = p.since; E.worked(p, p.act, Math.min(this.t - p.since, 240)); this.doors(p); }
   next(p) { if (p.player) { const then = p.then; p.then = null; p.with = -1; p.trouble = 0; if (!p.away && then && then()) return; return p.away ? void (p.until = 1e12) : this.players.finish(p); } this.credit(p); super.next(p); }
@@ -45,5 +45,5 @@ export class LivingTown extends Town {
     E.claim(p, o); if (o.carried) return bring(); const a = E.source(o); if (!this.go(p, a, 'load_unload', this.U(3, 7), {})) { o.by = -1; delete E.s.load[p.id]; return false; } p.then = take; return true;
   }
   step(sec) { super.step(sec); const E = this.eco; if (!E) return; const k = floor(this.t / 30); if (k !== this.looked) { E.watch((k - this.looked) * 30); if (k % 2 === 0) { E.visitors(); E.restock(); } this.players.fill(); this.looked = k; } for (const st of Object.values(this.players.all)) { const p = this.people[st.p]; if (p.away) [p.hunger, p.tired] = st.keep; } }
-  newDay() { super.newDay(); if (this.eco && this.day > this.mornings) { this.eco.night(this.mornings); this.players.night(); this.mornings = this.day; } }
+  newDay() { super.newDay(); if (this.eco && this.day > this.mornings) { this.players.evening(); this.eco.night(this.mornings); this.players.night(); this.mornings = this.day; } }
 }

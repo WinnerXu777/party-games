@@ -1,6 +1,6 @@
 // The rules of owned worlds, without any web in them. A world has an owner, up to eight members, one invite code, and runs only while somebody is in it.
 import { createHash, randomBytes, randomInt } from 'node:crypto'; import { pack, unpack } from '../save.js'; import { No } from '../players.js';
-export const RULES = { members: 8, devices: 6, awake: 4, worlds: 200, grace: 120e3, blink: 15e3, dayAway: 864e5, missed: 3, dawn: 210, save: 180e3, linger: 5000, step: 0.2, slice: 50 };
+export const RULES = { members: 8, devices: 6, awake: 4, worlds: 200, grace: 120e3, blink: 15e3, dayAway: 864e5, missed: 3, dawn: 210, save: 180e3, linger: 5000, still: 20e3, together: 4, idle: 15, step: 0.2, slice: 50 };
 const COLORS = ['#c4321e', '#0080a0', '#8a5a00', '#6a3fa0', '#2c7a3f', '#b0307a', '#3556b8', '#5b6470'];
 export class Refused extends Error { constructor(status, why, say) { super(say); this.status = status; this.why = why; } }
 const no = (status, why, say) => { throw new Refused(status, why, say); }, hash = s => createHash('sha256').update(String(s)).digest('hex'), LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', word = n => Array.from({ length: n }, () => LETTERS[randomInt(LETTERS.length)]).join(''), tidy = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -49,23 +49,26 @@ export class Worlds {
   async enter(id, k, send) {
     const m = this.who(id, k), w = this.get(id); if (!this.may(w, m)) no(423, 'away', 'The owner is not here, and has not allowed friends in alone.'); const l = this.live.get(id) || await (this.opening.get(id) || this.open(w)); if (!w.members.includes(m)) no(403, 'removed', 'You are not in this world any more.');
     const old = [...l.pages].filter(p => p.m === m); if (old.length >= this.R.devices) old[0].send('out', { why: 'elsewhere', say: 'You have this world open in too many places.' });
-    const page = { m, send, closed: false }; l.pages.add(page); l.here.set(m.id, (l.here.get(m.id) || 0) + 1); if (m.owner) l.ownerSeen = this.now(); this.tell(w);
+    const page = { m, send, closed: false }; l.pages.add(page); l.here.set(m.id, (l.here.get(m.id) || 0) + 1); l.did.set(m.id, this.now()); if (m.owner) l.ownerSeen = this.now(); this.tell(w);
     return { page, live: l, leave: () => { if (page.closed) return; page.closed = true; l.pages.delete(page); const n = l.here.get(m.id) - 1; if (n > 0) l.here.set(m.id, n); else l.here.delete(m.id); if (m.owner) l.ownerSeen = this.now(); this.tell(w); } };
   }
   open(w) {
     if (this.live.size + this.opening.size >= this.R.awake) no(503, 'busy', 'Too many worlds are awake on this server at the moment. Try again in a few minutes.');
-    const p = (async () => { const T = await this.store.town(w.id, d => unpack(this.city(w.era), d)); if (!T) no(500, 'broken', 'The saves of this world cannot be read.'); const days = Math.min(this.R.missed, Math.floor((this.now() - w.seen) / this.R.dayAway)), l = { w, T, pages: new Set(), here: new Map(), gone: new Map(), speed: 1, ownerSeen: 0, saved: this.now(), empty: 0, goal: days > 0 ? T.t + days * 1440 : 0, from: T.t, days }; this.live.set(w.id, l); return l; })().finally(() => this.opening.delete(w.id)); this.opening.set(w.id, p); return p;
+    const p = (async () => { const T = await this.store.town(w.id, d => unpack(this.city(w.era), d)); if (!T) no(500, 'broken', 'The saves of this world cannot be read.'); const days = Math.min(this.R.missed, Math.floor((this.now() - w.seen) / this.R.dayAway)), l = { w, T, pages: new Set(), here: new Map(), gone: new Map(), did: new Map(), held: [], speed: 1, ownerSeen: 0, saved: this.now(), empty: 0, goal: days > 0 ? T.t + days * 1440 : 0, from: T.t, days }; this.live.set(w.id, l); return l; })().finally(() => this.opening.delete(w.id)); this.opening.set(w.id, p); return p;
   }
   out(w, which, why, say) { const l = this.live.get(w.id); if (l) for (const p of [...l.pages]) if (which(p)) p.send('out', { why, say }); }
   /** the rules or the people here have changed */
   tell(w) { const l = this.live.get(w.id); if (l) for (const p of l.pages) p.send('world', this.view(w.id, p.m)); }
 
   /** a player wants to do something. What does not work comes back as a sentence */
-  do(id, k, o) { const m = this.who(id, k), l = this.live.get(id); if (!l || l.goal || !l.here.has(m.id)) no(409, 'asleep', 'You are not in this world now.'); try { l.T.players.do(m.id, o); } catch (e) { if (e instanceof No) no(409, 'no', e.message); throw e; } return l.T.players.me(m.id); }
+  do(id, k, o) { const m = this.who(id, k), l = this.live.get(id); if (!l || l.goal || !l.here.has(m.id)) no(409, 'asleep', 'You are not in this world now.'); l.did.set(m.id, this.now()); try { l.T.players.do(m.id, o); } catch (e) { if (e instanceof No) no(409, 'no', e.message); throw e; } return l.T.players.me(m.id); }
   /** members who are here have a body in the town; who has been gone for a while has not */
   bodies(l) { const P = l.T.players; for (const id of l.here.keys()) { const st = P.all[id] || P.add(id, l.w.members.find(m => m.id === id)?.name || 'Player'); if (P.p(st).away) P.back(st); l.gone.delete(id); } for (const id in P.all) if (!l.here.has(id) && !P.p(P.all[id]).away) { if (!l.gone.has(id)) l.gone.set(id, this.now()); else if (this.now() - l.gone.get(id) > this.R.blink) { P.out(P.all[id]); l.gone.delete(id); } } }
-  /** the clock runs faster while everybody here only waits: asleep, at work or at table */
-  pace(l) { const P = l.T.players, l2 = [...l.here.keys()].map(id => P.all[id]).filter(Boolean); return l2.length ? Math.max(1, Math.min(...l2.map(st => P.hurry(st)))) : 1; }
+  /** the clock runs faster while people here only wait: asleep, at work or at table. The slowest of them decides. Whoever is up and about holds it back, but not to a crawl; whoever has done nothing for a while only keeps the night from flying by */
+  pace(l) {
+    const P = l.T.players, now = this.now(), wait = [], busy = []; let idle = false; l.held = []; for (const id of l.here.keys()) { const st = P.all[id]; if (!st) continue; if (P.waits(st)) wait.push(P.hurry(st)); else { const v = P.hurry(st); if (v || P.p(st).with >= 0 || now - (l.did.get(id) ?? 0) < this.R.still) { busy.push(Math.max(1, v)); l.held.push(id); } else idle = true; } }
+    if (!wait.length) { l.held = []; return busy.length ? Math.min(...busy) : 1; } return busy.length ? Math.min(...wait, this.R.together) : Math.min(...wait, idle ? this.R.idle : 99);
+  }
 
   // ---- time. Called many times a second with the seconds since the last call
   tick(sec) {
