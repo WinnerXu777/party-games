@@ -15,6 +15,7 @@ import {
   contactAO, quad, bambooClump
 } from '../temple-quarter/temple-kit.js';
 
+import { dwelling } from '../town-1910/chamber.js';
 export {
   U, rnd, mix, smooth, clamp, wob, add, unit, cross, turn,
   within, solid, block, beam, tube, skin, wall, tiled, tuft, cloth,
@@ -118,7 +119,7 @@ export function laneLaundryPole(a, b, { seed = 1, whiteSheet = true } = {}) {
  */
 export function poorHouse(x, y, {
   w = 4.2, d = 5.2, storeys = 1, angle = 0, seed = 1,
-  prop = false, leanTo = false, doorFace = 'south', lanternLit = false
+  prop = false, leanTo = false, doorFace = 'south', lanternLit = false, door = doorFace === 'south' ? 'f' : 'b'
 } = {}) {
   chance(seed, 61, Math.round(w * 10 + d * 10));
   const eaveH = storeys === 2 ? U(4.3, 4.7) : U(2.55, 2.85);
@@ -129,15 +130,10 @@ export function poorHouse(x, y, {
   within([x, y, 0], { angle }, () => {
     contactAO(0, 0, 0.01, hx + 0.35, hy + 0.35, 0.42);
     // Low uneven stone/brick foundation curb
-    block('stone', [0, 0, 0.09], [w + 0.14, d + 0.14, 0.18], { tint: STONE_DARK, keep: true });
-    // Lower storey of old mismatched grey bricks (z = 0.18..1.65 m)
-    block('brick', [0, 0, 0.92], [w, d, 1.50], { tint: BRICK_ODD.map(v => v * U(0.88, 1.06)), keep: true });
-    // Upper half: alternating patched lime plaster OR crooked dark planks with one pale new replacement board (#53/#62!)
-    const upperMat = storeys === 2 ? (rnd() < 0.5 ? 'board' : 'limeOld') : 'limeOld';
-    const upperH = eaveH - 1.65;
-    block(upperMat, [lean * 1.2, 0, 1.65 + upperH * 0.5], [w + 0.04, d + 0.04, upperH], {
-      tint: upperMat === 'board' ? OLD_WOOD : LIME_OLD, keep: true
-    });
+    block('stone', [0, 0, 0.05], [w + 0.14, d + 0.14, 0.1], { tint: STONE_DARK, keep: true });
+    // the rooms: old mismatched bricks below, patched plaster or crooked planks above
+    const two = storeys === 2, out2 = two && rnd() < 0.5 ? 'board' : 'limeOld', L = door === 'l' || door === 'r' ? d : w, at = L * (door === 'f' ? 0.36 : 0.3), dr = [door, at - 0.45, at + 0.45, 1.95], o = { thick: 0.17, tone: LIME_OLD, mat: 'limeOld', wood: DARK_WOOD, floorMat: 'mud', lamps: 1, reachOut: 0.62 }, win = [door, L * 0.62, L * 0.62 + 0.8, 1.05, 1.75], w2 = [door, L * 0.4, L * 0.4 + 1, 0.75, 1.55], use = ['poor', 'poor', 'weaving', 'poor', 'kitchen', 'smallHall', 'poor', 'laundry'][seed % 8];
+    dwelling(two ? 'lane house' : 'small lane house', -hx, hx, -hy, hy, 0.1, two ? 2.35 : eaveH - 0.1, two ? eaveH - 2.45 : 0, { ...o, door: dr, seed, rooms: [use, [w * d > 24 ? 'plainBedroom' : 'loft', 'loft', w * d > 24 ? 'weaving' : 'loft'][seed % 3]], windows1: [win], windows2: [w2], more1: { out: 'brick', tint: BRICK_ODD.map(v => v * U(0.88, 1.06)) }, more2: { out: out2, tint: out2 === 'board' ? OLD_WOOD : LIME_OLD } });
     // One pale new repair plank nailed awkwardly across an older wall (#62)
     if (fine && rnd() < 0.65) {
       block('board', [U(-hx * 0.4, hx * 0.4), -hy - 0.04, U(1.4, eaveH - 0.4)], [0.22, 0.04, U(1.1, 1.8)], { tint: PALE_WOOD });
@@ -150,23 +146,7 @@ export function poorHouse(x, y, {
       }
     }
 
-    // Crooked plank door (0.85 x 1.9 m) & small patched paper window on the lane-facing side!
-    const df = doorFace === 'south' ? -hy : hy;
-    const sgn = Math.sign(df);
-    block('timber', [-hx * 0.25, df + sgn * 0.04, 1.05], [0.96, 0.08, 1.96], { tint: DARK_WOOD, keep: true });
-    block('board', [-hx * 0.25, df + sgn * 0.06, 1.04], [0.84, 0.06, 1.86], { R: turn(0, 0, U(-0.04, 0.04)), tint: OLD_WOOD, keep: true });
-    // Small paper window with wooden bars & a dark torn hole (#53!)
-    block('timber', [hx * 0.34, df + sgn * 0.04, 1.56], [0.88, 0.08, 0.82], { tint: DARK_WOOD, keep: true });
-    block('oiledPaper', [hx * 0.34, df + sgn * 0.05, 1.56], [0.74, 0.04, 0.68], { keep: true });
-    block('dark', [hx * 0.34 + 0.14, df + sgn * 0.075, 1.48], [0.18, 0.02, 0.20], {}); // torn paper hole!
-    for (const bx of [-0.18, 0, 0.18]) {
-      beam([hx * 0.34 + bx, df + sgn * 0.08, 1.20], [hx * 0.34 + bx, df + sgn * 0.08, 1.92], 0.024, 0.024, { mat: 'timber', up: UP, tint: DARK_WOOD });
-    }
-    if (storeys === 2) {
-      // Second-storey small shuttered window
-      block('timber', [0, df + sgn * 0.05, eaveH - 0.92], [1.15, 0.08, 0.96], { tint: DARK_WOOD, keep: true });
-      block('oiledPaper', [0, df + sgn * 0.06, eaveH - 0.92], [0.96, 0.04, 0.80], { keep: true });
-    }
+    const df = doorFace === 'south' ? -hy : hy, sgn = Math.sign(df);
     if (lanternLit) {
       lantern(-hx * 0.25 + 0.56, df + sgn * 0.36, 2.25, 0.16, [1.0, 0.74, 0.36], 0.30);
     }

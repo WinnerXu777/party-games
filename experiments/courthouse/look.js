@@ -13,6 +13,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { SHOW } from '../canal-street/kit.js';
 import { RICE_BOWL_POS } from './landmarks.js';
 import { rich, phone, bounced, gain, light, bake, Air } from './rich.js';
+import { OPEN } from '../town-1910/materials.js';
 import { dress, pass } from './surfaces.js';
 export { phone, rich, pass };
 
@@ -78,7 +79,7 @@ function part(material, { wind = false, head = '', colour = '', glow = false, sk
       .replace('#include <common>', `#include <common>\nvarying vec4 vTint; varying vec2 vAt;\n${head}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${colour}\ndiffuseColor.rgb *= vTint.rgb;`)
       .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(7.0));\n#include <opaque_fragment>')
-      .replace('#include <aomap_fragment>', `float ambientOcclusion = mix(clamp(vTint.a, 0.0, 1.0), 1.0, ${rich ? 0.30 : 0.05});
+      .replace('#include <aomap_fragment>', `float ambientOcclusion = ${OPEN(rich)};
         #ifdef USE_AOMAP
         ambientOcclusion *= texture2D(aoMap, vAoMapUv).r;
         #endif
@@ -156,35 +157,34 @@ function dilateAlphaRGB(ctx, N, passes = 14) {
 
 // ---- Procedural Cypress Foliage Texture (for the ancient forecourt cypresses)
 const cypressTex = (() => {
-  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
-  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, N, N);
-  let q = 613;
+  const N = 512, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const ctx = cv.getContext('2d');
+  let q = 307;
   const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
-  const drawSpray = (x, y, ang, len, w, depth) => {
-    const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
-    ctx.strokeStyle = `rgb(${28 + (r() * 14 | 0)},${44 + (r() * 16 | 0)},${26 + (r() * 10 | 0)})`;
-    ctx.lineWidth = w; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
-    for (let i = 1; i <= 7; i++) {
-      const f = i / 7, px = x + (ex - x) * f, py = y + (ey - y) * f;
-      for (const s of [-1, 1]) {
-        const na = ang + s * (0.45 + r() * 0.35), nl = len * (0.38 - f * 0.16);
-        ctx.strokeStyle = `rgb(${32 + (r() * 24 | 0)},${54 + (r() * 28 | 0)},${30 + (r() * 14 | 0)})`;
-        ctx.lineWidth = Math.max(2.2, w * 0.55);
-        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(na) * nl, py + Math.sin(na) * nl); ctx.stroke();
-      }
-    }
-    if (depth > 0) {
-      drawSpray(x + (ex - x) * 0.45, y + (ey - y) * 0.45, ang - 0.55, len * 0.65, w * 0.72, depth - 1);
-      drawSpray(x + (ex - x) * 0.55, y + (ey - y) * 0.55, ang + 0.55, len * 0.65, w * 0.72, depth - 1);
+
+  // A spray of Chinese cypress (柏): thin twigs that fork again and again, set with small scales, with air between them
+  const twig = (x, y, ang, len, depth, sun) => {
+    const n = Math.max(5, Math.round(len / (depth ? 13 : 4.2)));
+    let px = x, py = y, a = ang;
+    for (let i = 1; i <= n; i++) {
+      a += (r() - 0.5) * 0.11; const f = i / n, nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n;
+      const k = (0.55 + 0.6 * sun + 0.35 * f) * (0.75 + r() * 0.45); ctx.lineCap = 'round';
+      ctx.strokeStyle = depth > 1 ? '#3b2c1e' : `rgb(${Math.min(120, 34 * k + 20 * sun * f) | 0},${Math.min(140, 56 * k + 22 * sun * f) | 0},${Math.min(70, 30 * k) | 0})`; ctx.lineWidth = depth > 1 ? 3.2 * (1 - f * 0.6) : depth ? 3.4 - f : 4.0 - 1.9 * f;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke(); px = nx; py = ny;
+      if (depth) { const side = i % 2 ? 1 : -1, env = depth > 1 ? Math.sin(Math.min(1, f * 0.86 + 0.16) * Math.PI) ** 0.6 : 1 - 0.65 * f; twig(px, py, a + side * (0.52 + r() * 0.34), len * (depth > 1 ? 0.40 : 0.34) * env * (0.45 + r() * 0.75), depth - 1, Math.min(1, sun * 0.6 + f * 0.5)); }
     }
   };
-  drawSpray(128, 244, -Math.PI / 2, 180, 6.5, 2);
-  drawSpray(128, 220, -Math.PI / 2 - 0.45, 130, 5.0, 1);
-  drawSpray(128, 220, -Math.PI / 2 + 0.45, 130, 5.0, 1);
-  dilateAlphaRGB(ctx, N, 14);
+  twig(N * 0.5, N * 0.985, -Math.PI / 2, N * 0.93, 2, 0.35);
+  twig(N * 0.5, N * 0.80, -Math.PI / 2 - 0.62, N * 0.42, 2, 0.3); twig(N * 0.5, N * 0.72, -Math.PI / 2 + 0.6, N * 0.40, 2, 0.3);
+  dilateAlphaRGB(ctx, N, N, 5);
+
   const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide; t.needsUpdate = true;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false;
+  t.anisotropy = wide;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.needsUpdate = true;
   return t;
 })();
 
@@ -199,7 +199,7 @@ function makeCivicPlaque(chars, { w = 640, h = 256, fs = 126, seed = 601 } = {})
     ctx.fillRect(0, r() * h, w, 1 + r() * 2.5);
   }
   ctx.strokeStyle = '#9e9682'; ctx.lineWidth = 7; ctx.strokeRect(14, 14, w - 28, h - 28);
-  ctx.font = `700 ${fs}px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
+  ctx.font = `700 ${fs}px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   chars.forEach((ch, i) => {
     const pad = chars.length === 2 ? 0.34 : chars.length === 4 ? 0.17 : 0.24;
@@ -370,9 +370,9 @@ export const M = {
   drumRed: scan('timber', { bump: 0.65, rough: 0.78 }),
   drumHead: plain({ map: drumHeadTex, alphaTest: 0.4, roughness: 0.88, ...both }),
   sunWaveScreen: plain({ map: sunWaveScreenTex, roughness: 0.90 }),
-  gatePlaque: plain({ map: makeCivicPlaque(['县', '衙'], { w: 640, h: 256, fs: 132, seed: 601 }), roughness: 0.74 }),
-  courtPlaque: plain({ map: makeCivicPlaque(['明', '镜', '高', '悬'], { w: 896, h: 256, fs: 118, seed: 602 }), roughness: 0.74 }),
-  jailPlaque: plain({ map: makeCivicPlaque(['监', '牢'], { w: 512, h: 224, fs: 116, seed: 603 }), roughness: 0.76 }),
+  gatePlaque: plain({ map: makeCivicPlaque(['衙', '縣'], { w: 640, h: 256, fs: 132, seed: 601 }), roughness: 0.74 }),
+  courtPlaque: plain({ map: makeCivicPlaque(['懸', '高', '鏡', '明'], { w: 896, h: 256, fs: 118, seed: 602 }), roughness: 0.74 }),
+  jailPlaque: plain({ map: makeCivicPlaque(['牢', '監'], { w: 512, h: 224, fs: 116, seed: 603 }), roughness: 0.76 }),
   straw: plain({ color: 0xcbb474, roughness: 0.96 }),
   rice: plain({ color: 0xf4f1e8, roughness: 0.88 }),
   pot: plain({ color: 0xffffff, roughness: 0.42 }, { colour: 'diffuseColor.rgb *= vTint.rgb * 0.95;' }),
@@ -594,3 +594,6 @@ export function lighter() {
   else if (ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.82); size(); }
   return heavy;
 }
+
+/** what ../town-1910 needs to know of this quarter's materials and light */
+export const inner = { time, spots, get, wide, bounced, sun, MOODS, ao };

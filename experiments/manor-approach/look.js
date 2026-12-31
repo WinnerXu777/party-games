@@ -15,6 +15,7 @@ import { SHOW } from '../canal-street/kit.js';
 import { WATER } from './manor-kit.js';
 import { MOAT_X } from './landmarks.js';
 import { rich, phone, bounced, gain, light, bake, Air } from './rich.js';
+import { OPEN } from '../town-1910/materials.js';
 import { dress, pass } from './surfaces.js';
 export { phone, rich, pass };
 
@@ -81,7 +82,7 @@ function part(material, { wind = false, head = '', colour = '', glow = false, sk
       .replace('#include <common>', `#include <common>\nvarying vec4 vTint; varying vec2 vAt;\n${head}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${colour}\ndiffuseColor.rgb *= vTint.rgb;`)
       .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(7.0));\n#include <opaque_fragment>')
-      .replace('#include <aomap_fragment>', `float ambientOcclusion = mix(clamp(vTint.a, 0.0, 1.0), 1.0, ${rich ? 0.30 : 0.05});
+      .replace('#include <aomap_fragment>', `float ambientOcclusion = ${OPEN(rich)};
         #ifdef USE_AOMAP
         ambientOcclusion *= texture2D(aoMap, vAoMapUv).r;
         #endif
@@ -164,9 +165,9 @@ const manorPlaqueTex = (() => {
   ctx.fillStyle = '#141110'; ctx.fillRect(0, 0, 512, 192);
   ctx.strokeStyle = '#c59d45'; ctx.lineWidth = 10; ctx.strokeRect(12, 12, 488, 168);
   ctx.strokeStyle = '#7e5f24'; ctx.lineWidth = 3; ctx.strokeRect(24, 24, 464, 144);
-  ctx.fillStyle = '#e0b858'; ctx.font = 'bold 88px "Songti SC", "Noto Serif CJK SC", Georgia, serif';
+  ctx.fillStyle = '#e0b858'; ctx.font = 'bold 88px "Town Kai","Songti SC", "Noto Serif CJK SC", Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('子 夜 深 宅', 256, 98);
+  ctx.fillText('宅 深 夜 子', 256, 98);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide;
   return t;
@@ -178,15 +179,15 @@ function makeCouplet(chars) {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#171211'; ctx.fillRect(0, 0, 128, 512);
   ctx.strokeStyle = '#b48c3a'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 112, 496);
-  ctx.fillStyle = '#d8b052'; ctx.font = 'bold 52px "Songti SC", Georgia, serif';
+  ctx.fillStyle = '#d8b052'; ctx.font = 'bold 52px "Town Kai","Songti SC", Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   chars.split('').forEach((ch, i) => ctx.fillText(ch, 64, 58 + i * 66));
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide;
   return t;
 }
-const coupletLTex = makeCouplet('深院灯残人未散');
-const coupletRTex = makeCouplet('子夜门开客自来');
+const coupletLTex = makeCouplet('深院燈殘人未散');
+const coupletRTex = makeCouplet('子夜門開客自來');
 
 // ---- 3. Open Guest Book (名册): aged parchment with 6 guests' names + smudged unreadable 7th line!
 const guestBookTex = (() => {
@@ -203,17 +204,17 @@ const guestBookTex = (() => {
   for (let x = 58; x < 240; x += 38) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 342); ctx.stroke(); }
   for (let x = 310; x < 490; x += 38) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 342); ctx.stroke(); }
   // Right page: Title 子夜名册 + first 4 guests in crisp dark charcoal ink
-  ctx.fillStyle = '#110d0a'; ctx.font = 'bold 30px "Songti SC", Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#110d0a'; ctx.font = 'bold 30px "Town Kai","Songti SC", Georgia, serif'; ctx.textAlign = 'center';
   const drawVert = (str, cx, y0) => str.split('').forEach((c, i) => ctx.fillText(c, cx, y0 + i * 40));
-  drawVert('子夜名册', 466, 62);
-  ctx.font = 'bold 25px "Songti SC", Georgia, serif';
-  drawVert('红袖夫人', 416, 66);
-  drawVert('金掌柜', 376, 66);
-  drawVert('白师爷', 336, 66);
+  drawVert('子夜名冊', 466, 62);
+  ctx.font = 'bold 25px "Town Kai","Songti SC", Georgia, serif';
+  drawVert('紅袖夫人', 416, 66);
+  drawVert('金掌櫃', 376, 66);
+  drawVert('白師爺', 336, 66);
   drawVert('青竹郎中', 296, 66);
   // Left page: guests 5 & 6 + THE UNREADABLE SMUDGED 7TH LINE!
-  drawVert('蓝镖头', 216, 66);
-  drawVert('紫衫书生', 176, 66);
+  drawVert('藍鏢頭', 216, 66);
+  drawVert('紫衫書生', 176, 66);
   // Smudged dark unreadable seventh name with eerie ink bleed & crimson smudge!
   ctx.fillStyle = 'rgba(12, 8, 8, 0.92)';
   ctx.beginPath(); ctx.ellipse(134, 132, 15, 76, 0.05, 0, Math.PI * 2); ctx.fill();
@@ -272,19 +273,34 @@ const spiritScreenTex = (() => {
 
 // ---- 5. Foliage Textures (Cypress, Bamboo, Lotus Flower — all with RGB alpha dilation!)
 const cypressTex = (() => {
-  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
-  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, N, N);
-  let q = 311; const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
-  for (let i = 0; i < 65; i++) {
-    const cx = 128 + (r() - 0.5) * 150, cy = 128 + (r() - 0.5) * 150;
-    const ang = Math.atan2(cy - 128, cx - 128) + (r() - 0.5) * 0.8;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
-    ctx.fillStyle = `rgb(${24 + Math.floor(r() * 24)},${46 + Math.floor(r() * 34)},${22 + Math.floor(r() * 16)})`;
-    ctx.beginPath(); ctx.ellipse(0, 0, 26 + r() * 16, 8 + r() * 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-  dilateAlphaRGB(ctx, N, 10);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide;
+  const N = 512, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const ctx = cv.getContext('2d');
+  let q = 307;
+  const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
+
+  // A spray of Chinese cypress (柏): thin twigs that fork again and again, set with small scales, with air between them
+  const twig = (x, y, ang, len, depth, sun) => {
+    const n = Math.max(5, Math.round(len / (depth ? 13 : 4.2)));
+    let px = x, py = y, a = ang;
+    for (let i = 1; i <= n; i++) {
+      a += (r() - 0.5) * 0.11; const f = i / n, nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n;
+      const k = (0.55 + 0.6 * sun + 0.35 * f) * (0.75 + r() * 0.45); ctx.lineCap = 'round';
+      ctx.strokeStyle = depth > 1 ? '#3b2c1e' : `rgb(${Math.min(120, 34 * k + 20 * sun * f) | 0},${Math.min(140, 56 * k + 22 * sun * f) | 0},${Math.min(70, 30 * k) | 0})`; ctx.lineWidth = depth > 1 ? 3.2 * (1 - f * 0.6) : depth ? 3.4 - f : 4.0 - 1.9 * f;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke(); px = nx; py = ny;
+      if (depth) { const side = i % 2 ? 1 : -1, env = depth > 1 ? Math.sin(Math.min(1, f * 0.86 + 0.16) * Math.PI) ** 0.6 : 1 - 0.65 * f; twig(px, py, a + side * (0.52 + r() * 0.34), len * (depth > 1 ? 0.40 : 0.34) * env * (0.45 + r() * 0.75), depth - 1, Math.min(1, sun * 0.6 + f * 0.5)); }
+    }
+  };
+  twig(N * 0.5, N * 0.985, -Math.PI / 2, N * 0.93, 2, 0.35);
+  twig(N * 0.5, N * 0.80, -Math.PI / 2 - 0.62, N * 0.42, 2, 0.3); twig(N * 0.5, N * 0.72, -Math.PI / 2 + 0.6, N * 0.40, 2, 0.3);
+  dilateAlphaRGB(ctx, N, N, 5);
+
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false;
+  t.anisotropy = wide;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.needsUpdate = true;
   return t;
 })();
 
@@ -366,6 +382,7 @@ export const M = {
   bambooCulm: plain({ color: 0x6c863e, roughness: 0.55 }),
   bamboo: plain({ map: bambooTex, alphaTest: 0.26, roughness: 0.84, envMapIntensity: 0.22, ...both }, { wind: 0.036 }),
   lotusLeaf: plain({ color: 0x3b5834, roughness: 0.68, ...both }),
+  lotus: plain({ color: 0x3b5834, roughness: 0.68, ...both }),
   lotusFlower: plain({ map: lotusFlowerTex, roughness: 0.66, ...both }),
   manorPlaque: plain({ map: manorPlaqueTex, roughness: 0.34, metalness: 0.25 }),
   coupletL: plain({ map: coupletLTex, roughness: 0.38, metalness: 0.22 }),
@@ -680,3 +697,6 @@ export function draw(t) {
   composer.render();
 }
 export const work = { bake: () => { manorWater.visible = manorMist.visible = false; const out = bake(three, scene, 1); manorWater.visible = manorMist.visible = true; return out; }, sun, lamps };
+
+/** what ../town-1910 needs to know of this quarter's materials and light */
+export const inner = { time, spots, get, wide, bounced, sun, MOODS, ao: gtaoPass, hemi };

@@ -1,5 +1,7 @@
 # Quarter 6 — County Courthouse & Jail (`县衙 / 大堂 / 监牢`)
 
+> Every building here can be entered. What stands where is in `quarter.js`; the engine, houses, rooms, people and animals are in [`../town-1910`](../town-1910/README.md). Where the text below says that a building is only a front or that a door is shut, it describes the first version.
+
 Standalone procedural Three.js scene implementing canon shots `#41–#45` (`court_above`, `court_gate`, `court_room`, `jail_row`, `jail_cell`).
 
 ## Architectural & Atmosphere Highlights

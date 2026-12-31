@@ -1,5 +1,7 @@
 # Graveyard (坟地) — Three.js Quarter 9
 
+> Every building here can be entered. What stands where is in `quarter.js`; the engine, houses, rooms, people and animals are in [`../town-1910`](../town-1910/README.md). Where the text below says that a building is only a front or that a door is shut, it describes the first version.
+
 Quarter 9 of the 1910 town: a quiet sloping hillside graveyard (`32 × 36 m`) outside the East Gate, bounded by a low broken perimeter wall, overlooked on the western skyline by the monumental East City Wall & Gate Tower.
 
 ## Features

@@ -16,6 +16,8 @@ import {
   CEDAR, CEDAR_DARK, INK_SLATE, PAPER_IVORY, BRICK_TINT, LIME_TINT,
   examLamp, examCellRow, pigeonholeWall, clerksFurnishings
 } from './exam-kit.js';
+import { chamber, hall, rooms, stair, floor, bar, goal, spot, lamp, noDaylight, sign } from '../town-1910/chamber.js';
+import { small } from '../town-1910/furnish.js';
 import { paving, hipped, lampPost, streetWall } from '../canal-street/landmarks.js';
 
 // ---- 1. Compound Paving, Weeds in Joints, & High 3.8 m Compound Perimeter Wall
@@ -32,11 +34,8 @@ export function examGroundAndWalls() {
   paving(-26.8, -4.0, -23.4, 14.0, { long: 1.14, wide: 0.60, tint: 0.84 });
   paving(4.0, 26.8, -23.4, 14.0, { long: 1.14, wide: 0.60, tint: 0.84 });
 
-  // Wide outer earth & cobbled apron closing all 360° horizons outside the compound wall (a->x, b->y -> +Z upward normals!)
-  apron(-92, 92, -78, -23.4, -0.04, 0.62);
-  apron(-92, 92, 24.4, 78, -0.04, 0.62);
-  apron(-92, -26.8, -24, 25, -0.04, 0.62);
-  apron(26.8, 92, -24, 25, -0.04, 0.62);
+  // the lanes round the compound
+  paving(-32.6, 32.6, 24.8, 30.2, { long: 1.16, wide: 0.6, tint: 0.8 }); paving(-32.6, 32.6, -36, -23.6, { long: 1.2, wide: 0.62, tint: 0.84 }); for (const x of [-32.6, 27.2]) paving(x, x + 5.4, -23.6, 24.8, { long: 1.16, wide: 0.6, tint: 0.8 });
 
   // Sparse weeds sprouting naturally between old flagstones across the abandoned exam ground (#36!)
   if (fine) {
@@ -113,6 +112,8 @@ export function mingyuanTower() {
     const z3 = 8.45; // upper roof eaves -> peak at 11.05 m exact canon height!
 
     contactAO(0, 0, 0.01, 3.4, 3.4, 0.50);
+    // the two stairs, and the holes they go up through: x0, y0, x1, y1
+    const H1 = [-1.12, -1.35, -0.3, 0.95], H2 = [0.3, -0.95, 1.12, 0.8], deck = (r, z, thick, h) => { for (const [a, b, c, d] of [[-r, -r, r, h[1]], [-r, h[3], r, r], [-r, h[1], h[0], h[3]], [h[2], h[1], r, h[3]]]) block('board', [(a + c) / 2, (b + d) / 2, z], [c - a, d - b, thick], { scale: 2, grain: 1, tint: CEDAR_DARK, keep: true, even: true }); };
     // Ground floor (z = 0..3.45 m): four massive cut-granite & grey-brick corner piers forming open walkable cross-arches!
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
       block('stone', [sx * 1.82, sy * 1.82, 0.55], [1.18, 1.18, 1.10], { r: 0.022, rough: 0.006, tint: STONE_DARK, keep: true });
@@ -123,7 +124,7 @@ export function mingyuanTower() {
       beam([-hw, s * 1.82, z1 - 0.16], [hw, s * 1.82, z1 - 0.16], 0.24, 0.28, { mat: 'timber', tint: CEDAR_DARK, keep: true });
       beam([s * 1.82, -hw, z1 - 0.16], [s * 1.82, hw, z1 - 0.16], 0.24, 0.28, { mat: 'timber', tint: CEDAR_DARK, keep: true });
     }
-    block('board', [0, 0, z1], [4.45, 4.45, 0.14], { scale: 2, tint: CEDAR_DARK, keep: true });
+    deck(2.225, z1, 0.14, H1);
     // First-storey sweeping skirt eave around the 3.45 m terrace
     hipped(3.35, 3.35, z1 - 0.22, 1.65, { lift: 0.36, cut: 0.42, tint: 0.68 });
 
@@ -149,7 +150,7 @@ export function mingyuanTower() {
       }
     }
     // Second-storey skirt eave & floor deck at z2 = 6.15 m
-    block('board', [0, 0, z2], [3.85, 3.85, 0.12], { scale: 2, tint: CEDAR_DARK, keep: true });
+    deck(1.925, z2, 0.12, H2);
     hipped(2.95, 2.95, z2 - 0.20, 1.45, { lift: 0.34, cut: 0.42, tint: 0.66 });
 
     // Third Storey (z = 6.15..8.45 m): slim top lookout gallery with 明远楼 plaque, steep ladder & big limp blank watch flag (#39!)
@@ -172,17 +173,15 @@ export function mingyuanTower() {
         beam([s * g2, p, z2 + 0.20], [s * g2, p, z2 + 0.84], 0.028, 0.028, { mat: 'timber', up: UP, tint: CEDAR });
       }
     }
-    // Steep wooden ladders visible inside climbing floor-to-floor (#39!)
-    const ladder = (x, y0, zA, y1, zB) => {
-      for (const dx of [-0.24, 0.24]) beam([x + dx, y0, zA], [x + dx, y1, zB], 0.045, 0.06, { mat: 'timber', tint: CEDAR_DARK, keep: true });
-      for (let i = 1; i <= 8; i++) {
-        const f = i / 9;
-        beam([x - 0.24, mix(y0, y1, f), mix(zA, zB, f)], [x + 0.24, mix(y0, y1, f), mix(zA, zB, f)], 0.032, 0.035, { mat: 'timber', tint: CEDAR });
-      }
-    };
-    ladder(-0.45, -1.1, 0.02, 0.4, z1);
-    ladder(0.45, 0.9, z1 + 0.06, -0.3, z2);
-    ladder(-0.35, -0.8, z2 + 0.06, 0.35, z3 - 0.3);
+    // the stairs, and the two galleries one can stand on
+    const t1 = z1 + 0.07, t2 = z2 + 0.06; stair(-0.71, -2.1, 0.95, 0.02, t1, 0.74, CEDAR); stair(0.71, 1.15, -0.95, t1, t2, 0.74, CEDAR);
+    const rail = (x0, y0, x1, y1, z) => { for (const q of [0.45, 0.88]) beam([x0, y0, z + q], [x1, y1, z + q], 0.045, 0.05, { mat: 'timber', tint: CEDAR_DARK, keep: true }); for (const [x, y] of [[x0, y0], [x1, y1]]) beam([x, y, z], [x, y, z + 0.94], 0.06, 0.06, { mat: 'timber', up: UP, tint: CEDAR_DARK, keep: true }); };
+    rail(H1[2], H1[1], H1[2], H1[3], t1); rail(H1[0], H1[1], H1[2], H1[1], t1); rail(H2[0], H2[1], H2[0], H2[3], t2); rail(H2[0], H2[3], H2[2], H2[3], t2);
+    rooms('lookout tower', [-1.95, -1.95, 1.95, 1.95], () => {
+      floor(-0.88, -2.2, -0.54, 0.97, 0, { to: t1 }); bar(-0.36, -1.45, -0.3, 0.7, 0.5, 2); bar(-1.14, -1.45, -1.1, 0.7, 0.5, 2); for (const [a, b, c, d] of [[-1.62, -1.62, 1.62, H1[1]], [-1.62, H1[3] - 0.02, 1.62, 1.62], [-1.62, H1[1], H1[0], H1[3]], [H1[2], H1[1], 1.62, H1[3]]]) floor(a, b, c, d, t1); bar(H1[2] - 0.03, H1[1], H1[2] + 0.03, H1[3], t1, t1 + 1); bar(H1[0], H1[1] - 0.03, H1[2], H1[1] + 0.03, t1, t1 + 1);
+      floor(0.54, 1.17, 0.88, -0.97, t1, { to: t2 }); bar(0.3, -0.7, 0.35, 0.6, t1 + 0.5, t1 + 2); bar(1.07, -0.7, 1.12, 0.6, t1 + 0.5, t1 + 2); for (const [a, b, c, d] of [[-1.32, -1.32, 1.32, H2[1] + 0.02], [-1.32, H2[3], 1.32, 1.32], [-1.32, H2[1], H2[0], H2[3]], [H2[2], H2[1], 1.32, H2[3]]]) floor(a, b, c, d, t2); bar(H2[0] - 0.03, H2[1], H2[0] + 0.03, H2[3], t2, t2 + 1); bar(H2[0], H2[3] - 0.03, H2[2], H2[3] + 0.03, t2, t2 + 1);
+      goal('first gallery', -1.2, 1.35, t1); goal('second gallery', -0.9, 0, t2); spot(1.1, -1.4, t1, Math.PI, 'porter', 'watch'); within([-1.35, -1.3, t1], {}, () => { small.basket(0, 0, 0, 0.18, 0.2); }); within([-1.05, 0.9, t2], {}, () => { tube('timber', [0, 0, 0.3], [0, 0, 0.72], 0.2, { sides: 18, tint: [0.7, 0.12, 0.06], bulge: t => 0.2 + 0.05 * Math.sin(t * Math.PI) }); tube('linen', [0, 0, 0.72], [0, 0, 0.735], 0.195, { sides: 18, tint: [0.9, 0.84, 0.7] }); for (let i = 0; i < 3; i++) beam([0.2 * Math.cos(i * 2.1), 0.2 * Math.sin(i * 2.1), 0], [0.14 * Math.cos(i * 2.1), 0.14 * Math.sin(i * 2.1), 0.34], 0.04, 0.04, { tint: CEDAR_DARK }); bar(-0.22, -0.22, 0.22, 0.22, 0, 0.8); });
+    }, { seed: 39, solid: false, low: 3, high: 9 });
 
     // Hero 明远楼 civic plaque on BOTH South & North faces of the upper watch gallery
     for (const sy of [-g2 - 0.12, g2 + 0.12]) {
@@ -291,6 +290,7 @@ export function clerksHallAndStore() {
     // FULL WALKABLE CLERKS' PAPER STORE INTERIOR (#40 exam_store!):
     pigeonholeWall(0, D - 0.36, 0.24, { w: 9.2, h: 2.26 });
     clerksFurnishings(-0.4, 2.65, 0.24);
+    hall('hall of the clerks', -halfW + 0.15, 0.1, halfW - 0.15, D - 0.15, 0.24, { high: 3.2, tiles: true, light: [[0, 0, 1.6, 5], [-3.3, 0, 2.1, 2], [3.3, 0, 2.1, 2]], goals: [['middle', 0, 1.2], ['west end', -4.7, 3], ['east end', 4.4, 3]], lamps: [[0, 2.6, H - 0.6, 1, 9]], spots: [[-0.4, 3.6, 0.24, Math.PI, 'elder', 'read']] });
     lantern(0, 2.6, H - 0.58, 0.20, [1.0, 0.78, 0.44], 0.34);
     for (const lx of [-2.2, 2.2]) lantern(lx, -1.08, H - 0.72, 0.19, [1.0, 0.78, 0.44], 0.34);
 
@@ -303,33 +303,13 @@ export function clerksHallAndStore() {
     });
   });
 
+  // two side rooms of the hall: the keeper who still looks after the empty place, and the store of old desks
+  for (const [name, x, use, door, label] of [['lodge of the keeper', -20.2, 'poor', 'r', '守門所'], ['copying office', 14.6, 'study', 'l', '謄錄所']]) { chamber(name, x, x + 5.6, 19.4, 23.8, 0.12, 2.7, { out: 'brick', tint: BRICK_TINT, tone: LIME_TINT, woodwork: CEDAR_DARK, doors: [['f', 2.3, 3.3]], windows: [['f', 0.6, 1.8, 1, 2.1], ['f', 3.8, 5.0, 1, 2.1]], room: use, floorMat: 'pavers', seed: 530 + (x > 0) }); block('stone', [x + 2.8, 21.4, 0.05], [6, 5, 0.1], { tint: STONE_DARK, keep: true }); sign(label, x + 2.8, 19.36, 2.52, 1.1);
+    within([x + 2.8, 21.6, 0], {}, () => { const R = Math.hypot(2.75, 1.35); for (const s of [-1, 1]) tiled((u, v) => [u, s * 2.75 * (1 - v / R), 2.76 + 1.35 * (v / R)], -3.05, 3.05, R, { tint: 0.65, rafters: 0 }); for (const q of [0, 1]) within([q ? 2.8 : -2.8, q ? -2.2 : 2.2], { quarter: q ? 1 : -1 }, () => wall('brick', 0, 4.4, 2.75, u => 2.8 + 1.28 * (1 - Math.abs(u - 2.2) / 2.75), 0, { tint: BRICK_TINT })); ridge(-3.05, 3.05, 0, () => 4.07, { kind: 'plain', tint: 0.48 }); }); }
+
   // Two ancient courtyard cypresses & bamboo copses framing the northern forecourt outside the Clerks' Hall!
   within([-10.5, 16.5, 0], {}, () => cypress(7.8, 31, { ribbons: false }));
   within([10.5, 16.5, 0], {}, () => cypress(8.2, 47, { ribbons: false }));
   within([-24.5, 18.5, 0], {}, () => bambooClump(5.4, 15));
   within([24.5, 18.5, 0], {}, () => bambooClump(5.4, 29));
-}
-
-// ---- 6. Distant 1910 Town Roofs Ringing the Exam Ground Perimeter (360° horizon closure, back: true)
-export function perimeterTownBackdrop() {
-  const boxHouse = (x, y, w, d, h, sd) => {
-    chance(sd, 23);
-    within([x, y, 0], {}, () => {
-      prism('lime', 0, w, 0, d, 0, h, { tint: [0.80, 0.78, 0.72], sides: 'fblr' });
-      const rL = Math.hypot(d * 0.5 + 0.4, 1.9);
-      for (const s of [-1, 1]) tiled((u, v) => [u, d * 0.5 + s * (d * 0.5 + 0.4) * (1 - v / rL), h - 0.1 + 1.9 * (v / rL)], -0.2, w + 0.2, rL, { tint: 0.68, rafters: 0 });
-      ridge(-0.2, w + 0.2, d * 0.5, () => h + 1.84, { kind: 'plain', tint: 0.48 });
-    });
-  };
-  const rings = [
-    // North skyline behind the compound wall
-    [-34, 30, 10, 7, 5.8, 1], [-21, 31, 11, 7.5, 6.2, 2], [-7, 32, 12, 7.5, 6.0, 3], [8, 31, 11, 7.5, 6.4, 4], [22, 30, 10, 7, 5.8, 5],
-    // West skyline
-    [-40, -18, 8, 11, 5.6, 6], [-41, -3, 8, 11, 6.0, 7], [-40, 12, 8, 11, 5.8, 8],
-    // East skyline
-    [32, -18, 8, 11, 5.8, 9], [33, -3, 8, 11, 6.2, 10], [32, 12, 8, 11, 5.6, 11],
-    // South street houses outside the Dragon Gate
-    [-26, -37, 10, 7.5, 5.8, 12], [-13, -38, 9, 7.5, 6.0, 13], [5, -38, 10, 7.5, 6.2, 14], [18, -37, 10, 7.5, 5.8, 15]
-  ];
-  for (const r of rings) boxHouse(...r);
 }

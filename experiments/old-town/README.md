@@ -1,5 +1,7 @@
 # Old Town Streets (`城中街巷`) — Multi-Block 1910 City Expansion
 
+> Every building here can be entered. What stands where is in `quarter.js`; the engine, houses, rooms, people and animals are in [`../town-1910`](../town-1910/README.md). Where the text below says that a building is only a front or that a door is shut, it describes the first version.
+
 A seamless `150 × 112 m` interconnected multi-street expansion of the 1910 Jiangnan town uniting **six ordinary street archetypes** and an expanded procedural architecture grammar.
 
 ## Street Archetypes Included

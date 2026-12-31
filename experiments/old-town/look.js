@@ -14,6 +14,7 @@ import { SHOW } from '../canal-street/kit.js';
 import { WATER } from './town-kit.js';
 import { CANAL_Y } from './landmarks.js';
 import { rich, phone, bounced, gain, light, bake, Air } from './rich.js';
+import { OPEN } from '../town-1910/materials.js';
 import { dress, pass } from './surfaces.js';
 export { phone, rich, pass };
 
@@ -80,7 +81,7 @@ function part(material, { wind = false, head = '', colour = '', glow = false, sk
       .replace('#include <common>', `#include <common>\nvarying vec4 vTint; varying vec2 vAt;\n${head}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${colour}\ndiffuseColor.rgb *= vTint.rgb;`)
       .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(7.0));\n#include <opaque_fragment>')
-      .replace('#include <aomap_fragment>', `float ambientOcclusion = mix(clamp(vTint.a, 0.0, 1.0), 1.0, ${rich ? 0.30 : 0.05});
+      .replace('#include <aomap_fragment>', `float ambientOcclusion = ${OPEN(rich)};
         #ifdef USE_AOMAP
         ambientOcclusion *= texture2D(aoMap, vAoMapUv).r;
         #endif
@@ -164,9 +165,9 @@ const archPlaqueTex = (() => {
   // Subtle carved stone grain & border
   ctx.strokeStyle = '#5f5c54'; ctx.lineWidth = 10; ctx.strokeRect(10, 10, 492, 140);
   ctx.strokeStyle = '#a5a196'; ctx.lineWidth = 3; ctx.strokeRect(20, 20, 472, 120);
-  ctx.fillStyle = '#2d2b26'; ctx.font = 'bold 74px "Songti SC", "Noto Serif CJK SC", Georgia, serif';
+  ctx.fillStyle = '#2d2b26'; ctx.font = 'bold 74px "Town Kai","Songti SC", "Noto Serif CJK SC", Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('清 风 流 芳', 256, 84);
+  ctx.fillText('芳 流 風 清', 256, 84);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide;
   return t;
@@ -178,8 +179,8 @@ const noticeTex = (() => {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#d9cfb6'; ctx.fillRect(0, 0, 256, 360);
   ctx.strokeStyle = '#7e735c'; ctx.lineWidth = 4; ctx.strokeRect(12, 12, 232, 336);
-  ctx.fillStyle = '#241f1a'; ctx.font = 'bold 34px "Songti SC", Georgia, serif';
-  ctx.textAlign = 'center'; ctx.fillText('县 署 告 示', 128, 56);
+  ctx.fillStyle = '#241f1a'; ctx.font = 'bold 34px "Town Kai","Songti SC", Georgia, serif';
+  ctx.textAlign = 'center'; ctx.fillText('示 告 署 縣', 128, 56);
   // Vertical brushed ink columns
   ctx.fillStyle = '#2c2620';
   for (let col = 0; col < 6; col++) {
@@ -202,7 +203,7 @@ const shopBannerTex = (() => {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#dfd5be'; ctx.fillRect(0, 0, 128, 384);
   ctx.strokeStyle = '#40362a'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 112, 368);
-  ctx.fillStyle = '#231e18'; ctx.font = 'bold 64px "Songti SC", Georgia, serif';
+  ctx.fillStyle = '#231e18'; ctx.font = 'bold 64px "Town Kai","Songti SC", Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('茶', 64, 96);
   ctx.fillText('莊', 64, 210);
@@ -577,3 +578,6 @@ export function draw(t) {
   composer.render();
 }
 export const work = { bake: () => { canalWater.visible = false; const out = bake(three, scene, 1); canalWater.visible = true; return out; }, sun, lamps };
+
+/** what ../town-1910 needs to know of this quarter's materials and light */
+export const inner = { time, spots, get, wide, bounced, sun, MOODS, ao: gtaoPass, hemi };

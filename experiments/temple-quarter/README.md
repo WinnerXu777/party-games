@@ -1,5 +1,7 @@
 # Quarter 4: Temple of the City God (城隍庙) — Three.js Prototype
 
+> Every building here can be entered. What stands where is in `quarter.js`; the engine, houses, rooms, people and animals are in [`../town-1910`](../town-1910/README.md). Where the text below says that a building is only a front or that a door is shut, it describes the first version.
+
 Built on branch `ag-canel-example` to test generating the next planned quarter of the 1910 town (`docs/manor-horror/town.md`, Quarter 4, `57 × 56 m`) purely from modular Three.js code and compare its visual and technical quality side-by-side against `../canal-street`.
 
 ## Architecture

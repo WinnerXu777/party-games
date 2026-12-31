@@ -18,6 +18,8 @@ import {
   DARK_WOOD, WARM_WOOD, PALE_WOOD, CANVAS_DRAB, CANVAS_COOL, CANVAS_TAN,
   marketStall, poleKitchen, puppetStage, bareMarketTree, barredStreetGate, teahouseFurnishings
 } from './market-kit.js';
+import { boardFloor } from '../town-1910/house.js';
+import { chamber, stair, rooms, floor, bar, goal, spot, lamp, daylight, noDaylight } from '../town-1910/chamber.js';
 import { paving, hipped, lampPost, streetWall, well } from '../canal-street/landmarks.js';
 
 export const KETTLE_STEAM_POS = [5.05, 15.8, 1.64];
@@ -33,10 +35,12 @@ export function squareGroundAndGates() {
   paving(-6.0, 6.0, -28.0, -19.8, { long: 1.18, wide: 0.60, tint: 0.82 });
 
   // Wide 360° outer earth aprons closing all horizons (a->x, b->y -> +Z upward normals!)
-  apron(-92, 92, -80, -20.0, -0.04, 0.58);
-  apron(-92, 92, 21.5, 80, -0.04, 0.58);
-  apron(-92, -26.5, -20, 22, -0.04, 0.58);
-  apron(26.5, 92, -20, 22, -0.04, 0.58);
+  paving(-34.5, 34.5, -31, -27.9, { long: 1.2, wide: 0.6, tint: 0.8 }); paving(-34.5, -5.9, -28, -19.9, { long: 1.2, wide: 0.6, tint: 0.8 }); paving(5.9, 34.5, -28, -19.9, { long: 1.2, wide: 0.6, tint: 0.8 });
+  apron(-46, 46, -43, -20.0, -0.04, 0.58);
+  paving(-34.5, 34.5, 21.4, 29, { long: 1.2, wide: 0.6, tint: 0.8 }); paving(-34.5, -26.4, -20, 21.5, { long: 1.2, wide: 0.6, tint: 0.8 }); paving(26.4, 34.5, -20, 21.5, { long: 1.2, wide: 0.6, tint: 0.8 });
+  apron(-46, 46, 21.5, 41, -0.04, 0.58);
+  apron(-46, -26.5, -20, 22, -0.04, 0.58);
+  apron(26.5, 46, -20, 22, -0.04, 0.58);
 
   // Sparse weeds sprouting in far edges & around the old well
   if (fine) {
@@ -69,31 +73,32 @@ export function squareGroundAndGates() {
 }
 
 // ---- 2. Four Rows of Market Stalls (#26–#28) + Carrying-Pole Kitchen + Tiny Puppet Stage (#26)
+const GOODS = ['greens', 'fish', 'pots', 'cloth', 'fruit', 'steam', 'eggs', 'toys', 'grain', 'things', 'greens', 'fruit', null], goodsOf = seed => GOODS[(seed * 5) % 13];
 export function stallsAndStage() {
-  const roofs = [CANVAS_DRAB, CANVAS_COOL, CANVAS_TAN, CANVAS_DRAB];
+  const roofs = [CANVAS_DRAB, [0.2, 0.28, 0.42], CANVAS_TAN, [0.62, 0.44, 0.3]];
   // Four rows of 6 stalls (3 west of center axis + 3 east of center axis = 24 stalls, 1.6 m paths between rows!)
   const westXs = [-11.4, -8.4, -5.4];
   const eastXs = [5.4, 8.4, 11.4];
 
   // South Two Rows (y = -11.5 and y = -8.5 -> exact 1.6 m dark path along y = -10.0!)
   westXs.forEach((sx, i) => {
-    marketStall(sx, -11.5, { kind: i === 2 ? 'butcher' : 'covered', roofCol: roofs[i % 4], seed: 261 + i });
-    marketStall(sx, -8.5,  { kind: i === 2 ? 'masks'   : 'covered', roofCol: roofs[(i + 1) % 4], seed: 271 + i });
+    marketStall(sx, -11.5, { kind: i === 2 ? 'butcher' : 'covered', roofCol: roofs[i % 4], seed: 261 + i, goods: i === 2 ? null : goodsOf(261 + i) });
+    marketStall(sx, -8.5,  { kind: i === 2 ? 'masks'   : 'covered', roofCol: roofs[(i + 1) % 4], seed: 271 + i, goods: i === 2 ? null : goodsOf(271 + i) });
   });
   eastXs.forEach((sx, i) => {
-    marketStall(sx, -11.5, { kind: 'covered', roofCol: roofs[(i + 2) % 4], seed: 281 + i });
+    marketStall(sx, -11.5, { kind: 'covered', roofCol: roofs[(i + 2) % 4], seed: 281 + i, goods: goodsOf(281 + i) });
     // ICONIC #27 stall at (5.4, -8.5): cloth folded back, neat row of bowls, ONE empty place & THREE OLD BRASS COINS!
-    marketStall(sx, -8.5,  { kind: i === 0 ? 'threeCoins' : 'covered', roofCol: roofs[(i + 3) % 4], seed: 291 + i });
+    marketStall(sx, -8.5,  { kind: i === 0 ? 'threeCoins' : 'covered', roofCol: roofs[(i + 3) % 4], seed: 291 + i, goods: i === 0 ? null : goodsOf(291 + i) });
   });
 
   // North Two Rows (y = +2.8 and y = +5.8 -> exact 1.6 m dark path along y = +4.3!)
   westXs.forEach((sx, i) => {
-    marketStall(sx, 2.8, { kind: 'covered', roofCol: roofs[(i + 1) % 4], seed: 301 + i });
-    marketStall(sx, 5.8, { kind: 'covered', roofCol: roofs[(i + 2) % 4], seed: 311 + i });
+    marketStall(sx, 2.8, { kind: 'covered', roofCol: roofs[(i + 1) % 4], seed: 301 + i, goods: goodsOf(301 + i) });
+    marketStall(sx, 5.8, { kind: 'covered', roofCol: roofs[(i + 2) % 4], seed: 311 + i, goods: goodsOf(311 + i) });
   });
   eastXs.forEach((sx, i) => {
-    marketStall(sx, 2.8, { kind: 'covered', roofCol: roofs[(i + 3) % 4], seed: 321 + i });
-    marketStall(sx, 5.8, { kind: 'covered', roofCol: roofs[i % 4], seed: 331 + i });
+    marketStall(sx, 2.8, { kind: 'covered', roofCol: roofs[(i + 3) % 4], seed: 321 + i, goods: goodsOf(321 + i) });
+    marketStall(sx, 5.8, { kind: 'covered', roofCol: roofs[i % 4], seed: 331 + i, goods: goodsOf(331 + i) });
   });
 
   // Canon #28 Itinerant Carrying-Pole Kitchen parked near the bare central tree!
@@ -104,6 +109,13 @@ export function stallsAndStage() {
 }
 
 // ---- 3. Walkable Two-Storey Tea House (茶楼, 12 x 9 m, eaves 6 m, ridge 8.6 m — canon #29–#30!)
+const HOLE = [-5.92, 1.0, -4.4, 3.2];
+/** the stair to the upper floor, and the rail round its opening */
+function upstairs(hx, hy, H1) {
+  const x = -5.0, up = H1 + 0.1, rail = (a, b) => { for (const z of [0.12, 0.9]) beam([...a, up + z], [...b, up + z], 0.05, 0.06, { tint: DARK_WOOD }); const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 0.17); for (let i = 0; i <= n; i++) beam([mix(a[0], b[0], i / n), mix(a[1], b[1], i / n), up], [mix(a[0], b[0], i / n), mix(a[1], b[1], i / n), up + 0.9], 0.03, 0.03, { up: UP, tint: WARM_WOOD }); bar(Math.min(a[0], b[0]) - 0.03, Math.min(a[1], b[1]) - 0.03, Math.max(a[0], b[0]) + 0.03, Math.max(a[1], b[1]) + 0.03, up, 1); };
+  daylight([[-hx, 0, 1.6, 1.2], [x, 3.4, H1 + 1.4, 2]], 0.12); stair(x, 0.1, 3.15, 0.2, up, 1.0, WARM_WOOD); floor(x - 0.32, 0.0, x + 0.32, 3.15, 0.2, { to: up }); floor(x - 0.32, 3.1, HOLE[2] + 0.3, hy - 0.4, up); bar(x + 0.5, 0.65, x + 0.56, 2.9, 0.7, 1.6); rail([HOLE[0], HOLE[1]], [HOLE[2], HOLE[1]]); rail([HOLE[2], HOLE[1]], [HOLE[2], HOLE[3]]);
+  floor(-hx + 0.25, -hy - 0.95, hx - 0.25, -hy - 0.25, up); goal('balcony', 0, -hy - 0.6, up); goal('upper floor', 4.6, 0, up); noDaylight();
+}
 export function grandTeaHouse() {
   within([0, 15.2, 0], {}, () => {
     const W = 12.2, D = 9.0, H1 = 3.25, H2 = 6.0; // exact canon #29/#30: 12 x 9 m, ceiling 3.2 m, eaves 6 m, ridge 8.6 m!
@@ -147,11 +159,15 @@ export function grandTeaHouse() {
     within([1.95, -hy + 0.05, 0.20], { mirrored: true, angle: -1.35 }, () => boards(0, 1.15, 0, 0, 2.75, DARK_WOOD, { w: 0.22, thick: 0.06 }));
 
     // Interior solid dark plank ceiling at z = H1 = 3.25 m + heavy cross joists!
-    block('board', [0, 0, H1 + 0.04], [W + 0.1, D + 0.1, 0.10], { scale: 2, tint: DARK_WOOD, keep: true });
+    for (const [a, b, c, d] of [[-hx, -hy, hx, HOLE[1]], [-hx, HOLE[3], hx, hy], [-hx, HOLE[1], HOLE[0], HOLE[3]], [HOLE[2], HOLE[1], hx, HOLE[3]]]) block('board', [(a + c) / 2, (b + d) / 2, H1 + 0.04], [c - a, d - b, 0.10], { scale: 2, grain: 1, tint: DARK_WOOD, keep: true, even: true });
     for (let bx = -4.0; bx <= 4.01; bx += 2.0) beam([bx, -hy, H1 - 0.14], [bx, hy, H1 - 0.14], 0.15, 0.22, { mat: 'timber', tint: DARK_WOOD, keep: true });
 
     // FULL WALKABLE TEA HOUSE INTERIOR (#30!): 9 square tables, benches, lidded tea bowls, storyteller platform, clay stove + copper kettles, stair + closed gate!
-    teahouseFurnishings(0, 0, 0.20);
+    rooms('tea house', [-hx, -hy, hx, hy], () => {
+      daylight([[0, -hy, 1.6, 9], [-3.9, -hy, 2.2, 2.5], [3.9, -hy, 2.2, 2.5]], 0.07); boardFloor(-hx + 0.1, hx - 0.1, -hy + 0.1, hy - 0.1, 0.205, { mat: 'pavers', tint: 0.9 }); teahouseFurnishings(0, 0, 0.20); floor(-hx + 0.35, -hy + 0.3, hx - 0.35, hy - 0.4, 0.2); floor(-1.7, -hy - 0.4, 1.7, -hy + 0.4, 0.2); floor(-2, -hy - 1.6, 2, -hy - 0.3, 0, { street: true });
+      for (const x of [-3.2, -0.2, 2.8]) for (const y of [-2.2, 0, 2.2]) { bar(x - 0.42, y - 0.42, x + 0.42, y + 0.42, 0.2, 1); for (const q of [-0.74, 0.74]) { bar(x + q - 0.1, y - 0.42, x + q + 0.1, y + 0.42, 0.2, 0.7); if ((x + y + q) % 0.7 > 0.1) spot(x + q, y, 0.2, q < 0 ? Math.PI / 2 : -Math.PI / 2, 'guest', 'sit'); } } bar(-1.35, 2.9, 0.95, 4.4, 0.2, 1.4); bar(4.6, -1.3, 5.8, 2.5, 0.2, 1.2); spot(4.3, 1.4, 0.2, Math.PI / 2, 'keeper', 'cook'); spot(-0.2, 3.75, 0.5, Math.PI, 'elder', 'tell');
+      for (const [x, y] of [[-2.6, -1.6], [2.6, -1.6], [-2.6, 1.8], [2.6, 1.8]]) lamp(x, y, H1 - 0.65, 0.8, 7); goal('tea room', 1.3, -3.2, 0.2); goal('by the stage', 1.3, 3.4, 0.2); noDaylight();
+    }, { seed: 30, high: H1 + 0.2 });
     // Warm interior hanging tea-house lanterns
     for (const [lx, ly] of [[-2.6, -1.6], [2.6, -1.6], [-2.6, 1.8], [2.6, 1.8]]) {
       lantern(lx, ly, H1 - 0.65, 0.19, [1.0, 0.78, 0.42], 0.32);
@@ -176,11 +192,7 @@ export function grandTeaHouse() {
       beam([rx, balY, H1 + 0.22], [rx, balY, H1 + 0.90], 0.032, 0.032, { mat: 'timber', up: UP, tint: WARM_WOOD });
     }
     // Second-storey recessed plaster walls & warm glowing oiled-paper lattice windows
-    block('lime', [0, 0.2, (H1 + H2) * 0.5], [W, D - 0.4, H2 - H1], { tint: [0.85, 0.83, 0.76], keep: true });
-    for (const wx of [-4.0, -1.35, 1.35, 4.0]) {
-      block('oiledPaper', [wx, -hy + 0.02, H1 + 1.48], [2.05, 0.06, 1.55], { keep: true });
-      for (const gx of [-0.68, 0, 0.68]) beam([wx + gx, -hy - 0.02, H1 + 0.70], [wx + gx, -hy - 0.02, H1 + 2.25], 0.03, 0.03, { mat: 'timber', up: UP, tint: DARK_WOOD });
-    }
+    chamber('tea house, upper floor', -hx, hx, -hy, hy, H1 + 0.09, H2 - H1 + 0.1, { tint: [0.85, 0.83, 0.76], doors: [['f', 1.4, 2.6], ['f', W - 2.6, W - 1.4]], windows: [['f', 3.2, 5.9, 0.7, 2.25], ['f', 6.3, 9.0, 0.7, 2.25], ['l', 1.5, 3.4, 0.7, 2.1], ['l', 5.4, 7.3, 0.7, 2.1], ['r', 1.5, 3.4, 0.7, 2.1], ['r', 5.4, 7.3, 0.7, 2.1], ['b', 2, 4, 0.7, 2.1], ['b', 8, 10, 0.7, 2.1]], room: 'tea', lamps: 2, seed: 303, street: false, reachOut: 1.0, solidRoom: false, cut: [HOLE], no: [[HOLE[0] - 0.9, HOLE[1] - 1.1, HOLE[2] + 0.2, HOLE[3] + 0.2]], extra: () => upstairs(hx, hy, H1) });
     // Carved Tea House Signboard (茶 楼) hanging under upper balcony beam + balcony lanterns!
     block('timber', [0, balY - 0.14, H2 - 0.56], [2.56, 0.12, 0.88], { tint: DARK_WOOD, keep: true });
     quad('teaPlaque', [-1.18, balY - 0.21, H2 - 0.95], [1.18, balY - 0.21, H2 - 0.95], [1.18, balY - 0.21, H2 - 0.17], [-1.18, balY - 0.21, H2 - 0.17], [0, -1, 0], { tint: 1 });
@@ -199,66 +211,4 @@ export function grandTeaHouse() {
       chiwen(3.65, 0, H2 + 2.64, { dir: 1, scale: 0.92 });
     });
   });
-}
-
-// ---- 4. Row of Small Shuttered Shops along East Edge (#26) & Distant 1910 Town Roofs (360° Closure)
-export function eastShopsAndBackdrop() {
-  // Four small two-storey shuttered town shops lining the East side of Market Square (x = 20.6, y = -10..+12)
-  const shopYs = [-10.0, -3.2, 3.6, 10.4];
-  shopYs.forEach((sy, idx) => {
-    chance(350 + idx * 11, 29);
-    within([20.6, sy, 0], {}, () => {
-      const W = 6.2, L = 6.4, H = 5.4;
-      contactAO(0, 0, 0.01, 3.4, 3.4, 0.42);
-      block('stone', [0, 0, 0.09], [W + 0.3, L + 0.2, 0.18], { tint: STONE_DARK, keep: true });
-      block('brick', [0, 0, 0.75], [W, L, 1.2], { tint: [0.76, 0.75, 0.72], keep: true });
-      block('lime', [0, 0, 3.35], [W, L, 4.1], { tint: [0.84, 0.82, 0.75], keep: true });
-      // Closed wooden board shopfront facing west (-x) onto the market square
-      block('board', [-W * 0.5 - 0.04, 0, 1.35], [0.08, 4.6, 2.45], { tint: DARK_WOOD, keep: true });
-      // Upper shuttered paper window with dark timber frame & lattice muntins
-      block('timber', [-W * 0.5 - 0.04, 0, 4.15], [0.09, 2.74, 1.28], { tint: DARK_WOOD, keep: true });
-      block('oiledPaper', [-W * 0.5 - 0.06, 0, 4.15], [0.05, 2.54, 1.08], { keep: true });
-      for (let wy = -0.84; wy <= 0.85; wy += 0.42) {
-        beam([-W * 0.5 - 0.09, wy, 3.60], [-W * 0.5 - 0.09, wy, 4.70], 0.024, 0.024, { mat: 'timber', up: UP, tint: DARK_WOOD });
-      }
-      for (const wz of [3.88, 4.15, 4.42]) {
-        beam([-W * 0.5 - 0.09, -1.27, wz], [-W * 0.5 - 0.09, 1.27, wz], 0.024, 0.024, { mat: 'timber', tint: DARK_WOOD });
-      }
-      // Sloping black-tiled roof
-      const rRun = W * 0.5 + 0.55, rRise = 1.95, rL = Math.hypot(rRun, rRise);
-      for (const s of [-1, 1]) tiled((u, v) => [s * rRun * (1 - v / rL), u, H - 0.12 + rRise * (v / rL)], -L * 0.5 - 0.2, L * 0.5 + 0.2, rL, { tint: 0.66, rafters: 0 });
-      within([0, 0, 0], { quarter: 1 }, () => ridge(-L * 0.5 - 0.2, L * 0.5 + 0.2, 0, () => H + 1.86, { kind: 'plain', tint: 0.48 }));
-    });
-  });
-
-  // Low perimeter shopfronts & walls along West side behind the Puppet Stage
-  within([-24.2, 10.0, 0], {}, () => {
-    block('lime', [0, 0, 2.4], [5.8, 12.0, 4.8], { tint: [0.82, 0.80, 0.73], keep: true });
-    const rL = Math.hypot(3.4, 1.8);
-    for (const s of [-1, 1]) tiled((u, v) => [s * 3.4 * (1 - v / rL), u, 4.7 + 1.8 * (v / rL)], -6.2, 6.2, rL, { tint: 0.66, rafters: 0 });
-  });
-  within([-24.2, -10.5, 0], {}, () => {
-    block('lime', [0, 0, 2.4], [5.8, 11.0, 4.8], { tint: [0.82, 0.80, 0.73], keep: true });
-    const rL = Math.hypot(3.4, 1.8);
-    for (const s of [-1, 1]) tiled((u, v) => [s * 3.4 * (1 - v / rL), u, 4.7 + 1.8 * (v / rL)], -5.7, 5.7, rL, { tint: 0.66, rafters: 0 });
-  });
-}
-
-export function perimeterTownBackdrop() {
-  const boxHouse = (x, y, w, d, h, sd) => {
-    chance(sd, 41);
-    within([x, y, 0], {}, () => {
-      prism('lime', 0, w, 0, d, 0, h, { tint: [0.80, 0.78, 0.71], sides: 'fblr' });
-      const rL = Math.hypot(d * 0.5 + 0.4, 1.9);
-      for (const s of [-1, 1]) tiled((u, v) => [u, d * 0.5 + s * (d * 0.5 + 0.4) * (1 - v / rL), h - 0.1 + 1.9 * (v / rL)], -0.2, w + 0.2, rL, { tint: 0.68, rafters: 0 });
-      ridge(-0.2, w + 0.2, d * 0.5, () => h + 1.84, { kind: 'plain', tint: 0.48 });
-    });
-  };
-  const rings = [
-    [-34, 25, 11, 7.5, 5.8, 1], [-20, 26, 11, 7.5, 6.2, 2], [-6, 27, 12, 7.5, 6.0, 3], [8, 26, 11, 7.5, 6.2, 4], [22, 25, 11, 7.5, 5.8, 5],
-    [-38, -16, 8.5, 11, 5.6, 6], [-39, -1, 8.5, 11, 6.0, 7], [-38, 14, 8.5, 11, 5.8, 8],
-    [30, -16, 8.5, 11, 5.8, 9], [31, -1, 8.5, 11, 6.2, 10], [30, 14, 8.5, 11, 5.6, 11],
-    [-28, -32, 11, 7.5, 5.8, 12], [-14, -33, 10, 7.5, 6.0, 13], [6, -33, 10, 7.5, 6.0, 14], [19, -32, 11, 7.5, 5.8, 15]
-  ];
-  for (const r of rings) boxHouse(...r);
 }

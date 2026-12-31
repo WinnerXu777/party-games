@@ -1,5 +1,7 @@
 # Midnight Manor Exterior & Approach (`子夜深宅 · 宅门外`)
 
+> Every building here can be entered. What stands where is in `quarter.js`; the engine, houses, rooms, people and animals are in [`../town-1910`](../town-1910/README.md). Where the text below says that a building is only a front or that a door is shut, it describes the first version.
+
 Procedural Three.js scene anchoring **Midnight Manor (`子夜深宅`)** at the western end of **West Gentry Courtyard Lane (`深宅大院巷`)** in the 1910 Jiangnan town.
 
 ## Highlights

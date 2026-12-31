@@ -586,11 +586,11 @@ export function cypress(high = 8.2, seed = 1, { ribbons = true } = {}) {
 
   // 4. Layered photorealistic alpha-cutout cypress foliage cloud-pads (云片) with strong radial & vertical canopy AO!
   const crownCenter = evalSpline(trunkPts, 0.66);
-  const spraysPerTip = fine ? 10 : 3;
+  const spraysPerTip = fine ? 24 : 6;
   for (const tip of twigTips) {
     for (let k = 0; k < spraysPerTip; k++) {
-      const ang = U(0, 6.283), rad = U(0.03, 0.50) * tip.size;
-      const off = [Math.cos(ang) * rad, Math.sin(ang) * rad, U(-0.14, 0.34) * tip.size];
+      const ang = U(0, 6.283), rad = Math.sqrt(U(0.01, 1)) * 0.66 * tip.size;
+      const off = [Math.cos(ang) * rad, Math.sin(ang) * rad, U(-0.12, 0.30) * tip.size * (1.15 - rad / tip.size)];
       const orig = add(tip.p, off);
       const out = unit([tip.dir[0] * 0.42 + Math.cos(ang) * 0.82, tip.dir[1] * 0.42 + Math.sin(ang) * 0.82, U(0.08, 0.62)]);
       // Deep cool shadowed pine core inside the crown -> warm sunlit olive-emerald outer upper tips
@@ -602,8 +602,8 @@ export function cypress(high = 8.2, seed = 1, { ribbons = true } = {}) {
       const rCol = canopyAO * jitter * mix(0.70, 0.96, warm);
       const gCol = canopyAO * jitter * mix(0.84, 1.04, warm);
       const bCol = canopyAO * jitter * mix(0.74, 0.72, warm);
-      const w = U(0.46, 0.76) * tip.size;
-      const l = U(0.58, 0.92) * tip.size;
+      const w = U(0.24, 0.40) * tip.size * (fine ? 1 : 1.5);
+      const l = U(0.40, 0.70) * tip.size * (fine ? 1 : 1.3);
       foliageSpray('cypress', orig, out, w, l, [rCol, gCol, bCol], {
         arch: U(0.10, 0.24), crossCards: fine ? 2 : 1
       });

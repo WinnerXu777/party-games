@@ -8,7 +8,7 @@
 // - bareMarketTree() (gnarled leafless ancient deciduous tree standing alone in the center of the market square #26)
 // - barredStreetGate() (tall timber barred night-curfew street gate spanning south & east square exits #26)
 // - teahouseFurnishings() (9 square tables with benches & lidded tea bowls, storyteller's 2.4x1.6x0.3 m platform with desk & clapper,
-//   big clay stove with rows of copper kettles, steep stair with closed wooden gate #30!)
+//   big clay stove with rows of copper kettles; the stair is in landmarks.js)
 import {
   U, rnd, mix, smooth, clamp, wob, add, unit, cross, turn,
   within, solid, block, beam, tube, skin, wall, tiled, tuft, cloth,
@@ -17,6 +17,9 @@ import {
   UP, STONE, STONE_WARM, STONE_DARK, MOSSY, BRONZE_DARK, BRONZE_WARM,
   splineTube, contactAO, quad, chiwen, plinth, column, dougong
 } from '../temple-quarter/temple-kit.js';
+import { load, around, KINDS } from '../town-1910/goods.js';
+import { eight, longBench, wood } from '../town-1910/furnish.js';
+import { rooms, floor, bar, lamp, spot, goal, daylight, noDaylight } from '../town-1910/notes.js';
 
 export {
   U, rnd, mix, smooth, clamp, wob, add, unit, cross, turn,
@@ -45,7 +48,7 @@ export const BOWL_IVORY = [0.84, 0.82, 0.76];
  *  - 'butcher': #28 heavy round wooden chopping block, overhead iron meat hooks & cleavers, empty!
  *  - 'masks': #28 rows of plain white blank folk masks & wooden spinning tops for children!
  */
-export function marketStall(x, y, { angle = 0, kind = 'covered', roofCol = CANVAS_DRAB, seed = 1 } = {}) {
+export function marketStall(x, y, { angle = 0, kind = 'covered', roofCol = CANVAS_DRAB, seed = 1, goods = null } = {}) {
   chance(seed, 53);
   const W = 2.4, D = 1.4, H = 2.15, th = 0.80;
   within([x, y, 0], { angle }, () => {
@@ -73,7 +76,8 @@ export function marketStall(x, y, { angle = 0, kind = 'covered', roofCol = CANVA
     plank(0, 0, th, W - 0.08, D - 0.12, 0.05, WARM_WOOD, { grain: 0, keep: true });
     beam([-W * 0.44, 0, 0.26], [W * 0.44, 0, 0.26], 0.05, 0.06, { mat: 'timber', tint: DARK_WOOD, keep: true });
 
-    if (kind === 'covered') {
+    spot(0.1, D * 0.5 + 0.32, 0, Math.PI, 'keeper', 'sell');
+    if (goods) { load(goods, W - 0.25, D - 0.3, th + 0.026); around(goods, W, D); } else if (kind === 'covered') {
       // Tomorrow's market wares stacked beneath heavy draped dust-cloths (#27!)
       for (const [bx, by, bw, bd, bh] of [[-0.55, 0.04, 0.85, 0.72, 0.26], [0.48, -0.02, 0.96, 0.76, 0.34]]) {
         block('cloth', [bx, by, th + 0.025 + bh * 0.5], [bw, bd, bh], { r: 0.08, tint: CANVAS_DRAB.map(v => v * U(0.86, 1.06)), keep: true });
@@ -188,7 +192,17 @@ export function puppetStage(x, y, { angle = 0 } = {}) {
       beam([sx, sy, baseH], [sx, sy, H], 0.14, 0.14, { mat: 'timber', up: UP, tint: DARK_WOOD, keep: true });
     }
     block('board', [0, D * 0.46, (baseH + H) * 0.5], [W, 0.12, H - baseH], { tint: DARK_WOOD, keep: true });
-    for (const sx of [-W * 0.46, W * 0.46]) block('board', [sx, 0, (baseH + H) * 0.5], [0.12, D, H - baseH], { tint: DARK_WOOD, keep: true });
+    block('board', [-W * 0.46, 0, (baseH + H) * 0.5], [0.12, D, H - baseH], { tint: DARK_WOOD, keep: true });
+    // the players' door on the right side, with its steps
+    for (const [a, b, c, d] of [[-D * 0.5, -0.45, baseH, H], [0.45, D * 0.5, baseH, H], [-0.45, 0.45, baseH + 2.05, H]]) block('board', [W * 0.46, (a + b) / 2, (c + d) / 2], [0.12, b - a, d - c], { tint: DARK_WOOD, keep: true });
+    for (let i = 0; i < 4; i++) block('board', [W * 0.5 + 0.98 - i * 0.29, 0, 0.13 + i * 0.29], [0.34, 0.86, 0.06], { grain: 1, tint: WARM_WOOD, keep: true }); for (const y of [-0.42, 0.42]) beam([W * 0.5 + 1.1, y, 0], [W * 0.5, y, baseH - 0.05], 0.05, 0.2, { mat: 'timber', tint: DARK_WOOD, keep: true });
+    rooms('puppet stage', [-W * 0.5, -D * 0.5, W * 0.5 + 0.05, D * 0.5], () => {
+      daylight([[W * 0.46, 0, baseH + 1.1, 1.6], [0, -D * 0.4, H - 0.3, 0.6]], 0.12); const z = baseH + 0.08; floor(-W * 0.46 + 0.3, -D * 0.44 + 0.55, W * 0.46 - 0.2, D * 0.46 - 0.55, z); floor(W * 0.46 - 0.3, -0.2, W * 0.5 + 0.05, 0.2, z); floor(W * 0.5 + 0.03, -0.25, W * 0.5 + 1.12, 0.25, z, { to: 0.05, along: 'x' }); floor(W * 0.5 + 1.0, -0.6, W * 0.5 + 1.9, 0.6, 0, { street: true }); goal('behind the curtain', 0.6, 0, z);
+      beam([-W * 0.44, D * 0.46 - 0.3, z + 1.7], [W * 0.44, D * 0.46 - 0.3, z + 1.7], 0.05, 0.05, { mat: 'timber', tint: DARK_WOOD }); beam([-W * 0.44, -D * 0.44 + 0.42, z + 0.95], [W * 0.3, -D * 0.44 + 0.42, z + 0.95], 0.24, 0.05, { tint: WARM_WOOD });
+      const robes = [[0.62, 0.1, 0.07], [0.12, 0.25, 0.5], [0.75, 0.55, 0.12], [0.1, 0.36, 0.2], [0.8, 0.78, 0.7], [0.3, 0.1, 0.34], [0.08, 0.08, 0.09]];
+      for (let i = 0; i < 9; i++) { const x = -W * 0.4 + i * 0.44, y = D * 0.46 - 0.3, t = robes[i % 7]; tube('timber', [x, y, z + 1.68], [x, y, z + 1.45], 0.007, { sides: 5 }); tube('pot', [x, y, z + 1.27], [x, y, z + 1.46], 0.07, { sides: 14, rows: 6, bulge: a => 0.075 * Math.sqrt(Math.max(0.05, 1 - (a * 2 - 1) ** 2)), tint: i % 3 === 1 ? [0.75, 0.2, 0.12] : [0.95, 0.82, 0.68] }); tube('timber', [x, y, z + 1.43], [x, y, z + 1.52], 0.06, { r1: 0.03, sides: 12, tint: [0.12, 0.1, 0.1] }); tube('linen', [x, y, z + 1.28], [x, y, z + 0.78], 0.05, { r1: 0.15, sides: 14, tint: t }); for (const q of [-1, 1]) tube('linen', [x + q * 0.04, y, z + 1.22], [x + q * 0.17, y - 0.03, z + 0.98], 0.035, { r1: 0.06, sides: 9, tint: t }); tube('brass', [x, y, z + 0.99], [x, y, z + 1.02], 0.11, { sides: 14 }); }
+      within([-1.45, 0.5, z], {}, () => { tube('timber', [0, 0, 0.02], [0, 0, 0.42], 0.24, { sides: 18, tint: [0.7, 0.12, 0.06], bulge: t => 0.24 + 0.05 * Math.sin(t * Math.PI) }); tube('linen', [0, 0, 0.42], [0, 0, 0.44], 0.23, { sides: 18, tint: [0.9, 0.84, 0.7] }); }); within([-1.6, -0.35, z], {}, () => { block('board', [0, 0, 0.25], [0.6, 0.42, 0.5], { tint: [0.5, 0.16, 0.08], keep: true }); block('brass', [0, -0.215, 0.3], [0.1, 0.01, 0.12], {}); }); bar(-1.95, -0.6, -1.15, 0.8, z, 0.6); lamp(0, -0.2, H - 0.45, 0.9, 5); spot(0.7, -0.2, z, Math.PI, 'elder'); noDaylight();
+    }, { seed: 26 });
     beam([-W * 0.52, -D * 0.46, H - 0.12], [W * 0.52, -D * 0.46, H - 0.12], 0.14, 0.18, { mat: 'timber', tint: DARK_WOOD, keep: true });
     // CLOSED Pleated Cloth Puppet Curtain stretching across the front stage mouth (#26!)
     cloth(-W * 0.44, -D * 0.44, H - 0.22, W * 0.88, H - baseH - 0.28, [0.34, 0.38, 0.44], { folds: 5 });
@@ -283,30 +297,13 @@ export function barredStreetGate(x, y, { angle = 0, w = 5.4, open = true } = {})
  * - NINE square wooden tea tables (3x3 grid) with wooden benches & lidded porcelain tea bowls (盖碗) on every table!
  * - Storyteller's low platform (2.4 x 1.6 x 0.30 m) at back with small desk & wooden clapper (醒木)!
  * - Big clay tea stove (老虎灶) along East wall with rows of gleaming copper kettles!
- * - Steep timber staircase on West-North corner with a CLOSED wooden stair gate!
  */
 export function teahouseFurnishings(x, y, z = 0) {
   within([x, y, z], {}, () => {
     // 1. Nine Square Wooden Tea Tables (3x3 grid) with Benches & Lidded Tea Bowls (#30!)
-    const tXs = [-3.2, -0.2, 2.8], tYs = [-2.2, 0.0, 2.2];
+    wood('brown'); const tXs = [-3.2, -0.2, 2.8], tYs = [-2.2, 0.0, 2.2];
     for (const tx of tXs) for (const ty of tYs) {
-      within([tx, ty, 0], {}, () => {
-        contactAO(0, 0, 0.01, 0.65, 0.65, 0.34);
-        plank(0, 0, 0.76, 0.92, 0.92, 0.045, DARK_WOOD, { keep: true });
-        for (const sx of [-0.40, 0.40]) for (const sy of [-0.40, 0.40]) {
-          beam([sx, sy, 0], [sx, sy, 0.74], 0.05, 0.05, { mat: 'timber', up: UP, tint: DARK_WOOD, keep: true });
-        }
-        // Two wooden benches flanking each tea table
-        for (const sx of [-0.74, 0.74]) {
-          plank(sx, 0, 0.46, 0.24, 0.88, 0.036, WARM_WOOD, { keep: true });
-          for (const sy of [-0.32, 0.32]) beam([sx, sy, 0], [sx, sy, 0.45], 0.038, 0.038, { mat: 'timber', up: UP, tint: DARK_WOOD });
-        }
-        // Lidded ceramic tea bowls (盖碗) & saucers resting on EVERY table (#30!)
-        for (const [bx, by] of [[-0.22, -0.18], [0.20, 0.16]]) {
-          tube('pot', [bx, by, 0.78], [bx, by, 0.84], 0.042, { r1: 0.058, sides: 10, tint: BOWL_IVORY, keep: true });
-          tube('pot', [bx, by, 0.84], [bx, by, 0.865], 0.058, { r1: 0.016, sides: 10, tint: BOWL_IVORY, keep: true }); // bowl lid!
-        }
-      });
+      within([tx, ty, 0], {}, () => { eight(0, 0, { set: rnd() < 0.8 ? 'tea' : 'meal', s: 0.84 }); for (const q of [-0.74, 0.74]) longBench(q, 0, 0.9, 1); });
     }
 
     // 2. Storyteller's Low Platform (2.4 x 1.6 x 0.30 m) at back-center with small desk, stool & wooden clapper (#30!)
@@ -343,18 +340,6 @@ export function teahouseFurnishings(x, y, z = 0) {
       }
       // Brick chimney stack rising from back of stove to ceiling
       block('brick', [0.28, 1.55, 2.05], [0.55, 0.55, 2.25], { tint: [0.66, 0.64, 0.60], keep: true });
-    });
-
-    // 4. Steep Timber Staircase against West-North wall with a CLOSED Wooden Stair Gate (#30!)
-    within([-4.95, 1.2, 0], {}, () => {
-      for (let i = 0; i < 11; i++) {
-        plank(0, i * 0.26, 0.26 + i * 0.27, 1.05, 0.28, 0.05, WARM_WOOD, { keep: true });
-      }
-      for (const sx of [-0.52, 0.52]) beam([sx, -0.1, 0.1], [sx, 2.8, 3.15], 0.08, 0.16, { mat: 'timber', tint: DARK_WOOD, keep: true });
-      // Closed wooden stair gate across bottom of steps!
-      beam([-0.52, -0.15, 0.22], [0.52, -0.15, 0.22], 0.05, 0.07, { mat: 'timber', tint: DARK_WOOD, keep: true });
-      beam([-0.52, -0.15, 1.06], [0.52, -0.15, 1.06], 0.05, 0.07, { mat: 'timber', tint: DARK_WOOD, keep: true });
-      for (let gx = -0.36; gx <= 0.37; gx += 0.18) beam([gx, -0.15, 0.18], [gx, -0.15, 1.08], 0.03, 0.03, { mat: 'timber', up: UP, tint: WARM_WOOD, keep: true });
     });
   });
 }

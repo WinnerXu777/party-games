@@ -1,111 +1,20 @@
-// Builds Quarter 3: Market Square & Tea House (集市, 56 x 39 m) with dual LOD (near / far).
-import * as THREE from 'three';
-import { collect, forget, tileShapes, openness } from '../canal-street/kit.js';
+// Market Square and Tea House (56 x 39 m): the list of what stands where. The engine is ../town-1910/town.js, the houses are ../town-1910/house.js.
+import * as look from './look.js';
 import * as L from './landmarks.js';
-import { M, shape, plan, shade, phone, rich } from './look.js';
+import { toggleAudio, updateAudio } from './audio.js';
+import { run } from '../town-1910/town.js';
+import { row, ring, lanes } from '../town-1910/rows.js';
 
-const kinds = tileShapes();
-const FLAT = new Set(['mud', 'ao']);
-export const parts = [], facts = { ms: 0 };
-
-function group(made) {
-  const g = new THREE.Group();
-  g.tri = 0;
-  for (const [k, m] of Object.entries(made.shapes)) {
-    if (!m.f.length) continue;
-    const mat = M[k];
-    if (!mat) continue;
-    const o = new THREE.Mesh(shape(m), mat);
-    o.castShadow = !FLAT.has(k);
-    o.receiveShadow = k !== 'ao';
-    if (k === 'ao') o.renderOrder = 2;
-    o.name = k;
-    g.add(o);
-    g.tri += m.f.length / 3;
-  }
-  for (const [k, list] of Object.entries(made.tiles)) {
-    if (!list.length) continue;
-    const s = shape(kinds[k]);
-    const o = new THREE.InstancedMesh(s, M.tile, list.length);
-    const own = new Uint8Array(list.length * 4), x = new THREE.Matrix4();
-    list.forEach(({ m, c, n }, i) => {
-      x.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
-      o.setMatrixAt(i, x);
-      own.set([c[0] * 160, c[1] * 160, c[2] * 160, openness([m[9], m[10], m[11] + 0.04], n) * 255].map(v => Math.min(255, v)), i * 4);
-    });
-    s.setAttribute('own', new THREE.InstancedBufferAttribute(own, 4, true));
-    o.castShadow = o.receiveShadow = true;
-    o.computeBoundingSphere();
-    g.add(o);
-    g.tri += kinds[k].f.length / 3 * list.length;
-  }
-  return g;
-}
-
-const drop = g => {
-  if (!g) return;
-  plan.remove(g);
-  g.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); });
-};
-
-function build(p) {
-  drop(p.near); drop(p.far);
-  p.far = group(collect(false, p.seed, p.make));
-  p.near = p.back ? null : group(collect(true, p.seed, p.make));
-  plan.add(p.far);
-  if (p.near) { plan.add(p.near); p.near.visible = false; }
-}
-
-function list() {
-  const out = [];
-  const part = (name, box, seed, make, more = {}) => out.push({ name, box, seed, make, ...more });
-
-  part('squareGround', [-28, -22, 28, 22], 301, () => L.squareGroundAndGates());
-  part('stallsStage', [-22, -13, 14, 8], 302, () => L.stallsAndStage());
-  part('grandTeaHouse', [-9, 9, 9, 21], 303, () => L.grandTeaHouse());
-  part('eastShops', [-28, -16, 26, 16], 304, () => L.eastShopsAndBackdrop());
-  part('townBackdrop', [-44, -38, 44, 34], 305, () => L.perimeterTownBackdrop(), { back: true });
-
-  return out;
-}
-
-export async function make(tell, pause) {
-  const t0 = performance.now();
-  const all = list();
-  forget();
-  for (const p of all) collect(false, p.seed, p.make);
-  for (const [i, p] of all.entries()) {
-    const old = parts.find(q => q.name === p.name);
-    if (old) { drop(old.near); drop(old.far); parts.splice(parts.indexOf(old), 1); }
-    build(p);
-    parts.push(p);
-    tell?.(i + 1, all.length);
-    await pause?.();
-  }
-  facts.ms = performance.now() - t0;
-  shade();
-}
-
-let reach = phone ? 16 : rich ? 34 : 24;
-export const setReach = r => { reach = r; };
-export const getReach = () => reach;
-
-export function choose(x, y, z) {
-  for (const p of parts) {
-    if (!p.near) continue;
-    const [a, b, c, d] = p.box;
-    const e = Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d), Math.max(0, z - 14));
-    const was = p.close;
-    p.close = e < reach + (was ? 2.0 : 0);
-    p.near.visible = p.close;
-    p.far.visible = !p.close;
-  }
-}
-
-export const onlyFar = on => {
-  for (const p of parts) {
-    if (!p.near) continue;
-    p.near.visible = !on && p.close;
-    p.far.visible = on || !p.close;
-  }
-};
+const RING = [-34, -30.5, 34, 28.5];
+run({
+  look, title: 'Market Square', audio: { toggle: toggleAudio, update: updateAudio }, land: { inner: [-38, -34.5, 38, 32.5], seed: 3 }, hint: 'Look through the stalls, step into the tea house, climb its stair.',
+  parts: () => [
+    ['ground', [-28, -22, 28, 22], 301, L.squareGroundAndGates], ['stalls', [-22, -13, 14, 8], 302, L.stallsAndStage], ['teaHouse', [-9, 9, 9, 21], 303, L.grandTeaHouse],
+    ...row('east', 'west', 17.6, -13.2, 14.4, 3, { deep: 8, bays: [3, 3] }), ...row('westN', 'east', -21.3, 3.6, 17.2, 4, { deep: 6.6, bays: [2, 3] }), ...row('westS', 'east', -21.3, -16.8, -4.2, 5, { deep: 6.6, bays: [2, 3] }), ...ring('town', RING, 30, { mix: 'market', bays: [2, 4] })
+  ],
+  ways: [[-20.9, -17.8, 17.2, 10.6], [-2.4, -28, 2.4, -17], [-20.9, 10, -6.7, 21.4], [6.7, 10, 17.2, 21.4], [-20.9, 19.9, 17.2, 26], ...lanes(RING, 6.5), [-33, 17.6, 17, 27]],
+  things: [[-1.4, -2.6, 1.4, 0.2], [-12.7, -12.3, -4.1, -10.7], [-12.7, -9.3, -4.1, -7.7], [4.1, -12.3, 12.7, -10.7], [4.1, -9.3, 12.7, -7.7], [-12.7, 2, -4.1, 3.6], [-12.7, 5, -4.1, 6.6], [4.1, 2, 12.7, 3.6], [4.1, 5, 12.7, 6.6], [1.4, -5.2, 3.8, -4], [-16.4, 8.3, -14.6, 10.1]],
+  places: [['Market Square', -1.6, -14.1, 0.09, 0.07], ['Three Coins Stall (#27)', 5.65, -10.1, -0.14, -0.34], ['Tea House Inside (#30)', -1.8, 12.6, 0.46, -0.02], ['Butcher & Masks (#28)', -4.2, -10, -0.95, -0.06], ['Puppet Stage', -12.6, -5.8, -0.92, 0.08], ['Tea House Front (#29)', 0, 4.2, 0, 0.12], ['Shops on the east side', 13.6, -3, 1.3, 0.05], ['From above']], over: { a: 0.44, r: 58, h: 0.62, at: [0, -1, 2] },
+  lamps: [[4.8, -9.8, 1.85, 8.5, 0.85], [0, 9.2, 5.2, 15, 1.1], [-17.4, -1.5, 3, 12, 1], [-3, -14.2, 2.75, 12.5, 0.95], [3, -14.2, 2.75, 12.5, 0.95], [-3, 8.8, 2.75, 12.5, 0.95], [3, 8.8, 2.75, 12.5, 0.95], [-14, -1.5, 2.75, 12], [14, -1.5, 2.75, 12]],
+  cast: { crowd: 46, talks: 9, beasts: { dog: 3, cat: 2, hen: 6, cock: 1, sparrow: 21, duck: 0 } }
+});

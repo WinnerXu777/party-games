@@ -79,7 +79,7 @@ export function examCellRow(x0, y0, { cells = 14, dir = 1, litCell = -1, seed = 
       const isEnd = i === 0 || i === cells;
       const thick = isEnd ? 0.22 : 0.14;
       block('brick', [cx, D * 0.5, (hFront + hBack) * 0.25], [thick, D - 0.06, (hFront + hBack) * 0.5 - 0.04], {
-        grain: 1, r: 0.012, tint: BRICK_TINT, keep: true
+        r: 0.012, tint: BRICK_TINT, keep: true
       });
       // Small front brick pier nib framing each 1 m open cell mouth
       if (!isEnd && fine) {
@@ -107,6 +107,9 @@ export function examCellRow(x0, y0, { cells = 14, dir = 1, litCell = -1, seed = 
           tube('timber', [midX + 0.20, 0.44, 0.785], [midX + 0.32, 0.34, 0.785], 0.008, { sides: 6, tint: CEDAR_DARK, keep: true });
           // Flickering oil lamp burning softly in the cell's desk corner / niche!
           examLamp(midX + 0.32, 0.56, 0.77, { lit: true });
+        } else if (fine && rnd() < 0.12) {
+          // the examinations ended in 1905: the neighbours keep firewood, straw, jars and hens in the empty cells
+          const k = Math.floor(rnd() * 4); if (k === 0) for (let q = 0; q < 16; q++) tube('timber', [midX - 0.38 + (q % 5) * 0.17, 0.2, 0.16 + Math.floor(q / 5) * 0.13], [midX - 0.38 + (q % 5) * 0.17, 0.62, 0.16 + Math.floor(q / 5) * 0.13], 0.055, { sides: 7, tint: U(0.7, 1.1) }); else if (k === 1) for (let q = 0; q < 3; q++) tube('pot', [midX - 0.3 + q * 0.3, 0.3, 0.1], [midX - 0.3 + q * 0.3, 0.3, 0.52], 0.13, { sides: 14, rows: 6, bulge: t => 0.08 + 0.06 * Math.sin(t * 2.7), tint: [0.36, 0.25, 0.17] }); else if (k === 2) for (let q = 0; q < 40; q++) beam([midX + U(-0.4, 0.4), U(0.1, 0.8), 0.12 + q * 0.003], [midX + U(-0.4, 0.4), U(0.1, 0.8), 0.14 + q * 0.003], 0.02, 0.006, { mat: 'straw' }); else block('sackcloth', [midX, 0.35, 0.28], [0.6, 0.36, 0.34], { r: 0.1 });
         } else if (fine && rnd() < 0.08) {
           // Occasional abandoned blank paper sheet on a floor or desk
           block('paper', [midX + U(-0.2, 0.2), U(0.3, 0.6), 0.774], [0.28, 0.22, 0.008], { R: turn(0, 0, U(-0.4, 0.4)), tint: [0.85, 0.82, 0.74] });

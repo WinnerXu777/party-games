@@ -18,6 +18,7 @@ import {
   OLD_WOOD, PALE_WOOD, DARK_WOOD, BRICK_ODD, LIME_OLD, CLAY_BROWN,
   sharedWellSquare, laneLaundryPole, poorHouse, walkablePoorRoom
 } from './lanes-kit.js';
+import { hall } from '../town-1910/chamber.js';
 import { paving, firewood, lampPost, streetWall } from '../canal-street/landmarks.js';
 
 // ---- 1. Wet Flagstone & Earth Quarter Paving, Perimeter Aprons & Shared Well Square (#51, #55)
@@ -30,11 +31,8 @@ export function lanesGroundAndWell() {
   // Worn uneven flagstones paving the central Shared Well Square & all narrow looping lanes!
   paving(-24.0, 24.0, -22.0, 22.0, { long: 1.05, wide: 0.56, tint: 0.78 });
 
-  // Wide 360° outer earth aprons closing all horizons (a->x, b->y -> +Z upward normals!)
-  apron(-92, 92, -80, -23.8, -0.04, 0.58);
-  apron(-92, 92, 23.8, 80, -0.04, 0.58);
-  apron(-92, -27.8, -24, 24, -0.04, 0.58);
-  apron(27.8, 92, -24, 24, -0.04, 0.58);
+  // the street round the block
+  for (const y of [-26, 22]) paving(-28.6, 28.6, y, y + 4, { long: 1.1, wide: 0.58, tint: 0.8 }); for (const x of [-28.6, 24]) paving(x, x + 4.6, -22, 22, { long: 1.1, wide: 0.58, tint: 0.8 });
 
   // Weeds & damp moss sprouting in alley cracks & outer corners
   if (fine) {
@@ -56,29 +54,29 @@ export function lanesGroundAndWell() {
 // ---- 2. Inner Core Poor Houses Framing the Shared Well Square, Hero #52 Night Lane & Walkable #54 Poor Room
 export function innerCoreHouses() {
   // Canon #54 Walkable Poor Family Room right on the East edge of the Well Square (x=3.6..7.2, y=-2.45..+2.45)!
-  walkablePoorRoom(5.4, 0.0, 0);
+  walkablePoorRoom(5.4, 0.0, 0); hall('poor family', 3.7, -2.4, 7.1, 2.4, 0.06, { high: 2.4, goals: [['room', 5, -1]], lamps: [[6, -0.2, 1.1, 0.6, 6]], spots: [[4.5, -1.2, 0.06, 0, 'woman', 'weave'], [5.7, -1.2, 0.06, 1.4, 'granny', 'cook']] });
 
   // Hero #52 West Alley Left Wall (x = -13.4..-8.6)
-  poorHouse(-11.0, -11.5, { w: 4.8, d: 4.4, storeys: 1, seed: 511, doorFace: 'south' });
-  poorHouse(-11.0, -6.5,  { w: 4.8, d: 4.6, storeys: 2, seed: 512, doorFace: 'south' });
+  poorHouse(-11.0, -11.5, { w: 4.8, d: 4.4, storeys: 1, seed: 511, doorFace: 'south', door: 'r' });
+  poorHouse(-11.0, -6.5,  { w: 4.8, d: 4.6, storeys: 2, seed: 512, doorFace: 'south', door: 'r' });
 
   // Hero #52 Corner End-Wall directly facing the narrow lane bend (x = -8.5..-4.1, y = -1.7..+3.1)!
-  poorHouse(-6.3, 0.7,  { w: 4.4, d: 4.8, storeys: 1, seed: 513, doorFace: 'south' });
-  poorHouse(-11.2, 0.8, { w: 4.4, d: 5.0, storeys: 2, seed: 514, leanTo: true, doorFace: 'south' });
+  poorHouse(-6.3, 0.7,  { w: 4.4, d: 4.8, storeys: 1, seed: 513, doorFace: 'south', door: 'f' });
+  poorHouse(-11.2, 0.8, { w: 4.4, d: 5.0, storeys: 2, seed: 514, leanTo: true, doorFace: 'south', door: 'l' });
 
   // Hero #52 West Alley Right Wall (stopping cleanly at y = -4.1 so the narrow lane bends RIGHT into the Well Square!)
-  poorHouse(-4.4, -6.5,  { w: 4.4, d: 4.8, storeys: 1, seed: 515, doorFace: 'north', lanternLit: true });
-  poorHouse(-4.4, -11.6, { w: 4.4, d: 4.4, storeys: 2, seed: 516, doorFace: 'south' });
+  poorHouse(-4.4, -6.5,  { w: 4.4, d: 4.8, storeys: 1, seed: 515, doorFace: 'north', door: 'b', lanternLit: true });
+  poorHouse(-4.4, -11.6, { w: 4.4, d: 4.4, storeys: 2, seed: 516, doorFace: 'south', door: 'r' });
 
   // South-East Inner Block (framing South Approach Lane x = -1.1..+0.8)
-  poorHouse(3.9, -6.6,  { w: 5.4, d: 4.8, storeys: 2, seed: 517, prop: true, doorFace: 'north' });
-  poorHouse(3.9, -11.6, { w: 5.2, d: 4.4, storeys: 1, seed: 518, doorFace: 'south' });
+  poorHouse(3.9, -6.6,  { w: 5.4, d: 4.8, storeys: 2, seed: 517, prop: true, doorFace: 'south', door: 'l' });
+  poorHouse(3.9, -11.6, { w: 5.2, d: 4.4, storeys: 1, seed: 518, doorFace: 'south', door: 'l' });
 
   // North Inner Block (north of Well Square across North Cross Lane y = +3.6..+5.2)
-  poorHouse(-10.8, 8.6, { w: 4.8, d: 5.6, storeys: 1, seed: 519, doorFace: 'south' });
-  poorHouse(-4.8, 8.6,  { w: 5.2, d: 5.4, storeys: 2, seed: 520, doorFace: 'south', lanternLit: true });
-  poorHouse(1.4, 8.6,   { w: 5.0, d: 5.6, storeys: 1, seed: 521, doorFace: 'south' });
-  poorHouse(5.8, 8.6,   { w: 3.4, d: 5.2, storeys: 2, seed: 522, doorFace: 'south' });
+  poorHouse(-10.8, 8.6, { w: 4.8, d: 5.6, storeys: 1, seed: 519, doorFace: 'south', door: 'f' });
+  poorHouse(-4.8, 8.6,  { w: 5.2, d: 5.4, storeys: 2, seed: 520, doorFace: 'south', door: 'f', lanternLit: true });
+  poorHouse(1.4, 8.6,   { w: 5.0, d: 5.6, storeys: 1, seed: 521, doorFace: 'south', door: 'f' });
+  poorHouse(5.8, 8.6,   { w: 3.4, d: 5.2, storeys: 2, seed: 522, doorFace: 'south', door: 'f' });
 
   // Canon #52 Bamboo Laundry Poles stretched high overhead across the narrow wet lanes with wet white sheets!
   // 1) Directly overhead down the Hero #52 Night Lane (x = -8.6..-6.5, z = 2.65 m)!
@@ -104,53 +102,30 @@ export function innerCoreHouses() {
 // ---- 3. Outer Ring of Crooked Poor Houses Closing the Labyrinthine Loops (#51)
 export function outerRingHouses() {
   // East Outer Row (east of East Loop Lane x = 7.4..9.0)
-  poorHouse(12.2, -11.2, { w: 4.8, d: 5.2, storeys: 1, seed: 531, doorFace: 'south' });
-  poorHouse(12.2, -5.2,  { w: 4.6, d: 5.4, storeys: 2, seed: 532, prop: true, doorFace: 'south' });
-  poorHouse(12.2, 0.8,   { w: 4.8, d: 5.2, storeys: 1, seed: 533, lanternLit: true, doorFace: 'south' });
-  poorHouse(12.2, 7.6,   { w: 4.8, d: 5.6, storeys: 2, seed: 534, doorFace: 'south' });
+  poorHouse(12.2, -11.2, { w: 4.8, d: 5.2, storeys: 1, seed: 531, doorFace: 'south', door: 'l' });
+  poorHouse(12.2, -5.2,  { w: 4.6, d: 5.4, storeys: 2, seed: 532, prop: true, doorFace: 'south', door: 'l' });
+  poorHouse(12.2, 0.8,   { w: 4.8, d: 5.2, storeys: 1, seed: 533, lanternLit: true, doorFace: 'south', door: 'l' });
+  poorHouse(12.2, 7.6,   { w: 4.8, d: 5.6, storeys: 2, seed: 534, doorFace: 'south', door: 'l' });
 
   // West Outer Row (west of West Outer Loop Lane x = -15.5..-14.0)
-  poorHouse(-18.4, -10.5, { w: 4.8, d: 5.6, storeys: 2, seed: 535, doorFace: 'south' });
-  poorHouse(-18.4, -3.6,  { w: 4.6, d: 5.4, storeys: 1, seed: 536, leanTo: true, doorFace: 'south' });
-  poorHouse(-18.4, 3.2,   { w: 4.8, d: 5.6, storeys: 2, seed: 537, doorFace: 'south' });
-  poorHouse(-18.4, 9.6,   { w: 4.6, d: 5.2, storeys: 1, seed: 538, doorFace: 'south' });
+  poorHouse(-18.4, -10.5, { w: 4.8, d: 5.6, storeys: 2, seed: 535, doorFace: 'south', door: 'r' });
+  poorHouse(-18.4, -3.6,  { w: 4.6, d: 5.4, storeys: 1, seed: 536, leanTo: true, doorFace: 'south', door: 'r' });
+  poorHouse(-18.4, 3.2,   { w: 4.8, d: 5.6, storeys: 2, seed: 537, doorFace: 'south', door: 'r' });
+  poorHouse(-18.4, 9.6,   { w: 4.6, d: 5.2, storeys: 1, seed: 538, doorFace: 'south', door: 'r' });
 
   // South Rim Row (south of South Cross Lane y = -15.5..-13.9, leaving south lane entrances open!)
-  poorHouse(-13.8, -18.8, { w: 5.0, d: 4.8, storeys: 1, seed: 539, doorFace: 'north' });
-  poorHouse(-3.8, -18.8,  { w: 4.8, d: 4.8, storeys: 2, seed: 540, doorFace: 'north' });
-  poorHouse(4.2, -18.8,   { w: 5.0, d: 4.8, storeys: 1, seed: 541, doorFace: 'north' });
-  poorHouse(12.2, -18.8,  { w: 4.8, d: 4.8, storeys: 2, seed: 542, doorFace: 'north' });
+  poorHouse(-13.8, -18.8, { w: 5.0, d: 4.8, storeys: 1, seed: 539, doorFace: 'north', door: 'b' });
+  poorHouse(-3.8, -18.8,  { w: 4.8, d: 4.8, storeys: 2, seed: 540, doorFace: 'north', door: 'b' });
+  poorHouse(4.2, -18.8,   { w: 5.0, d: 4.8, storeys: 1, seed: 541, doorFace: 'north', door: 'b' });
+  poorHouse(12.2, -18.8,  { w: 4.8, d: 4.8, storeys: 2, seed: 542, doorFace: 'north', door: 'b' });
 
   // North Rim Row (north of North Outer Loop Lane y = +12.2..+13.8)
-  poorHouse(-12.2, 16.8, { w: 5.0, d: 5.0, storeys: 2, seed: 543, doorFace: 'south' });
-  poorHouse(-5.4,  16.8, { w: 5.0, d: 4.8, storeys: 1, seed: 544, doorFace: 'south' });
-  poorHouse(1.6,   16.8, { w: 5.2, d: 5.0, storeys: 2, seed: 545, doorFace: 'south' });
-  poorHouse(8.8,   16.8, { w: 4.8, d: 4.8, storeys: 1, seed: 546, doorFace: 'south' });
+  poorHouse(-12.2, 16.8, { w: 5.0, d: 5.0, storeys: 2, seed: 543, doorFace: 'south', door: 'f' });
+  poorHouse(-5.4,  16.8, { w: 5.0, d: 4.8, storeys: 1, seed: 544, doorFace: 'south', door: 'f' });
+  poorHouse(1.6,   16.8, { w: 5.2, d: 5.0, storeys: 2, seed: 545, doorFace: 'south', door: 'f' });
+  poorHouse(8.8,   16.8, { w: 4.8, d: 4.8, storeys: 1, seed: 546, doorFace: 'south', door: 'f' });
 
   // Small clump of wild alley bamboo growing in a damp corner behind the well square
   within([-15.2, 12.6, 0], {}, () => bambooClump(4.8, 19));
   within([15.2, -14.2, 0], {}, () => bambooClump(4.6, 27));
-}
-
-// ---- 4. Distant 1910 Town Roofs Ringing the Back Lanes (360° horizon closure, back: true)
-export function perimeterTownBackdrop() {
-  const boxHouse = (x, y, w, d, h, sd) => {
-    chance(sd, 37);
-    within([x, y, 0], {}, () => {
-      prism('lime', 0, w, 0, d, 0, h, { tint: [0.78, 0.76, 0.69], sides: 'fblr' });
-      const rL = Math.hypot(d * 0.5 + 0.4, 1.8);
-      for (const s of [-1, 1]) tiled((u, v) => [u, d * 0.5 + s * (d * 0.5 + 0.4) * (1 - v / rL), h - 0.1 + 1.8 * (v / rL)], -0.2, w + 0.2, rL, { tint: 0.66, rafters: 0 });
-      ridge(-0.2, w + 0.2, d * 0.5, () => h + 1.74, { kind: 'plain', tint: 0.46 });
-    });
-  };
-  const rings = [
-    [-32, 26, 11, 7.5, 5.4, 1], [-18, 27, 11, 7.5, 5.8, 2], [-4, 27, 11, 7.5, 5.6, 3], [10, 27, 11, 7.5, 6.0, 4], [24, 26, 11, 7.5, 5.4, 5],
-    [-35, -18, 8.5, 11, 5.4, 6], [-36, -3, 8.5, 11, 5.8, 7], [-35, 12, 8.5, 11, 5.4, 8],
-    [23, -18, 8.5, 11, 5.4, 9], [24, -3, 8.5, 11, 5.8, 10], [23, 12, 8.5, 11, 5.6, 11],
-    [-28, -32, 11, 7.5, 5.6, 12], [-14, -33, 11, 7.5, 5.8, 13], [2, -33, 11, 7.5, 5.4, 14], [16, -32, 11, 7.5, 5.8, 15]
-  ];
-  for (const r of rings) boxHouse(...r);
-  // Broken low rammed-earth/brick boundary walls along outer lane edges
-  within([-25, -23.5], {}, () => streetWall(16, 2.4, { mat: 'limeOld', shift: 13 }));
-  within([15, -23.5], {}, () => streetWall(10, 2.4, { mat: 'limeOld', shift: 19 }));
 }

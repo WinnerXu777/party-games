@@ -12,6 +12,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { SHOW } from '../canal-street/kit.js';
 import { WATER, BASIN } from './landmarks.js';
 import { rich, phone, bounced, gain, dim, light, bake, Air } from './rich.js';
+import { OPEN } from '../town-1910/materials.js';
 import { dress, pass, relief as deep } from './surfaces.js';
 export { phone, rich, pass };
 
@@ -82,7 +83,7 @@ function part(material, { wind = false, head = '', colour = '', normal = '', glo
       .replace('#include <common>', `#include <common>\nvarying vec4 vTint; varying vec2 vAt;\n${head}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${colour}\ndiffuseColor.rgb *= vTint.rgb;`)
       .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(7.0));\n#include <opaque_fragment>')
-      .replace('#include <aomap_fragment>', `float ambientOcclusion = mix(clamp(vTint.a, 0.0, 1.0), 1.0, ${rich ? 0.30 : 0.05});
+      .replace('#include <aomap_fragment>', `float ambientOcclusion = ${OPEN(rich)};
         #ifdef USE_AOMAP
         ambientOcclusion *= texture2D(aoMap, vAoMapUv).r;
         #endif
@@ -186,65 +187,20 @@ const cypressTex = (() => {
   let q = 307;
   const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
 
-  // Fine feathered Chinese cypress scale-needle frond (古柏细鳞叶云片) with deep pine shadow core & sunlit olive tips
-  const drawNeedleTuft = (x, y, ang, len, sun) => {
-    const steps = 12;
-    for (let i = 0; i < steps; i++) {
-      const f = i / steps;
-      const px = x + Math.cos(ang) * len * f, py = y + Math.sin(ang) * len * f;
-      const nlBase = (1 - f * 0.58) * len * 0.38;
-      for (const side of [-1, -0.52, 0.52, 1]) {
-        const na = ang + side * (0.28 + r() * 0.24);
-        const nl = nlBase * (0.64 + r() * 0.56);
-        const core = 0.34 + 0.58 * sun + 0.44 * f;
-        const jitter = 0.72 + r() * 0.52;
-        const k = core * jitter;
-        const warmTip = f * sun * (0.6 + 0.6 * r());
-        const R = Math.min(118, Math.round(24 * k + 26 * warmTip));
-        const G = Math.min(142, Math.round(48 * k + 34 * warmTip));
-        const B = Math.min(58, Math.round(20 * k + 6 * warmTip));
-        ctx.strokeStyle = `rgb(${R},${G},${B})`;
-        ctx.lineWidth = Math.max(0.85, 1.55 - f * 0.65);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px + Math.cos(na) * nl, py + Math.sin(na) * nl);
-        ctx.stroke();
-      }
+  // A spray of Chinese cypress (柏): thin twigs that fork again and again, set with small scales, with air between them
+  const twig = (x, y, ang, len, depth, sun) => {
+    const n = Math.max(5, Math.round(len / (depth ? 13 : 4.2)));
+    let px = x, py = y, a = ang;
+    for (let i = 1; i <= n; i++) {
+      a += (r() - 0.5) * 0.11; const f = i / n, nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n;
+      const k = (0.55 + 0.6 * sun + 0.35 * f) * (0.75 + r() * 0.45); ctx.lineCap = 'round';
+      ctx.strokeStyle = depth > 1 ? '#3b2c1e' : `rgb(${Math.min(120, 34 * k + 20 * sun * f) | 0},${Math.min(140, 56 * k + 22 * sun * f) | 0},${Math.min(70, 30 * k) | 0})`; ctx.lineWidth = depth > 1 ? 3.2 * (1 - f * 0.6) : depth ? 3.4 - f : 4.0 - 1.9 * f;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke(); px = nx; py = ny;
+      if (depth) { const side = i % 2 ? 1 : -1, env = depth > 1 ? Math.sin(Math.min(1, f * 0.86 + 0.16) * Math.PI) ** 0.6 : 1 - 0.65 * f; twig(px, py, a + side * (0.52 + r() * 0.34), len * (depth > 1 ? 0.40 : 0.34) * env * (0.45 + r() * 0.75), depth - 1, Math.min(1, sun * 0.6 + f * 0.5)); }
     }
   };
-
-  const drawFanlet = (x, y, ang, len, depth, sun = 0.40) => {
-    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
-    if (depth === 0) {
-      drawNeedleTuft(x, y, ang, len, sun);
-      return;
-    }
-    ctx.strokeStyle = depth === 2 ? '#3d2a1c' : '#263118';
-    ctx.lineWidth = depth === 2 ? 3.8 : 1.7;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-
-    const branches = depth === 2 ? 15 : 8;
-    for (let i = 1; i <= branches; i++) {
-      const f = i / (branches + 0.2);
-      const bx = x + (x2 - x) * f, by = y + (y2 - y) * f;
-      const env = Math.sin(Math.pow(f, 0.72) * Math.PI * 0.94);
-      const subLen = len * (depth === 2 ? 0.31 : 0.42) * (0.44 + 0.64 * env) * (0.78 + r() * 0.38);
-      for (const s of [-1, 1]) {
-        const subA = ang + s * (0.40 + (1 - f) * 0.26 + (r() - 0.5) * 0.16);
-        drawFanlet(bx, by, subA, subLen, depth - 1, Math.min(1, sun * 0.52 + f * 0.64));
-      }
-    }
-    drawFanlet(x2, y2, ang + (r() - 0.5) * 0.14, len * 0.28, depth - 1, Math.min(1, sun + 0.40));
-  };
-
-  drawFanlet(N * 0.5, N * 0.97, -Math.PI / 2 + 0.02, N * 0.80, 2, 0.26);
-  drawFanlet(N * 0.5, N * 0.82, -Math.PI / 2 - 0.55, N * 0.38, 1, 0.22);
-  drawFanlet(N * 0.5, N * 0.80, -Math.PI / 2 + 0.54, N * 0.38, 1, 0.22);
+  twig(N * 0.5, N * 0.985, -Math.PI / 2, N * 0.93, 2, 0.35);
+  twig(N * 0.5, N * 0.80, -Math.PI / 2 - 0.62, N * 0.42, 2, 0.3); twig(N * 0.5, N * 0.72, -Math.PI / 2 + 0.6, N * 0.40, 2, 0.3);
   dilateAlphaRGB(ctx, N, N, 5);
 
   const t = new THREE.CanvasTexture(cv);
@@ -431,7 +387,7 @@ function makeCalligraphyMat(text, { w = 1024, h = 384, vertical = false, border 
 
   // Carved gilded traditional calligraphy with subtle bevel emboss & aged gold leaf variation
   const chars = [...text];
-  const fontFam = '"Kaiti SC","STKaiti","Songti SC","Noto Serif CJK SC","AR PL UKai CN","SimSun",Georgia,serif';
+  const fontFam = '"Kaiti SC","STKaiti","Town Kai","Songti SC","Noto Serif CJK SC","AR PL UKai CN","SimSun",Georgia,serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (vertical) {
@@ -554,16 +510,16 @@ const steleFaceTex = (() => {
 
   // Engraved vertical classical stele calligraphy columns
   const cols = [
-    '重修城隍庙碑记',
-    '盖闻城隍之神司一邑之阴骘',
-    '护民生于未萌察善恶于无形',
-    '本邑古庙建自前明历岁既久',
-    '栋宇倾颓丹青剥落乡绅父老',
-    '咸思鼎新乃鸠工庀材重修大殿',
-    '并建钟鼓二楼放生石池以昭诚敬',
-    '工竣勒石用垂久远是为记'
+    '重修城隍廟碑記',
+    '蓋聞城隍之神司一邑之陰騭',
+    '護民生於未萌察善惡於無形',
+    '本邑古廟建自前明歷歲既久',
+    '棟宇傾頹丹青剝落鄉紳父老',
+    '咸思鼎新乃鳩工庀材重修大殿',
+    '並建鐘鼓二樓放生石池以昭誠敬',
+    '工竣勒石用垂久遠是為記'
   ];
-  ctx.font = '500 26px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.font = '500 26px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   cols.forEach((line, ci) => {
@@ -683,10 +639,10 @@ export const M = {
   bambooCulm: plain({ color: 0xffffff, roughness: 0.42 }),
   lotus: plain({ map: lotusTex, roughness: 0.62, envMapIntensity: 0.35, ...both }),
   lotusFlower: plain({ map: lotusFlowerTex, roughness: 0.56, envMapIntensity: 0.25, ...both }, { wind: 0.012 }),
-  plaqueHall: makeCalligraphyMat('城隍大殿', { w: 1024, h: 384 }),
-  plaqueGate: makeCalligraphyMat('城隍庙', { w: 768, h: 320 }),
-  coupletR: makeCalligraphyMat('做个好人心正身安魂梦稳', { w: 256, h: 1024, vertical: true }),
-  coupletL: makeCalligraphyMat('行些善事天知地鉴鬼神钦', { w: 256, h: 1024, vertical: true }),
+  plaqueHall: makeCalligraphyMat('殿大隍城', { w: 1024, h: 384 }),
+  plaqueGate: makeCalligraphyMat('廟隍城', { w: 768, h: 320 }),
+  coupletR: makeCalligraphyMat('做個好人心正身安魂夢穩', { w: 256, h: 1024, vertical: true }),
+  coupletL: makeCalligraphyMat('行些善事天知地鑒鬼神欽', { w: 256, h: 1024, vertical: true }),
   caihua: plain({ map: caihuaTex, roughness: 0.78, metalness: 0.06 }),
   steleFace: plain({ map: steleFaceTex, roughness: 0.90, metalness: 0 }),
   ao: aoMat,
@@ -1219,3 +1175,6 @@ export function lighter() {
   else state.mirror = Math.min(4, state.mirror + 1);
   return heavy;
 }
+
+/** what ../town-1910 needs to know of this quarter's materials and light */
+export const inner = { time, spots, get, wide, bounced, sun, MOODS, ao };

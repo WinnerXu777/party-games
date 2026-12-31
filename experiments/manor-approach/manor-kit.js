@@ -1,6 +1,7 @@
 // Architectural & narrative primitives for Midnight Manor Exterior & Approach (子夜深宅 · 宅门外).
 // Combines the civic/organic craft of temple-kit.js with Midnight Manor's unmistakable palette:
 // deep lacquer black, aged vermilion pillars, antique lantern gold, wet granite, and dark reflective pond.
+import { towerInside } from './inner.js';
 import {
   U, rnd, mix, smooth, clamp, turn, within, solid, block, beam, tube, skin, wall, tiled, tuft, cloth,
   chance, mesh, fine, stones, boards, plank, prism, lattice, lantern, ridge, WOOD,
@@ -185,29 +186,22 @@ export function moonGateWall(len, { h = 3.35, gateAt = 0.5, seed = 21 } = {}) {
  * Vermilion columns, dark lacquer galleries, triple upturned octagonal black-tiled eaves, & eerie top lantern.
  */
 export function starTower(x, y, z = 0) {
-  within([x, y, z], {}, () => {
+  within([x, y, z], { angle: Math.PI / 8 }, () => {
     const tiers = [
       { z0: 0.0, z1: 4.8, r: 3.8, eaveR: 5.1, rise: 1.55 },
       { z0: 4.8, z1: 8.8, r: 3.1, eaveR: 4.3, rise: 1.45 },
       { z0: 8.8, z1: 12.2, r: 2.35, eaveR: 3.55, rise: 2.55, spire: true }
     ];
     for (const tr of tiers) {
-      const N = 8, H = tr.z1 - tr.z0;
-      // Solid octagonal masonry/timber core + vermilion corner columns + upper lattice gallery
-      tube('lime', [0, 0, tr.z0], [0, 0, tr.z1], tr.r * 0.84, { sides: N, tint: [0.80, 0.78, 0.72], keep: true });
+      const N = 8;
       for (let i = 0; i < N; i++) {
         const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2, am = (a0 + a1) * 0.5;
         const c0 = [Math.cos(a0) * tr.r, Math.sin(a0) * tr.r];
         const c1 = [Math.cos(a1) * tr.r, Math.sin(a1) * tr.r];
         beam([c0[0], c0[1], tr.z0], [c0[0], c0[1], tr.z1], 0.16, 0.16, { mat: 'vermilion', up: UP, tint: VERMILION, keep: true });
         // Gallery balustrade & fascia beam
-        beam([c0[0], c0[1], tr.z0 + 0.92], [c1[0], c1[1], tr.z0 + 0.92], 0.08, 0.08, { mat: 'lacquer', tint: LACQUER, keep: true });
+        if (tr.z0 > 1) beam([c0[0], c0[1], tr.z0 + 0.92], [c1[0], c1[1], tr.z0 + 0.92], 0.08, 0.08, { mat: 'lacquer', tint: LACQUER, keep: true });
         beam([c0[0], c0[1], tr.z1 - 0.12], [c1[0], c1[1], tr.z1 - 0.12], 0.14, 0.18, { mat: 'lacquer', tint: LACQUER, keep: true });
-        // Faintly glowing upper observatory paper lattice windows
-        if (tr.z0 > 4.0) {
-          const mx = Math.cos(am) * (tr.r * 0.86), my = Math.sin(am) * (tr.r * 0.86);
-          block('lamp', [mx, my, tr.z0 + H * 0.56], [0.06, tr.r * 0.44, H * 0.42], { R: turn(0, 0, am), tint: [1.0, 0.82, 0.52], keep: true });
-        }
         // Upturned octagonal black-tiled eave face
         const faceW = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) * (tr.eaveR / tr.r);
         const topW = tr.spire ? 0.10 : faceW * 0.62;
@@ -223,6 +217,8 @@ export function starTower(x, y, z = 0) {
         });
       }
     }
+    block('stone', [0, 0, 0.05], [7.4, 7.4, 0.1], { tint: STONE_DARK, keep: true });
+    within([0, 0, 0], { angle: -Math.PI / 8 }, () => towerInside(tiers.map((t, i) => ({ a: t.r * 0.84 * 0.924, z0: t.z0, z1: t.z1, floorAt: i ? t.z0 + 0.06 : 0.16 }))));
     // Bronze finial spire crowning the Star Tower (z = 14.7..16.1 m!)
     tube('bronze', [0, 0, 14.65], [0, 0, 16.05], 0.24, {
       r1: 0.03, sides: 12, rows: 10, tint: [0.46, 0.42, 0.32], keep: true,

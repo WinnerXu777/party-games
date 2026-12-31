@@ -12,6 +12,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { SHOW } from '../canal-street/kit.js';
 import { KETTLE_STEAM_POS } from './landmarks.js';
 import { rich, phone, bounced, gain, light, bake, Air } from './rich.js';
+import { OPEN } from '../town-1910/materials.js';
 import { dress, pass } from './surfaces.js';
 export { phone, rich, pass };
 
@@ -76,7 +77,7 @@ function part(material, { wind = false, head = '', colour = '', glow = false, sk
       .replace('#include <common>', `#include <common>\nvarying vec4 vTint; varying vec2 vAt;\n${head}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${colour}\ndiffuseColor.rgb *= vTint.rgb;`)
       .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(7.0));\n#include <opaque_fragment>')
-      .replace('#include <aomap_fragment>', `float ambientOcclusion = mix(clamp(vTint.a, 0.0, 1.0), 1.0, ${rich ? 0.30 : 0.05});
+      .replace('#include <aomap_fragment>', `float ambientOcclusion = ${OPEN(rich)};
         #ifdef USE_AOMAP
         ambientOcclusion *= texture2D(aoMap, vAoMapUv).r;
         #endif
@@ -189,9 +190,9 @@ const teaPlaqueTex = (() => {
     ctx.fillRect(0, r() * h, w, 1 + r() * 2.5);
   }
   ctx.strokeStyle = '#9c927d'; ctx.lineWidth = 7; ctx.strokeRect(14, 14, w - 28, h - 28);
-  ctx.font = '700 132px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.font = '700 132px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ['茶', '楼'].forEach((ch, i) => {
+  ['樓', '茶'].forEach((ch, i) => {
     const x = w * (i === 0 ? 0.34 : 0.66), y = h * 0.53;
     ctx.fillStyle = 'rgba(4,4,4,0.88)'; ctx.fillText(ch, x + 3, y + 3);
     ctx.fillStyle = '#e0d6be'; ctx.fillText(ch, x, y);
@@ -464,3 +465,6 @@ export function lighter() {
   else if (ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.82); size(); }
   return heavy;
 }
+
+/** what ../town-1910 needs to know of this quarter's materials and light */
+export const inner = { time, spots, get, wide, bounced, sun, MOODS, ao };

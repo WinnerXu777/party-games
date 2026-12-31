@@ -1,5 +1,7 @@
 # Quarter 7 — Harbour Basin (`河港码头`)
 
+> Every building here can be entered. What stands where is in `quarter.js`; the engine, houses, rooms, people and animals are in [`../town-1910`](../town-1910/README.md). Where the text below says that a building is only a front or that a door is shut, it describes the first version.
+
 Standalone procedural Three.js scene implementing canon shots `#46–#50` (`harbour_above`, `harbour_night`, `cargo_boat`, `warehouse`, `harbour_things`).
 
 ## Architectural & Atmosphere Highlights

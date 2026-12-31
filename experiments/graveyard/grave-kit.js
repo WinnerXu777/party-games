@@ -47,14 +47,14 @@ export function hillZ(x, y) {
   const northOut = Math.max(0, y - 19.5);
   const eastOut = Math.max(0, x - 18.0);
   const westClear = smooth(-24.5, -15.5, x);
-  const northHill = 5.4 * Math.tanh(northOut / 28.0) * (0.76 + 0.24 * Math.sin(x * 0.085 + 0.8));
-  const eastHill = 4.6 * Math.tanh(eastOut / 26.0) * (0.76 + 0.24 * Math.cos(y * 0.075 - 0.5));
+  const northHill = 5.4 * Math.tanh(northOut / 28.0) * (1 - smooth(38, 64, northOut)) * (0.76 + 0.24 * Math.sin(x * 0.085 + 0.8));
+  const eastHill = 4.6 * Math.tanh(eastOut / 26.0) * (1 - smooth(26, 52, eastOut)) * (0.76 + 0.24 * Math.cos(y * 0.075 - 0.5));
   z += (northHill + eastHill) * westClear;
   // Keep south approach road & west flank toward the East City Wall level near z = 0..0.3
   if (y < -16.5) z *= smooth(-21.5, -16.5, y);
   if (x < -17.0) {
     const westBlend = smooth(-24.0, -17.0, x);
-    z *= mix(0.18, 1.0, westBlend);
+    z *= westBlend;
   }
   // Gently level pad under the Rich Horseshoe Tomb (x ~ 8.5, y ~ 10.5, z = 1.72)
   const dRich = Math.hypot((x - 8.6) / 4.4, (y - 10.6) / 4.2);
@@ -314,7 +314,7 @@ export function bentPine(x, y, { high = 8.4, leanAngle = 0.5, leanDist = 2.6, se
 
     // 4. Layered horizontal mountain pine needle tiers with strong deep-pine canopy AO
     const crownCenter = evalS(trunkPts, 0.68);
-    const spraysPerTip = fine ? 9 : 6;
+    const spraysPerTip = fine ? 18 : 7;
     const farScale = fine ? 1.0 : 1.24;
     for (const tip of twigTips) {
       for (let k = 0; k < spraysPerTip; k++) {
@@ -329,7 +329,7 @@ export function bentPine(x, y, { high = 8.4, leanAngle = 0.5, leanDist = 2.6, se
         const warm = smooth(0.55, 1.0, sunH * 0.6 + distOut * 0.4);
         // Darker, cooler autumn-mountain pine green (distinct from the bright courtyard cypresses!)
         const col = [canopyAO * jitter * mix(0.58, 0.84, warm), canopyAO * jitter * mix(0.74, 0.94, warm), canopyAO * jitter * mix(0.68, 0.66, warm)];
-        pineSpray(orig, out, U(0.52, 0.84) * tip.size * farScale, U(0.62, 0.96) * tip.size * farScale, col, {
+        pineSpray(orig, out, U(0.38, 0.58) * tip.size * farScale, U(0.42, 0.68) * tip.size * farScale, col, {
           arch: U(0.08, 0.20), crossCards: 2
         });
       }

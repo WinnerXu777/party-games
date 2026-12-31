@@ -17,6 +17,7 @@ import {
   BLACK_WOOD, DARK_WOOD, WARM_WOOD, INK_SLATE, BRICK_TINT, LIME_TINT, STRAW_TINT,
   grievanceDrum, courtroomFurnishings, jailCell, steamingRiceBowl
 } from './courthouse-kit.js';
+import { chamber, hall, sign, hangLantern, bar, spot, floor, furnish } from '../town-1910/chamber.js';
 import { paving, hipped, lampPost, streetWall } from '../canal-street/landmarks.js';
 
 // Exact world position of the steaming bowl of white rice in front of the open last jail cell (#44!)
@@ -39,11 +40,9 @@ export function compoundGroundAndWalls() {
   paving(-36.5, -17.0, -23.5, 23.5, { long: 1.16, wide: 0.60, tint: 0.78 });
   paving(26.5, 36.5, -23.5, 23.5, { long: 1.16, wide: 0.60, tint: 0.82 });
 
-  // Wide 360° outer earth aprons closing all horizons outside the compound wall (a->x, b->y -> +Z upward normals!)
-  apron(-98, 98, -82, -23.8, -0.04, 0.60);
-  apron(-98, 98, 24.0, 82, -0.04, 0.60);
-  apron(-98, -36.8, -24, 24, -0.04, 0.60);
-  apron(36.8, 98, -24, 24, -0.04, 0.60);
+  // the lanes round the compound
+  paving(-42.6, 42.6, 24.2, 29.8, { long: 1.16, wide: 0.60, tint: 0.8 }); paving(-42.6, 42.6, -44.2, -32.0, { long: 1.2, wide: 0.62, tint: 0.82 });
+  for (const s of [-1, 1]) { paving(s < 0 ? -42.6 : 37.2, s < 0 ? -37.2 : 42.6, -32.0, 24.2, { long: 1.16, wide: 0.60, tint: 0.8 }); paving(s < 0 ? -37.2 : 16.0, s < 0 ? -16.0 : 37.2, -32.0, -23.7, { long: 1.2, wide: 0.6, tint: 0.8 }); }
 
   // Sparse tufts of weathered grass in far corners & jail yard cracks
   if (fine) {
@@ -178,6 +177,7 @@ export function grandCourtroom() {
     // FULL WALKABLE COURTROOM FURNISHINGS (#43): Dais, Magistrate Desk, Gavel, Tally Sticks, High Chair,
     // Faded Red Sun Over Waves Screen, 2 Racks of Blank Wooden Boards & Worn Kneeling Hollows!
     courtroomFurnishings(0, 5.2, 0.36);
+    hall('great hall of justice', -hx + 0.2, 0, hx - 0.2, D - 0.2, 0.36, { tiles: true, light: [[-4, 0, 2.2, 9], [0, 0, 2.2, 9], [4, 0, 2.2, 9]], goals: [['court', 0, 2], ['west side', -6.6, 8.6], ['east side', 6.6, 8.6]], spots: [[0, 6.9, 0.8, Math.PI, 'clerk', 'sit'], [-2.6, 4.6, 0.36, 1.57, 'porter', 'guard'], [2.6, 4.6, 0.36, -1.57, 'porter', 'guard']], lamps: [[0, 3, H - 0.95, 1, 11], [-3.2, 3, H - 0.95, 0.8, 10], [3.2, 3, H - 0.95, 0.8, 10]] });
 
     // Warm courtroom hanging lanterns illuminating the magistrate dais, wave screen & kneeling stones
     for (const lx of [-3.2, 0.0, 3.2]) lantern(lx, 3.0, H - 0.92, 0.22, [1.0, 0.78, 0.44], 0.36);
@@ -211,21 +211,15 @@ export function clerksOffices() {
     const hx = W * 0.5, hy = L * 0.5;
     contactAO(0, 0, 0.01, hx + 0.8, hy + 0.6, 0.42);
     block('stone', [-0.6, 0, 0.10], [W + 1.8, L + 0.6, 0.20], { tint: STONE_DARK, keep: true });
-    block('brick', [0, 0, 0.72], [W, L, 1.05], { tint: BRICK_TINT, keep: true });
-    block('lime', [0, 0, 2.25], [W, L, 2.05], { tint: LIME_TINT, keep: true });
+    // six offices side by side, each with its door and window to the veranda
+    const D6 = L / 6, OFFICES = ['吏房', '戶房', '禮房', '兵房', '刑房', '工房'];
+    OFFICES.forEach((name, i) => { const y1 = hy - i * D6; chamber(name, -hx, hx, y1 - D6, y1, 0.2, H - 0.05, { mat: 'lime', out: 'brick', tint: BRICK_TINT, tone: LIME_TINT, woodwork: BLACK_WOOD, sides: i === 5 ? 'lrbf' : 'lrb', doors: [['l', 0.35, 1.35, 2.2]], windows: [['l', 1.75, 3.25, 0.95, 2.2]], room: ['office', 'store', 'office', 'office', 'study', 'office'][i], floorMat: 'pavers', seed: 640 + i, extra: () => spot(0.6, y1 - D6 / 2, 0.2, Math.PI / 2, 'clerk', 'write') }); within([-hx - 0.02, y1 - 0.85, 0], { quarter: -1 }, () => sign(name, 0, -0.06, 2.72, 0.92)); });
     // Covered west veranda facing the forecourt with timber columns, lattice windows & 3 clerk doors
     for (let y = -hy + 0.6; y <= hy - 0.5; y += 3.4) {
       column(-hx - 1.25, y, 0.20, H - 0.15, 0.13, { tint: DARK_WOOD, base: true });
     }
     beam([-hx - 1.25, -hy, H - 0.20], [-hx - 1.25, hy, H - 0.20], 0.14, 0.18, { mat: 'timber', tint: BLACK_WOOD, keep: true });
-    for (const dy of [-6.8, 0.0, 6.8]) {
-      block('board', [-hx - 0.04, dy, 1.25], [0.08, 1.35, 2.15], { tint: BLACK_WOOD, keep: true });
-      lantern(-hx - 1.35, dy, H - 0.65, 0.16, [1.0, 0.76, 0.40], 0.28);
-    }
-    for (const wy of [-3.4, 3.4, -10.0, 10.0]) {
-      block('oiledPaper', [-hx - 0.04, wy, 1.85], [0.06, 1.65, 1.12], { keep: true });
-      for (let g = -0.6; g <= 0.61; g += 0.4) beam([-hx - 0.07, wy + g, 1.28], [-hx - 0.07, wy + g, 2.42], 0.025, 0.028, { mat: 'timber', up: UP, tint: BLACK_WOOD });
-    }
+    for (const dy of [-7.2, 0.0, 7.2]) lantern(-hx - 1.35, dy, H - 0.65, 0.16, [1.0, 0.76, 0.40], 0.28);
     // Pitched black-tiled roof running full 22 m north-south
     const rRun = hx + 1.55, rRise = 1.65, rL = Math.hypot(rRun, rRise);
     for (const s of [-1, 1]) {
@@ -297,26 +291,10 @@ export function walledJailAndCells() {
   // Dim flickering wall oil-lamps hanging along the dark jail corridor (one near entry, one near the open last cell!)
   lantern(-27.05, -4.8, 1.88, 0.13, [1.0, 0.72, 0.36], 0.24);
   lantern(-27.05, 3.2, 1.88, 0.13, [1.0, 0.72, 0.36], 0.24);
+  hall('jailhouse', -31, -7.8, -26.9, 5.2, 0.04, { high: 2.4, goals: [['corridor', -27.7, -1.5], ['open cell', -29.3, 3.6]], lamps: [[-27.25, -4.6, 1.8, 0.7, 7], [-27.25, 3.3, 1.8, 0.8, 7]] });
+  // the room of the warders in the north-east corner of the yard
+  chamber('warders', -21.6, -17.3, 4.4, 8.7, 0.06, 2.7, { out: 'brick', tint: BRICK_TINT, tone: LIME_TINT, woodwork: BLACK_WOOD, doors: [['f', 0.6, 1.6]], windows: [['f', 2.2, 3.5, 1.0, 2.0], ['l', 1.4, 2.6, 1.1, 2.0]], room: 'poor', floorMat: 'pavers', seed: 651 }); sign('牢頭房', -20.5, 4.34, 2.52, 1.2);
+  within([-19.45, 6.55, 0], {}, () => { const R = Math.hypot(2.7, 1.3); for (const s of [-1, 1]) tiled((u, v) => [u, s * 2.7 * (1 - v / R), 2.62 + 1.3 * (v / R)], -2.45, 2.3, R, { tint: 0.64, rafters: 0 }); for (const x of [-2.15, 2.0]) prism('brick', x, x + 0.15, -2.15, 2.15, 2.7, (_, y) => 2.72 + 1.2 * (1 - Math.abs(y ?? 0) / 2.7), { tint: BRICK_TINT, sides: 'fblr' }); ridge(-2.45, 2.3, 0, () => 3.88, { kind: 'plain', tint: 0.48 }); });
   // Jail yard watch-lantern outside the jailhouse doorway
   lampPost(-24.8, -6.4, 1);
-}
-
-// ---- 6. Distant 1910 Town Roofs Ringing the County Courthouse (360° horizon closure, back: true)
-export function perimeterTownBackdrop() {
-  const boxHouse = (x, y, w, d, h, sd) => {
-    chance(sd, 31);
-    within([x, y, 0], {}, () => {
-      prism('lime', 0, w, 0, d, 0, h, { tint: [0.80, 0.78, 0.71], sides: 'fblr' });
-      const rL = Math.hypot(d * 0.5 + 0.4, 1.9);
-      for (const s of [-1, 1]) tiled((u, v) => [u, d * 0.5 + s * (d * 0.5 + 0.4) * (1 - v / rL), h - 0.1 + 1.9 * (v / rL)], -0.2, w + 0.2, rL, { tint: 0.68, rafters: 0 });
-      ridge(-0.2, w + 0.2, d * 0.5, () => h + 1.84, { kind: 'plain', tint: 0.48 });
-    });
-  };
-  const rings = [
-    [-40, 30, 12, 7.5, 5.8, 1], [-24, 31, 12, 7.5, 6.2, 2], [-8, 31, 13, 7.5, 6.0, 3], [9, 31, 12, 7.5, 6.4, 4], [25, 30, 12, 7.5, 5.8, 5],
-    [-49, -18, 8.5, 11, 5.8, 6], [-50, -3, 8.5, 12, 6.0, 7], [-49, 12, 8.5, 11, 5.8, 8],
-    [41, -18, 8.5, 11, 5.8, 9], [42, -3, 8.5, 12, 6.2, 10], [41, 12, 8.5, 11, 5.6, 11],
-    [-34, -42, 12, 7.5, 5.8, 12], [-19, -43, 11, 7.5, 6.0, 13], [8, -43, 11, 7.5, 6.2, 14], [22, -42, 12, 7.5, 5.8, 15]
-  ];
-  for (const r of rings) boxHouse(...r);
 }

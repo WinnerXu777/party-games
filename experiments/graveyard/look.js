@@ -12,6 +12,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { SHOW } from '../canal-street/kit.js';
 import { hillZ } from './grave-kit.js';
 import { rich, phone, bounced, gain, light, bake, Air } from './rich.js';
+import { OPEN } from '../town-1910/materials.js';
 import { dress, pass } from './surfaces.js';
 export { phone, rich, pass };
 
@@ -81,7 +82,7 @@ function part(material, { wind = false, head = '', colour = '', normal = '', glo
       .replace('#include <common>', `#include <common>\nvarying vec4 vTint; varying vec2 vAt;\n${head}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${colour}\ndiffuseColor.rgb *= vTint.rgb;`)
       .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(7.0));\n#include <opaque_fragment>')
-      .replace('#include <aomap_fragment>', `float ambientOcclusion = mix(clamp(vTint.a, 0.0, 1.0), 1.0, ${rich ? 0.30 : 0.05});
+      .replace('#include <aomap_fragment>', `float ambientOcclusion = ${OPEN(rich)};
         #ifdef USE_AOMAP
         ambientOcclusion *= texture2D(aoMap, vAoMapUv).r;
         #endif
@@ -183,51 +184,12 @@ const pineTex = (() => {
   let q = 409;
   const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
 
-  const drawRosette = (cx, cy, rad, sun) => {
-    const needles = 26;
-    for (let i = 0; i < needles; i++) {
-      const a = (i / needles) * 6.283 + (r() - 0.5) * 0.22;
-      const len = rad * (0.68 + r() * 0.52);
-      const k = (0.34 + 0.58 * sun) * (0.76 + r() * 0.48);
-      const R = Math.min(96, Math.round(22 * k + 18 * sun));
-      const G = Math.min(124, Math.round(48 * k + 24 * sun));
-      const B = Math.min(64, Math.round(26 * k + 10 * sun));
-      ctx.strokeStyle = `rgb(${R},${G},${B})`;
-      ctx.lineWidth = 1.05 + r() * 0.7;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
-      ctx.stroke();
-    }
-  };
-
-  const drawTwig = (x, y, ang, len, depth, sun = 0.35) => {
-    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
-    ctx.strokeStyle = depth === 2 ? '#3a2b1e' : '#2d281c';
-    ctx.lineWidth = depth === 2 ? 4.2 : 2.0;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
-    if (depth === 0) {
-      drawRosette(x2, y2, len * 0.68, sun);
-      drawRosette((x + x2) * 0.5, (y + y2) * 0.5, len * 0.52, sun * 0.85);
-      return;
-    }
-    const n = depth === 2 ? 10 : 6;
-    for (let i = 1; i <= n; i++) {
-      const f = i / (n + 0.2), bx = x + (x2 - x) * f, by = y + (y2 - y) * f;
-      const env = Math.sin(Math.pow(f, 0.72) * Math.PI * 0.94);
-      const subL = len * (depth === 2 ? 0.34 : 0.44) * (0.45 + 0.62 * env) * (0.8 + r() * 0.36);
-      for (const s of [-1, 1]) {
-        drawTwig(bx, by, ang + s * (0.44 + (1 - f) * 0.26 + (r() - 0.5) * 0.16), subL, depth - 1, Math.min(1, sun * 0.5 + f * 0.66));
-      }
-    }
-    drawRosette(x2, y2, len * 0.22, Math.min(1, sun + 0.35));
-  };
-
-  drawTwig(N * 0.5, N * 0.96, -Math.PI / 2, N * 0.78, 2, 0.25);
-  drawTwig(N * 0.5, N * 0.82, -Math.PI / 2 - 0.56, N * 0.40, 1, 0.22);
-  drawTwig(N * 0.5, N * 0.80, -Math.PI / 2 + 0.56, N * 0.40, 1, 0.22);
+  // A twig of mountain pine: bundles of long thin needles that point forward from the ends of the twigs, with air between the bundles
+  const bundle = (x, y, ang, len, sun) => { for (let i = 0; i < 24; i++) { const t = r(), a = ang + (r() - 0.5) * 2 * (0.35 + 1.05 * t), l = len * (0.55 + r() * 0.75), bx = x - Math.cos(ang) * len * 0.42 * t, by = y - Math.sin(ang) * len * 0.42 * t, k = (0.5 + 0.62 * sun) * (0.6 + r() * 0.7), e = a + (r() - 0.5) * 0.3; ctx.strokeStyle = `rgb(${Math.min(100, 27 * k + 14 * sun) | 0},${Math.min(125, 52 * k + 18 * sun) | 0},${Math.min(66, 29 * k + 6 * sun) | 0})`; ctx.lineWidth = 1.7 + r() * 0.8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + Math.cos(a) * l * 0.6, by + Math.sin(a) * l * 0.6, bx + Math.cos(e) * l, by + Math.sin(e) * l); ctx.stroke(); } };
+  const limb = (x, y, ang, len, w) => { const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len; ctx.strokeStyle = '#3a2b1e'; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke(); return [x2, y2]; };
+  limb(N * 0.5, N * 0.99, -Math.PI / 2, N * 0.76, 5.5); const ends = [];
+  for (const [f, a, l] of [[0.22, -0.95, 0.26], [0.30, 0.9, 0.28], [0.46, -0.85, 0.27], [0.55, 0.82, 0.24], [0.70, -0.7, 0.20], [0.78, 0.66, 0.18]]) { const e = limb(N * 0.5, N * (0.99 - f * 0.76), -Math.PI / 2 + a, N * l, 3); ends.push([...e, -Math.PI / 2 + a * 0.8, 0.3 + f * 0.6]); }
+  ends.push([N * 0.5, N * 0.23, -Math.PI / 2, 1], [N * 0.5, N * 0.62, -Math.PI / 2, 0.3], [N * 0.5, N * 0.42, -Math.PI / 2 + 0.1, 0.5]); for (const [x, y, a, s] of ends) bundle(x, y, a, N * 0.21, s);
   dilateAlphaRGB(ctx, N, N, 5);
 
   const t = new THREE.CanvasTexture(cv);
@@ -293,9 +255,9 @@ const gatePlaqueTex = (() => {
   ctx.strokeRect(18, 18, W - 36, H - 36);
   ctx.strokeStyle = 'rgba(210,206,194,0.42)'; ctx.lineWidth = 2;
   ctx.strokeRect(24, 24, W - 48, H - 48);
-  ctx.font = '700 132px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.font = '700 132px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ['义', '冢'].forEach((ch, i) => {
+  ['冢', '義'].forEach((ch, i) => {
     const x = W * (i === 0 ? 0.34 : 0.66), y = H * 0.53;
     ctx.fillStyle = 'rgba(20,19,16,0.92)'; ctx.fillText(ch, x, y);
     ctx.fillStyle = 'rgba(220,215,204,0.38)'; ctx.fillText(ch, x + 2, y + 2);
@@ -327,7 +289,7 @@ function makeTombstoneTex(cols, { w = 512, h = 1024, seed = 809, cracked = true 
   ctx.strokeRect(20, 20, w - 40, h - 40);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   cols.forEach(([text, xFrac, fs, alpha]) => {
-    ctx.font = `600 ${fs}px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
+    ctx.font = `600 ${fs}px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
     const chars = [...text];
     chars.forEach((ch, i) => {
       const y = h * (0.14 + (i + 0.5) * 0.72 / Math.max(1, chars.length));
@@ -356,9 +318,9 @@ function makeTombstoneTex(cols, { w = 512, h = 1024, seed = 809, cracked = true 
 }
 
 const richTombFaceTex = makeTombstoneTex([
-  ['光绪二十四年立', 0.80, 28, 0.62],
-  ['清故显考沈公讳仁德府君之墓', 0.50, 48, 0.82],
-  ['孝男承业敬立', 0.20, 28, 0.62]
+  ['光緒二十四年立', 0.80, 28, 0.62],
+  ['清故顯考沈公諱仁德府君之墓', 0.50, 48, 0.82],
+  ['孝男承業敬立', 0.20, 28, 0.62]
 ], { w: 512, h: 1024, seed: 809, cracked: true });
 
 const poorTombFaceTex = makeTombstoneTex([
@@ -893,3 +855,6 @@ export function lighter() {
   else if (ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.82); size(); }
   return heavy;
 }
+
+/** what ../town-1910 needs to know of this quarter's materials and light */
+export const inner = { time, spots, get, wide, bounced, sun, MOODS, ao };
