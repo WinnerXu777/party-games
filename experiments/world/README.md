@@ -56,7 +56,7 @@ Tests: `node --test test/*.mjs` (about half a minute).
 
 ## Not there yet
 
-- Loans, theft and law, learning a trade, orders by players, festivals that change what people buy.
+- Loans, theft and law, festivals that change what people buy.
 - Players cannot own a stall or a house, hire people, borrow or steal.
 - A save from an older version is refused, not converted; there is only version 1 so far.
 - With fewer than about 200 people there are too few porters for all the shops of the test town, and heavy goods get dear.
