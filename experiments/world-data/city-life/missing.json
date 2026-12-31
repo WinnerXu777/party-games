@@ -90,5 +90,26 @@
       "shang_fu_xin"
     ],
     "why": "cities/shang/places.js has no captive yard; the place of the chariots (camp kind) stands in for military custody."
+  },
+  {
+    "era": "tang",
+    "kind": "action",
+    "wanted": "boil_tea_cake",
+    "used_instead": "cook",
+    "why": "Tang tea is crushed compressed tea cake boiled in a cauldron with salt, ginger, or orange peel (煎茶), distinct from Song whisk_tea; used cook in the fruit and cake shop."
+  },
+  {
+    "era": "tang",
+    "kind": "action",
+    "wanted": "fire_kiln",
+    "used_instead": "bellows",
+    "why": "No kiln-firing action exists in life.js ACTS; used bellows for tending the sancai pottery kiln firebox."
+  },
+  {
+    "era": "tang",
+    "kind": "place",
+    "wanted": "the West Market office",
+    "used_instead": "the West Market",
+    "why": "Market weights, price-checks, and the 300-beat opening drum / 300-stroke closing gong were run from the central market office (市署); used the West Market."
   }
 ]

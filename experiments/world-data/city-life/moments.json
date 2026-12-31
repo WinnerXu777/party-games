@@ -726,5 +726,351 @@
     "if_player_steps_in": "If the player inspects Que Bin’s river-washed jade bead with Fu Shang, they recognize an ancient Erligang-era royal bead washed out of the old northern ruins across the Huan — hinting at the burned Middle Shang city of Huanbei!",
     "sure": "read",
     "source": "https://en.wikipedia.org/wiki/Late_Shang"
+  },
+  {
+    "id": "tang_moment_01",
+    "era": "tang",
+    "title": "Three Hundred Beats to Open the Gate",
+    "zh": "三百鼓開西市",
+    "place": "the West Market",
+    "hours": [
+      12,
+      12.5
+    ],
+    "who": [
+      "tang_cui_yong",
+      "tang_kang_laosan",
+      "tang_wang_guinian"
+    ],
+    "what_happens": "At high noon the market-office drum hammers out three hundred slow beats. Shutters bang open down the lane as Kang Laosan unbars his wine house, Wang Guinian shifts glazed horses forward, and Cui Yong steps aside for a swaying Bactrian camel.",
+    "lines": [
+      {
+        "speaker": "tang_kang_laosan",
+        "en": "Three hundred beats — shutters up! Clear the lane for the Samarkand casks!",
+        "zh": "三百鼓畢——卸板！讓開路，康國酒桶進門！"
+      },
+      {
+        "speaker": "tang_wang_guinian",
+        "en": "Watch your camel’s rump near my cobalt-glazed horse, Old Kang!",
+        "zh": "康老三，叫你的駱駝屁股離我這匹藍彩馬遠些！"
+      },
+      {
+        "speaker": "tang_cui_yong",
+        "en": "Nowhere else under Heaven does half the world open its doors on one drumbeat.",
+        "zh": "普天之下，唯有長安一聲午鼓便叫萬國開市。"
+      }
+    ],
+    "if_player_steps_in": "Help steady Wang Guinian’s ceramic shelf or guide the lead camel by its nose-rope; Kang Laosan waves you inside for a free cup of chilled grape wine.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chang%27an"
+  },
+  {
+    "id": "tang_moment_02",
+    "era": "tang",
+    "title": "The Plasterer and the Drunken Wall-Verse",
+    "zh": "白灰將掩酒家詩",
+    "place": "the wine house, upstairs",
+    "hours": [
+      13.5,
+      15
+    ],
+    "who": [
+      "tang_cui_yong",
+      "tang_kang_laosan"
+    ],
+    "what_happens": "Cui Yong crouches beside an upstairs timber post copying five faded ink characters from a damp plaster patch while Kang Laosan grumbles about fixing the wall before the inspector complains.",
+    "lines": [
+      {
+        "speaker": "tang_kang_laosan",
+        "en": "That wild guest drank six jars and wrote an IOU on my wall — I cannot pay tax with ink!",
+        "zh": "那狂客白喝六壇酒，牆上只留句酒債詩——墨字又抵不得官稅！"
+      },
+      {
+        "speaker": "tang_cui_yong",
+        "en": "Wait ten more minutes, Old Kang; even his tavern debt is worth ten bolts of silk to a poet!",
+        "zh": "再等片刻康三叔，他一首酒債詩在詩人眼裡抵得上十匹絹！"
+      }
+    ],
+    "if_player_steps_in": "Hold a clean sheet of mulberry paper flat against the plaster so Cui Yong can finish the rubbing cleanly, seeding tang-01.",
+    "sure": "read",
+    "source": "https://www.metmuseum.org/essays/tang-dynasty-618-906"
+  },
+  {
+    "id": "tang_moment_03",
+    "era": "tang",
+    "title": "Spinning on a Two-Foot Carpet",
+    "zh": "胡旋小圓毯",
+    "place": "the wine house",
+    "hours": [
+      15.5,
+      17
+    ],
+    "who": [
+      "tang_an_daniang",
+      "tang_kang_laosan",
+      "tang_li_chong"
+    ],
+    "what_happens": "A Sogdian pipa quickens into a dizzying tempo as An Daniang whirls inside a small woven circle without once stepping past the crimson border. Li Chong bangs his empty cup on the low table, boasting of frontier banquets while Kang Laosan taps his unpaid chalk board.",
+    "lines": [
+      {
+        "speaker": "tang_an_daniang",
+        "en": "Keep the beat tight — a true whirler turns like wind in a courtyard, never spilling a heel!",
+        "zh": "拍子打緊——真胡旋如風旋庭院，半隻腳跟也不越圈！"
+      },
+      {
+        "speaker": "tang_li_chong",
+        "en": "Splendid! When I held command west of the pass, we tossed whole silver bowls for a turn like that!",
+        "zh": "好身段！當年我鎮守關西，這般一旋便賞整隻銀碗！"
+      },
+      {
+        "speaker": "tang_kang_laosan",
+        "en": "Start by tossing thirty copper cash for last week’s wine, General!",
+        "zh": "將軍先把上旬欠的三十文酒錢賞出來吧！"
+      }
+    ],
+    "if_player_steps_in": "Clap in crisp rhythm with the pipa to win a smile from An Daniang, or quietly remind Li Chong that his left boot-lace is untied (hinting at his stitched coins).",
+    "sure": "usual",
+    "source": "Sogdian huxuan whirling dance in West Market wine houses of High Tang Chang’an."
+  },
+  {
+    "id": "tang_moment_04",
+    "era": "tang",
+    "title": "Warm Flatbreads for the Conscript Road",
+    "zh": "城門贈胡餅",
+    "place": "the town gate",
+    "hours": [
+      11,
+      13
+    ],
+    "who": [
+      "tang_du_niang",
+      "tang_wang_qing",
+      "tang_cui_yong"
+    ],
+    "what_happens": "Dust rises beyond the town gate as ox-wagons creak west with young conscripts bound toward Qinghai. Du Daniang presses warm sesame flatbreads into departing hands while Wang Qing quietly asks an old carter if he has seen her elder brother’s banner.",
+    "lines": [
+      {
+        "speaker": "tang_du_niang",
+        "en": "Eat it while it is hot, boy — the wind past Xianyang Bridge cuts straight through hemp coats.",
+        "zh": "趁熱吃吧孩子——過了咸陽橋，西風直透麻衣。"
+      },
+      {
+        "speaker": "tang_wang_qing",
+        "en": "Uncle carter, if your train reaches the Hexi post, ask for Wang Er of the potters’ lane!",
+        "zh": "車伯，若走到河西驛，煩請替我打聽窯巷的王二！"
+      },
+      {
+        "speaker": "tang_cui_yong",
+        "en": "The dust hides the road already... no wonder Master Du’s new ballad makes grown men stop and stare.",
+        "zh": "塵土已遮斷官道……難怪杜君新寫的《兵車行》教人聽了止步。"
+      }
+    ],
+    "if_player_steps_in": "Help Du Daniang carry her heavy wicker cake basket to the gate arch; she rewards you with a fresh sesame flatbread and shares news of the western drafts.",
+    "sure": "read",
+    "source": "http://www.chinese-poems.com/d16.html"
+  },
+  {
+    "id": "tang_moment_05",
+    "era": "tang",
+    "title": "The Hooded Dirge-Singer by the Bridge",
+    "zh": "三孔橋頭挽歌聲",
+    "place": "the three-arched bridge",
+    "hours": [
+      10,
+      11.5
+    ],
+    "who": [
+      "tang_bai_yu",
+      "tang_an_daniang"
+    ],
+    "what_happens": "Beneath a pulled-low hemp hood, young exam candidate Bai Yu sings a haunting Tang funeral dirge for copper alms until An Daniang recognizes the ink stains on his fingers and stops beside his bowl.",
+    "lines": [
+      {
+        "speaker": "tang_bai_yu",
+        "en": "“Dew on the shallots dries so soon... when a man goes east, will he ever turn back?”",
+        "zh": "「薤上露，何易晞……人死一去何時歸。」"
+      },
+      {
+        "speaker": "tang_an_daniang",
+        "en": "No professional mourner has pine-soot stains on his writing finger, young master — who stripped your purse?",
+        "zh": "正經挽郎指頭可沒松煙墨漬，小郎君——誰掏空了你的盤纏？"
+      }
+    ],
+    "if_player_steps_in": "Drop a few Kaiyuan coins into Bai Yu’s bowl or ask gently about his lodge; he confesses the theft, opening the thread to tang-03.",
+    "sure": "read",
+    "source": "https://muse.jhu.edu/article/432002/summary"
+  },
+  {
+    "id": "tang_moment_06",
+    "era": "tang",
+    "title": "Testing Cobalt in the Kiln Yard",
+    "zh": "窯院試青釉",
+    "place": "a potter’s house",
+    "hours": [
+      9.5,
+      11.5
+    ],
+    "who": [
+      "tang_wang_guinian",
+      "tang_wang_qing"
+    ],
+    "what_happens": "Wang Guinian tilts a freshly cooled test-shard into the morning sunlight while Wang Qing holds a damp rag over her hidden miniature camel behind the brick stack.",
+    "lines": [
+      {
+        "speaker": "tang_wang_guinian",
+        "en": "Look at that streak — too much lead flux and the north cobalt runs straight into the amber saddle!",
+        "zh": "看這道流痕——鉛藥多放半分，北地青料就淌進黃鞍裡了！"
+      },
+      {
+        "speaker": "tang_wang_qing",
+        "en": "Let me grind the second scoop finer, Father; a drier wash holds crisp along the bridle.",
+        "zh": "阿爹讓我把第二匙研得更細，釉漿稠半分，轡頭便不暈開。"
+      }
+    ],
+    "if_player_steps_in": "Inspect the glaze test-shards closely; spotting a tiny unglazed camel ear peeking under the hemp cloth unlocks a warm conversation with Wang Qing.",
+    "sure": "read",
+    "source": "https://www.metmuseum.org/art/collection/search/73219"
+  },
+  {
+    "id": "tang_moment_07",
+    "era": "tang",
+    "title": "Twin Willows on the Lamp Tree",
+    "zh": "燈樹雙柳謎",
+    "place": "the lamp tree of the West Market",
+    "hours": [
+      12.5,
+      14.5
+    ],
+    "who": [
+      "tang_pei_tao",
+      "tang_yang_zhen"
+    ],
+    "what_happens": "Deaf lantern-maker Pei Tao hangs an oiled silk lantern with a painted twin-willow mark inside its bamboo rim. Yang Zhen pauses nearby pretending to inspect gauze thickness, reading his seven-character riddle with a small, hidden smile.",
+    "lines": [
+      {
+        "speaker": "tang_pei_tao",
+        "en": "Touch the silk lightly, Mistress — ten-thread weave, bright enough to read a poem ten paces off!",
+        "zh": "娘子輕輕摸這素紗——細勻透亮，十步外都看得清謎字！"
+      },
+      {
+        "speaker": "tang_yang_zhen",
+        "en": "Your bamboo ribs never warp, Master Pei... and your willow line still needs a second half.",
+        "zh": "裴師父紮的竹骨從不走樣……這句柳影謎，也還缺個下聯呢。"
+      }
+    ],
+    "if_player_steps_in": "Speak clearly facing Pei Tao so he can read your lips, or point out the matching brush-stroke on Yang Zhen’s sleeve-ribbon — nudging both shy elders closer to their Lantern night meeting.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chang%27an"
+  },
+  {
+    "id": "tang_moment_08",
+    "era": "tang",
+    "title": "The Emperor of the Peach-Tree Ants",
+    "zh": "桃樹下的蟻郡太守",
+    "place": "the peach trees by the pond",
+    "hours": [
+      13,
+      14.5
+    ],
+    "who": [
+      "tang_li_chong",
+      "tang_hui_neng",
+      "tang_kang_laosan"
+    ],
+    "what_happens": "Li Chong snores loudly with his cap over his nose under the temple peach trees while red ants march in a tidy file across his boots. Brother Huiyuan holds a smiling finger to his lips as Kang Laosan arrives furious.",
+    "lines": [
+      {
+        "speaker": "tang_kang_laosan",
+        "en": "Two weeks of free wine and he sleeps like a prime minister under your blossoms!",
+        "zh": "白喝兩旬酒，倒在你家桃樹底下睡得像宰相！"
+      },
+      {
+        "speaker": "tang_hui_neng",
+        "en": "Hush, Old Kang — look at the ant-hill by his boot. Let him wake up Governor of a kingdom an inch wide, and pride will empty his purse for you.",
+        "zh": "噤聲康三叔——看他靴旁那窩螞蟻。教他醒來做一回方寸太守，臉面自然逼他掏錢。"
+      },
+      {
+        "speaker": "tang_li_chong",
+        "en": "(muttering in sleep) Bring fresh oats for the lead mare... no whips on the pass...",
+        "zh": "（夢囈）給頭馬添新料……過山口不許抽鞭……"
+      }
+    ],
+    "if_player_steps_in": "Catch Li Chong’s quiet sleep-mutter about the pack-horses and decide whether to join Huiyuan’s gentle prank or wake the old soldier with compassion first.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Terms/chuanqi.html"
+  },
+  {
+    "id": "tang_moment_09",
+    "era": "tang",
+    "title": "Three Hundred Gongs Before the Lock",
+    "zh": "三百鉦催散市",
+    "place": "the avenue",
+    "hours": [
+      17.2,
+      17.6
+    ],
+    "who": [
+      "tang_wang_guinian",
+      "tang_du_niang",
+      "tang_lu_mei"
+    ],
+    "what_happens": "Three hundred brass gong strokes echo from the market office seven quarters before sunset. Shopkeepers snatch down awnings and shoppers hurry back toward their walled residential wards before the 19:30 curfew drum locks the gates.",
+    "lines": [
+      {
+        "speaker": "tang_du_niang",
+        "en": "Hurry along, Lu Mei! Once the ward gate drops its bar, a late passerby sleeps in the guardhouse!",
+        "zh": "快走吧盧梅！坊門大閂一落，晚歸的可要進巡鋪過夜！"
+      },
+      {
+        "speaker": "tang_lu_mei",
+        "en": "Just tying up the flatbread bundle, Auntie Du — Father locks our lane door even earlier!",
+        "zh": "馬上綁好胡餅包杜大娘——我爹比坊正落鎖還早！"
+      },
+      {
+        "speaker": "tang_wang_guinian",
+        "en": "Easy on the cobbles — no use saving two minutes if you drop the dinner pot.",
+        "zh": "石板路慢些走——省了兩刻反摔破湯罐可不值當。"
+      }
+    ],
+    "if_player_steps_in": "Carry Lu Mei’s extra flatbread basket down the avenue before dusk; she whispers a warning about her father’s back woodshed.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chang%27an"
+  },
+  {
+    "id": "tang_moment_10",
+    "era": "tang",
+    "title": "Boiled Brick-Tea and a Borrowed Scroll",
+    "zh": "煎茶論行卷",
+    "place": "the pavilion by the pond",
+    "hours": [
+      17,
+      18.5
+    ],
+    "who": [
+      "tang_cui_yong",
+      "tang_bai_yu",
+      "tang_hui_neng"
+    ],
+    "what_happens": "As golden dusk settles over the lotus pond, Cui Yong marks two characters on Bai Yu’s exam scroll while Brother Huiyuan ladles hot salted brick-tea from a small brazier pot.",
+    "lines": [
+      {
+        "speaker": "tang_cui_yong",
+        "en": "Keep your final couplet plain, Master Bai — examiners read five hundred gilded boasts a week; an honest line stops their brush.",
+        "zh": "白兄末聯留樸實些——考官一旬閱五百份華麗行卷，唯有一句真話能留住朱筆。"
+      },
+      {
+        "speaker": "tang_bai_yu",
+        "en": "After singing funeral dirges on the bridge, I have no taste left for gilded boasts.",
+        "zh": "在橋頭唱過挽歌，如今也寫不出虛浮豔句了。"
+      },
+      {
+        "speaker": "tang_hui_neng",
+        "en": "Drink while the tea-foam still smells of ginger — the curfew drum waits for no poem.",
+        "zh": "趁茶面薑香未散快飲——暮鼓可不等詩成。"
+      }
+    ],
+    "if_player_steps_in": "Suggest a closing image for Bai Yu’s poem (a bridge in autumn mist, a West Market drum, or a single pagoda lamp); Bai Yu inks your line into his fair copy.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Terms/chuanqi.html"
   }
 ]

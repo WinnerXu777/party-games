@@ -192,3 +192,94 @@
 - **Reward:** A carved ox-bone flute (`骨笛`) tuned to five clear notes.
 - **What changes in the city afterwards:** The gentle sound of a bone flute joins the skin drums at `the trees by the shrine` on feast days, and Wang Yu's workshop displays finely incised bone flutes alongside hairpins.
 - **Thread to another city or story:** The five-note bone flute melody survives as an ancient folk air played on bamboo flutes at `chunqiu`'s river-washing rite (`祓禊`) and `han` Luoyang's academy garden.
+
+---
+
+## Tang, Chang'an (`tang`, 750 CE)
+
+### tang-01: The Whitewashed Wall Poem (白牆殘句)
+- **Kind:** Poetic / Touching *(adapted and deepened from `docs/time-story/side-stories.md` 6.1 — heart: friendship, memory, and compassion for conscripts; no forgery, theft, or hidden debt)*
+- **Source / Origin:** Grounded in Li Bai's Chang'an years (742–744) and Du Fu's *Song of the Wagons* (`兵車行`, written in Chang'an c. 750–751 about western frontier conscription past Xianyang Bridge) (**read**, [Met Museum](https://www.metmuseum.org/essays/tang-dynasty-618-906); [Chinese Poems / Du Fu](http://www.chinese-poems.com/d16.html)).
+- **Who asks:** Cui Yong (`tang_cui_yong`, 崔邕) at `the wine house, upstairs`.
+- **How the player comes across it naturally:** Climbing into `the wine house, upstairs` after the noon drum, you find Cui Yong physically blocking a lime-bucket plasterer while Kang Laosan (`tang_kang_laosan`) yells that the damp plaster patch behind a timber post has to be redone before the Market Office inspector arrives.
+- **Step by step:**
+  1. Stall the plasterer gently by fetching two fresh sesame cakes and a bowl of hot ginger tea from Du Daniang (`tang_du_niang`) at `the fruit and cake shop`, who mentions a new conscript wagon train is assembling outside `the town gate`.
+  2. Hold damp mulberry paper steady against the flaking upstairs wall while Cui Yong finishes transcribing the fading five-character verse left six years ago by the Banished Immortal ("Old Li").
+  3. Carry Du Daniang's warm cake-and-ginger parcel down to `the town gate`, where a gaunt, coughing poet in a worn hemp robe watches mothers weeping beside the dust-choked wagons (an unnamed, living 750 glimpse of Du Fu).
+  4. Show him Cui Yong's fresh transcription of the wall poem.
+- **Choice & outcomes:**
+  - **Outcome A (Leave the wall poem as a humorous tavern IOU and share Du Daniang's warm cakes at the gate):** You give the gaunt poet a fair copy of Old Li's drinking-tab rhyme and help Du Daniang hand out hot flatbreads to departing youths. The poet smiles quietly at an old friend's reckless hand and trades you a clean copper coin plus two freshly drafted lines about the Xianyang road dust.
+  - **Outcome B (Persuade Kang Laosan to frame the plaster patch instead of whitewashing it):** By offering to buy three jars of Gaochang wine for the plasterer's guild, you convince Kang Laosan to leave a recessed cedar frame around the original ink. Upstairs drinkers begin tipping extra coppers just to sit beneath the poem, though Kang grumbles about poets lingering past the 17:30 gong.
+- **Twist:** The treasured wall-poem Cui Yong risked his afternoon to save is not a grand imperial ode at all — it is a cheeky five-character tavern IOU promising to settle three jars of green wine "when the moon rises over the Yangtze." Yet the sober poet watching the conscripts treasures the carefree handwriting all the more because Chang'an's sky is already darkening with dust.
+- **Reward:** A mulberry-paper rubbing of the wall-poem IOU and warm welcome from Du Daniang (`the fruit and cake shop`) and Cui Yong (`the great hall`).
+- **What changes in the city afterwards:** Either Kang Laosan keeps the framed poem above the upstairs mats (Outcome B) or Cui Yong pastes a clean copy inside `the pavilion by the pond` (Outcome A); Du Daniang starts keeping a daily basket of extra sesame cakes by her oven for poor travellers.
+- **Thread to another city or story:** In `song` (1100 Bianjing), Li Sheng (`song_li_sheng`) at `the book printer` prints a cheap pocket collection of Tang tavern verses that includes this exact drinking-tab rhyme.
+
+### tang-02: The Ant-Hill Governor (南柯醉客)
+- **Kind:** Funny / Redemption *(adapted and deepened from `docs/time-story/side-stories.md` 6.2 — street seed of a later chuanqi tale)*
+- **Source / Origin:** Grounded in the oral street-joke seed behind Li Gongzuo's *The Governor of Nanke* (`南柯太守傳`, written c. 794 — **`[LATER THAN CITY]`**, never mentioned as a book in 750) (**read**, [ChinaKnowledge.de](http://www.chinaknowledge.de/Literature/Terms/chuanqi.html)).
+- **Who asks:** Kang Laosan (`tang_kang_laosan`, 康老三) at `the wine house`, backed by Brother Huiyuan (`tang_hui_neng`, 慧遠) at `the temple garden`.
+- **How the player comes across it naturally:** Kang Laosan storms out of `the wine house` waving a chalk tally-board covered in two weeks of unpaid wine marks for boastful porter Li Chong (`tang_li_chong`), who is snoring noisily under `the peach trees by the pond` while red ants march across his boots.
+- **Step by step:**
+  1. Speak with Brother Huiyuan at `the temple garden`, who refuses to let Kang start a fistfight on monastery ground and suggests curing Li Chong's bragging with laughter instead.
+  2. Hear Li Chong mutter in his sleep about refusing to whip frostbitten pack-horses across an icy western pass — revealing a kinder heart beneath his drunken swagger.
+  3. Collect a tiny clay magistrate's seal-toy from Wang Guinian (`tang_wang_guinian`) at `the three-colour pottery shop` and a spoon of sweet apricot syrup from Du Daniang (`tang_du_niang`), then decide how to wake Li Chong.
+- **Choice & outcomes:**
+  - **Outcome A (Stage Brother Huiyuan's playful "Ant-Hill Prefecture" ceremony):** You ring a tiny temple chime and proclaim Li Chong "Governor of the Peach-Tree Ants," asking His Honour to remit his earthly tribute. Caught mid-blush in front of giggling novices, Li Chong laughs at himself, pulls the three silver coins stitched into his boot-lining to clear Kang's tally in full, and volunteers to sweep `the gallery of the temple` every ten-day rest.
+  - **Outcome B (Wake him privately without mocking him):** You skip the honey prank, sit beside Li Chong with a bowl of clear ginger tea, and tell him you heard his sleep-words about the horses. Moved that someone in Chang'an knows the truth of his dismissal, he hands over his boot-silver to Kang quietly and asks Wang Guinian to hire him as a steady clay-cart hauler.
+- **Twist:** Li Chong was never a corrupt governor or a deadbeat — he was stripped of his cavalry bronze belt-plaque for disobeying a cruel quartermaster who ordered starving pack-horses whipped over a frozen Hexi pass, and kept his last three silver coins stitched in his boot solely to pay for a proper burial if he died far from home.
+- **Reward:** A three-colour glazed wine cup (`唐三彩杯`) from Kang Laosan and free dry lodging at `a house that takes in travellers`.
+- **What changes in the city afterwards:** Li Chong stops drinking on chalk credit; he either sweeps `the gallery of the temple` peacefully (Outcome A) or hauls clay neatly for `a potter’s house` (Outcome B), while a smiling scholar at `the pavilion by the pond` nicknames him "Governor of the Ant-Hill."
+- **Thread to another city or story:** Forty-four years later, that street joke grows into *The Governor of Nanke*, and by `song` (1100 Bianjing), Wu Xiaoyi's troupe at `the Lotus playhouse` stages a comic puppet show of the drunken ant-hill governor.
+
+### tang-03: The Dirge-Singer's Silver (挽歌追銀)
+- **Kind:** Investigation / Street Solidarity *(adapted and deepened from `docs/time-story/side-stories.md` 6.3 — seed of *The Tale of Li Wa*)*
+- **Source / Origin:** Grounded in Tang *jinshi* examinees' urban trials and the Chang'an funeral-dirge singing tradition later dramatized in Bai Xingjian's *The Tale of Li Wa* (`李娃傳`, c. 795 — **`[LATER THAN CITY]`**, never mentioned as a book in 750) (**read**, [Harvard Journal of Asiatic Studies](https://muse.jhu.edu/article/432002/summary); [ChinaKnowledge.de](http://www.chinaknowledge.de/Literature/Terms/chuanqi.html)).
+- **Who asks:** An Daniang (`tang_an_daniang`, 安大娘) at `the lamp tree of the West Market`.
+- **How the player comes across it naturally:** Crossing `the three-arched bridge` in the morning, you hear a surprisingly educated voice singing a mournful Tang funeral dirge from under a hemp hood; An Daniang spots pine-soot ink stains on the singer's fingers and pulls you aside to help young Henan candidate Bai Yu (`tang_bai_yu`) recover his village's stolen travel silver.
+- **Step by step:**
+  1. Speak with Bai Yu at `the three-arched bridge`: his stitched pouch of village silver vanished overnight from beneath his pillow at `a house that takes in travellers`, leaving him too ashamed to go home and too poor to buy paper for his *xingjuan* scrolls.
+  2. Visit Lu Mei (`tang_lu_mei`) at `a house that takes in travellers`, who quietly confirms her greedy father locked an unfamiliar Henan pouch inside his back strongbox and has been waiting for the noon drum to swap the silver for silk bolts.
+  3. During the chaotic 300-beat noon opening at `the West Market`, work with An Daniang at `the silk shop` to plant a notched Bukharan silver coin in her father's purse and catch him fencing the stolen silver right in front of the Market Office clerk — OR use Lu Mei's wax-copied key while he is haggling.
+- **Choice & outcomes:**
+  - **Outcome A (Use Lu Mei's wax key and recover the pouch silently):** You slip the untouched silver pouch back to Bai Yu without triggering a criminal arrest that would destroy Lu Mei's own roof; Bai Yu moves immediately to an honest ward lodging and leaves Lu Mei a silk-bound calligraphy primer as thanks.
+  - **Outcome B (Expose the lodge-keeper publicly at `the silk shop`):** With An Daniang and Cui Yong (`tang_cui_yong`) as witnesses, the Market Office clerk fines the lodge-keeper double and strips his licence. Lu Mei moves in with Auntie Yang Zhen (`tang_yang_zhen`) to learn silk-weaving and start an honest life free of her father's shadow.
+- **Twist:** The person who cracks the case is not a clever detective or a noble patron — it is the thief's own twenty-two-year-old daughter Lu Mei, who has watched lonely provincial students get fleeced for three years and made a wax key-copy weeks before Bai Yu ever arrived.
+- **Reward:** A Sogdian embroidered silk belt-pouch from An Daniang and Cui Yong's endorsement letter for `the great hall`.
+- **What changes in the city afterwards:** Bai Yu sheds his funeral-dirge hood, finishes his *xingjuan* scrolls at `the pavilion by the pond`, and stops singing at `the three-arched bridge`; Lu Mei either gains her father's uneasy restraint (Outcome A) or sits visibly weaving beside Yang Zhen at `a weaver’s home` (Outcome B).
+- **Thread to another city or story:** The Bukharan grapevine-stamped silver coin An Daniang uses as bait shares its Western Regions motif with the Tang bronze mirror (`瑞獸葡萄鏡`) waiting in `late` (1910).
+
+### tang-04: The Cobalt Camel in the Kiln (窯火藍駝)
+- **Kind:** Craft / Family / Risk *(original — heart: craft mastery, aging hands, and a sister's unspoken blessing; no forgery, theft, or hidden debt)*
+- **Source / Origin:** Grounded in authentic 8th-century Tang *sancai* (`唐三彩`) lead-glazed burial figurines (`mingqi`, including moulded camels and horses) and the emergence of north-China cobalt-blue glazes in Tang ceramics (**read**, [Metropolitan Museum of Art](https://www.metmuseum.org/art/collection/search/73219); [UW Silk Road / British Museum](https://depts.washington.edu/silkroad/museums/bm/bmtang.html)).
+- **Who asks:** Wang Qing (`tang_wang_qing`, 王卿) at `a potter’s house`.
+- **How the player comes across it naturally:** In the yard of `a potter’s house`, master potter Wang Guinian (`tang_wang_guinian`) curses a streak of runny cobalt glaze on a test shard because a noble estate just moved its funeral up by two days — while his daughter Wang Qing nervously hides a damp hemp rag covering an extra unfired miniature clay camel behind the brick stack.
+- **Step by step:**
+  1. Speak with Wang Qing once her father steps out to `the three-colour pottery shop`: she moulded a palm-sized camel carrying a hollow belly for a tiny blessing scroll for her conscripted elder brother on the western frontier, and the Hexi Sogdian caravan leaves tomorrow morning.
+  2. Help Wang Guinian grind a fresh, finer scoop of north-China cobalt mineral and fetch dry applewood fuel from `the quay` so the lead glaze fires clear without streaking the noble family's burial horse.
+  3. Watch the kiln spy-hole through the afternoon heat and decide where to place Wang Qing's tiny camel inside the firing chamber before the firebox is bricked shut.
+- **Choice & outcomes:**
+  - **Outcome A (Confess to Wang Guinian and share the safest middle shelf):** You encourage Qing to show her father the camel honestly. Seeing his son's childhood clay-camel shape, the old potter's eyes mist over; he rearranges his own kiln stilts to give the little camel the safest shelf beside the burial horse, and both fire a luminous deep midnight blue.
+  - **Outcome B (Tuck the camel quietly onto the hot upper flue shelf yourself):** To spare the anxious father worry, you balance the miniature camel on a spare clay wedge near the upper flue. The noble horse comes out spotless, while the little camel emerges with one dramatic melted cobalt tear down its flank — which Qing kisses anyway, calling it "a desert raindrop for my brother," and slips into the caravan leader's saddlebag at dawn.
+- **Twist:** Wang Guinian is not angry about extra work — his hands have begun shaking from forty years of lead-glaze fumes, and he feared Qing was sneaking side-commissions because she thought her aging father could no longer feed the household. Learning she made the camel for her brother heals the unspoken distance between them.
+- **Reward:** A miniature cobalt-blue Tang glazed camel charm (`藍彩小陶駝`) and a potter's firing-eye insight when inspecting ceramics across eras.
+- **What changes in the city afterwards:** Wang Guinian openly lets Wang Qing sign her own brush-mark beside his on pieces at `the three-colour pottery shop`; at `the West Market`, Sogdian camel-drivers pause to ask after the potter's boy on the western road.
+- **Thread to another city or story:** The cobalt glaze craft introduced in 8th-century Tang kilns anticipates the prized blue-and-white cobalt porcelain traded at `the porcelain shop` in `ming` (1430 Nanjing).
+
+### tang-05: Three Nights Without the Drum (三夜放燈)
+- **Kind:** Romantic / Riddle / Race Against Dawn *(original — heart: shy late-life courtship, deafness, and Chang'an's unique 3-night Lantern curfew lift; no forgery, theft, or hidden debt)*
+- **Source / Origin:** Grounded in Chang'an's Upper Yuan (`上元`) Lantern Festival on the 14th, 15th, and 16th of the first lunar month — the only holiday when the Tang court lifted the strict nightly ward curfew across the entire city and citizens vied to raise towering silk-and-oil lantern trees (`燈樹` / `燈輪`) (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)).
+- **Who asks:** Pei Tao (`tang_pei_tao`, 裴濤) at `the lamp tree of the West Market`.
+- **How the player comes across it naturally:** On the third and final curfew-free night of Upper Yuan, sixty-six-year-old deaf lantern-maker Pei Tao taps his wooden rule anxiously beside a glowing twin-willow silk lantern on `the lamp tree of the West Market`: someone just tucked a fresh seven-character riddle reply beneath the lowest bough — the seventh year in a row in the same graceful hand — and vanished into the roaring crowd he cannot hear.
+- **Step by step:**
+  1. Read the freshly inked couplet with Cui Yong (`tang_cui_yong`) and notice two clues: the paper smells faintly of raw white silk sizing, and the ink stroke matches the neat hem-labels inside `the silk shop`.
+  2. Ask Du Daniang (`tang_du_niang`) and Wang Qing (`tang_wang_qing`) in the lantern crowd: they spotted widowed weaver Yang Zhen (`tang_yang_zhen`) wearing a pale celadon shawl walking shyly toward `the lotus pond` to escape gossiping neighbours.
+  3. Find Yang Zhen hesitating at `the lotus pond` — terrified that if she steps up to Master Pei in public, her ward neighbours will mock a forty-eight-year-old widow for keeping a Lantern-night tryst before the dawn curfew drum locks the wards again for another whole year.
+  4. Bridge the gap between a deaf craftsman who cannot hear a shy whisper and a quiet widow afraid of crowd eyes, before the third night ends.
+- **Choice & outcomes:**
+  - **Outcome A (Bring Pei Tao directly to `the pavilion by the pond` carrying the twin-willow lantern):** Away from the noisy market crowd, you guide Pei Tao to the quiet water pavilion and light the willow lantern between them so he can clearly read Yang Zhen's smile and written couplet. They share hot almond cakes from Du Daniang's basket as the water mirrors the lamps, agreeing openly to trade silk gauze and lantern frames every ten-day rest.
+  - **Outcome B (Hang Yang Zhen's final riddle on the highest accessible bough of `the lamp tree of the West Market`):** If Yang Zhen insists on keeping her privacy from ward gossips, you hoist her lantern-answer beside Pei Tao's willow lamp; he recognizes her brush immediately, paints a tiny lotus-pavilion invitation on the back of his best silk lantern, and leaves it at `a weaver’s home` at dawn so their courtship begins gently out of sight.
+- **Twist:** Yang Zhen had already been buying and selling silk gauze face to face with Pei Tao for three years — she never realized the courtly, playful poet behind the twin-willow riddles was the quiet, deaf old craftsman whose gentle hands always checked her weave with such respect!
+- **Reward:** A hand-built Tang oiled-silk twin-willow lantern (`雙柳油紗燈`) and a riddle-solving grace note shared with scholars and weavers.
+- **What changes in the city afterwards:** On rest days (`旬休`), Pei Tao and Yang Zhen are seen drinking boiled ginger tea together at `the fruit and cake shop` or strolling beside `the lotus pond`, and every lantern on `the lamp tree of the West Market` carries a small willow leaf beside a silk thread.
+- **Thread to another city or story:** The Upper Yuan curfew-free lantern tradition blossoms into Yongle's ten-day Lantern holiday and bridge-walking (`走百病`) in `ming` (1430 Nanjing).

@@ -51,3 +51,19 @@ This map shows how named townspeople, rivalries, debts, and side stories connect
 | Wang Hao (`shang_wang_hao`) | Potter (`a potter’s house`) | Kinswoman of `shang_wang_yu` | Supplies washed Huan clay to rescue `shang_bi_geng`'s sabotaged cauldron mould | `shang-02`, `shang-04` |
 | Que Bin (`shang_que_bin`) | Young farmer (`a home`) | Grandson of `shang_que_ren` | Guards the dappled calves; found an antique Erligang jade bead by the river | `shang-02` |
 | Fu Shang (`shang_fu_shang`) | Jade carver (`a jade carver’s house`) | Carves nephrite for `shang_fu_jing`; friend of `shang_bi_ji` | Secretly carves a pale green jade cicada to complete the Qiang boy's ransom | `shang-05` |
+
+---
+
+## Tang, Chang'an (`tang`, 750 CE)
+
+| Person / Story | Connected To | Relationship / Thread |
+|---|---|---|
+| `tang_cui_yong` (Cui Yong) | `tang_kang_laosan`, `tang_du_niang`, `tang_bai_yu`, `tang_hui_neng`, `tang-01`, `tang-03`, `tang-05` | Saves Li Bai's tavern wall-verse before whitewash (`tang-01`), reads Bai Yu's *xingjuan* scrolls, helps decode the silk-sizing clue on Yang Zhen's lantern riddle (`tang-05`). |
+| `tang_kang_laosan` (Kang Laosan) | `tang_cui_yong`, `tang_an_daniang`, `tang_li_chong`, `tang_hui_neng`, `tang-01`, `tang-02` | Samarkand-descended wine-keeper; hosts An Daniang's *huxuan* dances, keeps the old wall-poem (`tang-01`), and resolves Li Chong's wine tally with Brother Huiyuan (`tang-02`). |
+| `tang_an_daniang` (An Daniang) | `tang_kang_laosan`, `tang_bai_yu`, `tang_lu_mei`, `tang_wang_qing`, `tang-03` | Bukharan whirling dancer; spots Bai Yu's ink-stained fingers at the bridge and partners with Lu Mei to recover his village silver (`tang-03`); models sleeves for Wang Qing's clay figures. |
+| `tang_wang_guinian` & `tang_wang_qing` | `tang_pei_tao`, `tang_du_niang`, `tang_yang_zhen`, `tang_hui_neng`, `tang-04` | Father-daughter *sancai* potters whose elder son marched west; fire the cobalt-blue burial horse and miniature frontier camel together (`tang-04`). |
+| `tang_li_chong` (Li Chong) | `tang_kang_laosan`, `tang_hui_neng`, `tang_bai_yu`, `tang_lu_mei`, `tang-02` | Cashiered western-road cavalry officer hiding three silver coins in his boot; humbled and redeemed in the peach-tree ant-hill prank (`tang-02`); steadies Bai Yu on rainy days. |
+| `tang_bai_yu` & `tang_lu_mei` | `tang_an_daniang`, `tang_cui_yong`, `tang_li_chong`, `tang_yang_zhen`, `tang-03` | Robbed Henan exam candidate singing funeral dirges and the crooked lodge-keeper's honest daughter who copies the strongbox key to save him (`tang-03`). |
+| `tang_pei_tao` & `tang_yang_zhen` | `tang_cui_yong`, `tang_du_niang`, `tang_wang_guinian`, `tang_wang_qing`, `tang-05` | Sixty-six-year-old deaf lantern-maker and forty-eight-year-old widowed silk-gauze weaver united after seven years of anonymous Upper Yuan lantern riddles (`tang-05`). |
+| `tang_du_niang` (Du Daniang) | `tang_cui_yong`, `tang_wang_qing`, `tang_yang_zhen`, `tang_pei_tao`, `tang-01`, `tang-04` | Sesame-cake and boiled-tea shopkeeper whose brother is on the frontier; hands warm flatbreads to departing conscripts (`tang-01`) and dried ginger for Qing's caravan parcel (`tang-04`). |
+| `tang_hui_neng` (Brother Huiyuan) | `tang_kang_laosan`, `tang_li_chong`, `tang_cui_yong`, `tang_wang_guinian`, `tang_pei_tao`, `tang-02` | Great Goose Pagoda monk who invents the gentle ant-hill cure for Li Chong's bragging (`tang-02`) and shelters neighbours in the gallery. |

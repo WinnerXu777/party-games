@@ -8,3 +8,25 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 | `song` | **Xiangguo Temple Fair Cloister** (相國寺萬姓交易廊) | Long roofed wooden gallery lining the temple courtyard for the five-times-a-month capital fair. | `song-01` (The White-Foam Wager), `song-04` (The Ox Without a Tongue) | ~30 × 8 m covered gallery | Tea-bowl merchants, book peddlers, and silk dealers set up weatherproof booths; Zhao An holds public restitution in Outcome B of `song-04`. | Yes — Great Xiangguo Temple held the massive *wanxing jiaoyi* fair five times monthly in Northern Song Kaifeng. | `read` — [Economy of the Song dynasty](https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty) |
 | `shang` | **Oracle-Bone Burial Pit** (甲骨窖穴) | Deep stepped earthen cache behind the shrine where spent, inscribed turtle plastrons and ox scapulae are ritually interred. | `shang-01` (The Uncracked Plastron of Que) | ~6 × 6 m pit under thatch | Zi Zheng archives cracked ten-day omens and compares past Que tribute notations against swapped river shells. | Yes — Pit YH127 at Xiaotun (Yinxu) held over 17,000 inscribed oracle bones. | `read` — [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone) |
 | `shang` | **Captive Stockade Yard** (俘虜拘棚) | Timber-fenced earthen pen beside the chariot ground holding western border captives awaiting lineage assignment or sacrifice. | `shang-05` (The Feather Dancer's Debt of Bone) | ~12 × 10 m yard | The Qiang flute-carver plays his five-note rain melody through the fence while Bi Ji negotiates his ransom. | Yes — oracle bones and Yinxu excavations document large numbers of Qiang captives held at the capital. | `read` — [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao) |
+
+---
+
+## Tang, Chang'an (`tang`, 750 CE)
+
+### 1. The West Market Office (`西市署`)
+- **City:** `tang` (Chang'an, 750 CE)
+- **What it is:** The walled central administrative block of the West Market housing official balance-beams, silk-grade stamps, merchant dispute clerks, and the raised wooden drum-and-gong pavilion that beats 300 drum strokes at noon (`擊鼓開市`) and 300 gong strokes before dusk (`擊鉦散市`).
+- **Which story needs it:** `tang-03` (*The Dirge-Singer's Silver*, public exposure branch) and `tang_moment_01` / `tang_moment_09`.
+- **Rough size:** One walled square courtyard (~18 m × 18 m) with a two-story timber drum-tower at the south wall and a covered open hall for weighing coin strings and stamping silk bolts.
+- **What happens there:** Market clerks arbitrate fraud claims, fine dishonest brokers, inspect Sogdian and Chinese weights, and sound the noon opening drum and closing gong.
+- **Did it really exist?** Yes — Tang Chang'an's West Market was divided into nine blocks with the central block reserved for the Market Office (`市署`) monitoring trade and sounding the opening drum and closing gong.
+- **Source:** **read** ([Chang'an](https://en.wikipedia.org/wiki/Chang%27an)).
+
+### 2. The Kiln Yard Behind the Potter's House (`三彩窯院`)
+- **City:** `tang` (Chang'an, 750 CE)
+- **What it is:** A brick-domed wood-fired pottery kiln with clay drying shelves, stone pigment-grinding mortars, and stacked saggers just behind `a potter’s house`.
+- **Which story needs it:** `tang-04` (*The Cobalt Camel in the Kiln*) and `tang_moment_06`.
+- **Rough size:** Compact open-roofed workshop yard (~10 m × 12 m) with one brick updraft kiln, a fuel shed of split applewood, and an awning over clay-moulding benches.
+- **What happens there:** Potters wedge white clay, press burial horses and camels into two-piece moulds, grind cobalt and lead glazes, and tend the kiln spy-hole through an afternoon firing.
+- **Did it really exist?** Yes — High Tang Chang'an and Gongxian kilns mass-produced moulded *sancai* burial figurines (`mingqi`) and 8th-century cobalt-glazed wares.
+- **Source:** **read** ([UW Silk Road / British Museum](https://depts.washington.edu/silkroad/museums/bm/bmtang.html); [Met Museum](https://www.metmuseum.org/art/collection/search/73219)).

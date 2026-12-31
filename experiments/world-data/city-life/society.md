@@ -103,3 +103,49 @@ Nobles occupy raised rammed-earth halls with timber pillars and ancestral shrine
 3. **No tea, paper, inksticks, or board games (`never: ['board_game']` in `eras.js`)** (**usual**).
 4. **No chairs or tall tables** — everyone kneels or sits on woven mats on the floor (**usual**).
 5. **No Confucian or Buddhist terms, temples, or surnames in the later Han style** — people belong to lineages (`子`, `婦`, `雀`, `畢`) and revere `帝` and ancestors (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)).
+
+---
+
+## Tang, Chang'an (`tang`, 750 CE — Tianbao Year 9, 天寶九載)
+
+### What People Worry About and Hope For
+Chang'an in 750 CE — the ninth year of Emperor Xuanzong's Tianbao reign (`天寶九載`) — looks at noon like the richest city on earth, yet beneath the silk banners ordinary families carry two quiet fears. First is the endless western frontier levy: wagons creak past the gates carrying young men toward Qinghai and the Tibetan marches, inspiring Du Fu's bitter ballad *Song of the Wagons* (`兵車行`, c. 750–751; **read**, [Chinese Poems / Du Fu](http://www.chinese-poems.com/d16.html)) about fathers and mothers pulling at coats in the road dust. Second is the steep climb of the civil examinations: after Chief Minister Li Linfu failed every single candidate in the special 747 examination (**usual**), provincial scholars still crowd Chang'an lodges spending village silver on *xingjuan* (`行卷`, "circulating scrolls") to catch an examiner's eye (**read**, [ChinaKnowledge.de](http://www.chinaknowledge.de/Literature/Terms/chuanqi.html); [Harvard Journal of Asiatic Studies](https://muse.jhu.edu/article/432002/summary)). People hope for a quiet winter without another conscription notice, a generous caravan trade in the West Market, and a dry spring harvest along the Wei valley. Nobody in 750 knows that in five years An Lushan's rebellion will shatter this golden world.
+
+### What People Eat and Drink
+Most families eat two main meals — morning around 8:00–9:30 and afternoon around 15:30–17:00 — built around wheat noodles (*tangbing*, `湯餅`), clay-oven sesame flatbreads (*hubing*, `胡餅`, a Central Asian staple baked right in the market lanes), millet porridge, soybeans, mutton broth, dried apricots, and pickled turnips (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)). Tea is **boiled from pounded compressed tea cakes (`煎茶`)** in a cauldron with a pinch of salt, ginger, or citrus peel — never whisked like later Song powder or steeped as Ming loose leaf (**usual**). In West Market wine houses, Sogdian keepers pour green grape wine from Gaochang and sweet millet ale alongside roast lamb.
+
+### What People Fear and Believe
+Chang'an is one of the most religiously open cities in medieval history: Buddhist monasteries crowned by the Great Goose Pagoda, Daoist abbeys (favoured by the Li imperial clan), Zoroastrian fire temples around the West Market, Nestorian churches, and an early Muslim mosque all share the walled grid (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an); [Metropolitan Museum of Art](https://www.metmuseum.org/essays/tang-dynasty-618-906)). Ordinary citizens burn incense for kin on the frontier, observe the three fireless days of Cold Food (`寒食`), set out melons and nine-eyed needles for the Weaver star on Double Seventh (`七夕`), and leave rice-bowls for hungry ghosts at *Yulanpen* (`盂蘭盆`) (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)). They also fear imperial confiscations, corrupt ward bailiffs, and being caught outside after the evening curfew drum.
+
+### Who Has Power
+Power radiates from the northern Palace City and Imperial City down through the Grand Council (dominated by Chief Minister Li Linfu and court favourites around Emperor Xuanzong and Yang Guifei) into Jingzhao Prefecture and the walled ward system (**read**, [Met Museum](https://www.metmuseum.org/essays/tang-dynasty-618-906); [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)). Every residential ward (*fang*, `坊`) is enclosed by rammed-earth walls whose gates bolt shut at curfew (`19:30–4:30`); patrolling Imperial Insignia Guards (*Jinwu*, `金吾衛`) arrest unauthorized night-walkers. Inside the two giant markets, the Market Office (`市署`) fixes official weights, grades silk quality, and rules trading hours by drum and gong.
+
+### How Families Live
+Households live behind plastered courtyard walls inside numbered wards, sitting on woven reed mats, low wooden couches (`榻`), or folding stools (`胡床`) rather than tall chairs (**usual**). Women in High Tang Chang'an enjoy wider public freedom than in many later dynasties — riding horses, strolling in new clothes at the third-month Lustration (`上巳`), working looms, or dancing on wine-house carpets — while still answering to household registers and clan marriage rules. Artisans and merchants pay taxes in both copper *Kaiyuan Tongbao* (`開元通寶`) coins and standardized bolts of silk (`絹`) (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)).
+
+### What a Stranger Must Not Do
+1. **Never linger on the wide avenues after the 19:30 curfew drum** — except during the three curfew-free nights of Upper Yuan Lantern Festival (`上元`, 14th–16th of the 1st moon), street-walking after dusk lands you in the guardhouse (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)).
+2. **Never arrive in a travellers' lodge without your travel pass (`過所`)** — lodge-keepers must report every stranger's papers to the ward headman (**usual**).
+3. **Never try to trade inside the West Market before the 300 noon drum beats or after the 300 closing gong strokes** (`12:00–17:30`) (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)).
+4. **Never mock Sogdian or western traders' dress or accents in the West Market** — foreign merchants are protected taxpayers and the lifeblood of Chang'an's silk and spice markets (**read**, [Met Museum](https://www.metmuseum.org/essays/tang-dynasty-618-906)).
+5. **Never speak the emperor's or chief minister's name carelessly when discussing frontier drafts** — even Du Fu hides Xuanzong behind "the Martial Emperor of Han" in *Song of the Wagons* (**read**, [Chinese Poems / Du Fu](http://www.chinese-poems.com/d16.html)).
+
+### What Is on Everyone's Lips in 750 CE
+- Fresh conscript levies marching west past Xianyang Bridge toward Qinghai and Nanzhao, and a stark new poem circulating in taverns about mothers weeping in the wagon dust (**read**, [Chinese Poems / Du Fu](http://www.chinese-poems.com/d16.html)).
+- Which provincial candidates will get their *xingjuan* scrolls read before spring examinations, and whether Li Bai ("the Banished Immortal," gone from court since ~744) will ever return to Chang'an (**read**, [Met Museum](https://www.metmuseum.org/essays/tang-dynasty-618-906)).
+- The fruit trees planted along Chang'an's great avenues in 740 finally coming into heavy blossom and shade (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)).
+- Rare cobalt-blue lead glaze appearing on *sancai* burial horses and jars in West Market pottery stalls (**read**, [Met Museum](https://www.metmuseum.org/art/collection/search/73219)).
+
+### Five Things That Exist Only in This Era
+1. **Noon-to-dusk walled markets ruled by 300 drum beats (`擊鼓開市`) and 300 gong strokes (`擊鉦散市`)** inside a strict walled-ward curfew grid (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)).
+2. **Three curfew-free nights of Upper Yuan (`上元`) Lantern Festival** — the single time each year commoners may walk the grand avenues all night under giant lantern trees (**read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)).
+3. **Sogdian wine houses with *huxuan* (`胡旋`) dancers whirling on small round carpets** inside the West Market beside Bactrian camel trains (**usual**; Sogdian presence **read**, [Chang'an](https://en.wikipedia.org/wiki/Chang%27an)).
+4. **Tang *sancai* (`唐三彩`) three-colour lead-glazed earthenware figurines** (camels, horses, guardians, and rare 8th-century cobalt-blue glazes) fired for grand burials (**read**, [UW Silk Road / British Museum](https://depts.washington.edu/silkroad/museums/bm/bmtang.html); [Met Museum](https://www.metmuseum.org/art/collection/search/73219)).
+5. **Exam candidates presenting hand-copied *xingjuan* (`行卷`) verse scrolls to patrons** ahead of the Ministry examinations (**read**, [ChinaKnowledge.de](http://www.chinaknowledge.de/Literature/Terms/chuanqi.html)).
+
+### Five Mistakes to Avoid
+1. **No An Lushan Rebellion references:** 750 CE is five years *before* 755; nobody knows Chang'an will fall.
+2. **No "flying cash" (`飛錢`) bills or printed books in ordinary stalls:** *feiqian* begins in the early 800s (**usual**), and books/scrolls in 750 are hand-copied on paper rolls.
+3. **No chairs in ordinary homes and no Song whisked tea or Ming teapots:** people sit on floor mats/couches and drink salted, gingered boiled brick-tea (`煎茶`).
+4. **No all-night markets or free nighttime wandering:** outside the three Lantern nights (and special imperial carnivals), the `19:30–4:30` ward curfew is iron law.
+5. **No treating later *chuanqi* tales as already written:** *The Governor of Nanke* (~794) and *The Tale of Li Wa* (~795) belong to the generation *after* 750; use the living street seeds behind them, never the finished texts.

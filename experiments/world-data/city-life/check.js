@@ -3,6 +3,7 @@
 // Run from repo root: node experiments/world-data/city-life/check.js [--strict-all]
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -88,7 +89,16 @@ if (fs.existsSync(localOccPath)) {
   for (const o of arr) NEW_OCCUPATIONS[o.id] = o.eras || ALL_ERAS;
 }
 
+function tryGitShow(refPath) {
+  try {
+    return execFileSync('git', ['show', refPath], { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    return null;
+  }
+}
+
 // Extract existing places (with approximate kinds) directly from experiments/daily-life/cities/<era>/
+// Prefers places.json (local or newest origin/round-eleven-cities*), falling back to places.js / town-places.js.
 function loadCityPlaces(era) {
   const places = new Map(); // name -> Set(kinds)
   const add = (name, kind = 'other') => {
@@ -97,8 +107,14 @@ function loadCityPlaces(era) {
     places.get(name).add(kind);
   };
 
-  if (era === 'song') {
-    const raw = JSON.parse(fs.readFileSync(path.join(DAILY, 'cities/song/places.json'), 'utf8'));
+  const jsonRel = `experiments/daily-life/cities/${era}/places.json`;
+  const jsonLocal = path.join(REPO, jsonRel);
+  const jsonTxt = fs.existsSync(jsonLocal)
+    ? fs.readFileSync(jsonLocal, 'utf8')
+    : (tryGitShow(`origin/round-eleven-cities-bigger:${jsonRel}`) || tryGitShow(`origin/round-eleven-cities:${jsonRel}`));
+
+  if (jsonTxt) {
+    const raw = JSON.parse(jsonTxt);
     const list = Array.isArray(raw) ? raw : raw.places;
     for (const p of list) {
       add(p.name, p.kind);
@@ -107,10 +123,12 @@ function loadCityPlaces(era) {
     return places;
   }
 
-  const file = era === 'ming'
-    ? path.join(DAILY, 'cities/ming/town-places.js')
-    : path.join(DAILY, `cities/${era}/places.js`);
-  const txt = fs.readFileSync(file, 'utf8');
+  const jsRel = era === 'ming'
+    ? 'experiments/daily-life/cities/ming/town-places.js'
+    : `experiments/daily-life/cities/${era}/places.js`;
+  const txt = tryGitShow(`origin/round-eleven-cities-bigger:${jsRel}`)
+    || tryGitShow(`origin/round-eleven-cities:${jsRel}`)
+    || fs.readFileSync(path.join(REPO, jsRel), 'utf8');
 
   // 1) add('kind', 'name', ...)
   for (const m of txt.matchAll(/add\(\s*'([^']+)'\s*,\s*'([^']+)'/g)) add(m[2], m[1]);
