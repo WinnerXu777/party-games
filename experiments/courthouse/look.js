@@ -157,35 +157,34 @@ function dilateAlphaRGB(ctx, N, passes = 14) {
 
 // ---- Procedural Cypress Foliage Texture (for the ancient forecourt cypresses)
 const cypressTex = (() => {
-  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
-  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, N, N);
-  let q = 613;
+  const N = 512, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const ctx = cv.getContext('2d');
+  let q = 307;
   const r = () => (q = Math.imul(q ^ q >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0, ((q ^ q >>> 13) >>> 0) / 4294967296);
-  const drawSpray = (x, y, ang, len, w, depth) => {
-    const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
-    ctx.strokeStyle = `rgb(${28 + (r() * 14 | 0)},${44 + (r() * 16 | 0)},${26 + (r() * 10 | 0)})`;
-    ctx.lineWidth = w; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
-    for (let i = 1; i <= 7; i++) {
-      const f = i / 7, px = x + (ex - x) * f, py = y + (ey - y) * f;
-      for (const s of [-1, 1]) {
-        const na = ang + s * (0.45 + r() * 0.35), nl = len * (0.38 - f * 0.16);
-        ctx.strokeStyle = `rgb(${32 + (r() * 24 | 0)},${54 + (r() * 28 | 0)},${30 + (r() * 14 | 0)})`;
-        ctx.lineWidth = Math.max(2.2, w * 0.55);
-        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(na) * nl, py + Math.sin(na) * nl); ctx.stroke();
-      }
-    }
-    if (depth > 0) {
-      drawSpray(x + (ex - x) * 0.45, y + (ey - y) * 0.45, ang - 0.55, len * 0.65, w * 0.72, depth - 1);
-      drawSpray(x + (ex - x) * 0.55, y + (ey - y) * 0.55, ang + 0.55, len * 0.65, w * 0.72, depth - 1);
+
+  // A spray of Chinese cypress (柏): thin twigs that fork again and again, set with small scales, with air between them
+  const twig = (x, y, ang, len, depth, sun) => {
+    const n = Math.max(5, Math.round(len / (depth ? 13 : 4.2)));
+    let px = x, py = y, a = ang;
+    for (let i = 1; i <= n; i++) {
+      a += (r() - 0.5) * 0.11; const f = i / n, nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n;
+      const k = (0.55 + 0.6 * sun + 0.35 * f) * (0.75 + r() * 0.45); ctx.lineCap = 'round';
+      ctx.strokeStyle = depth > 1 ? '#3b2c1e' : `rgb(${Math.min(120, 34 * k + 20 * sun * f) | 0},${Math.min(140, 56 * k + 22 * sun * f) | 0},${Math.min(70, 30 * k) | 0})`; ctx.lineWidth = depth > 1 ? 3.2 * (1 - f * 0.6) : depth ? 3.4 - f : 4.0 - 1.9 * f;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke(); px = nx; py = ny;
+      if (depth) { const side = i % 2 ? 1 : -1, env = depth > 1 ? Math.sin(Math.min(1, f * 0.86 + 0.16) * Math.PI) ** 0.6 : 1 - 0.65 * f; twig(px, py, a + side * (0.52 + r() * 0.34), len * (depth > 1 ? 0.40 : 0.34) * env * (0.45 + r() * 0.75), depth - 1, Math.min(1, sun * 0.6 + f * 0.5)); }
     }
   };
-  drawSpray(128, 244, -Math.PI / 2, 180, 6.5, 2);
-  drawSpray(128, 220, -Math.PI / 2 - 0.45, 130, 5.0, 1);
-  drawSpray(128, 220, -Math.PI / 2 + 0.45, 130, 5.0, 1);
-  dilateAlphaRGB(ctx, N, 14);
+  twig(N * 0.5, N * 0.985, -Math.PI / 2, N * 0.93, 2, 0.35);
+  twig(N * 0.5, N * 0.80, -Math.PI / 2 - 0.62, N * 0.42, 2, 0.3); twig(N * 0.5, N * 0.72, -Math.PI / 2 + 0.6, N * 0.40, 2, 0.3);
+  dilateAlphaRGB(ctx, N, N, 5);
+
   const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide; t.needsUpdate = true;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false;
+  t.anisotropy = wide;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.needsUpdate = true;
   return t;
 })();
 

@@ -23,7 +23,7 @@ const rgb = c => new THREE.Color(c).toArray(), away = (a, b) => { let d = (a - b
 
 /** one person. walk: a round of points 25 cm apart; spot: a place to stand */
 class Person {
-  constructor(c, kind) { const r = dice(c.seed + 5); this.c = c; this.kind = kind; this.h = kind.h; this.size = 0.94 + r() * 0.09; this.S = this.size * this.h.size; this.rate = 0.93 + r() * 0.13; this.a = rgb(DYES[c.kind][Math.floor(r() * DYES[c.kind].length)]).map(x => x * (0.82 + r() * 0.36)); this.b = rgb(c.kind === 'lady' ? SKIRTS[Math.floor(r() * SKIRTS.length)] : LEGS[Math.floor(r() * LEGS.length)]); this.r = r; this.t = r() * 20; this.act = 'stand'; this.side = 0.22 + r() * 0.3;
+  constructor(c, kind) { const r = dice(c.seed + 5); this.c = c; this.kind = kind; this.h = kind.h; this.size = 0.94 + r() * 0.09; this.S = this.size * this.h.size; this.rate = 0.93 + r() * 0.13; this.a = rgb(DYES[c.kind][Math.floor(r() * DYES[c.kind].length)]).map(x => x * (0.82 + r() * 0.36)); this.b = rgb(c.kind === 'lady' ? SKIRTS[Math.floor(r() * SKIRTS.length)] : LEGS[Math.floor(r() * LEGS.length)]); this.r = r; this.t = r() * 20; this.r0 = (c.seed % 997) / 997; this.act = 'stand'; this.side = 0.22 + r() * 0.3;
     if (c.walk) { this.long = c.walk.length * 0.25; this.s = c.start * this.long; this.act = 'walk'; this.phase = r(); this.until = 12 + r() * 50; this.turn = this.head(); } else { const p = c.spot.p; Object.assign(this, { x: p[0], y: p[1], z: p[2], turn: Math.PI - c.spot.turn }); } }
   on(s) { const l = this.c.walk, n = l.length, f = ((s / 0.25) % n + n) % n, i = Math.floor(f), k = f - i, a = l[i], b = l[(i + 1) % n]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
   head() { const a = this.on(this.s - 0.35), b = this.on(this.s + 0.55); return Math.atan2(b[0] - a[0], a[1] - b[1]); }      // a person looks to -y when turn is 0
@@ -64,9 +64,11 @@ export function peopleOf({ cfg, look, plan, jobs, town, phone, still }) {
     }
     kinds = made; levels = L; walkers = people.map(c => new Person(c, kinds[c.kind])); for (const p of walkers) if (p.c.walk) p.put(town); for (const j of jobs()) if (j.group && j.floors) settle(j); facts.people = walkers.length;
   }
-  function move(time, camera, here) {
+  // how many of the walkers are out: at night most people are at home
+  const OUT = { day: 1, evening: 0.75, night: 0.3 };
+  function move(time, camera, here, mood = 'day') {
     beasts?.move(time, camera, here); if (!kinds) { if (beasts) shadows.draw(); return; } const dt = was === null ? 0 : Math.min(0.5, Math.max(0, time - was)); was = time; camera.updateMatrixWorld(); sight.setFromProjectionMatrix(look4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const me = { x: camera.position.x, y: -camera.position.z, z: camera.position.y - 1.6 }, inside = []; for (const [j, l] of rooms) { if (!jobs().includes(j)) { rooms.delete(j); continue; } if (j.group?.visible) inside.push(...l); }
-    const crowd = [...walkers, ...inside]; for (let left = dt; left > 1e-6; left -= 0.06) for (const p of crowd) p.step(Math.min(left, 0.06), town, walkers, me);
+    const out = OUT[mood] ?? 1, crowd = [...(out < 1 ? walkers.filter(p => p.r0 < out) : walkers), ...inside]; for (let left = dt; left > 1e-6; left -= 0.06) for (const p of crowd) p.step(Math.min(left, 0.06), town, walkers, me);
     for (const l of Object.values(levels)) for (const b of l) b.clear(); facts.near = facts.drawn = 0; const list = crowd.map(p => [Math.hypot(p.x - me.x, p.y - me.y, p.z - me.z), p]).sort((a, b) => a[0] - b[0]);
     for (const [d, p] of list) { if (d > FAR) break; if (d < 0.45) continue; const w = { ...p.now(), x: p.x, y: p.y, z: p.z, turn: p.turn }, [a, b, c, shade] = levels[p.c.kind]; if (d < SHADE && !here) shade.add(p, w, p.S); ball.center.set(p.x, p.z + 0.9, -p.y); ball.radius = 1.2; if (!sight.intersectsSphere(ball)) continue; facts.drawn++; if (d < NEAR && a.add(p, w, p.S)) facts.near++; else if (!(d < MIDDLE && b.add(p, w, p.S))) c.add(p, w, p.S); }
     for (const l of Object.values(levels)) for (const b of l) b.done(); shadows.draw();

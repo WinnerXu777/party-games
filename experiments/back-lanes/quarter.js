@@ -17,5 +17,5 @@ run({
   ground: (x, y) => (x > 3.6 && x < 7.2 && Math.abs(y) < 2.4 ? 0.06 : 0),
   places: [['Well Square (#55)', -2.4, -2.8, 0.62, 0.02], ['Crooked Lane (#52)', -7.55, -13.2, 0, 0.03], ['Poor Room Inside (#54)', 6.65, 1.78, -2.52, -0.14], ['South Alley', -0.5, -13.8, 0, 0.04], ['East Loop Lane', 8.4, -9.8, 0, 0.03], ['Outer street', -20, 24, 1.5, 0.05], ['From above']], over: { a: 0.44, r: 52, h: 0.66 },
   lamps: [[-5.4, -3.1, 2.25, 13, 1.45, { color: 0xff8e2c }], [6, -0.2, 1.05, 8, 1.05, { color: 0xff9436, always: true }], [6.05, -1.78, 0.35, 5, 0.55, { color: 0xff5212, always: true }], [-3.2, -2.1, 2.65, 12.5, 1.05, C], [2.8, 2.6, 2.65, 12.5, 1, C], [-5.2, 5.4, 2.4, 11.5, 0.9, C], [11.4, -1.6, 2.35, 11.5, 0.9, C]],
-  cast: { crowd: 20 }
+  cast: { crowd: 24, talks: 5, who: { woman: 7, granny: 5, boy: 6, porter: 5, lady: 0, clerk: 1 }, beasts: { dog: 3, cat: 5, hen: 12, cock: 2, sparrow: 14 } }
 });

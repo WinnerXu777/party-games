@@ -24,5 +24,5 @@ run({
   ways: WAYS, free: (x, y) => WAYS.some(b => inside(b, x, y)) && !THINGS.some(b => inside(b, x, y)) && !L.MOUND_LIST.some(([a, b]) => (x - a) ** 2 + (y - b) ** 2 < 0.72), ground: L.hillZ, reach: 24,
   places: [['Gateway & Path', -0.6, -21.4, 0.03, 0.06], ['Swept Grave', -2.1, -5.8, 0.36, -0.04], ['Rich Tomb', 5.2, 4.6, 0.48, 0.05], ["Keeper's Hut", -7.2, 5.2, -0.4, 0.02], ['Inside the Hut', -9.3, 9.3, 0.9, -0.12, 2], ['Bent Pines', -2.4, -10.2, -0.26, 0.06], ['East Gate', -15.5, -20.6, -1.5, 0.12], ['On the Wall', -28.2, -9.6, 2.5, -0.06, 7], ['North Gap', 0.2, 18.2, Math.PI, -0.06], ['From above']], over: { a: 0.42, r: 62, h: 0.6, at: [-8, -4, 2] },
   lamps: [[0, -2.24, L.hillZ(0, -1.2) + 0.62, 14, 1.45, { color: 0xff9234, always: true }], [-2.17, -17.58, L.hillZ(0, -17) + 2.66, 9.5, 0.65, { color: 0xd8e2ee }], [2.17, -17.58, L.hillZ(0, -17) + 2.66, 9.5, 0.65, { color: 0xd8e2ee }], [-2.1, -13.4, L.hillZ(-2.1, -13.4) + 0.25, 5.5, 0.45, { color: 0xff5a1c }], [-28.4, -20, 3.85, 14, 1.2, { color: 0xff9438 }], [-25.4, -20, 10, 15, 1.1, { color: 0xff9d44 }], [-31.6, -20, 10, 15, 1.1, { color: 0xff9d44 }], [-34.8, 5.2, 2.6, 11, 0.8, { color: 0xff9840 }]],
-  cast: { crowd: 9 }
+  cast: { crowd: 12, talks: 1, who: { elder: 6, granny: 5, porter: 4, lady: 0, boy: 2 }, beasts: { dog: 1, cat: 1, hen: 6, cock: 1, sparrow: 14 } }
 });

@@ -13,6 +13,6 @@ const town = run({
   ground: oldTownGround, reach: 21,
   places: [['Crossroad & Archway', 0, -8.5, 0, 0.1], ['West High Street', -31.5, -0.6, 1.54, 0.05], ['North Canal Bridge', -12.6, 26.5, 1.34, 0.04], ['Gentry Courtyard Lane', -9.4, 13.8, -1.52, 0.06], ['Court behind the wall', -21.6, 18.9, 1.7, 0.02], ['Bridge-House Alley', 25.2, 0.6, 0, 0.1], ['Craftsman Row', -20, -15.2, 1.52, 0.04], ['East Canal Footbridge', 25, 25.8, -0.25, 0.02], ['From above']], over: { a: 0.42, r: 84, h: 0.62, at: [0, 8, 2] },
   lamps: [[0, 4.8, 3, 16, 1.35], [-3.6, 3.2, 2.7, 13, 0.9], [3.6, -3.2, 2.7, 13, 0.9], [-18, 2.6, 2.8, 15, 1.05], [-33, 0, 3, 15, 0.95], [18, 2.6, 2.8, 15, 1.05], [33, 0, 3, 15, 0.95], [0, 31, 3.4, 17, 1.25], [-17, 27, 2.8, 15, 1.05], [14, 34.8, 2.8, 15, 1.05], [25, 28.5, 2.8, 14, 0.95], [-16.8, 15.6, 3.1, 14, 1], [-33.5, 15.6, 3.1, 14, 0.95], [25, 7.6, 2.7, 13, 1.05], [23.5, 15.6, 2.2, 12, 0.95], [-15, -13, 2.8, 14, 0.95], [13, -13, 2.8, 14, 0.95]],
-  cast: { crowd: 34 }
+  cast: { crowd: 52, talks: 9, beasts: { dog: 4, cat: 5, hen: 12, cock: 2, sparrow: 21 }, water: [{ kind: 'duck', n: 8, box: [4, 29, 20, 33], z: -1.05 }, { kind: 'goose', n: 3, box: [-20, 29, -6, 33], z: -1.05 }] }
 });
 const again = document.getElementById('regen'); let n = 0; if (again) again.onclick = async () => { if (again.disabled || !window.trial?.ready) return; again.disabled = true; again.textContent = 'Building…'; await town.another(++n); again.disabled = false; again.textContent = `New street #${n + 1}`; };

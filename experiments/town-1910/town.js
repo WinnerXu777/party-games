@@ -12,6 +12,7 @@ const FLAT = new Set(['mud', 'ao', 'dye', 'net', 'ash', 'paper', 'earthGround', 
 
 export function run(cfg) {
   const { look } = cfg, { three, camera, world, scene, plan, shape, shade, size, lighter, ready, still, phone, rich, pass } = look, inner = look.inner, M = look.M, kinds = tileShapes(), parts = [], facts = { ms: 0 }, things = dressTown({ ...look, ...inner });
+  if (!M.mud && M.earthGround) M.mud = M.earthGround;
   const reach = { v: cfg.reach || (phone ? 13 : rich ? 26 : 19) }, me = { x: 0, y: 0, z: 0, a: 0, look: 0, over: null }, missing = new Set(); let time = 0, mood = 'day', exposure = 1, indoors = 0, here = null;
 
   // ---- shapes to the graphics card
@@ -78,7 +79,7 @@ export function run(cfg) {
   }
   // eyes get used to the dark of a room
   function draw() { const goal = here ? 1 : 0; indoors = still ? goal : indoors + (goal - indoors) * 0.05; three.toneMappingExposure = exposure * (1 + indoors * (mood === 'day' ? 0.95 : 0.35)); lights(time); if (three.shadowMap.needsUpdate) inner.sun.shadow.needsUpdate ||= sunWants; sunWants = false;
-    if (folk?.group && inner.sun.shadow.needsUpdate) { const t = three.getRenderTarget(); three.shadowMap.needsUpdate = true; three.setRenderTarget(nowhere); three.render(scene, blind); three.setRenderTarget(t); folk.houses(); } folk?.move(time, camera, here); look.draw(time, onlyFar); }
+    if (folk?.group && inner.sun.shadow.needsUpdate) { const t = three.getRenderTarget(); three.shadowMap.needsUpdate = true; three.setRenderTarget(nowhere); three.render(scene, blind); three.setRenderTarget(t); folk.houses(); } folk?.move(time, camera, here, mood); look.draw(time, onlyFar); }
   let sunWants = true; const shadeAll = () => { sunWants = true; sunShade(); };
 
   // ---- the light of the day, the same over the whole town
