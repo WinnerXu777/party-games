@@ -1,6 +1,6 @@
 // The people of the Han city: robes with wide sleeves or work coats, hair in a knot, caps and head cloths, faces with eyes that blink.
 // A person stands at the origin and looks to -y, about 1.65 m tall, and hangs on the bones of act.js, which move it.
-import { sheet, rod, pot, box, beam, plate, cast, at, solid, jointed, hangs, mix, clamp, U, rnd, pick, unit, ink } from './kit.js';
+import { note, sheet, rod, pot, box, beam, plate, cast, at, solid, jointed, hangs, mix, clamp, U, rnd, pick, unit, ink } from './kit.js';
 import { shape, outside } from './sculpt.js';
 import { B, REST, SEAT, SITS } from './act.js';
 
@@ -73,7 +73,10 @@ function hand(q, skin, fist, k = 1) { const o = q, c = REST.grip; at(c[0] * q, c
 const ringed = (L, wide, fold, o, part = 1) => (a, b) => { const v = a * (L.length - 1), i = Math.min(L.length - 2, Math.floor(v)), f = v - i, p = [0, 1, 2, 3].map(k => mix(L[i][k], L[i + 1][k], f)), g = b * TAU, u = 1 + fold * (1 - a * part) * (.6 * Math.sin(g * 7 + o) + .4 * Math.sin(g * 11 - o)); return [Math.cos(g) * p[1] * wide * u, Math.sin(g) * p[2] * wide * u + p[3], p[0]]; };
 
 /** act: what the person does (act.js), o: how; dress: 'robe' down to the feet, or 'work', a short coat with trousers and rolled sleeves; the rest as its name says */
-export function person({ woman = false, act = 'idle', o = null, sit = SITS.has(act), dress = 'robe', robe = '#5a6a78', trim = '#7d2219', under = '#cfc3a6', hat = null, hold = null, beard = false, old = false, skin = pick(SKIN), block = true, busy = false, cloth = pick(['#6a2a22', '#7a6a4a', '#3a4450', '#8a7f68']) } = {}) {
+/** a person of the city: only a note of who it is and what is done here. The living people (experiments/daily-life) read it and take the place */
+export function person(who = {}) { note('who', { who }); }
+/** the figures that were drawn before the town came to life; nothing calls this now */
+export function figure({ woman = false, act = 'idle', o = null, sit = SITS.has(act), dress = 'robe', robe = '#5a6a78', trim = '#7d2219', under = '#cfc3a6', hat = null, hold = null, beard = false, old = false, skin = pick(SKIN), block = true, busy = false, cloth = pick(['#6a2a22', '#7a6a4a', '#3a4450', '#8a7f68']) } = {}) {
   if (hold && act === 'idle') act = hold === 'book' ? 'read' : hold; const walk = act === 'walk', arms = walk ? o?.arms : act, short = dress === 'work', s0 = sit ? SEAT : [0, 0, 0], s = s0[2], y1 = s0[1], w = woman ? .93 : 1, phase = U(0, TAU);
   const apart = act === 'idle' || act === 'bow' || act === 'listen' || act === 'gaze' || act === 'sit', wide = !short && !['chop', 'hammer', 'hoe', 'knead', 'pound', 'haul'].includes(arms);
   jointed({ act, o: o || {}, sit, busy, when: rnd() * 40, pace: U(.9, 1.1) }, () => {

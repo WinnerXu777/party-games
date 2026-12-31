@@ -4,7 +4,7 @@ import { clamp, mix, unit, floor, solid, sheet, box, U, at } from './kit.js';
 /** the part of the land that is flat and finely made */
 export const FLAT = { x0: -186, y0: -166, x1: 180, y1: 124 };
 /** how far one can walk on the ground; on the walls (high) one may go to their outer edge */
-export const EDGE = { x0: -176, x1: 161, y0: -152, y1: 111, high: { x0: -78, x1: 174, y0: -22, y1: 122 } };
+export const EDGE = { x0: -176, x1: 161, y0: -152, y1: 111, high: { x0: -176, x1: 174, y0: -152, y1: 122 } };
 export const RIVER = { y0: -51, y1: -30, z: -1.55 };
 /** the Yang canal along the west wall, the ring of water round the Biyong, the pond in the garden of the rich */
 export const CANAL = { x: -89, half: 4, y1: 400 }, MOAT = { x: -46, y: -112, r0: 17.5, r1: 21.5 }, POND = { x: 142, y: 45, rx: 10.5, ry: 7.5 };
