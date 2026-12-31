@@ -15,7 +15,7 @@ import person as P                                                              
 
 SK = json.load(open(HERE + "/skeleton.json")); NAMES = SK["names"]; IX = {k: i for i, k in enumerate(NAMES)}
 # what a point is made of: three dyes that every person has for themselves, then things that always look the same
-A, B, C, SKIN, HAIR, BLACK, GOLD, STRAW, WHITE, RED, LEATHER, JADE, STEEL, WOOD = range(14)
+A, B, C, SKIN, HAIR, BLACK, GOLD, STRAW, WHITE, RED, LEATHER, JADE, STEEL, WOOD, PLATE, BRONZE, BADGE, SCALE, FUR, HIDE = range(20)
 smooth = lambda x: (lambda k: k * k * (3 - 2 * k))(np.clip(x, 0, 1))
 
 
@@ -188,10 +188,13 @@ class Body:
         pc = sheet(G, False, what); n = np.cross(pc.x[pc.tri[:, 1]] - pc.x[pc.tri[:, 0]], pc.x[pc.tri[:, 2]] - pc.x[pc.tri[:, 0]]).sum(0); pc.tri = pc.tri if n @ up.mean(0) > 0 else pc.tri[:, ::-1]; pc.w = s.cling(pc.x) if w is None else w(pc.x); pc.soft[:] = 1; pc.level[:] = 2; return pc
     def ring(s, z, high, out=.004, what=BLACK, n=40, dip=0, rows=4, last=False):
         """a belt round everything at one height"""
-        cy = s.J["Pelvis"][1] + .0; R = []; over = tree(*s.layers[-1]) if last else s.over
+        cy = s.J["Pelvis"][1] + .0; R = []; worn = s.dressed[-1:] if last else s.dressed + getattr(s, "laid", []); no = lambda q: getattr(q, "isarm", np.zeros(len(q.x), bool)); over = tree(np.concatenate([q.x for q in worn]), np.concatenate([q.tri[~no(q)[q.tri].any(1)] + k for q, k in zip(worn, np.cumsum([0] + [len(q.x) for q in worn]))])) if worn else s.over
         for a in np.linspace(0, 2 * np.pi, n, endpoint=False):
             d = Vector((np.sin(a), -np.cos(a), 0)); r = [(lambda h: .6 - h if h is not None else np.nan)(over.ray_cast(Vector((0, cy, z + dip * np.cos(a) + k)) + d * .6, -d, .6)[3]) for k in (-high / 2, 0, high / 2)]; R.append(r)
-        R = np.array(R, float); R[np.isnan(R)] = np.nanmedian(R); R = np.minimum(R, np.minimum(np.median(R) * 1.45, .22)); hug = maximum_filter1d(R, 3, axis=0, mode='wrap'); R = R[:, 1]; hug = gaussian_filter1d(hug, 1., axis=0, mode="wrap") + out; hug[:, 2] = np.minimum(hug[:, 2], hug[:, 1] + .004); R = hug[:, 1]; a = np.linspace(0, 2 * np.pi, n, endpoint=False); G = np.array([[((hug[j, q] + e) * np.sin(t), cy - (hug[j, q] + e) * np.cos(t), z + dip * np.cos(t) + h) for j, t in enumerate(a)] for h, e, q in [(-high / 2, -.010, 0), (-high / 2, 0, 0), (0, .001, 1), (high / 2, 0, 2), (high / 2, -.012, 2)]]); pc = sheet(G, True, what); pc.w = s.cling(pc.x, last, tri=pc.tri, rounds=3); pc.level[:] = 2; pc.R = R; pc.cy = cy; pc.soft[:] = 1; return pc
+        R = np.array(R, float); R[np.isnan(R)] = np.nanmedian(R); R = np.minimum(R, np.minimum(np.median(R) * 1.45, .22)); R = np.sort(R, 1)[:, 1]; hug = gaussian_filter1d(np.maximum(R, gaussian_filter1d(R, 2., mode="wrap")), 1.2, mode="wrap") + out; R = hug
+        for q in worn:                                                               # a belt pulls the cloth in: what lies under it goes behind it, what is above and below bulges out
+            e = q.x[:, :2] - [0, cy]; r = np.linalg.norm(e, axis=1); t = np.arctan2(e[:, 0], -e[:, 1]) % (2 * np.pi); away = np.maximum(0, abs(q.x[:, 2] - z - dip * np.cos(t)) - high / 2 + .002); most = np.interp(t, np.linspace(0, 2 * np.pi, n + 1), np.r_[hug, hug[0]]) - .006 + 3.2 * away ** 1.25; f = np.where(no(q) | (away > .06), 1, np.minimum(1, most / r.clip(.01))); q.x[:, :2] = [0, cy] + e * f[:, None]
+        hug = np.repeat(hug[:, None], 3, 1); a = np.linspace(0, 2 * np.pi, n, endpoint=False); G = np.array([[((hug[j, q] + e) * np.sin(t), cy - (hug[j, q] + e) * np.cos(t), z + dip * np.cos(t) + h) for j, t in enumerate(a)] for h, e, q in [(-high / 2, -.012, 0), (-high / 2, 0, 0), (0, .001, 1), (high / 2, 0, 2), (high / 2, -.032, 2)]]); pc = sheet(G, True, what); pc.w = s.cling(pc.x, last, tri=pc.tri, rounds=3); pc.level[:] = 2; pc.R = R; pc.cy = cy; pc.soft[:] = 1; return pc
     def wrap(s, way, width, what=C, lift=.005, rows=4, steps=40, w=None, curl=0, waves=0):
         """a long cloth over everything, along points in space: a shawl, a sash over the shoulder. width: one number, or one for each point"""
         from scipy.interpolate import CubicSpline
@@ -207,7 +210,7 @@ class Body:
         for a, b in ((0, 1), (1, 2), (2, 0)): p, q = x[on[:, a]], x[on[:, b]]; k = (p[:, 2] - z) * (q[:, 2] - z) < 0; t = ((z - p[k, 2]) / (q[k, 2] - p[k, 2]))[:, None]; out.append((p[k] + (q[k] - p[k]) * t)[:, :2])
         return np.concatenate(out)
     # ---------------------------------------------------------------- feet and bare skin
-    def shoe(s, sd, high=.075, out=.007, what=BLACK, sole=LEATHER, point=.02, lip=0):
+    def shoe(s, sd, high=.075, out=.007, what=BLACK, sole=HIDE, point=.02, lip=0):
         """a shoe round the foot; high: how far up it reaches (a boot: .30)"""
         An, To = s.J[sd + " Foot"], s.J[sd + " Toe0"]; f = (To - An)[:2]; f /= np.linalg.norm(f); r = np.array([-f[1], f[0]]); q = s.sx[(s.sx[:, 2] < .13) & (s.sx[:, 0] * An[0] > 0)]; u, v = (q[:, :2] - An[:2]) @ f, (q[:, :2] - An[:2]) @ r; a, b = u.min() - out, u.max() + out + point; cols = 18; R = []
         for t in np.r_[0, .5 - .5 * np.cos(np.linspace(.35, np.pi - .25, 14)), .998]:

@@ -2,13 +2,7 @@
 Men: the round-collared robe (yuanlingpao) with a leather belt and black boots, and the black head cloth (futou) with two tails. Work: the same robe short, or a crossed jacket with trousers.
 Women: a small jacket with narrow sleeves, a skirt tied high above the breast, a long shawl; hair put up high. Fashionable women also wore the men's robe.
 West: caftans with turned-back collars and pointed felt hats, of the Sogdian traders."""
-import numpy as np
-from mathutils import Vector
-from scipy.ndimage import gaussian_filter1d
-from body import A, B, BLACK, C, GOLD, HAIR, JADE, LEATHER, RED, SKIN, STEEL, STRAW, WHITE, WOOD, Piece, ball, carve, crowded, join, sheet, smooth, tube, IX
-
-g = lambda x, s: np.exp(-(x / s) ** 2)
-
+from parts import *                                                                # noqa: F403
 
 # ---------------------------------------------------------------- heads
 def futou(b, soft=0, what=BLACK, tails=.17):
@@ -19,12 +13,6 @@ def futou(b, soft=0, what=BLACK, tails=.17):
     out.append(ball(c + [0, .098, -.004], (.020, .012, .014), what)); 
     for s in (-1, 1): p = c + [s * .012, .104, -.006]; t = np.linspace(0, 1, 7); way = np.c_[p[0] + s * t * .035, p[1] + .022 * np.sin(t * 2.2), p[2] - tails * t]; G = np.array([[q + [k * (.011 + .007 * u), 0, 0] for k in (-1, 0, 1)] for q, u in zip(way, t)]); pc = sheet(G, False, what); pc.w[:, IX["Tail"]] = np.repeat(1 - smooth((t - .3) / .5), 3); pc.w[:, IX["Tail1"]] = 1 - pc.w[:, IX["Tail"]]; out.append(pc)
     return [q if q.w.any() else q.on(Head=1) for q in out]
-
-
-def cap_of_hair(b, puff=.010, high=0, what=HAIR, n=30, m=48, back=0, side=0):
-    """hair combed up; its edge goes under the skin at the hairline"""
-    def f(a, e, r, h): h = max(h, smooth((-np.cos(a) - .05) / .3) * smooth((e + .52) / .15)); k = smooth((h - .35) / .5); top = smooth((e - .1) / 1.0); fr = .5 + .5 * np.cos(a); return r - .004 + k * (.006 + puff + high * top * (.35 + .65 * fr) + back * (1 - fr) * smooth((e + .6) / .6) + side * g(abs(np.sin(a)) - 1, .4) * smooth((e + .1) / .5))
-    p = b.dome(f, what, -.75, n, m); p.tri = p.tri[(p.hairy[p.tri] > .04).any(1)]; th = np.arctan2(p.x[:, 0] - b.crown[0], -(p.x[:, 1] - b.crown[1])); p.uv = np.c_[th * .09, p.x[:, 2]]; return p
 
 
 def knot(b, wrap=C): c = b.crown + [0, .015, .098]; return [ball(c + [0, 0, .012], (.026, .026, .030)).on(Head=1), tube([c + [0, 0, -.012], c + [0, 0, .008]], .022, 12, wrap).on(Head=1), tube([c + [-.045, 0, .012], c + [.045, 0, .012]], .0028, 6, WOOD).on(Head=1)]
@@ -46,17 +34,6 @@ def felt_hat(b):
     low = lambda a: .34 - .22 * smooth(abs((a + np.pi) % (2 * np.pi) - np.pi) / 1.6) - .16 * smooth((abs((a + np.pi) % (2 * np.pi) - np.pi) - 1.6) / 1.2); cone = b.dome(lambda a, e, r, h: max(r, .088) + .010 + .115 * smooth((e - .55) / 1.0) ** 1.6, A, low).on(Head=1); brim = b.dome(lambda a, e, r, h: max(r, .088) + .017 + .010 * smooth((e - low(a)) / .3), C, low, n=26); rows = 26; keep = brim.tri[(brim.tri // 41 < 7).all(1)]; brim.tri = keep; return [cone, brim.on(Head=1)]
 
 
-def beard(b, long=.10, wide=1., lip=True):
-    """hairs in thin tapering strands from the chin, and a moustache"""
-    R = np.random.default_rng(4); out = []; y = lambda x, z: b.front(x, z, over=b.skull); J = b.J["Head"]; zc = min(z for z in np.arange(J[2] - .06, J[2] + .02, .002) if y(0, z) < J[1] - .085)      # the edge of the chin
-    for i in range(26): x = R.normal(0, .015 * wide); x = np.clip(x, -.032, .032); z = zc + .006 + R.uniform(0, .010) + abs(x) * .25; p = np.array([x, y(x, z) + .004, z]); l = long * R.uniform(.7, 1.05) * (1 - abs(x) * 12); t = np.linspace(0, 1, 6); out.append(tube(np.c_[p[0] * (1 - .35 * t) + R.normal(0, .003) * t, p[1] - .010 * np.sin(t * 1.6) + .012 * t * t, p[2] - l * t], .0042 * (1 - t) ** .6 + .0004, 5))
-    if lip:
-        zl = J[2] + .034                                                           # between nose and mouth
-        for s in (-1, 1):
-            for i in range(12): x0 = s * R.uniform(.002, .017); z = zl + R.uniform(-.002, .004); p = np.array([x0, y(x0, z) + .0015, z]); t = np.linspace(0, 1, 6); xs = p[0] + s * (.026 * t); out.append(tube(np.c_[xs, [min(y(q, z - .030 * k ** 2 * (.6 + long * 4)), p[1] + .02) - .0015 + .0015 * k for q, k in zip(xs, t)], p[2] - .016 * t - .022 * t ** 3 * (.4 + long * 6)], .0017 * (1 - t) ** .5 + .0003, 5))
-    p = join(out); return p.on(MJaw=.0, Head=1)
-
-
 def bun(b, kind):
     c = b.crown; H = []; pin = lambda p, q, r=.0025, what=GOLD: tube([p, q], r, 6, what)
     if kind == "high":                                                             # one tall coil that leans forward
@@ -75,70 +52,6 @@ def bun(b, kind):
 
 
 # ---------------------------------------------------------------- bodies
-def belt(b, h=.10, plates=GOLD, what=BLACK, tail=True):
-    z = b.J["L Thigh"][2] + h; r = b.ring(z, .030, .003, what); out = [r]; n = 40
-    if plates:
-        for j in range(0, n, 3): a = 2 * np.pi * j / n; R = r.R[j] + .003; q = np.array([[((R + e) * np.sin(a + u), r.cy - (R + e) * np.cos(a + u), z + v) for u in (-.07, -.06, .06, .07)] for v, e in ((-.012, -.003), (-.011, .002), (.011, .002), (.012, -.003))]); p = sheet(q, False, plates); p.w = near(r, p.x); p.level[:] = 3; p.soft[:] = 1; out.append(p)
-    return out
-
-
-def near(p, x):
-    from scipy.spatial import cKDTree
-    return p.w[cKDTree(p.x).query(x)[1]]
-
-
-def band(b, vee, x1, z1, width=.045, what=C, tall=None):
-    """the crossed collar, one strip that stands at the back of the neck and lies down on the breast. The wearer's left side lies on top and goes on to the right hip, as everywhere in China; the other side goes under it"""
-    from body import P
-    N = b.J["Neck"]; NR = b.neck(); r0 = NR((np.pi / 2, 0.)).item() + .014; tall = tall or width * .82; out = []
-    for s, lift in ((-1, .005), (1, .010)):
-        u = np.linspace(0, 1, 22); mid = np.c_[s * (r0 * (1 - u) ** .9 + width * .30), N[2] - vee * u ** 1.1 - width * .12]
-        if s > 0: k = np.linspace(0, 1, 16)[1:]; mid = np.r_[mid, mid[-1] + (np.array([x1, z1]) - mid[-1]) * k[:, None]]; u = np.r_[u, 1 + k]
-        else: mid, u = mid[:-1], u[:-1]
-        mid = np.c_[gaussian_filter1d(mid[:, 0], 1.2, mode="nearest"), gaussian_filter1d(mid[:, 1], 1.2, mode="nearest")]; d = np.gradient(mid, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); side = np.c_[d[:, 1], -d[:, 0]]; h_ = 9; side = side if side[h_, 0] * s < 0 else -side; rows = []                      # towards the opening
-        for a in np.linspace(np.pi, np.pi / 2, 12)[:-1]: z = float(P.foot(a)); base = NR((a, z)).item() + .017 + lift * .4; top = NR((a, z + tall)).item() + .007 + lift * .4; rows.append([[s * r * np.sin(a), N[1] - r * np.cos(a), N[2] + z + h] for r, h in [(base + (top - base) * k, -.004 + (tall + .004) * k) for k in np.linspace(0, 1, 5)]])
-        stand = np.array(rows[-1])
-        for m, e, k in zip(mid, side, u):
-            q = np.array([[m[0] + e[0] * w, 0, m[1] + e[1] * w] for w in np.linspace(-width / 2, width / 2, 5)]); q[:, 1] = [b.front(x, z) - lift for x, _, z in q]; h = smooth(k / .42)
-            if h < 1: st = stand + [0, -.09 * k, -.06 * k]; st[:, 0] = stand[:, 0] * (1 - .25 * k); q = st * (1 - h) + q * h
-            rows.append(q)
-        G = np.array(rows); G = np.concatenate([G[:1], (G[:-2] + 2 * G[1:-1] + G[2:]) / 4, G[-1:]]); n = len(rows); G = gaussian_filter1d(G, 1.6, axis=0, mode='nearest')
-        for turn in range(3):                                                        # nowhere inside the cloth, on any side of the neck
-            for i in range(n):
-                for j in range(5):
-                    p_, m_, *_ = b.over.find_nearest(Vector(G[i, j]))
-                    if p_ is None: continue
-                    m_ = np.array(m_); m_ = m_ if m_ @ (np.array(p_) - [0, N[1] + .02, min(N[2] - .08, p_[2])]) > 0 else -m_; G[i, j] += m_ * max(0, lift - (G[i, j] - np.array(p_)) @ m_)
-            if turn < 2: G = gaussian_filter1d(G, 1.0, axis=0, mode="nearest")
-        inn = G[:, -1:] + [0, .010, -.012]; out_ = G[:, :1] + [0, .008, 0]; G = np.concatenate([out_, G, inn], 1); p = sheet(G, False, what); m = np.cross(p.x[p.tri[:, 1]] - p.x[p.tri[:, 0]], p.x[p.tri[:, 2]] - p.x[p.tri[:, 0]]); c = p.x[p.tri].mean(1) - [0, N[1] + .02, N[2] - .1]; p.tri = p.tri if (m * c).sum() > 0 else p.tri[:, ::-1]; p.w = b.cling(p.x, tri=p.tri, rounds=4); p.soft[:] = np.repeat(np.r_[np.zeros(11), smooth(u / .5)], 7); p.level[:] = 1 + (s > 0); out.append(p)
-    return out
-
-
-def cut(p, below): t = p.tri[((p.x[p.tri][:, :, 2] > below) | p.isarm[p.tri]).all(1)]; q = Piece(p.x, t, p.uv, p.what, p.w, p.trim, p.tone, p.soft, p.level); return q
-
-
-def boots(b, high=.315, what=BLACK, sole=LEATHER): return [b.shoe("L", high, what=what, sole=sole), b.shoe("R", high, what=what, sole=sole)]
-
-
-def shoes(b, what=BLACK, lip=0, sole=LEATHER): return [b.shoe("L", .062, what=what, lip=lip, sole=sole), b.shoe("R", .062, what=what, lip=lip, sole=sole)]
-
-
-def ties(b, z, long, x=0, what=C, w=.022):
-    out = [ball([x, b.front(x, z) - .008, z], (.020, .008, .013), what, 6, 10)]; out[0].w = b.cling(out[0].x); out[0].soft[:] = 1
-    for s in (-1, 1): t = np.linspace(0, 1, 14); out.append(b.lay([(x + s * (.008 + .022 * k), z - .008 - long * k * (1 - .12 * (s > 0)), False) for k in t], w, what, .007))
-    for q in out: q.tie = 1; q.level[:] = 4
-    return out
-
-
-def tree_of(p):
-    from body import tree
-    return tree(p.x, p.tri)
-
-
-def robe(b, long=-.66, head=None, plates=GOLD, cuff=.095, hem=.40, sleeve=.12, slit=.42, wide=0, shoe=boots, legs=.13, **k):
-    F = b.sex == "F"; lo = b.lower(b.J["L Thigh"][2] + .10, .12, leg=.105, what=B); t = b.top(long, chest=.255 if F else .280, hem=hem - .05 * F, cuff=cuff, sleeve=sleeve, slit=slit, belt=.09, tight=.32, wide=wide, band=.020, **k); be = belt(b, .09, plates); return crowded([cut(lo, .285), t]) + be + shoe(b) + [b.bare(), b.throat(.10)] + (head(b) if head else [])
-
-
 def official(b): return robe(b, -.76, futou, cuff=.12, sleeve=.13)
 def townsman(b): return robe(b, -.62, lambda b: futou(b, .6), None)
 def scholar(b):
@@ -153,27 +66,9 @@ def caftan(b):
     ps.append(b.lay([(-.012, z, False) for z in np.linspace(T - .10, b.J["L Thigh"][2] - .50, 34)], .050, C, .005)); return ps
 
 
-def worker(b, hat=None, hold=.105):
-    """crossed jacket to the hips, tied with a cloth, trousers bound at the shin, straw shoes"""
-    hp = b.J["L Thigh"][2]; lo = b.lower(hp + .10, .20, leg=.125, what=B); t = b.top(-.24, chest=.285, hem=.335, cuff=.10, sleeve=.112, slit=.10, neck="vee", vee=.17, band=.040, belt=.085, tight=.30, arm=.80); N = b.J["Neck"][2]; ps = crowded([lo, t]); ps += band(b, .17, -.115, hp + .115, .042) + [b.ring(hp + .085, .045, .006, C)]; ps[-1].soft[:] = 1; ps += ties(b, hp + .085, .20, .05, C, .026)
-    for s in "LR":                                                                  # shins bound with strips of cloth
-        q = b.sx[b.sx[:, 0] * b.J[s + " Foot"][0] > 0]; rows = []
-        for z in np.linspace(.085, .225, 7): m = b.slice(max(z, .12), s); c, h = (m.max(0) + m.min(0)) / 2, (m.max(0) - m.min(0)) / 2 + .009 + .003 * (int(z * 37) % 2); rows.append([[c[0] + h[0] * np.cos(a), c[1] + h[1] * np.sin(a), z] for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)])
-        p = sheet(np.array(rows), True, WHITE); p.w[:, IX[s + " Calf"]] = 1; p.tone[:] = .75; ps.append(p)
-    return ps + shoes(b, STRAW, sole=STRAW) + [b.bare(arms=.20), b.throat(.22)] + (hat(b) if hat else [cap_of_hair(b)] + knot(b))
-
-
 def porter(b): return worker(b, lambda b: cloth_cap(b, C))
 def farmer(b): return worker(b, straw_hat)
 def shopman(b): return with_apron(b, worker(b, lambda b: futou(b, .8, tails=.08)))
-
-
-def with_apron(b, ps, top=None, long=.50, what=WHITE):
-    hp = b.J["L Thigh"][2]; z0 = (hp + .105) if top is None else top; G = []
-    for z in np.linspace(z0, z0 - long, 20):
-        half = .155 + .03 * (z0 - z) / long; G.append([[x, b.front(x, z) - .017, z] for x in np.linspace(-half, half, 13)])
-    from scipy.ndimage import gaussian_filter
-    G = np.array(G); G[..., 1] = np.minimum(G[..., 1], gaussian_filter(G[..., 1], 1.5) - .002); p = sheet(G, False, what); up = b.cling(p.x); hem = min(q.x[~q.isarm, 2].min() for q in b.dressed[-1:]); k = smooth((hem + .10 - p.x[:, 2]) / .08)[:, None]; p.w = b.even(up * (1 - k) + b.skirt(p.x, up) * k, p.tri, 4); p.level[:] = 3; p.soft[:] = 1; n = np.cross(p.x[p.tri[:, 1]] - p.x[p.tri[:, 0]], p.x[p.tri[:, 2]] - p.x[p.tri[:, 0]]).sum(0); p.tri = p.tri if n[1] < 0 else p.tri[:, ::-1]; r = b.ring(z0 - .008, .028, .007, what); r.soft[:] = 1; return [q for q in ps if not getattr(q, 'tie', 0)] + [p, r]
 
 
 def ruqun(b, hair="low", waist=.300, width=.62, shawl=False, hem=.015, puff=.012, high=.012, wide=0, cuff=.075, half=False, back=0, side=0, plain=False):
@@ -220,7 +115,7 @@ def girl(b): return child(b, True)
 
 WEAR = {                                                                           # who: (how it is made, body, what the page has to know)
     "official": (official, "M", dict(silk=1, closed=1)), "townsman": (townsman, "M", {"closed": 1}), "scholar": (scholar, "M", dict(border=.09, closed=1)), "elder": (elder, "M", dict(grey=1, closed=1)),
-    "porter": (porter, "M", {}), "farmer": (farmer, "M", {}), "shopman": (shopman, "M", {}), "guard": (guard, "M", {"closed": 1}), "monk": (monk, "M", dict(bald=1)), "sogdian": (caftan, "M", dict(far=1, silk=1, closed=1)),
+    "porter": (porter, "M", {}), "farmer": (farmer, "M", {}), "shopman": (shopman, "M", {}), "guard": (guard, "M", {"closed": 1}), "monk": (monk, "M", dict(bald=1)), "sogdian": (caftan, "M", dict(far=1, silk=1, closed=1, border=.055)),
     "lady": (lady, "F", dict(skirt=1, silk=1)), "lady_loops": (lady_loops, "F", dict(skirt=1, silk=1)), "housewife": (housewife, "F", dict(skirt=1)), "workwoman": (workwoman, "F", dict(skirt=1)), "maid": (maid, "F", dict(skirt=1)), "granny": (granny, "F", dict(skirt=1, grey=1)), "lady_in_robe": (lady_in_robe, "F", dict(silk=1, closed=1)),
     "boy": (child, "M", dict(child=1, closed=1)), "girl": (girl, "F", dict(skirt=1, child=1)),
 }
