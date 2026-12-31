@@ -30,7 +30,9 @@ The cities' own pages have simple people who walk and stand; the living version 
 | --- | --- | --- | --- |
 | People: 45 faces, nine wardrobes, 143 outfits | `people` | `claude/project-thread-fedstr`, 4d5baf9 | none |
 | Movements: 384 for people (walks, jobs, feasts, riding, ploughing), horses, twelve farm animals, carts | `moves` | `claude/project-thread-tjvwta`, 469fdd2 | none |
-| Daily life: home, job, day, memory | `daily-life` | `claude/project-thread-5lecbg`, 83ee5e6 | 10 |
+| Daily life: home, job, day, memory | `daily-life` | `claude/project-thread-5lecbg`, d0c69c8 | 10 |
+
+Earlier work, also pushed: Canal Street (`claude/project-thread-t1htwq`, e9f02db), the street trial (`claude/project-thread-y6frns`, ba4d98b), both described in [town-threejs.md](town-threejs.md), and a first test of townspeople who remember (`claude/project-thread-ohk33u`, 61013d3, `experiments/townspeople-memory`). The built test pages are in `town-site/` (`claude/project-thread-cbwu7p`, db15471).
 
 Pull requests 8 and 10 go to `main`, the others to `ag-canel-example`. **`main` updates the live site**, so change the target before merging those two, or decide that you want them there.
 
@@ -79,19 +81,19 @@ It has Canal Street, Tang (without living people), the ten 1910 pages, Antigravi
 - Known faults of the daily life: see `daily-life/HANDOVER.md` (city by city) and "Not there yet" in its README; of the movements, in theirs.
 - Winner has not yet said yes to the look of the cities, the living people or the films of the movements.
 - Movements still missing: a plough with two oxen for Han, getting on a donkey or a kneeling camel, a running dog. Which animal suits which period is general knowledge and was not looked up.
-- If your own branch starts from 3d97e90, compare `town.js`, `places.js` and `rounds.js` with 83ee5e6 before you change them.
+- If your own branch starts from 3d97e90, compare `town.js`, `places.js` and `rounds.js` with d0c69c8 before you change them.
 - Not in Google Drive: the full-size films and the old cloth test data (195 MB, `town-people/simulations`, not needed to build). They are only in Winner's project files.
 
 ## What to do next
 
 1. Open one living city on a real computer and read the pictures a second. This decides how much more can go in.
-2. Put the new animals into the cities, starting with ox and donkey carts.
+2. Put the new animals into the cities, starting with ox and donkey carts. `daily-life/HANDOVER.md` ends with a way in, not tried yet. Then build and look at the other seven quarters of 1910.
 3. Put the living cities on a test site.
 4. Join them with the work, money and shared worlds of [living-world.md](living-world.md).
 
 ## Answers to the open questions in living-world.md
 
-- **Is daily life finished, and when may `town.js` be changed?** All nine periods have living people, and the work stopped on 31 December with 83ee5e6. Nobody on Winner's side is working in `town.js` now, so it can be changed.
+- **Is daily life finished, and when may `town.js` be changed?** All nine periods have living people, and the work stopped on 31 December with d0c69c8 (the last code change is 83ee5e6; after it only its handover note grew). Nobody on Winner's side is working in `town.js` now, so it can be changed.
 - **Is anybody on Qin, Chunqiu, Six Dynasties or 1910?** Their buildings are done (pull requests 11 to 14). Their living people are done too (pull request 10).
 - **Was money, player jobs or a shared world planned?** This handover found nothing of the kind in the daily life code, and its handover says goods and money are not simulated. Ask Winner to be sure.
 
