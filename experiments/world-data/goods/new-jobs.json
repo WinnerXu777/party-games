@@ -1,0 +1,173 @@
+{
+  "note": "New maker jobs referenced in goods.json that are not yet in experiments/daily-life/life.js (JOBS).",
+  "jobs": [
+    {
+      "id": "woodcutter",
+      "name": "Woodcutter",
+      "zh": "樵夫",
+      "does": "Fells timber, cuts bamboo, and gathers firewood in the hills outside the city."
+    },
+    {
+      "id": "charcoal_burner",
+      "name": "Charcoal burner",
+      "zh": "燒炭工",
+      "does": "Slow-burns stacked wood in earth pits outside the city to make charcoal."
+    },
+    {
+      "id": "miner",
+      "name": "Miner",
+      "zh": "礦工",
+      "does": "Digs clay, ores, coal, raw jade, and gunpowder minerals from pits outside the city."
+    },
+    {
+      "id": "smelter",
+      "name": "Smelter",
+      "zh": "冶煉工",
+      "does": "Smelts raw copper, tin, and iron ores with charcoal in furnaces into metal ingots."
+    },
+    {
+      "id": "stonecutter",
+      "name": "Stonecutter",
+      "zh": "石匠",
+      "does": "Quarries and dresses building stone and shapes early stone tools."
+    },
+    {
+      "id": "salt_maker",
+      "name": "Salt maker",
+      "zh": "鹽工",
+      "does": "Evaporates sea brine or boils salt-well water outside the city to make coarse salt."
+    },
+    {
+      "id": "herder",
+      "name": "Herder",
+      "zh": "牧戶",
+      "does": "Raises pigs and livestock outside the city for meat, hides, and bones."
+    },
+    {
+      "id": "miller",
+      "name": "Miller",
+      "zh": "磨坊工",
+      "does": "Grinds dried wheat and other grains on stone mills into flour."
+    },
+    {
+      "id": "oil_presser",
+      "name": "Oil presser",
+      "zh": "榨油工",
+      "does": "Crushes and presses oilseeds into cooking and lamp oil."
+    },
+    {
+      "id": "brewer",
+      "name": "Brewer",
+      "zh": "釀酒師",
+      "does": "Ferments grain and beans into millet ale, rice wine, vinegar, soy sauce, and distilled spirits."
+    },
+    {
+      "id": "tofu_maker",
+      "name": "Tofu maker",
+      "zh": "豆腐匠",
+      "does": "Soaks, grinds, boils, and curdles soybeans into fresh bean curd."
+    },
+    {
+      "id": "sugar_boiler",
+      "name": "Sugar boiler",
+      "zh": "熬糖工",
+      "does": "Crushes harvested sugarcane and boils down the juice into brown and white cane sugar."
+    },
+    {
+      "id": "tea_grower",
+      "name": "Tea grower",
+      "zh": "茶農",
+      "does": "Picks hillside tea leaves and fires or presses them into tea bricks and loose-leaf tea."
+    },
+    {
+      "id": "herb_gatherer",
+      "name": "Herb gatherer",
+      "zh": "採藥人",
+      "does": "Gathers wild medicinal herbs, roots, and aromatic woods in the hills outside the city."
+    },
+    {
+      "id": "silk_reeler",
+      "name": "Silk reeler",
+      "zh": "繅絲女",
+      "does": "Raises silkworms on mulberry leaves and reels raw silk thread from boiled cocoons."
+    },
+    {
+      "id": "tanner",
+      "name": "Tanner",
+      "zh": "皮匠",
+      "does": "Soaks, scrapes, and tans raw animal hides into durable leather and leather goods."
+    },
+    {
+      "id": "tailor",
+      "name": "Tailor",
+      "zh": "裁縫",
+      "does": "Cuts and stitches woven hemp, cotton, and silk cloth into robes, jackets, and footwear."
+    },
+    {
+      "id": "lacquerer",
+      "name": "Lacquerer",
+      "zh": "漆匠",
+      "does": "Taps raw lacquer sap and coats carved woodenware in cured lacquer layers."
+    },
+    {
+      "id": "basket_maker",
+      "name": "Basket maker",
+      "zh": "篾匠",
+      "does": "Splits and weaves bamboo and hemp into baskets, sandals, and lantern frames."
+    },
+    {
+      "id": "rope_maker",
+      "name": "Rope maker",
+      "zh": "繩匠",
+      "does": "Twists raw hemp fibres into cordage, fishing lines, and tow ropes."
+    },
+    {
+      "id": "brick_maker",
+      "name": "Brick maker",
+      "zh": "磚瓦匠",
+      "does": "Moulds clay and fires building bricks and curved roof tiles in kilns."
+    },
+    {
+      "id": "candle_maker",
+      "name": "Candle maker",
+      "zh": "燭匠",
+      "does": "Dips and moulds plant tallow around twisted hemp wicks to make candles."
+    },
+    {
+      "id": "ink_maker",
+      "name": "Ink maker",
+      "zh": "製墨師",
+      "does": "Collects pine soot and binds it with hide glue into moulded inksticks."
+    },
+    {
+      "id": "brush_maker",
+      "name": "Brush maker",
+      "zh": "製筆師",
+      "does": "Binds trimmed animal hair into bamboo shafts to make writing brushes."
+    },
+    {
+      "id": "incense_maker",
+      "name": "Incense maker",
+      "zh": "製香師",
+      "does": "Grinds aromatic wood with charcoal onto bamboo splints to roll incense sticks."
+    },
+    {
+      "id": "fan_maker",
+      "name": "Fan maker",
+      "zh": "製扇師",
+      "does": "Mounts silk or paper onto split bamboo frames to make round and folding fans."
+    },
+    {
+      "id": "jade_carver",
+      "name": "Jade carver",
+      "zh": "玉匠",
+      "does": "Saws, drills, and polishes raw jade into ornaments and pendants."
+    },
+    {
+      "id": "firework_maker",
+      "name": "Firework maker",
+      "zh": "爆竹匠",
+      "does": "Blends saltpeter, sulfur, and charcoal into gunpowder and rolls paper firecrackers."
+    }
+  ]
+}

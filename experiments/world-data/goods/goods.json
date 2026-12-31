@@ -1,0 +1,5773 @@
+{
+  "note": "Goods made, traded, and used in our simulated Chinese cities across nine eras. base_value 1 = one day of staple grain for one adult; value_sure marks whether base_value is backed by a source (\"read\") or a game estimate (\"guess\").",
+  "goods": [
+    {
+      "id": "timber",
+      "name": "Timber log",
+      "zh": "木材",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "log",
+      "made_by": [
+        "woodcutter"
+      ],
+      "ingredients": [],
+      "batch": 2,
+      "work_hours": 6,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "quay",
+        "market",
+        "store"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 1,
+      "uses": null,
+      "months": null,
+      "base_value": 2.5,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "bamboo",
+      "name": "Bamboo pole",
+      "zh": "竹材",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "bundle",
+      "made_by": [
+        "woodcutter"
+      ],
+      "ingredients": [],
+      "batch": 4,
+      "work_hours": 4,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "quay",
+        "market",
+        "store"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 3,
+      "uses": null,
+      "months": null,
+      "base_value": 1,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "clay",
+      "name": "Potter clay",
+      "zh": "陶土",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "basket",
+      "made_by": [
+        "miner",
+        "potter"
+      ],
+      "ingredients": [],
+      "batch": 6,
+      "work_hours": 4,
+      "made_at": [
+        "edge",
+        "water"
+      ],
+      "sold_at": [
+        "kiln",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 2,
+      "uses": null,
+      "months": null,
+      "base_value": 0.6,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "kaolin_clay",
+      "name": "Porcelain clay",
+      "zh": "高嶺土",
+      "eras": [
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "basket",
+      "made_by": [
+        "miner"
+      ],
+      "ingredients": [],
+      "batch": 4,
+      "work_hours": 6,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "kiln",
+        "quay"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 2,
+      "uses": null,
+      "months": null,
+      "base_value": 2,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_ceramics"
+    },
+    {
+      "id": "quarry_stone",
+      "name": "Quarry stone",
+      "zh": "石料",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "block",
+      "made_by": [
+        "stonecutter"
+      ],
+      "ingredients": [],
+      "batch": 2,
+      "work_hours": 6,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "site",
+        "quay",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 0.5,
+      "uses": null,
+      "months": null,
+      "base_value": 3,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "copper_ore",
+      "name": "Copper ore",
+      "zh": "銅礦石",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "basket",
+      "made_by": [
+        "miner"
+      ],
+      "ingredients": [],
+      "batch": 3,
+      "work_hours": 8,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "foundry",
+        "quay"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 2,
+      "uses": null,
+      "months": null,
+      "base_value": 4,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "tin_ore",
+      "name": "Tin ore",
+      "zh": "錫礦石",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "basket",
+      "made_by": [
+        "miner"
+      ],
+      "ingredients": [],
+      "batch": 2,
+      "work_hours": 8,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "foundry",
+        "quay"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 2,
+      "uses": null,
+      "months": null,
+      "base_value": 6,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "iron_ore",
+      "name": "Iron ore",
+      "zh": "鐵礦石",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "basket",
+      "made_by": [
+        "miner"
+      ],
+      "ingredients": [],
+      "batch": 4,
+      "work_hours": 8,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "foundry",
+        "quay"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 2,
+      "uses": null,
+      "months": null,
+      "base_value": 2.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "raw_jade",
+      "name": "Raw jade",
+      "zh": "玉石",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "piece",
+      "made_by": [
+        "miner",
+        "trader"
+      ],
+      "ingredients": [],
+      "batch": 1,
+      "work_hours": 12,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "store",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 15,
+      "uses": null,
+      "months": null,
+      "base_value": 18,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "sulfur",
+      "name": "Sulfur",
+      "zh": "硫磺",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "jin",
+      "made_by": [
+        "miner"
+      ],
+      "ingredients": [],
+      "batch": 6,
+      "work_hours": 8,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "store",
+        "herbs"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 50,
+      "uses": null,
+      "months": null,
+      "base_value": 3,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "saltpeter",
+      "name": "Saltpeter",
+      "zh": "硝石",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "jin",
+      "made_by": [
+        "miner"
+      ],
+      "ingredients": [],
+      "batch": 6,
+      "work_hours": 8,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "store",
+        "herbs"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 50,
+      "uses": null,
+      "months": null,
+      "base_value": 3.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "raw_hemp",
+      "name": "Hemp stalk",
+      "zh": "生麻",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "bundle",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 8,
+      "work_hours": 6,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "market",
+        "loom"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 8,
+      "uses": null,
+      "months": [
+        7,
+        8
+      ],
+      "base_value": 0.8,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "mulberry_leaf",
+      "name": "Mulberry leaf",
+      "zh": "桑葉",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "basket",
+      "made_by": [
+        "farmer",
+        "silk_reeler"
+      ],
+      "ingredients": [],
+      "batch": 10,
+      "work_hours": 4,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "market",
+        "home"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": 3,
+      "carry": 6,
+      "uses": null,
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "base_value": 0.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "raw_cotton",
+      "name": "Raw cotton",
+      "zh": "棉花",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "jin",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 8,
+      "work_hours": 6,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "market",
+        "quay",
+        "cloth"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 40,
+      "uses": null,
+      "months": [
+        8,
+        9
+      ],
+      "base_value": 1.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "indigo_leaf",
+      "name": "Indigo leaf",
+      "zh": "藍草",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "bundle",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 10,
+      "work_hours": 5,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "dye",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": 7,
+      "carry": 8,
+      "uses": null,
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "base_value": 0.7,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "oilseed",
+      "name": "Oilseed",
+      "zh": "油料籽",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "sheng",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 12,
+      "work_hours": 6,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "market",
+        "grain"
+      ],
+      "from_outside": true,
+      "food_days": 0.3,
+      "spoils_days": 365,
+      "carry": 50,
+      "uses": null,
+      "months": [
+        5,
+        6,
+        8,
+        9
+      ],
+      "base_value": 0.8,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "tea_leaf",
+      "name": "Fresh tea leaf",
+      "zh": "鮮茶葉",
+      "eras": [
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "jin",
+      "made_by": [
+        "tea_grower"
+      ],
+      "ingredients": [],
+      "batch": 10,
+      "work_hours": 6,
+      "made_at": [
+        "field",
+        "edge"
+      ],
+      "sold_at": [
+        "market",
+        "quay"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": 2,
+      "carry": 30,
+      "uses": null,
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "base_value": 0.7,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_tea"
+    },
+    {
+      "id": "sugarcane",
+      "name": "Sugarcane",
+      "zh": "甘蔗",
+      "eras": [
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "bundle",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 10,
+      "work_hours": 6,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "market",
+        "quay"
+      ],
+      "from_outside": true,
+      "food_days": 0.2,
+      "spoils_days": 14,
+      "carry": 4,
+      "uses": null,
+      "months": [
+        10,
+        11
+      ],
+      "base_value": 0.6,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "raw_herb",
+      "name": "Medicinal herb",
+      "zh": "草藥",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "bundle",
+      "made_by": [
+        "herb_gatherer"
+      ],
+      "ingredients": [],
+      "batch": 6,
+      "work_hours": 6,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "herbs",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": 365,
+      "carry": 30,
+      "uses": null,
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "base_value": 1.5,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "lacquer_sap",
+      "name": "Raw lacquer sap",
+      "zh": "生漆",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "jin",
+      "made_by": [
+        "lacquerer"
+      ],
+      "ingredients": [],
+      "batch": 2,
+      "work_hours": 8,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "workshop",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": 180,
+      "carry": 35,
+      "uses": null,
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "base_value": 6,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Lacquerware"
+    },
+    {
+      "id": "aromatic_wood",
+      "name": "Aromatic wood",
+      "zh": "香料木",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "jin",
+      "made_by": [
+        "herb_gatherer",
+        "trader"
+      ],
+      "ingredients": [],
+      "batch": 3,
+      "work_hours": 6,
+      "made_at": [
+        "edge",
+        "quay"
+      ],
+      "sold_at": [
+        "incense",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 4,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "live_pig",
+      "name": "Live pig",
+      "zh": "生豬",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "head",
+      "made_by": [
+        "herder",
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 1,
+      "work_hours": 30,
+      "made_at": [
+        "edge",
+        "field"
+      ],
+      "sold_at": [
+        "market",
+        "stall"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 0.5,
+      "uses": null,
+      "months": null,
+      "base_value": 45,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "raw_hide",
+      "name": "Raw hide",
+      "zh": "生皮",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "piece",
+      "made_by": [
+        "butcher",
+        "herder"
+      ],
+      "ingredients": [],
+      "batch": 2,
+      "work_hours": 3,
+      "made_at": [
+        "edge",
+        "market"
+      ],
+      "sold_at": [
+        "market",
+        "workshop"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": 10,
+      "carry": 10,
+      "uses": null,
+      "months": null,
+      "base_value": 3,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "animal_bone",
+      "name": "Ox bone",
+      "zh": "獸骨",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "piece",
+      "made_by": [
+        "butcher",
+        "herder"
+      ],
+      "ingredients": [],
+      "batch": 4,
+      "work_hours": 2,
+      "made_at": [
+        "edge",
+        "market"
+      ],
+      "sold_at": [
+        "workshop",
+        "oracle",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 30,
+      "uses": null,
+      "months": null,
+      "base_value": 0.8,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+    },
+    {
+      "id": "tobacco_leaf",
+      "name": "Cured tobacco leaf",
+      "zh": "菸葉",
+      "eras": [
+        "late"
+      ],
+      "kind": "raw",
+      "unit": "jin",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 6,
+      "work_hours": 6,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "market",
+        "store"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": 365,
+      "carry": 40,
+      "uses": null,
+      "months": [
+        7,
+        8,
+        9
+      ],
+      "base_value": 2,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Wanli_era"
+    },
+    {
+      "id": "millet",
+      "name": "Millet",
+      "zh": "粟",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "grain",
+      "unit": "sheng",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 20,
+      "work_hours": 12,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "grain",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 1,
+      "spoils_days": 365,
+      "carry": 50,
+      "uses": null,
+      "months": [
+        8,
+        9
+      ],
+      "base_value": 1,
+      "value_sure": "read",
+      "sure": "read",
+      "source": "https://escholarship.org/content/qt8x89q4t1/qt8x89q4t1_noSplash_cc7bbc4b06675fc9972976fedaad08d7.pdf"
+    },
+    {
+      "id": "rice",
+      "name": "Rice",
+      "zh": "稻米",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "grain",
+      "unit": "sheng",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 22,
+      "work_hours": 14,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "grain",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 1,
+      "spoils_days": 365,
+      "carry": 50,
+      "uses": null,
+      "months": [
+        8,
+        9,
+        10
+      ],
+      "base_value": 1.2,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "wheat",
+      "name": "Wheat",
+      "zh": "小麥",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "grain",
+      "unit": "sheng",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 18,
+      "work_hours": 12,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "grain",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 1,
+      "spoils_days": 365,
+      "carry": 50,
+      "uses": null,
+      "months": [
+        5,
+        6
+      ],
+      "base_value": 1,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "soybean",
+      "name": "Soybean",
+      "zh": "大豆",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "grain",
+      "unit": "sheng",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 16,
+      "work_hours": 10,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "grain",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 1,
+      "spoils_days": 365,
+      "carry": 50,
+      "uses": null,
+      "months": [
+        8,
+        9
+      ],
+      "base_value": 0.9,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "sweet_potato",
+      "name": "Sweet potato",
+      "zh": "番薯",
+      "eras": [
+        "late"
+      ],
+      "kind": "grain",
+      "unit": "jin",
+      "made_by": [
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 25,
+      "work_hours": 8,
+      "made_at": [
+        "field"
+      ],
+      "sold_at": [
+        "market",
+        "stall"
+      ],
+      "from_outside": true,
+      "food_days": 0.8,
+      "spoils_days": 60,
+      "carry": 45,
+      "uses": null,
+      "months": [
+        9,
+        10
+      ],
+      "base_value": 0.6,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Wanli_era"
+    },
+    {
+      "id": "wheat_flour",
+      "name": "Wheat flour",
+      "zh": "麵粉",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "grain",
+      "unit": "jin",
+      "made_by": [
+        "miller"
+      ],
+      "ingredients": [
+        {
+          "id": "wheat",
+          "qty": 10
+        }
+      ],
+      "batch": 9,
+      "work_hours": 4,
+      "made_at": [
+        "grain",
+        "workshop"
+      ],
+      "sold_at": [
+        "grain",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 1,
+      "spoils_days": 120,
+      "carry": 50,
+      "uses": null,
+      "months": null,
+      "base_value": 1.5,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "green_vegetable",
+      "name": "Fresh vegetable",
+      "zh": "時蔬",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jin",
+      "made_by": [
+        "greens",
+        "farmer"
+      ],
+      "ingredients": [],
+      "batch": 15,
+      "work_hours": 5,
+      "made_at": [
+        "field",
+        "edge"
+      ],
+      "sold_at": [
+        "market",
+        "stall"
+      ],
+      "from_outside": true,
+      "food_days": 0.4,
+      "spoils_days": 4,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 0.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "fresh_fish",
+      "name": "Fresh river fish",
+      "zh": "鮮魚",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jin",
+      "made_by": [
+        "fisher"
+      ],
+      "ingredients": [],
+      "batch": 8,
+      "work_hours": 6,
+      "made_at": [
+        "water"
+      ],
+      "sold_at": [
+        "market",
+        "quay",
+        "food"
+      ],
+      "from_outside": false,
+      "food_days": 0.7,
+      "spoils_days": 2,
+      "carry": 35,
+      "uses": null,
+      "months": null,
+      "base_value": 1.2,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "poultry_egg",
+      "name": "Hen egg",
+      "zh": "雞蛋",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "dozen",
+      "made_by": [
+        "farmer",
+        "housewife"
+      ],
+      "ingredients": [],
+      "batch": 4,
+      "work_hours": 2,
+      "made_at": [
+        "yard",
+        "field"
+      ],
+      "sold_at": [
+        "market",
+        "stall"
+      ],
+      "from_outside": true,
+      "food_days": 1.2,
+      "spoils_days": 21,
+      "carry": 25,
+      "uses": null,
+      "months": null,
+      "base_value": 1.4,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "salt",
+      "name": "Salt",
+      "zh": "食鹽",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jin",
+      "made_by": [
+        "salt_maker"
+      ],
+      "ingredients": [],
+      "batch": 10,
+      "work_hours": 8,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "store",
+        "market",
+        "grain"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 50,
+      "uses": null,
+      "months": null,
+      "base_value": 1.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Salt_in_Chinese_history"
+    },
+    {
+      "id": "pork",
+      "name": "Fresh pork",
+      "zh": "豬肉",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jin",
+      "made_by": [
+        "butcher"
+      ],
+      "ingredients": [
+        {
+          "id": "live_pig",
+          "qty": 1
+        }
+      ],
+      "batch": 40,
+      "work_hours": 3,
+      "made_at": [
+        "market",
+        "stall"
+      ],
+      "sold_at": [
+        "market",
+        "stall",
+        "food"
+      ],
+      "from_outside": false,
+      "food_days": 1.2,
+      "spoils_days": 3,
+      "carry": 45,
+      "uses": null,
+      "months": null,
+      "base_value": 1.6,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "salted_fish",
+      "name": "Salted fish",
+      "zh": "鹹魚",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jin",
+      "made_by": [
+        "fisher",
+        "cook"
+      ],
+      "ingredients": [
+        {
+          "id": "fresh_fish",
+          "qty": 10
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        }
+      ],
+      "batch": 10,
+      "work_hours": 3,
+      "made_at": [
+        "water",
+        "yard"
+      ],
+      "sold_at": [
+        "market",
+        "store",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0.7,
+      "spoils_days": 180,
+      "carry": 50,
+      "uses": null,
+      "months": null,
+      "base_value": 2,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "dried_meat",
+      "name": "Cured meat",
+      "zh": "臘肉",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jin",
+      "made_by": [
+        "butcher",
+        "cook"
+      ],
+      "ingredients": [
+        {
+          "id": "pork",
+          "qty": 10
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "batch": 8,
+      "work_hours": 6,
+      "made_at": [
+        "yard",
+        "food"
+      ],
+      "sold_at": [
+        "market",
+        "store",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 1.5,
+      "spoils_days": 180,
+      "carry": 55,
+      "uses": null,
+      "months": null,
+      "base_value": 3.5,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "cooking_oil",
+      "name": "Cooking oil",
+      "zh": "食油",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jin",
+      "made_by": [
+        "oil_presser"
+      ],
+      "ingredients": [
+        {
+          "id": "oilseed",
+          "qty": 12
+        }
+      ],
+      "batch": 4,
+      "work_hours": 5,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "grain",
+        "store",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 1.5,
+      "spoils_days": 180,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 3.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "vinegar",
+      "name": "Grain vinegar",
+      "zh": "米醋",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jar",
+      "made_by": [
+        "brewer"
+      ],
+      "ingredients": [
+        {
+          "id": "millet",
+          "qty": 6
+        },
+        {
+          "id": "clean_water",
+          "qty": 8
+        }
+      ],
+      "batch": 10,
+      "work_hours": 6,
+      "made_at": [
+        "workshop",
+        "wine"
+      ],
+      "sold_at": [
+        "grain",
+        "store",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": 730,
+      "carry": 25,
+      "uses": null,
+      "months": null,
+      "base_value": 1.2,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "soy_sauce",
+      "name": "Soy sauce",
+      "zh": "醬油",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jar",
+      "made_by": [
+        "brewer"
+      ],
+      "ingredients": [
+        {
+          "id": "soybean",
+          "qty": 8
+        },
+        {
+          "id": "wheat",
+          "qty": 4
+        },
+        {
+          "id": "salt",
+          "qty": 3
+        },
+        {
+          "id": "clean_water",
+          "qty": 10
+        }
+      ],
+      "batch": 12,
+      "work_hours": 8,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "grain",
+        "store",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0.1,
+      "spoils_days": 365,
+      "carry": 25,
+      "uses": null,
+      "months": null,
+      "base_value": 2,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_Chinese_cuisine"
+    },
+    {
+      "id": "tofu",
+      "name": "Bean curd",
+      "zh": "豆腐",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "cake",
+      "made_by": [
+        "tofu_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "soybean",
+          "qty": 4
+        },
+        {
+          "id": "clean_water",
+          "qty": 6
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "batch": 12,
+      "work_hours": 4,
+      "made_at": [
+        "food",
+        "workshop"
+      ],
+      "sold_at": [
+        "market",
+        "stall",
+        "food"
+      ],
+      "from_outside": false,
+      "food_days": 0.5,
+      "spoils_days": 2,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 0.8,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Tofu"
+    },
+    {
+      "id": "cane_sugar",
+      "name": "Cane sugar",
+      "zh": "蔗糖",
+      "eras": [
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "jin",
+      "made_by": [
+        "sugar_boiler"
+      ],
+      "ingredients": [
+        {
+          "id": "sugarcane",
+          "qty": 15
+        },
+        {
+          "id": "firewood",
+          "qty": 4
+        }
+      ],
+      "batch": 3,
+      "work_hours": 8,
+      "made_at": [
+        "edge",
+        "workshop"
+      ],
+      "sold_at": [
+        "store",
+        "market",
+        "food"
+      ],
+      "from_outside": true,
+      "food_days": 0.8,
+      "spoils_days": 365,
+      "carry": 50,
+      "uses": null,
+      "months": [
+        10,
+        11,
+        12
+      ],
+      "base_value": 5.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "steamed_bun",
+      "name": "Steamed bun",
+      "zh": "饅頭",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "piece",
+      "made_by": [
+        "cook",
+        "night_seller"
+      ],
+      "ingredients": [
+        {
+          "id": "wheat_flour",
+          "qty": 3
+        },
+        {
+          "id": "clean_water",
+          "qty": 2
+        },
+        {
+          "id": "firewood",
+          "qty": 1
+        }
+      ],
+      "batch": 12,
+      "work_hours": 2,
+      "made_at": [
+        "food",
+        "stall"
+      ],
+      "sold_at": [
+        "food",
+        "stall",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0.35,
+      "spoils_days": 3,
+      "carry": 60,
+      "uses": null,
+      "months": null,
+      "base_value": 0.6,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "noodle_bowl",
+      "name": "Bowl of noodles",
+      "zh": "湯麵",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "bowl",
+      "made_by": [
+        "cook",
+        "night_seller"
+      ],
+      "ingredients": [
+        {
+          "id": "wheat_flour",
+          "qty": 2
+        },
+        {
+          "id": "green_vegetable",
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "qty": 0.2
+        },
+        {
+          "id": "clean_water",
+          "qty": 3
+        },
+        {
+          "id": "firewood",
+          "qty": 1
+        }
+      ],
+      "batch": 6,
+      "work_hours": 1.5,
+      "made_at": [
+        "food",
+        "stall"
+      ],
+      "sold_at": [
+        "food",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0.5,
+      "spoils_days": 1,
+      "carry": 12,
+      "uses": null,
+      "months": null,
+      "base_value": 1.2,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "cooked_meal",
+      "name": "Cooked grain meal",
+      "zh": "飯菜",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "bowl",
+      "made_by": [
+        "cook",
+        "housewife"
+      ],
+      "ingredients": [
+        {
+          "id": "millet",
+          "qty": 2
+        },
+        {
+          "id": "green_vegetable",
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "qty": 0.2
+        },
+        {
+          "id": "clean_water",
+          "qty": 2
+        },
+        {
+          "id": "firewood",
+          "qty": 1
+        }
+      ],
+      "batch": 4,
+      "work_hours": 1.5,
+      "made_at": [
+        "food",
+        "home",
+        "wine"
+      ],
+      "sold_at": [
+        "food",
+        "wine",
+        "lodge"
+      ],
+      "from_outside": false,
+      "food_days": 0.5,
+      "spoils_days": 1,
+      "carry": 12,
+      "uses": null,
+      "months": null,
+      "base_value": 1.5,
+      "value_sure": "guess",
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "id": "mooncake",
+      "name": "Mid-Autumn mooncake",
+      "zh": "月餅",
+      "eras": [
+        "ming",
+        "late"
+      ],
+      "kind": "food",
+      "unit": "cake",
+      "made_by": [
+        "cook"
+      ],
+      "ingredients": [
+        {
+          "id": "wheat_flour",
+          "qty": 2
+        },
+        {
+          "id": "cooking_oil",
+          "qty": 0.5
+        },
+        {
+          "id": "cane_sugar",
+          "qty": 1
+        },
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "batch": 12,
+      "work_hours": 3,
+      "made_at": [
+        "food",
+        "stall"
+      ],
+      "sold_at": [
+        "food",
+        "stall",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0.3,
+      "spoils_days": 15,
+      "carry": 50,
+      "uses": null,
+      "months": [
+        8
+      ],
+      "base_value": 1.4,
+      "value_sure": "guess",
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "id": "clean_water",
+      "name": "Fresh well water",
+      "zh": "井水",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "drink",
+      "unit": "jug",
+      "made_by": [
+        "water_carrier"
+      ],
+      "ingredients": [],
+      "batch": 8,
+      "work_hours": 1,
+      "made_at": [
+        "well",
+        "water"
+      ],
+      "sold_at": [
+        "home",
+        "tea",
+        "food",
+        "wine"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": 3,
+      "carry": 8,
+      "uses": null,
+      "months": null,
+      "base_value": 0.1,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "millet_wine",
+      "name": "Millet ale",
+      "zh": "黃酒",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "drink",
+      "unit": "jar",
+      "made_by": [
+        "brewer"
+      ],
+      "ingredients": [
+        {
+          "id": "millet",
+          "qty": 8
+        },
+        {
+          "id": "clean_water",
+          "qty": 10
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "batch": 10,
+      "work_hours": 8,
+      "made_at": [
+        "wine",
+        "workshop"
+      ],
+      "sold_at": [
+        "wine",
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0.2,
+      "spoils_days": 180,
+      "carry": 20,
+      "uses": null,
+      "months": null,
+      "base_value": 1.8,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "rice_wine",
+      "name": "Rice wine",
+      "zh": "米酒",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "drink",
+      "unit": "jar",
+      "made_by": [
+        "brewer"
+      ],
+      "ingredients": [
+        {
+          "id": "rice",
+          "qty": 8
+        },
+        {
+          "id": "clean_water",
+          "qty": 10
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "batch": 10,
+      "work_hours": 8,
+      "made_at": [
+        "wine",
+        "workshop"
+      ],
+      "sold_at": [
+        "wine",
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0.2,
+      "spoils_days": 365,
+      "carry": 20,
+      "uses": null,
+      "months": null,
+      "base_value": 2,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "baijiu",
+      "name": "Distilled liquor",
+      "zh": "燒酒",
+      "eras": [
+        "ming",
+        "late"
+      ],
+      "kind": "drink",
+      "unit": "jar",
+      "made_by": [
+        "brewer"
+      ],
+      "ingredients": [
+        {
+          "id": "rice_wine",
+          "qty": 6
+        },
+        {
+          "id": "firewood",
+          "qty": 4
+        }
+      ],
+      "batch": 2,
+      "work_hours": 6,
+      "made_at": [
+        "wine",
+        "workshop"
+      ],
+      "sold_at": [
+        "wine",
+        "store",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0.1,
+      "spoils_days": null,
+      "carry": 20,
+      "uses": null,
+      "months": null,
+      "base_value": 9,
+      "value_sure": "guess",
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "id": "tea_brick",
+      "name": "Pressed tea brick",
+      "zh": "餅茶",
+      "eras": [
+        "six",
+        "tang",
+        "song"
+      ],
+      "kind": "drink",
+      "unit": "jin",
+      "made_by": [
+        "tea_grower"
+      ],
+      "ingredients": [
+        {
+          "id": "tea_leaf",
+          "qty": 5
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "batch": 2,
+      "work_hours": 6,
+      "made_at": [
+        "edge",
+        "workshop"
+      ],
+      "sold_at": [
+        "tea",
+        "store",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": 730,
+      "carry": 55,
+      "uses": null,
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "base_value": 4,
+      "value_sure": "read",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "loose_tea",
+      "name": "Loose-leaf tea",
+      "zh": "散茶",
+      "eras": [
+        "ming",
+        "late"
+      ],
+      "kind": "drink",
+      "unit": "jin",
+      "made_by": [
+        "tea_grower"
+      ],
+      "ingredients": [
+        {
+          "id": "tea_leaf",
+          "qty": 5
+        },
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 5,
+      "made_at": [
+        "edge",
+        "workshop"
+      ],
+      "sold_at": [
+        "tea",
+        "store",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": 365,
+      "carry": 60,
+      "uses": null,
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "base_value": 4.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_tea"
+    },
+    {
+      "id": "whisked_tea",
+      "name": "Whisked or boiled tea",
+      "zh": "茶湯",
+      "eras": [
+        "six",
+        "tang",
+        "song"
+      ],
+      "kind": "drink",
+      "unit": "bowl",
+      "made_by": [
+        "tea_keeper",
+        "tea_whisker"
+      ],
+      "ingredients": [
+        {
+          "id": "tea_brick",
+          "qty": 0.25
+        },
+        {
+          "id": "clean_water",
+          "qty": 2
+        },
+        {
+          "id": "charcoal",
+          "qty": 0.25
+        }
+      ],
+      "batch": 8,
+      "work_hours": 1,
+      "made_at": [
+        "tea"
+      ],
+      "sold_at": [
+        "tea",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": 1,
+      "carry": 16,
+      "uses": null,
+      "months": null,
+      "base_value": 0.4,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_tea_culture"
+    },
+    {
+      "id": "steeped_tea",
+      "name": "Pot of steeped tea",
+      "zh": "泡茶",
+      "eras": [
+        "ming",
+        "late"
+      ],
+      "kind": "drink",
+      "unit": "pot",
+      "made_by": [
+        "tea_keeper"
+      ],
+      "ingredients": [
+        {
+          "id": "loose_tea",
+          "qty": 0.25
+        },
+        {
+          "id": "clean_water",
+          "qty": 2
+        },
+        {
+          "id": "charcoal",
+          "qty": 0.25
+        }
+      ],
+      "batch": 8,
+      "work_hours": 1,
+      "made_at": [
+        "tea"
+      ],
+      "sold_at": [
+        "tea",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": 1,
+      "carry": 16,
+      "uses": null,
+      "months": null,
+      "base_value": 0.45,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_tea"
+    },
+    {
+      "id": "firewood",
+      "name": "Firewood",
+      "zh": "柴薪",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "fuel",
+      "unit": "bundle",
+      "made_by": [
+        "woodcutter"
+      ],
+      "ingredients": [],
+      "batch": 6,
+      "work_hours": 4,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "market",
+        "quay",
+        "stall"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 4,
+      "uses": null,
+      "months": null,
+      "base_value": 0.7,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "charcoal",
+      "name": "Charcoal",
+      "zh": "木炭",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "fuel",
+      "unit": "basket",
+      "made_by": [
+        "charcoal_burner"
+      ],
+      "ingredients": [
+        {
+          "id": "timber",
+          "qty": 3
+        }
+      ],
+      "batch": 6,
+      "work_hours": 12,
+      "made_at": [
+        "edge",
+        "kiln"
+      ],
+      "sold_at": [
+        "market",
+        "smith",
+        "foundry",
+        "store"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 5,
+      "uses": null,
+      "months": null,
+      "base_value": 2,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "coal",
+      "name": "Coal",
+      "zh": "煤炭",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "fuel",
+      "unit": "basket",
+      "made_by": [
+        "miner"
+      ],
+      "ingredients": [],
+      "batch": 8,
+      "work_hours": 8,
+      "made_at": [
+        "edge"
+      ],
+      "sold_at": [
+        "quay",
+        "market",
+        "smith",
+        "foundry"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 4,
+      "uses": null,
+      "months": null,
+      "base_value": 1.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "tallow_candle",
+      "name": "Tallow candle",
+      "zh": "蠟燭",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "fuel",
+      "unit": "pair",
+      "made_by": [
+        "candle_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "oilseed",
+          "qty": 2
+        },
+        {
+          "id": "hemp_yarn",
+          "qty": 0.5
+        }
+      ],
+      "batch": 6,
+      "work_hours": 3,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "store",
+        "market",
+        "stall",
+        "incense"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 80,
+      "uses": null,
+      "months": null,
+      "base_value": 0.8,
+      "value_sure": "guess",
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "id": "kerosene",
+      "name": "Kerosene",
+      "zh": "洋油",
+      "eras": [
+        "late"
+      ],
+      "kind": "fuel",
+      "unit": "tin",
+      "made_by": [
+        "trader"
+      ],
+      "ingredients": [],
+      "batch": 4,
+      "work_hours": 2,
+      "made_at": [
+        "quay",
+        "edge"
+      ],
+      "sold_at": [
+        "store",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 2,
+      "uses": null,
+      "months": null,
+      "base_value": 8,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Ye_Chengzhong"
+    },
+    {
+      "id": "match_box",
+      "name": "Safety matchbox",
+      "zh": "洋火",
+      "eras": [
+        "late"
+      ],
+      "kind": "fuel",
+      "unit": "box",
+      "made_by": [
+        "trader"
+      ],
+      "ingredients": [],
+      "batch": 50,
+      "work_hours": 1,
+      "made_at": [
+        "quay",
+        "edge"
+      ],
+      "sold_at": [
+        "store",
+        "stall",
+        "market"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 400,
+      "uses": null,
+      "months": null,
+      "base_value": 0.25,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Ye_Chengzhong"
+    },
+    {
+      "id": "lumber",
+      "name": "Sawn plank",
+      "zh": "木板",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "plank",
+      "made_by": [
+        "carpenter"
+      ],
+      "ingredients": [
+        {
+          "id": "timber",
+          "qty": 2
+        }
+      ],
+      "batch": 6,
+      "work_hours": 4,
+      "made_at": [
+        "workshop",
+        "site",
+        "shipyard"
+      ],
+      "sold_at": [
+        "store",
+        "site",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 4,
+      "uses": null,
+      "months": null,
+      "base_value": 1.5,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "bronze_ingot",
+      "name": "Bronze ingot",
+      "zh": "青銅錠",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "ingot",
+      "made_by": [
+        "smelter",
+        "caster"
+      ],
+      "ingredients": [
+        {
+          "id": "copper_ore",
+          "qty": 4
+        },
+        {
+          "id": "tin_ore",
+          "qty": 1
+        },
+        {
+          "id": "charcoal",
+          "qty": 3
+        }
+      ],
+      "batch": 4,
+      "work_hours": 10,
+      "made_at": [
+        "foundry",
+        "edge"
+      ],
+      "sold_at": [
+        "foundry",
+        "smith",
+        "store"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": null,
+      "months": null,
+      "base_value": 9,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "iron_ingot",
+      "name": "Iron bar",
+      "zh": "鐵錠",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "bar",
+      "made_by": [
+        "smelter"
+      ],
+      "ingredients": [
+        {
+          "id": "iron_ore",
+          "qty": 4
+        },
+        {
+          "id": "charcoal",
+          "qty": 4
+        }
+      ],
+      "batch": 4,
+      "work_hours": 10,
+      "made_at": [
+        "foundry",
+        "edge"
+      ],
+      "sold_at": [
+        "smith",
+        "foundry",
+        "store"
+      ],
+      "from_outside": true,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": null,
+      "months": null,
+      "base_value": 6,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "clay_brick",
+      "name": "Fired brick",
+      "zh": "青磚",
+      "eras": [
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "bundle",
+      "made_by": [
+        "brick_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "clay",
+          "qty": 4
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "batch": 10,
+      "work_hours": 8,
+      "made_at": [
+        "kiln"
+      ],
+      "sold_at": [
+        "site",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 2,
+      "uses": null,
+      "months": null,
+      "base_value": 1,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "roof_tile",
+      "name": "Clay roof tile",
+      "zh": "瓦片",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "bundle",
+      "made_by": [
+        "brick_maker",
+        "potter"
+      ],
+      "ingredients": [
+        {
+          "id": "clay",
+          "qty": 3
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "batch": 10,
+      "work_hours": 8,
+      "made_at": [
+        "kiln"
+      ],
+      "sold_at": [
+        "site",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 3,
+      "uses": null,
+      "months": null,
+      "base_value": 1,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "hemp_yarn",
+      "name": "Hemp thread",
+      "zh": "麻線",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "skein",
+      "made_by": [
+        "weaver",
+        "housewife"
+      ],
+      "ingredients": [
+        {
+          "id": "raw_hemp",
+          "qty": 3
+        }
+      ],
+      "batch": 6,
+      "work_hours": 6,
+      "made_at": [
+        "home",
+        "loom"
+      ],
+      "sold_at": [
+        "market",
+        "cloth"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 60,
+      "uses": null,
+      "months": null,
+      "base_value": 1,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "hemp_rope",
+      "name": "Hemp rope",
+      "zh": "麻繩",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "coil",
+      "made_by": [
+        "rope_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "raw_hemp",
+          "qty": 4
+        }
+      ],
+      "batch": 4,
+      "work_hours": 4,
+      "made_at": [
+        "workshop",
+        "quay"
+      ],
+      "sold_at": [
+        "quay",
+        "market",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": null,
+      "months": null,
+      "base_value": 1.5,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "raw_silk",
+      "name": "Reeled raw silk",
+      "zh": "生絲",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "jin",
+      "made_by": [
+        "silk_reeler"
+      ],
+      "ingredients": [
+        {
+          "id": "mulberry_leaf",
+          "qty": 12
+        },
+        {
+          "id": "firewood",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 12,
+      "made_at": [
+        "home",
+        "loom"
+      ],
+      "sold_at": [
+        "cloth",
+        "market",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 50,
+      "uses": null,
+      "months": [
+        4,
+        5
+      ],
+      "base_value": 9,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_silk"
+    },
+    {
+      "id": "cotton_yarn",
+      "name": "Cotton yarn",
+      "zh": "棉紗",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "skein",
+      "made_by": [
+        "weaver",
+        "housewife"
+      ],
+      "ingredients": [
+        {
+          "id": "raw_cotton",
+          "qty": 3
+        }
+      ],
+      "batch": 5,
+      "work_hours": 6,
+      "made_at": [
+        "home",
+        "loom"
+      ],
+      "sold_at": [
+        "cloth",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 60,
+      "uses": null,
+      "months": null,
+      "base_value": 1.8,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "indigo_dye",
+      "name": "Indigo dye cake",
+      "zh": "靛藍",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "cake",
+      "made_by": [
+        "dyer"
+      ],
+      "ingredients": [
+        {
+          "id": "indigo_leaf",
+          "qty": 10
+        },
+        {
+          "id": "clean_water",
+          "qty": 4
+        }
+      ],
+      "batch": 3,
+      "work_hours": 8,
+      "made_at": [
+        "dye"
+      ],
+      "sold_at": [
+        "dye",
+        "market",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 40,
+      "uses": null,
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "base_value": 4,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "leather",
+      "name": "Tanned leather",
+      "zh": "熟皮",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "hide",
+      "made_by": [
+        "tanner"
+      ],
+      "ingredients": [
+        {
+          "id": "raw_hide",
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "qty": 1
+        },
+        {
+          "id": "clean_water",
+          "qty": 4
+        }
+      ],
+      "batch": 2,
+      "work_hours": 8,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "market",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": null,
+      "months": null,
+      "base_value": 6,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "paper",
+      "name": "Paper sheet",
+      "zh": "紙",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "quire",
+      "made_by": [
+        "paper_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "raw_hemp",
+          "qty": 2
+        },
+        {
+          "id": "bamboo",
+          "qty": 1
+        },
+        {
+          "id": "clean_water",
+          "qty": 6
+        },
+        {
+          "id": "firewood",
+          "qty": 1
+        }
+      ],
+      "batch": 10,
+      "work_hours": 8,
+      "made_at": [
+        "paper"
+      ],
+      "sold_at": [
+        "books",
+        "store",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 1,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_paper"
+    },
+    {
+      "id": "bamboo_slip",
+      "name": "Bamboo writing slip",
+      "zh": "竹簡",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han"
+      ],
+      "kind": "material",
+      "unit": "bundle",
+      "made_by": [
+        "carpenter"
+      ],
+      "ingredients": [
+        {
+          "id": "bamboo",
+          "qty": 2
+        },
+        {
+          "id": "hemp_yarn",
+          "qty": 1
+        }
+      ],
+      "batch": 8,
+      "work_hours": 4,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "books",
+        "market",
+        "office"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 25,
+      "uses": null,
+      "months": null,
+      "base_value": 0.8,
+      "value_sure": "guess",
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "id": "inkstick",
+      "name": "Pine-soot inkstick",
+      "zh": "墨錠",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "stick",
+      "made_by": [
+        "ink_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "firewood",
+          "qty": 2
+        },
+        {
+          "id": "raw_hide",
+          "qty": 1
+        }
+      ],
+      "batch": 10,
+      "work_hours": 6,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "books",
+        "market",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 100,
+      "uses": null,
+      "months": null,
+      "base_value": 1,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "gunpowder",
+      "name": "Black powder",
+      "zh": "火藥",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "material",
+      "unit": "jin",
+      "made_by": [
+        "firework_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "saltpeter",
+          "qty": 3
+        },
+        {
+          "id": "sulfur",
+          "qty": 1
+        },
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "batch": 4,
+      "work_hours": 4,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "store",
+        "camp"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_gunpowder"
+    },
+    {
+      "id": "hemp_cloth",
+      "name": "Hemp cloth",
+      "zh": "麻布",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "cloth",
+      "unit": "bolt",
+      "made_by": [
+        "weaver"
+      ],
+      "ingredients": [
+        {
+          "id": "hemp_yarn",
+          "qty": 6
+        }
+      ],
+      "batch": 1,
+      "work_hours": 12,
+      "made_at": [
+        "loom",
+        "home"
+      ],
+      "sold_at": [
+        "cloth",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": null,
+      "months": null,
+      "base_value": 12,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "silk_bolt",
+      "name": "Plain silk bolt",
+      "zh": "絹帛",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "cloth",
+      "unit": "bolt",
+      "made_by": [
+        "weaver"
+      ],
+      "ingredients": [
+        {
+          "id": "raw_silk",
+          "qty": 2
+        }
+      ],
+      "batch": 1,
+      "work_hours": 16,
+      "made_at": [
+        "loom",
+        "home"
+      ],
+      "sold_at": [
+        "cloth",
+        "store",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 20,
+      "uses": null,
+      "months": null,
+      "base_value": 30,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_silk"
+    },
+    {
+      "id": "cotton_cloth",
+      "name": "Cotton cloth",
+      "zh": "棉布",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "cloth",
+      "unit": "bolt",
+      "made_by": [
+        "weaver"
+      ],
+      "ingredients": [
+        {
+          "id": "cotton_yarn",
+          "qty": 6
+        }
+      ],
+      "batch": 1,
+      "work_hours": 10,
+      "made_at": [
+        "loom",
+        "home"
+      ],
+      "sold_at": [
+        "cloth",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 15,
+      "uses": null,
+      "months": null,
+      "base_value": 18,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "common_robe",
+      "name": "Hemp robe",
+      "zh": "粗布衣",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "cloth",
+      "unit": "piece",
+      "made_by": [
+        "tailor",
+        "housewife"
+      ],
+      "ingredients": [
+        {
+          "id": "hemp_cloth",
+          "qty": 1
+        },
+        {
+          "id": "hemp_yarn",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 8,
+      "made_at": [
+        "cloth",
+        "home",
+        "workshop"
+      ],
+      "sold_at": [
+        "cloth",
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 20,
+      "uses": null,
+      "months": null,
+      "base_value": 10,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "cotton_jacket",
+      "name": "Dyed cotton jacket",
+      "zh": "藍布衫",
+      "eras": [
+        "ming",
+        "late"
+      ],
+      "kind": "cloth",
+      "unit": "piece",
+      "made_by": [
+        "tailor",
+        "housewife"
+      ],
+      "ingredients": [
+        {
+          "id": "cotton_cloth",
+          "qty": 1
+        },
+        {
+          "id": "indigo_dye",
+          "qty": 0.5
+        },
+        {
+          "id": "cotton_yarn",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 8,
+      "made_at": [
+        "cloth",
+        "home",
+        "workshop"
+      ],
+      "sold_at": [
+        "cloth",
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 20,
+      "uses": null,
+      "months": null,
+      "base_value": 15,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Ming_dynasty"
+    },
+    {
+      "id": "silk_robe",
+      "name": "Dyed silk robe",
+      "zh": "綢袍",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "cloth",
+      "unit": "piece",
+      "made_by": [
+        "tailor",
+        "dyer"
+      ],
+      "ingredients": [
+        {
+          "id": "silk_bolt",
+          "qty": 1
+        },
+        {
+          "id": "indigo_dye",
+          "qty": 1
+        },
+        {
+          "id": "raw_silk",
+          "qty": 0.5
+        }
+      ],
+      "batch": 1,
+      "work_hours": 14,
+      "made_at": [
+        "cloth",
+        "workshop"
+      ],
+      "sold_at": [
+        "cloth",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 25,
+      "uses": null,
+      "months": null,
+      "base_value": 52,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_silk"
+    },
+    {
+      "id": "straw_sandal",
+      "name": "Woven sandal",
+      "zh": "草鞋",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "cloth",
+      "unit": "pair",
+      "made_by": [
+        "basket_maker",
+        "housewife"
+      ],
+      "ingredients": [
+        {
+          "id": "raw_hemp",
+          "qty": 1
+        }
+      ],
+      "batch": 4,
+      "work_hours": 3,
+      "made_at": [
+        "yard",
+        "home",
+        "workshop"
+      ],
+      "sold_at": [
+        "stall",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 0.8,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "leather_boot",
+      "name": "Leather boot",
+      "zh": "皮靴",
+      "eras": [
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "cloth",
+      "unit": "pair",
+      "made_by": [
+        "tanner",
+        "tailor"
+      ],
+      "ingredients": [
+        {
+          "id": "leather",
+          "qty": 1
+        },
+        {
+          "id": "hemp_yarn",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 8,
+      "made_at": [
+        "workshop",
+        "cloth"
+      ],
+      "sold_at": [
+        "cloth",
+        "market",
+        "camp"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 15,
+      "uses": null,
+      "months": null,
+      "base_value": 7,
+      "value_sure": "guess",
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "id": "earthen_pot",
+      "name": "Earthenware pot",
+      "zh": "陶罐",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "vessel",
+      "unit": "piece",
+      "made_by": [
+        "potter"
+      ],
+      "ingredients": [
+        {
+          "id": "clay",
+          "qty": 2
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "batch": 6,
+      "work_hours": 6,
+      "made_at": [
+        "kiln",
+        "pots"
+      ],
+      "sold_at": [
+        "pots",
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 10,
+      "uses": null,
+      "months": null,
+      "base_value": 1.2,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_ceramics"
+    },
+    {
+      "id": "porcelain_bowl",
+      "name": "Porcelain bowl",
+      "zh": "瓷碗",
+      "eras": [
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "vessel",
+      "unit": "piece",
+      "made_by": [
+        "potter"
+      ],
+      "ingredients": [
+        {
+          "id": "kaolin_clay",
+          "qty": 2
+        },
+        {
+          "id": "charcoal",
+          "qty": 3
+        }
+      ],
+      "batch": 8,
+      "work_hours": 10,
+      "made_at": [
+        "kiln"
+      ],
+      "sold_at": [
+        "pots",
+        "store",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 24,
+      "uses": null,
+      "months": null,
+      "base_value": 2.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "porcelain_teapot",
+      "name": "Porcelain teapot",
+      "zh": "瓷茶壺",
+      "eras": [
+        "ming",
+        "late"
+      ],
+      "kind": "vessel",
+      "unit": "piece",
+      "made_by": [
+        "potter"
+      ],
+      "ingredients": [
+        {
+          "id": "kaolin_clay",
+          "qty": 2
+        },
+        {
+          "id": "charcoal",
+          "qty": 3
+        }
+      ],
+      "batch": 4,
+      "work_hours": 10,
+      "made_at": [
+        "kiln"
+      ],
+      "sold_at": [
+        "pots",
+        "tea",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 16,
+      "uses": null,
+      "months": null,
+      "base_value": 5.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_tea"
+    },
+    {
+      "id": "bronze_vessel",
+      "name": "Ritual bronze vessel",
+      "zh": "青銅鼎",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han"
+      ],
+      "kind": "vessel",
+      "unit": "vessel",
+      "made_by": [
+        "caster"
+      ],
+      "ingredients": [
+        {
+          "id": "bronze_ingot",
+          "qty": 4
+        },
+        {
+          "id": "clay",
+          "qty": 3
+        },
+        {
+          "id": "charcoal",
+          "qty": 4
+        }
+      ],
+      "batch": 1,
+      "work_hours": 24,
+      "made_at": [
+        "foundry"
+      ],
+      "sold_at": [
+        "store",
+        "hall",
+        "altar"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 1,
+      "uses": null,
+      "months": null,
+      "base_value": 70,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "lacquer_bowl",
+      "name": "Lacquered wood bowl",
+      "zh": "漆碗",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "vessel",
+      "unit": "piece",
+      "made_by": [
+        "lacquerer"
+      ],
+      "ingredients": [
+        {
+          "id": "lumber",
+          "qty": 1
+        },
+        {
+          "id": "lacquer_sap",
+          "qty": 1
+        }
+      ],
+      "batch": 4,
+      "work_hours": 12,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "pots",
+        "store",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 30,
+      "uses": null,
+      "months": null,
+      "base_value": 4.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Lacquerware"
+    },
+    {
+      "id": "bamboo_basket",
+      "name": "Woven bamboo basket",
+      "zh": "竹籃",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "vessel",
+      "unit": "piece",
+      "made_by": [
+        "basket_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "bamboo",
+          "qty": 2
+        }
+      ],
+      "batch": 4,
+      "work_hours": 4,
+      "made_at": [
+        "workshop",
+        "yard"
+      ],
+      "sold_at": [
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": null,
+      "months": null,
+      "base_value": 1.2,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "wooden_bucket",
+      "name": "Wooden water bucket",
+      "zh": "木桶",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "vessel",
+      "unit": "piece",
+      "made_by": [
+        "carpenter"
+      ],
+      "ingredients": [
+        {
+          "id": "lumber",
+          "qty": 2
+        },
+        {
+          "id": "hemp_rope",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 4,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "market",
+        "stall",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 6,
+      "uses": null,
+      "months": null,
+      "base_value": 3.5,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "stone_sickle",
+      "name": "Stone sickle",
+      "zh": "石鐮",
+      "eras": [
+        "shang",
+        "chunqiu"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "stonecutter"
+      ],
+      "ingredients": [
+        {
+          "id": "quarry_stone",
+          "qty": 1
+        },
+        {
+          "id": "timber",
+          "qty": 0.5
+        }
+      ],
+      "batch": 3,
+      "work_hours": 4,
+      "made_at": [
+        "workshop",
+        "edge"
+      ],
+      "sold_at": [
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 25,
+      "uses": 45,
+      "months": null,
+      "base_value": 2.5,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "bronze_axe",
+      "name": "Bronze axe",
+      "zh": "銅斧",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "caster"
+      ],
+      "ingredients": [
+        {
+          "id": "bronze_ingot",
+          "qty": 1
+        },
+        {
+          "id": "lumber",
+          "qty": 0.5
+        },
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 6,
+      "made_at": [
+        "foundry"
+      ],
+      "sold_at": [
+        "market",
+        "smith"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": 180,
+      "months": null,
+      "base_value": 9,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "iron_hoe",
+      "name": "Iron hoe",
+      "zh": "鐵鋤",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "smith"
+      ],
+      "ingredients": [
+        {
+          "id": "iron_ingot",
+          "qty": 1
+        },
+        {
+          "id": "lumber",
+          "qty": 0.5
+        },
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 5,
+      "made_at": [
+        "smith"
+      ],
+      "sold_at": [
+        "smith",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": 240,
+      "months": null,
+      "base_value": 6.5,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Han_dynasty"
+    },
+    {
+      "id": "iron_ploughshare",
+      "name": "Iron ploughshare",
+      "zh": "鐵犁鏵",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "smith"
+      ],
+      "ingredients": [
+        {
+          "id": "iron_ingot",
+          "qty": 2
+        },
+        {
+          "id": "lumber",
+          "qty": 1
+        },
+        {
+          "id": "charcoal",
+          "qty": 2
+        }
+      ],
+      "batch": 1,
+      "work_hours": 8,
+      "made_at": [
+        "smith"
+      ],
+      "sold_at": [
+        "smith",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 4,
+      "uses": 360,
+      "months": null,
+      "base_value": 24,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "iron_axe",
+      "name": "Iron axe",
+      "zh": "鐵斧",
+      "eras": [
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "smith"
+      ],
+      "ingredients": [
+        {
+          "id": "iron_ingot",
+          "qty": 1
+        },
+        {
+          "id": "lumber",
+          "qty": 0.5
+        },
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 5,
+      "made_at": [
+        "smith"
+      ],
+      "sold_at": [
+        "smith",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": 300,
+      "months": null,
+      "base_value": 6.5,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "iron_wok",
+      "name": "Cast-iron wok",
+      "zh": "鐵鍋",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "smith",
+        "caster"
+      ],
+      "ingredients": [
+        {
+          "id": "iron_ingot",
+          "qty": 2
+        },
+        {
+          "id": "charcoal",
+          "qty": 2
+        }
+      ],
+      "batch": 2,
+      "work_hours": 6,
+      "made_at": [
+        "foundry",
+        "smith"
+      ],
+      "sold_at": [
+        "smith",
+        "pots",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 8,
+      "uses": 700,
+      "months": null,
+      "base_value": 11,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "iron_knife",
+      "name": "Iron knife",
+      "zh": "鐵刀",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "smith"
+      ],
+      "ingredients": [
+        {
+          "id": "iron_ingot",
+          "qty": 0.5
+        },
+        {
+          "id": "lumber",
+          "qty": 0.25
+        },
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "batch": 3,
+      "work_hours": 4,
+      "made_at": [
+        "smith"
+      ],
+      "sold_at": [
+        "smith",
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 30,
+      "uses": 300,
+      "months": null,
+      "base_value": 3,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "sewing_needle",
+      "name": "Iron sewing needle",
+      "zh": "縫衣針",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "pack",
+      "made_by": [
+        "smith"
+      ],
+      "ingredients": [
+        {
+          "id": "iron_ingot",
+          "qty": 0.2
+        },
+        {
+          "id": "charcoal",
+          "qty": 0.5
+        }
+      ],
+      "batch": 20,
+      "work_hours": 4,
+      "made_at": [
+        "smith"
+      ],
+      "sold_at": [
+        "stall",
+        "market",
+        "cloth"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 200,
+      "uses": 120,
+      "months": null,
+      "base_value": 0.4,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "fishing_net",
+      "name": "Hemp fishing net",
+      "zh": "漁網",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "net",
+      "made_by": [
+        "fisher",
+        "rope_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "hemp_yarn",
+          "qty": 4
+        },
+        {
+          "id": "hemp_rope",
+          "qty": 1
+        }
+      ],
+      "batch": 1,
+      "work_hours": 8,
+      "made_at": [
+        "water",
+        "workshop"
+      ],
+      "sold_at": [
+        "quay",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 6,
+      "uses": 180,
+      "months": null,
+      "base_value": 10,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "hand_loom",
+      "name": "Wooden weaving loom",
+      "zh": "織布機",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "loom",
+      "made_by": [
+        "carpenter"
+      ],
+      "ingredients": [
+        {
+          "id": "lumber",
+          "qty": 6
+        },
+        {
+          "id": "bamboo",
+          "qty": 2
+        },
+        {
+          "id": "hemp_rope",
+          "qty": 1
+        }
+      ],
+      "batch": 1,
+      "work_hours": 20,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "loom",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 0.25,
+      "uses": 1200,
+      "months": null,
+      "base_value": 28,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "writing_brush",
+      "name": "Writing brush",
+      "zh": "毛筆",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "brush_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "bamboo",
+          "qty": 1
+        },
+        {
+          "id": "raw_hide",
+          "qty": 0.5
+        }
+      ],
+      "batch": 10,
+      "work_hours": 4,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "books",
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 120,
+      "uses": 60,
+      "months": null,
+      "base_value": 0.6,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "abacus",
+      "name": "Bead abacus",
+      "zh": "算盤",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "carpenter"
+      ],
+      "ingredients": [
+        {
+          "id": "lumber",
+          "qty": 1
+        },
+        {
+          "id": "bamboo",
+          "qty": 1
+        }
+      ],
+      "batch": 2,
+      "work_hours": 8,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "store",
+        "books",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 25,
+      "uses": 1500,
+      "months": null,
+      "base_value": 5,
+      "value_sure": "guess",
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "id": "bronze_sword",
+      "name": "Bronze sword",
+      "zh": "青銅劍",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "swordsmith",
+        "caster"
+      ],
+      "ingredients": [
+        {
+          "id": "bronze_ingot",
+          "qty": 2
+        },
+        {
+          "id": "lumber",
+          "qty": 0.5
+        },
+        {
+          "id": "charcoal",
+          "qty": 2
+        }
+      ],
+      "batch": 1,
+      "work_hours": 14,
+      "made_at": [
+        "foundry",
+        "smith"
+      ],
+      "sold_at": [
+        "smith",
+        "camp",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 10,
+      "uses": 200,
+      "months": null,
+      "base_value": 34,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "steel_sword",
+      "name": "Forged steel sword",
+      "zh": "鋼劍",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "tool",
+      "unit": "piece",
+      "made_by": [
+        "swordsmith",
+        "smith"
+      ],
+      "ingredients": [
+        {
+          "id": "iron_ingot",
+          "qty": 2
+        },
+        {
+          "id": "lumber",
+          "qty": 0.5
+        },
+        {
+          "id": "charcoal",
+          "qty": 3
+        }
+      ],
+      "batch": 1,
+      "work_hours": 18,
+      "made_at": [
+        "smith"
+      ],
+      "sold_at": [
+        "smith",
+        "camp",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 10,
+      "uses": 350,
+      "months": null,
+      "base_value": 32,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "herbal_medicine",
+      "name": "Prepared herbal remedy",
+      "zh": "湯藥",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "medicine",
+      "unit": "dose",
+      "made_by": [
+        "healer"
+      ],
+      "ingredients": [
+        {
+          "id": "raw_herb",
+          "qty": 2
+        },
+        {
+          "id": "clean_water",
+          "qty": 1
+        }
+      ],
+      "batch": 3,
+      "work_hours": 2,
+      "made_at": [
+        "herbs"
+      ],
+      "sold_at": [
+        "herbs"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": 14,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 2,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "incense_stick",
+      "name": "Incense bundle",
+      "zh": "線香",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "ritual",
+      "unit": "bundle",
+      "made_by": [
+        "incense_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "aromatic_wood",
+          "qty": 1
+        },
+        {
+          "id": "bamboo",
+          "qty": 1
+        },
+        {
+          "id": "charcoal",
+          "qty": 0.5
+        }
+      ],
+      "batch": 10,
+      "work_hours": 4,
+      "made_at": [
+        "incense",
+        "workshop"
+      ],
+      "sold_at": [
+        "incense",
+        "temple",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 50,
+      "uses": null,
+      "months": null,
+      "base_value": 1,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "oracle_bone",
+      "name": "Prepared oracle bone",
+      "zh": "卜骨",
+      "eras": [
+        "shang"
+      ],
+      "kind": "ritual",
+      "unit": "piece",
+      "made_by": [
+        "bone_carver",
+        "diviner"
+      ],
+      "ingredients": [
+        {
+          "id": "animal_bone",
+          "qty": 1
+        }
+      ],
+      "batch": 1,
+      "work_hours": 4,
+      "made_at": [
+        "oracle",
+        "workshop"
+      ],
+      "sold_at": [
+        "oracle",
+        "altar"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 25,
+      "uses": null,
+      "months": null,
+      "base_value": 4,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+    },
+    {
+      "id": "jade_pendant",
+      "name": "Carved jade pendant",
+      "zh": "玉佩",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "household",
+      "unit": "piece",
+      "made_by": [
+        "jade_carver"
+      ],
+      "ingredients": [
+        {
+          "id": "raw_jade",
+          "qty": 1
+        },
+        {
+          "id": "raw_silk",
+          "qty": 0.2
+        }
+      ],
+      "batch": 2,
+      "work_hours": 20,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "store",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 80,
+      "uses": null,
+      "months": null,
+      "base_value": 20,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "wooden_stool",
+      "name": "Wooden stool",
+      "zh": "木凳",
+      "eras": [
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "household",
+      "unit": "piece",
+      "made_by": [
+        "carpenter"
+      ],
+      "ingredients": [
+        {
+          "id": "lumber",
+          "qty": 2
+        }
+      ],
+      "batch": 2,
+      "work_hours": 4,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "market",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 4,
+      "uses": null,
+      "months": null,
+      "base_value": 3,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "paper_lantern",
+      "name": "Paper lantern",
+      "zh": "紙燈籠",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "household",
+      "unit": "piece",
+      "made_by": [
+        "basket_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "bamboo",
+          "qty": 1
+        },
+        {
+          "id": "paper",
+          "qty": 2
+        },
+        {
+          "id": "tallow_candle",
+          "qty": 1
+        }
+      ],
+      "batch": 4,
+      "work_hours": 4,
+      "made_at": [
+        "workshop",
+        "stall"
+      ],
+      "sold_at": [
+        "stall",
+        "market",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 12,
+      "uses": null,
+      "months": null,
+      "base_value": 1.8,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "round_fan",
+      "name": "Silk round fan",
+      "zh": "團扇",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "household",
+      "unit": "piece",
+      "made_by": [
+        "fan_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "bamboo",
+          "qty": 1
+        },
+        {
+          "id": "silk_bolt",
+          "qty": 0.2
+        }
+      ],
+      "batch": 4,
+      "work_hours": 4,
+      "made_at": [
+        "fans",
+        "workshop"
+      ],
+      "sold_at": [
+        "fans",
+        "stall",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 2.8,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Hand_fan"
+    },
+    {
+      "id": "folding_fan",
+      "name": "Paper folding fan",
+      "zh": "摺扇",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "household",
+      "unit": "piece",
+      "made_by": [
+        "fan_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "bamboo",
+          "qty": 1
+        },
+        {
+          "id": "paper",
+          "qty": 2
+        }
+      ],
+      "batch": 4,
+      "work_hours": 4,
+      "made_at": [
+        "fans",
+        "workshop"
+      ],
+      "sold_at": [
+        "fans",
+        "stall",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 50,
+      "uses": null,
+      "months": null,
+      "base_value": 1.8,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Hand_fan"
+    },
+    {
+      "id": "pipe_tobacco",
+      "name": "Cut pipe tobacco",
+      "zh": "旱菸絲",
+      "eras": [
+        "late"
+      ],
+      "kind": "household",
+      "unit": "jin",
+      "made_by": [
+        "trader",
+        "stall_keeper"
+      ],
+      "ingredients": [
+        {
+          "id": "tobacco_leaf",
+          "qty": 2
+        }
+      ],
+      "batch": 2,
+      "work_hours": 2,
+      "made_at": [
+        "workshop",
+        "store"
+      ],
+      "sold_at": [
+        "store",
+        "stall",
+        "market"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": 365,
+      "carry": 40,
+      "uses": null,
+      "months": null,
+      "base_value": 3,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Wanli_era"
+    },
+    {
+      "id": "leather_drum",
+      "name": "Wooden leather drum",
+      "zh": "皮鼓",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "culture",
+      "unit": "piece",
+      "made_by": [
+        "carpenter",
+        "tanner"
+      ],
+      "ingredients": [
+        {
+          "id": "lumber",
+          "qty": 2
+        },
+        {
+          "id": "leather",
+          "qty": 1
+        }
+      ],
+      "batch": 1,
+      "work_hours": 8,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "store",
+        "market",
+        "temple"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 3,
+      "uses": null,
+      "months": null,
+      "base_value": 15,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "woodblock_book",
+      "name": "Woodblock-printed book",
+      "zh": "雕版書",
+      "eras": [
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "culture",
+      "unit": "volume",
+      "made_by": [
+        "printer"
+      ],
+      "ingredients": [
+        {
+          "id": "paper",
+          "qty": 4
+        },
+        {
+          "id": "inkstick",
+          "qty": 1
+        },
+        {
+          "id": "lumber",
+          "qty": 1
+        }
+      ],
+      "batch": 4,
+      "work_hours": 12,
+      "made_at": [
+        "print",
+        "books"
+      ],
+      "sold_at": [
+        "books",
+        "market",
+        "stall"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 30,
+      "uses": null,
+      "months": null,
+      "base_value": 4,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Woodblock_printing"
+    },
+    {
+      "id": "news_sheet",
+      "name": "Printed court news sheet",
+      "zh": "朝報",
+      "eras": [
+        "song",
+        "ming"
+      ],
+      "kind": "culture",
+      "unit": "sheet",
+      "made_by": [
+        "printer"
+      ],
+      "ingredients": [
+        {
+          "id": "paper",
+          "qty": 2
+        },
+        {
+          "id": "inkstick",
+          "qty": 0.5
+        }
+      ],
+      "batch": 40,
+      "work_hours": 3,
+      "made_at": [
+        "print",
+        "books"
+      ],
+      "sold_at": [
+        "bridge",
+        "gate",
+        "tea"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": 7,
+      "carry": 300,
+      "uses": null,
+      "months": null,
+      "base_value": 0.15,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "newspaper",
+      "name": "Daily newspaper",
+      "zh": "報紙",
+      "eras": [
+        "late"
+      ],
+      "kind": "culture",
+      "unit": "copy",
+      "made_by": [
+        "printer"
+      ],
+      "ingredients": [
+        {
+          "id": "paper",
+          "qty": 3
+        },
+        {
+          "id": "inkstick",
+          "qty": 0.5
+        }
+      ],
+      "batch": 50,
+      "work_hours": 3,
+      "made_at": [
+        "print"
+      ],
+      "sold_at": [
+        "square",
+        "tea",
+        "lodge",
+        "quay"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": 7,
+      "carry": 250,
+      "uses": null,
+      "months": null,
+      "base_value": 0.15,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Shen_Bao"
+    },
+    {
+      "id": "firecracker",
+      "name": "Paper firecracker string",
+      "zh": "爆竹",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "culture",
+      "unit": "string",
+      "made_by": [
+        "firework_maker"
+      ],
+      "ingredients": [
+        {
+          "id": "gunpowder",
+          "qty": 1
+        },
+        {
+          "id": "paper",
+          "qty": 2
+        },
+        {
+          "id": "hemp_yarn",
+          "qty": 0.5
+        }
+      ],
+      "batch": 10,
+      "work_hours": 4,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "stall",
+        "market",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 50,
+      "uses": null,
+      "months": null,
+      "base_value": 1.2,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_gunpowder"
+    },
+    {
+      "id": "hand_cart",
+      "name": "Wooden hand cart",
+      "zh": "手推車",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "transport",
+      "unit": "cart",
+      "made_by": [
+        "carpenter"
+      ],
+      "ingredients": [
+        {
+          "id": "lumber",
+          "qty": 8
+        },
+        {
+          "id": "iron_ingot",
+          "qty": 1
+        }
+      ],
+      "batch": 1,
+      "work_hours": 16,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "market",
+        "gate",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 1,
+      "uses": null,
+      "months": null,
+      "base_value": 30,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "river_boat",
+      "name": "Wooden river boat",
+      "zh": "木船",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "kind": "transport",
+      "unit": "boat",
+      "made_by": [
+        "boat_builder"
+      ],
+      "ingredients": [
+        {
+          "id": "lumber",
+          "qty": 30
+        },
+        {
+          "id": "hemp_rope",
+          "qty": 4
+        },
+        {
+          "id": "lacquer_sap",
+          "qty": 2
+        }
+      ],
+      "batch": 1,
+      "work_hours": 80,
+      "made_at": [
+        "shipyard"
+      ],
+      "sold_at": [
+        "shipyard",
+        "quay"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 0.1,
+      "uses": null,
+      "months": null,
+      "base_value": 120,
+      "value_sure": "guess",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "rickshaw",
+      "name": "Pulled rickshaw",
+      "zh": "人力車",
+      "eras": [
+        "late"
+      ],
+      "kind": "transport",
+      "unit": "cart",
+      "made_by": [
+        "carpenter",
+        "smith"
+      ],
+      "ingredients": [
+        {
+          "id": "lumber",
+          "qty": 6
+        },
+        {
+          "id": "iron_ingot",
+          "qty": 2
+        },
+        {
+          "id": "cotton_cloth",
+          "qty": 1
+        }
+      ],
+      "batch": 1,
+      "work_hours": 24,
+      "made_at": [
+        "workshop"
+      ],
+      "sold_at": [
+        "square",
+        "store"
+      ],
+      "from_outside": false,
+      "food_days": 0,
+      "spoils_days": null,
+      "carry": 1,
+      "uses": null,
+      "months": null,
+      "base_value": 58,
+      "value_sure": "guess",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Rickshaw"
+    }
+  ]
+}

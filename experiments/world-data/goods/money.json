@@ -1,0 +1,353 @@
+{
+  "note": "How people paid in each of the nine simulated eras. 1 grain_day equals base_value 1 (one adult's daily staple grain). Conversion rates (units_per_grain_day) are marked 'guess' unless a linked source directly supports them.",
+  "eras": [
+    {
+      "era": "shang",
+      "name": "Shang",
+      "zh": "商",
+      "year": "1200 BCE",
+      "uses_coins": false,
+      "primary": {
+        "id": "barter_and_cowrie",
+        "name": "Barter and cowrie shells",
+        "zh": "以物易物 · 貝",
+        "unit": "shell",
+        "units_per_grain_day": 1,
+        "rate_sure": "guess"
+      },
+      "denominations": [
+        {
+          "name": "Direct barter (grain, cloth, pots, livestock)",
+          "zh": "以物易物",
+          "material": "goods",
+          "note": "Everyday city and village exchange; royal and clan redistribution also fed workshops."
+        },
+        {
+          "name": "Cowrie shell",
+          "zh": "貝",
+          "material": "shell",
+          "note": "Imported Indian Ocean cowrie shells (and bone or stone imitations), strung in pairs/strings (朋) for tribute, rewards, and high-value exchange."
+        }
+      ],
+      "how_paid": "No coins existed. Ordinary people bartered grain, cloth, and craft goods or received rations from lineages and workshops; cowrie shells served as prestige wealth, royal gifts, and large-value exchange.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_Chinese_currency"
+    },
+    {
+      "era": "chunqiu",
+      "name": "Chunqiu, Wu and Yue",
+      "zh": "春秋 · 吳越",
+      "year": "500 BCE",
+      "uses_coins": true,
+      "primary": {
+        "id": "bronze_implement_coin",
+        "name": "Regional cast bronze coins",
+        "zh": "布幣 · 刀幣 · 蟻鼻錢",
+        "unit": "coin",
+        "units_per_grain_day": 5,
+        "rate_sure": "guess"
+      },
+      "denominations": [
+        {
+          "name": "Spade coin",
+          "zh": "布幣",
+          "material": "bronze",
+          "note": "Cast bronze spade-shaped money used across the central states."
+        },
+        {
+          "name": "Knife coin",
+          "zh": "刀幣",
+          "material": "bronze",
+          "note": "Cast bronze knife-shaped money circulating in eastern and northeastern states from c. 600 BCE."
+        },
+        {
+          "name": "Cowrie and ant-nose bronze coin",
+          "zh": "貝 · 蟻鼻錢",
+          "material": "shell or bronze",
+          "note": "Shell money and small bronze cowrie-like coins circulating in southern Yangtze states alongside grain and cloth barter."
+        }
+      ],
+      "how_paid": "Regional cast bronze coins (spade, knife, and southern bronze cowrie/ant-nose types) circulated in urban markets, while grain and hemp or silk cloth remained common for wages, rents, and rural trade.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_Chinese_currency"
+    },
+    {
+      "era": "qin",
+      "name": "Qin",
+      "zh": "秦",
+      "year": "215 BCE",
+      "uses_coins": true,
+      "primary": {
+        "id": "banliang",
+        "name": "Ban Liang bronze cash",
+        "zh": "半兩錢",
+        "unit": "coin",
+        "units_per_grain_day": 10,
+        "rate_sure": "guess"
+      },
+      "denominations": [
+        {
+          "name": "Ban Liang coin (half-tael, 12 zhu)",
+          "zh": "半兩錢",
+          "material": "bronze",
+          "note": "Standard round coin with a square hole (~6–7.2 g), lower currency (下幣), strung on cords for larger counts."
+        },
+        {
+          "name": "Gold bullion (upper currency)",
+          "zh": "上幣 · 黃金",
+          "material": "gold",
+          "note": "Measured by weight for state and noble payments."
+        },
+        {
+          "name": "Grain and cloth",
+          "zh": "穀帛",
+          "material": "grain or cloth",
+          "note": "Official salaries were reckoned in dan (石) of grain; taxes and fines also accepted cloth and grain."
+        }
+      ],
+      "how_paid": "Qin Shi Huang abolished regional coins and enforced the round square-holed Ban Liang bronze coin for everyday buying and selling, with gold for high-value deals and grain (in dan) for salaries and taxes.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Banliang"
+    },
+    {
+      "era": "han",
+      "name": "Han, Luoyang",
+      "zh": "漢 · 洛陽",
+      "year": "130",
+      "uses_coins": true,
+      "primary": {
+        "id": "wuzhu",
+        "name": "Wu Zhu bronze cash",
+        "zh": "五銖錢",
+        "unit": "wen",
+        "units_per_grain_day": 15,
+        "rate_sure": "guess"
+      },
+      "denominations": [
+        {
+          "name": "Wu Zhu coin (5 zhu)",
+          "zh": "五銖錢",
+          "material": "bronze",
+          "note": "Standard imperial round coin (~4 g), cast since 118 BCE and reissued in Eastern Han (40 CE); 1,000 coins formed a nominal string (貫)."
+        },
+        {
+          "name": "Gold (jin)",
+          "zh": "黃金",
+          "material": "gold",
+          "note": "Official rate set at 10,000 Wu Zhu cash per jin of gold for major imperial gifts and merchant deals."
+        },
+        {
+          "name": "Silk bolts and grain",
+          "zh": "布帛 · 穀物",
+          "material": "silk or grain",
+          "note": "Commonly supplemented coinage in taxes, official stipends, and frontier trade."
+        }
+      ],
+      "how_paid": "Market purchases and daily wages were paid in standardized bronze Wu Zhu cash coins; salaries, taxes, and long-distance trade combined coins with grain and bolts of silk, and gold for the largest sums.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Wu_Zhu"
+    },
+    {
+      "era": "six",
+      "name": "Six Dynasties, Jiankang",
+      "zh": "六朝 · 建康",
+      "year": "450",
+      "uses_coins": true,
+      "primary": {
+        "id": "southern_wuzhu",
+        "name": "Wu Zhu and clipped bronze cash",
+        "zh": "五銖 · 剪輪錢",
+        "unit": "wen",
+        "units_per_grain_day": 20,
+        "rate_sure": "guess"
+      },
+      "denominations": [
+        {
+          "name": "Old and clipped Wu Zhu cash",
+          "zh": "五銖 · 剪輪五銖 · 鵝眼錢",
+          "material": "bronze",
+          "note": "Surviving Han Wu Zhu mixed with cut-rim (剪輪), thread-ring (綖環), and tiny private 'goose-eye' (鵝眼) coins."
+        },
+        {
+          "name": "Silk and hemp cloth bolts",
+          "zh": "布帛",
+          "material": "cloth",
+          "note": "Widely used as trusted parallel money whenever copper coins were scarce or clipped."
+        },
+        {
+          "name": "Grain",
+          "zh": "米穀",
+          "material": "grain",
+          "note": "Used directly for taxes, rents, and household payments."
+        }
+      ],
+      "how_paid": "Jiankang markets used surviving Han Wu Zhu alongside clipped and privately cast light bronze coins; because coinage was uneven and scarce, bolts of silk, hemp cloth, and grain carried much of the economy.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Wu_Zhu"
+    },
+    {
+      "era": "tang",
+      "name": "Tang",
+      "zh": "唐",
+      "year": "750",
+      "uses_coins": true,
+      "primary": {
+        "id": "kaiyuan_tongbao",
+        "name": "Kaiyuan Tongbao bronze cash",
+        "zh": "開元通寶",
+        "unit": "wen",
+        "units_per_grain_day": 15,
+        "rate_sure": "guess"
+      },
+      "denominations": [
+        {
+          "name": "Kaiyuan Tongbao cash",
+          "zh": "開元通寶",
+          "material": "bronze",
+          "note": "Standard Tang bronze coin first cast in 621 CE (~3.75 g, 2.4 cm); 1,000 coins = 1 string (貫)."
+        },
+        {
+          "name": "Silk bolt",
+          "zh": "絹帛",
+          "material": "silk",
+          "note": "Legal parallel tender for taxes, salaries, and large transactions."
+        },
+        {
+          "name": "Merchant deposit notes (later Tang)",
+          "zh": "飛錢",
+          "material": "paper",
+          "note": "Promissory drafts ('flying cash') emerged in late Tang to avoid hauling heavy strings of copper coins over long distances."
+        }
+      ],
+      "how_paid": "Everyday city buying used Kaiyuan Tongbao bronze cash coins strung in thousands, while bolts of silk circulated alongside coin for major purchases, salaries, and taxes.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Kaiyuan_Tongbao"
+    },
+    {
+      "era": "song",
+      "name": "Song, Bianjing",
+      "zh": "宋 · 汴京",
+      "year": "1100",
+      "uses_coins": true,
+      "primary": {
+        "id": "song_tongqian",
+        "name": "Song bronze cash",
+        "zh": "銅錢",
+        "unit": "wen",
+        "units_per_grain_day": 20,
+        "rate_sure": "read"
+      },
+      "denominations": [
+        {
+          "name": "Copper cash (wen)",
+          "zh": "文",
+          "material": "bronze",
+          "note": "Everyday coin minted in billions; Cheng Minsheng estimates Song subsistence at ~20 wen/day and lower-class labor wages at ~100 wen/day."
+        },
+        {
+          "name": "String of cash (guan)",
+          "zh": "貫",
+          "material": "bronze",
+          "note": "Nominal string of 1,000 copper cash (often circulated as a short string in practice)."
+        },
+        {
+          "name": "Paper notes (Jiaozi / Huizi)",
+          "zh": "交子 · 會子",
+          "material": "paper",
+          "note": "World's first state-printed paper currency (Sichuan Jiaozi from 1024, later Huizi) denominated in strings of cash for wholesale trade."
+        },
+        {
+          "name": "Weighed silver ingots",
+          "zh": "白銀",
+          "material": "silver",
+          "note": "Used for taxes, large merchant partnerships, and high-value storage."
+        }
+      ],
+      "how_paid": "Bianjing ran on abundant copper cash coins for daily meals, tea, and market stalls (roughly 20 wen for a day's subsistence grain), strings of cash and early paper notes for wholesale trade, and silver for major deals and taxes.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "era": "ming",
+      "name": "Ming, Nanjing",
+      "zh": "明 · 南京",
+      "year": "1430",
+      "uses_coins": true,
+      "primary": {
+        "id": "ming_cash_and_silver",
+        "name": "Ming bronze cash and weighed silver",
+        "zh": "銅錢 · 白銀",
+        "unit": "wen",
+        "units_per_grain_day": 25,
+        "rate_sure": "guess"
+      },
+      "denominations": [
+        {
+          "name": "Ming copper cash (Hongwu / Yongle Tongbao)",
+          "zh": "制錢 · 文",
+          "material": "bronze",
+          "note": "Used for small daily purchases at stalls and shops."
+        },
+        {
+          "name": "Great Ming Treasure Note (Baochao)",
+          "zh": "大明寶鈔",
+          "material": "paper",
+          "note": "Issued from 1375 in denominations up to 1 guan (1,000 wen); by 1430 overprinting caused severe depreciation."
+        },
+        {
+          "name": "Silver sycee (tael / liang)",
+          "zh": "銀兩 · 元寶",
+          "material": "silver",
+          "note": "Uncoined silver weighed in liang (~36 g), accepted for lower Yangtze taxes by 1423 and standard for wholesale commerce."
+        }
+      ],
+      "how_paid": "In 1430 Nanjing, daily errands were settled in copper cash, state Baochao paper notes circulated at steep discounts, and weighed silver taels were taking over wholesale trade and taxes.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_Chinese_currency"
+    },
+    {
+      "era": "late",
+      "name": "Late Qing",
+      "zh": "清末",
+      "year": "1910",
+      "uses_coins": true,
+      "primary": {
+        "id": "qing_copper_and_silver",
+        "name": "Copper cash, copper cents, and silver dollars",
+        "zh": "銅錢 · 銅元 · 銀元",
+        "unit": "wen",
+        "units_per_grain_day": 40,
+        "rate_sure": "guess"
+      },
+      "denominations": [
+        {
+          "name": "Copper cash (wen) and 10-cash copper cents",
+          "zh": "銅錢 · 銅元",
+          "material": "copper or brass",
+          "note": "Traditional square-holed cash alongside machine-struck 10-wen and 20-wen copper coins for everyday spending."
+        },
+        {
+          "name": "Silver dollar (yuan)",
+          "zh": "銀元 · 大清銀幣",
+          "material": "silver",
+          "note": "Mexican pesos, provincial Guangxu Yuanbao, and the 1910 Da Qing Silver Coin; 1 yuan = 0.72 tael = 10 jiao = 100 fen ≈ 1,000 wen."
+        },
+        {
+          "name": "Silver sycee (tael / liang)",
+          "zh": "銀兩 · 元寶",
+          "material": "silver",
+          "note": "Weighed silver bullion (1 tael = 10 mace = 100 candareens) still used in banking, rents, and wholesale trade."
+        },
+        {
+          "name": "Banknotes and native-bank notes",
+          "zh": "銀票 · 鈔票",
+          "material": "paper",
+          "note": "Issued in yuan or cash denominations by local qianzhuang native banks, provincial banks, and the Ta-Ch'ing Government Bank."
+        }
+      ],
+      "how_paid": "In 1910, small daily buys used copper cash and machine-struck copper cents, larger purchases and wages used minted silver dollars (yuan) or native-bank notes, and wholesale accounts still weighed silver taels.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_Chinese_currency"
+    }
+  ]
+}
