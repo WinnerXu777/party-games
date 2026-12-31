@@ -6,6 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "postinstall": "node server/seeds.mjs",
     "start": "node server/server.mjs",
     "test": "node --test test/*.mjs"
   },

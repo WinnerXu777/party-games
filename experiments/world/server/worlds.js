@@ -6,8 +6,8 @@ const no = (status, why, say) => { throw new Refused(status, why, say); }, hash 
 export const text = (s, n, or) => String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Z}]+/gu, ' ').trim().slice(0, n).trim() || or;
 const key = () => randomBytes(24).toString('base64url'), four = s => s.match(/.{4}/g).join('-');
 export class Worlds {
-  /** build(name) -> a new town; city(name) -> the ground for a saved one */
-  constructor({ store, build, city, now = Date.now, rules = {} }) { Object.assign(this, { store, build, city, now }); this.R = { ...RULES, ...rules }; this.all = new Map(); this.live = new Map(); this.opening = new Map(); }
+  /** build(name) -> a new town; city(name) -> the ground for a saved one; grown() -> a town that is ready already, packed, or null */
+  constructor({ store, build, city, grown = null, now = Date.now, rules = {} }) { Object.assign(this, { store, build, city, grown, now }); this.R = { ...RULES, ...rules }; this.all = new Map(); this.live = new Map(); this.opening = new Map(); }
   async start() { for (const r of await this.store.list()) this.all.set(r.id, r); return this; }
 
   // ---- who
@@ -23,8 +23,8 @@ export class Worlds {
 
   // ---- making, joining, coming back
   async create(p, name) {
-    if (this.all.size >= this.R.worlds) no(503, 'full', 'There is no room for another world on this server.'); const { m, key: k, recovery } = this.member(p, true), T = this.build('song'), first = T.day, w = { id: word(12).toLowerCase(), name: text(name, 28, `${m.name}'s town`), era: 'song', code: this.newCode(), away: false, created: this.now(), seen: this.now(), day: 1, first, members: [m] };
-    this.all.set(w.id, w); try { await this.early(T, T.t + this.R.dawn); await this.store.put(w.id, w, pack(T)); } catch (e) { this.all.delete(w.id); throw e; } return { id: w.id, key: k, recovery, world: this.view(w.id, m) };
+    if (this.all.size >= this.R.worlds) no(503, 'full', 'There is no room for another world on this server.'); const { m, key: k, recovery } = this.member(p, true), ready = await this.grown?.(), T = ready ? null : this.build('song'), town = ready || T, first = Math.floor(town.t / 1440), w = { id: word(12).toLowerCase(), name: text(name, 28, `${m.name}'s town`), era: 'song', code: this.newCode(), away: false, created: this.now(), seen: this.now(), day: 1, first, members: [m] };
+    this.all.set(w.id, w); try { if (T) await this.early(T, T.t + this.R.dawn); await this.store.put(w.id, w, ready || pack(T)); } catch (e) { this.all.delete(w.id); throw e; } return { id: w.id, key: k, recovery, world: this.view(w.id, m) };
   }
   /** a new town begins when its people are up, not at four in the morning */
   async early(T, end) { while (T.t < end) { const stop = performance.now() + 40; while (T.t < end && performance.now() < stop) T.step(1.5); await new Promise(r => setTimeout(r, 5)); } }
