@@ -9,14 +9,37 @@ New here:
 - `offline.mjs SITE OUT` turns any built city into a folder that opens with a double click on `index.html`: no server, no network. Song is 75 MB that way and 53 MB as a zip; the built site is 55 MB.
 - `?mood=evening` and `?mood=night` in the address now stay. Before, the town's own clock, which starts at ten in the morning, put the light back to day after a second (`panel.js`).
 
-Seen in the pictures and not repaired yet:
-- A monk's grey under-robe comes through the orange robe at the hip.
-- A lantern carried at night is half inside the body of whoever carries it, when the arms gesture.
-- People can stand right in front of the visitor's eyes at a place button.
+**Step 2, the speed: prepared, the numbers of Caleb's computer are still missing.** Nobody has seen this city on a real graphics card. The built city now has a second page, `speed-test.html` (`cities/song/speed.js`): it walks up the shop avenue by day and at night, with calm and full streets, each time with and without the savings below, then leaves out one thing at a time to show what the time goes to, and ends with a table to copy. Nothing is sent anywhere. For a check without a graphics card: `?quick=day`, `night` or `parts`.
 
-Not tried: a real graphics card, and any browser but Chromium. Pictures were drawn without a graphics card. One picture is 10 to 16 million triangles in 660 to 1,370 calls. On the shop avenue, going from all people to 20 in 100 takes only 2 of 13 million triangles away, so most of the cost is the city itself.
+The savings are in `cities/song/cut.js`, one switch each; `?before` in the address turns them all off. They go into the Song files at build time (`cities/song/edits.mjs`), so Winner's folder stays as it is.
 
-**Next, after Caleb's yes:** step 2, the speed on a real computer (60 pictures a second). Then step 3, the animals, the seven quarters of 1910 and the four rebuilds.
+| Switch | What it does |
+|---|---|
+| `shade` | the shadow picture has a near half (45 m) and a far half (to 170 m), and every thing was drawn into both in full detail. Now a thing goes only where its shadow can fall, and into the far half in its simple form |
+| `wide` | the city wall and the houses beyond were one piece each, 390,000 triangles, always drawn in full. Now cut into squares of 45 m: only what is in view, and simple beyond 75 m like the other houses |
+| `mirror` | the river is mirrored only while water is in view |
+| `order` | near things first, the sky last, so that hidden points are not painted |
+| `corners` | the shade in corners is worked out for a quarter of the points and laid on along the edges |
+
+| Million triangles in one picture, 1920 x 1080, by day | Before | After |
+|---|---|---|
+| Shop avenue | 13.4 | 8.3 |
+| River gate | 16.1 | 7.7 |
+
+The same moment with and without the savings was compared at eight places, by day, in the evening and at night. The differences are along edges and in the pattern of shadows under far willows, and need a magnifier. The page's own work takes about 2 ms a picture for the people and 5 to 6 ms for the drawing orders here, so the processor should not be what holds it back.
+
+Repaired:
+- **Every neck beyond nine metres had a gap**: the coarse heads of the kit had lost the ring where the neck ends. `far-heads.mjs` makes them again at build time, for every dynasty.
+- The monk's grey under-robe no longer comes through. Of cloth over cloth the outer one now always wins, also in the simple shapes (`PEOPLE` in `edits.mjs`; the other dynasties do not have this yet).
+- A lantern hangs from a short rod ahead of the bearer, not in the belly (`tools.js`, for every dynasty that uses this lamp).
+- Nobody stands in the visitor's face at a place button: the visitor arrives a step to the side if someone is there. People used to stop 0.8 m before the visitor and stay; now they walk around, and do not start a chat there (`town.js`).
+- Three upstairs rooms could not be reached by the townspeople, because a shelf stood before the foot of the stair (medicine shops and book printer). `node reach.mjs` checks all 152 places of the Song city: all reached.
+
+Seen and left: some willow branches hang through walls into shops and upstairs rooms on the avenue; many upstairs rooms are empty at ten in the morning.
+
+Checked: `check.mjs` all well in all nine periods; both pages from the disk without errors, without a graphics card. Not tried: a real graphics card, any browser but Chromium, and the other cities with the changed shared files (only `check.mjs`, not built).
+
+**Next:** Caleb's numbers. If a full street stays below 60, the last lines of the test say what to cut. Then step 3, the animals, the seven quarters of 1910 and the four rebuilds.
 
 ---
 
