@@ -1,0 +1,41 @@
+// The people of the Song city, living. Takes the place of the city's own crowd.js (build.mjs swaps the two) and has the same exports.
+// Townspeople come from ../../dressed.js in their Song clothes; the animals and the birds are still those of the city.
+import * as THREE from 'three';
+import { SONG } from 'song.js';                                                       // the wardrobe, from experiments/people
+import { collect, colour } from './kit.js';
+import { ANIMALS } from './animals.js';
+import { FLOCKS } from './city.js';
+import { figures, scene, plan, camera, phone } from './look.js';
+import { open, walk as live, town, everyone, post, skip, pace, met, meshes } from '../../dressed.js';
+import { paint } from './light.js';
+import CITY from './places.json';
+export { town, everyone, skip, pace, met };
+const { sin, cos, PI, hypot } = Math, TAU = PI * 2, NEAR = phone ? 6 : 13, MID = phone ? 20 : 42, FAR = phone ? 140 : 380, WORKER = ['#8a7c62', '#6f7a80', '#9a8d74', '#5e6b72'], BEAST = { ox: 1, cat: 1, drake: 1, duck: 1, goose: 1.5, crane: 1.15 }, odd = n => { const v = sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, of = v => colour(WORKER[Math.floor(v * WORKER.length)]);
+export let ready = false; const kinds = new Map(), beasts = [], crew = []; let folk = null;
+/** the seats as dressed.js wants them: a sleeper lies with the head away from where the city's own figures had their feet; whatever a room needs is already there, but not what performers and sellers bring */
+const places = () => ({ ...CITY, places: CITY.places.map(p => ({ ...p, slots: p.slots.map(s => s.act === 'sleep' ? { ...s, x: s.x - 0.4 * cos(s.turn), y: s.y - 0.4 * sin(s.turn), turn: s.turn + PI, top: 0.46 } : ['show', 'sell', 'pray', 'print'].includes(s.act) ? { ...s } : { ...s, bare: true }) })) });
+function kind(name, make, count) { const k = { name, count, n: [0, 0, 0], lod: [2, 1, 0].map(f => { const s = collect(f, 3, make, true).solid; if (!s.f.length) return null; const m = figures(s, count); m.matrixAutoUpdate = false; m.name = 'folk ' + name + f; plan.add(m); m.updateMatrixWorld(true); return m; }) }; kinds.set(name, k); }
+const beast = (kind, o) => { const i = beasts.length + 500; return { kind, own: [...of(odd(i)), odd(i + 0.5)], size: (BEAST[kind] || 1) * (0.96 + 0.08 * odd(i + 0.4)), x: 0, y: 0, z: 0, turn: 0, step: odd(i) * 6, amp: 0, ...o }; };
+export function gather(staying, drifting, free, ground) {
+  for (const s of staying) if (BEAST[s.kind]) beasts.push(beast(s.kind, { x: s.at[0], y: s.at[1], z: s.at[2], turn: s.turn }));
+  for (const f of FLOCKS) for (let i = 0; i < f.many; i++) beasts.push(beast(f.who[i % f.who.length], { flock: f, at: i / f.many * (f.fly ? 2.2 : TAU) + 0.5 * odd(i + f.at[0]), wide: 0.75 + 0.5 * odd(i * 3 + f.at[1]), high: f.fly ? 7 * odd(i + 5) : 0 }));
+  for (const n of new Set(beasts.map(b => b.kind))) kind(n, ANIMALS[n], beasts.filter(b => b.kind === n).length);
+  for (const { b, g } of drifting) if (b.drift) crew.push({ g, dx: -b.l * 0.37, dz: b.o.big ? 0.95 : 0.42, p: post({ group: 'worker', act: 'scull_boat', x: 0, y: 0, z: 0, turn: PI / 2 }) });
+  open({ city: places(), spots: { free, ground }, era: 'song', dynasty: 'song', wardrobe: SONG, scene, plan, camera, people: phone ? 260 : 560, seen: phone ? 55 : 150, far: phone ? [4, 14] : [9, 28], chairs: true, seatTop: 0.05, paint }).then(c => { folk = c; ready = true; for (const m of meshes()) m.castShadow = !phone; }).catch(e => console.error('the people could not come', e));
+  return phone ? 260 : 560;
+}
+export const hide = v => { if (folk) folk.visible = !v; for (const k of kinds.values()) for (const o of k.lod) if (o) o.visible = !v && o.count > 0; };
+let time = 0;
+function set(k, f, p) {
+  let o = k.lod[f] || k.lod[1] || k.lod[0]; if (!k.lod[f]) f = k.lod[1] ? 1 : 0; const i = k.n[f]; if (!o || i >= k.count) return; k.n[f]++; const e = o.instanceMatrix.array, j = i * 16, c = cos(p.turn) * p.size, s = sin(p.turn) * p.size, A = o.geometry.attributes, q = i * 4;
+  e[j] = c; e[j + 1] = s; e[j + 4] = -s; e[j + 5] = c; e[j + 2] = e[j + 3] = e[j + 6] = e[j + 7] = e[j + 8] = e[j + 9] = e[j + 11] = 0; e[j + 10] = p.size; e[j + 12] = p.x; e[j + 13] = p.y; e[j + 14] = p.z; e[j + 15] = 1; A.own.array.set(p.own, q); A.trim.array.set(p.own, q); A.gait.array.set([p.step, p.amp * 0.95, 0.02 * p.amp, 0], q);
+}
+export function walk(dt, me = null) {
+  time += dt; if (folk) folk.visible = true; const cx = camera.position.x, cy = -camera.position.z, cz = camera.position.y; for (const k of kinds.values()) k.n = [0, 0, 0];
+  for (const p of beasts) {
+    if (p.flock) { const f = p.flock, [a, b] = f.round, v = f.fly || 0.2; p.at += v * dt / (hypot(a * sin(p.at), b * cos(p.at)) * p.wide); const c = cos(p.at), s = sin(p.at); p.x = f.at[0] + a * p.wide * c; p.y = f.at[1] + b * p.wide * s; p.z = f.z + p.high + (f.fly ? 1.5 * sin(p.at * 3 + p.high) : -0.012); p.turn = Math.atan2(-a * s, -b * c); if (f.fly) { p.step = (p.step + dt * 5.2) % TAU; p.amp = 0.25 + 0.75 * THREE.MathUtils.smoothstep(sin(p.at * 5 + p.high), -0.6, 0.2); } }
+    const l = hypot(p.x - cx, p.y - cy, p.z + 1 - cz); if (l < FAR) set(kinds.get(p.kind), l < NEAR ? 0 : l < MID ? 1 : 2, p);
+  }
+  for (const k of kinds.values()) k.lod.forEach((o, f) => { if (!o) return; const n = k.n[f]; o.count = n; o.visible = n > 0; if (!n) return; const A = o.geometry.attributes; for (const b of [o.instanceMatrix, A.own, A.trim, A.gait]) b.needsUpdate = true; });
+  for (const { g, dx, dz, p } of crew) { p.x = g.position.x + dx; p.y = g.position.y + 0.12; p.z = g.position.z + dz; } if (ready) live(dt, me);
+}

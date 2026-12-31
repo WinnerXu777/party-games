@@ -1,0 +1,9 @@
+// pack(FROM, TO, ERA, ALSO): keeps only the movements that the towns of this dynasty use, and those named in ALSO, so that the page loads quickly. The numbers are written as text, because some places serve no .gz files. FROM is the folder with clips.json of experiments/moves.
+import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path'; import { unused } from './times.js';
+/** movements on a horse or a cart: only for a city that asks for them */
+const RIDING = /^(ride_|drive_|mount$|dismount$|groom_horse$)/;
+export function pack(from, to, era, also = []) {
+  const t = JSON.parse(fs.readFileSync(path.join(from, 'clips.json'))), no = unused(era, also), keep = t.clips.filter(c => !c.id.includes('.') && !no.has(c.id) && (also.includes(c.id) || !RIDING.test(c.id))), W = 58 * 7; fs.mkdirSync(to, { recursive: true });
+  for (const sex of 'MF') { const b = zlib.gunzipSync(fs.readFileSync(path.join(from, `clips_${sex}.bin.gz`))), d = new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); for (let i = W; i < d.length; i++) d[i] += d[i - W]; const out = new Int16Array(keep.reduce((a, c) => a + c.count, 0) * W); let r = 0; for (const c of keep) { out.set(d.subarray(c.first * W, (c.first + c.count) * W), r * W); r += c.count; } for (let i = out.length - 1; i >= W; i--) out[i] -= out[i - W]; fs.writeFileSync(path.join(to, `clips_${sex}.json`), JSON.stringify(zlib.gzipSync(Buffer.from(out.buffer), { level: 9 }).toString('base64'))); }
+  let r = 0; const clips = keep.map(({ way, ...c }) => { const o = { ...c, first: r }; r += c.count; return o; }); fs.writeFileSync(path.join(to, 'clips.json'), JSON.stringify({ version: t.version, rows: r, clips })); for (const f of ['skeleton.json', 'LICENSE-Rocketbox.md']) fs.copyFileSync(path.join(from, f), path.join(to, f)); return r;
+}
