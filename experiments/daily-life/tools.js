@@ -35,3 +35,5 @@ export class Things {
   end() { for (const k of this.kinds.values()) for (const p of k) { p.o.count = p.n || 0; p.o.visible = !!p.n; if (p.n) p.o.instanceMatrix.needsUpdate = true; } }
 }
 const A = new THREE.Matrix4(), B = new THREE.Matrix4();
+/** where a socket of somebody's body is now, for a rope to the hand */
+export function socketAt(sex, name, x, y, z, turn, size, m, out = new THREE.Vector3()) { const S = MOVES.skeleton, i = S.names.indexOf(name); bone(sex, m.A, m.B, m.K, i, M); return out.set(...S[sex].at[i]).applyMatrix4(M).multiplyScalar(size).applyAxisAngle(P.set(0, 0, 1), turn).add(P.set(x, y, z)); }

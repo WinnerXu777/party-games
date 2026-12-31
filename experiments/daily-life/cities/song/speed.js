@@ -2,7 +2,7 @@
 // and shows the pictures per second as a table that can be copied. Nothing is sent anywhere.
 import { three, scene, camera, world, draw, tick, resize, work } from './look.js';
 import { choose, float } from './stage.js';
-import { walk, skip } from './crowd.js';
+import { walk, skip, herd } from './crowd.js';
 import { FEEL } from '../../feel.js';
 import { cut, CUT } from './cut.js';
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }, frame = () => new Promise(requestAnimationFrame), rest = ms => new Promise(r => setTimeout(r, ms)), one = v => v.toFixed(v < 10 ? 1 : 0);
@@ -40,6 +40,7 @@ export async function speed(page, own) {
   const costs = async () => {
     skip(10); await page.time('day'); FEEL.people = 1; cut(true); stand(0); choose(true); const crowd = scene.children.filter(o => o.people); parts.all = await flatOut(FLAT); const sun = scene.children.find(o => o.isSunLight);
   sun.castShadow = false; for (let i = 0; i < 3; i++) picture(0, 0.016); parts['without shadows'] = await flatOut(FLAT); sun.castShadow = true;
+  const wild = herd(); wild.visible = false; wild.on = false; parts['without animals and carts'] = await flatOut(FLAT); wild.on = true;
   for (const o of crowd) for (const m of o.children) { m.layers.mask <<= 5; } parts['without people'] = await flatOut(FLAT); for (const o of crowd) for (const m of o.children) m.layers.mask >>= 5;
   resize(innerWidth, innerHeight, 0.7); parts['with half the points'] = await flatOut(FLAT); resize(innerWidth, innerHeight, 1); for (const k of ['shade', 'mirror', 'order', 'corners', 'wide']) { CUT[k] = false; choose(true); parts['saving off: ' + k] = await flatOut(FLAT / 2); CUT[k] = true; } choose(true);
   };

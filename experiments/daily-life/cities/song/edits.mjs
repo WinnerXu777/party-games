@@ -104,7 +104,22 @@ async function go(i) {`],
   ['last = t; if (document.hidden) return;', 'last = t; if (document.hidden || own.held) return;'],
 ];
 
-export const CITY = { 'buildings.js': STAIRS, 'look.js': LOOK, 'stage.js': STAGE, 'page.js': PAGE };
+/** the parked carts and their oxen are drawn by traffic.js; here only the room they take. One stood where carts now drive to the river road */
+const TOWN = [
+  ['const ox = (x, y, t) => {', 'export const PARKED = [], parked = (x, y, t) => { if (!PARKED.some(p => p[0] === x && p[1] === y)) PARKED.push([x, y, t]); const c = Math.abs(cos(t)), s = Math.abs(sin(t)), w = 0.95 * c + 1.15 * s, d = 0.95 * s + 1.15 * c; stop(x - w, y - d, x + w, y + d); ox(x, y, t); };\nconst ox = (x, y, t) => {'], [" folk('ox', [a, b, 0], t);", ''],
+  ["solid('cart', 13, -17.6, 2, 3, { turn: 1.2 }); ox(13, -17.6, 1.2); solid('cart', -21, -20.2, 2, 3, { turn: -1.75 }); ox(-21, -20.2, -1.75);", 'parked(14.6, -21.7, 1.5); parked(-20.4, -20.9, -1.62);'], ["solid('cart', -3.6, 62.5, 2.1, 3.2, { turn: 0.15 }); ox(-3.6, 62.5, 0.15);", 'parked(-4.3, 62.5, 0.06);'], ["solid('cart', 6.6, -54.4, 2.1, 3.2, { turn: 2.6 }); ox(6.6, -54.4, 2.6);", 'parked(6.6, -54.4, 2.6);'],
+  // the willows before the shops, cut back on the side of the houses
+  ["tree('willow' + (1 + (y / 6 | 0) % 3), s * 6.9, y + s, U(0.74, 0.88));", "{ const size = U(0.74, 0.88); put('streetWillow' + (1 + (y / 6 | 0) % 3), [s * 6.9, y + s, 0], { turn: (s > 0 ? 0 : PI) + 0.08 * (U(0, TAU) - PI), size }); stop(s * 6.9 - 0.35, y + s - 0.35, s * 6.9 + 0.35, y + s + 0.35); }"],
+  ["tree('blossom2', -52.2, 79.6, 1.0);", "tree('blossom2', -52.2, 79.6, 0.76);"],
+];
+/** a willow that a house stands beside: no twig reaches farther than 1.2 m to that side (+x) */
+const PARTS = [
+  ['const willow = seed => () => { reseed(seed);', 'const willow = (seed, side = 0) => () => { const cut = p => side && p[0] > 0 ? [side * (1 - Math.exp(-p[0] / side)), p[1], p[2]] : p; reseed(seed);'],
+  ["trunk([add(top, [0, 0, -0.2]), mid, end, far], 0.11, 0.02, '#5f5344', { sides: 5 });", "trunk([add(top, [0, 0, -0.2]), mid, end, far].map(cut), 0.11, 0.02, '#5f5344', { sides: 5 });"],
+  ['return [x0 + out[0] * bow + (u - 0.5) * w * cos(tw), y0 + out[1] * bow + (u - 0.5) * w * sin(tw), z0 + 0.12 * sin(d * PI) - d * L]; }', 'return cut([x0 + out[0] * bow + (u - 0.5) * w * cos(tw), y0 + out[1] * bow + (u - 0.5) * w * sin(tw), z0 + 0.12 * sin(d * PI) - d * L]); }'],
+  ["for (const i of [1, 2, 3]) atom('willow' + i, willow(40 + i * 7), { reach: 600, near: 1.3 });", "for (const i of [1, 2, 3]) { atom('willow' + i, willow(40 + i * 7), { reach: 600, near: 1.3 }); atom('streetWillow' + i, willow(40 + i * 7, 1.2), { reach: 600, near: 1.3 }); }"],
+];
+export const CITY = { 'buildings.js': STAIRS, 'city.js': TOWN, 'parts.js': PARTS, 'look.js': LOOK, 'stage.js': STAGE, 'page.js': PAGE };
 
 /** experiments/people/people.js: of cloth over cloth the outer one is seen, also from far away where the shapes are simple and the few millimetres between them get lost; and in every list the people near enough for the near half of the shadow picture come first */
 export const PEOPLE = [
@@ -119,4 +134,4 @@ export const PEOPLE = [
   update(camera) {`],
 ];
 
-if (process.argv[1]?.endsWith('edits.mjs')) { const [from, to] = process.argv.slice(2); for (const n of fs.readdirSync(from).filter(n => n.endsWith('.js'))) { const t = fs.readFileSync(path.join(from, n), 'utf8'); fs.writeFileSync(path.join(to, n), n === 'buildings.js' ? edit(t, STAIRS, n) : t); } fs.cpSync(path.join(from, 'art'), path.join(to, 'art'), { recursive: true }); }
+if (process.argv[1]?.endsWith('edits.mjs')) { const [from, to] = process.argv.slice(2); for (const n of fs.readdirSync(from).filter(n => n.endsWith('.js'))) { const t = fs.readFileSync(path.join(from, n), 'utf8'); fs.writeFileSync(path.join(to, n), n === 'buildings.js' ? edit(t, STAIRS, n) : n === 'city.js' ? edit(t, TOWN, n) : n === 'parts.js' ? edit(t, PARTS, n) : t); } fs.cpSync(path.join(from, 'art'), path.join(to, 'art'), { recursive: true }); }

@@ -19,7 +19,7 @@ const SITS = new Set(['sit', 'write', 'music', 'weave', 'mould_clay']), DOWN = n
 const PIPA = ['play_pipa', ['pipa'], 'stool'], known_ = a => known(a) || a === 'stand' || a === 'walk' || a === 'sleep_side';
 
 export async function open(o) {
-  H = { people: 480, small: 45, seen: 120, chairs: false, name: 'people', seatTop: 0.12, light: 'lamp', group: () => null, under: null, shade: null, ...o }; live(H.era); const net = H.net || makeNet({ ...H.spots, seeds: [H.city.start], box: H.city.box, wide: 0.24 }); town = new Town({ ...H.city, net }, H.era, { people: H.people, day: H.day ?? 100 });
+  H = { people: 480, small: 45, seen: 120, chairs: false, name: 'people', seatTop: 0.12, light: 'lamp', group: () => null, under: null, shade: null, ...o }; live(H.era); const net = H.net || makeNet({ ...H.spots, seeds: [H.city.start], box: H.city.box, wide: 0.24 }); town = new Town({ ...H.city, net, lane: H.lane }, H.era, { people: H.people, day: H.day ?? 100 });
   await load(H.moves || 'moves/'); crowd = await new Crowd({ base: H.kit || 'kit/', dynasty: H.dynasty, wardrobe: H.wardrobe, moves: { M: MOVES.tex.M.value, F: MOVES.tex.F.value }, most: H.people + 60, far: H.far || [9, 28], weave: H.weave || 'kit/rough_linen' }).load();
   things = new Things(H.plan, { name: H.toolName || H.name }); for (const p of town.people) { join(p); everyone.push(p); } for (const p of posts) join(p); H.scene.add(crowd);
   crowd.traverse(m => { if (!m.isMesh) return; m.name = H.name; m.castShadow = false; m.visible = false; });
@@ -39,7 +39,7 @@ function join(p) {
 export function post(p) { const i = posts.length; posts.push(Object.assign(p, { id: 5000 + i, post: true, build: odd(i), dress: odd(i + .3), age: p.age || 22 + floor(odd(i + .6) * 25), group: p.group || 'guard', woman: !!p.woman, act: p.act || 'stand', with: -1, travel: 'walk', speed: 0 })); if (crowd) join(p); return p; }
 /** lets the town live on, unseen, until this hour */
 export function skip(hour, date = null) { if (date) town.date = date; const you = town.you; town.you = null; let end = floor(town.t / 1440) * 1440 + hour * 60; if (end <= town.t) end += 1440; while (town.t < end) town.step(min(3, (end - town.t) * town.minute + 0.01)); town.you = you; }
-export const met = (x, y, z, r = 0.42) => { for (const p of close) if (abs(p.z - z) < 1 && (p.x - x) ** 2 + (p.y - y) ** 2 < r * r) return p; return null; };
+export const met = (x, y, z, r = 0.42) => { for (const p of close) if (abs(p.z - z) < 1 && (p.x - x) ** 2 + (p.y - y) ** 2 < r * r) return p; return town?.herd?.hit(x, y, z, 0.3) || null; };
 const dark = p => (town.hour > 18.8 || town.hour < 5) && odd(p.id + 0.61) < FEEL.lamps && p.group !== 'child' && !['carry_pole', 'patrol'].includes(p.act);
 
 /** the one opposite, once both are there */
@@ -70,7 +70,7 @@ function draw(p, dt, cx, cy, cz) {
   // a movement that is over goes on as standing still, until something else is done
   const still = p.with >= 0 ? 'listen' : 'stand'; let id = rec[0]; if (o.keep === id) { if (m.over || o.over) { o.over = true; id = still; } } else { o.keep = id; o.over = false; }
   if (id === 'wrestle' && p.second) { const w = mateOf(p); if (w?.out.m.id === id) m.u = w.out.m.u - dt / c.seconds; }
-  run(m, id, sex, dt, FACTS.going ? (p.post ? p.pace || 1 : p.speed * pace.times) * dt : 0, S); crowd.gait(o.id, m.A, m.B, m.K);
+  if (p.clock !== undefined && p.clip) { m.id === id && (m.u = p.clock); run(m, id, sex, 0, 0, S); if (dt && m.mix < 1) m.mix = min(1, m.mix + dt / 0.35); } else run(m, id, sex, dt, FACTS.going ? (p.post ? p.pace || 1 : p.speed * pace.times) * dt : 0, S); crowd.gait(o.id, m.A, m.B, m.K);
   let z = p.z; const s = p.slot; if (s && !s.free && !p.way && !p.trail) { if (o.bed) z += s.top || 0; else if (FACTS.seat === 0) z += H.seatTop; else if (H.chairs && o.sit) z += 0.44 - 0.44 * S; } crowd.place(o.id, p.x, z, -p.y, p.turn);
   if (H.shade && hypot(p.x - o.ox, p.y - o.oy) + abs(p.z - o.oz) > 0.45) { o.ox = p.x; o.oy = p.y; o.oz = p.z; o.want = min(0.96, max(0.08, H.shade(p.x, p.y, p.z + 1))); if (o.open === 1) o.open = o.want; } if (H.shade) { o.open += (o.want - o.open) * (dt ? min(1, dt * 3) : 1); b.data[5][3] = b.own + 100 * floor(o.open * 50 + .5); }
   crowd.eyes(o.id, o.bed ? 1 : 0);
