@@ -1,80 +1,16 @@
-// Builds Quarter 4: Temple of the City God (城隍庙) part by part with dual LOD (fine near / light far).
-// Reuses the modular house kit (../canal-street/pieces.js) for the surrounding street houses so the
-// temple precinct sits seamlessly inside the 1910 town plan (docs/manor-horror/town.md).
-import * as THREE from 'three';
-import { collect, forget, within, tileShapes, openness, tuft, U } from '../canal-street/kit.js';
-import { house, width } from '../canal-street/pieces.js';
-import { draw as drawHouse } from '../canal-street/plan.js';
+// Temple of the City God (57 x 56 m) with the lanes round it and the East Gate: the list of what stands where. The engine is ../town-1910/town.js.
+import * as look from './look.js';
+import { within, tuft, U } from '../canal-street/kit.js';
+import { house } from '../town-1910/house.js';
 import * as L from './landmarks.js';
-import { M, shape, plan, shade, phone, rich } from './look.js';
+import { toggleAudio, updateAudio } from './audio.js';
+import { run } from '../town-1910/town.js';
+import { row } from '../town-1910/rows.js';
 
-const kinds = tileShapes();
-const FLAT = new Set(['mud', 'dye', 'ember', 'ao']);
-export const parts = [], facts = { ms: 0 };
-
-function group(made) {
-  const g = new THREE.Group();
-  g.tri = 0;
-  for (const [k, m] of Object.entries(made.shapes)) {
-    if (!m.f.length) continue;
-    const mat = M[k];
-    if (!mat) continue;
-    const o = new THREE.Mesh(shape(m), mat);
-    o.castShadow = !FLAT.has(k);
-    o.receiveShadow = k !== 'ember' && k !== 'ao';
-    if (k === 'ao') o.renderOrder = 2;
-    o.name = k;
-    g.add(o);
-    g.tri += m.f.length / 3;
-  }
-  for (const [k, list] of Object.entries(made.tiles)) {
-    if (!list.length) continue;
-    const s = shape(kinds[k]);
-    const o = new THREE.InstancedMesh(s, M.tile, list.length);
-    const own = new Uint8Array(list.length * 4), x = new THREE.Matrix4();
-    list.forEach(({ m, c, n }, i) => {
-      x.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
-      o.setMatrixAt(i, x);
-      own.set([c[0] * 160, c[1] * 160, c[2] * 160, openness([m[9], m[10], m[11] + 0.04], n) * 255].map(v => Math.min(255, v)), i * 4);
-    });
-    s.setAttribute('own', new THREE.InstancedBufferAttribute(own, 4, true));
-    o.castShadow = o.receiveShadow = true;
-    o.computeBoundingSphere();
-    g.add(o);
-    g.tri += kinds[k].f.length / 3 * list.length;
-  }
-  return g;
-}
-
-const drop = g => {
-  if (!g) return;
-  plan.remove(g);
-  g.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); });
-};
-
-function build(p) {
-  drop(p.near); drop(p.far);
-  p.far = group(collect(false, p.seed, p.make));
-  p.near = p.back ? null : group(collect(true, p.seed, p.make));
-  plan.add(p.far);
-  if (p.near) { plan.add(p.near); p.near.visible = false; }
-}
-
-// Surrounding 1910 town context (lightweight far LOD houses enclosing west, north, and south horizons densely)
-const SURROUNDING = [
-  // South Main Street houses facing north across the Temple Plaza
-  [-28, -40, 2, 4, 201], [-19, -40, 2, 4, 202], [-10, -40, 2, 3, 203], [4, -40, 2, 4, 204], [13, -40, 2, 4, 205], [22, -40, 2, 4, 206],
-  // West flank (two rows toward Canal Street so aerial view has zero empty brown strip)
-  [-29, -24, 1, 4, 211], [-29, -14, 1, 4, 212], [-29, -4, 1, 4, 213], [-29, 6, 1, 4, 214], [-29, 16, 1, 4, 215], [-29, 26, 1, 3, 216],
-  [-41, -22, 1, 4, 231], [-41, -11, 1, 4, 232], [-41, 0, 1, 4, 233], [-41, 11, 1, 4, 234], [-41, 22, 1, 4, 235],
-  // North flank (behind Main Hall toward Manor / back street)
-  [-24, 28, 0, 4, 221], [-14, 28, 0, 4, 222], [-4, 28, 0, 4, 223], [6, 28, 0, 4, 224], [16, 28, 0, 4, 225], [24, 28, 0, 3, 226],
-  [-20, 40, 0, 4, 241], [-9, 40, 0, 4, 242], [2, 40, 0, 4, 243], [13, 40, 0, 4, 244]
-];
-
+const O = { mix: 'market', bays: [2, 4] }, H = { mix: 'homes', bays: [2, 4] }, T = L.TERRACE_Z, B = L.BASIN;
 function list() {
   const out = [];
-  const part = (name, box, seed, make, more = {}) => out.push({ name, box, seed, make, ...more });
+  const part = (name, box, seed, make, more = {}) => out.push([name, box, seed, make, more]);
 
   // 1. Hero Architecture: Main Hall, Mountain Gate + Opera Stage, Bell & Drum Pavilions, Wide-Spaced Side Galleries
   part('mainHall', [-12, 3, 12, 22], 101, () => L.mainHall());
@@ -151,102 +87,43 @@ function list() {
     L.paving(-12.2, 12.2, 21.6, 24.4, { long: 1.1, wide: 0.62, tint: 0.86 });
   });
   part('pavePlaza', [-26, -37, 26, -25], 122, () => {
-    L.templePaving(-25, 25, -36, -25.2);
+    L.templePaving(-33.6, 33, -36.4, -27.0); L.paving(-8, 8, -27, -23.6, { long: 1.15, wide: 0.62, tint: 0.92 });
     L.lampPost(-5.8, -31.2, 1);
     L.lampPost(5.8, -31.2, 1);
   });
 
   // 4. Perimeter Weathered Ochre-Red Temple Walls enclosing the full 57 x 56 m compound
   part('wallsSouth', [-27, -28, 27, -25], 130, () => {
-    within([-25.6, -26.7], {}, () => L.templeWallSegment(17.8, 3.6, { shift: 1 }));
-    within([7.8, -26.7], {}, () => L.templeWallSegment(17.8, 3.6, { shift: 17 }));
+    within([-19.2, -26.7], {}, () => L.templeWallSegment(11.4, 3.6, { shift: 1 }));
+    within([7.8, -26.7], {}, () => L.templeWallSegment(11.6, 3.6, { shift: 17 }));
   });
   part('wallsSides', [-26, -27, 26, 26], 131, () => {
     within([-25.6, 24.8], {}, () => L.templeWallSegment(51.2, 3.8, { shift: 33 }));
-    within([-25.6, 24.8], { quarter: -1 }, () => L.templeWallSegment(51.5, 3.6, { shift: 49 }));
-    within([25.6, -26.7], { quarter: 1 }, () => L.templeWallSegment(51.5, 3.6, { shift: 67 }));
+    within([-25.6, 24.8], { quarter: -1 }, () => L.templeWallSegment(46.4, 3.6, { shift: 49 }));
+    within([25.6, -21.6], { quarter: 1 }, () => L.templeWallSegment(46.4, 3.6, { shift: 67 }));
   });
 
-  // 5. Monumental East City Wall & Two-Storey East Gate Tower (closes the eastern horizon!)
-  part('cityWall', [30, -68, 46, 64], 140, () => L.cityWallAndGate());
+  // 5. The East Gate, its tower and the walk on the wall
+  part('eastWall', [36, -96, 42, 96], 140, L.eastWall); part('eastTower', [34, -8, 44, 8], 141, L.eastTower); part('eastStair', [32, 5, 37, 26], 142, L.eastStair); part('eastWalk', [36, -40, 42, 34], 143, L.eastWalk);
 
-  // 6. Flanking Town Houses (South Main Street corners in full near/far LOD)
-  part('cornerHouseW', [-28, -35, -18, -26], 150, () => {
-    within([-25.6, -27.2], {}, () => house({
-      ground: ['shop', 'leaves', 'boards'], upper: ['window', 'balcony', 'window'],
-      wall: 'lime', wood: 'dark', leafs: 'green', gable: 'step5', ridge: 'fine',
-      trade: 'lanterns', lit: true, age: 0.35
-    }, 150));
-  });
-  part('cornerHouseE', [18, -35, 28, -26], 151, () => {
-    within([19.4, -27.2], {}, () => house({
-      ground: ['door', 'window', 'shop'], upper: ['shutters', 'window', 'shutters'],
-      wall: 'limeOld', tone: 'cream', wood: 'plain', gable: 'round', ridge: 'plain',
-      trade: 'jars', lit: true, age: 0.55
-    }, 151));
-  });
+  // 6. The two corner houses at the ends of the temple wall
+  part('cornerHouseW', [-26, -28, -19, -21], 150, () => within([-25.6, -27.2], {}, () => house({ ground: ['shop', 'leaves'], upper: ['window', 'balcony'], use: 'lanterns', sign: true, wall: 'lime', wood: 'dark', leafs: 'green', gable: 'step5', ridge: 'fine', lit: true, age: 0.35, depth: 5.6 }, 150)));
+  part('cornerHouseE', [19, -28, 26, -21], 151, () => within([19.4, -27.2], {}, () => house({ ground: ['shop', 'window'], upper: ['shutters', 'window'], use: 'incense', sign: true, wall: 'limeOld', tone: 'cream', wood: 'plain', gable: 'round', ridge: 'plain', lit: true, age: 0.55, depth: 5.6 }, 151)));
 
-  // Distant town roofline backdrop (lightweight far LOD only, closes 360° horizon)
-  SURROUNDING.forEach(([x, y, q, bays, seed]) => {
-    part(`town${seed}`, [x - 4, y - 4, x + 10, y + 10], seed, () => {
-      let k = seed * 7919;
-      const r = () => { k = Math.imul(k ^ k >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0; return ((k ^ k >>> 13) >>> 0) / 4294967296; };
-      r();
-      const h = drawHouse(r, bays), X = width(h);
-      within(q === 2 ? [x + X, y] : [x, y], { quarter: q }, () => house(h, seed));
-    }, { back: true });
-  });
-
-  // Ground earth apron around & behind the temple precinct (leaves the Ritual Basin at z = -0.32 completely unobstructed!)
-  part('earthApron', [-80, -80, 80, 80], 190, () => {
-    L.earth(-68, -20.2, -68, 64, -0.08, 0.72);
-    L.earth(20.2, 42, -68, 64, -0.08, 0.72);
-    L.earth(-20.4, 20.4, 6.0, 64, -0.08, 0.72);
-    L.earth(-20.4, 20.4, -68, -23.4, -0.08, 0.72);
-  }, { back: true });
-
+  // 7. The lanes round the temple with their houses
+  part('lanes', [-34, -37, 36, 31], 160, () => { L.paving(-33.6, -25.9, -27, 30.6, { long: 1.2, wide: 0.6, tint: 0.88 }); L.paving(26, 36, -27, 30.6, { long: 1.2, wide: 0.6, tint: 0.88 }); L.paving(-25.9, 26, 25.2, 30.6, { long: 1.2, wide: 0.6, tint: 0.88 }); L.paving(36, 42.4, -2.2, 2.2, { long: 1.1, wide: 0.6, tint: 0.84 }); L.lampPost(-27, -10, -1); L.lampPost(-27, 12, -1); L.lampPost(27, -14, 1); L.lampPost(0, 26.2, 1); });
+  part('earth', [-26, -27, 26, 25], 161, () => { L.earth(-40, 44, -46, -36.2, -0.06, 0.7); L.earth(-40, -20.4, -36.3, 40, -0.06, 0.7); L.earth(20.4, 44, -36.3, 40, -0.06, 0.7); L.earth(-20.6, 20.6, 6, 40, -0.06, 0.7); L.earth(-20.6, 20.6, -28, -23.4, -0.06, 0.7); });
+  for (const [name, box, seed, make] of [...row('south', 'north', -36.4, -33.6, 35.8, 21, O), ...row('north', 'south', 30.6, -33.6, 35.8, 22, H), ...row('west', 'east', -33.6, -36, 30.2, 23, O)]) part(name, box, seed, make);
   return out;
 }
-
-export async function make(tell, pause) {
-  const t0 = performance.now();
-  const all = list();
-  forget();
-  // Pass 1: register all light-blocking solids so vertex sky occlusion knows every neighbouring building
-  for (const p of all) collect(false, p.seed, p.make);
-  // Pass 2: build both LODs cleanly
-  for (const [i, p] of all.entries()) {
-    const old = parts.find(q => q.name === p.name);
-    if (old) { drop(old.near); drop(old.far); parts.splice(parts.indexOf(old), 1); }
-    build(p);
-    parts.push(p);
-    tell?.(i + 1, all.length);
-    await pause?.();
-  }
-  facts.ms = performance.now() - t0;
-  shade();
-}
-
-let reach = phone ? 18 : rich ? 54 : 32;
-export const setReach = r => { reach = r; };
-export const getReach = () => reach;
-
-export function choose(x, y, z) {
-  for (const p of parts) {
-    if (!p.near) continue;
-    const [a, b, c, d] = p.box;
-    const e = Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d), Math.max(0, z - 12));
-    const was = p.close;
-    p.close = e < reach + (was ? 2.0 : 0);
-    p.near.visible = p.close;
-    p.far.visible = !p.close;
-  }
-}
-
-export const onlyFar = on => {
-  for (const p of parts) {
-    if (!p.near) continue;
-    p.near.visible = !on && p.close;
-    p.far.visible = on || !p.close;
-  }
-};
+run({
+  look, title: 'Temple of the City God', audio: { toggle: toggleAudio, update: updateAudio }, land: { inner: [-40, -46, 44, 40], seed: 12 }, hint: 'The stair beside the gate leads up to the stage; bell, drum and city wall can be climbed too.', parts: list,
+  ways: [[-33.2, -36, 35.6, -27.7], [-33.2, -36, -26.3, 30.2], [-33.2, 25.4, 35.6, 30.2], [26.3, -36, 35.8, 4.6], [26.3, 4.6, 32.9, 30.2], [26.3, 24.4, 35.8, 30.2], [35.6, -1.75, 47, 1.75], [-1.7, -29.6, 1.7, -20], [-19.8, -22.9, 19.8, 3.2], [-23.1, -20.6, -19.8, 5.2], [19.8, -20.6, 23.1, 5.2], [-2.35, 3, -0.72, 6.4], [0.72, 3, 2.35, 6.4], [-8.7, 3, -6.7, 6.4], [6.7, 3, 8.7, 6.4], [-11.4, 6.3, 11.4, 8.2], [-1.95, 7.8, 1.95, 9], [-7.8, 8.8, 7.8, 19.95], [-0.62, 19.5, 0.62, 23.6], [-11.4, 20.75, 11.4, 21.4], [-11.4, 6.3, -10.6, 21.4], [10.6, 6.3, 11.4, 21.4], [-12, 22, 12, 24.4], [-24.8, 6.6, -12.2, 24.4], [12.2, 6.6, 24.8, 24.4], [-19.6, 3, -12.2, 7], [12.2, 3, 19.6, 7], [-24.8, 5.2, -12.2, 7], [12.2, 5.2, 24.8, 7]],
+  things: [[B.x0 - 0.35, B.y0 - 0.35, -1.48, B.y1 + 0.35], [1.48, B.y0 - 0.35, B.x1 + 0.35, B.y1 + 0.35], [-1.55, -8.05, 1.55, -4.95], [-10.1, -2.9, -6.7, 0.5], [6.7, -2.9, 10.1, 0.5], [-6, 3.5, -4.4, 5.1], [4.4, 3.5, 6, 5.1], [-16.65, -11.35, -10.95, -5.65], [10.95, -11.35, 16.65, -5.65], [-2.1, 15.1, 2.1, 16.5], [-2.5, 16.9, 2.5, 19.5], 
+    ...[-6.2, -2.35, 2.35, 6.2].flatMap(x => [12.6, 17].map(y => [x - 0.4, y - 0.4, x + 0.4, y + 0.4])), [-3.3, -23.85, -1.95, -20.6], [1.95, -23.85, 3.3, -20.6], [-7, -22.1, -3, -20.9], [-7.4, -11, -7, -10.6], [7, -11, 7.4, -10.6], ...[[-3.2, -9.8], [3.2, -9.8], [-3.5, 1.8], [3.5, 1.8]].map(([x, y]) => [x - 0.4, y - 0.4, x + 0.4, y + 0.4]), [-2.9, -30.6, -2, -29.2], [2, -30.6, 2.9, -29.2],
+    ...[-1, 1].flatMap(s => [[18.2, 11.8, 1.6], [23.2, 8.8, 0.7], [23.4, 14.5, 0.7], [22.8, 20.6, 0.7], [16.4, 22.8, 0.7]].map(([x, y, r]) => [s * x - r, y - r, s * x + r, y + r])), [37.35, -0.1, 38.15, 2], [35.6, 24, 36.4, 24.7]],
+  ground: (x, y) => { if (Math.abs(x) < 1.6 && y > B.y0 - 1.2 && y < B.y1 + 1.2) return L.courtyardBridgeAt(y); if (Math.abs(x) < 1.1 && y > 21.55 && y < 23.5) return T * Math.max(0, 1 - (y - 21.55) / 1.8); if (y > 3.1 && y < 21.6) return L.hallStairAt(x, y); if (Math.abs(x) > 20.1 && Math.abs(x) < 24 && y > -21.5 && y < 5.4) return 0.22; return 0; }, reach: 24,
+  places: [['Forecourt', -4.2, -19, 0.2, 0.08], ['Bridge', 0, -15, 0, 0.09], ['Incense Burner', -3.6, -11, 0.36, 0.08], ['Main Hall', 0, 1, 0, 0.14], ['Inside Hall', 0, 9.6, 0, 0.02], ['Altar & Judges', -4.2, 11.4, 0.56, 0.03], ['Bell Pavilion', -6.2, -13.2, -0.72, 0.18], ['Beside the Bell', -13.4, -9.9, 0.2, -0.04, 2.64], ['Stage over the Gate', 5, -10.6, 2.7, 0.1], ['Mountain Gate', 0, -33.5, 0, 0.12], ['West Gallery', -21.9, -13.8, -0.14, 0.04], ['East Gate', 28.5, -6.5, 0.95, 0.14], ['From above']], over: { a: 0.56, r: 66, h: 0.64, at: [2, -3, 2] },
+  lamps: [[-4.2, 6.8, T + 4, 12, 1.35], [4.2, 6.8, T + 4, 12, 1.35], [0, -6.5, 1.85, 8.5, 0.95, { color: 0xff6b2c, always: true }], [-17.8, -8.5, 2.9, 10, 0.95], [17.8, -8.5, 2.9, 10, 0.95], [0, -21.2, 4.8, 11, 1.15], [-3.2, -9.8, 1.6, 7.5, 0.55], [3.2, -9.8, 1.6, 7.5, 0.55], [-3.1, -29.7, 3.2, 12, 1], [3.1, -29.7, 3.2, 12, 1], [-5.4, -31.2, 2.6, 11, 0.8], [5.4, -31.2, 2.6, 11, 0.8], [-27.4, -10, 2.6, 11, 0.8], [-27.4, 12, 2.6, 11, 0.8], [27.4, -14, 2.6, 11, 0.8], [0, 26.6, 2.6, 11, 0.8], [38.9, 0, 3.85, 14, 1.2], [35.9, 0, 10, 15, 1.1]],
+  cast: { crowd: 24 }
+});
