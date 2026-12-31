@@ -106,3 +106,5 @@ import daily; JOBS |= {k: (lambda f: lambda sk: f(sk).reach())(f) if k in daily.
 TOOLS = dict(sweep=[("broom", "R Hold")], chop_wood=[("axe", "R Hold")], hoe=[("hoe", "R Hold")], hammer_forge=[("hammer", "R Hold"), ("tongs", "L Hold")], cook=[("ladle", "R Hold")], wash_clothes=[("beater", "R Hold")], draw_water=[])
 STAGE = dict(chop_wood="block", hammer_forge="anvil", cook="stove", wash_clothes="stone", draw_water="well", hoe="soil")
 TOOLS |= daily.TOOLS; STAGE |= daily.STAGE
+import work; JOBS |= {k: (lambda f: lambda sk: work.stretch(f(sk)))(f) if k in work.FIXED_REACH else f if k in work.FIXED else (lambda f: lambda sk: f(sk).reach())(f) for k, f in work.WORK.items()}
+TOOLS |= {k: [(t, "") for t in v] for k, v in work.TOOLS.items()}; STAGE |= work.STAGE; SEAT = daily.SEAT | work.SEAT

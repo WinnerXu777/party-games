@@ -25,6 +25,8 @@ export class Moves {
   at(id, u, sex = 'M') {
     const c = this.clips[id]; u = c.loop ? u - Math.floor(u) : Math.min(1, Math.max(0, u)); const last = c.loop ? c.count : c.count - 1, f = Math.min(u * last, last - 1e-4), i = Math.floor(f), k = f - i; let way = [0, 0, 0]; if (c.way) { const w = c.way[sex], p = w[i], q = w[Math.min(i + 1, w.length - 1)]; way = p.map((v, j) => v + (q[j] - v) * k); } return { a: c.first + i, b: c.first + (i + 1) % c.count, k, way };
   }
+  // is the thing in the hand there at this moment (a sack that has been put down, a net that has been thrown)? w: what at() or day() gave, with its id
+  shown(w) { const c = this.clips[w.id]; if (!c.shown) return true; const u = (w.a - c.first + w.k) / c.count; return c.shown.some(([p, q]) => u >= p && u <= q); }
   // a day in a few lines, from the place [x, y, direction]: [['stand', seconds], ['start'], ['walk', rounds], ['stop'], ['left'], ['back'], ['do', id, seconds]]. gait: a line of GAITS
   day(gait, steps, from, { sex = 'M', size = 1, rate = 1 } = {}) {
     const C = this.clips, L = [], go = (p, g) => { const c = Math.cos(p[2]), s = Math.sin(p[2]); return [p[0] + size * (c * g[0] - s * g[1]), p[1] + size * (s * g[0] + c * g[1]), p[2] + g[2]]; }; let at = 0, p = from;

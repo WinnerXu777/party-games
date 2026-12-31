@@ -23,6 +23,8 @@ GAITS = {
     "carry_back": dict(base="m_walk_slow_01", step=.78, pace=1.06, wide=.02, low=.045, stoop=.42, neck=.62, swing=.4, sway=1.2, arms="straps", stand="m_idle_neutral_02"),
     "carry_arms": dict(base="m_walk_neutral_01", step=.80, wide=.02, low=.015, stoop=-.12, neck=1., swing=.3, arms="basket", stand="m_idle_neutral_03"),
     "carry_bucket": dict(base="m_walk_neutral_01", step=.80, wide=.015, low=.015, stoop=.03, lean=-.16, swing=.6, arms="bucket", stand="m_idle_neutral_03"),
+    "patrol": dict(base="m_walk_neutral_02", step=.95, stoop=-.04, swing=.8, arms="spear", stand="m_idle_neutral_02"),
+    "lead_animal": dict(base="m_walk_slow_01", step=.92, swing=.8, arms="lead", stand="m_idle_neutral_03"),
     "push_cart": dict(base="m_walk_slow_01", step=.86, low=.05, stoop=.36, neck=.75, swing=0., arms="cart", stand="m_idle_neutral_04"),
 }
 
@@ -81,8 +83,12 @@ def cart(c, ph, K):                                                             
     n = len(c); f = c.facing(); left = np.c_[-f[:, 1], f[:, 0], np.zeros(n)]; o = c.way[:, :2] * 0; mid = np.zeros((n, 3)) + [0, -.42, .86]
     for s, m in (("L", 1), ("R", -1)): c.grip(s, mid + left * .27 * m, f + [0, 0, .06], pole=left * .5 * m + [0, 0, -1.] - f * .5, curl=.95, free=.7)
     c.hold("L Hold", yaw(np.zeros(n)), mid)
-ARMS = dict(behind=behind, old=old, stout=stout, pole=pole, straps=straps, basket=basket, bucket=bucket, cart=cart)
-TOOLS = dict(carry_pole=[("pole", "R Shoulder"), ("load", "L Shoulder"), ("load", "Back")], carry_back=[("pack", "Back")], carry_arms=[("basket", "L Hold")], carry_bucket=[("bucket", "R Hold")], push_cart=[("cart", "L Hold")])
+def spear(c, ph, K):                                                               # a spear on the right shoulder, its point behind and up
+    n = len(c); f = c.facing(); left = np.c_[-f[:, 1], f[:, 0], np.zeros(n)]; b = wave(ph, n, 2, .1); sh = c.x("R UpperArm") * .62 + c.x("Neck") * .38; sh = np.c_[sh[:, :2], c.x("R UpperArm")[:, 2]] + [0, 0, .075]; d = unit(-f * .80 + left * .06 + [0, 0, 1] * (.62 + .012 * b)[:, None]); g = sh - d * .36; c.grip("R", g, d, pole=-left * .7 - [0, 0, .7], curl=.92); x = unit(left - d * dot(left, d)); c.hold("R Hold", frame(x, np.cross(d, x), d), g)
+def lead(c, ph, K):                                                                # the right hand holds a rope short, the animal walks on that side, half a step behind
+    n = len(c); f = c.facing(); left = np.c_[-f[:, 1], f[:, 0], np.zeros(n)]; g = c.x("R UpperArm") * [1, 1, 0] + [0, 0, 1.] * (c.x("R UpperArm")[:, 2:3] - .38) + f * (.27 + .02 * wave(ph, n, 1))[:, None] - left * .10; c.grip("R", g, [0, 0, 1.], pole=-left * .8 - [0, 0, .6] - f * .3, curl=.95); c.hold("R Hold", yaw(np.arctan2(f[:, 0], -f[:, 1])), g)
+ARMS = dict(spear=spear, lead=lead, behind=behind, old=old, stout=stout, pole=pole, straps=straps, basket=basket, bucket=bucket, cart=cart)
+TOOLS = dict(carry_pole=[("pole", "R Shoulder"), ("load", "L Shoulder"), ("load", "Back")], carry_back=[("pack", "Back")], carry_arms=[("basket", "L Hold")], carry_bucket=[("bucket", "R Hold")], push_cart=[("cart", "L Hold")], patrol=[("shoulderspear", "R Hold")], lead_animal=[("lead", "R Hold")])
 
 
 def phase_of(c):                                                                   # the frame in which the left heel comes down: when the left foot is farthest in front of the hips

@@ -56,9 +56,10 @@ class Clip:
     def turn(c, k, by): c.set(k, by * c.g(k)); return c.solve()
     def bend(c, forward=0, side=0, twist=0, over=("Spine", "Spine1", "Spine2"), keep=0.):
         """the back bends, in radians spread over its bones, in the direction the hips look; keep: how much the head stays as it was"""
-        n = len(over); h = c.g("Head"); y = c.facing(); f = np.c_[-y[:, 1], y[:, 0], np.zeros(len(c))]                 # f: to the left
+        F = {s: (c.x(f"{s} Foot").copy(), c.g(f"{s} Foot"), c.knee(s)) for s in "LR"} if "Spine" in over else {}; n = len(over); h = c.g("Head"); y = c.facing(); f = np.c_[-y[:, 1], y[:, 0], np.zeros(len(c))]                 # f: to the left
         one = lambda v: np.broadcast_to(np.asarray(v, float), (len(c),))[:, None] / n; by = R.from_rotvec(f * one(forward)) * R.from_rotvec(y * one(side)) * R.from_rotvec([0, 0, 1] * one(twist))
         for k in over: c.turn(k, by)
+        for s, (x, g, k) in F.items(): c.limb(s, False, x, k, g)                     # the thighs hang on the lowest bone of the back; the feet stay
         if keep: c.set("Head", R.from_quat(slerp(c.g("Head").as_quat(), h.as_quat(), np.full(len(c), keep)))); c.solve()
         return c
     def facing(c): v = (c.g("Pelvis") * c.sk.restR[0].inv()).apply([0, -1, 0]); v[:, 2] = 0; return unit(v)
