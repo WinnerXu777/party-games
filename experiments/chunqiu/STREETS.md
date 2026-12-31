@@ -69,6 +69,23 @@ Light is the share of the 42 MB by ground area. Small things (pots, tools, baske
 
 For comparison: Song drew 9.24 million triangles with 964 calls in a full street by day, and Caleb's RTX 4060 made 76 pictures a second of it. **No real graphics card has shown this town yet**, so the speed here is an estimate.
 
+## The other cities, for what comes next
+
+| city | started by | edge to edge | open ground | rooms | people |
+|---|---|---|---|---|---|
+| Chunqiu, before | Antigravity | 107 x 115 m | 7,000 m² | 76 | 380 |
+| Qin | Antigravity | 114 x 117 m | 9,200 m² | 58 | 440 |
+| Six Dynasties | Antigravity | 120 x 124 m | 10,400 m² | 53 | 420 |
+| Han | Claude | 132 x 185 m | 16,800 m² | 69 | 460 |
+| Song | Claude | 150 x 207 m | 23,900 m², rooms included | 103 | 560 |
+| Tang | Claude | 216 x 197 m | 32,600 m² | 92 | 480 |
+| Shang | Claude | 236 x 262 m | 43,400 m² | 122 | 460 |
+| Ming | Claude | 150 x 230 m of town in fields | not measured | 111 | 500 |
+| 1910, ten quarters | Claude | not measured | not measured | 1,648 | up to 360 in each |
+| **Chunqiu, now** | | **232 x 198 m** | **27,800 m², rooms included** | **251** | **860** |
+
+Claude built the three of Antigravity again on 31 December, on the old plan. So Qin and the Six Dynasties are next, then Han.
+
 ## Sources of this town
 
 - **The plan.** Yuejue shu, scroll 2 ([text](https://m.gushiwen.cn/guwen/bookv_236d6791b343.aspx)), on the capital of Wu: a small city inside a great one, land gates and water gates, a great road with a waterway beside it, and named places: the king's hen yard (雞陂墟), the ox yard with sheep, pigs and hens (牛宮), the ice house (冰室), the ship palace (船宮). The outer wall is open in the north-west, as told of Fan Li's city for Yue in Wuyue Chunqiu ([quoted here](https://www.aisixiang.com/data/171652.html)). This town is no copy of one place: it puts both together, much smaller.
