@@ -20,7 +20,7 @@ def lean(c, tip=0., by=(0, 0, 0)):                                              
     for s, (x, g, k) in F.items(): c.limb(s, False, x, k, g)
     return c
 def stick(c, sock, rear, front, at, d, apart, rp=None, fp=None, side=None): d = unit(np.broadcast_to(d, (len(c), 3)).astype(float)); at = np.broadcast_to(at, (len(c), 3)); return grips(c, rear, front, sock, at, at + d * apart, d, rp, fp, side)
-def one(c, s, at, d, pole=None, sock=True, curl=.9): d = unit(np.broadcast_to(d, (len(c), 3)).astype(float)); at = np.broadcast_to(at, (len(c), 3)); c.grip(s, at, d, pole=pole, curl=curl); return c.hold(f"{s} Hold", upright(d), at) if sock else c
+def one(c, s, at, d, pole=None, sock=True, curl=.9, side=None): d = unit(np.broadcast_to(d, (len(c), 3)).astype(float)); at = np.broadcast_to(at, (len(c), 3)); c.grip(s, at, d, pole=pole, curl=curl, side=side); return c.hold(f"{s} Hold", upright(d), at) if sock else c
 def stretch(c, most=.6):                                                           # somebody who sits bends and turns towards what is too far for the arm
     mode = "wrap" if c.loop else "nearest"; done = 0.
     for _ in range(12):
@@ -206,7 +206,7 @@ def kneel_pray(sk):
     """on the knees, hands together, then the forehead down to the hands on the ground"""
     n = 210; k = path(n, (0, 0.), (50, 0.), (95, 1.), (125, 1.), (175, 0.)); c = on_heels(sk, n, .04); lean(c, .75 * k, np.c_[np.zeros(n), -.02 * k, .10 * k]); c.bend(.95 * k, keep=.12); mid = c.x("Spine2") * [1, 1, 0] + np.c_[np.zeros(n), np.full(n, -.27), c.x("Spine2")[:, 2] + .02]
     for s, m in (("L", 1), ("R", -1)):
-        q = np.clip(k * 1.25, 0, 1)[:, None]; g = lambda f, p: (lambda f, y: frame(*(np.repeat(v[None], n, 0) for v in (f, y, np.cross(f, y)))))(unit(np.array(f)), unit(-np.array(p) + unit(np.array(f)) * (np.array(p) @ unit(np.array(f))))); G = turn_to(g([-.05 * m, -.30, 1.], [-1. * m, 0, 0.]), g([-.15 * m, -1., 0.], [0, 0, -1.]), smooth(q[:, 0])); p = (mid + [.018 * m, 0, 0]) * (1 - q) + np.array([.13 * m, -.72, .035]) * q; c.limb(s, True, p - G.apply(PALM), np.tile([.7 * m, .3, -.6], (n, 1)), G); c.fingers(s, .10)
+        q = np.clip(k * 1.25, 0, 1)[:, None]; g = lambda f, p: (lambda f, y: frame(*(np.repeat(v[None], n, 0) for v in (f, y, np.cross(f, y)))))(unit(np.array(f)), unit(-np.array(p) + unit(np.array(f)) * (np.array(p) @ unit(np.array(f))))); G = turn_to(g([-.17 * m, -.30, 1.], [-1. * m, 0, 0.]), g([-.15 * m, -1., 0.], [0, 0, -1.]), smooth(q[:, 0])); p = (mid + [-.006 * m, 0, 0]) * (1 - q) + np.array([.13 * m, -.72, .035]) * q; c.limb(s, True, p - G.apply(PALM), np.tile([.7 * m, .3, -.6], (n, 1)), G); c.fingers(s, .10)
     return c
 def offer_incense(sk):
     """three bows with burning sticks before the forehead"""

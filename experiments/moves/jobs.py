@@ -108,3 +108,5 @@ STAGE = dict(chop_wood="block", hammer_forge="anvil", cook="stove", wash_clothes
 TOOLS |= daily.TOOLS; STAGE |= daily.STAGE
 import work; JOBS |= {k: (lambda f: lambda sk: work.stretch(f(sk)))(f) if k in work.FIXED_REACH else f if k in work.FIXED else (lambda f: lambda sk: f(sk).reach())(f) for k, f in work.WORK.items()}
 TOOLS |= {k: [(t, "") for t in v] for k, v in work.TOOLS.items()}; STAGE |= work.STAGE; SEAT = daily.SEAT | work.SEAT
+import times; JOBS |= {k: (lambda f: lambda sk: f(sk).reach())(f) if k in times.REACH else (lambda f: lambda sk: work.stretch(f(sk)))(f) if k in times.SITS else f for k, f in times.TIMES.items()}; SEAT |= times.SEAT
+TOOLS |= {k: [(t, "") for t in v] for k, v in times.TOOLS.items()}; STAGE |= times.STAGE; SHOWN = work.SHOWN | times.SHOWN

@@ -1,7 +1,6 @@
 // The finished people of ../people in the place of the borrowed bodies: who = 'tang:woman_kind:F:34:seed' (dynasty : kind of outfit or group : sex : age : seed). Same calls as Body in try_person.js.
 import { Crowd } from 'people/people.js';
-import { TANG } from 'people/tang.js';
-const WARDROBE = { tang: TANG };
+import * as WARDROBE from 'people/wardrobes.js';
 export class Dressed {
   constructor(who) { [this.dynasty, this.kind, this.sex, this.age, this.seed] = who.split(':'); this.h = { sex: this.sex, size: 1 }; }
   async load(moves, scene, still) { this.moves = moves;                                                       // one Crowd for everybody of a dynasty

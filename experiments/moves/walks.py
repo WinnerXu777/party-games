@@ -25,6 +25,16 @@ GAITS = {
     "carry_bucket": dict(base="m_walk_neutral_01", step=.80, wide=.015, low=.015, stoop=.03, lean=-.16, swing=.6, arms="bucket", stand="m_idle_neutral_03"),
     "patrol": dict(base="m_walk_neutral_02", step=.95, stoop=-.04, swing=.8, arms="spear", stand="m_idle_neutral_02"),
     "lead_animal": dict(base="m_walk_slow_01", step=.92, swing=.8, arms="lead", stand="m_idle_neutral_03"),
+    "hold_lantern": dict(base="m_walk_stroll_01", step=.80, pace=.92, swing=.7, arms="lantern", stand="m_idle_neutral_02"),
+    "procession_carry": dict(base="m_walk_neutral_02", step=.72, low=.03, stoop=.06, swing=.7, lift=.9, arms="beam", stand="m_idle_neutral_02"),
+    "beat_gong_parade": dict(base="m_walk_stroll_01", step=.80, swing=.3, stoop=-.05, arms="gong", stand="m_idle_neutral_02"),
+    "dragon_dance": dict(base="m_walk_fast_01", step=.72, pace=1.05, low=.05, lift=1.2, swing=0., arms="dragon", stand="m_idle_neutral_04"),
+    "march": dict(base="m_walk_neutral_02", step=1.02, pace=1.06, stoop=-.07, swing=1.35, lift=1.25, stand="m_idle_neutral_02"),
+    "haul_stone": dict(base="m_walk_slow_01", step=.52, pace=.80, low=.09, stoop=.80, neck=.55, wide=.03, swing=0., arms="rope", stand="m_idle_neutral_04"),
+    "push_barrow": dict(base="m_walk_neutral_02", step=.74, low=.05, stoop=.26, neck=.8, swing=0., wide=.02, arms="barrow", stand="m_idle_neutral_04"),
+    "porter_food": dict(base="m_walk_fast_01", step=.84, stoop=-.03, swing=.8, arms="tray", stand="m_idle_neutral_02"),
+    "pull_rickshaw": dict(base="m_walk_fast_01", step=1.06, pace=1.35, low=.03, stoop=.22, neck=.7, swing=0., lift=1.35, arms="shafts", stand="m_idle_neutral_04"),
+    "hawk_drum": dict(base="m_walk_stroll_01", step=.85, swing=.5, arms="rattle", stand="m_idle_neutral_03"),
     "push_cart": dict(base="m_walk_slow_01", step=.86, low=.05, stoop=.36, neck=.75, swing=0., arms="cart", stand="m_idle_neutral_04"),
 }
 
@@ -87,8 +97,32 @@ def spear(c, ph, K):                                                            
     n = len(c); f = c.facing(); left = np.c_[-f[:, 1], f[:, 0], np.zeros(n)]; b = wave(ph, n, 2, .1); sh = c.x("R UpperArm") * .62 + c.x("Neck") * .38; sh = np.c_[sh[:, :2], c.x("R UpperArm")[:, 2]] + [0, 0, .075]; d = unit(-f * .80 + left * .06 + [0, 0, 1] * (.62 + .012 * b)[:, None]); g = sh - d * .36; c.grip("R", g, d, pole=-left * .7 - [0, 0, .7], curl=.92); x = unit(left - d * dot(left, d)); c.hold("R Hold", frame(x, np.cross(d, x), d), g)
 def lead(c, ph, K):                                                                # the right hand holds a rope short, the animal walks on that side, half a step behind
     n = len(c); f = c.facing(); left = np.c_[-f[:, 1], f[:, 0], np.zeros(n)]; g = c.x("R UpperArm") * [1, 1, 0] + [0, 0, 1.] * (c.x("R UpperArm")[:, 2:3] - .38) + f * (.27 + .02 * wave(ph, n, 1))[:, None] - left * .10; c.grip("R", g, [0, 0, 1.], pole=-left * .8 - [0, 0, .6] - f * .3, curl=.95); c.hold("R Hold", yaw(np.arctan2(f[:, 0], -f[:, 1])), g)
-ARMS = dict(spear=spear, lead=lead, behind=behind, old=old, stout=stout, pole=pole, straps=straps, basket=basket, bucket=bucket, cart=cart)
-TOOLS = dict(carry_pole=[("pole", "R Shoulder"), ("load", "L Shoulder"), ("load", "Back")], carry_back=[("pack", "Back")], carry_arms=[("basket", "L Hold")], carry_bucket=[("bucket", "R Hold")], push_cart=[("cart", "L Hold")], patrol=[("shoulderspear", "R Hold")], lead_animal=[("lead", "R Hold")])
+def ways(c): f = c.facing(); return len(c), f, np.c_[-f[:, 1], f[:, 0], np.zeros(len(c))], np.arctan2(f[:, 0], -f[:, 1])
+def lantern(c, ph, K):                                                             # a lantern on a short stick, held out in front on the right
+    n, f, left, yw = ways(c); g = c.x("R UpperArm") * [1, 1, 0] + [0, 0, 1.] * (c.x("R UpperArm")[:, 2:3] - .26) + f * (.33 + .01 * wave(ph, n, 2))[:, None] - left * .04; d = unit(f + [0, 0, .35]); c.grip("R", g, d, pole=-left * .7 - [0, 0, .8], curl=.92); c.hold("R Hold", R.from_rotvec(left * (.10 * wave(ph, n, 1))[:, None]) * yaw(yw), g)
+def beam(c, ph, K):                                                                # the pole of a litter on the right shoulder; several people walk one behind the other
+    n, f, left, yw = ways(c); o = c.x("R UpperArm") * .55 + c.x("Neck") * .45; o = np.c_[o[:, :2], c.x("R UpperArm")[:, 2] + .085]; c.hold("R Shoulder", yaw(yw), o); c.grip("R", o + f * .30 + [0, 0, .01], f, pole=-left * .7 - [0, 0, .7], curl=.8)
+def gong(c, ph, K):                                                                # the gong hangs from the left hand, struck once in two steps
+    n, f, left, yw = ways(c); z = c.x("Spine2")[:, 2:3] * [0, 0, 1.]; b = c.x("Spine2") * [1, 1, 0]; o = b + f * .40 + left * .12 + z + [0, 0, .15]; c.grip("L", o, f, pole=left * .8 - [0, 0, .7], curl=.95); c.hold("L Hold", yaw(yw), o); k = np.clip(.5 + .62 * wave(ph, n, 1), 0, 1) if ph is not None else np.full(n, .6); p = b + f * .32 - left * (.16 + .26 * k)[:, None] + z + [0, 0, -.06]; c.grip("R", p, unit(f * .35 + left * (1 - 1.1 * k)[:, None] + np.outer(k, [0, 0, .9])), pole=-left * .8 - [0, 0, .7], curl=.9); d = unit(f * .35 + left * (1 - 1.1 * k)[:, None] + np.outer(k, [0, 0, .9])); x = unit(f - d * dot(f, d)); c.hold("R Hold", frame(x, np.cross(d, x), d), p)
+def dragon(c, ph, K):                                                              # one man of the dragon: the pole high, swung from side to side; each next man a little later
+    n, f, left, yw = ways(c); s = wave(ph, n, 1); z = c.x("Spine2")[:, 2:3] * [0, 0, 1.]; b = c.x("Spine2") * [1, 1, 0]; d = unit(left * (.55 * s)[:, None] + [0, 0, 1.] + f * .15); lo = b + f * .30 + left * (.10 * s)[:, None] + z - [0, 0, .12]; hi = lo + d * .42
+    c.grip("L", lo, d, pole=left * .8 - [0, 0, .6], curl=.95); c.grip("R", hi, d, pole=-left * .8 - [0, 0, .5], curl=.95); x = unit(left - d * dot(left, d)); c.hold("L Hold", frame(x, np.cross(d, x), d), lo)
+def rope(c, ph, K):                                                                # a hauling rope over the right shoulder, both hands before the chest
+    n, f, left, yw = ways(c); a = c.x("R UpperArm") * .6 + c.x("Neck") * .4 + [0, 0, .06]; g = c.x("Spine2") + f * .27 - left * .07 - [0, 0, .06]; d = unit(a - g); c.grip("R", g + d * .06, d, pole=-left * .8 - [0, 0, .7], curl=.95); c.grip("L", g - d * .07, d, pole=left * .8 - [0, 0, .7], curl=.95); c.hold("R Shoulder", yaw(yw), a)
+def barrow(c, ph, K):                                                              # low handles of a barrow with one wheel
+    n, f, left, yw = ways(c); mid = np.zeros((n, 3)) + [0, -.30, .72]
+    for s, m in (("L", 1), ("R", -1)): c.grip(s, mid + left * .31 * m, f, pole=left * .5 * m + [0, 0, -.6] - f * .8, curl=.95, free=.7)
+    c.hold("L Hold", yaw(np.zeros(n)), mid)
+def tray(c, ph, K):                                                                # dishes on a tray above the left shoulder
+    n, f, left, yw = ways(c); o = c.x("L UpperArm") * [1, 1, 0] + [0, 0, 1.] * (c.x("L UpperArm")[:, 2:3] + .10) + left * .09 + f * .10; c.lay("L", o, left * .3 - f * .9, [0, 0, 1.], pole=left * .7 + f * .5 - [0, 0, .8], curl=.15); c.hold("L Hold", yaw(yw), o + [0, 0, .035])
+def shafts(c, ph, K):                                                              # between the shafts of a rickshaw
+    n, f, left, yw = ways(c); mid = np.zeros((n, 3)) + [0, -.16, .86]
+    for s, m in (("L", 1), ("R", -1)): c.grip(s, mid + left * .32 * m, f, pole=left * .6 * m + [0, 0, -.5] - f * .8, curl=.95, free=.7)
+    c.hold("L Hold", yaw(np.zeros(n)), mid)
+def rattle(c, ph, K):                                                              # a small drum on a stick, twirled so that its two beads strike
+    n, f, left, yw = ways(c); g = c.x("R UpperArm") * [1, 1, 0] + [0, 0, 1.] * (c.x("R UpperArm")[:, 2:3] - .10) + f * .30 - left * .08; tw = .9 * (wave(ph, n, 3) if ph is not None else 0 * yw); c.grip("R", g, [0, 0, 1.], pole=-left * .8 - [0, 0, .8], curl=.92); c.hold("R Hold", yaw(yw + tw), g)
+ARMS = dict(lantern=lantern, beam=beam, gong=gong, dragon=dragon, rope=rope, barrow=barrow, tray=tray, shafts=shafts, rattle=rattle, spear=spear, lead=lead, behind=behind, old=old, stout=stout, pole=pole, straps=straps, basket=basket, bucket=bucket, cart=cart)
+TOOLS = dict(carry_pole=[("pole", "R Shoulder"), ("load", "L Shoulder"), ("load", "Back")], carry_back=[("pack", "Back")], carry_arms=[("basket", "L Hold")], carry_bucket=[("bucket", "R Hold")], push_cart=[("cart", "L Hold")], patrol=[("shoulderspear", "R Hold")], lead_animal=[("lead", "R Hold")], hold_lantern=[("lantern", "R Hold")], procession_carry=[("litterbeam", "R Shoulder")], beat_gong_parade=[("gong", "L Hold"), ("gongstick", "R Hold")], dragon_dance=[("dragonpart", "L Hold")], haul_stone=[("haulrope", "R Shoulder")], push_barrow=[("barrow", "L Hold")], porter_food=[("foodtray", "L Hold")], pull_rickshaw=[("rickshaw", "L Hold")], hawk_drum=[("rattledrum", "R Hold"), ("pack", "Back")])
 
 
 def phase_of(c):                                                                   # the frame in which the left heel comes down: when the left foot is farthest in front of the hips

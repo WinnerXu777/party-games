@@ -2,13 +2,13 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, lay, rod, box, round, move, rand, basket, greens, plain } from './things.js';
-const all = (...g) => mergeGeometries(g.flat(9).map(plain)), ball = (r, sx, sy, sz, x, y, z, n = 18) => { const g = new THREE.SphereGeometry(r, n, Math.round(n * .7)); g.scale(sx, sy, sz); g.computeVertexNormals(); return lay(g.translate(x, y, z)); };
-const ring = (r, t, axis, x, y, z, arc = 6.2832) => { const g = new THREE.TorusGeometry(r, t, 8, 36, arc); if (axis === 'x') g.rotateY(Math.PI / 2); if (axis === 'y') g.rotateX(Math.PI / 2); return lay(g.translate(x, y, z)); };
-const disc = (r, h, axis, x, y, z, n = 32) => { const g = new THREE.CylinderGeometry(r, r, h, n); if (axis === 'z') g.rotateX(Math.PI / 2); if (axis === 'x') g.rotateZ(Math.PI / 2); return lay(g.translate(x, y, z)); };
-const stalks = (n, r, z0, z1, r1, t, seed) => { const f = rand(seed), G = []; for (let i = 0; i < n; i++) { const a = f() * 6.28, q = Math.sqrt(f()), x = Math.cos(a) * q, y = Math.sin(a) * q; G.push(rod(V(x * r, y * r, z0), V(x * r1, y * r1, z1 * (.9 + .15 * f())), t, t * .5, 4)); } return mergeGeometries(G); };
-const table = (w, d, h, y, m = 'wood') => ({ m, g: all(box(w, d, .035, 0, y, h - .0175), [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => rod(V((w / 2 - .06) * a, y + (d / 2 - .05) * b, 0), V((w / 2 - .06) * a, y + (d / 2 - .05) * b, h - .03), .022, .022, 8))) });
-const seat = () => ({ m: 'wood', g: all(box(.40, .30, .035, 0, .03, .4325), [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, y]) => rod(V(.185 * x, .03 + .135 * y, 0), V(.155 * x, .03 + .105 * y, .42), .017, .019, 8))) }), mat = (y = -.08) => ({ m: 'basket', g: box(1., 1., .02, 0, y, 0) });
-const sheet = (h, y) => [{ m: 'paper', g: box(.24, .34, .004, -.02, y - .09, h + .003) }, { m: 'stone', g: box(.09, .13, .025, -.23, y - .08, h + .0125) }, { m: 'dark', g: box(.05, .06, .004, -.23, y - .07, h + .026) }];
+export const all = (...g) => mergeGeometries(g.flat(9).map(plain)); export const ball = (r, sx, sy, sz, x, y, z, n = 18) => { const g = new THREE.SphereGeometry(r, n, Math.round(n * .7)); g.scale(sx, sy, sz); g.computeVertexNormals(); return lay(g.translate(x, y, z)); };
+export const ring = (r, t, axis, x, y, z, arc = 6.2832) => { const g = new THREE.TorusGeometry(r, t, 8, 36, arc); if (axis === 'x') g.rotateY(Math.PI / 2); if (axis === 'y') g.rotateX(Math.PI / 2); return lay(g.translate(x, y, z)); };
+export const disc = (r, h, axis, x, y, z, n = 32) => { const g = new THREE.CylinderGeometry(r, r, h, n); if (axis === 'z') g.rotateX(Math.PI / 2); if (axis === 'x') g.rotateZ(Math.PI / 2); return lay(g.translate(x, y, z)); };
+export const stalks = (n, r, z0, z1, r1, t, seed) => { const f = rand(seed), G = []; for (let i = 0; i < n; i++) { const a = f() * 6.28, q = Math.sqrt(f()), x = Math.cos(a) * q, y = Math.sin(a) * q; G.push(rod(V(x * r, y * r, z0), V(x * r1, y * r1, z1 * (.9 + .15 * f())), t, t * .5, 4)); } return mergeGeometries(G); };
+export const table = (w, d, h, y, m = 'wood') => ({ m, g: all(box(w, d, .035, 0, y, h - .0175), [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => rod(V((w / 2 - .06) * a, y + (d / 2 - .05) * b, 0), V((w / 2 - .06) * a, y + (d / 2 - .05) * b, h - .03), .022, .022, 8))) });
+export const seat = () => ({ m: 'wood', g: all(box(.40, .30, .035, 0, .03, .4325), [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, y]) => rod(V(.185 * x, .03 + .135 * y, 0), V(.155 * x, .03 + .105 * y, .42), .017, .019, 8))) }); export const mat = (y = -.08) => ({ m: 'basket', g: box(1., 1., .02, 0, y, 0) });
+export const sheet = (h, y) => [{ m: 'paper', g: box(.24, .34, .004, -.02, y - .09, h + .003) }, { m: 'stone', g: box(.09, .13, .025, -.23, y - .08, h + .0125) }, { m: 'dark', g: box(.05, .06, .004, -.23, y - .07, h + .026) }];
 
 export const WORK_TOOLS = {
   brush: () => [{ m: 'bamboo', g: rod(V(0, 0, -.115), V(0, 0, .10), .0052, .0052, 8) }, { m: 'dark', g: rod(V(0, 0, -.152), V(0, 0, -.112), .0008, .0062, 8) }],

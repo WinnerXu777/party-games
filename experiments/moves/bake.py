@@ -31,9 +31,9 @@ def pack(c, step, joined=()):
 def make(a):
     name, sex, out = a; sk = SK[sex]; got = walks.gait(name, sk) if name in walks.GAITS else {name: jobs.JOBS[name](sk)}; tools = walks.TOOLS.get(name) or jobs.TOOLS.get(name, [])
     for k, c in got.items():
-        step = EVERY["stand"] if k.endswith(".stand") else EVERY["walk"] if name in walks.GAITS and k == name else 2 if name in walks.GAITS else EVERY["stand"] if name in jobs.daily.QUIET else 1 if name in ("child_run", "ride_horse", "adze", "beat_drum", "thresh", "pound_grain", "ram_earth", "saw", "winnow") else EVERY["job"]; step = 1 if name in ("chop_wood", "hoe", "hammer_forge", "wash_clothes") else step; G, X, way, sec = pack(c, step, ends(name, sk)); meta = dict(id=k, count=len(G), loop=c.loop, seconds=round(sec, 4), tools=[t for t, _ in tools], stage=jobs.STAGE.get(name))
+        step = EVERY["stand"] if k.endswith(".stand") else EVERY["walk"] if name in walks.GAITS and k == name else 2 if name in walks.GAITS else EVERY["stand"] if name in jobs.daily.QUIET else 1 if name in ("child_run", "ride_horse", "adze", "beat_drum", "thresh", "pound_grain", "ram_earth", "saw", "winnow", "juggle", "kick_ball", "dragon_boat_paddle", "polo_swing", "whirl_dance", "sword_practice", "clap_cheer", "lion_dance", "spit_roast") else EVERY["job"]; step = 1 if name in ("chop_wood", "hoe", "hammer_forge", "wash_clothes") else step; G, X, way, sec = pack(c, step, ends(name, sk)); meta = dict(id=k, count=len(G), loop=c.loop, seconds=round(sec, 4), tools=[t for t, _ in tools], stage=jobs.STAGE.get(name))
         if c.loop and c.stride.any(): meta["stride"] = round(float(-c.stride[1]), 4)
-        for key, t in (("seat", jobs.SEAT), ("shown", jobs.work.SHOWN), ("from", jobs.work.FROM)):
+        for key, t in (("seat", jobs.SEAT), ("shown", jobs.SHOWN), ("together", jobs.times.TOGETHER), ("from", jobs.work.FROM)):
             q = name.split(".")[0] if key == "from" else name
             if q in t and (key != "from" or "." in name): meta[key] = t[q]
         if name.startswith("sleep_side"): meta["eyes"] = "closed" if name == "sleep_side" else "closing" if name.endswith(".in") else "opening"

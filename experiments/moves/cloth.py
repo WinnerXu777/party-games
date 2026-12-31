@@ -20,7 +20,7 @@ def out(p, w, a, b, r0, r1):                                                    
 
 
 @njit(cache=True)
-def hang(A, D1, D2, ca, cb, r0, r1, ring1, ring2, go, laps, warm):
+def hang(A, D1, D2, ca, cb, r0, r1, ring1, ring2, go, laps, warm, wide=.012):
     n = len(A); p1 = A[0] + D1[0] * L1; p2 = p1 + D2[0] * L2; v1 = np.zeros((6, 3)); v2 = np.zeros((6, 3)); h = 1 / FPS / SUB; O1 = np.zeros((n, 6, 3)); O2 = np.zeros((n, 6, 3)); pA = A[0].copy(); pa = ca[0].copy(); pb = cb[0].copy(); g = np.array([0., 0., -9.8 * h])
     for w in range(warm + laps * n):
         l, f = (0, 0) if w < warm else divmod(w - warm, n); off = go * l; qA, qa, qb = A[f] + off, ca[f] + off, cb[f] + off
@@ -30,10 +30,10 @@ def hang(A, D1, D2, ca, cb, r0, r1, ring1, ring2, go, laps, warm):
             for it in range(5):
                 for i in range(6):
                     j = (i + 1) % 6
-                    for t in (.55, 1.): p1[i] += out(an[i] + (p1[i] - an[i]) * t, .012, a, b, r0, r1)
-                    for t in (.3, .6, 1.): e = out(p1[i] + (p2[i] - p1[i]) * t, .012, a, b, r0, r1); p1[i] += e * (1 - t); p2[i] += e * t
-                    e = out((p1[i] + p1[j]) / 2, .006, a, b, r0, r1) * .6; p1[i] += e; p1[j] += e
-                    for t in (.4, .8): e = out(((p1[i] + p1[j]) * (1 - t) + (p2[i] + p2[j]) * t) / 2, .006, a, b, r0, r1); p1[i] += e * (1 - t); p1[j] += e * (1 - t); p2[i] += e * t; p2[j] += e * t
+                    for t in (.55, 1.): p1[i] += out(an[i] + (p1[i] - an[i]) * t, wide, a, b, r0, r1)
+                    for t in (.3, .6, 1.): e = out(p1[i] + (p2[i] - p1[i]) * t, wide, a, b, r0, r1); p1[i] += e * (1 - t); p2[i] += e * t
+                    e = out((p1[i] + p1[j]) / 2, wide * .5 if wide < .02 else wide, a, b, r0, r1) * .6; p1[i] += e; p1[j] += e
+                    for t in (.4, .8): e = out(((p1[i] + p1[j]) * (1 - t) + (p2[i] + p2[j]) * t) / 2, wide * .5 if wide < .02 else wide, a, b, r0, r1); p1[i] += e * (1 - t); p1[j] += e * (1 - t); p2[i] += e * t; p2[j] += e * t
                 for i in range(6):                                                 # the cloth between two strips does not stretch
                     j = (i + 1) % 6; d = p1[j] - p1[i]; s = np.sqrt((d * d).sum()); e = d * max(0., s - ring1[i] * 1.4) / max(s, 1e-6) * .4; p1[i] += e; p1[j] -= e; d = p2[j] - p2[i]; s = np.sqrt((d * d).sum()); e = d * max(0., s - ring2[i] * 1.6) / max(s, 1e-6) * .4; p2[i] += e; p2[j] -= e
                 for i in range(6): d = p1[i] - an[i]; p1[i] = an[i] + d / np.sqrt((d * d).sum()) * L1; d = p2[i] - p1[i]; d[2] = min(d[2], -.02); p2[i] = p1[i] + d / np.sqrt((d * d).sum()) * L2; p1[i, 2] = max(p1[i, 2], .05); p2[i, 2] = max(p2[i, 2], .02)
@@ -52,9 +52,11 @@ def everything(c, seat=None):
     base = R.from_quat(G[:, 0]) * sk.restR[0].inv(); fx = np.array([IX[f"Skirt {s}"] for s in STRIPS]); lo = np.array([IX[f"Skirt {s}1"] for s in STRIPS]); d1 = unit(sk.at[lo] - sk.at[fx]); d2 = unit(d1 * [1, 1, 0] * .06 + [0, 0, -1]); ring1 = np.linalg.norm(sk.at[lo] - np.roll(sk.at[lo], -1, 0), axis=1); end = sk.at[lo] + d2 * L2; ring2 = np.linalg.norm(end - np.roll(end, -1, 0), axis=1)
     A = X[:, fx]; B = base.as_matrix(); D1, D2 = np.einsum("fij,kj->fki", B, d1), np.einsum("fij,kj->fki", B, d2); laps = 2 if c.loop else 1; go = np.zeros(3)
     if c.loop: go = np.r_[c.stride, 0]
-    O1, O2 = hang(A.copy(), D1.copy(), D2.copy(), *capsules(X), ring1, ring2, go, laps, 25)
+    O1, O2 = hang(A.copy(), D1.copy(), D2.copy(), *capsules(X), ring1, ring2, go, laps, 25, getattr(c, 'wide', .012))
     O1, O2 = calm(O1 - A, c.loop) + A, calm(O2 - A, c.loop) + A
     face = unit(base.apply([0, -1., 0]) * [1, 1, 0] + 1e-9); out_ = np.c_[-face[:, 1], face[:, 0], np.zeros(n)]
+    for i, s, t, up_, side in ((0, "L", .75, .14, -.02), (5, "R", .75, .14, -.02), (1, "L", .5, .02, .16), (4, "R", .5, .02, .16)):                    # and lies over the thighs
+        h, k, f = X[:, IX[f"{s} Thigh"]], X[:, IX[f"{s} Calf"]], X[:, IX[f"{s} Foot"]]; q = ((k - f) * face).sum(1); on = np.clip((q - .22) / .14, 0, 1) * np.clip((.42 - X[:, IX["Pelvis"], 2] + k[:, 2]) / .16, 0, 1); on = (on * on * (3 - 2 * on))[:, None]; P = h + (k - h) * t + [0, 0, up_] + out_ * (side if s == "L" else -side); old = O1[:, i].copy(); O1[:, i] = A[:, i] + L1 * unit(unit(O1[:, i] - A[:, i]) * (1 - on) + unit(P - A[:, i]) * on); O2[:, i] += O1[:, i] - old
     for i, s, along, fore, side in ((0, "L", 0, .13, 0), (5, "R", 0, .13, 0), (1, "L", .45, 0, .15), (4, "R", .45, 0, .15), (2, "L", 1.2, 0, .04), (3, "R", 1.2, 0, .04)):       # who kneels has the skirt over the knees and round the shins down to the floor (what is too long goes under the knees, here simply into the ground)
         k, f = X[:, IX[f"{s} Calf"]], X[:, IX[f"{s} Foot"]]; h = X[:, IX["Pelvis"], 2] - k[:, 2]; q = ((k - f) * face).sum(1); on = np.clip((q - .22) / .14, 0, 1) * np.clip((.42 - h) / .16, 0, 1); on = (on * on * (3 - 2 * on))[:, None]
         P = k + (f - k) * along + face * fore + out_ * (side if s == "L" else -side); P[:, 2] = np.minimum(k[:, 2], f[:, 2]) - .13; O2[:, i] = O1[:, i] + L2 * unit(unit(O2[:, i] - O1[:, i]) * (1 - on) + unit(P - O1[:, i]) * on)
