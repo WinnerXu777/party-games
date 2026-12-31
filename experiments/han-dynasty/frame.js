@@ -32,13 +32,15 @@ export const slopeOf = (x, y) => { const e = .6; return unit([(land(x - e, y) - 
 export const LINES = { x: [-93.36, -93, -85, -84.64], y: [-30, -30.4, -51] };
 
 // ---- what covers the ground: [x0, y0, x1, y1, kind], the last one that fits counts. Around them grass outside the walls, earth inside
+/** gardens and grass between the houses of the potters */
+export const GREENS = [[-111, -78, -99, -72], [-141, -84.4, -120, -79.4], [-167, -91, -157, -72], [-107, -107, -93, -101], [-167, -139, -157, -118.6], [-125, -139, -112, -127], [-139, -118, -123.4, -112.6], [-110, -118.6, -102, -113], [-97, -139, -93, -72], [-153, -99, -146, -93]];
 const OVER = [
   // inside the wall, east of the palace
   [79, 24, 121, 65, 'dirt'], [124, 25, 160, 61, 'grass'], [66.5, 44, 80, 110, 'dirt'], [148, 90, 162, 112, 'grass'], [122, 96, 127, 112, 'grass'],
   // the quay before the south wall, the towpath, the west suburb
   [-84.6, -29, -77, 112, 'dirt'], [-104, -28, -93.4, 100, 'dirt'], [-178, 38.4, -93.4, 45.8, 'dirt'], [-152, 2, -104, 38.6, 'dirt'], [-141, 45, -127, 60, 'dirt'], [-176, 45, -158, 66, 'dirt'], [-110, 45, -104, 100, 'dirt'],
   // south of the river: the road along it, the roads to the schools, the horse market, the potters
-  [-172, -71, 160, -65.4, 'dirt'], [-26, -58, 26, -51, 'dirt'], [-5, -150, 5, -51, 'dirt'], [12, -140, 82, -78, 'dirt'], [-50, -92, -42, -70, 'dirt'], [-12, -115, 0, -109, 'dirt'], [88, -116, 156, -70, 'dirt'], [-168, -140, -92, -70, 'dirt'], [113, -66, 123, -51, 'dirt'], [-9, -152, 9, -136, 'dirt']
+  [-172, -71, 160, -65.4, 'dirt'], [-26, -58, 26, -51, 'dirt'], [-5, -150, 5, -51, 'dirt'], [12, -140, 82, -78, 'dirt'], [-50, -92, -42, -70, 'dirt'], [-12, -115, 0, -109, 'dirt'], [88, -116, 156, -70, 'dirt'], [-168, -140, -92, -70, 'dirt'], [113, -66, 123, -51, 'dirt'], [-9, -152, 9, -136, 'dirt'], ...GREENS.map(g => [...g, 'grass'])
 ];
 export function kindAt(x, y, h, up) {
   if (h < -.35) return 'gravel'; if (up < .93) return 'grass';

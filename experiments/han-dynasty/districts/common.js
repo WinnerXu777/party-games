@@ -19,6 +19,10 @@ export const open = (kind, name, x, y, o = {}) => OPEN.push([kind, name, x, y, o
 export const some = (n, f) => { for (let i = 0; i < n; i++) f(i); };
 export const EARTH = '#b49a72', PI = Math.PI, NORTH = PI, EAST = PI / 2, WEST = -PI / 2;
 
+/** a string through points */
+export const thread = (P, r = .009, tint = '#8f8468', m = 'linen') => { for (let i = 1; i < P.length; i++) rod(m, P[i - 1], P[i], r, { sides: 3, tint, cap: false }); };
+/** ground of another colour, with a wandering edge */
+export const patch = (x, y, rx, ry, tint, z = .012, m = 'dirt') => { const f = U(0, 6), k = a => 1 + .1 * Math.sin(a * 3 + f) + .07 * Math.sin(a * 5 - f) + .03 * Math.sin(a * 11 + f); sheet(m, (u, v) => { const a = v * 6.28319; return [x + Math.cos(a) * rx * u * k(a), y + Math.sin(a) * ry * u * k(a), z]; }, 3, 44, { tint, normal: () => [0, 0, 1], uv: (u, v, p) => [p[0], p[1]] }); };
 // ---- walls, fences and gates of the lanes
 /** a wall of pounded earth under a cap of straw, along x; way: [[x0, x1], ...] left open */
 export function earthWall(x0, x1, h = 2.6, { t = .5, tint = '#b39468', way = [], cap = 'thatch' } = {}) {
