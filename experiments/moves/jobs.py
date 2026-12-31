@@ -79,9 +79,9 @@ def squat(sk, n, low=.30, heels=.04, wide=.17, seat=None):                      
 
 
 def wash_clothes(sk):
-    n = 168; c = squat(sk, n); t = np.arange(n); k = np.where(t < 120, beat_curve(t / 30.), 0) * np.where(t < 120, 1 - .25 * (np.arange(n) // 30 % 2), 0); k = soft(c, k, .7); fold = smooth((t - 122) / 10) - smooth((t - 156) / 10); stone = np.array([0, -.58, .16]); c.bend(.16 + .16 * (1 - k), 0, -.12 * k, keep=.4)
+    n = 168; c = squat(sk, n); t = np.arange(n); k = np.where(t < 120, beat_curve(t / 30.), 0) * np.where(t < 120, 1 - .25 * (np.arange(n) // 30 % 2), 0); k = soft(c, k, .7); fold = smooth((t - 122) / 10) - smooth((t - 156) / 10); stone = np.array([0, -.58, .16]); c.bend((.30 if sk.sex == "F" else .20) + .16 * (1 - k), 0, -.12 * k, keep=.4)
     rub = fold * np.sin((t - 122) / 34 * 2 * np.pi * 2); goal = stone + [-.02, 0, .07]; p0 = goal + [-.05, .30, .06]; p1 = np.array([-.30, -.32, .98]); p = p0 * (1 - k[:, None]) + p1 * k[:, None] + np.c_[-.06 * fold, .10 * fold + .0 * rub, .05 * fold]; d = unit(np.stack([np.full(n, .10), -np.cos(k * 1.8), np.sin(k * 1.8) - .12], 1)); c.grip("R", p, d, pole=[-.8, .3, -.4]); s = np.tile([1., 0, 0], (n, 1)); x = unit(s - d * dot(s, d)); c.hold("R Hold", frame(x, np.cross(d, x), d), p)
-    q = stone + [.17, .09, .085] + np.c_[-.10 * fold + .0 * rub, -.07 * fold + .07 * rub, .03 * fold * (1 + rub)]; c.lay("L", q, [-.45, -.8, -.25], [-.25, -.1, -1.], pole=[.8, .3, -.2], curl=.45); return look_at(c, stone, .6)
+    q = stone + [.12, .07, .072] + np.c_[-.10 * fold + .0 * rub, -.07 * fold + .07 * rub, .03 * fold * (1 + rub)]; c.lay("L", q, [-.45, -.8, -.25], [-.25, -.1, -1.], pole=[.8, .3, -.2], curl=.45); return look_at(c, stone, .6)
 
 
 def draw_water(sk):
@@ -101,5 +101,6 @@ def haggle(sk): return talkers("m_gestic_talk_excited_01", sk)
 
 
 JOBS = dict(sweep=sweep, chop_wood=chop, hoe=hoe, hammer_forge=hammer_forge, cook=cook, wash_clothes=wash_clothes, draw_water=draw_water, talk=talk, talk_f=talk_f, listen=listen, haggle=haggle)
+JOBS = {k: (lambda f: lambda sk: f(sk).reach())(f) for k, f in JOBS.items()}          # nobody holds what the arm cannot reach
 TOOLS = dict(sweep=[("broom", "R Hold")], chop_wood=[("axe", "R Hold")], hoe=[("hoe", "R Hold")], hammer_forge=[("hammer", "R Hold"), ("tongs", "L Hold")], cook=[("ladle", "R Hold")], wash_clothes=[("beater", "R Hold")], draw_water=[])
 STAGE = dict(chop_wood="block", hammer_forge="anvil", cook="stove", wash_clothes="stone", draw_water="well", hoe="soil")

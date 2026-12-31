@@ -12,17 +12,44 @@ for name in sys.argv[3:]:
         return IX[k]
     to = np.array([ours(k) for k in d["names"]]); W = np.zeros((n, len(NAMES))); [np.add.at(W, (np.arange(n), to[b4[:, k]]), w4[:, k]) for k in range(4)]
     c = at("u1", h["c"], n * 4).reshape(n, 4); what = np.round(c[:, 0] / 255 * 8).astype(int); parts = {k: at("u4", v[0], v[1]).reshape(-1, 3) for k, v in h["parts"].items()}; cloth = np.zeros(n, bool); cloth[np.unique(parts["cloth"])] = True; arms = W[:, [i for i, k in enumerate(NAMES) if any(q in k for q in ("Forearm", "Hand", "Finger", "UpperArm"))]].sum(1)
-    g = at("f4", h["grain"], n * 2).reshape(n, 2); fx = abs((g[:, 0] + 1) % 2 - 1); panel = cloth & np.isin(what, (0, 5)) & (g[:, 0] < 3) & (g[:, 1] < 1.13 - np.maximum(0, fx - .30) * .9) & (fx < .50)      # the body of the jacket never follows an arm, though a hand hangs close to it
+    g = g0 = at("f4", h["grain"], n * 2).reshape(n, 2); fx = abs((g[:, 0] + 1) % 2 - 1); panel = cloth & np.isin(what, (0, 5)) & (g[:, 0] < 3) & (g[:, 1] < 1.13 - np.maximum(0, fx - .30) * .9) & (fx < .50)      # the body of the jacket never follows an arm, though a hand hangs close to it
     armed = [i for i, k in enumerate(NAMES) if any(q in k for q in ("Forearm", "Hand", "Finger", "UpperArm"))]; W[np.ix_(panel, armed)] = 0; zs = [sk.at[IX[k], 2] for k in ("Pelvis", "Spine", "Spine1")]; f = np.interp(g[panel, 1], [zs[0], zs[1] + .04, zs[2]], [0, 1, 2]); left = np.maximum(0, 1 - W[panel].sum(1))
     for i, k in enumerate(("Pelvis", "Spine", "Spine1")): W[panel, IX[k]] += left * np.maximum(0, 1 - abs(f - i))
     arms = W[:, armed].sum(1)
     q = R.from_quat(np.array(d["rest"])); x = np.array(d["at"]); M = {to[i]: (q[i], x[i]) for i, k in enumerate(d["names"]) if "Finger" not in k or k.endswith(("0", "01", "1", "11", "2", "21"))}      # the pose in which they stand
-    A = np.zeros((n, 3, 3)); T = np.zeros((n, 3))
-    for b, (g, y) in M.items(): r = (g * sk.restR[b].inv()).as_matrix(); A += W[:, b, None, None] * r; T += W[:, b, None] * (y - r @ sk.at[b])
-    rest = np.linalg.solve(A, (p - T)[..., None])[..., 0]; far = np.linalg.norm(rest - p, axis=1) > 1.2; print(name, "points", n, "strange", far.sum(), "low", rest[:, 2].min().round(3), "high", rest[:, 2].max().round(3)); rest[far] = p[far]
+    def unbend():
+        A = np.zeros((n, 3, 3)); T = np.zeros((n, 3))
+        for b, (g, y) in M.items(): r = (g * sk.restR[b].inv()).as_matrix(); A += W[:, b, None, None] * r; T += W[:, b, None] * (y - r @ sk.at[b])
+        return np.linalg.solve(A, (p - T)[..., None])[..., 0]
+    E = np.unique(np.sort(np.concatenate([np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]) for k_, t in parts.items() if k_ in ("cloth", "things")]), 1), axis=0); ends = np.r_[E[:, 0], E[:, 1]]; others = np.r_[E[:, 1], E[:, 0]]; low_arm = [i for i, k in enumerate(NAMES) if any(q in k for q in ("Forearm", "Hand", "Finger"))]
+    N0 = np.zeros((n, 3)); sm = at("u4", h["same"], n); t = parts["cloth"]; e = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]); [np.add.at(N0, t[:, j], e) for j in range(3)]; N0 = unit(N0) * np.where(g0[:, 0] >= 2, -1, 1)[:, None]      # which way the cloth looks; the lining is counted from outside
+    sleeve = np.zeros(n, bool)
+    for s in "LR":                                                                 # a sleeve looks away from the arm in it, the jacket beside the arm looks towards it
+        j = [M[IX[f"{s} {k}"]][1] for k in ("UpperArm", "Forearm", "Hand")]; j.append(j[2] + unit(j[2] - j[1]) * .10); best = np.full(n, 9.); away_ = np.zeros((n, 3)); upper = np.zeros(n, bool)
+        for i_, (a_, b_) in enumerate(zip(j[:-1], j[1:])): u_ = np.clip(((p - a_) @ (b_ - a_)) / ((b_ - a_) @ (b_ - a_)), 0, 1)[:, None]; v_ = p - a_ - u_ * (b_ - a_); l_ = np.linalg.norm(v_, axis=1); k_ = l_ < best; upper[k_] = (i_ + u_[k_, 0]) < 1.98; best[k_] = l_[k_]; away_[k_] = v_[k_]
+        sleeve |= (best < .16) & ((unit(away_) * N0).sum(1) > .1) | ((best < .088) & upper)
+    sleeve |= ~cloth & (W[:, armed].sum(1) > .8)
+    for turn_ in range(40):                                                        # cloth of the body that was tied to an arm hanging close to it tears when the arm lifts: it takes the weights of its neighbours on the body
+        rest = unbend(); l0 = np.linalg.norm(p[ends] - p[others], axis=1); l1 = np.linalg.norm(rest[ends] - rest[others], axis=1); arm = W[:, low_arm].sum(1); torn = (l1 > 2.2 * l0) & (l1 > .03) & (arm[ends] > arm[others] + .02) & ~sleeve[ends]
+        if not torn.any(): break
+        S_ = np.zeros_like(W); N_ = np.zeros(n); np.add.at(S_, ends[torn], W[others[torn]]); np.add.at(N_, ends[torn], 1); W[N_ > 0] = S_[N_ > 0] / N_[N_ > 0, None]
+    same_ = at("u4", h["same"], n); deg = np.bincount(same_[ends], minlength=n)[:, None]
+    def weld(X): Y = np.zeros_like(X); np.add.at(Y, same_, X); return (Y / np.maximum(np.bincount(same_, minlength=n), 1)[:, None])[same_]
+    W = weld(W); near_ = np.zeros(n, bool); rest = unbend(); l1 = np.linalg.norm(rest[ends] - rest[others], axis=1); near_[ends[(l1 > 1.5 * l0) & (l1 > .015)]] = True
+    for _ in range(3): near_[ends[near_[others]]] = True
+    near_ &= np.isin(np.arange(n), E) & (W[:, low_arm].sum(1) < .3)
+    for _ in range(14):                                                            # and what is left between sleeve and body goes over softly
+        S_ = np.zeros_like(W); np.add.at(S_, same_[ends], W[others]); S_ = (S_ / np.maximum(deg, 1))[same_]; W[near_] = W[near_] * .4 + S_[near_] * .6; W = weld(W)
+    rest = unbend(); W /= W.sum(1, keepdims=True)
+    print(name, "tears left", torn.sum(), "after", turn_); arms = W[:, armed].sum(1); far = np.linalg.norm(rest - p, axis=1) > 1.2; print(name, "points", n, "strange", far.sum(), "low", rest[:, 2].min().round(3), "high", rest[:, 2].max().round(3)); rest[far] = p[far]
     cover = {"clerk": .30, "keeper": .30}.get(name, .66); legs = cloth & (what == 1) & (rest[:, 2] > cover - .08) & (name != "lady")      # trousers that nobody sees lie closer to the leg
     for s in "LR":
         a, b = sk.at[IX[f"{s} Thigh"]], sk.at[IX[f"{s} Calf"]]; e = legs & (rest[:, 0] * a[0] > 0); u = np.clip((a[2] - rest[e, 2]) / (a[2] - b[2]), 0, 1.6)[:, None]; mid = a + (b - a) * u; v = (rest[e] - mid) * [1, 1, 0]; l = np.linalg.norm(v, axis=1, keepdims=True); k = (smooth((rest[e, 2] - cover + .08) / .10) * smooth((.93 - rest[e, 2]) / .06))[:, None]; rest[e] -= v / np.maximum(l, 1e-6) * np.maximum(0, l - (.092 - .03 * np.clip(u, 0, 1))) * k * .9
+    side_ = cloth & np.isin(what, (0, 5)) & (W[:, armed].sum(1) < .35) & (rest[:, 2] < 1.18); lim = np.interp(rest[:, 2], [.3, .85, 1.0, 1.18], [.34, .25, .205, .215]); far_ = np.abs(rest[:, 0]) - lim; k = side_ & (far_ > 0); rest[k, 0] -= np.sign(rest[k, 0]) * far_[k] * .85      # the jacket was pushed out where a hand hung on it
+    skin_ = np.zeros(n, bool); skin_[np.unique(parts["skin"])] = True               # arms that a sleeve hides lie deeper in it
+    for s in "LR":
+        e = sk.at[IX[f"{s} UpperArm"]], sk.at[IX[f"{s} Forearm"]], sk.at[IX[f"{s} Hand"]]
+        for a, c_, stop in ((e[0], e[1], 1.), (e[1], e[2], .75)): u = ((rest - a) @ (c_ - a)) / ((c_ - a) @ (c_ - a)); mid = a + np.clip(u, 0, 1)[:, None] * (c_ - a); k = skin_ & (u > -.1) & (u < stop) & (np.linalg.norm(rest - mid, axis=1) < .12); rest[k] = mid[k] + (rest[k] - mid[k]) * .7
     # the skirt: jacket or gown below the hips hangs on the strips
     hip = sk.at[IX["Skirt FL"], 2]; gown = cloth & np.isin(what, (0, 5) if name != "lady" else (0, 4, 5)) & (arms < .3) & (rest[:, 2] < hip - .0); k = smooth((hip + .01 - rest[:, 2]) / .12) * gown; cy = sk.at[0, 1]; an = np.degrees(np.arctan2(rest[:, 0], -(rest[:, 1] - cy))) % 360; S6 = [("FL", 25), ("SL", 90), ("BL", 155), ("BR", 205), ("SR", 270), ("FR", 335)]; low = smooth((sk.at[IX["Skirt FL1"], 2] + .07 - rest[:, 2]) / .14); V = np.zeros_like(W)
     for i, (s, a) in enumerate(S6):

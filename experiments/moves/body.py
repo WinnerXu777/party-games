@@ -4,7 +4,7 @@ Everything is worked on many frames at once with numpy. Space as in ../people/sk
 """
 import json, os
 import numpy as np
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 from scipy.spatial.transform import Rotation as R
 
 HERE = os.path.dirname(os.path.abspath(__file__)); S = json.load(open(HERE + "/../people/skeleton.json")); NAMES, PAR = S["names"], S["par"]; IX = {k: i for i, k in enumerate(NAMES)}; NB = 35      # the bones that recordings know
@@ -34,7 +34,7 @@ def slerp(a, b, k):
 
 class Clip:
     """L: turns from bone to parent [F, 35, xyzw] (the hips': in the person's space); P: the hips; way: the ground under the person [x, y, turn]"""
-    def __init__(c, sk, L, P, way=None, loop=False): c.sk, c.L, c.P, c.loop = sk, np.array(L, float), np.array(P, float), loop; c.way = np.zeros((len(P), 3)) if way is None else np.array(way, float); c.held = {}; c.stride = np.zeros(2)
+    def __init__(c, sk, L, P, way=None, loop=False): c.sk, c.L, c.P, c.loop = sk, np.array(L, float), np.array(P, float), loop; c.way = np.zeros((len(P), 3)) if way is None else np.array(way, float); c.held = {}; c.asked = {}; c.stride = np.zeros(2)
     def __len__(c): return len(c.P)
     def copy(c): d = Clip(c.sk, c.L, c.P, c.way, c.loop); d.held = {k: (a.copy(), b.copy()) for k, (a, b) in c.held.items()}; d.stride = c.stride.copy(); return d.solve()
     def cut(c, a, b): return c.pick(np.arange(a, b))
@@ -90,10 +90,28 @@ class Clip:
             if side is not None: y = unit(np.broadcast_to(side, (n, 3)).astype(float)); y = unit(y - along * dot(y, along)); x = np.cross(-m * along, -y) * 1.; x = np.cross(y, -m * along)
             else: x = unit(fore - along * dot(fore, along))
             tilt = np.arcsin(np.clip(dot(fore, along), -1, 1)); tilt = np.clip(tilt * free, -.62, .62); x2 = unit(x * np.cos(tilt) + along * np.sin(tilt)); th = unit(along * np.cos(tilt) - x * np.sin(tilt)); z = -m * th; g = frame(x2, np.cross(z, x2), z); wr = at - g.apply(PALM); c.limb(s, True, wr, pole, g)
-        c.fingers(s, curl); return c
+        c.asked[s] = lambda: c.grip(s, at, along, pole, curl, free, side), at; c.fingers(s, curl); return c
     def lay(c, s, at, fingers, palm, pole=None, curl=.15):
         """hand s lies on something: the middle of the palm at `at`, fingers pointing along `fingers`, the palm looking along `palm`"""
-        n = len(c); f, p = (unit(np.broadcast_to(v, (n, 3)).astype(float)) for v in (fingers, palm)); y = unit(-p + f * dot(p, f)); g = frame(f, y, np.cross(f, y)); c.limb(s, True, np.broadcast_to(at, (n, 3)) - g.apply(PALM), c.pole(s, True) if pole is None else np.broadcast_to(pole, (n, 3)), g); return c.fingers(s, curl)
+        n = len(c); f, p = (unit(np.broadcast_to(v, (n, 3)).astype(float)) for v in (fingers, palm)); y = unit(-p + f * dot(p, f)); g = frame(f, y, np.cross(f, y)); c.limb(s, True, np.broadcast_to(at, (n, 3)) - g.apply(PALM), c.pole(s, True) if pole is None else np.broadcast_to(pole, (n, 3)), g); c.asked[s] = lambda: c.lay(s, at, fingers, palm, pole, curl), np.broadcast_to(at, (n, 3)); return c.fingers(s, curl)
+    def reach(c, most=.30, times=7):
+        """where a hand was sent farther than its arm is long, the whole body goes there: hips forward and down over feet that stay, and the back bends. Hands are then put in their places again"""
+        if not c.asked: return c
+        mode = "wrap" if c.loop else "nearest"; foot = {s: (c.x(f"{s} Foot").copy(), c.g(f"{s} Foot"), c.pole(s, False)) for s in "LR"}; start = c.P.copy()
+        def stand():                                                               # heel or ball rests on the ground, and the toes lie on it
+            for s, (x, r, k) in foot.items():
+                for _i in range(3): z = c.soles(s); low = np.minimum(z[:, 0, 2], z[:, 1, 2]); x[:, 2] -= low; c.limb(s, False, x, k, r)
+                for _i in range(3): z = c.soles(s); v = z[:, 2] - z[:, 1]; a = np.arcsin(np.clip((z[:, 2, 2] - .004) / np.linalg.norm(v, axis=1), -.7, .7)); ax = unit(np.cross(v, [0, 0, 1.])); c.turn(f"{s} Toe0", R.from_rotvec(-ax * a[:, None]))
+        stand()
+        for _ in range(times):
+            e = sum(at - c.palm(s) for s, (_f, at) in c.asked.items()); size = np.linalg.norm(e, axis=1)
+            if size.max() < .012: break
+            top = maximum_filter1d(size, 13, mode=mode); g = gaussian_filter1d(e, 5, axis=0, mode=mode); g = unit(g) * np.maximum(np.linalg.norm(g, axis=1), .8 * gaussian_filter1d(top, 4, mode=mode))[:, None]; f = c.facing(); c.bend(np.clip((g * f).sum(1) * 1.1 + np.maximum(0, -g[:, 2]) * 1.0, 0, .25), keep=.5); by = c.P + g * [.55, .55, .35] - start; l = np.linalg.norm(by, axis=1, keepdims=True); c.P = start + by * np.minimum(1, most / np.maximum(l, 1e-6)); c.solve()
+            for s, (x, r, k) in foot.items(): c.limb(s, False, x, k, r)
+            for do, _at in list(c.asked.values()): do()
+        stand()
+        for do, _at in list(c.asked.values()): do()
+        return c
     def hold(c, sock, g, x):                                                       # a thing in a socket: its turn and its place, in the person's space
         n = len(c); c.held[sock] = ((g if len(g) == n else R.from_quat(np.repeat(g.as_quat(), n, 0))).as_quat(), np.broadcast_to(x, (n, 3)).copy()); return c
     # ---- feet
