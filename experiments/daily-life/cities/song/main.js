@@ -1,11 +1,12 @@
 import { own } from './page.js';
 import { ready, herd } from './crowd.js';
 import { choose } from './stage.js';
+import { draw } from './look.js';
 import { cut, CUT } from './cut.js';
 import '../../panel.js';
 import { speed } from './speed.js';
 const T = window.song;
-window.city = { ready: () => T.ready() && ready, herds: herd, camera: T.camera, three: T.three, time: T.time, free: (x, y, z) => T.free(x, y, z), info: () => ({ mood: T.info().moodName, ...T.info() }), go: k => T.go(k), pose: (x, y, z, yaw, pitch) => { const c = Math.cos(pitch); T.look(x, y, z, x + Math.sin(yaw) * c, y + Math.cos(yaw) * c, z + Math.sin(pitch)); }, live: dt => { T.tick(dt); T.stroll(dt); }, step: () => {}, draw: T.draw, liveOnly: dt => T.stroll(dt),
+window.city = { ready: () => T.ready() && ready, herds: herd, camera: T.camera, three: T.three, time: T.time, free: (x, y, z) => T.free(x, y, z), info: () => ({ mood: T.info().moodName, ...T.info() }), go: k => T.go(k), pose: (x, y, z, yaw, pitch) => { const c = Math.cos(pitch); T.look(x, y, z, x + Math.sin(yaw) * c, y + Math.cos(yaw) * c, z + Math.sin(pitch)); }, live: dt => { T.tick(dt); T.stroll(dt); }, step: () => {}, draw: T.draw, choose, paint: draw, liveOnly: dt => T.stroll(dt),
   /** the savings of cut.js on or off, all of them or one by name */
   cut: (v, one) => { if (one) CUT[one] = v; else cut(v); choose(true); } };
 

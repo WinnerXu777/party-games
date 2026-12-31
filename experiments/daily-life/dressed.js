@@ -18,6 +18,8 @@ const SITS = new Set(['sit', 'write', 'music', 'weave', 'mould_clay']), DOWN = n
 // things that rest in a lap or on a stool of their own bring their seat with them; `chairs` is false for the dynasties that sat on mats
 const PIPA = ['play_pipa', ['pipa'], 'stool'], known_ = a => known(a) || a === 'stand' || a === 'walk' || a === 'sleep_side';
 
+/** where one can stand, and how high the ground is, as the city said it */
+export const grounds = () => H.spots;
 export async function open(o) {
   H = { people: 480, small: 45, seen: 120, chairs: false, name: 'people', seatTop: 0.12, light: 'lamp', group: () => null, under: null, shade: null, ...o }; live(H.era); const net = H.net || makeNet({ ...H.spots, seeds: [H.city.start], box: H.city.box, wide: 0.24 }); town = new Town({ ...H.city, net, lane: H.lane }, H.era, { people: H.people, day: H.day ?? 100 });
   await load(H.moves || 'moves/'); crowd = await new Crowd({ base: H.kit || 'kit/', dynasty: H.dynasty, wardrobe: H.wardrobe, moves: { M: MOVES.tex.M.value, F: MOVES.tex.F.value }, most: H.people + 60, far: H.far || [9, 28], weave: H.weave || 'kit/rough_linen' }).load();

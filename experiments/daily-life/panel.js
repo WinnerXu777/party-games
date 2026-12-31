@@ -1,6 +1,7 @@
 // What the visitor sees of the town's life: the clock and the day, and a card for the person one looks at.
 import { Vector3 } from 'three';
 import { town, everyone, skip, pace } from './crowd.js';          // the crowd of the city that is being built
+import { grounds } from './dressed.js';
 import { FEEL, KNOBS, PLAN, said } from './feel.js';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, MONTH = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'];
 document.head.append(Object.assign(el('style'), { textContent: `
@@ -37,4 +38,4 @@ function show() {
 const v = new Vector3(); export function pick(x, y, reach = 0.07) { const cam = page().camera; let best = null, b = 1e9; for (const p of everyone) { if (p.inside) continue; v.set(p.x, p.z + (p.out.sit || p.out.bed ? 0.8 : 1.1), -p.y); const l = v.distanceTo(cam.position); if (l > 40) continue; v.project(cam); if (v.z > 1) continue; const r = Math.hypot((v.x - x) * innerWidth / innerHeight, v.y - y), near = Math.max(reach, 1.0 / l); if (r < near && r / near + l * 0.05 < b) { b = r / near + l * 0.05; best = p; } } return best; }
 const canvas = document.querySelector('canvas'); let down = null; canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; }); canvas.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8 || performance.now() - down[2] > 500) return; chosen = pick(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); card(chosen); });
 let was = ''; const wait = setInterval(() => { if (!town || !page()?.ready()) return; clearInterval(wait); calendar(); was = light(town.hour); show(); const asked = { day: 10, evening: 18, night: 21 }[new URLSearchParams(location.search).get('mood')]; if (asked && light(asked) !== was) jump(asked); setInterval(() => { show(); const l = light(town.hour); if (l !== page().info().moodName && !busy) { busy = true; page().time(l).then(() => { busy = false; }); } }, 1000); }, 200);
-window.life = { town: () => town, everyone, skip, jump, pick, pace, choose: p => { chosen = p; show(); } };
+window.life = { town: () => town, grounds, everyone, skip, jump, pick, pace, choose: p => { chosen = p; show(); } };
