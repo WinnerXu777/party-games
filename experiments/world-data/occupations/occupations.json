@@ -1,0 +1,4290 @@
+{
+  "note": "60 new historical Chinese city occupations not in experiments/daily-life/life.js (JOBS), including all 28 maker jobs from experiments/world-data/goods/new-jobs.json.",
+  "occupations": [
+    {
+      "id": "woodcutter",
+      "name": "Woodcutter",
+      "zh": "樵夫",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "worker",
+      "hours": [
+        5.5,
+        16.5
+      ],
+      "workplace": "edge",
+      "new_place": false,
+      "learns_from": "woodcutter",
+      "status": "common",
+      "needs": [],
+      "makes": [
+        {
+          "id": "timber",
+          "qty": 1.5
+        },
+        {
+          "id": "firewood",
+          "qty": 4
+        },
+        {
+          "id": "bamboo",
+          "qty": 2
+        }
+      ],
+      "tools": [
+        "iron_axe",
+        "bronze_axe",
+        "hemp_rope"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 3.5,
+      "train_days": 14,
+      "share": 2.5,
+      "tasks": [
+        {
+          "act": "chop_wood",
+          "at": "work",
+          "min": [
+            40,
+            80
+          ],
+          "note": "Fell trees and split firewood in the hills"
+        },
+        {
+          "act": "carry_back",
+          "at": "market",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Haul bundled timber and fuel into the city"
+        },
+        {
+          "act": "call_wares",
+          "at": "market",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Sell firewood and bamboo poles at the market"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "charcoal_burner",
+      "name": "Charcoal burner",
+      "zh": "燒炭工",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        5.5,
+        17
+      ],
+      "workplace": "kiln",
+      "new_place": false,
+      "learns_from": "charcoal_burner",
+      "status": "common",
+      "needs": [
+        {
+          "id": "timber",
+          "qty": 3
+        }
+      ],
+      "makes": [
+        {
+          "id": "charcoal",
+          "qty": 6
+        }
+      ],
+      "tools": [
+        "iron_axe",
+        "bamboo_basket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 4.5,
+      "train_days": 60,
+      "share": 1,
+      "tasks": [
+        {
+          "act": "chop_wood",
+          "at": "edge",
+          "min": [
+            30,
+            50
+          ],
+          "note": "Cut billets of hardwood to stack in the earth pit"
+        },
+        {
+          "act": "ram_earth",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Seal the charcoal mound with wet earth to slow the burn"
+        },
+        {
+          "act": "carry_pole",
+          "at": "smith",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Deliver charcoal baskets to smithies and markets"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "miner",
+      "name": "Miner",
+      "zh": "礦工",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "worker",
+      "hours": [
+        6,
+        17
+      ],
+      "workplace": "edge",
+      "new_place": false,
+      "learns_from": "miner",
+      "status": "humble",
+      "needs": [],
+      "makes": [
+        {
+          "id": "copper_ore",
+          "qty": 1.5
+        },
+        {
+          "id": "tin_ore",
+          "qty": 0.5
+        },
+        {
+          "id": "clay",
+          "qty": 4
+        }
+      ],
+      "tools": [
+        "iron_hoe",
+        "bamboo_basket"
+      ],
+      "paid_by": "day_wage",
+      "pay_per_day": 4,
+      "train_days": 30,
+      "share": 1.5,
+      "tasks": [
+        {
+          "act": "hoe",
+          "at": "work",
+          "min": [
+            40,
+            80
+          ],
+          "note": "Dig ore, clay, or coal seams outside the city"
+        },
+        {
+          "act": "haul_stone",
+          "at": "work",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Drag ore baskets out of the pit"
+        },
+        {
+          "act": "load_unload",
+          "at": "quay",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Load raw ore onto river boats or carts"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "smelter",
+      "name": "Smelter",
+      "zh": "冶煉工",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6,
+        17.5
+      ],
+      "workplace": "foundry",
+      "new_place": false,
+      "learns_from": "smelter",
+      "status": "common",
+      "needs": [
+        {
+          "id": "copper_ore",
+          "qty": 4
+        },
+        {
+          "id": "tin_ore",
+          "qty": 1
+        },
+        {
+          "id": "charcoal",
+          "qty": 3
+        }
+      ],
+      "makes": [
+        {
+          "id": "bronze_ingot",
+          "qty": 4
+        }
+      ],
+      "tools": [],
+      "paid_by": "day_wage",
+      "pay_per_day": 6,
+      "train_days": 180,
+      "share": 1,
+      "tasks": [
+        {
+          "act": "bellows",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Pump furnace bellows to keep the blast hot"
+        },
+        {
+          "act": "pour_bronze",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Tap molten metal into ingot moulds"
+        },
+        {
+          "act": "load_unload",
+          "at": "store",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Stack cooled ingots for smiths and merchants"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "stonecutter",
+      "name": "Stonecutter",
+      "zh": "石匠",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6,
+        17
+      ],
+      "workplace": "site",
+      "new_place": false,
+      "learns_from": "stonecutter",
+      "status": "common",
+      "needs": [],
+      "makes": [
+        {
+          "id": "quarry_stone",
+          "qty": 2
+        }
+      ],
+      "tools": [
+        "iron_axe",
+        "hemp_rope"
+      ],
+      "paid_by": "day_wage",
+      "pay_per_day": 5.5,
+      "train_days": 180,
+      "share": 1,
+      "tasks": [
+        {
+          "act": "hammer_forge",
+          "at": "edge",
+          "min": [
+            35,
+            70
+          ],
+          "note": "Wedge and dress rough quarry blocks"
+        },
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Chisel stone thresholds, lintels, and steps"
+        },
+        {
+          "act": "haul_stone",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Rope and shift heavy blocks onto the site"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "salt_maker",
+      "name": "Salt maker",
+      "zh": "鹽工",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "worker",
+      "hours": [
+        5,
+        16.5
+      ],
+      "workplace": "edge",
+      "new_place": false,
+      "learns_from": "salt_maker",
+      "status": "humble",
+      "needs": [],
+      "makes": [
+        {
+          "id": "salt",
+          "qty": 8
+        }
+      ],
+      "tools": [
+        "wooden_bucket",
+        "iron_wok"
+      ],
+      "paid_by": "day_wage",
+      "pay_per_day": 4,
+      "train_days": 30,
+      "share": 1,
+      "tasks": [
+        {
+          "act": "draw_water",
+          "at": "water",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Draw brine into evaporation pans or boiling vats"
+        },
+        {
+          "act": "cook",
+          "at": "work",
+          "min": [
+            40,
+            75
+          ],
+          "note": "Boil and rake crystallizing salt over steady heat"
+        },
+        {
+          "act": "weigh",
+          "at": "store",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Bag and weigh coarse salt for licensed depots"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Salt_in_Chinese_history"
+    },
+    {
+      "id": "herder",
+      "name": "Herder",
+      "zh": "牧戶",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "worker",
+      "hours": [
+        5.5,
+        17.5
+      ],
+      "workplace": "edge",
+      "new_place": false,
+      "learns_from": "herder",
+      "status": "common",
+      "needs": [],
+      "makes": [
+        {
+          "id": "live_pig",
+          "qty": 0.15
+        }
+      ],
+      "tools": [
+        "hemp_rope"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 3.5,
+      "train_days": 30,
+      "share": 1.5,
+      "tasks": [
+        {
+          "act": "lead_animal",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Drive pigs and stock out to forage beyond the walls"
+        },
+        {
+          "act": "feed_hens",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Scatter mash and tend pens at dawn and dusk"
+        },
+        {
+          "act": "haggle",
+          "at": "market",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Sell fattened pigs to city butchers"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "miller",
+      "name": "Miller",
+      "zh": "磨坊工",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        5.5,
+        17
+      ],
+      "workplace": "grain",
+      "new_place": false,
+      "learns_from": "miller",
+      "status": "common",
+      "needs": [
+        {
+          "id": "wheat",
+          "qty": 15
+        }
+      ],
+      "makes": [
+        {
+          "id": "wheat_flour",
+          "qty": 13.5
+        }
+      ],
+      "tools": [
+        "bamboo_basket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5,
+      "train_days": 45,
+      "share": 1,
+      "tasks": [
+        {
+          "act": "winnow",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Clean chaff and grit from raw wheat"
+        },
+        {
+          "act": "turn_mill",
+          "at": "work",
+          "min": [
+            45,
+            80
+          ],
+          "note": "Turn the stone mill to grind fine flour"
+        },
+        {
+          "act": "weigh",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Sack and weigh flour for bakers and grain shops"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "oil_presser",
+      "name": "Oil presser",
+      "zh": "榨油工",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6,
+        17
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "oil_presser",
+      "status": "common",
+      "needs": [
+        {
+          "id": "oilseed",
+          "qty": 16
+        }
+      ],
+      "makes": [
+        {
+          "id": "cooking_oil",
+          "qty": 5.5
+        }
+      ],
+      "tools": [
+        "earthen_pot"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5.5,
+      "train_days": 90,
+      "share": 0.8,
+      "tasks": [
+        {
+          "act": "pound_grain",
+          "at": "work",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Crush roasted oilseeds into warm meal"
+        },
+        {
+          "act": "ram_earth",
+          "at": "work",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Drive wooden wedges into the oil press beam"
+        },
+        {
+          "act": "sell",
+          "at": "market",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Ladle fresh oil into buyers jars"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "brewer",
+      "name": "Brewer",
+      "zh": "釀酒師",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        5.5,
+        17
+      ],
+      "workplace": "wine",
+      "new_place": false,
+      "learns_from": "brewer",
+      "status": "common",
+      "needs": [
+        {
+          "id": "millet",
+          "qty": 8
+        },
+        {
+          "id": "clean_water",
+          "qty": 10
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "makes": [
+        {
+          "id": "millet_wine",
+          "qty": 10
+        }
+      ],
+      "tools": [
+        "earthen_pot",
+        "wooden_bucket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 6.5,
+      "train_days": 180,
+      "share": 1.2,
+      "tasks": [
+        {
+          "act": "cook",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Steam grain mash and mix in starter yeast"
+        },
+        {
+          "act": "dye_stir",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Stir fermenting vats and press clear wine"
+        },
+        {
+          "act": "sell",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Decant wine jars for taverns and festivals"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "tofu_maker",
+      "name": "Tofu maker",
+      "zh": "豆腐匠",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        3.5,
+        14
+      ],
+      "workplace": "food",
+      "new_place": false,
+      "learns_from": "tofu_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "soybean",
+          "qty": 8
+        },
+        {
+          "id": "clean_water",
+          "qty": 12
+        },
+        {
+          "id": "firewood",
+          "qty": 4
+        }
+      ],
+      "makes": [
+        {
+          "id": "tofu",
+          "qty": 24
+        }
+      ],
+      "tools": [
+        "iron_wok",
+        "wooden_bucket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 4.5,
+      "train_days": 60,
+      "share": 1,
+      "tasks": [
+        {
+          "act": "turn_mill",
+          "at": "work",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Grind soaked soybeans before dawn"
+        },
+        {
+          "act": "cook",
+          "at": "work",
+          "min": [
+            30,
+            50
+          ],
+          "note": "Boil soy milk and curdle it in wooden trays"
+        },
+        {
+          "act": "call_wares",
+          "at": "market",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Hawk fresh warm bean curd at the morning market"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Tofu"
+    },
+    {
+      "id": "sugar_boiler",
+      "name": "Sugar boiler",
+      "zh": "熬糖工",
+      "eras": [
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6,
+        17
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "sugar_boiler",
+      "status": "common",
+      "needs": [
+        {
+          "id": "sugarcane",
+          "qty": 15
+        },
+        {
+          "id": "firewood",
+          "qty": 4
+        }
+      ],
+      "makes": [
+        {
+          "id": "cane_sugar",
+          "qty": 3
+        }
+      ],
+      "tools": [
+        "iron_wok",
+        "earthen_pot"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5,
+      "train_days": 90,
+      "share": 0.6,
+      "tasks": [
+        {
+          "act": "pound_grain",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Crush cut sugarcane stalks to press raw juice"
+        },
+        {
+          "act": "cook",
+          "at": "work",
+          "min": [
+            45,
+            80
+          ],
+          "note": "Skim and boil cane syrup down to crystal sugar"
+        },
+        {
+          "act": "weigh",
+          "at": "market",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Weigh sugar cakes for cooks and merchants"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "tea_grower",
+      "name": "Tea grower",
+      "zh": "茶農",
+      "eras": [
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "worker",
+      "hours": [
+        5.5,
+        16.5
+      ],
+      "workplace": "field",
+      "new_place": false,
+      "learns_from": "tea_grower",
+      "status": "common",
+      "needs": [],
+      "makes": [
+        {
+          "id": "tea_leaf",
+          "qty": 10
+        }
+      ],
+      "tools": [
+        "bamboo_basket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 4.5,
+      "train_days": 60,
+      "share": 1.2,
+      "tasks": [
+        {
+          "act": "reap",
+          "at": "work",
+          "min": [
+            40,
+            80
+          ],
+          "note": "Pluck tender spring tea buds on hillside terraces"
+        },
+        {
+          "act": "cook",
+          "at": "yard",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Steam or pan-fire leaves to stop wilting"
+        },
+        {
+          "act": "carry_pole",
+          "at": "market",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Carry dried tea baskets down to city brokers"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_tea"
+    },
+    {
+      "id": "herb_gatherer",
+      "name": "Herb gatherer",
+      "zh": "採藥人",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "worker",
+      "hours": [
+        5.5,
+        16
+      ],
+      "workplace": "edge",
+      "new_place": false,
+      "learns_from": "herb_gatherer",
+      "status": "common",
+      "needs": [],
+      "makes": [
+        {
+          "id": "raw_herb",
+          "qty": 4
+        }
+      ],
+      "tools": [
+        "iron_hoe",
+        "bamboo_basket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 4,
+      "train_days": 120,
+      "share": 0.8,
+      "tasks": [
+        {
+          "act": "stroll",
+          "at": "work",
+          "min": [
+            35,
+            70
+          ],
+          "note": "Search hill slopes for wild medicinal roots and bark"
+        },
+        {
+          "act": "hoe",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Dig roots carefully without bruising them"
+        },
+        {
+          "act": "haggle",
+          "at": "herbs",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Sell dried bundles to city apothecaries"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "silk_reeler",
+      "name": "Silk reeler",
+      "zh": "繅絲女",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6,
+        17.5
+      ],
+      "workplace": "loom",
+      "new_place": false,
+      "learns_from": "silk_reeler",
+      "status": "common",
+      "needs": [
+        {
+          "id": "mulberry_leaf",
+          "qty": 8
+        },
+        {
+          "id": "firewood",
+          "qty": 0.7
+        }
+      ],
+      "makes": [
+        {
+          "id": "raw_silk",
+          "qty": 1.35
+        }
+      ],
+      "tools": [
+        "iron_wok",
+        "bamboo_basket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5,
+      "train_days": 90,
+      "share": 1.5,
+      "tasks": [
+        {
+          "act": "feed_hens",
+          "at": "home",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Spread fresh chopped mulberry leaves on silkworm trays"
+        },
+        {
+          "act": "cook",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Simmer cocoons in hot water to loosen the filament"
+        },
+        {
+          "act": "spin",
+          "at": "work",
+          "min": [
+            45,
+            80
+          ],
+          "note": "Reel fine continuous silk threads onto spools"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_silk"
+    },
+    {
+      "id": "tanner",
+      "name": "Tanner",
+      "zh": "皮匠",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6.5,
+        17
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "tanner",
+      "status": "humble",
+      "needs": [
+        {
+          "id": "raw_hide",
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "qty": 1
+        },
+        {
+          "id": "clean_water",
+          "qty": 4
+        }
+      ],
+      "makes": [
+        {
+          "id": "leather",
+          "qty": 2
+        }
+      ],
+      "tools": [
+        "iron_knife",
+        "wooden_bucket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5,
+      "train_days": 150,
+      "share": 0.8,
+      "tasks": [
+        {
+          "act": "dye_stir",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Soak and turn hides in tanning vats"
+        },
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Scrape and trim cured skins on a wooden beam"
+        },
+        {
+          "act": "sell",
+          "at": "market",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Sell finished hides to bootmakers and drum makers"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "tailor",
+      "name": "Tailor",
+      "zh": "裁縫",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        18.5
+      ],
+      "workplace": "cloth",
+      "new_place": false,
+      "learns_from": "tailor",
+      "status": "common",
+      "needs": [
+        {
+          "id": "hemp_cloth",
+          "qty": 1
+        },
+        {
+          "id": "hemp_yarn",
+          "qty": 1
+        }
+      ],
+      "makes": [
+        {
+          "id": "common_robe",
+          "qty": 2
+        }
+      ],
+      "tools": [
+        "sewing_needle",
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 6,
+      "train_days": 240,
+      "share": 1.8,
+      "tasks": [
+        {
+          "act": "talk",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Measure a customer and agree on cloth and cut"
+        },
+        {
+          "act": "sew",
+          "at": "work",
+          "min": [
+            50,
+            90
+          ],
+          "note": "Cut panels and stitch seams and collars"
+        },
+        {
+          "act": "sell",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Fit finished garments and collect payment"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "lacquerer",
+      "name": "Lacquerer",
+      "zh": "漆匠",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        17.5
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "lacquerer",
+      "status": "common",
+      "needs": [],
+      "makes": [
+        {
+          "id": "lacquer_sap",
+          "qty": 2
+        }
+      ],
+      "tools": [
+        "iron_knife",
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 6.5,
+      "train_days": 365,
+      "share": 0.7,
+      "tasks": [
+        {
+          "act": "plane",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Smooth thin wooden bowl cores before coating"
+        },
+        {
+          "act": "paint",
+          "at": "work",
+          "min": [
+            40,
+            75
+          ],
+          "note": "Brush thin cured coats of lacquer in a damp room"
+        },
+        {
+          "act": "sell",
+          "at": "store",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Deliver polished lacquerware and raw lacquer to shops"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Lacquerware"
+    },
+    {
+      "id": "basket_maker",
+      "name": "Basket maker",
+      "zh": "篾匠",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6.5,
+        17.5
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "basket_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "bamboo",
+          "qty": 4
+        }
+      ],
+      "makes": [
+        {
+          "id": "bamboo_basket",
+          "qty": 8
+        }
+      ],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 4.5,
+      "train_days": 90,
+      "share": 1.2,
+      "tasks": [
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Split green bamboo into even supple strips"
+        },
+        {
+          "act": "weave",
+          "at": "work",
+          "min": [
+            45,
+            80
+          ],
+          "note": "Plait baskets, winnowing trays, and mats"
+        },
+        {
+          "act": "call_wares",
+          "at": "market",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Sell finished baskets along the street"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "rope_maker",
+      "name": "Rope maker",
+      "zh": "繩匠",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6.5,
+        17
+      ],
+      "workplace": "quay",
+      "new_place": false,
+      "learns_from": "rope_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "raw_hemp",
+          "qty": 8
+        }
+      ],
+      "makes": [
+        {
+          "id": "hemp_rope",
+          "qty": 8
+        }
+      ],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 4.5,
+      "train_days": 45,
+      "share": 0.8,
+      "tasks": [
+        {
+          "act": "spin",
+          "at": "work",
+          "min": [
+            40,
+            75
+          ],
+          "note": "Twist retted hemp strands into taut cordage"
+        },
+        {
+          "act": "walk",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Lay long tow ropes down the ropewalk"
+        },
+        {
+          "act": "sell",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Sell coiled ropes to boatmen and carters"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "brick_maker",
+      "name": "Brick maker",
+      "zh": "磚瓦匠",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6,
+        17.5
+      ],
+      "workplace": "kiln",
+      "new_place": false,
+      "learns_from": "brick_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "clay",
+          "qty": 3
+        },
+        {
+          "id": "firewood",
+          "qty": 2
+        }
+      ],
+      "makes": [
+        {
+          "id": "roof_tile",
+          "qty": 10
+        }
+      ],
+      "tools": [
+        "iron_hoe"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5,
+      "train_days": 90,
+      "share": 1,
+      "tasks": [
+        {
+          "act": "mould_clay",
+          "at": "work",
+          "min": [
+            40,
+            75
+          ],
+          "note": "Press tempered clay into brick and tile moulds"
+        },
+        {
+          "act": "chop_wood",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Stoke the brick kiln with bundled firewood"
+        },
+        {
+          "act": "load_unload",
+          "at": "site",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Stack fired bricks and roof tiles for city builders"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "candle_maker",
+      "name": "Candle maker",
+      "zh": "燭匠",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        17.5
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "candle_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "oilseed",
+          "qty": 4
+        },
+        {
+          "id": "hemp_yarn",
+          "qty": 1
+        }
+      ],
+      "makes": [
+        {
+          "id": "tallow_candle",
+          "qty": 12
+        }
+      ],
+      "tools": [
+        "iron_wok"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5,
+      "train_days": 60,
+      "share": 0.6,
+      "tasks": [
+        {
+          "act": "cook",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Melt plant tallow in a heated pan"
+        },
+        {
+          "act": "dye_stir",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Dip twisted hemp wicks repeatedly to build candles"
+        },
+        {
+          "act": "sell",
+          "at": "market",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Bundle candle pairs for lodges and temples"
+        }
+      ],
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "id": "ink_maker",
+      "name": "Ink maker",
+      "zh": "製墨師",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        17.5
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "ink_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "firewood",
+          "qty": 2
+        },
+        {
+          "id": "raw_hide",
+          "qty": 1
+        }
+      ],
+      "makes": [
+        {
+          "id": "inkstick",
+          "qty": 10
+        }
+      ],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 6,
+      "train_days": 180,
+      "share": 0.5,
+      "tasks": [
+        {
+          "act": "cook",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Burn pine resin slowly and scrape fine lampblack soot"
+        },
+        {
+          "act": "pound_grain",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Knead soot and warm hide glue into dense paste"
+        },
+        {
+          "act": "mould_clay",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Press ink paste into carved wooden stick moulds"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "brush_maker",
+      "name": "Brush maker",
+      "zh": "製筆師",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        17.5
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "brush_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "bamboo",
+          "qty": 2
+        },
+        {
+          "id": "raw_hide",
+          "qty": 1
+        }
+      ],
+      "makes": [
+        {
+          "id": "writing_brush",
+          "qty": 20
+        }
+      ],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5.5,
+      "train_days": 180,
+      "share": 0.5,
+      "tasks": [
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Sort fine animal hairs and shape bamboo shafts"
+        },
+        {
+          "act": "sew",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Bind tapered brush tips tightly with thread and glue"
+        },
+        {
+          "act": "sell",
+          "at": "books",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Supply brushes to bookshops and academies"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "incense_maker",
+      "name": "Incense maker",
+      "zh": "製香師",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        17.5
+      ],
+      "workplace": "incense",
+      "new_place": false,
+      "learns_from": "incense_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "aromatic_wood",
+          "qty": 2
+        },
+        {
+          "id": "bamboo",
+          "qty": 2
+        },
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "makes": [
+        {
+          "id": "incense_stick",
+          "qty": 20
+        }
+      ],
+      "tools": [
+        "bamboo_basket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5.5,
+      "train_days": 120,
+      "share": 0.6,
+      "tasks": [
+        {
+          "act": "grind_medicine",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Pound aromatic wood and charcoal into fragrant powder"
+        },
+        {
+          "act": "mould_clay",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Coat split bamboo sticks with damp incense paste"
+        },
+        {
+          "act": "sell",
+          "at": "temple",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Sell dried incense bundles outside temples"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "fan_maker",
+      "name": "Fan maker",
+      "zh": "製扇師",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7.5,
+        18
+      ],
+      "workplace": "fans",
+      "new_place": false,
+      "learns_from": "fan_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "bamboo",
+          "qty": 2
+        },
+        {
+          "id": "silk_bolt",
+          "qty": 0.4
+        }
+      ],
+      "makes": [
+        {
+          "id": "round_fan",
+          "qty": 8
+        }
+      ],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 6,
+      "train_days": 150,
+      "share": 0.5,
+      "tasks": [
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Shave thin bamboo ribs and handles"
+        },
+        {
+          "act": "paint",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Paste and trim silk or paper fan faces"
+        },
+        {
+          "act": "sell",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Display finished fans for summer shoppers"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Hand_fan"
+    },
+    {
+      "id": "jade_carver",
+      "name": "Jade carver",
+      "zh": "玉匠",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7.5,
+        17.5
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "jade_carver",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "raw_jade",
+          "qty": 0.4
+        },
+        {
+          "id": "raw_silk",
+          "qty": 0.08
+        }
+      ],
+      "makes": [
+        {
+          "id": "jade_pendant",
+          "qty": 0.8
+        }
+      ],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 11,
+      "train_days": 1095,
+      "share": 0.4,
+      "tasks": [
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            45,
+            90
+          ],
+          "note": "Abrade and shape raw jade with sand and bow-drill"
+        },
+        {
+          "act": "polish_blade",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Polish carved jade pendants to a soft gloss"
+        },
+        {
+          "act": "haggle",
+          "at": "store",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Deliver finished pieces to wealthy buyers"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "firework_maker",
+      "name": "Firework maker",
+      "zh": "爆竹匠",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        17
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "firework_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "gunpowder",
+          "qty": 2
+        },
+        {
+          "id": "paper",
+          "qty": 4
+        },
+        {
+          "id": "hemp_yarn",
+          "qty": 1
+        }
+      ],
+      "makes": [
+        {
+          "id": "firecracker",
+          "qty": 20
+        }
+      ],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 6.5,
+      "train_days": 180,
+      "share": 0.5,
+      "tasks": [
+        {
+          "act": "grind_medicine",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Blend measured gunpowder charges carefully"
+        },
+        {
+          "act": "sew",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Roll paper tubes and braid fuses into strings"
+        },
+        {
+          "act": "firecracker",
+          "at": "yard",
+          "min": [
+            5,
+            15
+          ],
+          "note": "Test a single cracker from each new batch"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_gunpowder"
+    },
+    {
+      "id": "charioteer",
+      "name": "Charioteer",
+      "zh": "御手",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin"
+      ],
+      "group": "guard",
+      "hours": [
+        6,
+        17
+      ],
+      "workplace": "camp",
+      "new_place": false,
+      "learns_from": "charioteer",
+      "status": "respected",
+      "needs": [],
+      "makes": [],
+      "tools": [
+        "bronze_sword",
+        "hemp_rope"
+      ],
+      "paid_by": "salary",
+      "pay_per_day": 8,
+      "train_days": 365,
+      "share": 1,
+      "tasks": [
+        {
+          "act": "lead_animal",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Harness and exercise chariot horses"
+        },
+        {
+          "act": "practise_arms",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Drill turns and archery passes on the field"
+        },
+        {
+          "act": "patrol",
+          "at": "gate",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Escort noble litters and royal hunting parties"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chariots_in_ancient_China"
+    },
+    {
+      "id": "bronze_engraver",
+      "name": "Bronze mould engraver",
+      "zh": "銘文匠",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        17
+      ],
+      "workplace": "foundry",
+      "new_place": false,
+      "learns_from": "caster",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "clay",
+          "qty": 1
+        }
+      ],
+      "makes": [],
+      "tools": [],
+      "paid_by": "salary",
+      "pay_per_day": 9,
+      "train_days": 730,
+      "share": 0.5,
+      "tasks": [
+        {
+          "act": "mould_clay",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Prepare fine clay piece-moulds for ritual bronzes"
+        },
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            45,
+            85
+          ],
+          "note": "Cut dragon patterns and clan inscriptions into moulds"
+        },
+        {
+          "act": "polish_blade",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Chase and smooth cast bronze lettering"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "zh": "獵戶",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song"
+      ],
+      "group": "worker",
+      "hours": [
+        5,
+        16
+      ],
+      "workplace": "edge",
+      "new_place": false,
+      "learns_from": "hunter",
+      "status": "common",
+      "needs": [],
+      "makes": [
+        {
+          "id": "raw_hide",
+          "qty": 1
+        },
+        {
+          "id": "animal_bone",
+          "qty": 2
+        }
+      ],
+      "tools": [
+        "iron_knife",
+        "hemp_rope"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 4,
+      "train_days": 90,
+      "share": 0.8,
+      "tasks": [
+        {
+          "act": "walk",
+          "at": "work",
+          "min": [
+            45,
+            85
+          ],
+          "note": "Track deer and small game beyond the city walls"
+        },
+        {
+          "act": "practise_arms",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Check bowstrings, snares, and hunting knives"
+        },
+        {
+          "act": "sell",
+          "at": "market",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Trade game, hides, and antlers at the gate market"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "scribe",
+      "name": "Public scribe",
+      "zh": "代書先生",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "rank",
+      "hours": [
+        8,
+        17.5
+      ],
+      "workplace": "stall",
+      "new_place": false,
+      "learns_from": "teacher",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.3
+        },
+        {
+          "id": "inkstick",
+          "qty": 0.05
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 6.5,
+      "train_days": 730,
+      "share": 0.7,
+      "tasks": [
+        {
+          "act": "listen",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Hear a client dictate a letter, deed, or petition"
+        },
+        {
+          "act": "write",
+          "at": "work",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Brush formal documents in clear standard script"
+        },
+        {
+          "act": "read_aloud",
+          "at": "work",
+          "min": [
+            10,
+            20
+          ],
+          "note": "Read finished letters back to the buyer"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "seal_carver",
+      "name": "Seal carver",
+      "zh": "篆刻師",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        8,
+        17.5
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "seal_carver",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "quarry_stone",
+          "qty": 0.1
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 8.5,
+      "train_days": 730,
+      "share": 0.3,
+      "tasks": [
+        {
+          "act": "write",
+          "at": "work",
+          "min": [
+            20,
+            35
+          ],
+          "note": "Draft reversed seal-script characters on stone"
+        },
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            45,
+            80
+          ],
+          "note": "Engrave name and office seals with fine steel burins"
+        },
+        {
+          "act": "sell",
+          "at": "books",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Deliver stamped seals to scholars and merchants"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Seal_carving"
+    },
+    {
+      "id": "wheelwright",
+      "name": "Wheelwright",
+      "zh": "車匠",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6.5,
+        17.5
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "carpenter",
+      "status": "common",
+      "needs": [
+        {
+          "id": "lumber",
+          "qty": 3
+        },
+        {
+          "id": "iron_ingot",
+          "qty": 0.4
+        }
+      ],
+      "makes": [
+        {
+          "id": "hand_cart",
+          "qty": 0.35
+        }
+      ],
+      "tools": [
+        "iron_axe",
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 7,
+      "train_days": 365,
+      "share": 0.6,
+      "tasks": [
+        {
+          "act": "saw",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Cut hardwood spokes, hubs, and curved wheel felloes"
+        },
+        {
+          "act": "plane",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Fit axles and balanced frames for carts"
+        },
+        {
+          "act": "hammer_forge",
+          "at": "gate",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Tighten iron rims and repair broken wheels at the gate"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "midwife",
+      "name": "Midwife",
+      "zh": "穩婆",
+      "eras": [
+        "shang",
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6,
+        20
+      ],
+      "workplace": "home",
+      "new_place": false,
+      "learns_from": "midwife",
+      "status": "common",
+      "needs": [
+        {
+          "id": "clean_water",
+          "qty": 2
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5.5,
+      "train_days": 365,
+      "share": 0.6,
+      "tasks": [
+        {
+          "act": "walk",
+          "at": "home",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Hurry to households when summoned for a birth"
+        },
+        {
+          "act": "nurse_child",
+          "at": "home",
+          "min": [
+            45,
+            90
+          ],
+          "note": "Deliver infants and tend mother and newborn"
+        },
+        {
+          "act": "talk",
+          "at": "home",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Advise families on postpartum rest and care"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "matchmaker",
+      "name": "Matchmaker",
+      "zh": "媒婆",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        8,
+        18
+      ],
+      "workplace": "home",
+      "new_place": false,
+      "learns_from": "matchmaker",
+      "status": "common",
+      "needs": [],
+      "makes": [],
+      "tools": [
+        "round_fan"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 6,
+      "train_days": 180,
+      "share": 0.5,
+      "tasks": [
+        {
+          "act": "greet",
+          "at": "home",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Call on city households to sound out marriage prospects"
+        },
+        {
+          "act": "talk",
+          "at": "tea",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Compare family standing, dowries, and birth charts"
+        },
+        {
+          "act": "haggle",
+          "at": "home",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Settle betrothal gifts and wedding dates"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "fengshui_master",
+      "name": "Geomancer",
+      "zh": "風水師",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "rank",
+      "hours": [
+        7.5,
+        17.5
+      ],
+      "workplace": "square",
+      "new_place": false,
+      "learns_from": "fengshui_master",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.1
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 8.5,
+      "train_days": 730,
+      "share": 0.4,
+      "tasks": [
+        {
+          "act": "stroll",
+          "at": "edge",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Inspect hills, water flow, and grave sites outside town"
+        },
+        {
+          "act": "tell_fortune",
+          "at": "site",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Advise builders on courtyard gates and roof lines"
+        },
+        {
+          "act": "write",
+          "at": "home",
+          "min": [
+            20,
+            35
+          ],
+          "note": "Draw auspicious dates and siting diagrams"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Feng_shui"
+    },
+    {
+      "id": "acupuncturist",
+      "name": "Acupuncturist",
+      "zh": "針灸師",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        8,
+        18
+      ],
+      "workplace": "herbs",
+      "new_place": false,
+      "learns_from": "healer",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "raw_herb",
+          "qty": 0.5
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "sewing_needle"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 9,
+      "train_days": 730,
+      "share": 0.4,
+      "tasks": [
+        {
+          "act": "feel_pulse",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Read the patient pulse and check meridians"
+        },
+        {
+          "act": "talk",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Explain point treatment and seasonal diet"
+        },
+        {
+          "act": "grind_medicine",
+          "at": "work",
+          "min": [
+            20,
+            35
+          ],
+          "note": "Prepare mugwort moxa cones for warming points"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Acupuncture"
+    },
+    {
+      "id": "apothecary_clerk",
+      "name": "Apothecary clerk",
+      "zh": "藥鋪夥計",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        18.5
+      ],
+      "workplace": "herbs",
+      "new_place": false,
+      "learns_from": "healer",
+      "status": "common",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.3
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "iron_knife",
+        "abacus"
+      ],
+      "paid_by": "day_wage",
+      "pay_per_day": 4,
+      "train_days": 180,
+      "share": 0.8,
+      "tasks": [
+        {
+          "act": "weigh",
+          "at": "work",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Measure dried roots, bark, and seeds on small scales"
+        },
+        {
+          "act": "grind_medicine",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Slice and pound dried ingredients in stone mortars"
+        },
+        {
+          "act": "sell",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Fold paper medicine packets and hand them to buyers"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Traditional_Chinese_medicine"
+    },
+    {
+      "id": "scroll_mounter",
+      "name": "Scroll mounter",
+      "zh": "裱畫師",
+      "eras": [
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        8,
+        17.5
+      ],
+      "workplace": "books",
+      "new_place": false,
+      "learns_from": "scroll_mounter",
+      "status": "common",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 1
+        },
+        {
+          "id": "silk_bolt",
+          "qty": 0.1
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "iron_knife",
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 7,
+      "train_days": 540,
+      "share": 0.3,
+      "tasks": [
+        {
+          "act": "paint",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Brush thin wheat paste onto backing paper"
+        },
+        {
+          "act": "plane",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Smooth damp silk borders flat on drying boards"
+        },
+        {
+          "act": "sell",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Fit wooden rollers and return mounted scrolls"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "calligrapher",
+      "name": "Calligrapher",
+      "zh": "書法家",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "rank",
+      "hours": [
+        8.5,
+        17
+      ],
+      "workplace": "books",
+      "new_place": false,
+      "learns_from": "scholar",
+      "status": "high",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.6
+        },
+        {
+          "id": "inkstick",
+          "qty": 0.2
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 12,
+      "train_days": 1460,
+      "share": 0.3,
+      "tasks": [
+        {
+          "act": "write",
+          "at": "work",
+          "min": [
+            45,
+            85
+          ],
+          "note": "Brush shop plaques, festival couplets, and hanging scrolls"
+        },
+        {
+          "act": "talk",
+          "at": "tea",
+          "min": [
+            20,
+            45
+          ],
+          "note": "Discuss commissions and poetic lines with patrons"
+        },
+        {
+          "act": "sell",
+          "at": "books",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Sign and seal completed calligraphy sheets"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_calligraphy"
+    },
+    {
+      "id": "portrait_painter",
+      "name": "Portrait painter",
+      "zh": "畫師",
+      "eras": [
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        8,
+        17.5
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "portrait_painter",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.5
+        },
+        {
+          "id": "inkstick",
+          "qty": 0.2
+        },
+        {
+          "id": "indigo_dye",
+          "qty": 0.1
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 9.5,
+      "train_days": 1095,
+      "share": 0.3,
+      "tasks": [
+        {
+          "act": "paint",
+          "at": "work",
+          "min": [
+            50,
+            90
+          ],
+          "note": "Paint ancestor portraits, screens, and temple murals"
+        },
+        {
+          "act": "watch",
+          "at": "home",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Sketch sitters in their own courtyards"
+        },
+        {
+          "act": "haggle",
+          "at": "books",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Price finished paintings with gentry buyers"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "bookbinder",
+      "name": "Bookbinder",
+      "zh": "裝訂匠",
+      "eras": [
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7.5,
+        18
+      ],
+      "workplace": "print",
+      "new_place": false,
+      "learns_from": "printer",
+      "status": "common",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 1
+        },
+        {
+          "id": "hemp_yarn",
+          "qty": 0.5
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "sewing_needle",
+        "iron_knife"
+      ],
+      "paid_by": "day_wage",
+      "pay_per_day": 5,
+      "train_days": 120,
+      "share": 0.4,
+      "tasks": [
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Fold printed leaves and trim page edges square"
+        },
+        {
+          "act": "sew",
+          "at": "work",
+          "min": [
+            40,
+            75
+          ],
+          "note": "Stitch paper covers and silk thread bindings"
+        },
+        {
+          "act": "carry_arms",
+          "at": "books",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Stack bound volumes for booksellers"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Woodblock_printing"
+    },
+    {
+      "id": "goldsmith",
+      "name": "Gold and silversmith",
+      "zh": "金銀匠",
+      "eras": [
+        "chunqiu",
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7.5,
+        18
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "goldsmith",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "iron_knife",
+        "abacus"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 13,
+      "train_days": 1095,
+      "share": 0.4,
+      "tasks": [
+        {
+          "act": "bellows",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Heat small crucibles to cast silver and gold fittings"
+        },
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            45,
+            85
+          ],
+          "note": "Chase fine floral patterns on hairpins and rings"
+        },
+        {
+          "act": "weigh",
+          "at": "store",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Weigh precious metal carefully before customers"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "coppersmith",
+      "name": "Coppersmith",
+      "zh": "銅匠",
+      "eras": [
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        6.5,
+        17.5
+      ],
+      "workplace": "smith",
+      "new_place": false,
+      "learns_from": "smith",
+      "status": "common",
+      "needs": [
+        {
+          "id": "bronze_ingot",
+          "qty": 0.5
+        },
+        {
+          "id": "charcoal",
+          "qty": 1
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "iron_knife"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 6.5,
+      "train_days": 365,
+      "share": 0.6,
+      "tasks": [
+        {
+          "act": "hammer_forge",
+          "at": "work",
+          "min": [
+            45,
+            80
+          ],
+          "note": "Beat sheet copper into washbasins, kettles, and locks"
+        },
+        {
+          "act": "polish_blade",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Burnish copper mirrors and brass handles"
+        },
+        {
+          "act": "sell",
+          "at": "market",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Sell finished brassware at the market"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "tinker",
+      "name": "Mender and tinker",
+      "zh": "鋦匠",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7,
+        17.5
+      ],
+      "workplace": "square",
+      "new_place": false,
+      "learns_from": "smith",
+      "status": "humble",
+      "needs": [
+        {
+          "id": "iron_ingot",
+          "qty": 0.05
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "iron_knife",
+        "bamboo_basket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 4,
+      "train_days": 90,
+      "share": 0.6,
+      "tasks": [
+        {
+          "act": "call_wares",
+          "at": "home",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Walk alleys calling for cracked bowls and leaky woks"
+        },
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Drill tiny rivet holes and clamp porcelain with metal staples"
+        },
+        {
+          "act": "pay",
+          "at": "work",
+          "min": [
+            10,
+            20
+          ],
+          "note": "Collect a few cash coins per mended pot"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "nightsoil_collector",
+      "name": "Nightsoil collector",
+      "zh": "淘糞工",
+      "eras": [
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "worker",
+      "hours": [
+        3.5,
+        11.5
+      ],
+      "workplace": "edge",
+      "new_place": false,
+      "learns_from": "nightsoil_collector",
+      "status": "humble",
+      "needs": [],
+      "makes": [],
+      "tools": [
+        "wooden_bucket",
+        "hand_cart"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 3,
+      "train_days": 3,
+      "share": 0.8,
+      "tasks": [
+        {
+          "act": "carry_pole",
+          "at": "home",
+          "min": [
+            35,
+            70
+          ],
+          "note": "Empty alley latrines before the streets fill"
+        },
+        {
+          "act": "push_cart",
+          "at": "edge",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Haul covered buckets out to suburban farms"
+        },
+        {
+          "act": "haggle",
+          "at": "field",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Sell cured fertilizer to vegetable growers"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "pawnbroker",
+      "name": "Pawnbroker",
+      "zh": "當鋪掌櫃",
+      "eras": [
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "rank",
+      "hours": [
+        8,
+        18.5
+      ],
+      "workplace": "pawnshop",
+      "new_place": true,
+      "learns_from": "merchant",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.3
+        },
+        {
+          "id": "inkstick",
+          "qty": 0.05
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "abacus",
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 15,
+      "train_days": 540,
+      "share": 0.4,
+      "tasks": [
+        {
+          "act": "haggle",
+          "at": "work",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Inspect coats, jade, or tools brought in as pledges"
+        },
+        {
+          "act": "write",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Write pawn tickets with expiry date and interest"
+        },
+        {
+          "act": "count",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Tally vault pledges and cash reserves"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "moneychanger",
+      "name": "Moneychanger",
+      "zh": "錢莊掌櫃",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "rank",
+      "hours": [
+        8,
+        18
+      ],
+      "workplace": "money_house",
+      "new_place": true,
+      "learns_from": "merchant",
+      "status": "high",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.4
+        },
+        {
+          "id": "inkstick",
+          "qty": 0.1
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "abacus",
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 18,
+      "train_days": 730,
+      "share": 0.4,
+      "tasks": [
+        {
+          "act": "weigh",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Weigh silver ingots and test coin strings for clipping"
+        },
+        {
+          "act": "count",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Exchange copper cash, silver taels, and paper notes"
+        },
+        {
+          "act": "write",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Issue remittance drafts and record merchant loans"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Qianzhuang"
+    },
+    {
+      "id": "accountant",
+      "name": "Counting-house clerk",
+      "zh": "帳房先生",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "rank",
+      "hours": [
+        7.5,
+        18
+      ],
+      "workplace": "counting_house",
+      "new_place": true,
+      "learns_from": "clerk",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.4
+        },
+        {
+          "id": "inkstick",
+          "qty": 0.1
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "abacus",
+        "writing_brush"
+      ],
+      "paid_by": "salary",
+      "pay_per_day": 9.5,
+      "train_days": 540,
+      "share": 0.7,
+      "tasks": [
+        {
+          "act": "count",
+          "at": "work",
+          "min": [
+            40,
+            75
+          ],
+          "note": "Click through daily receipts and rents on the abacus"
+        },
+        {
+          "act": "write",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Enter balanced columns into shop or manor ledgers"
+        },
+        {
+          "act": "pay",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Disburse wages to workers and settle supplier bills"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Piaohao"
+    },
+    {
+      "id": "broker",
+      "name": "Market broker",
+      "zh": "牙人",
+      "eras": [
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "rank",
+      "hours": [
+        7,
+        17.5
+      ],
+      "workplace": "market",
+      "new_place": false,
+      "learns_from": "merchant",
+      "status": "common",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.2
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "abacus",
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 11,
+      "train_days": 365,
+      "share": 0.7,
+      "tasks": [
+        {
+          "act": "haggle",
+          "at": "quay",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Appraise incoming boatloads and match wholesale buyers"
+        },
+        {
+          "act": "talk",
+          "at": "tea",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Negotiate deals and collect brokerage commission"
+        },
+        {
+          "act": "write",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Witness sale contracts and stamp market weights"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "armed_escort",
+      "name": "Armed escort",
+      "zh": "鏢師",
+      "eras": [
+        "ming",
+        "late"
+      ],
+      "group": "guard",
+      "hours": [
+        6,
+        18
+      ],
+      "workplace": "escort_agency",
+      "new_place": true,
+      "learns_from": "martial_instructor",
+      "status": "respected",
+      "needs": [],
+      "makes": [],
+      "tools": [
+        "steel_sword",
+        "leather_boot"
+      ],
+      "paid_by": "salary",
+      "pay_per_day": 9,
+      "train_days": 730,
+      "share": 0.5,
+      "tasks": [
+        {
+          "act": "practise_arms",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Drill swordplay and staff guards in the escort yard"
+        },
+        {
+          "act": "patrol",
+          "at": "gate",
+          "min": [
+            40,
+            80
+          ],
+          "note": "Guard silver carts and merchant shipments along the road"
+        },
+        {
+          "act": "guard_stand",
+          "at": "lodge",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Keep watch over valuables at night halts"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_martial_arts"
+    },
+    {
+      "id": "courier",
+      "name": "Post courier",
+      "zh": "驛卒",
+      "eras": [
+        "qin",
+        "han",
+        "six",
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "guard",
+      "hours": [
+        6,
+        18
+      ],
+      "workplace": "post_station",
+      "new_place": true,
+      "learns_from": "guard",
+      "status": "common",
+      "needs": [],
+      "makes": [],
+      "tools": [
+        "leather_boot"
+      ],
+      "paid_by": "salary",
+      "pay_per_day": 5,
+      "train_days": 30,
+      "share": 0.6,
+      "tasks": [
+        {
+          "act": "lead_animal",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Change fresh relay horses at the post station"
+        },
+        {
+          "act": "carry_back",
+          "at": "office",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Deliver sealed imperial dispatches to the yamen"
+        },
+        {
+          "act": "check_pass",
+          "at": "gate",
+          "min": [
+            10,
+            25
+          ],
+          "note": "Present relay tallies to pass through city gates"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "yamen_runner",
+      "name": "Yamen runner",
+      "zh": "衙役",
+      "eras": [
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "guard",
+      "hours": [
+        6.5,
+        18
+      ],
+      "workplace": "office",
+      "new_place": false,
+      "learns_from": "guard",
+      "status": "humble",
+      "needs": [],
+      "makes": [],
+      "tools": [
+        "hemp_rope"
+      ],
+      "paid_by": "salary",
+      "pay_per_day": 4.5,
+      "train_days": 30,
+      "share": 1,
+      "tasks": [
+        {
+          "act": "guard_stand",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Stand attendance in the magistrate hall during hearings"
+        },
+        {
+          "act": "patrol",
+          "at": "market",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Serve court summonses and track down suspects"
+        },
+        {
+          "act": "strike_gong",
+          "at": "square",
+          "min": [
+            10,
+            25
+          ],
+          "note": "Clear the street ahead of the magistrate chair"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Yamen"
+    },
+    {
+      "id": "martial_instructor",
+      "name": "Martial instructor",
+      "zh": "武師",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "guard",
+      "hours": [
+        6,
+        17.5
+      ],
+      "workplace": "martial_hall",
+      "new_place": true,
+      "learns_from": "martial_instructor",
+      "status": "respected",
+      "needs": [],
+      "makes": [],
+      "tools": [
+        "steel_sword"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 8.5,
+      "train_days": 1460,
+      "share": 0.4,
+      "tasks": [
+        {
+          "act": "practise_arms",
+          "at": "work",
+          "min": [
+            40,
+            80
+          ],
+          "note": "Demonstrate spear, sword, and stance drills"
+        },
+        {
+          "act": "wrestle",
+          "at": "work",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Spar with pupils and test guards"
+        },
+        {
+          "act": "teach",
+          "at": "work",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Correct footwork and breathing in the courtyard"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Chinese_martial_arts"
+    },
+    {
+      "id": "lantern_maker",
+      "name": "Festival lantern maker",
+      "zh": "花燈匠",
+      "eras": [
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        7.5,
+        18
+      ],
+      "workplace": "workshop",
+      "new_place": false,
+      "learns_from": "basket_maker",
+      "status": "common",
+      "needs": [
+        {
+          "id": "bamboo",
+          "qty": 2
+        },
+        {
+          "id": "paper",
+          "qty": 4
+        },
+        {
+          "id": "tallow_candle",
+          "qty": 2
+        }
+      ],
+      "makes": [
+        {
+          "id": "paper_lantern",
+          "qty": 8
+        }
+      ],
+      "tools": [
+        "iron_knife",
+        "writing_brush"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 5.5,
+      "train_days": 120,
+      "share": 0.5,
+      "tasks": [
+        {
+          "act": "carve",
+          "at": "work",
+          "min": [
+            30,
+            55
+          ],
+          "note": "Bend fine bamboo splints into lotus and beast frames"
+        },
+        {
+          "act": "paint",
+          "at": "work",
+          "min": [
+            35,
+            65
+          ],
+          "note": "Paste oiled paper and paint festive scenes"
+        },
+        {
+          "act": "sell",
+          "at": "market",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Hang lit sample lanterns outside the stall at dusk"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "tea_broker",
+      "name": "Tea wholesaler",
+      "zh": "茶商",
+      "eras": [
+        "tang",
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "rank",
+      "hours": [
+        7.5,
+        18
+      ],
+      "workplace": "tea",
+      "new_place": false,
+      "learns_from": "merchant",
+      "status": "high",
+      "needs": [],
+      "makes": [],
+      "tools": [
+        "abacus",
+        "porcelain_bowl"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 16,
+      "train_days": 540,
+      "share": 0.5,
+      "tasks": [
+        {
+          "act": "drink",
+          "at": "work",
+          "min": [
+            25,
+            45
+          ],
+          "note": "Sample newly arrived harvests to grade aroma and leaf"
+        },
+        {
+          "act": "haggle",
+          "at": "quay",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Buy hillside tea chests and wholesale them to teahouses"
+        },
+        {
+          "act": "count",
+          "at": "store",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Settle tea-tax certificates and warehouse ledgers"
+        }
+      ],
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+    },
+    {
+      "id": "sedan_carrier",
+      "name": "Sedan-chair carrier",
+      "zh": "轎夫",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "worker",
+      "hours": [
+        6.5,
+        19.5
+      ],
+      "workplace": "square",
+      "new_place": false,
+      "learns_from": "porter",
+      "status": "humble",
+      "needs": [],
+      "makes": [],
+      "tools": [
+        "hemp_rope",
+        "straw_sandal"
+      ],
+      "paid_by": "day_wage",
+      "pay_per_day": 3.5,
+      "train_days": 10,
+      "share": 1.2,
+      "tasks": [
+        {
+          "act": "stand_wait",
+          "at": "work",
+          "min": [
+            20,
+            45
+          ],
+          "note": "Wait at bridgeheads and gates for gentry fares"
+        },
+        {
+          "act": "carry_pole",
+          "at": "home",
+          "min": [
+            35,
+            70
+          ],
+          "note": "Carry passengers smoothly on shoulder poles through alleys"
+        },
+        {
+          "act": "pay",
+          "at": "work",
+          "min": [
+            5,
+            15
+          ],
+          "note": "Split fares and tips with the carrying partner"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "cricket_dealer",
+      "name": "Cricket dealer",
+      "zh": "蛐蛐販",
+      "eras": [
+        "song",
+        "ming",
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        8,
+        18
+      ],
+      "workplace": "market",
+      "new_place": false,
+      "learns_from": "cricket_dealer",
+      "status": "common",
+      "needs": [
+        {
+          "id": "earthen_pot",
+          "qty": 0.2
+        }
+      ],
+      "makes": [],
+      "tools": [
+        "bamboo_basket"
+      ],
+      "paid_by": "own_sales",
+      "pay_per_day": 4.5,
+      "train_days": 90,
+      "share": 0.3,
+      "tasks": [
+        {
+          "act": "stroll",
+          "at": "edge",
+          "min": [
+            30,
+            60
+          ],
+          "note": "Catch autumn fighting crickets in grass beyond the walls"
+        },
+        {
+          "act": "cricket",
+          "at": "tea",
+          "min": [
+            25,
+            50
+          ],
+          "note": "Match prized crickets in clay jars for buyers to judge"
+        },
+        {
+          "act": "haggle",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Sell champions and clay cricket pots to enthusiasts"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "id": "photographer",
+      "name": "Portrait photographer",
+      "zh": "照相師",
+      "eras": [
+        "late"
+      ],
+      "group": "craft",
+      "hours": [
+        8.5,
+        17.5
+      ],
+      "workplace": "photo_studio",
+      "new_place": true,
+      "learns_from": "photographer",
+      "status": "respected",
+      "needs": [
+        {
+          "id": "paper",
+          "qty": 0.5
+        }
+      ],
+      "makes": [],
+      "tools": [],
+      "paid_by": "own_sales",
+      "pay_per_day": 12,
+      "train_days": 365,
+      "share": 0.3,
+      "tasks": [
+        {
+          "act": "talk",
+          "at": "work",
+          "min": [
+            20,
+            35
+          ],
+          "note": "Pose families and officials in front of painted backdrops"
+        },
+        {
+          "act": "watch",
+          "at": "work",
+          "min": [
+            20,
+            40
+          ],
+          "note": "Time glass-plate exposures in the skylit studio"
+        },
+        {
+          "act": "sell",
+          "at": "work",
+          "min": [
+            15,
+            30
+          ],
+          "note": "Mount and hand over sepia portrait prints"
+        }
+      ],
+      "sure": "usual",
+      "source": null
+    }
+  ]
+}
