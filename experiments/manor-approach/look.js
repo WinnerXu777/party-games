@@ -164,9 +164,9 @@ const manorPlaqueTex = (() => {
   ctx.fillStyle = '#141110'; ctx.fillRect(0, 0, 512, 192);
   ctx.strokeStyle = '#c59d45'; ctx.lineWidth = 10; ctx.strokeRect(12, 12, 488, 168);
   ctx.strokeStyle = '#7e5f24'; ctx.lineWidth = 3; ctx.strokeRect(24, 24, 464, 144);
-  ctx.fillStyle = '#e0b858'; ctx.font = 'bold 88px "Songti SC", "Noto Serif CJK SC", Georgia, serif';
+  ctx.fillStyle = '#e0b858'; ctx.font = 'bold 88px "Town Kai","Songti SC", "Noto Serif CJK SC", Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('子 夜 深 宅', 256, 98);
+  ctx.fillText('宅 深 夜 子', 256, 98);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide;
   return t;
@@ -178,15 +178,15 @@ function makeCouplet(chars) {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#171211'; ctx.fillRect(0, 0, 128, 512);
   ctx.strokeStyle = '#b48c3a'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 112, 496);
-  ctx.fillStyle = '#d8b052'; ctx.font = 'bold 52px "Songti SC", Georgia, serif';
+  ctx.fillStyle = '#d8b052'; ctx.font = 'bold 52px "Town Kai","Songti SC", Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   chars.split('').forEach((ch, i) => ctx.fillText(ch, 64, 58 + i * 66));
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide;
   return t;
 }
-const coupletLTex = makeCouplet('深院灯残人未散');
-const coupletRTex = makeCouplet('子夜门开客自来');
+const coupletLTex = makeCouplet('深院燈殘人未散');
+const coupletRTex = makeCouplet('子夜門開客自來');
 
 // ---- 3. Open Guest Book (名册): aged parchment with 6 guests' names + smudged unreadable 7th line!
 const guestBookTex = (() => {
@@ -203,17 +203,17 @@ const guestBookTex = (() => {
   for (let x = 58; x < 240; x += 38) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 342); ctx.stroke(); }
   for (let x = 310; x < 490; x += 38) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 342); ctx.stroke(); }
   // Right page: Title 子夜名册 + first 4 guests in crisp dark charcoal ink
-  ctx.fillStyle = '#110d0a'; ctx.font = 'bold 30px "Songti SC", Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#110d0a'; ctx.font = 'bold 30px "Town Kai","Songti SC", Georgia, serif'; ctx.textAlign = 'center';
   const drawVert = (str, cx, y0) => str.split('').forEach((c, i) => ctx.fillText(c, cx, y0 + i * 40));
-  drawVert('子夜名册', 466, 62);
-  ctx.font = 'bold 25px "Songti SC", Georgia, serif';
-  drawVert('红袖夫人', 416, 66);
-  drawVert('金掌柜', 376, 66);
-  drawVert('白师爷', 336, 66);
+  drawVert('子夜名冊', 466, 62);
+  ctx.font = 'bold 25px "Town Kai","Songti SC", Georgia, serif';
+  drawVert('紅袖夫人', 416, 66);
+  drawVert('金掌櫃', 376, 66);
+  drawVert('白師爺', 336, 66);
   drawVert('青竹郎中', 296, 66);
   // Left page: guests 5 & 6 + THE UNREADABLE SMUDGED 7TH LINE!
-  drawVert('蓝镖头', 216, 66);
-  drawVert('紫衫书生', 176, 66);
+  drawVert('藍鏢頭', 216, 66);
+  drawVert('紫衫書生', 176, 66);
   // Smudged dark unreadable seventh name with eerie ink bleed & crimson smudge!
   ctx.fillStyle = 'rgba(12, 8, 8, 0.92)';
   ctx.beginPath(); ctx.ellipse(134, 132, 15, 76, 0.05, 0, Math.PI * 2); ctx.fill();

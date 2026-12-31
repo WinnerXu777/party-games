@@ -230,9 +230,9 @@ const warehousePlaqueTex = (() => {
     ctx.fillRect(0, r() * h, w, 1 + r() * 2.5);
   }
   ctx.strokeStyle = '#9b937f'; ctx.lineWidth = 7; ctx.strokeRect(14, 14, w - 28, h - 28);
-  ctx.font = '700 132px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.font = '700 132px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ['官', '仓'].forEach((ch, i) => {
+  ['倉', '官'].forEach((ch, i) => {
     const x = w * (i === 0 ? 0.34 : 0.66), y = h * 0.53;
     ctx.fillStyle = 'rgba(6,8,10,0.85)'; ctx.fillText(ch, x + 3, y + 3);
     ctx.fillStyle = '#ded6c0'; ctx.fillText(ch, x, y);

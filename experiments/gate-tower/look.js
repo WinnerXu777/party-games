@@ -268,9 +268,9 @@ const gateArchPlaqueTex = (() => {
   ctx.strokeRect(18, 18, W - 36, H - 36);
   ctx.strokeStyle = 'rgba(220,216,204,0.45)'; ctx.lineWidth = 2;
   ctx.strokeRect(26, 26, W - 52, H - 52);
-  ctx.font = '700 132px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.font = '700 132px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ['望', '江', '门'].forEach((ch, i) => {
+  ['門', '江', '望'].forEach((ch, i) => {
     const x = W * (0.24 + i * 0.26), y = H * 0.53;
     ctx.fillStyle = 'rgba(18,18,16,0.92)'; ctx.fillText(ch, x, y);
     ctx.fillStyle = 'rgba(225,220,208,0.36)'; ctx.fillText(ch, x + 2, y + 2);
@@ -302,9 +302,9 @@ const towerPlaqueTex = (() => {
   ctx.strokeRect(18, 18, W - 36, H - 36);
   ctx.strokeStyle = 'rgba(108,128,132,0.52)'; ctx.lineWidth = 2;
   ctx.strokeRect(28, 28, W - 56, H - 56);
-  ctx.font = '700 136px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.font = '700 136px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ['望', '江', '楼'].forEach((ch, i) => {
+  ['樓', '江', '望'].forEach((ch, i) => {
     const x = W * (0.24 + i * 0.26), y = H * 0.53;
     ctx.fillStyle = 'rgba(8,10,12,0.85)'; ctx.fillText(ch, x + 3, y + 3);
     ctx.fillStyle = '#ddd7c5'; ctx.fillText(ch, x, y);
@@ -336,27 +336,27 @@ const noticeBoardTex = (() => {
     ctx.strokeStyle = 'rgba(42,34,26,0.65)'; ctx.lineWidth = 3;
     ctx.strokeRect(sx + 10, sy + 10, sw - 20, sh - 20);
     ctx.fillStyle = '#1f1b18'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '700 34px "Songti SC","Noto Serif CJK SC","SimSun",serif';
+    ctx.font = '700 34px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",serif';
     ctx.fillText(title, sx + sw * 0.5, sy + 42);
-    ctx.font = '600 20px "Songti SC","Noto Serif CJK SC","SimSun",serif';
+    ctx.font = '600 20px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",serif';
     cols.forEach((line, ci) => {
       const cx = sx + sw - 40 - ci * 34;
       [...line].forEach((ch, ri) => ctx.fillText(ch, cx, sy + 88 + ri * 26));
     });
   };
-  sheet(42, 34, 380, 380, '城门禁夜告示', [
-    '奉县衙谕凡城门',
-    '日落鸣鼓即行闭',
-    '锁三更以后严禁',
+  sheet(42, 34, 380, 380, '示告夜禁門城', [
+    '奉縣衙諭凡城門',
+    '日落鳴鼓即行閉',
+    '鎖三更以後嚴禁',
     '夜行私渡城濠者',
-    '拿究不贷切切',
-    '宣统二年秋月示'
+    '拿究不貸切切',
+    '宣統二年秋月示'
   ]);
-  sheet(462, 54, 256, 336, '巡更令', [
-    '东西城楼每夜',
-    '按更击鼓鸣钟',
-    '门房值宿火盆',
-    '不得擅离职守'
+  sheet(462, 54, 256, 336, '令更巡', [
+    '東西城樓每夜',
+    '按更擊鼓鳴鐘',
+    '門房值宿火盆',
+    '不得擅離職守'
   ]);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide; t.needsUpdate = true;

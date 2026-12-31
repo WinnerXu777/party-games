@@ -227,7 +227,7 @@ function makeCivicPlaque(chars, { w = 768, h = 280, fs = 132, seed = 601 } = {})
   }
   ctx.strokeStyle = 'rgba(182,188,176,0.58)'; ctx.lineWidth = 6; ctx.strokeRect(16, 16, w - 32, h - 32);
   ctx.strokeStyle = 'rgba(104,126,132,0.50)'; ctx.lineWidth = 2; ctx.strokeRect(26, 26, w - 52, h - 52);
-  ctx.font = `700 ${fs}px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
+  ctx.font = `700 ${fs}px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   chars.forEach((ch, i) => {
     const x = chars.length === 2 ? w * (i === 0 ? 0.34 : 0.66) : w * (0.24 + i * 0.26);
@@ -248,10 +248,10 @@ function makeRowSign(ch, seed) {
   for (let i = 0; i < 240; i++) { ctx.fillStyle = `rgba(90,82,66,${0.05 + r() * 0.12})`; ctx.fillRect(r() * N, r() * N, 4 + r() * 14, 3 + r() * 12); }
   ctx.strokeStyle = '#262420'; ctx.lineWidth = 8; ctx.strokeRect(12, 12, N - 24, N - 24);
   ctx.fillStyle = '#1b1a18'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '700 132px "Songti SC","Noto Serif CJK SC","SimSun",serif';
+  ctx.font = '700 132px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",serif';
   ctx.fillText(ch, N * 0.5, N * 0.44);
-  ctx.font = '600 40px "Songti SC","Noto Serif CJK SC","SimSun",serif';
-  ctx.fillText('字 号', N * 0.5, N * 0.80);
+  ctx.font = '600 40px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",serif';
+  ctx.fillText('字 號', N * 0.5, N * 0.80);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = wide; t.needsUpdate = true;
   return t;
 }
@@ -319,9 +319,9 @@ export const M = {
   glow: plain({ color: 0xffe6b8, emissive: 0xff9a3c, emissiveIntensity: 0.6, roughness: 0.72 }, { glow: true, colour: '{ float r = fract(vAt.x * 10.0); diffuseColor.rgb *= 0.86 + 0.22 * smoothstep(0.0, 0.2, r) * smoothstep(1.0, 0.8, r); }' }),
   oiledPaper: plain({ color: 0xcab892, emissive: 0xff9c44, emissiveIntensity: 0.05, roughness: 0.84 }),
   paper: plain({ color: 0xefe9da, roughness: 0.92, ...both }),
-  dragonPlaque: plain({ map: makeCivicPlaque(['龙', '门'], { w: 640, h: 260, fs: 132, seed: 601 }), roughness: 0.72 }),
-  mingyuanPlaque: plain({ map: makeCivicPlaque(['明', '远', '楼'], { w: 768, h: 280, fs: 126, seed: 602 }), roughness: 0.72 }),
-  hallPlaque: plain({ map: makeCivicPlaque(['至', '公', '堂'], { w: 840, h: 280, fs: 128, seed: 603 }), roughness: 0.72 }),
+  dragonPlaque: plain({ map: makeCivicPlaque(['門', '龍'], { w: 640, h: 260, fs: 132, seed: 601 }), roughness: 0.72 }),
+  mingyuanPlaque: plain({ map: makeCivicPlaque(['樓', '遠', '明'], { w: 768, h: 280, fs: 126, seed: 602 }), roughness: 0.72 }),
+  hallPlaque: plain({ map: makeCivicPlaque(['堂', '公', '至'], { w: 840, h: 280, fs: 128, seed: 603 }), roughness: 0.72 }),
   cypress: foliageMat(cypressTex, { rough: 0.92, wind: 0.020, cut: 0.34, sss: 0.32 }),
   foliage: foliageMat(cypressTex, { rough: 0.92, wind: 0.020, cut: 0.34, sss: 0.32 }),
   bamboo: foliageMat(bambooTex, { rough: 0.88, wind: 0.030, cut: 0.34, sss: 0.36 }),

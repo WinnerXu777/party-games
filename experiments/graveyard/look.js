@@ -293,9 +293,9 @@ const gatePlaqueTex = (() => {
   ctx.strokeRect(18, 18, W - 36, H - 36);
   ctx.strokeStyle = 'rgba(210,206,194,0.42)'; ctx.lineWidth = 2;
   ctx.strokeRect(24, 24, W - 48, H - 48);
-  ctx.font = '700 132px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.font = '700 132px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ['义', '冢'].forEach((ch, i) => {
+  ['冢', '義'].forEach((ch, i) => {
     const x = W * (i === 0 ? 0.34 : 0.66), y = H * 0.53;
     ctx.fillStyle = 'rgba(20,19,16,0.92)'; ctx.fillText(ch, x, y);
     ctx.fillStyle = 'rgba(220,215,204,0.38)'; ctx.fillText(ch, x + 2, y + 2);
@@ -327,7 +327,7 @@ function makeTombstoneTex(cols, { w = 512, h = 1024, seed = 809, cracked = true 
   ctx.strokeRect(20, 20, w - 40, h - 40);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   cols.forEach(([text, xFrac, fs, alpha]) => {
-    ctx.font = `600 ${fs}px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
+    ctx.font = `600 ${fs}px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
     const chars = [...text];
     chars.forEach((ch, i) => {
       const y = h * (0.14 + (i + 0.5) * 0.72 / Math.max(1, chars.length));
@@ -356,9 +356,9 @@ function makeTombstoneTex(cols, { w = 512, h = 1024, seed = 809, cracked = true 
 }
 
 const richTombFaceTex = makeTombstoneTex([
-  ['光绪二十四年立', 0.80, 28, 0.62],
-  ['清故显考沈公讳仁德府君之墓', 0.50, 48, 0.82],
-  ['孝男承业敬立', 0.20, 28, 0.62]
+  ['光緒二十四年立', 0.80, 28, 0.62],
+  ['清故顯考沈公諱仁德府君之墓', 0.50, 48, 0.82],
+  ['孝男承業敬立', 0.20, 28, 0.62]
 ], { w: 512, h: 1024, seed: 809, cracked: true });
 
 const poorTombFaceTex = makeTombstoneTex([

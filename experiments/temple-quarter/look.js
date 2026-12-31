@@ -431,7 +431,7 @@ function makeCalligraphyMat(text, { w = 1024, h = 384, vertical = false, border 
 
   // Carved gilded traditional calligraphy with subtle bevel emboss & aged gold leaf variation
   const chars = [...text];
-  const fontFam = '"Kaiti SC","STKaiti","Songti SC","Noto Serif CJK SC","AR PL UKai CN","SimSun",Georgia,serif';
+  const fontFam = '"Kaiti SC","STKaiti","Town Kai","Songti SC","Noto Serif CJK SC","AR PL UKai CN","SimSun",Georgia,serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (vertical) {
@@ -554,16 +554,16 @@ const steleFaceTex = (() => {
 
   // Engraved vertical classical stele calligraphy columns
   const cols = [
-    '重修城隍庙碑记',
-    '盖闻城隍之神司一邑之阴骘',
-    '护民生于未萌察善恶于无形',
-    '本邑古庙建自前明历岁既久',
-    '栋宇倾颓丹青剥落乡绅父老',
-    '咸思鼎新乃鸠工庀材重修大殿',
-    '并建钟鼓二楼放生石池以昭诚敬',
-    '工竣勒石用垂久远是为记'
+    '重修城隍廟碑記',
+    '蓋聞城隍之神司一邑之陰騭',
+    '護民生於未萌察善惡於無形',
+    '本邑古廟建自前明歷歲既久',
+    '棟宇傾頹丹青剝落鄉紳父老',
+    '咸思鼎新乃鳩工庀材重修大殿',
+    '並建鐘鼓二樓放生石池以昭誠敬',
+    '工竣勒石用垂久遠是為記'
   ];
-  ctx.font = '500 26px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.font = '500 26px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   cols.forEach((line, ci) => {
@@ -683,10 +683,10 @@ export const M = {
   bambooCulm: plain({ color: 0xffffff, roughness: 0.42 }),
   lotus: plain({ map: lotusTex, roughness: 0.62, envMapIntensity: 0.35, ...both }),
   lotusFlower: plain({ map: lotusFlowerTex, roughness: 0.56, envMapIntensity: 0.25, ...both }, { wind: 0.012 }),
-  plaqueHall: makeCalligraphyMat('城隍大殿', { w: 1024, h: 384 }),
-  plaqueGate: makeCalligraphyMat('城隍庙', { w: 768, h: 320 }),
-  coupletR: makeCalligraphyMat('做个好人心正身安魂梦稳', { w: 256, h: 1024, vertical: true }),
-  coupletL: makeCalligraphyMat('行些善事天知地鉴鬼神钦', { w: 256, h: 1024, vertical: true }),
+  plaqueHall: makeCalligraphyMat('殿大隍城', { w: 1024, h: 384 }),
+  plaqueGate: makeCalligraphyMat('廟隍城', { w: 768, h: 320 }),
+  coupletR: makeCalligraphyMat('做個好人心正身安魂夢穩', { w: 256, h: 1024, vertical: true }),
+  coupletL: makeCalligraphyMat('行些善事天知地鑒鬼神欽', { w: 256, h: 1024, vertical: true }),
   caihua: plain({ map: caihuaTex, roughness: 0.78, metalness: 0.06 }),
   steleFace: plain({ map: steleFaceTex, roughness: 0.90, metalness: 0 }),
   ao: aoMat,

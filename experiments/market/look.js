@@ -189,9 +189,9 @@ const teaPlaqueTex = (() => {
     ctx.fillRect(0, r() * h, w, 1 + r() * 2.5);
   }
   ctx.strokeStyle = '#9c927d'; ctx.lineWidth = 7; ctx.strokeRect(14, 14, w - 28, h - 28);
-  ctx.font = '700 132px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
+  ctx.font = '700 132px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ['茶', '楼'].forEach((ch, i) => {
+  ['樓', '茶'].forEach((ch, i) => {
     const x = w * (i === 0 ? 0.34 : 0.66), y = h * 0.53;
     ctx.fillStyle = 'rgba(4,4,4,0.88)'; ctx.fillText(ch, x + 3, y + 3);
     ctx.fillStyle = '#e0d6be'; ctx.fillText(ch, x, y);

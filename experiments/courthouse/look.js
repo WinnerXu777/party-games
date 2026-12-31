@@ -199,7 +199,7 @@ function makeCivicPlaque(chars, { w = 640, h = 256, fs = 126, seed = 601 } = {})
     ctx.fillRect(0, r() * h, w, 1 + r() * 2.5);
   }
   ctx.strokeStyle = '#9e9682'; ctx.lineWidth = 7; ctx.strokeRect(14, 14, w - 28, h - 28);
-  ctx.font = `700 ${fs}px "Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
+  ctx.font = `700 ${fs}px "Town Kai","Songti SC","Noto Serif CJK SC","SimSun",Georgia,serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   chars.forEach((ch, i) => {
     const pad = chars.length === 2 ? 0.34 : chars.length === 4 ? 0.17 : 0.24;
@@ -370,9 +370,9 @@ export const M = {
   drumRed: scan('timber', { bump: 0.65, rough: 0.78 }),
   drumHead: plain({ map: drumHeadTex, alphaTest: 0.4, roughness: 0.88, ...both }),
   sunWaveScreen: plain({ map: sunWaveScreenTex, roughness: 0.90 }),
-  gatePlaque: plain({ map: makeCivicPlaque(['县', '衙'], { w: 640, h: 256, fs: 132, seed: 601 }), roughness: 0.74 }),
-  courtPlaque: plain({ map: makeCivicPlaque(['明', '镜', '高', '悬'], { w: 896, h: 256, fs: 118, seed: 602 }), roughness: 0.74 }),
-  jailPlaque: plain({ map: makeCivicPlaque(['监', '牢'], { w: 512, h: 224, fs: 116, seed: 603 }), roughness: 0.76 }),
+  gatePlaque: plain({ map: makeCivicPlaque(['衙', '縣'], { w: 640, h: 256, fs: 132, seed: 601 }), roughness: 0.74 }),
+  courtPlaque: plain({ map: makeCivicPlaque(['懸', '高', '鏡', '明'], { w: 896, h: 256, fs: 118, seed: 602 }), roughness: 0.74 }),
+  jailPlaque: plain({ map: makeCivicPlaque(['牢', '監'], { w: 512, h: 224, fs: 116, seed: 603 }), roughness: 0.76 }),
   straw: plain({ color: 0xcbb474, roughness: 0.96 }),
   rice: plain({ color: 0xf4f1e8, roughness: 0.88 }),
   pot: plain({ color: 0xffffff, roughness: 0.42 }, { colour: 'diffuseColor.rgb *= vTint.rgb * 0.95;' }),
