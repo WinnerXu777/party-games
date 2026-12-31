@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Your own town</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="page.css"></head>
+<body>
+<main id="home">
+  <header><h1>Your own town</h1><p>A Song town that belongs to you. Its people work, trade and remember. Invite friends, leave, and come back to the same town.</p></header>
+  <section id="mine" hidden><h2>Your worlds</h2><ul id="worlds"></ul></section>
+  <section class="cols">
+    <form id="make"><h2>Make a world</h2><label>Your name<input name="who" maxlength="16" autocomplete="nickname" required></label><label>Name of the world<input name="name" maxlength="28" placeholder="Little Bianliang"></label><button class="main">Make my world</button></form>
+    <form id="join"><h2>Join a friend</h2><label>Your name<input name="who" maxlength="16" autocomplete="nickname" required></label><label>Invite code<input name="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" required></label><button class="main">Join this world</button></form>
+    <form id="back"><h2>Another device</h2><p>Your recovery code opens your world here as yours.</p><label>Recovery code<input name="recovery" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><button>Open my world</button></form>
+  </section>
+</main>
+<main id="town" hidden>
+  <div id="bar"><button id="leave">Leave</button><strong id="wname"></strong><span id="clock"></span><span id="here"></span><button id="set" aria-expanded="false">World and friends</button></div>
+  <div id="view"><canvas id="map" tabindex="0" aria-label="Map of the town. Arrow keys move it, plus and minus zoom."></canvas><div id="zoom"><button id="in" aria-label="Closer">+</button><button id="out" aria-label="Further">−</button></div><div id="wait" hidden role="status"><p id="waittext"></p><progress id="waitbar" max="1" value="0"></progress><button id="skip">Go in now, skip these days</button></div></div>
+  <aside id="side"><section id="settings" hidden></section><section id="find"><label>Find somebody<input id="who" list="names" autocomplete="off" placeholder="Name or trade"></label><datalist id="names"></datalist></section><section id="card" aria-live="polite"></section><section id="news"></section></aside>
+</main>
+<dialog id="ask"><h2 id="askhead"></h2><p id="asktext"></p><output id="askcode"></output><div class="buttons" id="askbuttons"></div></dialog>
+<p id="toast" role="alert" hidden></p>
+<script type="module" src="page.js"></script>
+</body></html>

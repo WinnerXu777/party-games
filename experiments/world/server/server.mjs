@@ -2,7 +2,7 @@
 // Keys and recovery codes come in headers and bodies, never in an address, because addresses end up in logs.
 import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { fileURLToPath } from 'node:url'; import { makeNet } from '../../daily-life/nav.js'; import { standing } from '../../daily-life/cities/ground.js'; import { plain } from '../../daily-life/cities/plain.js'; import { LivingTown } from '../living.js'; import { FileStore } from './store.js'; import { Worlds, Refused } from './worlds.js'; import { ground, frame, person, place, news } from './view.js';
 const PAGE = new URL('./page/', import.meta.url), FILES = { '/': ['index.html', 'text/html'], '/page.js': ['page.js', 'text/javascript'], '/page.css': ['page.css', 'text/css'] };
-const HEAD = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" };
+const HEAD = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:" };
 /** at most `max` tries in `ms` for each caller */
 class Gate { constructor(max, ms) { this.max = max; this.ms = ms; this.m = new Map(); } over(who, n = 1) { const t = Date.now(); let e = this.m.get(who); if (!e || t > e.end) { if (this.m.size > 5000) for (const [k, v] of this.m) if (t > v.end) this.m.delete(k); this.m.set(who, e = { n: 0, end: t + this.ms }); } e.n += n; return e.n > this.max; } }
 export async function serve({ port = 0, dir, people = 460, rules = {}, proxy = false, now = Date.now, makes = 10 } = {}) {
@@ -29,7 +29,7 @@ export async function serve({ port = 0, dir, people = 460, rules = {}, proxy = f
     if (m !== 'GET' && !/^application\/json/.test(req.headers['content-type'] || '')) throw new Refused(415, 'type', 'That could not be read.');
     if (m === 'POST') {
       const o = await body(req); if (p === '/api/worlds') { if (making.over(ip)) throw new Refused(429, 'slow', 'That is a lot of worlds. Wait an hour before you make another.'); return send(res, 201, await W.create(o.player, o.name)); }
-      if (p === '/api/join') return send(res, 200, await guess(ip, () => W.join(o.code, o.player, key(req)))); if (p === '/api/recover') return send(res, 200, await guess(ip, () => W.recover(o.recovery)));
+      if (p === '/api/join') return send(res, 200, await guess(ip, () => W.join(o.code, o.player, [key(req), ...(Array.isArray(o.keys) ? o.keys.slice(0, 40) : [])].filter(k => k && typeof k === 'string')))); if (p === '/api/recover') return send(res, 200, await guess(ip, () => W.recover(o.recovery)));
       if (p === '/api/mine') return send(res, 200, (Array.isArray(o.worlds) ? o.worlds : []).slice(0, 40).map(w => { try { return W.view(String(w.id), W.who(String(w.id), String(w.key))); } catch (e) { if (!(e instanceof Refused)) throw e; return { id: String(w.id), gone: e.why, say: e.message }; } }));
       const q = /^\/api\/worlds\/([a-z0-9]{12})\/(settings|quit|delete)$/.exec(p); if (q) return send(res, 200, await (q[2] === 'settings' ? W.settings(q[1], key(req), o) : q[2] === 'quit' ? W.quit(q[1], key(req)) : W.remove(q[1], key(req))));
     }

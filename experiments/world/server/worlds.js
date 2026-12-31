@@ -1,6 +1,6 @@
 // The rules of owned worlds, without any web in them. A world has an owner, up to eight members, one invite code, and runs only while somebody is in it.
 import { createHash, randomBytes, randomInt } from 'node:crypto'; import { pack, unpack } from '../save.js';
-export const RULES = { members: 8, devices: 6, awake: 4, worlds: 200, grace: 120e3, dayAway: 864e5, missed: 3, save: 180e3, linger: 5000, step: 0.2, slice: 50 };
+export const RULES = { members: 8, devices: 6, awake: 4, worlds: 200, grace: 120e3, dayAway: 864e5, missed: 3, dawn: 210, save: 180e3, linger: 5000, step: 0.2, slice: 50 };
 export class Refused extends Error { constructor(status, why, say) { super(say); this.status = status; this.why = why; } }
 const no = (status, why, say) => { throw new Refused(status, why, say); }, hash = s => createHash('sha256').update(String(s)).digest('hex'), LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', word = n => Array.from({ length: n }, () => LETTERS[randomInt(LETTERS.length)]).join(''), tidy = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const text = (s, n, or) => String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Z}]+/gu, ' ').trim().slice(0, n).trim() || or;
@@ -17,23 +17,26 @@ export class Worlds {
   member(p, owner) { const k = key(), rec = word(20); return { m: { id: word(8), name: text(p?.name, 16, 'Player'), animal: text(p?.animal, 12, ''), color: /^#[0-9a-f]{6}$/i.test(p?.color) ? p.color : '#888888', owner, keys: [hash(k)], recovery: hash(rec), since: this.now() }, key: k, recovery: four(rec) }; }
   newCode() { let c; do c = word(8); while ([...this.all.values()].some(w => w.code === c)); return c; }
   /** what a member may know. Hashes never leave the server */
-  view(id, m) { const w = this.get(id), l = this.live.get(id), here = l ? l.here : new Map(); return { id: w.id, name: w.name, era: w.era, you: m.id, owner: m.owner, away: w.away, code: m.owner || w.share ? four(w.code) : null, members: w.members.map(q => ({ id: q.id, name: q.name, animal: q.animal, color: q.color, owner: q.owner, here: !!here.get(q.id) })), may: this.may(w, m), awake: !!l, day: w.day ?? null, seen: w.seen }; }
+  view(id, m) { const w = this.get(id), l = this.live.get(id), here = l ? l.here : new Map(); return { id: w.id, name: w.name, era: w.era, you: m.id, owner: m.owner, away: w.away, code: m.owner || w.share ? four(w.code) : null, members: w.members.map(q => ({ id: q.id, name: q.name, animal: q.animal, color: q.color, owner: q.owner, here: !!here.get(q.id) })), may: this.may(w, m), awake: !!l, day: w.day ?? null, first: w.first, seen: w.seen }; }
   present(w) { const l = this.live.get(w.id), o = w.members.find(m => m.owner); return !!l && (!!l.here.get(o.id) || this.now() - l.ownerSeen < this.R.grace); }
   may(w, m) { return m.owner || w.away || this.present(w); }
 
   // ---- making, joining, coming back
   async create(p, name) {
-    if (this.all.size >= this.R.worlds) no(503, 'full', 'There is no room for another world on this server.'); const { m, key: k, recovery } = this.member(p, true), T = this.build('song'), w = { id: word(12).toLowerCase(), name: text(name, 28, `${m.name}'s town`), era: 'song', code: this.newCode(), away: false, created: this.now(), seen: this.now(), day: 1, first: T.day, members: [m] };
-    this.all.set(w.id, w); try { await this.store.put(w.id, w, pack(T)); } catch (e) { this.all.delete(w.id); throw e; } return { id: w.id, key: k, recovery, world: this.view(w.id, m) };
+    if (this.all.size >= this.R.worlds) no(503, 'full', 'There is no room for another world on this server.'); const { m, key: k, recovery } = this.member(p, true), T = this.build('song'), first = T.day, w = { id: word(12).toLowerCase(), name: text(name, 28, `${m.name}'s town`), era: 'song', code: this.newCode(), away: false, created: this.now(), seen: this.now(), day: 1, first, members: [m] };
+    this.all.set(w.id, w); try { await this.early(T, T.t + this.R.dawn); await this.store.put(w.id, w, pack(T)); } catch (e) { this.all.delete(w.id); throw e; } return { id: w.id, key: k, recovery, world: this.view(w.id, m) };
   }
-  async join(code, p, k = null) {
-    const c = tidy(code), w = c.length === 8 && [...this.all.values()].find(w => w.code === c); if (!w) no(404, 'code', 'No world has this code. Ask for the newest one.'); const old = k && w.members.find(m => m.keys.includes(hash(k))); if (old) return { id: w.id, key: k, world: this.view(w.id, old) };
+  /** a new town begins when its people are up, not at four in the morning */
+  async early(T, end) { while (T.t < end) { const stop = performance.now() + 40; while (T.t < end && performance.now() < stop) T.step(1.5); await new Promise(r => setTimeout(r, 5)); } }
+  /** `keys`: what this device already has, so that nobody joins the same world twice */
+  async join(code, p, keys = []) {
+    const c = tidy(code), w = c.length === 8 && [...this.all.values()].find(w => w.code === c); if (!w) no(404, 'code', 'No world has this code. Ask for the newest one.'); for (const k of keys) { const old = w.members.find(m => m.keys.includes(hash(k))); if (old) return { id: w.id, key: k, world: this.view(w.id, old) }; }
     if (w.members.length >= this.R.members) no(409, 'full', `This world already has ${this.R.members} people.`); const { m, key: nk, recovery } = this.member(p, false); w.members.push(m); await this.keep(w); this.tell(w); return { id: w.id, key: nk, recovery, world: this.view(w.id, m) };
   }
   /** the same person on another device */
   async recover(code) { const h = hash(tidy(code)); for (const w of this.all.values()) { const m = w.members.find(m => m.recovery === h); if (!m) continue; const k = key(); m.keys.push(hash(k)); if (m.keys.length > this.R.devices) m.keys.shift(); await this.keep(w); return { id: w.id, key: k, world: this.view(w.id, m) }; } return no(404, 'recovery', 'This recovery code does not open any world.'); }
   async settings(id, k, o) {
-    const m = o.recovery && !('away' in o) ? this.who(id, k) : this.owner(id, k), w = this.get(id), out = {}; if ('away' in o) w.away = o.away === true; if (o.name !== undefined) w.name = text(o.name, 28, w.name); if (o.code) w.code = this.newCode(); if (o.recovery) { const r = word(20); m.recovery = hash(r); m.keys = [hash(k)]; out.recovery = four(r); }
+    const m = o.recovery && !('away' in o) ? this.who(id, k) : this.owner(id, k), w = this.get(id), out = {}; if ('away' in o) w.away = o.away === true; if (o.name !== undefined) w.name = text(o.name, 28, w.name); if (o.code) w.code = this.newCode(); const l = this.live.get(id); if (o.skip && l?.goal) { l.goal = 0; for (const p of l.pages) p.send('ready', {}); } if (o.recovery) { const r = word(20); m.recovery = hash(r); m.keys = [hash(k)]; out.recovery = four(r); }
     if (o.remove) { const q = w.members.find(q => q.id === o.remove); if (!q) no(404, 'member', 'This person is not in the world.'); if (q.owner) no(409, 'owner', 'The owner cannot be removed.'); w.members = w.members.filter(x => x !== q); w.code = this.newCode(); this.out(w, x => x.m.id === q.id, 'removed', 'The owner has removed you from this world.'); }
     await this.keep(w); this.tell(w); return { ...out, world: this.view(id, m) };
   }
@@ -44,6 +47,7 @@ export class Worlds {
   // ---- being there. send(event, data) reaches one open page
   async enter(id, k, send) {
     const m = this.who(id, k), w = this.get(id); if (!this.may(w, m)) no(423, 'away', 'The owner is not here, and has not allowed friends in alone.'); const l = this.live.get(id) || await (this.opening.get(id) || this.open(w)); if (!w.members.includes(m)) no(403, 'removed', 'You are not in this world any more.');
+    const old = [...l.pages].filter(p => p.m === m); if (old.length >= this.R.devices) old[0].send('out', { why: 'elsewhere', say: 'You have this world open in too many places.' });
     const page = { m, send, closed: false }; l.pages.add(page); l.here.set(m.id, (l.here.get(m.id) || 0) + 1); if (m.owner) l.ownerSeen = this.now(); this.tell(w);
     return { page, live: l, leave: () => { if (page.closed) return; page.closed = true; l.pages.delete(page); const n = l.here.get(m.id) - 1; if (n > 0) l.here.set(m.id, n); else l.here.delete(m.id); if (m.owner) l.ownerSeen = this.now(); this.tell(w); } };
   }
