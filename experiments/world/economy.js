@@ -62,7 +62,7 @@ export class Economy {
   plenty(h) { return clamp(this.book.cash(h.id) / h.who.length / RULES.comfort, 0.25, 3); }
   wants(h) {
     const n = h.who.length, B = this.book, out = [], per = n * RULES.meals, days = (B.has(h.id, 'rice')) / per, L = this.plenty(h), purse = B.cash(h.id); if (days < 2) out.push(['rice', ceil(per * RULES.larder - days * per), !this.food(h) ? 2.4 : days < 0.4 ? 1.7 : days < 1 ? 1.3 : 0.9]);
-    if (B.has(h.id, 'vegetable') < per * 0.7) out.push(['vegetable', ceil(per * 2), 0.9]); if (B.has(h.id, 'charcoal') < per) out.push(['charcoal', ceil(per * 4), 0.85]); if (L > 0.6) for (const g of ['fish', 'meat']) if (B.has(h.id, g) < n * 0.5) out.push([g, ceil(n * min(2, L)), 0.8]);
+    if (B.has(h.id, 'vegetable') < per * 0.7) out.push(['vegetable', ceil(per * 2), 0.9]); if (B.has(h.id, 'charcoal') < per) out.push(['charcoal', ceil(per * 4), 0.85]); if (L > 0.35) for (const g of ['fish', 'meat']) if (B.has(h.id, g) < n * 0.5) out.push([g, ceil(n * min(2, L)), 0.8]);
     const spare = purse - n * 18 * 2; for (const g in WEAR) if (!B.has(h.id, g) && spare > this.price(g) * 1.2) out.push([g, 1, 0.85]); return out.sort((a, b) => b[2] - a[2]);
   }
   /** places worth going to now: [business, how much it matters] */
