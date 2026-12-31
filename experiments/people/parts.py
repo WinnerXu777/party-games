@@ -138,11 +138,36 @@ def sash(b, h=.085, high=.05, long=.25, x=.0, what=C, w=.026, out=.010, knot=Tru
     z = b.J["L Thigh"][2] + h; r = b.ring(z, high, out, what); r.soft[:] = 1; r.tie = 1; return [r] + (ties(b, z, long, x, what, w) if knot else [])
 
 
+def facing(b, t, gap, width, what=C, level=3, lift=.012):
+    """the straight band of an open coat: from the back of the neck over the breast to the hem, on both sides"""
+    from body import P
+    N = b.J["Neck"]; NR = b.neck(); T = tree_of(t); body = ~t.isarm; out = []; r0 = NR((np.pi / 2, 0.)).item() + .022
+    def fr(x, z): h = T.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)), .75)[0]; return h[1] if h is not None else np.nan
+    for s in (-1, 1):
+        xc = gap + width / 2; low = t.x[body & (abs(t.x[:, 0] * s - xc) < .035) & (t.x[:, 1] < N[1] - .02), 2].min(); rows = []
+        for a in np.linspace(np.pi, np.pi / 2, 12)[:-1]: z = float(P.foot(a)); r1, r2 = NR((a, z)).item() + .026, NR((a, z + width * .7)).item() + .012; rows.append([[s * (r1 + (r2 - r1) * k) * np.sin(a), N[1] - (r1 + (r2 - r1) * k) * np.cos(a), N[2] + z + .002 + width * .7 * k] for k in np.linspace(0, 1, 5)])
+        stand = np.array(rows[-1]); Z = np.linspace(N[2] - .015, low + .001, 46)
+        for i, z in enumerate(Z):
+            h = smooth((N[2] - z) / .13); x = s * (r0 + (xc - r0) * h); q = np.array([[x - s * w, 0, z] for w in np.linspace(-width / 2, width / 2, 5)]); y = np.array([fr(X, min(z_, N[2] - .05)) for X, _, z_ in q]); q[:, 1] = np.where(np.isnan(y), np.nanmean(y) if not np.isnan(y).all() else rows[-1][2][1], y) - lift
+            if h < 1: st = stand + [0, -.05 * (N[2] - z) / .13, z - stand[0, 2]] * np.array([1, 1, .6]); q = st * (1 - h) + q * h
+            rows.append(q)
+        G = np.array(rows); on = lambda G, k: gaussian_filter1d(np.concatenate([G[6:0:-1] * [-1, 1, 1], G]), k, axis=0, mode='nearest')[6:]; G = on(G, 1.3)
+        for turn in range(3):
+            for i in range(len(G)):
+                for j in range(5):
+                    p_, m_, *_ = T.find_nearest(Vector(G[i, j]), .06)
+                    if p_ is None: continue
+                    m_ = np.array(m_); m_ = m_ if m_ @ (np.array(p_) - [0, N[1] + .02, min(N[2] - .08, p_[2])]) > 0 else -m_; G[i, j] += m_ * max(0, lift - (G[i, j] - np.array(p_)) @ m_)
+            if turn < 2: G = on(G, .8)
+        G[-1, :, 2] = low; G[0, :, 0] = -s * .004; G = np.concatenate([G[:, :1] + [0, .010, 0], G, G[:, -1:] + [0, .010, 0]], 1); p = sheet(G, False, what); m = np.cross(p.x[p.tri[:, 1]] - p.x[p.tri[:, 0]], p.x[p.tri[:, 2]] - p.x[p.tri[:, 0]]); c = p.x[p.tri].mean(1) - [0, N[1] + .02, N[2] - .1]; p.tri = p.tri if (m[:, :2] * c[:, :2]).sum() > 0 else p.tri[:, ::-1]; p.w = b.cling(p.x, tri=p.tri, rounds=3); p.soft[:] = 1; p.level[:] = level; out.append(p)
+    return out
+
+
 def overcoat(b, long=-.5, gap=.045, edge=.030, wide=0, cuff=.11, sleeve=.125, arm=1., slit=.35, chest=None, hem=None, what=A, trim=C, neck_gap=.02, level=2):
     """a coat open in front, hung over everything that is worn already; its two front edges have a band"""
     F = b.sex == "F"; N = b.J["Neck"]; t = b.top(long, chest=chest or (.265 if F else .30), hem=hem or (.36 if F else .39), cuff=cuff, sleeve=sleeve, slit=slit, neck="round", band=.018, wide=wide, arm=arm, what=what); t.tri = t.tri[~(t.uv[t.tri][:, :, 0] > 3.2).all(1)]; x, y, z = t.x.T; front = y < N[1] - .02; f = np.where(front, abs(x) - gap - neck_gap * smooth((z - N[2] + .16) / .12), 9.)
     f = np.minimum(f, .25); body = carve(t, f - edge if edge else f, .003, None, level=level); body.what[:] = what; out = [body]
-    if edge: near_ = np.minimum(f, edge + .002 - f); out.append(carve(t, np.where(front, near_, -1.), .0065, trim, level=level))
+    if edge: out += facing(b, t, gap, edge + .004, trim, level + 1)
     for p in out: p.hides = False
     b.worn = t; return out
 

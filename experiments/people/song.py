@@ -52,7 +52,7 @@ def worker_n(b, head=tied_cloth, long=-.22, arm=.60, legs=.20, apron=None, wraps
 def porter(b): return worker_n(b, labour_knot, -.20, .55, .24, None, True)
 def farmer(b): return worker_n(b, bamboo_hat, -.22, .58, .38)
 def cook(b): return worker_n(b, tied_cloth, -.26, .70, .13, B)
-def boatman(b): return worker_n(b, tied_cloth, -.18, .25, .36)
+def boatman(b): return worker_n(b, tied_cloth, -.18, .54, .36)
 
 
 def guard(b):
@@ -77,7 +77,7 @@ def cloth_bun(b): return hood(b, C, .009, .004, (.34, .22, .28), .002) + [lump(b
 
 def with_coat(b, hair=crowned_bun, coat=-.58, wide=.05, cuff=.11, hem=.0, edge=.034, slit=.42):
     """bodice and long skirt, over them the open coat with straight edges"""
-    hp = b.J["L Thigh"][2]; ps = suit(b, -.02, "vee", vee=.155, collar=.024, skirt=(.19, .52, hem), tuck=hp + .08, cuff=.075, slit=.05, waist=.19, collar_what=B); ps += sash(b, .185, .030, .60, 0, B, .016); return ps + overcoat(b, coat, .060, edge, wide, cuff, slit=slit, neck_gap=.0) + shoes(b, C, lip=.0) + skin(b, .06, .21) + [cap_of_hair(b, .012, .012)] + hair(b)
+    hp = b.J["L Thigh"][2]; ps = suit(b, -.02, "vee", vee=.155, collar=.024, skirt=(.19, .52, hem), tuck=hp + .08, cuff=.075, slit=.05, waist=.19, collar_what=B); ps += sash(b, .185, .030, 0, 0, B, knot=False); return ps + overcoat(b, coat, .060, edge, wide, cuff, slit=slit, neck_gap=.0) + shoes(b, C, lip=.0) + skin(b, .06, .21) + [cap_of_hair(b, .012, .012)] + hair(b)
 
 
 def lady(b): return with_coat(b, crowned_bun, -.74, .14, .13, -.01, .038)

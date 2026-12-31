@@ -31,8 +31,8 @@ def round_robe(b, long=-.86, wide=.24, cuff=.16, waist=.06, tight=.05, legs=.10,
 
 def hoop(b, z, out=.028):
     """a stiff belt that stands away from the body, set with plaques"""
-    r = b.ring(z, .034, out, BLACK, dip=-.030); R = r.R + .006; q = []
-    for k in (-4, -3, -1.4, 0, 1.4, 3, 4): a = k * .24; i = int(round(a / (2 * np.pi) * len(R))) % len(R); q.append(ball([np.sin(a) * R[i], r.cy - np.cos(a) * R[i], z - .030 * np.cos(a)], (.018 if abs(k) in (0, 3) else .010, .006, .015), JADE, 5, 9))
+    r = b.ring(z, .034, out, BLACK, dip=-.012); R = r.R + .006; q = []
+    for k in (-4, -3, -1.4, 0, 1.4, 3, 4): a = k * .24; i = int(round(a / (2 * np.pi) * len(R))) % len(R); q.append(ball([np.sin(a) * R[i], r.cy - np.cos(a) * R[i], z - .012 * np.cos(a)], (.018 if abs(k) in (0, 3) else .010, .006, .015), JADE, 5, 9))
     for p in q: p.w = np.repeat(b.cling(p.x.mean(0)[None]), len(p.x), 0); p.soft[:] = 1; p.level[:] = 3
     return [r] + q
 

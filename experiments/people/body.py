@@ -147,13 +147,17 @@ class Body:
             return (r * np.sin(b) * np.sign(a), N[1] - r * np.cos(b), N[2] + z + band * k)
         nk, nz, hemz = .082, N[2] + .010, T[2] + long; top_ = s0 + nn * .052; end = s0 + ax * far; pit = np.array([chest, (s0 + ax * .17 - nn * sleeve)[1] - .035]); low = 2 * cuff - .055 + wide
         right = [(nk, nz), tuple(top_ + [-.02, .008]), tuple(end + nn * .055), tuple(end - nn * low), tuple(pit + ax * .05 + nn * .012), tuple(pit), (hem, hemz + max(slit, .012)), (hem + .012, hemz)]
-        if wide: right[3:4] = [tuple(end - nn * low), tuple(end - ax * min(.30, far * .55) - nn * (low * .92))]
+        drop = np.array([0., -1.]) if wide > .15 else -nn; e2 = end + drop * low; back = min(.30, far * .55); side_ = lambda z: chest + (hem - chest) * np.clip((pit[1] - z) / (pit[1] - hemz), 0, 1)
+        while back > .08 and (lambda q: q[0] < side_(q[1]) + .075 and q[1] < pit[1])(end - ax * back + drop * low * .92): back -= .01      # the bag of the sleeve must not run into the skirt of the robe
+        while low > .15 and (lambda q: q[0] < side_(q[1]) + .055 and q[1] < pit[1])(end - ax * back + drop * low * .92): low -= .01
+        e2, e3 = end + drop * low, end - ax * back + drop * low * .92
+        if wide: right[3:4] = [tuple(e2), tuple(e3)]
         left = [(-x, z) for x, z in right][::-1]; dip = .085 + (vee - .06 if neck == "vee" else off * .7); arc = [(-nk * np.cos(a), nz - dip * (np.sin(a) if neck == "round" else (1 - abs(np.cos(a))) ** .9)) for a in np.linspace(0, np.pi, 9)][1:-1]; O = right + left + arc; m = len(right); openings = {2 if not wide else 2, m - 2 if slit else -1, m - 1}; sew = {i for i in range(m - 1) if i not in openings}; sew |= {2 * m - 2 - i for i in sew}
         rnd = lambda d, r: np.sqrt(1 - (1 - np.clip(d / r, 0, 1)) ** 2)
         def place(p, sgn, d): x, z = abs(p[0]), p[1]; k = np.clip((x - .17) / .10, 0, 1); u = np.clip((np.array([x, z]) - s0) @ ax / L, 0, 1); ya = S[1] + (H[1] - S[1]) * u; y0 = ym * (1 - k) + ya * k; r = ((yb - yf) / 2 + .045) * (1 - k) + (.085 - .02 * u) * k; return (p[0], y0 + sgn * r * rnd(d, .12 * (1 - k) + .07 * k), z + .02 * (1 - k))
         o, d = P.garment("top", O, sew, place, (set(range(2 * m - 1, len(O))), collar, nk, nz)); pin = np.zeros(d["n"]); pin[d["held"]] = 1; fx, fz = d["x"], d["z"]; shrink = None
         if belt is not None: shrink = tight * np.exp(-((fz - T[2] - belt) / .035) ** 4) * (abs(fx) < chest + .10)
-        x = s.fitted(o, d, d["held"], .012, 900, pin, frames, bend, shrink=shrink); x = s.press(x, d); al = (abs(fx) - s0[0]) * ax[0] + (fz - s0[1]) * ax[1]; across = -((abs(fx) - s0[0]) * nn[0] + (fz - s0[1]) * nn[1]); ap, cp = (pit - s0) @ ax, -((pit - s0) @ nn); limit = np.interp(al, [ap, ap + .05, far - min(.30, far * .55) if wide else far, far], [cp, cp, low * (.92 if wide else 1), low]) + .012; isarm = (al > .12) & (across < limit) & ((abs(fx) > chest + .004) | (al > ap + .05)); w = s.follow(x)
+        x = s.fitted(o, d, d["held"], .012, 900, pin, frames, bend, shrink=shrink); x = s.press(x, d); al = (abs(fx) - s0[0]) * ax[0] + (fz - s0[1]) * ax[1]; across = -((abs(fx) - s0[0]) * nn[0] + (fz - s0[1]) * nn[1]); ap, cp = (pit - s0) @ ax, -((pit - s0) @ nn); on_ = lambda q: ((q - s0) @ ax, -((q - s0) @ nn)); (a3, c3), (a2, c2) = (on_(e3), on_(e2)) if wide else ((far - .01, low), (far, low)); limit = np.interp(al, [ap, max(ap + .02, min(ap + .05, a3 - .01)), max(a3, ap + .03), max(a2, a3 + .01, ap + .04)], [cp, cp, c3, c2]) + .012; isarm = (al > .12) & (across < limit) & ((abs(fx) > chest + .004) | (al > ap + .05)); w = s.follow(x)
         armw = np.zeros_like(w); el = np.linalg.norm((E - S)[[0, 2]]); fore = smooth((al - el + .05) / .10); lf = (fx * S[0] > 0)
         for sd, on in (("L", lf), ("R", ~lf)): armw[on, IX[sd + " UpperArm"]] = (1 - fore)[on]; armw[on, IX[sd + " Forearm"]] = fore[on]
         k = (smooth((al - .10) / .08) * isarm)[:, None]; w = w * (1 - k) + armw * k                                     # hands and hips do not pull at a sleeve
@@ -163,7 +167,8 @@ class Body:
         if wide:
             hangs = (wide > .15) * smooth((across - .06) / .17) * smooth((al - el + .06) / .1) * isarm
             for sd, on in (("L", lf), ("R", ~lf)): h = hangs * on; w *= (1 - h)[:, None]; w[:, IX[sd + " Sleeve"]] += h
-        trim = np.minimum(np.where(body, fz - hemz, 9), np.where(isarm, far - al, 9)); s.put_on(x, d["all"][d["tris"]], .004, "top"); a = d["all"]; pc = Piece(x[a], d["tris"], d["uv"], what, w[a], trim[a].clip(0), soft=1.0); pc.flat = d["flat"][:, [0, 2]]; pc.isarm = isarm[a]; pc.same = a; pc.hem = hemz; pc.al = al[a]; pc.fx = fx[a]; pc.fz = fz[a]; s.dressed.append(pc)
+        e1 = end + nn * .055; t_ = (e2 - e1) / np.linalg.norm(e2 - e1); edge_ = abs((abs(fx) - e1[0]) * t_[1] - (fz - e1[1]) * t_[0])
+        trim = np.minimum(np.where(body, fz - hemz, 9), np.where(isarm, edge_, 9)); s.put_on(x, d["all"][d["tris"]], .004, "top"); a = d["all"]; pc = Piece(x[a], d["tris"], d["uv"], what, w[a], trim[a].clip(0), soft=1.0); pc.flat = d["flat"][:, [0, 2]]; pc.isarm = isarm[a]; pc.same = a; pc.hem = hemz; pc.al = al[a]; pc.fx = fx[a]; pc.fz = fz[a]; s.dressed.append(pc)
         if neck == 'vee': pc.tri = pc.tri[~(d['uv'][pc.tri][:, :, 0] > 3.2).all(1)]          # the crossed collar is a strip of its own
         return pc
     def lower(s, waist, hem, width=None, leg=.13, step=.021, frames=50, what=B, bend=.4, tuck=0):
