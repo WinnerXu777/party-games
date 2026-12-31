@@ -1,5 +1,7 @@
 # Quarter 8 — Back Lanes (`陋巷`)
 
+> Every building here can be entered. What stands where is in `quarter.js`; the engine, houses, rooms, people and animals are in [`../town-1910`](../town-1910/README.md). Where the text below says that a building is only a front or that a door is shut, it describes the first version.
+
 Standalone procedural Three.js scene implementing canon shots `#51–#55` (`lanes_above`, `lanes_night`, `poor_house`, `poor_room`, `well_square`).
 
 ## Architectural & Atmosphere Highlights

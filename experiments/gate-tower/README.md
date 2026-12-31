@@ -1,5 +1,7 @@
 # Gate Tower (望江门城楼) — Three.js City Gate Quarter
 
+> Every building here can be entered. What stands where is in `quarter.js`; the engine, houses, rooms, people and animals are in [`../town-1910`](../town-1910/README.md). Where the text below says that a building is only a front or that a door is shut, it describes the first version.
+
 Monumental 1910 Jiangnan City Gate & Two-Storey Gate Tower built from canon spec `#10 city_gate` (`docs/manor-horror/antigravity-task-list-seven.md`).
 
 ## Features
