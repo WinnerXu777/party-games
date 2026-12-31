@@ -154,6 +154,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 31 December 2026, Winner's side, `claude/project-thread-u7g8k4` (2b91012, pull request 14): **the ten pages of the 1910 town with every building open, people and animals.** On the town test site, in place of Antigravity's versions. Speed on a real computer is not measured. Details: [town-threejs.md](town-threejs.md#cities-of-other-times).
 - 30 December 2026, Winner's side, `claude/project-thread-m2u7ct` (7f741b2, now ccd4467): **a walkable Tang city,** every building open, at computer quality, since 31 December with people, animals and street sounds. On the town test site, together with Antigravity's 13 pages. Speed on a real computer or phone is not measured. Details: [town-threejs.md](town-threejs.md#cities-of-other-times).
 - 28 December 2026, Winner's side, `claude/project-thread-t1htwq` (522db6d, now e9f02db): **Canal Street, pass 1 of the realism roadmap: better surfaces,** on computers only. Waiting for Winner's review. Speed on a real computer is not measured. Details: [town-threejs.md](town-threejs.md#canal-street-for-computers-d79e8ff-28-december).
 - 28 December 2026, Winner's side, `claude/project-thread-t1htwq` (d79e8ff): **a richer Canal Street for computers,** with light that bounces off the walls, sun rays, lamps that cast shadows and finer surfaces. The phone version stays. Details: [town-threejs.md](town-threejs.md#canal-street-for-computers-d79e8ff-28-december).

@@ -53,9 +53,17 @@ A computer gets a richer picture of the same street. A phone still gets the vers
 - **Drive:** [tang-dynasty](https://drive.google.com/drive/folders/1zRp9Iyg7s5t6ltoGeKMgjO0WRPeOemSX).
 - **Open:** speed on a real computer or phone is not measured. Winner has not judged the people yet.
 
+### The town of 1910, ten pages (2b91012, 31 December)
+
+- **What:** market, courthouse, back lanes, exam ground, harbour, old town, gate tower, graveyard, the way to the manor and the temple. The layout is Antigravity's. New: every building is open and furnished (an automatic walk reached all 1,648 rooms), people walk, talk and sell, and there are dogs, cats, poultry and sparrows.
+- **Code:** one folder a page and the shared `experiments/town-1910`, `claude/project-thread-u7g8k4`, pull request 14. Its README tells how to put other people in.
+- **Download:** about 60 MB on a computer for the first page, then about 1 MB a page. Most of it is the people, in `people-1910/`. They are based on Microsoft Rocketbox (MIT); the licence file must stay with them.
+- **Drive:** [town-1910](https://drive.google.com/drive/folders/1_ZKOB6zfN3YNNn8zrPyUWEic3GRTAXDe).
+- **Open:** the people cannot sit or work yet, so seats and desks are empty. Speed on a real computer is not measured. Winner has not judged it yet.
+
 ### Made by Antigravity
 
-Code on `ag-canel-example`, folders under `experiments/`. On the test site since 30 December: Chunqiu (about 500 BCE), Qin (about 215 BCE), Six Dynasties (about 450), and for the town of 1910 the temple, graveyard, gate tower, exam ground, harbour, courthouse, back lanes, market, old town and the way to the manor. Here it was only checked that each page starts without errors.
+Code on `ag-canel-example`, folders under `experiments/`. On the test site since 30 December: Chunqiu (about 500 BCE), Qin (about 215 BCE) and Six Dynasties (about 450). Its ten pages of 1910 were replaced on 31 December by the ones above. Here it was only checked that each page starts without errors.
 
 ## The test site
 
