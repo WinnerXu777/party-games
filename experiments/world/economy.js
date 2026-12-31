@@ -5,7 +5,7 @@ import { Book, OUTSIDE } from './book.js'; import { ask, wholesale, landed, ship
 import { GOODS, DISHES, WEAR } from './goods.js'; import { payOf } from './trades.js';
 const { min, max, ceil, floor, round, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v)), sum = l => l.reduce((a, b) => a + b, 0);
 export const RULES = {
-  meals: 3, larder: 3, stock: 3, usual: 2.2, porterage: 14, tax: 0.03, rent: 4, comfort: 400, land: 0.035, visitors: 14, remittance: 28, opening: 6, full: 240, giveUp: 2880, alms: true
+  meals: 3, larder: 3, stock: 3, usual: 2.2, porterage: 14, tax: 0.03, rent: 4, comfort: 400, land: 0.06, visitors: 6, remittance: 28, opening: 6, full: 240, giveUp: 2880, alms: true
 };
 export class Economy {
   constructor(town, saved) { this.T = town; this.s = saved ? { ...saved, book: new Book(saved.book) } : { book: new Book(), houses: {}, shops: {}, orders: [], n: 0, r: (town.r ^ 0x5bd1e995) >>> 0, factor: {}, demand: {}, homeOf: [], shopOf: [], minutes: [], part: [], load: {}, hungry: [], today: null, history: [], news: [] }; this.book = this.s.book; this.pays = town.people.map(p => payOf(p.job)); if (!saved) this.settle(); this.index(); }
@@ -80,7 +80,7 @@ export class Economy {
   // ---- work. mins: how long this piece of work took
   worked(p, act, mins) {
     const J = this.pays[p.id], b = this.shop(p), s = this.s, h = this.house(p); s.minutes[p.id] = (s.minutes[p.id] || 0) + mins; const m = J.makes?.[act]; if (m && b) this.craft(p, b, m, mins);
-    if (J.acts?.includes(act)) { let n = 0; const crowd = this.T.near(p.x, p.y, 11).filter(q => q !== p && !q.inside && !q.way && this.house(q) !== h && q.group !== 'child' && hypot(q.x - p.x, q.y - p.y) < 11); for (const q of crowd) { if (n >= 30 || this.rnd() > (J.pay === 'alms' ? 0.25 + 0.5 * q.traits[5] : 0.75)) continue; const g = this.house(q); if (this.book.cash(g.id) < g.who.length * 24) continue; if (this.pay(g.id, h.id, J.coin, J.pay === 'alms' ? 'alms' : 'shows')) n++; } if (J.pay === 'show') this.pay(OUTSIDE, h.id, J.coin * floor(this.rnd() * 9), 'visitors'); }
+    if (J.acts?.includes(act)) { let n = 0; const crowd = this.T.near(p.x, p.y, 11).filter(q => q !== p && !q.inside && !q.way && this.house(q) !== h && q.group !== 'child' && hypot(q.x - p.x, q.y - p.y) < 11); for (const q of crowd) { if (n >= 30 || this.rnd() > (J.pay === 'alms' ? 0.25 + 0.5 * q.traits[5] : 0.75)) continue; const g = this.house(q); if (this.book.cash(g.id) < g.who.length * 24) continue; if (this.pay(g.id, h.id, J.coin, J.pay === 'alms' ? 'alms' : 'shows')) n++; } if (J.pay === 'show') this.pay(OUTSIDE, h.id, J.coin * floor(this.rnd() * 6), 'visitors'); }
     if (J.fee && p.travel?.startsWith('carry') && p.where) { const to = this.payer(p.where, p); if (to && this.book.cash(to) >= 60) this.pay(to, h.id, J.fee, 'carrying'); }
     if (J.ship && b) this.buyUp(b);
   }
@@ -120,10 +120,10 @@ export class Economy {
       }
     } }
   }
-  /** the next load for this person, or nothing */
+  /** the next load for this person, or nothing. Porters carry food before anything else */
   job(p) {
-    const s = this.s; if (s.load[p.id]) return s.orders.find(o => o.id === s.load[p.id]) || null; const J = this.pays[p.id], b = this.shop(p); if (J.fetch && b) return s.orders.find(o => o.by < 0 && (o.to === b.id || o.from === b.id)) || null; if (!J.orders) return null;
-    return s.orders.find(o => o.by < 0 && !(this.selfish(o) && this.T.t - o.t < 360)) || null;
+    const s = this.s; if (s.load[p.id]) return s.orders.find(o => o.id === s.load[p.id]) || null; const J = this.pays[p.id], b = this.shop(p); if (J.fetch && b) return s.orders.find(o => o.by < 0 && (o.to === b.id || o.from === b.id)) || null; if (!J.orders && !J.helps) return null;
+    const l = s.orders.filter(o => o.by < 0 && this.T.t - o.t >= (this.selfish(o) ? 360 : J.helps ? 240 : 0)); return l.find(o => GOODS[o.good].food && o.to !== OUTSIDE) || l[0] || null;
   }
   selfish(o) { const b = this.s.shops[o.to] || this.s.shops[o.from]; return b && this.pays[b.owner].fetch; }
   source(o) { if (o.from !== OUTSIDE) return this.T.places[this.s.shops[o.from].place]; return this.gate(GOODS[o.good].from); }
@@ -138,7 +138,7 @@ export class Economy {
   /** at the buyer's: the goods onto the shelf, the porter is paid */
   deliver(p, o) {
     const acc = 'l' + p.id, h = this.house(p); if (o.to === OUTSIDE) { this.book.use(acc, o.good, o.n, 'sent out'); this.pay(OUTSIDE, o.payer, shipped(GOODS[o.good], o.n), 'sold outside'); } else this.book.move(acc, o.to, o.good, o.n);
-    if (this.pays[p.id].orders) { const fee = min(RULES.porterage, this.book.cash(o.payer)); this.pay(o.payer, h.id, fee, 'carrying'); } this.drop(o); delete this.s.load[p.id]; this.s.today.loads++;
+    if (this.pays[p.id].orders || this.pays[p.id].helps) { const fee = min(RULES.porterage, this.book.cash(o.payer)); this.pay(o.payer, h.id, fee, 'carrying'); } this.drop(o); delete this.s.load[p.id]; this.s.today.loads++;
   }
 
   // ---- the end of a day

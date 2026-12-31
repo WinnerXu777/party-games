@@ -1,7 +1,7 @@
 // What a job earns and makes. Antigravity's list of occupations (needs, makes, paid_by, pay_per_day) will take this place.
 // pay: own = lives on a business of its own; wage = paid by the business at its place of work; piece = spins and sews at home for traders from outside; salary, estate = paid from outside (the court, land elsewhere);
 //      load = by the load; show = the audience gives; alms = passers-by give; none = somebody else in the family earns.
-// sells: over the counter. serves: cooked to order. makes: [movement]: { per: minutes, uses, gives }. fetch: carries its own goods. ship: buys up what is left over and sends it out.
+// sells: over the counter. serves: cooked to order. makes: [movement]: { per: minutes, uses, gives }. fetch: carries its own goods. orders: carries for others; helps: only what has waited for hours. ship: buys up what is left over and sends it out.
 const own = o => ({ pay: 'own', ...o }), makes = (acts, per, uses, gives) => Object.fromEntries(acts.map(a => [a, { per, uses, gives }]));
 export const JOBS_PAY = {
   farmer: own({ fetch: true, makes: { ...makes(['hoe', 'sow', 'plant_rice'], 20, {}, { vegetable: 4 }), ...makes(['reap', 'thresh'], 20, {}, { rice: 6 }) } }), fisher: own({ fetch: true, makes: { ...makes(['cast_net', 'haul_net'], 20, {}, { fish: 2 }), ...makes(['fish_rod'], 40, {}, { fish: 2 }) } }),
@@ -12,9 +12,9 @@ export const JOBS_PAY = {
   weaver: own({ fetch: true, makes: makes(['weave', 'spin'], 120, { hemp: 2 }, { cloth: 1 }) }), dyer: own({ fetch: true, makes: makes(['dye_stir'], 60, { cloth: 1, dye: 1 }, { fine_cloth: 1 }) }), healer: own({ sells: ['medicine'], wage: 100, makes: makes(['grind_medicine', 'feel_pulse'], 20, { herb: 1 }, { medicine: 1 }) }), printer: own({ sells: ['book'], wage: 90, makes: makes(['print', 'carve'], 90, { paper: 5 }, { book: 1 }) }),
   merchant: own({ ship: true }), waiter: { pay: 'wage', wage: 90 }, food_porter: { pay: 'wage', wage: 90 }, tea_whisker: { pay: 'wage', wage: 80 },
   porter: { pay: 'load', orders: true }, carter: { pay: 'load', orders: true }, water_carrier: { pay: 'load', fee: 7 }, washer: { pay: 'load', fee: 12 },
-  official: { pay: 'salary', wage: 320 }, guard: { pay: 'salary', wage: 120 }, watchman: { pay: 'salary', wage: 110 }, teacher: { pay: 'salary', wage: 170 }, clerk: { pay: 'salary', wage: 110 }, builder: { pay: 'salary', wage: 110 }, boatman: { pay: 'salary', wage: 110 },
+  official: { pay: 'salary', wage: 320 }, guard: { pay: 'salary', wage: 120 }, watchman: { pay: 'salary', wage: 110 }, teacher: { pay: 'salary', wage: 170 }, clerk: { pay: 'salary', wage: 110 }, builder: { pay: 'salary', wage: 110, helps: true }, boatman: { pay: 'salary', wage: 110, helps: true },
   monk: { pay: 'estate', wage: 45 }, priest: { pay: 'estate', wage: 40 }, servant: { pay: 'estate', wage: 80 }, lady: { pay: 'estate', wage: 160 }, scholar: { pay: 'estate', wage: 120, sells: ['book', 'paper'] }, student: { pay: 'estate', wage: 60 },
-  storyteller: { pay: 'show', acts: ['tell_story'], coin: 3 }, player: { pay: 'show', acts: ['act_on_stage', 'dance'], coin: 3 }, puppeteer: { pay: 'show', acts: ['puppet'], coin: 3 }, juggler: { pay: 'show', acts: ['juggle', 'play_music'], coin: 2 }, musician: { pay: 'show', acts: ['play_music', 'sing'], coin: 2 }, fortune_teller: { pay: 'show', acts: ['tell_fortune'], coin: 5 }, beggar: { pay: 'alms', acts: ['beg'], coin: 2 },
+  storyteller: { pay: 'show', acts: ['tell_story'], coin: 3 }, player: { pay: 'show', acts: ['act_on_stage', 'dance'], coin: 3 }, puppeteer: { pay: 'show', acts: ['puppet'], coin: 3 }, juggler: { pay: 'show', acts: ['juggle', 'play_music'], coin: 2 }, musician: { pay: 'show', acts: ['play_music', 'sing'], coin: 2 }, fortune_teller: { pay: 'show', acts: ['tell_fortune'], coin: 3 }, beggar: { pay: 'alms', acts: ['beg'], coin: 2 },
   housewife: { pay: 'piece', wage: 45, acts: [] }, elder: { pay: 'none' }, child: { pay: 'none' }, small_child: { pay: 'none' }, pupil: { pay: 'none' }
 };
 /** jobs this list does not know yet are paid from outside, and the ledger says so */
