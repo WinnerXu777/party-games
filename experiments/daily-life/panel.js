@@ -1,19 +1,27 @@
 // What the visitor sees of the town's life: the clock and the day, and a card for the person one looks at.
 import { Vector3 } from 'three';
-import { town, everyone, skip, pace } from './cities/song/crowd.js';
+import { town, everyone, skip, pace } from './crowd.js';          // the crowd of the city that is being built
+import { FEEL, KNOBS, PLAN, said } from './feel.js';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, MONTH = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'];
 document.head.append(Object.assign(el('style'), { textContent: `
 #clock{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 13px;border-radius:4px;background:rgba(24,30,28,.62);font-variant-numeric:tabular-nums}#clock b{font-size:1.15rem;font-weight:600}
 #life{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px);width:min(300px,calc(100vw - 24px));display:grid;gap:8px;pointer-events:none}#life>*{pointer-events:auto;background:rgba(24,30,28,.78);border-radius:4px;padding:12px 14px}
 #who h2{margin:0;font-size:1.3rem;font-weight:600;line-height:1.2}#who h2 span{font-size:1rem;font-weight:400;margin-left:.35em}#who p{margin:.3em 0 0}#who .job{color:#d9cba9}#who ul,#on ul{margin:.5em 0 0;padding:0;list-style:none;display:grid;gap:.35em;font-size:.9rem;color:#ddd2b8}#who h3,#on h3{margin:.9em 0 0;font-size:.9rem;font-weight:600;color:#e7a58f}#on h3{margin:0}#who button{position:absolute;right:0;top:0;background:none;min-width:44px;padding:0}#who{position:relative}
+#street label{display:grid;grid-template-columns:1fr auto;gap:0 .8em;font-size:.9rem;margin-top:.5em}#street input{grid-column:1/-1;width:100%;min-height:28px;accent-color:#e7a58f}#street output{font-variant-numeric:tabular-nums}#street button{margin-top:.8em;background:rgba(255,255,255,.12);min-height:40px}
 #feast{font:inherit;color:inherit;background:rgba(24,30,28,.62);border:0;border-radius:4px;min-height:44px;padding:0 8px;max-width:15em}#feast option{color:#222;background:#fff}
 @media(max-width:760px){#top{flex-wrap:wrap}#sound{margin-left:0!important}#on{display:none}#life{top:auto;bottom:86px}#who ul{max-height:22vh;overflow:auto}#say{display:none}}` }));
-const top = document.querySelector('#top'), sound = document.querySelector('#sound'), clock = el('div'), hour = el('b'), date = el('span'), fast = el('button', '', 'Faster'), feast = el('select'), life = el('div'), who = el('div'), on = el('div');
-clock.id = 'clock'; feast.id = 'feast'; life.id = 'life'; who.id = 'who'; on.id = 'on'; who.hidden = on.hidden = true; clock.append(hour, date); fast.setAttribute('aria-pressed', false); feast.setAttribute('aria-label', 'Go to a feast day'); top.insertBefore(clock, sound); top.insertBefore(fast, sound); top.insertBefore(feast, sound); life.append(who, on); document.body.append(life);
+const top = document.querySelector('#top'), sound = document.querySelector('#sound'), clock = el('div'), hour = el('b'), date = el('span'), fast = el('button', '', 'Faster'), feast = el('select'), life = el('div'), who = el('div'), on = el('div'), street = el('div'), tune = el('button', '', 'Street');
+clock.id = 'clock'; feast.id = 'feast'; life.id = 'life'; who.id = 'who'; on.id = 'on'; who.hidden = on.hidden = true; clock.append(hour, date); fast.setAttribute('aria-pressed', false); feast.setAttribute('aria-label', 'Go to a feast day'); top.insertBefore(clock, sound); top.insertBefore(fast, sound); top.insertBefore(feast, sound); top.insertBefore(tune, sound); street.id = 'street'; street.hidden = true; life.append(street, who, on); document.body.append(life);
 let chosen = null, busy = false; const page = () => window.song, light = h => h >= 6 && h < 17 ? 'day' : h >= 5 && h < 6 || h >= 17 && h < 19.5 ? 'evening' : 'night', shade = document.querySelector('#shade'), rest = ms => new Promise(r => setTimeout(r, ms));
 async function jump(h, day = null) { if (busy || !page().ready()) return; busy = true; shade.classList.add('on'); await rest(270); skip(h, day); await page().time(light(town.hour)); show(); shade.classList.remove('on'); busy = false; }
 document.querySelectorAll('[data-mood]').forEach(b => { b.onclick = () => jump({ day: 10, evening: 18, night: 21 }[b.dataset.mood]); });
 fast.onclick = () => { pace.times = pace.times === 1 ? 5 : 1; fast.setAttribute('aria-pressed', pace.times > 1); };
+tune.setAttribute('aria-pressed', false); tune.onclick = () => { street.hidden = !street.hidden; tune.setAttribute('aria-pressed', !street.hidden); };
+function knobs() {
+  const keep = () => { const u = new URL(location.href), s = said(); s ? u.searchParams.set('feel', s) : u.searchParams.delete('feel'); try { history.replaceState(null, '', u); } catch { } }, number = (k, v) => k === 'hour' ? `${v} min` : `${Math.round(v * 100)}%`, back = el('button', '', 'As planned');
+  const rows = KNOBS.map(([k, words, a, b, step]) => { const l = el('label', '', words), out = el('output', '', number(k, FEEL[k])), i = Object.assign(el('input'), { type: 'range', min: a, max: b, step, value: FEEL[k] }); i.oninput = () => { FEEL[k] = +i.value; out.textContent = number(k, FEEL[k]); keep(); }; l.append(out, i); l.reset = () => { i.value = PLAN[k]; i.oninput(); }; return l; }); back.onclick = () => rows.forEach(r => r.reset()); street.replaceChildren(...rows, back);
+}
+knobs();
 function calendar() { feast.append(new Option('An ordinary day', '')); town.era.festivals.forEach((f, i) => feast.append(new Option(f.name, i))); feast.onchange = () => { const f = town.era.festivals[feast.value]; feast.blur(); f ? jump(Math.min(21, f.hours[0] + 2.5), f.day) : jump(10, [4, 14]); }; }
 function text(node, lines) { node.replaceChildren(...lines); }
 function card(p) {

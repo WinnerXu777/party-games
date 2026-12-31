@@ -33,17 +33,21 @@ const ROWS = 48, X = new Float32Array(ROWS * F);
 const HOLD = 0.7;                                                                      // a new wish must beat what one is doing by this much
 export const SAY = { sleep: 'going to bed', work: 'at work', eat_home: 'eating at home', eat_out: 'eating out', shop: 'shopping', tea: 'at the tea house', pray: 'at prayer', stroll: 'taking a walk', play: 'playing', visit: 'visiting', event: 'going to see what is on', talk: 'talking', help: 'helping' };
 
+import { FEEL } from './feel.js';
+const OUT = new Set(['eat_out', 'shop', 'tea', 'stroll', 'visit', 'play']);
 const list = v => Array.isArray(v) ? v : [v];
 export class Town {
   /** city: { net, places: [{ kind, name, x, y, z, slots, home }] }; places of kind 'edge' lead out of the town */
-  constructor(city, eraId, { people = 200, seed = 1, minute = 3, day = 100 } = {}) {
-    this.city = city; this.net = city.net; this.era = ERAS[eraId]; this.r = seed >>> 0 || 1; this.minute = minute; this.t = day * DAY + 4 * 60; this.memory = null; this.log = []; this.live = []; this.stats = {}; this.rain = 0; this.byKind = new Map(); this.places = [];
+  constructor(city, eraId, { people = 200, seed = 1, minute = 0, day = 100 } = {}) {
+    this.city = city; this.net = city.net; this.era = ERAS[eraId]; this.r = seed >>> 0 || 1; this.pinned = minute; this.t = day * DAY + 4 * 60; this.memory = null; this.log = []; this.live = []; this.stats = {}; this.rain = 0; this.byKind = new Map(); this.places = [];
     const start = city.net.at(...city.start), F0 = field(city.net, start);
     for (const p of city.places) { const hub = this.net.at(p.x, p.y, p.z, 2.4); if (hub < 0 || F0[hub] === 65535) continue; const q = { ...p, id: this.places.length, hub, slots: (p.slots || []).map(s => ({ ...s, n: this.net.at(s.x, s.y, s.z, 1.7), by: -1 })).filter(s => s.n >= 0 && F0[s.n] !== 65535), inn: 0, spots: null, host: [] }; this.places.push(q); for (const k of [p.kind, ...(p.also || [])]) { if (!this.byKind.has(k)) this.byKind.set(k, []); this.byKind.get(k).push(q); } }
     this.edges = this.byKind.get('edge') || []; this.people = []; this.settle(people); this.newDay();
   }
   rnd() { let t = (this.r = (this.r + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   U(a, b) { return a + (b - a) * this.rnd(); } one(l) { return l[floor(this.rnd() * l.length)]; }
+  /** seconds of the visitor's time for one minute of the town */
+  get minute() { return this.pinned || max(0.05, FEEL.hour); }
   get day() { return floor(this.t / DAY); } get hour() { return this.t % DAY / 60; } get date() { const d = this.day % 360; return [floor(d / 30) + 1, d % 30 + 1]; }
   /** to another day of the year. Everything people were doing and everything they remember comes along */
   set date([m, d]) {
@@ -77,7 +81,7 @@ export class Town {
     const J = JOBS[job], id = this.people.length, girl = ['housewife', 'washer', 'weaver', 'lady', 'whirler'].includes(job) ? 0.92 : ['guard', 'watchman', 'warrior', 'official', 'monk', 'policeman', 'barber', 'rickshaw', 'scholar', 'student', 'clerk', 'boatman', 'carter', 'smith', 'butcher', 'convict'].includes(job) ? 0 : ['porter', 'builder', 'pupil'].includes(job) ? 0.08 : 0.42, woman = this.rnd() < girl;
     const age = J.small ? round(this.U(3, 6)) : J.group === 'child' ? round(this.U(7, 13)) : job === 'elder' ? round(this.U(58, 78)) : round(this.U(17, 55));
     const p = { id, job, group: J.group, woman, age, face: this.rnd(), dress: this.rnd(), build: this.rnd(), traits: Float32Array.from({ length: T }, () => this.rnd()), pace: J.group === 'child' ? this.U(1.2, 1.5) : age > 57 ? this.U(0.65, 0.85) : this.U(1.0, 1.4), early: this.U(-0.75, 0.75), place: null, home: null, family: 0, name: '', zh: '',
-      x: 0, y: 0, z: 0, turn: 0, speed: 0, act: 'stand', since: 0, carry: null, inside: true, opt: 'sleep', where: null, slot: null, way: null, at: 0, until: 0, then: null, with: -1, hunger: this.U(0, 0.3), tired: 0, need: this.U(0, 0.8), dull: this.U(0, 0.5), last: {}, side: this.U(0.2, 0.75), shift: 0, trouble: 0, why: null };
+      x: 0, y: 0, z: 0, turn: 0, speed: 0, top: 9, act: 'stand', since: 0, carry: null, inside: true, opt: 'sleep', where: null, slot: null, way: null, at: 0, until: 0, then: null, with: -1, hunger: this.U(0, 0.3), tired: 0, need: this.U(0, 0.8), dull: this.U(0, 0.5), last: {}, side: this.U(0.2, 0.75), shift: 0, trouble: 0, why: null };
     if (J.shifts) p.shift = this.people.filter(q => q.job === job).length % J.shifts.length;
     if (place) { p.place = place; place.host.push(p); } else for (const k of list(J.work)) { const l = this.byKind.get(k); if (!l?.length || k === 'home') continue; p.place = l.reduce((a, b) => b.host.length / max(2, b.slots.length) < a.host.length / max(2, a.slots.length) ? b : a, l[floor(this.rnd() * l.length)]); p.place.host.push(p); break; }
     this.people.push(p); return p;
@@ -131,20 +135,20 @@ export class Town {
       if (p.job !== 'monk') for (const pl of near(this.of(['temple', 'altar']), 2)) add('pray', pl); for (const pl of near(this.of(['garden', 'bridge', 'square', 'water', 'pagoda']), 4)) add('stroll', pl); if (child) for (const pl of near(this.of(['yard', 'square', 'garden']))) add('play', pl);
       if (!child) { let best = -1, bv = 0.12; for (let k = 0; k < 6; k++) { const q = floor(this.rnd() * this.people.length), v = M.at(p.id, q, WARM) + 2 * M.at(p.id, q, OWED); if (q !== p.id && v > bv && this.people[q].home !== p.home) { bv = v; best = q; } } for (const m of M.heads[p.id]) if (m.did === 'helped' && m.me && M.at(p.id, m.who, OWED) > 0.1) best = m.who; if (best >= 0) add('visit', this.people[best].where && !this.people[best].way && this.people[best].where.kind !== 'edge' ? this.people[best].where : this.people[best].home, best); }
     }
-    for (const e of this.today) if (e.on && !e.walk && e.pull > 0 && !(e.women && !p.woman) && !(p.seen === e && this.rnd() < (e.feast ? 0.35 : 0.8))) add('event', e.at, -1, { pull: e.pull * (e.feast ? 1 : 0.75), full: e.crowd / (e.feast ? 160 : 60), e });
+    for (const e of this.today) if (e.on && !e.walk && e.pull > 0 && !(e.women && !p.woman) && !(p.seen === e && this.rnd() < (e.feast ? 0.35 : 0.8))) add('event', e.at, -1, { pull: FEEL.feast * e.pull * (e.feast ? 1 : 0.75), full: e.crowd / (e.feast ? 160 : 60), e });
     if (!p.inside) for (const q of this.around(p, 7)) { if (q.trouble > this.t && p.group !== 'child') add('help', null, q.id, { need: 1 }); else if (q.with < 0 && q.act !== 'sleep_side' && !q.way && abs(p.age - q.age) < 40) add('talk', null, q.id); }
     return out;
   }
   around(p, r) { const out = []; for (const q of this.near(p.x, p.y, r)) if (q !== p && !q.inside && abs(q.z - p.z) < 1.2 && hypot(q.x - p.x, q.y - p.y) < r) out.push(q); return out.length > 8 ? out.slice(0, 8) : out; }
   choose(p, stay = false) {
-    const opts = this.options(p), h = this.hour, M = this.memory, meal = this.era.meals.some(([a, b]) => h >= a && h < b) ? 1 : 0, dark = h < 4.2 || h > 21.2 ? 1 : h > 19.5 ? (h - 19.5) / 1.7 : h < 5.2 ? 5.2 - h : 0, duty = this.onDuty(p) ? this.feast && !JOBS[p.job].host && p.group !== 'guard' ? 0.35 : 1 : 0, nightJob = JOBS[p.job].night || (JOBS[p.job].hours[1] > 21 && duty), out = [];
+    const opts = this.options(p), h = this.hour, M = this.memory, meal = this.era.meals.some(([a, b]) => h >= a && h < b) ? 1 : 0, dark = h < 4.2 || h > 21.2 ? 1 : h > 19.5 ? (h - 19.5) / 1.7 : h < 5.2 ? 5.2 - h : 0, duty = this.onDuty(p) ? this.feast && !JOBS[p.job].host && p.group !== 'guard' ? min(1, 1 - 0.65 * FEEL.feast) : FEEL.work : 0, nightJob = JOBS[p.job].night || (JOBS[p.job].hours[1] > 21 && duty), out = [];
     X.fill(0, 0, opts.length * F); let best = null;
     opts.forEach((o, r) => {
       const x = (n, v) => { X[r * F + fi[n]] = v; }, d = o.place ? min(1.5, hypot(o.place.x - p.x, o.place.y - p.y) / 110) : 0; x('plan', (o.x.plan || 0) * duty); x('work', duty); x('night', nightJob && duty ? 0 : dark * (this.party ? 0.35 : this.era.night && h < 24 && h > 12 ? 0.55 : 1)); x('late', h > 22 || h < 3.5 ? 1 : 0); x('meal', meal); x('hunger', p.hunger); x('tired', p.tired); x('need', o.x.need ?? p.need); x('dull', p.dull); x('far', d);
       x('full', o.x.full ?? (o.place && o.place.kind !== 'edge' ? min(1, o.place.inn / max(4, o.place.slots.length * 0.8)) : 0)); x('pull', o.x.pull || 0); x('rain', this.rain); x('again', this.t - (p.last[o.o + (o.who >= 0 && o.o === 'talk' ? o.who : '')] ?? -1e9) < (o.x.e?.feast ? 0 : o.o === 'pray' ? 900 : o.o === 'talk' ? 150 : 80) ? 1 : 0); x('child', p.group === 'child' ? 1 : 0); x('old', p.age > 57 ? 1 : 0);
       if (o.who >= 0) { x('warm', M.at(p.id, o.who, WARM)); { let g = M.at(p.id, o.who, GRUDGE); if (o.place && o.o !== 'visit') for (const k of o.place.host) g = max(g, M.at(p.id, k.id, GRUDGE)); x('grudge', g); } x('owed', M.at(p.id, o.who, OWED)); if (o.o === 'talk') x('news', M.on && M.news(p.id, o.who, this.t) ? 1 : 0); }
       const k = OPT.indexOf(o.o); let s = B[k] + (this.era.taste?.[o.o] || 0); for (let f = 0; f < F; f++) { const v = X[r * F + f]; if (!v) continue; let w = W[k * F + f]; for (let t = 0; t < T; t++) w += (p.traits[t] - 0.5) * 2 * V[(k * F + f) * T + t] * 0.5 + 0.5 * V[(k * F + f) * T + t]; s += v * w; }
-      if (stay && o.o === p.opt) s += HOLD; s += (this.rnd() - 0.5) * 0.5; o.s = s; if (!best || s > best.s) best = o;
+      if (stay && o.o === p.opt) s += HOLD; if (FEEL.out !== 1 && OUT.has(o.o)) s += 1.5 * (FEEL.out - 1); if (FEEL.talk !== 1 && o.o === 'talk') s += FEEL.talk < 0.05 ? -9 : Math.log(FEEL.talk); s += (this.rnd() - 0.5) * 0.5; o.s = s; if (!best || s > best.s) best = o;
     });
     p.why = opts.map(o => ({ o: o.o, s: o.s, place: o.place?.name, who: o.who })).sort((a, b) => b.s - a.s).slice(0, 5); return best;
   }
@@ -210,7 +214,7 @@ export class Town {
   /** passing somebody one knows: a word or two, more often if one likes them or has news */
   meet(p) {
     if (p.group === 'child' && p.age < 7) return; for (const q of this.around(p, p.way ? 2.2 : 3)) { if (q.with >= 0 || q.trouble || q.trail || q.act === 'sleep_side' || q.act === 'chant' || q.act === 'act_on_stage') continue; const M = this.memory, w = M.at(p.id, q.id, WARM), known = M.at(p.id, q.id, KNOWN); if (M.at(p.id, q.id, GRUDGE) > 0.1 || this.t - (p.last['talk' + q.id] ?? -1e9) < 140) continue;
-      const news = M.on && M.news(p.id, q.id, this.t), odds = (p.way || q.way ? 0.05 : 0.09) + 0.35 * w + 0.15 * known + (news ? 0.3 : 0) + 0.12 * (p.traits[1] - 0.5) + (p.opt === 'tea' && q.opt === 'tea' ? 0.25 : 0); if (this.rnd() < odds * (p.travel?.startsWith('carry') && p.way ? 0.3 : 1)) { this.chat(p, q); return; } }
+      const news = M.on && M.news(p.id, q.id, this.t), odds = (p.way || q.way ? 0.05 : 0.09) + 0.35 * w + 0.15 * known + (news ? 0.3 : 0) + 0.12 * (p.traits[1] - 0.5) + (p.opt === 'tea' && q.opt === 'tea' ? 0.25 : 0); if (this.rnd() < odds * FEEL.talk * (p.travel?.startsWith('carry') && p.way ? 0.3 : 1)) { this.chat(p, q); return; } }
   }
   next(p) { p.with = -1; p.trouble = 0; const then = p.then; p.then = null; if (then && then()) return; if (p.act === 'eat') { p.hunger = 0; } this.begin(p, this.choose(p)); }
   begin(p, c) { if (!c || !this.act(p, c)) { this.idle(p, 3 + this.rnd() * 5); p.opt = 'stroll'; } }
@@ -218,7 +222,7 @@ export class Town {
     const N = this.net, w = p.way, k = min(w.length - 1, p.at + 4), a = w[min(w.length - 1, p.at + 1)], b = w[k], near = k === w.length - 1; if (near && p.slot && hypot(p.slot.x - p.x, p.slot.y - p.y) < 0.9) { p.x += (p.slot.x - p.x) * min(1, sec * 5); p.y += (p.slot.y - p.y) * min(1, sec * 5); if (hypot(p.slot.x - p.x, p.slot.y - p.y) < 0.12 || sec > 0.3) { if (p.slot.free) { p.x = p.slot.x; p.y = p.slot.y; } p.z = p.slot.z; this.arrive(p); } return; }
     let tx = (N.X[a] + N.X[b]) / 2, ty = (N.Y[a] + N.Y[b]) / 2; const ux = N.X[b] - N.X[w[p.at]], uy = N.Y[b] - N.Y[w[p.at]], ul = hypot(ux, uy) || 1;   // keep to the right, each in their own track
     if (!near && N.cost[a] < 1.1 && N.cost[b] < 1.1) { tx += uy / ul * p.side; ty -= ux / ul * p.side; } let gx = tx - p.x, gy = ty - p.y; const l = hypot(gx, gy) || 1; gx /= l; gy /= l;
-    let go = p.pace * (p.travel === 'stroll' ? 0.7 : p.travel.startsWith('carry_pole') ? 1.1 : p.travel === 'push_cart' ? 0.8 : 1) * (this.rain && p.travel === 'walk' ? 1.25 : 1);
+    let go = p.pace * (p.travel === 'stroll' ? 0.7 : p.travel.startsWith('carry_pole') ? 1.1 : p.travel === 'push_cart' ? 0.8 : 1) * (this.rain && p.travel === 'walk' ? 1.25 : 1); if (go > p.top) go = p.top;
     if (sec < 0.3) for (const q of this.near(p.x, p.y, 1.3)) { if (q === p || q.inside || abs(q.z - p.z) > 1) continue; const ox = q.x - p.x, oy = q.y - p.y, r = hypot(ox, oy); if (r > 1.1 || r < 0.01) continue; const ahead = (ox * gx + oy * gy) / r; if (ahead > 0.3) { const s = (1.1 - r) * 0.9, side = ox * gy - oy * gx > 0 ? -1 : 1; gx += gy * s * side; gy -= gx * s * side; if (r < 0.55 && q.way) go *= 0.55; } }
     if (this.you && sec < 0.3) { const ox = this.you.x - p.x, oy = this.you.y - p.y, r = hypot(ox, oy); if (r < 1.2 && abs(this.you.z - p.z) < 1.2 && ox * gx + oy * gy > 0) go *= r < 0.8 ? 0 : 0.6; }
     const m = min(l, go * sec), g = hypot(gx, gy) || 1; p.x += gx / g * m; p.y += gy / g * m; p.speed = go; const want = atan2(gx, -gy); let q = (want - p.turn + PI * 5) % TAU - PI; p.turn += q * min(1, sec * 7);
