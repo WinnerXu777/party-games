@@ -63,6 +63,8 @@ Checked: `check.mjs` (nine dynasties), `check.mjs memory` and `reach.mjs song` a
 
 Known and left: when somebody eats, the wide sleeve of a scholar hangs open; the sleeve hem of a short work shirt is a little ragged close up.
 
+**Chunqiu enlarged** (branch round-eleven-cities-bigger, 31 December): 251 rooms instead of 76, laid out in districts. How it is done, costs and sources: `experiments/chunqiu/STREETS.md`. Shared files changed: `nav.js` (`field` is four times faster and gives the same numbers, compared on all 152 places of Song), `herds-build.mjs` (an optional horse), and `light.cpp` of Chunqiu no longer crawls when a ray runs along an axis. All stalls now have a way; nobody of the town reaches the three rooms over the old gates (`city.lost()`). Open: no real graphics card has shown the town yet; herons and cranes are still the old simple figures.
+
 ---
 
 # From Winner's side, 31 December 2026

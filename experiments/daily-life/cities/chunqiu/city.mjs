@@ -14,7 +14,7 @@ export const EDIT = {
   'page.js': [["import { ways } from './walk.js';", "import { ways } from './walk.js';\nimport { mood as moodNow } from './look.js';\nimport * as living from './crowd.js';"], ['people(notes, PATHS,', 'people({ ...notes, folk: [], beasts: notes.beasts.filter(b => !living.REAL.has(b.kind)) }, PATHS,'],
     ["light('day')]);", "light('day')]); $('say').textContent = 'The people wake up'; await living.settle(notes, W, PATHS, high);"], ['stepFolk(dt, pos, ground); step(dt); draw(); n++;', 'stepFolk(dt, pos, ground); living.live(dt, pos); step(dt); draw(); n++;'],
     // doors open for everybody, but one hears only the own
-    ['want = still ? d.open : n || d.hold ? 1 : 0; if (want === 1 &&', 'want = still ? d.open : n || d.hold || living.at(d.mx, d.my, d.z) ? 1 : 0; if (n && want === 1 &&'], ['window.trial = { go,', 'window.trial = { moodName: () => moodNow, camera, go,']],
+    ['want = still ? d.open : n || d.hold ? 1 : 0; if (want === 1 &&', 'want = still ? d.open : n || d.hold || living.at(d.mx, d.my, d.z) ? 1 : 0; if (n && want === 1 &&'], ['if (!p) break; pos[0] = p[0];', 'if (!p || living.beast(p, pos)) break; pos[0] = p[0];'], ['window.trial = { go,', 'window.trial = { moodName: () => moodNow, camera, go,']],
   'people.js': CLOTHES
 }, OWN = new Set(['crowd.js', 'main.js', 'places.js', 'light.js', 'traffic.js']);
 export const reader = ({ city, people, code }) => ({ name: 'living', setup(b) {

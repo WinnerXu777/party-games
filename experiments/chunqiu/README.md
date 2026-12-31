@@ -2,9 +2,9 @@
 
 A walled river town in the south at the end of the Spring and Autumn period (Chunqiu), when Wu and Yue fought each other and made the best swords of their time. Built in three.js, made for a computer; a phone gets smaller pictures and softer light.
 
-It keeps the plan of Antigravity's first version (branch `ag-canel-example`): the log bridge, the land gate and the water gate, the court with the war chariot, the high terrace with the bells, the village on piles, the sword works and the boatyard. Everything in it is made again, and the empty ground between has been built up.
+It keeps the plan of Antigravity's first version (branch `ag-canel-example`): the log bridge, the land gate and the water gate, the court with the war chariot, the high terrace with the bells, the village on piles, the sword works and the boatyard. Everything in it is made again, and the empty ground between has been built up. Since then the town has grown to more than four times its ground: the old town is now the king’s small city, and around it lie a moat, a market, streets of shops, farmers, weavers, bronze casters and potters, a lord’s house, barracks, a ship palace, a village on the lake and an outer wall. **How to add a street, what it costs, and the sources: `STREETS.md`.**
 
-- **Every house can be walked into**: 39 houses, 76 furnished rooms, doors that open when you come near, five chests.
+- **Every house can be walked into**: 138 doors, 251 furnished rooms, doors that open when you come near, five chests.
 - **People and animals** are at work indoors and out, dressed as in Wu and Yue: cropped hair or a knot, tattoos, short jackets closed to the left; lords and ladies in long robes in the manner of Zhou; soldiers in hide armour with bronze halberds.
 - **Day, evening, night**, with sunlight, firelight and thrown-back light worked out beforehand for every room.
 
@@ -20,12 +20,14 @@ New bronze shines like gold (it only turns green after centuries in the earth). 
 | `parts.js` | posts, straw and tile roofs, walls, doors, stairs, flags, torches |
 | `things.js`, `rooms.js`, `houses.js` | pots, bronzes, tools, furniture; 28 kinds of rooms; a house |
 | `works.js`, `plants.js` | boats, chariot, furnace, kiln, stalls; trees, bamboo, rice, lotus |
-| `city.js` | **where everything stands, and where people stand, work and walk** |
+| `plan.js` | the ground, and the tools a street is laid out with |
+| `districts/` | **where everything stands, and where people stand, work and walk**: one entry for each street |
+| `city.js` | puts the districts together, with grass, hills and woods |
 | `folk.js`, `figures.js` | sets people and animals on their feet; **how they look and move** |
 | `look.js`, `page.js`, `walk.js`, `audio.js` | light, water, sky; the page; feet; sounds |
 | `tools/` | makes the surfaces, works out the light, and tests every way |
 
-To bring in other people, replace `figures.js` with a file that has the same five things (`cast`, `figure`, `pose`, `beastPose`, and the shapes behind them). `city.js` says only who and what: `folk(x, y, z, angle, 'potter', 'pot')`.
+To bring in other people, replace `figures.js` with a file that has the same five things (`cast`, `figure`, `pose`, `beastPose`, and the shapes behind them). the districts say only who and what: `folk(x, y, z, angle, 'potter', 'pot')`.
 
 ## Build and test
 
@@ -34,11 +36,11 @@ To bring in other people, replace `figures.js` with a file that has the same fiv
 node tools/reach.mjs                  # walks everywhere; fails if a room, door, chest or way cannot be reached
 ```
 
-After walls, roofs or fires change, work out the light again (about twenty minutes on four cores; the last step also makes the smaller one for phones):
+After walls, roofs or fires change, work out the light again (about five minutes on four cores, half a minute for one street, see `STREETS.md`; the last step also makes the smaller one for phones):
 
 ```sh
 node tools/dump.mjs t.bin l.txt
-g++ -O3 -march=native -ffast-math -fopenmp tools/light.cpp -o bake && mkdir -p raw && ./bake t.bin l.txt raw && python3 tools/pack.py raw/light.bin raw/light.json light
+g++ -O3 -march=native -fopenmp tools/light.cpp -o bake && mkdir -p raw && ./bake t.bin l.txt raw && python3 tools/pack.py raw/light.bin raw/light.json light
 ```
 
 ## Where the pictures come from

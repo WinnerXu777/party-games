@@ -14,7 +14,7 @@ export const FIELDS = [], ROADS = [], WATERS = [], HOUSES = [], MOUNDS = [], PIE
 let now = null; const DISTRICT = new Map();
 /** everything that is laid out inside `make` belongs to this district. box: [x0, y0, x1, y1] */
 export const district = (name, box, make) => { now = name; DISTRICTS.push({ name, box }); try { make(); } finally { now = null; } };
-export const piece = (name, x, y, r, make) => { PIECES.push({ name, at: [x, y], r, make, of: now, seed: PIECES.length * 31 + 7 }); };
+export const piece = (name, x, y, r, make) => { PIECES.push({ name, at: [x, y], r, make, of: now, seed: now ? PIECES.length * 31 + 7 : 6e5 + common++ * 31 }); }; let common = 0;   // grass, ground and woods count for themselves, so a new street at the end changes nothing else
 export const road = (...boxes) => ROADS.push(...boxes), water = (...boxes) => WATERS.push(...boxes), open = (...l) => OPEN.push(...l.map(o => [...o, now]));
 
 // ---- the ground: how high it is

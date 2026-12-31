@@ -1,0 +1,77 @@
+# How to add a street
+
+The town grew from 76 rooms to 251 in this way. Everything a street needs is in one file of `districts/`; nothing else has to be changed. The same order of work fits every other city.
+
+## Before you build
+
+1. **Look for a real source** for the street: what was made there, who lived there, which animals. Write it at the head of the file, with what is only a guess. The sources of this town are below.
+2. **Use only pieces of this dynasty.** `rooms.js` has the furnished rooms (`home`, `weave`, `bronze`, `tavern` ...), `works.js` and `things.js` the kilns, stalls, pens, boats and tools. A new piece belongs to this city only.
+3. **Every building opens.** `row` and `H` make the door, the rooms and the furniture together, so there is no closed box to put down by mistake.
+
+## A street
+
+```js
+district('The farmers’ lane', [-116, -14, -67, 30], () => {            // name, and the rectangle it lies in
+  road([-89.6, -14, -84.4, 32]);                                        // beaten earth: x0, y0, x1, y1
+  row({ id: 'farmW', x: -93.8, from: -12.6, look: 'east', list: [       // a row of houses along x, looking east
+    ['The ox driver’s house', 'home grain'],                            // name, rooms from left to right
+    ['The rake maker’s house', 'boat home', { skin: 'bamboo' }] ] });
+  piece('pigyard', -103, 6, 7, () => { K.pen(-102.8, 6.2, 0, 6.6, 5.4, 'pig', 6); });
+  trees('mulberry', [[-99, 20.6]]);
+  herd(['hen', -98.6, 17.6, 6, 1.8]);                                   // kind, x, y, how many, how far they stray
+  open(['square', 'the farmers’ lane', -87, 0, { wide: 3 }]);           // where living people meet, trade, sit
+  PLACES.push({ name: 'Farmers’ lane', at: [-87, -11, 0], yaw: 0, pitch: .02, hint: '...' });
+});
+```
+
+Also there: `water`, `bridge`, `bank`, `boatgate`, `gateway`, `rampartLine`, `ricefields`, `orchard`, `H` for a single house, `STANDS` for somebody who keeps a post. Living people find their homes and work from the rooms by themselves (`daily-life/cities/chunqiu/places.js`). A new kind of room needs one line there, too. Ways for ox carts are in `CARTS` in `plan.js`.
+
+**Import a new file last in `city.js`.** Chance numbers count on from the piece before; so the streets that stand already stay as they are, and so does their light.
+
+## Then
+
+| step | command | time on 4 cores |
+|---|---|---|
+| walk everywhere: rooms, doors, chests, cart ways | `node tools/reach.mjs` | 10 s |
+| light of the new street only | `node tools/dump.mjs t.bin l.txt && g++ -O3 -march=native -fopenmp tools/light.cpp -o bake && mkdir -p raw && ./bake t.bin l.txt raw x0 y0 x1 y1` | 30 s (whole town 5 min) |
+| put its tiles in place | `python3 tools/pack.py raw/light.bin raw/light.json light` | 5 s |
+| the living city | `daily-life/cities/chunqiu/build.mjs` | 5 s |
+| look at it by day, in the evening and at night | | |
+
+Take the light rectangle about 8 m wider than the street, because new roofs also shade what stands next to them. Only the light inside the rectangle is changed.
+
+## What one street costs
+
+| street | houses' doors | rooms | lines | triangles, big + small | light |
+|---|---|---|---|---|---|
+| The farmers' lane | 9 | 18 | 15 | 112,000 + 253,000 | 1.8 MB |
+| The weavers' lane | 12 | 24 | 14 | 143,000 + 327,000 | 2.3 MB |
+| The bronze lane | 12 | 22 | 14 | 143,000 + 303,000 | 2.3 MB |
+| The potters' quarter | 8 | 16 | 22 | 96,000 + 236,000 | 1.6 MB |
+| The avenue and the shops | 12 | 23 | 17 | 140,000 + 342,000 | 2.1 MB |
+| The ship palace | 5 | 10 | 16 | 126,000 + 168,000 | 1.8 MB |
+
+Light is the share of the 42 MB by ground area. Small things (pots, tools, baskets) are drawn only within 24 m, so a street that is far away costs only its big shapes, and only while it is in view.
+
+**How a far street stays cheap.** The big shapes of all houses are joined into tiles of 32 m, one mesh for each stuff in a tile (`page.js`). The water mirrors only what is within 80 m, and none beyond 55 m. A coarse light of the whole town comes first (0.7 MB), then the fine light in 25 tiles, the nearest first (`look.js`, `loadLight`).
+
+| the whole city with people, at 1.6 m above the ground, measured without a graphics card | before | after |
+|---|---|---|
+| ground to walk on, rooms included | 6,600 m² | 27,800 m² |
+| rooms / doors | 76 / 43 | 251 / 138 |
+| people | 380 | 860 |
+| triangles in one picture: middle / most | 0.84 / 1.73 million | 1.70 / 2.94 million |
+| drawing calls: middle / most | 315 / 816 | 416 / 905 |
+| work for the people in one picture | 0.9 ms | 2.6 ms |
+| start | 5 s | 14 s |
+| memory of the page | 0.6 GB | 1.0 GB |
+| download, all of it | 77 MB | 122 MB |
+
+For comparison: Song drew 9.24 million triangles with 964 calls in a full street by day, and Caleb's RTX 4060 made 76 pictures a second of it. **No real graphics card has shown this town yet**, so the speed here is an estimate.
+
+## Sources of this town
+
+- **The plan.** Yuejue shu, scroll 2 ([text](https://m.gushiwen.cn/guwen/bookv_236d6791b343.aspx)), on the capital of Wu: a small city inside a great one, land gates and water gates, a great road with a waterway beside it, and named places: the king's hen yard (雞陂墟), the ox yard with sheep, pigs and hens (牛宮), the ice house (冰室), the ship palace (船宮). The outer wall is open in the north-west, as told of Fan Li's city for Yue in Wuyue Chunqiu ([quoted here](https://www.aisixiang.com/data/171652.html)). This town is no copy of one place: it puts both together, much smaller.
+- **Walls and moats.** [Yancheng near Changzhou](https://www.chinanews.com.cn/cul/news/2010/04-18/2233006.shtml): three walls with moats, dugout boats up to 11 m. [Shaoxing](https://www.news.cn/politics/20260513/4575ab797ef6464b9745640e530f89f9/c.html): houses on foundations of logs, a wall of stacked logs and beaten earth. [Mudu near Suzhou](https://epaper.gmw.cn/gmrb/html/2011-01/12/nw.D110000gmrb_20110112_5-09.htm?div=-1): water gates, channels and workshops within the walls.
+- **Animals.** `experiments/world-data/animals` on branch `ag/world-animals`: oxen and water buffaloes, black pigs, hens, dogs, goats, ducks and geese; horses only before war chariots; no donkeys, no camels, nobody rides.
+- **Guesses:** which craft stood in which street, how the market was laid out, the drum tower at its gate, the names of the houses. The market told of in Yuejue shu was made later, by Lord Chunshen.
