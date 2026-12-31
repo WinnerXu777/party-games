@@ -1,0 +1,1465 @@
+{
+  "farmer": {
+    "needs": [],
+    "makes": [
+      {
+        "id": "millet",
+        "qty": 3
+      },
+      {
+        "id": "rice",
+        "qty": 2
+      },
+      {
+        "id": "wheat",
+        "qty": 2
+      },
+      {
+        "id": "soybean",
+        "qty": 1
+      },
+      {
+        "id": "raw_hemp",
+        "qty": 0.5
+      }
+    ],
+    "tools": [
+      "iron_hoe",
+      "iron_ploughshare",
+      "stone_sickle"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 3.5,
+    "train_days": 60,
+    "share": 12,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Four_occupations"
+  },
+  "greens": {
+    "needs": [],
+    "makes": [
+      {
+        "id": "green_vegetable",
+        "qty": 12
+      }
+    ],
+    "tools": [
+      "iron_hoe",
+      "bamboo_basket"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 3.5,
+    "train_days": 20,
+    "share": 3.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "fisher": {
+    "needs": [],
+    "makes": [
+      {
+        "id": "fresh_fish",
+        "qty": 5
+      }
+    ],
+    "tools": [
+      "fishing_net",
+      "bamboo_basket"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 4,
+    "train_days": 30,
+    "share": 3,
+    "sure": "usual",
+    "source": null
+  },
+  "boatman": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "river_boat",
+      "hemp_rope"
+    ],
+    "paid_by": "day_wage",
+    "pay_per_day": 4,
+    "train_days": 45,
+    "share": 3,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "porter": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "hemp_rope",
+      "bamboo_basket"
+    ],
+    "paid_by": "day_wage",
+    "pay_per_day": 3.5,
+    "train_days": 3,
+    "share": 6,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "carter": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "hand_cart",
+      "hemp_rope"
+    ],
+    "paid_by": "day_wage",
+    "pay_per_day": 4,
+    "train_days": 10,
+    "share": 2.5,
+    "sure": "usual",
+    "source": null
+  },
+  "water_carrier": {
+    "needs": [],
+    "makes": [
+      {
+        "id": "clean_water",
+        "qty": 40
+      }
+    ],
+    "tools": [
+      "wooden_bucket",
+      "hemp_rope"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 2.5,
+    "train_days": 2,
+    "share": 2.5,
+    "sure": "usual",
+    "source": null
+  },
+  "washer": {
+    "needs": [
+      {
+        "id": "clean_water",
+        "qty": 4
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "wooden_bucket"
+    ],
+    "paid_by": "day_wage",
+    "pay_per_day": 2,
+    "train_days": 5,
+    "share": 2.5,
+    "sure": "usual",
+    "source": null
+  },
+  "builder": {
+    "needs": [
+      {
+        "id": "clay_brick",
+        "qty": 6
+      },
+      {
+        "id": "lumber",
+        "qty": 3
+      },
+      {
+        "id": "quarry_stone",
+        "qty": 1
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "iron_axe",
+      "hemp_rope"
+    ],
+    "paid_by": "day_wage",
+    "pay_per_day": 4.5,
+    "train_days": 60,
+    "share": 3,
+    "sure": "usual",
+    "source": null
+  },
+  "beggar": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "earthen_pot"
+    ],
+    "paid_by": "alms",
+    "pay_per_day": 1,
+    "train_days": 0,
+    "share": 1,
+    "sure": "usual",
+    "source": null
+  },
+  "smith": {
+    "needs": [
+      {
+        "id": "iron_ingot",
+        "qty": 1.5
+      },
+      {
+        "id": "lumber",
+        "qty": 0.75
+      },
+      {
+        "id": "charcoal",
+        "qty": 2
+      }
+    ],
+    "makes": [
+      {
+        "id": "iron_hoe",
+        "qty": 2
+      },
+      {
+        "id": "iron_knife",
+        "qty": 3
+      }
+    ],
+    "tools": [
+      "iron_knife"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 7,
+    "train_days": 365,
+    "share": 2.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+  },
+  "carpenter": {
+    "needs": [
+      {
+        "id": "timber",
+        "qty": 2
+      },
+      {
+        "id": "lumber",
+        "qty": 2
+      }
+    ],
+    "makes": [
+      {
+        "id": "lumber",
+        "qty": 6
+      },
+      {
+        "id": "wooden_stool",
+        "qty": 2
+      }
+    ],
+    "tools": [
+      "iron_axe",
+      "iron_knife"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 6.5,
+    "train_days": 365,
+    "share": 2.5,
+    "sure": "usual",
+    "source": null
+  },
+  "potter": {
+    "needs": [
+      {
+        "id": "clay",
+        "qty": 4
+      },
+      {
+        "id": "firewood",
+        "qty": 4
+      }
+    ],
+    "makes": [
+      {
+        "id": "earthen_pot",
+        "qty": 12
+      }
+    ],
+    "tools": [
+      "wooden_bucket"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 5.5,
+    "train_days": 240,
+    "share": 2,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chinese_ceramics"
+  },
+  "weaver": {
+    "needs": [
+      {
+        "id": "hemp_yarn",
+        "qty": 4
+      }
+    ],
+    "makes": [
+      {
+        "id": "hemp_cloth",
+        "qty": 0.7
+      }
+    ],
+    "tools": [
+      "hand_loom"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 4.5,
+    "train_days": 120,
+    "share": 4.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/History_of_silk"
+  },
+  "dyer": {
+    "needs": [
+      {
+        "id": "indigo_leaf",
+        "qty": 10
+      },
+      {
+        "id": "clean_water",
+        "qty": 4
+      }
+    ],
+    "makes": [
+      {
+        "id": "indigo_dye",
+        "qty": 3
+      }
+    ],
+    "tools": [
+      "wooden_bucket"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 5.5,
+    "train_days": 180,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "grain_seller": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "abacus",
+      "bamboo_basket"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 7,
+    "train_days": 60,
+    "share": 1,
+    "sure": "usual",
+    "source": null
+  },
+  "cloth_seller": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "abacus"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 7.5,
+    "train_days": 90,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "pot_seller": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "bamboo_basket"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 5.5,
+    "train_days": 30,
+    "share": 0.7,
+    "sure": "usual",
+    "source": null
+  },
+  "incense_seller": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "own_sales",
+    "pay_per_day": 5.5,
+    "train_days": 30,
+    "share": 0.6,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "fan_seller": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "own_sales",
+    "pay_per_day": 5,
+    "train_days": 30,
+    "share": 0.5,
+    "sure": "usual",
+    "source": null
+  },
+  "stall_keeper": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "bamboo_basket"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 4.5,
+    "train_days": 14,
+    "share": 2.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "innkeeper": {
+    "needs": [
+      {
+        "id": "firewood",
+        "qty": 2
+      },
+      {
+        "id": "clean_water",
+        "qty": 4
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "abacus",
+      "earthen_pot"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 8,
+    "train_days": 90,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "tea_keeper": {
+    "needs": [
+      {
+        "id": "tea_brick",
+        "qty": 1
+      },
+      {
+        "id": "clean_water",
+        "qty": 8
+      },
+      {
+        "id": "charcoal",
+        "qty": 1
+      }
+    ],
+    "makes": [
+      {
+        "id": "whisked_tea",
+        "qty": 32
+      }
+    ],
+    "tools": [
+      "porcelain_bowl"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 6.5,
+    "train_days": 45,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "host": {
+    "needs": [
+      {
+        "id": "firewood",
+        "qty": 3
+      },
+      {
+        "id": "clean_water",
+        "qty": 6
+      },
+      {
+        "id": "tallow_candle",
+        "qty": 2
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "abacus",
+      "paper_lantern"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 7.5,
+    "train_days": 60,
+    "share": 0.8,
+    "sure": "usual",
+    "source": null
+  },
+  "cook": {
+    "needs": [
+      {
+        "id": "millet",
+        "qty": 6
+      },
+      {
+        "id": "green_vegetable",
+        "qty": 6
+      },
+      {
+        "id": "salt",
+        "qty": 0.6
+      },
+      {
+        "id": "clean_water",
+        "qty": 6
+      },
+      {
+        "id": "firewood",
+        "qty": 3
+      }
+    ],
+    "makes": [
+      {
+        "id": "cooked_meal",
+        "qty": 12
+      }
+    ],
+    "tools": [
+      "iron_wok",
+      "iron_knife"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 6,
+    "train_days": 120,
+    "share": 2,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "waiter": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "day_wage",
+    "pay_per_day": 3,
+    "train_days": 7,
+    "share": 2,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "healer": {
+    "needs": [
+      {
+        "id": "raw_herb",
+        "qty": 6
+      },
+      {
+        "id": "clean_water",
+        "qty": 3
+      }
+    ],
+    "makes": [
+      {
+        "id": "herbal_medicine",
+        "qty": 9
+      }
+    ],
+    "tools": [
+      "iron_knife",
+      "earthen_pot"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 9,
+    "train_days": 730,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Traditional_Chinese_medicine"
+  },
+  "butcher": {
+    "needs": [
+      {
+        "id": "live_pig",
+        "qty": 1
+      }
+    ],
+    "makes": [
+      {
+        "id": "pork",
+        "qty": 40
+      },
+      {
+        "id": "raw_hide",
+        "qty": 1
+      },
+      {
+        "id": "animal_bone",
+        "qty": 2
+      }
+    ],
+    "tools": [
+      "iron_knife"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 6.5,
+    "train_days": 90,
+    "share": 1.5,
+    "sure": "usual",
+    "source": null
+  },
+  "housewife": {
+    "needs": [
+      {
+        "id": "millet",
+        "qty": 2
+      },
+      {
+        "id": "green_vegetable",
+        "qty": 2
+      },
+      {
+        "id": "salt",
+        "qty": 0.2
+      },
+      {
+        "id": "clean_water",
+        "qty": 2
+      },
+      {
+        "id": "firewood",
+        "qty": 1
+      },
+      {
+        "id": "raw_hemp",
+        "qty": 1
+      }
+    ],
+    "makes": [
+      {
+        "id": "cooked_meal",
+        "qty": 4
+      },
+      {
+        "id": "hemp_yarn",
+        "qty": 2
+      }
+    ],
+    "tools": [
+      "sewing_needle",
+      "iron_knife",
+      "earthen_pot"
+    ],
+    "paid_by": "household",
+    "pay_per_day": 0,
+    "train_days": 60,
+    "share": 12,
+    "sure": "usual",
+    "source": null
+  },
+  "elder": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "household",
+    "pay_per_day": 0,
+    "train_days": 0,
+    "share": 7,
+    "sure": "usual",
+    "source": null
+  },
+  "child": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "household",
+    "pay_per_day": 0,
+    "train_days": 0,
+    "share": 0,
+    "sure": "usual",
+    "source": null
+  },
+  "pupil": {
+    "needs": [
+      {
+        "id": "paper",
+        "qty": 0.1
+      },
+      {
+        "id": "inkstick",
+        "qty": 0.05
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "writing_brush"
+    ],
+    "paid_by": "household",
+    "pay_per_day": 0,
+    "train_days": 0,
+    "share": 0,
+    "sure": "usual",
+    "source": null
+  },
+  "small_child": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "household",
+    "pay_per_day": 0,
+    "train_days": 0,
+    "share": 0,
+    "sure": "usual",
+    "source": null
+  },
+  "official": {
+    "needs": [
+      {
+        "id": "paper",
+        "qty": 0.5
+      },
+      {
+        "id": "inkstick",
+        "qty": 0.1
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "writing_brush"
+    ],
+    "paid_by": "salary",
+    "pay_per_day": 22,
+    "train_days": 1800,
+    "share": 1.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Imperial_examination"
+  },
+  "scholar": {
+    "needs": [
+      {
+        "id": "paper",
+        "qty": 0.5
+      },
+      {
+        "id": "inkstick",
+        "qty": 0.1
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "writing_brush"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 9,
+    "train_days": 1400,
+    "share": 2.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Four_occupations"
+  },
+  "teacher": {
+    "needs": [
+      {
+        "id": "paper",
+        "qty": 0.3
+      },
+      {
+        "id": "inkstick",
+        "qty": 0.1
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "writing_brush"
+    ],
+    "paid_by": "salary",
+    "pay_per_day": 7.5,
+    "train_days": 1000,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Imperial_examination"
+  },
+  "lady": {
+    "needs": [
+      {
+        "id": "raw_silk",
+        "qty": 0.1
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "sewing_needle",
+      "round_fan"
+    ],
+    "paid_by": "household",
+    "pay_per_day": 0,
+    "train_days": 60,
+    "share": 2.5,
+    "sure": "usual",
+    "source": null
+  },
+  "merchant": {
+    "needs": [
+      {
+        "id": "paper",
+        "qty": 0.2
+      },
+      {
+        "id": "inkstick",
+        "qty": 0.05
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "abacus",
+      "writing_brush"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 16,
+    "train_days": 365,
+    "share": 3,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "servant": {
+    "needs": [
+      {
+        "id": "clean_water",
+        "qty": 2
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "wooden_bucket"
+    ],
+    "paid_by": "day_wage",
+    "pay_per_day": 2,
+    "train_days": 14,
+    "share": 4.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Four_occupations"
+  },
+  "guard": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "steel_sword"
+    ],
+    "paid_by": "salary",
+    "pay_per_day": 4.5,
+    "train_days": 90,
+    "share": 2.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Four_occupations"
+  },
+  "watchman": {
+    "needs": [
+      {
+        "id": "tallow_candle",
+        "qty": 0.5
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "paper_lantern"
+    ],
+    "paid_by": "salary",
+    "pay_per_day": 3,
+    "train_days": 7,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "monk": {
+    "needs": [
+      {
+        "id": "incense_stick",
+        "qty": 0.2
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "earthen_pot"
+    ],
+    "paid_by": "alms",
+    "pay_per_day": 1.5,
+    "train_days": 365,
+    "share": 2.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Four_occupations"
+  },
+  "priest": {
+    "needs": [
+      {
+        "id": "incense_stick",
+        "qty": 0.5
+      }
+    ],
+    "makes": [],
+    "tools": [],
+    "paid_by": "alms",
+    "pay_per_day": 2.5,
+    "train_days": 365,
+    "share": 1,
+    "sure": "usual",
+    "source": null
+  },
+  "storyteller": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "folding_fan"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 5,
+    "train_days": 365,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "player": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "own_sales",
+    "pay_per_day": 5,
+    "train_days": 730,
+    "share": 1.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chinese_opera"
+  },
+  "juggler": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "own_sales",
+    "pay_per_day": 3.5,
+    "train_days": 365,
+    "share": 1,
+    "sure": "usual",
+    "source": null
+  },
+  "musician": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "leather_drum"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 4.5,
+    "train_days": 540,
+    "share": 1.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Four_occupations"
+  },
+  "fortune_teller": {
+    "needs": [
+      {
+        "id": "paper",
+        "qty": 0.1
+      },
+      {
+        "id": "inkstick",
+        "qty": 0.05
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "writing_brush"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 4.5,
+    "train_days": 180,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "peddler": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "bamboo_basket",
+      "hemp_rope"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 3.5,
+    "train_days": 7,
+    "share": 2.5,
+    "sure": "usual",
+    "source": null
+  },
+  "diviner": {
+    "needs": [
+      {
+        "id": "oracle_bone",
+        "qty": 1
+      },
+      {
+        "id": "charcoal",
+        "qty": 0.5
+      }
+    ],
+    "makes": [],
+    "tools": [],
+    "paid_by": "salary",
+    "pay_per_day": 14,
+    "train_days": 1095,
+    "share": 2,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+  },
+  "caster": {
+    "needs": [
+      {
+        "id": "bronze_ingot",
+        "qty": 1.5
+      },
+      {
+        "id": "clay",
+        "qty": 1
+      },
+      {
+        "id": "charcoal",
+        "qty": 1.5
+      }
+    ],
+    "makes": [
+      {
+        "id": "bronze_vessel",
+        "qty": 0.35
+      },
+      {
+        "id": "bronze_axe",
+        "qty": 0.5
+      }
+    ],
+    "tools": [],
+    "paid_by": "salary",
+    "pay_per_day": 8,
+    "train_days": 730,
+    "share": 4,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+  },
+  "bone_carver": {
+    "needs": [
+      {
+        "id": "animal_bone",
+        "qty": 2
+      }
+    ],
+    "makes": [
+      {
+        "id": "oracle_bone",
+        "qty": 2
+      }
+    ],
+    "tools": [],
+    "paid_by": "salary",
+    "pay_per_day": 5,
+    "train_days": 180,
+    "share": 3,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+  },
+  "dancer": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "salary",
+    "pay_per_day": 4.5,
+    "train_days": 365,
+    "share": 1.5,
+    "sure": "usual",
+    "source": null
+  },
+  "bell_player": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "salary",
+    "pay_per_day": 5,
+    "train_days": 540,
+    "share": 1.5,
+    "sure": "usual",
+    "source": null
+  },
+  "swordsmith": {
+    "needs": [
+      {
+        "id": "bronze_ingot",
+        "qty": 1
+      },
+      {
+        "id": "lumber",
+        "qty": 0.25
+      },
+      {
+        "id": "charcoal",
+        "qty": 1
+      }
+    ],
+    "makes": [
+      {
+        "id": "bronze_sword",
+        "qty": 0.5
+      }
+    ],
+    "tools": [
+      "iron_knife"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 10,
+    "train_days": 1095,
+    "share": 2,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/History_of_metallurgy_in_China"
+  },
+  "boat_builder": {
+    "needs": [
+      {
+        "id": "lumber",
+        "qty": 3
+      },
+      {
+        "id": "hemp_rope",
+        "qty": 0.4
+      },
+      {
+        "id": "lacquer_sap",
+        "qty": 0.2
+      }
+    ],
+    "makes": [
+      {
+        "id": "river_boat",
+        "qty": 0.1
+      }
+    ],
+    "tools": [
+      "iron_axe",
+      "iron_knife"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 8,
+    "train_days": 730,
+    "share": 2,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "warrior": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "bronze_sword"
+    ],
+    "paid_by": "salary",
+    "pay_per_day": 5,
+    "train_days": 180,
+    "share": 4,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Four_occupations"
+  },
+  "convict": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "hemp_rope"
+    ],
+    "paid_by": "salary",
+    "pay_per_day": 1,
+    "train_days": 0,
+    "share": 6,
+    "sure": "read",
+    "source": "https://escholarship.org/content/qt8x89q4t1/qt8x89q4t1_noSplash_cc7bbc4b06675fc9972976fedaad08d7.pdf"
+  },
+  "clerk": {
+    "needs": [
+      {
+        "id": "bamboo_slip",
+        "qty": 0.5
+      },
+      {
+        "id": "inkstick",
+        "qty": 0.1
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "writing_brush"
+    ],
+    "paid_by": "salary",
+    "pay_per_day": 8,
+    "train_days": 365,
+    "share": 2.5,
+    "sure": "usual",
+    "source": null
+  },
+  "paper_maker": {
+    "needs": [
+      {
+        "id": "raw_hemp",
+        "qty": 2
+      },
+      {
+        "id": "bamboo",
+        "qty": 1
+      },
+      {
+        "id": "clean_water",
+        "qty": 6
+      },
+      {
+        "id": "firewood",
+        "qty": 1
+      }
+    ],
+    "makes": [
+      {
+        "id": "paper",
+        "qty": 10
+      }
+    ],
+    "tools": [
+      "wooden_bucket"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 6,
+    "train_days": 180,
+    "share": 1.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/History_of_paper"
+  },
+  "student": {
+    "needs": [
+      {
+        "id": "paper",
+        "qty": 0.2
+      },
+      {
+        "id": "inkstick",
+        "qty": 0.05
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "writing_brush"
+    ],
+    "paid_by": "household",
+    "pay_per_day": 0,
+    "train_days": 365,
+    "share": 2.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Imperial_examination"
+  },
+  "trader": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "abacus",
+      "hand_cart"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 15,
+    "train_days": 365,
+    "share": 2,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "whirler": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "own_sales",
+    "pay_per_day": 5.5,
+    "train_days": 540,
+    "share": 1,
+    "sure": "usual",
+    "source": null
+  },
+  "food_porter": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "bamboo_basket"
+    ],
+    "paid_by": "day_wage",
+    "pay_per_day": 3,
+    "train_days": 3,
+    "share": 2,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "tea_whisker": {
+    "needs": [
+      {
+        "id": "tea_brick",
+        "qty": 1
+      },
+      {
+        "id": "clean_water",
+        "qty": 8
+      },
+      {
+        "id": "charcoal",
+        "qty": 1
+      }
+    ],
+    "makes": [
+      {
+        "id": "whisked_tea",
+        "qty": 32
+      }
+    ],
+    "tools": [
+      "porcelain_bowl"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 7,
+    "train_days": 120,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Chinese_tea_culture"
+  },
+  "night_seller": {
+    "needs": [
+      {
+        "id": "wheat_flour",
+        "qty": 4
+      },
+      {
+        "id": "green_vegetable",
+        "qty": 2
+      },
+      {
+        "id": "salt",
+        "qty": 0.2
+      },
+      {
+        "id": "clean_water",
+        "qty": 5
+      },
+      {
+        "id": "firewood",
+        "qty": 2
+      }
+    ],
+    "makes": [
+      {
+        "id": "steamed_bun",
+        "qty": 10
+      },
+      {
+        "id": "noodle_bowl",
+        "qty": 6
+      }
+    ],
+    "tools": [
+      "iron_wok",
+      "iron_knife",
+      "paper_lantern"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 5,
+    "train_days": 30,
+    "share": 2.5,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  "puppeteer": {
+    "needs": [
+      {
+        "id": "tallow_candle",
+        "qty": 1
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "paper_lantern"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 4.5,
+    "train_days": 365,
+    "share": 0.7,
+    "sure": "usual",
+    "source": null
+  },
+  "printer": {
+    "needs": [
+      {
+        "id": "paper",
+        "qty": 4
+      },
+      {
+        "id": "inkstick",
+        "qty": 1
+      },
+      {
+        "id": "lumber",
+        "qty": 0.5
+      }
+    ],
+    "makes": [
+      {
+        "id": "woodblock_book",
+        "qty": 3
+      }
+    ],
+    "tools": [
+      "iron_knife"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 7.5,
+    "train_days": 365,
+    "share": 1,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Woodblock_printing"
+  },
+  "rickshaw": {
+    "needs": [],
+    "makes": [],
+    "tools": [
+      "rickshaw"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 3.5,
+    "train_days": 5,
+    "share": 3,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Rickshaw"
+  },
+  "barber": {
+    "needs": [
+      {
+        "id": "clean_water",
+        "qty": 2
+      }
+    ],
+    "makes": [],
+    "tools": [
+      "iron_knife",
+      "wooden_bucket"
+    ],
+    "paid_by": "own_sales",
+    "pay_per_day": 4,
+    "train_days": 90,
+    "share": 1.5,
+    "sure": "usual",
+    "source": null
+  },
+  "policeman": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "salary",
+    "pay_per_day": 5,
+    "train_days": 60,
+    "share": 2,
+    "sure": "usual",
+    "source": null
+  },
+  "newsboy": {
+    "needs": [],
+    "makes": [],
+    "tools": [],
+    "paid_by": "own_sales",
+    "pay_per_day": 1.8,
+    "train_days": 2,
+    "share": 0,
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Shen_Bao"
+  }
+}
