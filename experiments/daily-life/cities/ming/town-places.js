@@ -1,5 +1,6 @@
 // The Ming city as a town sees it. Shops, homes and seats come from what the houses noted while they were made (city.mjs adds `note`): chairs, stools, beds, desks, looms and stoves,
 // and where the city's own figures stood and what they did there. The open places are written down by hand from the plan in the city's places.js.
+import { USE, OPEN } from './places.js';
 const PI = Math.PI, { sin, cos, hypot } = Math, r2 = v => Math.round(v * 100) / 100, by = (q, a, b) => [q.p[0] + a * cos(q.a) - b * sin(q.a), q.p[1] + a * sin(q.a) + b * cos(q.a), q.p[2]], slot = ([x, y, z], turn, act, more = {}) => ({ x: r2(x), y: r2(y), z: r2(z), turn: r2(turn), act, ...more });
 // a shop by what it sells: [kind of place, name, more kinds, the room upstairs: kind and name]
 const SHOP = {
@@ -24,6 +25,8 @@ export function places({ notes, folk, rooms }) {
   for (const [u, [front, rear, up]] of units) {
     if (SHOP[u] || INN[u] || SPICE.includes(u)) { const [kind, name, also, k2, n2] = SHOP[u] || (INN[u] ? ['wine', INN[u], ['lodge', 'food'], 'wine', INN[u] + ', upstairs'] : ['stall', 'the spice shop', [], 'home', 'the bedroom over the spice shop']); add(kind, name, ...mid(front), { also, rooms: true, wide: 3, slots: [...furnish(front, kind), ...furnish(rear, kind)] }); if (up) add(k2, n2, ...mid(up), { rooms: true, wide: 3, slots: furnish(up, k2) }); }
     else if (/^(home|south)-?\d/.test(u)) { const slots = [front, rear, up].filter(Boolean).flatMap(r => furnish(r, 'home')); add('home', slots.some(s => s.act === 'weave') ? 'a weaver’s home' : slots.some(s => s.act === 'write') ? 'a scholar’s home' : 'a home', ...mid(front), { also: slots.some(s => s.act === 'weave') ? ['loom'] : [], rooms: true, wide: 3, slots }); }
+    else if (USE[u]) { const [kind, name, also = []] = USE[u], top = up && up.z0 > front.z0 + 2, eat = ['wine', 'tea', 'food'].includes(kind), low = [front, rear, top ? null : up].filter(Boolean), slots = low.flatMap(r => furnish(r, kind)); if (slots.some(s => s.act === 'weave') && !also.includes('loom') && kind !== 'loom') also.push('loom'); const more = OPEN.some(o => o.name === name); if (!more || slots.length) add(kind, name, ...mid(front), { also, rooms: true, wide: 3, slots });
+      if (top) { const three = units.get(u).length === 3 && u === 'tavern'; add(eat ? kind : 'home', eat ? name + ', upstairs' : 'the rooms over ' + name, ...mid(up), { rooms: true, wide: 3, slots: furnish(up, eat ? kind : 'home') }); if (three && rear) out.at(-2).slots = furnish(front, kind), add(kind, name + ', first gallery', ...mid(rear), { rooms: true, wide: 3, slots: furnish(rear, kind) }); } }
     else if (/^study/.test(u)) add('school', u === 'studyN' ? 'the north study rooms' : 'the south study rooms', ...mid(front), { rooms: true, wide: 3.2, slots: [...furnish(front, 'school'), ...furnish(rear, 'school')] });
     else if (u === 'schoolhall') add('hall', 'the hall of Confucius', 59.2, 32, front.z0, { also: ['school'], wide: 4, slots: [30.7, 32, 33.3].map(y => slot([58.7, y, front.z0], PI / 2, 'pray', { bare: true })) });
     else if (u === 'greathall') add('temple', 'the Great Hall', 0, 85.4, front.z0, { wide: 6, slots: furnish(front, 'temple') });
@@ -44,6 +47,8 @@ export function places({ notes, folk, rooms }) {
   add('school', 'the court of the school', 42, 32, 0, { wide: 6, also: ['garden'] }); add('school', 'the gate of the school', 27, 32, 0, { wide: 4, also: ['office'] });
   for (const [n, x, y, w] of [['the street below the wall', -42, -3.6, 5], ['the street below the wall', 42, -3.6, 5], ['the lane by the west gate', -66, -4, 5], ['the lane by the east gate', 58, -4, 5], ['the south bank lane', -36, -57.6, 5], ['the south bank lane', 38, -57.6, 5]]) add('yard', n, x, y, 0, { wide: w });
   add('smith', 'the smith’s corner', -60, -57.4, 0, { wide: 3, slots: [slot([-61, -57.2, 0], 0.3, 'hammer_forge', { host: true }), slot([-58.8, -57, 0], -0.4, 'bellows', { host: true })] }); add('smith', 'the smith’s place by the east gate', 66, -3.4, 0, { wide: 3, slots: [slot([65, -3.2, 0], 0.3, 'hammer_forge', { host: true }), slot([67.2, -3, 0], -0.4, 'bellows', { host: true })] }); add('kiln', 'the potter’s corner', 60, -57.4, 0, { wide: 4 }); add('dye', 'the dyers’ corner', 47, -56.8, 0, { wide: 4 });
-  for (const [n, x, y] of [['the west road', -74, -5], ['the east road', 74, -5], ['the road to the west bank', -76, -54], ['the road to the east bank', 76, -54], ['the south road', 0, -76]]) add('edge', n, x, y, 0, { also: ['field'] });
-  return { name: 'Ming Nanjing', box: [-78, -78, 78, 142], start: [0, 2, 0], places: out };
+  for (const [n, x, y] of [['the west road', -146, -4]]) add('edge', n, x, y, 0, { also: ['field'] });
+  // the new wards say themselves where people work and meet
+  for (const o of OPEN) add(o.kind, o.name, o.x, o.y, o.z, { wide: o.wide, ...(o.also && { also: o.also }), ...(o.face !== undefined && { face: o.face }), slots: o.slots.map(([x, y, t, act, host, z]) => slot([x, y, z ?? o.z], t, act, { bare: true, ...(host && { host: true }) })) });
+  return { name: 'Ming Nanjing', box: [-151.5, -137.5, 151.5, 151.5], start: [0, 2, 0], places: out };
 }
