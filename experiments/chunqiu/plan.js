@@ -4,7 +4,7 @@
 import { C, PI, U, abs, at, bar, beam, clamp, cloud, cos, folk, ground, hypot, max, min, mix, pole, rnd, round, sheet, sin, small, smooth, stop, trunk } from './kit.js';
 import { boards, earth, flag, hip as hipRoof, post, railing, torch } from './parts.js';
 import { house } from './houses.js'; import { ROOMS } from './rooms.js';
-import * as P from './plants.js'; import * as K from './works.js';
+import * as P from './plants.js'; import * as K from './works.js'; import * as T from './things.js';
 
 // ---- how far it all goes
 export const TOWN = [-116, -72, 116, 125.6];                                          // where feet can go at most
@@ -46,9 +46,12 @@ export const rooms = s => s.split(' ').map(t => { const [, k, w] = t.match(/^([a
 const SKINS = ['daub', 'wattle', 'daub', 'bamboo', 'daub', 'wattle'], odd = n => { const v = sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 /** a row of houses along a street. x or y: the line their middles stand on; from: where the first one begins; look: where the fronts look; list: [name, rooms, more]. A number in the list is an empty space of so many metres.
  *  No two neighbours are the same: walls, straw, depth and height of the roof change from house to house, unless `more` says how it has to be */
-export function row({ x = null, y = null, from, look, gap = 1.7, list, id }) {
-  let p = from; const a = LOOK[look]; list.forEach((e, i) => { if (typeof e === 'number') { p += e; return; } const [name, what, more = {}] = e, r = Array.isArray(what) ? what : rooms(what), w = r.reduce((s, q) => s + q[1], 0), c = p + w / 2, k = i + id.length * 7 + (x ?? y) * .13, tone = .92 + .14 * odd(k + .3);
-    put(id + i, H(x ?? c, y ?? c, a, { name, rooms: r, enter: [0], skin: SKINS[Math.floor(odd(k) * SKINS.length)], straw: [tone, tone * (.98 + .02 * odd(k + .5)), tone * (.9 + .1 * odd(k + .7))], d: 4.6 + .4 * Math.round(odd(k + .9)), rise: 2.1 + .5 * odd(k + .1), ...more })); p += w + gap; });
+export function row({ x = null, y = null, from, look, gap = 1.7, back = 1.1, list, id }) {
+  let p = from; const a = LOOK[look]; list.forEach((e, i) => { if (typeof e === 'number') { p += e; return; } const [name, what, more = {}] = e, r = Array.isArray(what) ? what : rooms(what), w = r.reduce((s, q) => s + q[1], 0), k = i + id.length * 7 + (x ?? y) * .13, tone = .9 + .18 * odd(k + .3), c = p + w / 2, set = back * odd(k + .8), high_ = odd(k + .6) > .72;
+    const o = { name, rooms: r, enter: [0], skin: SKINS[Math.floor(odd(k) * SKINS.length)], straw: [tone, tone * (.97 + .03 * odd(k + .5)), tone * (.86 + .14 * odd(k + .7))], d: 4.6 + .4 * Math.round(odd(k + .9)), rise: 2 + .7 * odd(k + .1), h: 2.45 + .3 * odd(k + .2), ...(odd(k + .4) > .74 ? { roof: 'hip' } : {}), ...(high_ ? { lift: .42, stair: [.02, .65] } : {}), ...more }, h = H(x === null ? c : x + set * -sin(a), y === null ? c : y + set * cos(a), a, o), make = h.make, [X, Y] = h.at;
+    // something stands before every house: jars, baskets, a bundle, fish drying under the roof
+    h.make = () => { make(); at(X, Y, o.lift ?? .16, a, () => { const Q = -o.d / 2 - .34; for (const [n, s] of [[k + .15, 1], [k + .35, -1]]) { const v = odd(n), q = s * (w / 2 - .4); if (o.enter.includes(s > 0 ? r.length - 1 : 0) && r[s > 0 ? r.length - 1 : 0][1] < 3) continue; if (v < .26) T.jar(q, Q, 0); else if (v < .48) T.basket(q, Q, 0); else if (v < .62) T.bundle(q, Q, 0, 0); else if (v < .74) T.hoe(q, Q + .1, 0, 0); } const v = odd(k + .55); if (v < .5) T.hang(w * .18, Q - .2, 2.2, v < .2 ? 'fish' : v < .36 ? 'gourds' : 'meat', w * .36); }); };
+    put(id + i, h); p += w + gap + (odd(k + .45) - .5) * 1.3; });
   return p;
 }
 export const PILE = { lift: 1.45, piles: 3, skin: 'wattle', doorKind: 'wattle', stair: [.92, .8], d: 5, porch: 1.1 };
@@ -103,3 +106,12 @@ export const ricefields = (...boxes) => { FIELDS.push(...boxes); for (const [x0,
 /** animals that stand and walk about: [kind, x, y, how many, how far they stray, where they live] ; read by the living city */
 export const HERDS = [], STANDS = []; export const herd = (...l) => HERDS.push(...l);
 void clamp; void small;
+/** the ways of the ox carts, each from one end of the town to the other, [x, y, how round the corner is]. They come in by a gate or a road and leave by another; 2 m on every way have to be free (tools/reach.mjs looks) */
+export const CARTS = {
+  south: [[-128, -45.2], [128, -45.2]],
+  // over the second bridge, through the farmers' and the weavers' lane, along the great street and out at the east gate
+  west: [[-88, -84], [-88, 84.4, 6], [91, 84.4, 5], [91, 37.5, 5], [132, 37.5]],
+  back: [[132, 38.2], [70, 38.2, 4], [70, 82.3, 5], [-85.9, 82.3, 5], [-85.9, -45.2, 4], [-128, -45.2]],
+  // from the great north gate down the avenue, past the market and to the road by the lake
+  north: [[1.2, 146], [1.2, 59.4, 5], [-62.5, 59.4, 5], [-62.5, 84.4, 4], [-87, 84.4, 4], [-87, 98.4, 4], [-130, 98.4]]
+};

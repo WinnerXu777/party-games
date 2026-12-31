@@ -32,7 +32,7 @@ district('The outer wall', [-124, -20, 124, 134], () => {
   rampartLine({ y: 128, from: -72, to: 118, out: 1, holes: [[2, G]], id: 'outN' }); gateway(2, 128, LOOK.north, 'outGateN');
   // the road outside, between the wall and the river
   road([-116, -22.5, -24, -18.8], [28, -22.5, 79, -18.8], [88, -22.5, 116, -18.8], [-89.6, -24, -84.4, -12], [112, 34.8, 124, 40.2], [-.6, 124, 4.6, 134]);
-  bridge([79, -20.6], [88, -20.6], 3.4, 'roadBridge', { up: 1.1 });
+  bridge([79, -20.6], [88, -20.6], 3.4, 'roadBridge', { up: 1.1 }); bridge([6.4, -20.4], [17.6, -20.4], 2.4, 'waterGateBridge', { up: 1.1 });
   open(['gate', 'the south-west gate', -87, -21, { wide: 4 }], ['gate', 'the east gate', 113.6, 37.5, { wide: 4 }], ['gate', 'the great north gate', 2, 123.4, { wide: 4 }], ['edge', 'the road at the east gate', 115.4, 37.5], ['edge', 'the road at the north gate', 2, 125.2], ['square', 'the road under the outer wall', -60, -20.6, { wide: 3 }], ['square', 'the river road in the east', 60, -20.6, { wide: 3 }],
     ['water', 'the bank of the river in the west', -70, -23.2, { wide: 4, face: 0, also: ['well'] }], ['water', 'the bank of the river in the east', 66, -23.2, { wide: 4, face: 0, also: ['well'] }], ['site', 'where the outer wall is being raised', -76, 122, { wide: 4 }]);
   trees('willow', [[-104, -23.4, 1], [-74, -23.2, 1.1], [-64, -22.9, .9], [46, -23.4, 1], [58, -23.4, 1.1], [72, -23.2, 1], [96, -23.4, 1], [108, -23.2, 1.1]]);
