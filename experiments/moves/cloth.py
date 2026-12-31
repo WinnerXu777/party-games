@@ -66,6 +66,15 @@ def everything(c, seat=None):
     return G, X
 
 
+def join(G, X, sk, k, G0, w):
+    """in a clip that ends (or begins) in another one, the cloth ends as it hangs there: G0, turns of all bones in the moment k that both share; w [F]: how much of it"""
+    p0, p = R.from_quat(G0[0]), R.from_quat(G[:, 0]); s = w[:, None]
+    for b in [IX[f"{h} {d}{e}"] for h in ("Skirt",) for d in STRIPS for e in ("", "1")] + [IX["L Sleeve"], IX["R Sleeve"], IX["Tail"], IX["Tail1"]]:
+        q = 0 if NAMES[b].startswith("Skirt") else PAR[b]; there = R.from_quat(G[:, q]) * R.from_quat(G0[q]).inv() * R.from_quat(G0[b]); G[:, b] = slerp(G[:, b], there.as_quat(), w)
+        if NAMES[b][-1] == "1": a = PAR[b]; X[:, b] = X[:, a] + R.from_quat(G[:, a]).apply(sk.off[b])
+    return G, X
+
+
 def calm(x, loop):
     from scipy.ndimage import gaussian_filter1d; return gaussian_filter1d(x, 1.1, axis=0, mode="wrap" if loop else "nearest")
 

@@ -44,7 +44,15 @@ def between(a, b, n, feet, hips, bend, hands=None):
     sk = a.sk; t = np.arange(n) / (n - 1); k = np.interp(t, *zip(*hips["turn"])); k = smooth(k); L = slerp(np.repeat(a.L[:1], n, 0), np.repeat(b.L[:1], n, 0), k); go = [PchipInterpolator(*zip(*hips[w]))(t) for w in ("y", "z")]; P = a.P[:1] + (b.P[:1] - a.P[:1]) * np.c_[go[0], go[0], go[1]]; c = Clip(sk, L, P).solve(); c.bend(PchipInterpolator(*zip(*bend))(t), keep=.45)
     for s, K in feet.items():
         q = [k_[0] for k_ in K]; X = PchipInterpolator(q, np.array([k_[1] for k_ in K]))(t); W = np.array([k_[3] for k_ in K], float); W = np.stack([np.interp(t, q, W[:, i]) for i in range(3)], 1); i = np.clip(np.searchsorted(q, t, "right") - 1, 0, len(q) - 2); u = smooth((t - np.array(q)[i]) / np.maximum(np.diff(q)[i], 1e-6)); g = [R.concatenate([k_[2]]).as_quat().reshape(1, 4) for k_ in K]; G = slerp(np.concatenate([g[j] for j in i]), np.concatenate([g[j + 1] for j in i]), u); c.limb(s, False, X, W, R.from_quat(G))
-    return lifted(c)
+    return met(lifted(c), a, b)
+def met(c, a, b, part=.25):
+    """what is still missing at the two ends, to the first frame of a and of b, is spread over the first and the last part of the clip"""
+    t = np.linspace(0, 1, len(c)); L, P = c.L.copy(), c.P.copy()
+    for k, o, u in ((0, a, 1 - t / part), (-1, b, 1 - (1 - t) / part)):
+        if o is None: continue
+        w = smooth(np.clip(u, 0, 1)); one_ = np.zeros((len(c), 4)); one_[:, 3] = 1; P = P + (o.P[0] - P[k]) * w[:, None]
+        for j in range(L.shape[1]): d = (R.from_quat(L[k, j]).inv() * R.from_quat(o.L[0, j])).as_quat(); L[:, j] = (R.from_quat(L[:, j]) * R.from_quat(slerp(one_, np.repeat(d[None], len(c), 0), w))).as_quat()
+    return Clip(c.sk, L, P).solve()
 def shifted(c, y): c = c.copy(); c.P[:, 1] += y; return c.solve()
 foot = lambda c, s: (c.x(f"{s} Foot")[0], c.g(f"{s} Foot")[0], c.knee(s)[0])
 FROM = dict(sit_stool=-.40, sit_floor=-.10, sit_ground=-.42)
@@ -66,7 +74,7 @@ def sleep_side_in(sk):
     """from sitting on the bed, knees up, down on the side"""
     a = sit_ground(sk); a.P[:, 2] -= STEP
     for s in "LR": f_ = foot(a, s)
-    a = seated(sk, FLOOR, {s: (.12 * m, -.42, sk.ankle, [.25 * m, -.6, 1.], R.from_rotvec([0, 0, .15 * m])) for s, m in (("L", 1), ("R", -1))}, back=.42); b = sleep_side(sk); lap(a, "L", .9); lap(a, "R", .9); n = 78; t = np.arange(n) / (n - 1); k = smooth((t - .08) / .84); L = slerp(np.repeat(a.L[:1], n, 0), np.repeat(b.L[:1], n, 0), k); P = a.P[:1] * (1 - k[:, None]) + b.P[:1] * k[:, None]; P[:, 2] += .05 * np.sin(np.pi * k); c = Clip(sk, L, P).solve(); lowest = c.X[:, [IX[q] for q in ("L UpperArm", "L Forearm", "L Hand", "L Foot", "R Foot", "L Calf")], 2].min(1); c.P[:, 2] += gaussian_filter1d(np.maximum(0, .035 - lowest) * np.sin(np.pi * np.clip(t, 0, 1)) ** .3, 3); return lifted(c.solve(), .035)
+    a = seated(sk, FLOOR, {s: (.12 * m, -.42, sk.ankle, [.25 * m, -.6, 1.], R.from_rotvec([0, 0, .15 * m])) for s, m in (("L", 1), ("R", -1))}, back=.42); b = sleep_side(sk); lap(a, "L", .9); lap(a, "R", .9); n = 78; t = np.arange(n) / (n - 1); k = smooth((t - .08) / .84); L = slerp(np.repeat(a.L[:1], n, 0), np.repeat(b.L[:1], n, 0), k); P = a.P[:1] * (1 - k[:, None]) + b.P[:1] * k[:, None]; P[:, 2] += .05 * np.sin(np.pi * k); c = Clip(sk, L, P).solve(); lowest = c.X[:, [IX[q] for q in ("L UpperArm", "L Forearm", "L Hand", "L Foot", "R Foot", "L Calf")], 2].min(1); c.P[:, 2] += gaussian_filter1d(np.maximum(0, .035 - lowest) * np.sin(np.pi * np.clip(t, 0, 1)) ** .3, 3); return met(lifted(c.solve(), .035), None, b)
 def backwards(f): return lambda sk: (lambda c: c.pick(np.arange(len(c))[::-1]))(f(sk))
 IN = dict(sit_stool=sit_stool_in, sit_floor=sit_floor_in, sit_ground=sit_ground_in, sleep_side=sleep_side_in)
 CHANGES = {f"{k}.in": f for k, f in IN.items()} | {f"{k}.out": backwards(f) for k, f in IN.items()}
