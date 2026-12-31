@@ -34,11 +34,11 @@ To bring in other people, replace `figures.js` with a file that has the same fiv
 node tools/reach.mjs                  # walks everywhere; fails if a room, door, chest or way cannot be reached
 ```
 
-After walls, roofs or fires change, work out the light again (about twenty minutes on four cores; `build.sh` makes the smaller one for phones):
+After walls, roofs or fires change, work out the light again (about twenty minutes on four cores; the last step also makes the smaller one for phones):
 
 ```sh
 node tools/dump.mjs t.bin l.txt
-g++ -O3 -march=native -ffast-math -fopenmp tools/light.cpp -o light && ./light t.bin l.txt . && gzip -9 light.bin && mv light.bin.gz light.bin
+g++ -O3 -march=native -ffast-math -fopenmp tools/light.cpp -o bake && mkdir -p raw && ./bake t.bin l.txt raw && python3 tools/pack.py raw/light.bin raw/light.json light
 ```
 
 ## Where the pictures come from
