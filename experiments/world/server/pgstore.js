@@ -1,7 +1,7 @@
 // The same store in a Postgres database (Neon), for a server whose disk is wiped when it sleeps. Same functions as FileStore.
 // Two servers can be up for a moment, while a new version takes over. Only the one that holds the lease may write, so an old one can never undo what a new one saved.
-import pg from 'pg'; import { randomBytes } from 'node:crypto'; import { gzip as gz, gunzip as gu } from 'node:zlib'; import { promisify } from 'node:util';
-const gzip = promisify(gz), gunzip = promisify(gu), wait = ms => new Promise(r => setTimeout(r, ms));
+import pg from 'pg'; import { randomBytes } from 'node:crypto'; import { gunzip as gu } from 'node:zlib'; import { squeeze } from './squeeze.js'; import { promisify } from 'node:util';
+const gunzip = promisify(gu), wait = ms => new Promise(r => setTimeout(r, ms));
 export class PgStore {
   constructor(url, keep = 3) {
     // some addresses ask for sslmode=require or channel_binding, which this driver reads differently from others; a server on another machine is always checked
@@ -16,7 +16,7 @@ export class PgStore {
   }
   async mine(f) { const c = await this.pool.connect(); try { await c.query('begin'); const r = await c.query('select 1 from lease where holder = $1 for share', [this.me]); if (!r.rowCount) throw new Error('another server has taken over'); const out = await f(c); await c.query('commit'); return out; } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); } }
   put(id, rules, town = null) {
-    const text = JSON.stringify(rules), big = town && JSON.stringify(town), go = async () => { const data = big && await gzip(big); let left = 3; for (;;) try { return await this.mine(async c => { await c.query('insert into worlds (id, rules) values ($1, $2) on conflict (id) do update set rules = $2, changed = now()', [id, text]); if (!data) return; await c.query('insert into towns (world, n, data) values ($1, (select coalesce(max(n), 0) + 1 from towns where world = $1), $2)', [id, data]); await c.query('delete from towns where world = $1 and n <= (select max(n) from towns where world = $1) - $2', [id, this.keep]); }); } catch (e) { if (--left <= 0 || /taken over/.test(e.message)) throw e; await wait(1500); } };
+    const text = JSON.stringify(rules), big = town && JSON.stringify(town), go = async () => { const data = big && await squeeze(big); let left = 3; for (;;) try { return await this.mine(async c => { await c.query('insert into worlds (id, rules) values ($1, $2) on conflict (id) do update set rules = $2, changed = now()', [id, text]); if (!data) return; await c.query('insert into towns (world, n, data) values ($1, (select coalesce(max(n), 0) + 1 from towns where world = $1), $2)', [id, data]); await c.query('delete from towns where world = $1 and n <= (select max(n) from towns where world = $1) - $2', [id, this.keep]); }); } catch (e) { if (--left <= 0 || /taken over/.test(e.message)) throw e; await wait(1500); } };
     const p = (this.queue.get(id) || Promise.resolve()).catch(() => {}).then(go); this.queue.set(id, p); return p;
   }
   async town(id, usable = x => x) { await this.queue.get(id)?.catch(() => {}); for (const { n } of (await this.pool.query('select n from towns where world = $1 order by n desc', [id])).rows) try { const r = await this.pool.query('select data from towns where world = $1 and n = $2', [id, n]); return usable(JSON.parse(await gunzip(r.rows[0].data))); } catch (e) { console.error(`world ${id}, save ${n} cannot be used: ${e.message}`); } return null; }

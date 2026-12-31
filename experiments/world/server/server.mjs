@@ -1,6 +1,6 @@
 // node server/server.mjs: the world server. PORT, DATA (folder of the saves) or DATABASE_URL (Postgres), PEOPLE in a new town, PROXY=1 behind a proxy that names the caller.
 // Keys and recovery codes come in headers and bodies, never in an address, because addresses end up in logs.
-import http from 'node:http'; import { readdir, readFile } from 'node:fs/promises'; import { randomInt } from 'node:crypto'; import { promisify } from 'node:util'; import zlib from 'node:zlib'; import { VERSION } from '../save.js'; import { fileURLToPath } from 'node:url'; import { makeNet } from '../../daily-life/nav.js'; import { standing } from '../../daily-life/cities/ground.js'; import { plain } from '../../daily-life/cities/plain.js'; import { LivingTown } from '../living.js'; import { FileStore } from './store.js'; import { Worlds, Refused } from './worlds.js'; import { ground, frame, person, place, news } from './view.js';
+import http from 'node:http'; import { readdir, readFile } from 'node:fs/promises'; import { randomInt } from 'node:crypto'; import { promisify } from 'node:util'; import zlib from 'node:zlib'; import { VERSION } from '../save.js'; import { fileURLToPath } from 'node:url'; import { makeNet } from '../../daily-life/nav.js'; import { standing } from '../../daily-life/cities/ground.js'; import { plain } from '../../daily-life/cities/plain.js'; import { LivingTown } from '../living.js'; import { FileStore } from './store.js'; import { Worlds, Refused } from './worlds.js'; import { readWays } from './ways.js'; import { ground, frame, person, place, news } from './view.js';
 const gunzip = promisify(zlib.gunzip), TOWNS = new URL('../towns/', import.meta.url), PAGE = new URL('./page/', import.meta.url), FILES = { '/': ['index.html', 'text/html'], '/page.js': ['page.js', 'text/javascript'], '/page.css': ['page.css', 'text/css'] };
 const HEAD = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:" };
 /** a new town takes a slow server half a minute, so some are made while it is built (seeds.mjs). From the first moment each goes its own way */
@@ -8,7 +8,7 @@ async function grown(people) { const l = (await readdir(TOWNS).catch(() => [])).
 /** at most `max` tries in `ms` for each caller */
 class Gate { constructor(max, ms) { this.max = max; this.ms = ms; this.m = new Map(); } over(who, n = 1) { const t = Date.now(); let e = this.m.get(who); if (!e || t > e.end) { if (this.m.size > 5000) for (const [k, v] of this.m) if (t > v.end) this.m.delete(k); this.m.set(who, e = { n: 0, end: t + this.ms }); } e.n += n; return e.n > this.max; } }
 export async function serve({ port = 0, dir, store = new FileStore(dir), people = 460, rules = {}, proxy = false, now = Date.now, makes = 10 } = {}) {
-  let base; const city = () => base ||= (() => { const c = plain(), net = makeNet({ ...standing(c), seeds: [c.start], box: c.box, wide: 0.24 }); return { ...c, net }; })(); city();
+  let base; const city = () => base ||= (() => { const c = plain(), net = makeNet({ ...standing(c), seeds: [c.start], box: c.box, wide: 0.24 }); return { ...c, net }; })(); const { net } = city();
   const W = new Worlds({ store, city, grown: () => grown(people), build: era => new LivingTown(city(), era, { people, seed: 1 + Math.floor(Math.random() * 1e9), day: 100 }), rules, now }), codes = new Gate(12, 6e5), making = new Gate(makes, 36e5), asks = new Gate(600, 6e4);
   let ready = false; const who = req => proxy && String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress || '?', key = req => String(req.headers['x-key'] || '');
   const send = (res, status, o) => { const b = JSON.stringify(o); res.writeHead(status, { ...HEAD, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(b); };
@@ -42,7 +42,7 @@ export async function serve({ port = 0, dir, store = new FileStore(dir), people 
   let t = performance.now(); const clock = setInterval(() => { const n = performance.now(); try { W.tick((n - t) / 1000); } catch (e) { console.error('tick', e); } t = n; }, 100);
   await new Promise((ok, bad) => { server.once('error', bad); server.listen(port, ok); });
   // it answers at once and lets nobody in until the server before it has saved
-  const opened = store.open().then(() => W.start()).then(() => { ready = true; }); if (dir) await opened;
+  const ways = readFile(new URL('ways.gz', TOWNS)).then(f => readWays(net, f)).then(ok => ok || console.log('the ways are of another ground')).catch(e => console.log('no ways:', e.code || e.message)); const opened = store.open().then(() => ways).then(() => W.start()).then(() => { ready = true; }); if (dir) await opened;
   /** saves every town before it stops */
   const stop = async () => { clearInterval(clock); ready = false; await opened.catch(() => {}); await W.stop(); await store.close(); server.closeAllConnections(); await new Promise(r => server.close(r)); };
   return { port: server.address().port, W, stop, opened };
