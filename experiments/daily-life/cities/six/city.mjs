@@ -1,6 +1,6 @@
 // How the city of 450 is read: the small changes made on the way, and where each file comes from. Used by build.mjs. The folder of the city (experiments/six-dynasties, pull request 13) is never changed.
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
-import { UNPACK, change } from '../../kit-pack.mjs';
+import { CLOTHES, change } from '../../kit-pack.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), after = (from, to) => [from, from + to], EDIT = {
   // the furniture notes where it was put
   'kit.js': [['/** makes something at a place;', `export const NOTE = [];
@@ -18,7 +18,7 @@ export function note(kind, more = {}, a = 0) { NOTE.push({ kind, p: place([0, 0,
   'page.js': [["import { crowd } from './people.js';", "import { crowd } from './people.js';\nimport * as living from './crowd.js';"], ['L.mesh(sort, s, b, tier); }', "if (light && sort === 'all' && tier === 'big') living.ground(s, b); L.mesh(sort, s, b, tier); }"],
     ["'Waking the people'));", "'Waking the people')); await living.settle({ L, walk, W, WALKS, small });"], ['people.tick(t, dt, me); L.moving = !small && people.near;', 'people.tick(t, dt, me); living.live(dt, me); L.moving = !small;'], ['L.snapEye(d); L.dirty(); L.draw(t, d, .01);', 'L.snapEye(d); L.dirty(); living.live(.0001, me); L.draw(t, d, .01);'],
     ["b.addEventListener('click', () => { setMood(b.dataset.m); b.blur(); })", 'void 0'], ['window.trial = { L,', 'window.trial = { redraw: () => { L.dirty(); L.draw(t, walk.where(me.x, me.y, me.z)[1], .01); }, L,']],
-  'kit_people.js': [UNPACK]
+  'kit_people.js': CLOTHES
 }, MINE = new Set(['crowd.js', 'main.js', 'places.js', 'light.js']), edit = (text, list, n) => { const plain = []; for (const [a, b] of list) if (a instanceof RegExp) { if (!a.test(text)) throw new Error(`${n} has changed, cannot find: ${a}`); text = text.replace(a, () => b); } else plain.push([a, b]); return change(text, plain, n); };
 export const reader = ({ city, people, code }) => ({ name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|six)\.js$/ }, a => ({ path: path.join(people, a.path) }));

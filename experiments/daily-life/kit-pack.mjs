@@ -1,13 +1,34 @@
 // The finished clothes and heads of experiments/people for one dynasty, in a page's folder. The many small files come in three boxes of text, which every host will serve;
 // UNPACK is the change to people.js that opens them.
-import fs from 'node:fs'; import path from 'node:path'; import { farHeads } from './far-heads.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { farHeads } from './far-heads.mjs'; import { arms, mend } from './mend.mjs';
 export const UNPACK = ['async function unzip(url) {', `const boxes = {}, fetch = async url => { const n = url.split('/').pop(), box = /^face_/.test(n) ? n.slice(0, 6) : /^head_|\\.json$|\\.gz$/.test(n) ? 'clothes' : null; if (!box) return globalThis.fetch(url); const all = await (boxes[box] ||= globalThis.fetch(url.slice(0, -n.length) + box + '.box.json').then(r => { if (!r.ok) throw new Error(url); return r.json(); })); if (!all[n]) throw new Error(url); return new Response(Uint8Array.from(atob(all[n]), c => c.charCodeAt(0))); };\nasync function unzip(url) {`];
+/** what every city changes in people.js of experiments/people, UNPACK included. The pose of somebody near comes from a small picture of numbers of its own (pose.js), and one moment is read only once */
+export const CLOTHES = [UNPACK,
+  // a skirt that a knee lifts hangs down from the knee; it does not fold in under it.
+  ['* steep); } p.xy += out_ * go; return p; }', '* steep); if (!up) { c = k.xy - p.xy; along = dot(c, out_); off = length(c - out_ * along); r = (.078 + .7 * uRoom) * mix(.72, 1., side) + extra; go = max(go, soft0_(along + r * sqrt(max(0., 1. - .55 * min(1., off * off / (r * r))))) * (1. - smoothstep(r * .7, r * 3.4, off)) * smoothstep(.35, .75, (h.z - k.z) / length(h - k)) * (1. - .30 * u)); } } p.xy += out_ * go; return p; }'],
+  // over a bent knee the front of a skirt goes on a little before it falls: bent right at the knee it would sink into it
+  ['k_ = smoothstep(uLegs[1].z + .12, uLegs[1].z - .12, rest_.z)', 'f_ = .07 * smoothstep(.02, -.05, rest_.y), k_ = smoothstep(uLegs[1].z + .12 - f_, uLegs[1].z - .12 - f_, rest_.z)'],
+  // whoever squats has the cloth under the thighs pressed between thigh and calf, not hanging through the shin
+  ['mix(rest_, lay_(rest_, over_), min(1., skirt_ * 2.) * lap_);', 'mix(rest_, lay_(rest_, over_), min(1., skirt_ * 2.) * lap_); rest_.y -= max(0., rest_.y + .02) * smoothstep(.1, .6, max(dot(t1_, (vec4(0., 0., 1., 0.) * l1_).xyz), dot(t2_, (vec4(0., 0., 1., 0.) * l2_).xyz))) * smoothstep(uLegs[1].z + .36, uLegs[1].z + .16, rest_.z) * lap_;'],
+  // of cloth over cloth the outer one always wins
+  ['const BEHIND = `', 'const BEHIND = `{ float up_ = mod(floor(aMore.x * 255. + .5), 8.); if (up_ > .5 && deep_ <= 0.) { float l_ = length(mvPosition.xyz); vec4 n_ = projectionMatrix * vec4(mvPosition.xyz * (1. - min(.04, .0015 * up_ * l_) / max(l_, .3)), 1.); gl_Position.z = n_.z / n_.w * gl_Position.w; } }\n'],
+  ['uniform highp sampler2D tMoves; attribute uvec4 aBone;', 'uniform highp sampler2D tMoves, tLive; uniform int uFrom; attribute uvec4 aBone;'],
+  ['mat4 bone(int b, int row) { int w', 'mat4 bone(int b, int row) { if (row >= uFrom) { int j = (row - uFrom) * 174 + b * 3; ivec2 q = ivec2(j % 1914, j / 1914); return mat4(texelFetch(tLive, q, 0), texelFetch(tLive, q + ivec2(1, 0), 0), texelFetch(tLive, q + ivec2(2, 0), 0), vec4(0., 0., 0., 1.)); } int w'],
+  ['\nmat4 blend(int row) {', '\nmat4 now_(int b) { mat4 m = bone(b, int(iGait.x)); return iGait.z > 0. ? m * (1. - iGait.z) + bone(b, int(iGait.y)) * iGait.z : m; }\nmat4 blend(int row) {'],
+  ['(vec4(p, 1.) * (bone(b, int(iGait.x)) * (1. - iGait.z) + bone(b, int(iGait.y)) * iGait.z)).xyz', '(vec4(p, 1.) * now_(b)).xyz'],
+  ['mat4 pel_ = bone(0, int(iGait.x)); mat4 l1_ = bone(15, int(iGait.x)), l2_ = bone(19, int(iGait.x));', 'mat4 pel_ = now_(0), l1_ = now_(15), l2_ = now_(19);'],
+  ['mat4 m_ = bone(b_, int(iGait.x)) * (1. - iGait.z) + bone(b_, int(iGait.y)) * iGait.z;', 'mat4 m_ = now_(b_);'], ['(pel_ * (1. - iGait.z) + bone(0, int(iGait.y)) * iGait.z) * (1. - mix(.28, 1., sit_))', 'pel_ * (1. - mix(.28, 1., sit_))'],
+  ['M_ += (bone(14, int(iGait.x)) * w_.x + l1_ * w_.y + bone(18, int(iGait.x)) * w_.z + l2_ * w_.w) * (1. - z_) + (bone(14, int(iGait.y)) * w_.x + bone(15, int(iGait.y)) * w_.y + bone(18, int(iGait.y)) * w_.z + bone(19, int(iGait.y)) * w_.w) * z_;', 'M_ += now_(14) * w_.x + l1_ * w_.y + now_(18) * w_.z + l2_ * w_.w;'],
+  ["weave = 'ground/rough_linen' }) { super(); Object.assign(this, { base,", "weave = 'ground/rough_linen', live = null, from = null }) { super(); Object.assign(this, { live: live || { M: { value: null }, F: { value: null } }, from: from || { M: { value: 1e6 }, F: { value: 1e6 } }, base,"],
+  ['Object.assign(s.uniforms, { tMoves: this.uMoves[sex],', 'Object.assign(s.uniforms, { tMoves: this.uMoves[sex], tLive: this.live[sex], uFrom: this.from[sex],']
+];
 export const copy = (a, b) => { if (!fs.existsSync(b) || fs.statSync(b).size !== fs.statSync(a).size) { fs.mkdirSync(path.dirname(b), { recursive: true }); fs.copyFileSync(a, b); } };
 export const all = (a, b, ok = () => true) => { for (const e of fs.readdirSync(a, { withFileTypes: true })) e.isDirectory() ? all(path.join(a, e.name), path.join(b, e.name), ok) : ok(e.name) && copy(path.join(a, e.name), path.join(b, e.name)); };
 export const change = (text, list, file) => { for (const [a, b] of list) { if (text.split(a).length !== 2) throw new Error(`${file} has changed, cannot find: ${a.slice(0, 60)}`); text = text.replace(a, () => b); } return text; };
 /** kit: the finished kit; linen: a folder with rough_linen_diff.jpg and rough_linen_nor.jpg (Poly Haven, CC0) */
 export function clothes(kit, linen, dynasty, site) {
   fs.mkdirSync(site + '/kit', { recursive: true }); const names = fs.readdirSync(kit); const made = {}; for (const s of 'MF') { const r = farHeads(fs.readFileSync(`${kit}/head_${s}.json`, 'utf8'), fs.readFileSync(`${kit}/head_${s}.bin`), 800); made[`head_${s}.json`] = Buffer.from(r.head); made[`head_${s}.bin`] = r.bin; }
+  const from = arms(kit); for (const n of names.filter(n => n.startsWith(dynasty + '_') && n.endsWith('.json'))) { const p = n.slice(0, -5) + '.bin.gz', r = mend(fs.readFileSync(path.join(kit, n), 'utf8'), fs.readFileSync(path.join(kit, p)), from); made[n] = Buffer.from(r.head); made[p] = r.packed; }
   for (const [box, ok] of [['face_M', /^face_M/], ['face_F', /^face_F/], ['clothes', new RegExp(`^head_|^${dynasty}_`)]]) fs.writeFileSync(`${site}/kit/${box}.box.json`, JSON.stringify(Object.fromEntries(names.filter(n => ok.test(n)).map(n => [n, (made[n] || fs.readFileSync(path.join(kit, n))).toString('base64')]))));
   for (const n of names.filter(n => /^base_/.test(n))) copy(path.join(kit, n), path.join(site, 'kit', n)); for (const n of ['rough_linen_diff.jpg', 'rough_linen_nor.jpg']) copy(path.join(linen, n), path.join(site, 'kit', n)); copy(path.join(kit, '../LICENSE-Rocketbox.md'), site + '/kit/LICENSE-Rocketbox.md');
 }

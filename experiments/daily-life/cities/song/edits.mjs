@@ -52,8 +52,10 @@ const SQUARE = 45, squares = s => {
 const shapes = g =>`],
   ["else show(phone && c.name === 'beyond' ? collect(0, c.seed, c.make) : got, o.near);", "else if (!phone && (c.name === 'beyond' || c.name === 'wall')) { const near = squares(got.solid), far = squares(collect(0, c.seed, c.make).solid); for (const k of new Set([...near.keys(), ...far.keys()])) { const a = near.get(k), b = far.get(k), box = new THREE.Box3(); for (const q of [a, b]) if (q) { add(q); box.union(q.geometry.boundingBox); } chunks.push(ready_({ ...c, wide: true, box: [box.min.x, box.min.y, box.max.x, box.max.y], near: a ? [a] : [], far: b ? [b] : [] })); } tell(++done / all); await rest(); continue; } else show(phone && c.name === 'beyond' ? collect(0, c.seed, c.make) : got, o.near);"],
   ['chunks.push(o); tell(++done / all);', 'chunks.push(ready_(o)); tell(++done / all);'],
-  ['export async function build(tell, rest) {', 'const ready_ = o => { for (const q of [...o.near, ...o.far]) { only(q, false); if (!q.geometry.boundingBox) q.geometry.computeBoundingBox(); } o.deep = (o.far.length ? o.far : o.near).map(q => deep(q)); return o; };\nexport async function build(tell, rest) {'],
+  ['export async function build(tell, rest) {', 'export const inside = { chunks, cells, kinds };\nconst ready_ = o => { for (const q of [...o.near, ...o.far]) { only(q, false); if (!q.geometry.boundingBox) q.geometry.computeBoundingBox(); } o.deep = (o.far.length ? o.far : o.near).map(q => deep(q)); return o; };\nexport async function build(tell, rest) {'],
   ['if (phone && TINY.test(name)) o.castShadow = false; return o; }));', 'if (phone && TINY.test(name)) o.castShadow = false; return only(o, false); })); k.deep = k.lod[k.lod[2].some(o => o.userData.leafy) ? 1 : 2].map(o => deep(o, k.list.length)); k.m = 0;'],
+  // the brackets under the eaves are more than half a million triangles; from 24 and 75 metres on the simpler ones look the same (compared at 1920 points)
+  ["p.name.startsWith('bracket') ? (phone ? 0.5 : 0.8)", "p.name.startsWith('bracket') ? (phone ? 0.5 : 0.55)"],
   ['export function lightCity(m) {', 'export function lightCity(m) {\n  CUT.rest = true; for (const c of chunks) c.deep.forEach(o => { o.visible = false; }); for (const k of kinds.values()) k.deep.forEach(o => { o.visible = false; });'],
   ['walk(0); last = null;\n}', 'walk(0); last = null; CUT.rest = false;\n}'],
   ['export function choose(force) {', '\n}\nexport function float()', `/** where the shadow of a ball can fall: into the view at all, near, far */
@@ -127,7 +129,6 @@ export const CITY = { 'buildings.js': STAIRS, 'city.js': TOWN, 'parts.js': PARTS
 
 /** experiments/people/people.js: of cloth over cloth the outer one is seen, also from far away where the shapes are simple and the few millimetres between them get lost; and in every list the people near enough for the near half of the shadow picture come first */
 export const PEOPLE = [
-  ['const BEHIND = `', 'const BEHIND = `{ float up_ = mod(floor(aMore.x * 255. + .5), 8.); if (up_ > .5 && deep_ <= 0.) { float l_ = length(mvPosition.xyz); vec4 n_ = projectionMatrix * vec4(mvPosition.xyz * (1. - min(.04, .0015 * up_ * l_) / max(l_, .3)), 1.); gl_Position.z = n_.z / n_.w * gl_Position.w; } }\n'],
   ['for (const p of this.people) { if (p.hidden) continue; const w', 'for (const late of [false, true]) { if (late) for (const m of all) m.close = m.n; for (const p of this.people) { if (p.hidden) continue; const w'],
   ['* zoom, K = this.kinds[p.kind].near;', '* zoom; if (d > 58 !== late) continue; const K = this.kinds[p.kind].near;'],
   ['\n    for (const m of all) m.end();', ' }\n    for (const m of all) m.end(); for (const m of this.deep.values()) m.end();'],

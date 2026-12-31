@@ -1,7 +1,7 @@
 // node build.mjs HAN_FOLDER NODE_MODULES SITE MOVES PEOPLE KIT LINEN: the Han city with living people. The Han folder (experiments/han-dynasty, pull request 9) is only read, never changed.
 // MOVES holds clips.json of experiments/moves; PEOPLE is experiments/people, KIT its finished clothes and heads; LINEN a folder with rough_linen_diff.jpg and rough_linen_nor.jpg. MOVES_CODE names experiments/moves while it is on a branch of its own.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
-import { pack } from '../../moves-pack.mjs'; import { UNPACK, all, change, clothes } from '../../kit-pack.mjs';
+import { pack } from '../../moves-pack.mjs'; import { CLOTHES, all, change, clothes } from '../../kit-pack.mjs';
 const [han, nm, site, moves, people, kit, linen] = process.argv.slice(2, 9).map(p => path.resolve(p)), here = path.dirname(fileURLToPath(import.meta.url)), code = path.resolve(process.env.MOVES_CODE || path.join(here, '../../../moves')), esbuild = createRequire(nm + '/x.js')('esbuild');
 const EDIT = {
   // the city notes where things stand and who did what; its people leave no picture, but where their points were counted by the worked-out light they stay counted
@@ -16,7 +16,7 @@ export function unseen(make) { const was = new Map(Object.values(made.shapes).ma
   'page.js': [["import { sounds } from './audio.js';", "import { sounds } from './audio.js';\nimport { NOTE } from './kit.js';\nimport * as living from './crowd.js';"], ['for (const c of CITY) { const g = collect(c.make, c.seed);', "for (const c of CITY) { NOTE.only = c.name.startsWith('people '); const g = collect(c.make, c.seed);"], ['L.mesh(sort, s, b, tier, bodies.length * BONES); }', "if (light && sort === 'all' && tier === 'big') living.ground(s, b); L.mesh(sort, s, b, tier, bodies.length * BONES); }"],
     ['WALKERS.map((w, k) => { const g = collect(', 'WALKERS.map((w, k) => { NOTE.only = true; const seen = NOTE.list.length, g = collect('], ['return { ...w, l, parts,', 'return { ...w, notes: NOTE.list.splice(seen), l, parts,'], ['const bones = L.bones(', "step(.96, 'The people wake up'); await breathe(); await living.settle({ L, walk, W, walkers: folk, small }); const bones = L.bones("],
     ['L.moving = !small && (', 'L.moving = !small && (living.close() || '], ['L.draw(t, dark, dt); if (performance', 'living.live(dt, me); L.draw(t, dark, dt); if (performance'], ['L.snapEye(d); L.dirty(); L.draw(t, d, .01);', 'L.snapEye(d); L.dirty(); living.live(.0001, me); L.draw(t, d, .01);'], ["b.addEventListener('click', () => { setMood(b.dataset.m); b.blur(); })", 'void 0'], ['window.trial = { L,', 'window.trial = { redraw: () => { L.dirty(); L.draw(t, walk.where(me.x, me.y, me.z)[1], .01); }, L,']],
-  'people_.js': [UNPACK]
+  'people_.js': CLOTHES
 }, mine = new Set(['crowd.js', 'main.js', 'places.js', 'light.js']);
 const living = { name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|han)\.js$/ }, a => ({ path: path.join(people, a.path) }));

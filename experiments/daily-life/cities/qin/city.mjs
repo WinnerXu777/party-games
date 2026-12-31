@@ -1,6 +1,6 @@
 // How the Qin city's own files are read: the small changes made on the way, and where each file comes from. Used by build.mjs. The Qin folder itself is never changed.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { UNPACK, change } from '../../kit-pack.mjs';
+import { CLOTHES, change } from '../../kit-pack.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), noted = (from, to) => [from, from + to], EDIT = {
   // the furniture notes where it was put
   'kit.js': [['/** runs make and gives back what it made.', `export const NOTE = [];
@@ -11,7 +11,7 @@ export function note(kind, more = {}, p = [0, 0, 0], a = 0) { const d = aim([Mat
   // the people stand in the city's light and throw their shadows where its own people did
   'look.js': [['const COMMON = ', 'export const COMMON = '], ['const LIGHT = ', 'export const LIGHT = '], ['U.uFolkOn.value = near_.length ? 1 : 0; if (near_.length) {', 'U.uFolkOn.value = near_.length || api.folk ? 1 : 0; if (near_.length || api.folk) {'], ['return Object.assign(api, { THREE,', 'return Object.assign(api, { shadeFolk, THREE,']],
   'page.js': [["import { company } from './figures.js';", "import * as living from './crowd.js';"], ['L.mesh(sort, s, b, tier); }', "if (light && sort === 'all' && tier === 'big') living.ground(s, b); L.mesh(sort, s, b, tier); }"], ['const folk = company(L,', 'const folk = await living.company({ L, walk, W, small },'], ["b.addEventListener('click', () => { setMood(b.dataset.m); b.blur(); })", 'void 0']],
-  'kit_people.js': [UNPACK]
+  'kit_people.js': CLOTHES
 }, MINE = new Set(['crowd.js', 'main.js', 'places.js', 'light.js']);
 export const reader = ({ qin, people, code }) => ({ name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|qin)\.js$/ }, a => ({ path: path.join(people, a.path) }));

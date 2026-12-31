@@ -30,7 +30,7 @@ The same moment with and without the savings was compared at eight places, by da
 
 Repaired:
 - **Every neck beyond nine metres had a gap**: the coarse heads of the kit had lost the ring where the neck ends. `far-heads.mjs` makes them again at build time, for every dynasty.
-- The monk's grey under-robe no longer comes through. Of cloth over cloth the outer one now always wins, also in the simple shapes (`PEOPLE` in `edits.mjs`; the other dynasties do not have this yet).
+- The monk's grey under-robe no longer comes through. Of cloth over cloth the outer one now always wins, also in the simple shapes, in every dynasty (`CLOTHES` in `kit-pack.mjs`).
 - A lantern hangs from a short rod ahead of the bearer, not in the belly (`tools.js`, for every dynasty that uses this lamp).
 - Nobody stands in the visitor's face at a place button: the visitor arrives a step to the side if someone is there. People used to stop 0.8 m before the visitor and stay; now they walk around, and do not start a chat there (`town.js`).
 - Three upstairs rooms could not be reached by the townspeople, because a shelf stood before the foot of the stair (medicine shops and book printer). `node reach.mjs` checks all 152 places of the Song city: all reached.
@@ -40,6 +40,28 @@ Seen and left: some willow branches hang through walls into shops and upstairs r
 Checked: `check.mjs` all well in all nine periods; both pages from the disk without errors, without a graphics card. Not tried: a real graphics card, any browser but Chromium, and the other cities with the changed shared files (only `check.mjs`, not built).
 
 **Next:** Caleb's numbers. If a full street stays below 60, the last lines of the test say what to cut. Then step 3, the animals, the seven quarters of 1910 and the four rebuilds.
+
+---
+
+## Walks, gestures and clothes, branch `round-eleven-cities-people` (31 December 2026)
+Asked for by Caleb: some walks and gestures were not good yet, with slight clipping. All of it is in the shared files, so every city gets it with its next build.
+
+**Movement** (`pose.js`, `dressed.js`). Within 36 m of the visitor, and in front of them, a body is worked out for every picture instead of being mixed from two recorded moments: a foot on the ground stays there, a new movement starts from where the body is, and arms are held as far out as the coat is wide (each outfit is measured once). People speed up, slow down and turn at a human rate, get up before they walk and stop before they sit. Whoever just does what the recording says costs nothing extra (`plain`), and the far ones follow the town directly.
+
+| 75 people, a busy street at ten | Before | After |
+|---|---|---|
+| Feet on the ground slide | 5.5 cm/s | 2.9 cm/s |
+| Spins, for each person in a minute | 4.5 | 0 |
+| Jumps, for each person in a minute | 2.4 | 0 |
+| Processor, people only, on the build machine | 0.8 ms | 1.1 ms |
+
+The jerks that `measure.mjs` still counts are the blows of the axe. Children who run round in a small circle still slide (26 cm/s).
+
+**Clothes** (`mend.mjs`, `CLOTHES` in `kit-pack.mjs`), at build time, so the packed kit is not changed: skin that lies under cloth is taken away; where a sleeve ends early, there is a forearm instead of a gap; shirts no longer come through skirts; a skirt or robe hangs from the lifted knee; folds that lie on one another no longer flicker. Outfits have 1 to 5 percent fewer triangles than before. Drawing steps in the Song city are the same as before.
+
+Checked: `check.mjs` (nine dynasties), `check.mjs memory` and `reach.mjs song` all well; the whole Song page opens and draws without errors, together with the kept shadows of c04e1d1; every outfit of the nine dynasties was looked at while walking. Not tried: a real graphics card, and whole builds of the other eight cities (only their clothes and people).
+
+Known and left: when somebody eats, the wide sleeve of a scholar hangs open; the sleeve hem of a short work shirt is a little ragged close up.
 
 ---
 
