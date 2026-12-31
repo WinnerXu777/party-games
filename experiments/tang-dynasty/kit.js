@@ -29,7 +29,7 @@ export function within([x, y, z = 0], { quarter = 0, mirrored = false, angle = 0
 let registering = false; export const register = on => { registering = on; }, isRegistering = () => registering;
 let minting = false;
 /** where one can walk: floors (z, or a slope along one axis) and bars that stop you; both as boxes in the world */
-export const WALK = { floors: [], bars: [], rooms: [], lamps: [] };
+export const WALK = { floors: [], bars: [], rooms: [], lamps: [], folk: [], lights: [] };
 const span = (a, b) => { const p = place(a), q = place(b); return [0, 1, 2].map(i => Math.min(p[i], q[i])).concat([0, 1, 2].map(i => Math.max(p[i], q[i]))); };
 export function bar(x0, x1, y0, y1, z0, z1) { if (registering && !minting) WALK.bars.push(span([x0, y0, z0], [x1, y1, z1])); }
 /** a level floor, with a hole left out: [x0, x1, y0, y1] */
@@ -38,6 +38,15 @@ export function floor(x0, x1, y0, y1, z, hole = null) { if (!registering || mint
 export function slope(x0, x1, y0, y1, z0, z1, full = true) { if (!registering || minting) return; const p = place([x0, y0, z0]), q = place([x1, y1, z1]), d = aim([0, 1, 0]), axis = Math.abs(d[0]) > 0.7 ? 0 : 1; WALK.floors.push({ s: span([x0, y0, z0], [x1, y1, z1]), a: d[axis] > 0 ? p[2] : q[2], b: d[axis] > 0 ? q[2] : p[2], axis, full }); }
 /** the inside of a building: less sky light reaches it */
 export function room(x0, x1, y0, y1, z0, z1, k = 0.4) { if (registering && !minting) WALK.rooms.push([...span([x0, y0, z0], [x1, y1, z1]), k]); }
+/** an opening that lets daylight into a room: a door or window in a wall that looks to -y, from x0 to x1 and z0 to z1; k: how much of the light comes through */
+export function light(x0, x1, z0, z1, k) { if (!registering || minting) return; const nx = Math.max(1, Math.round((x1 - x0) / 1.1)), nz = Math.max(1, Math.round((z1 - z0) / 1.1)), n = aim([0, 1, 0]), area = (x1 - x0) * (z1 - z0) / nx / nz; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) WALK.lights.push({ p: place([mix(x0, x1, (i + 0.5) / nx), 0.1, mix(z0, z1, (j + 0.5) / nz)]), n, w: area * k }); }
+/** daylight at a point in a room: straight from the openings, and thrown back by floor and walls, most of it near the openings */
+function daylight(r, p, n) {
+  if (!r[7]) { r[7] = WALK.lights.filter(l => [0, 1, 2].every(i => l.p[i] > r[i] - 0.4 && l.p[i] < r[i + 3] + 0.4)); const [a, b, c] = [r[3] - r[0], r[4] - r[1], r[5] - r[2]]; r[8] = r[7].reduce((t, l) => t + l.w, 0) / (2 * (a * b + b * c + a * c)); } if (!r[7].length) return r[6];
+  let e = 0, back = 0; for (const l of r[7]) { const d = add(p, l.p, -1), q = dot(d, d) + 0.35, c = dot(d, l.n), f = -dot(d, n); if (c <= 0) continue; if (f > 0) e += l.w * c * f / (q * q * Math.PI); back += l.w * c / (Math.sqrt(q) * (q + 5)); }
+  return clamp(0.13 + 1.7 * e + 2.4 * r[8] + 0.16 * back, 0.14, 1);
+}
+let pane = ''; // set while window paper is made: its glow tells inside from outside by the old flat value
 let boxes = [], cells = new Map(), known = new Map();
 const REACH = 1.8, CELL = 2, RAYS = Array.from({ length: 16 }, (_, i) => { const z = 1 - (i + 0.5) / 16, r = Math.sqrt(1 - z), a = i * Math.PI * (3 - Math.sqrt(5)); return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(z)]; });
 export const forget = () => { boxes = []; cells = new Map(); known = new Map(); };
@@ -50,7 +59,7 @@ export function veil(x0, x1, y0, y1, z0, z1) {
   for (let i = Math.floor((b[0] - REACH) / CELL); i <= Math.floor((b[3] + REACH) / CELL); i++) for (let j = Math.floor((b[1] - REACH) / CELL); j <= Math.floor((b[4] + REACH) / CELL); j++) { const k = i * 4096 + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(b); }
 }
 export function openness(p, n) {
-  const key = `${Math.round(p[0] / 0.16)},${Math.round(p[1] / 0.16)},${Math.round(p[2] / 0.16)},${Math.round(n[0] * 1.3)},${Math.round(n[1] * 1.3)},${Math.round(n[2] * 1.3)}`; let a = known.get(key); if (a !== undefined) return a;
+  const key = `${pane}${Math.round(p[0] / 0.16)},${Math.round(p[1] / 0.16)},${Math.round(p[2] / 0.16)},${Math.round(n[0] * 1.3)},${Math.round(n[1] * 1.3)},${Math.round(n[2] * 1.3)}`; let a = known.get(key); if (a !== undefined) return a;
   const x = unit(Math.abs(n[2]) < 0.9 ? [n[1], -n[0], 0] : [0, n[2], -n[1]]), y = cross(n, x), o = add(p, n, 0.03); let sum = 0;
   const near = (cells.get(Math.floor(o[0] / CELL) * 4096 + Math.floor(o[1] / CELL)) || []).filter(b => o[2] > b[2] - REACH && o[2] < b[5] + REACH && !(o[0] > b[0] && o[0] < b[3] && o[1] > b[1] && o[1] < b[4] && o[2] > b[2] && o[2] < b[5]));
   for (const r of RAYS) {
@@ -58,7 +67,7 @@ export function openness(p, n) {
     for (const b of near) { let lo = 0, hi = best; for (let i = 0; i < 3 && lo < hi; i++) { const v = 1 / (d[i] || 1e-9), s = (b[i] - o[i]) * v, e = (b[i + 3] - o[i]) * v; lo = Math.max(lo, Math.min(s, e)); hi = Math.min(hi, Math.max(s, e)); } if (lo < hi) best = lo; }
     sum += best >= REACH ? 1 : Math.pow(Math.max(0, best / REACH), 0.7) * 0.85;
   }
-  a = 0.08 + 0.92 * sum / RAYS.length; if (!minting) for (const r of WALK.rooms) if (p[0] > r[0] && p[0] < r[3] && p[1] > r[1] && p[1] < r[4] && p[2] > r[2] && p[2] < r[5]) { a *= r[6]; break; } known.set(key, a); return a;
+  a = 0.08 + 0.92 * sum / RAYS.length; if (!minting) for (const r of WALK.rooms) if (p[0] > r[0] && p[0] < r[3] && p[1] > r[1] && p[1] < r[4] && p[2] > r[2] && p[2] < r[5]) { a *= pane ? r[6] : daylight(r, p, n); break; } if (!registering) known.set(key, a); return a;
 }
 
 // ---- one growing shape for each material
@@ -73,7 +82,7 @@ class Mesh {
   /** joins a rows of b points; the front looks to where rows x columns points (flip: the other way) */
   grid(k, a, b, flip, skip) { for (let i = 0; i < a - 1; i++) for (let j = 0; j < b - 1; j++) { if (skip?.(i, j)) continue; const q = k + i * b + j; if (flip) { this.face(q, q + 1, q + b); this.face(q + 1, q + b + 1, q + b); } else { this.face(q, q + b, q + 1); this.face(q + 1, q + b, q + b + 1); } } }
 }
-let made = null; export let fine = true;                                          // fine: this is the version for near
+let made = null; export { getMade as made }; function getMade() { return made; } export let fine = true;                                          // fine: this is the version for near
 export const mesh = k => made.shapes[k] ||= new Mesh();
 /** runs make and gives back its shapes and tiles. near = false: the version for far away */
 export function collect(near, seed, make) { const was = [made, fine]; made = { shapes: {}, tiles: { pan: [], cover: [], disc: [], drip: [] }, glazed: { pan: [], cover: [], disc: [], drip: [] }, stamps: [] }; fine = near; reseed(seed); try { make(); return made; } finally { [made, fine] = was; } }
@@ -196,12 +205,14 @@ export function limb(mat, pts, rad, { rows = 12, sides = 8, tint = 1, scale = 1,
 }
 /** a flat picture on four corners: below left, below right, above right, above left */
 export function sheet(mat, a, b, c, d, { tint = 1, uv = [0, 0, 1, 1], open = 1, both = false } = {}) {
-  if (registering) return; const m = mesh(mat), n = unit(cross(add(b, a, -1), add(d, a, -1))), col = rgb(tint, mat); for (const s of both ? [1, -1] : [1]) { const N = n.map(v => v * s), k = [m.point(a, N, uv[0], uv[1], col, open), m.point(b, N, uv[2], uv[1], col, open), m.point(c, N, uv[2], uv[3], col, open), m.point(d, N, uv[0], uv[3], col, open)]; if (s > 0) { m.face(k[0], k[1], k[2]); m.face(k[0], k[2], k[3]); } else { m.face(k[0], k[2], k[1]); m.face(k[0], k[3], k[2]); } }
+  if (registering) return; pane = mat === 'window' ? 'w' : ''; const m = mesh(mat), n = unit(cross(add(b, a, -1), add(d, a, -1))), col = rgb(tint, mat); for (const s of both ? [1, -1] : [1]) { const N = n.map(v => v * s), k = [m.point(a, N, uv[0], uv[1], col, open), m.point(b, N, uv[2], uv[1], col, open), m.point(c, N, uv[2], uv[3], col, open), m.point(d, N, uv[0], uv[3], col, open)]; if (s > 0) { m.face(k[0], k[1], k[2]); m.face(k[0], k[2], k[3]); } else { m.face(k[0], k[2], k[1]); m.face(k[0], k[3], k[2]); } } pane = '';
 }
 /** a soft dark patch where something stands on the ground */
 export function ground(x, y, z, rx, ry = rx, k = 0.6) { if (registering) return; const m = mesh('ao'), mid = m.point([x, y, z + 0.012], [0, 0, 1], 0.5, 0.5, [k, k, k]), n = 14, ring = []; for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI; ring.push(m.point([x + Math.cos(a) * rx, y + Math.sin(a) * ry, z + 0.012], [0, 0, 1], 0, 0, [0, 0, 0])); } for (let i = 0; i < n; i++) m.face(mid, ring[i], ring[i + 1]); }
 /** a stamp: a part that is made once, at the origin, and set down many times. size: one number or three */
-const makers = new Map();
+const makers = new Map(); export const define = (name, make) => makers.set(name, make);
+/** somebody stands or sits here: a role of figures.js, looking to -y turned by angle */
+export function folk(role, x, y, z = 0, angle = 0, more = {}) { if (!registering || minting) return; const d = aim([Math.sin(angle), -Math.cos(angle), 0]); WALK.folk.push({ role, p: place([x, y, z]), a: Math.atan2(d[0], -d[1]), ...more }); }
 export function stamp(name, make, [x, y, z = 0] = [0, 0, 0], { angle = 0, size = 1, tint = 1, open = null } = {}) {
   makers.set(name, make); if (registering) { if (!minting && /lamp/.test(name)) WALK.lamps.push({ name, p: place([x, y, z]) }); return; } const Q = turn(0, 0, angle), s = size.length ? size : [size, size, size];
   const at = place([x, y, z]); made.stamps.push({ name, m: [0, 1, 2].flatMap(i => aim(Q[i]).map(v => v * s[i])).concat(at), c: tint.length ? tint : [tint, tint, tint], a: open ?? openness(add(at, [0, 0, 0.4]), [0, 0, 1]) });
@@ -212,4 +223,5 @@ export function mint(name, near) {
 }
 
 /** a level sheet with a hole in it, seen from above (or from below) */
-export function deck(mat, x0, x1, y0, y1, z, { hole = null, tint = 1, down = false, s = 2 } = {}) { const part = (a, b, c, d) => { if (b - a < 0.02 || d - c < 0.02) return; const uv = [a / s, c / s, b / s, d / s]; down ? sheet(mat, [a, d, z], [b, d, z], [b, c, z], [a, c, z], { tint, uv: [uv[0], uv[3], uv[2], uv[1]] }) : sheet(mat, [a, c, z], [b, c, z], [b, d, z], [a, d, z], { tint, uv }); }; if (!hole) return part(x0, x1, y0, y1); const [a, b, c, d] = hole; part(x0, a, y0, y1); part(b, x1, y0, y1); part(a, b, y0, c); part(a, b, d, y1); }
+const room2 = (a, b, c, d, z) => { const p = place([(a + b) / 2, (c + d) / 2, z]); return WALK.rooms.some(r => p[0] > r[0] && p[0] < r[3] && p[1] > r[1] && p[1] < r[4] && p[2] > r[2] && p[2] < r[5]); };
+export function deck(mat, x0, x1, y0, y1, z, { hole = null, tint = 1, down = false, s = 2 } = {}) { const part = (a, b, c, d) => { if (b - a < 0.02 || d - c < 0.02) return; const uv = [a / s, c / s, b / s, d / s]; if (fine && room2(a, b, c, d, z)) { const n = Math.max(1, Math.round((b - a) / 0.9)), m = Math.max(1, Math.round((d - c) / 0.9)); skin(mat, (u, v) => [mix(a, b, u), mix(c, d, v), z], n, m, { tint, flip: down, uv: (u, v, p) => [p[0] / s, p[1] / s] }); return; } down ? sheet(mat, [a, d, z], [b, d, z], [b, c, z], [a, c, z], { tint, uv: [uv[0], uv[3], uv[2], uv[1]] }) : sheet(mat, [a, c, z], [b, c, z], [b, d, z], [a, d, z], { tint, uv }); }; if (!hole) return part(x0, x1, y0, y1); const [a, b, c, d] = hole; part(x0, a, y0, y1); part(b, x1, y0, y1); part(a, b, y0, c); part(a, b, d, y1); }

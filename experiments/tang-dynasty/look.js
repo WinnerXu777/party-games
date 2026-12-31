@@ -6,7 +6,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { M, phone, rich, spots, time, night, sunDir, haze, hazeSun, hazeAt, HAZE, hazeUniforms, part, ready as pictures, neutralise } from './surfaces.js';
+import { GAIT, M, phone, rich, spots, time, night, sunDir, haze, hazeSun, hazeAt, HAZE, hazeUniforms, part, ready as pictures, neutralise } from './surfaces.js';
 import { wob, smooth, mix } from './kit.js';
 export { M, phone, rich, part };
 const ask = new URLSearchParams(location.search);
@@ -92,7 +92,7 @@ export function petals(x, y, z, r, n) { const g = new THREE.BufferGeometry(), p 
 const composer = new EffectComposer(three, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, camera)); let ao = null;
 // one broken pixel would be smeared over the whole picture by the bloom: drop it here
 if (rich || still) composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = dot(c.rgb, vec3(1.0)) < 200.0 && min(c.r, min(c.g, c.b)) >= 0.0 ? c : vec4(0.0, 0.0, 0.0, 1.0); }' }));
-if (rich) { ao = new GTAOPass(scene, camera, 4, 4); ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 0.8, scale: 1.1, samples: 12 }); ao.blendIntensity = 0.85; const was = ao._overrideVisibility.bind(ao); ao._overrideVisibility = () => { was(); scene.traverse(o => { if (o.isMesh && o.visible && (o === dome || o.name === 'hills' || o.name === 'tiles' || waters.includes(o) || o.material?.transparent || o.material?.alphaTest > 0)) { o.visible = false; ao._visibilityCache.push(o); } }); }; composer.addPass(ao); }
+if (rich) { ao = new GTAOPass(scene, camera, 4, 4); ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 0.8, scale: 1.1, samples: 12 }); ao.blendIntensity = 0.85; ao.normalMaterial.onBeforeCompile = s => { s.uniforms.uTime = time; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime; ${GAIT}`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; if (gait.w > 1.5) transformed = stride(transformed, uv);'); }; const was = ao._overrideVisibility.bind(ao); ao._overrideVisibility = () => { was(); scene.traverse(o => { if (o.isMesh && o.visible && (o === dome || o.name === 'hills' || o.name === 'tiles' || waters.includes(o) || o.material?.transparent || o.material?.alphaTest > 0)) { o.visible = false; ao._visibilityCache.push(o); } }); }; composer.addPass(ao); }
 export const lighten = () => { if (ao) ao.enabled = false; };
 const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.1, 0.6, 1.4); composer.addPass(bloom); composer.addPass(new OutputPass());
 const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uCon: { value: 1 }, uSat: { value: 1 }, uVig: { value: 0.2 }, uWarm: { value: new THREE.Vector3(1, 1, 1) }, uPx: { value: new THREE.Vector2() } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -101,7 +101,7 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uCon: { va
 let scaleNow = 1, wide = 1, high = 1; export const fineness = () => scaleNow;
 export function size(w, h, k = scaleNow) { wide = w; high = h; scaleNow = k; const d = Math.min(window.devicePixelRatio || 1, 2) * k; three.setPixelRatio(d); three.setSize(w, h, false); three.domElement.style.width = `${w}px`; three.domElement.style.height = `${h}px`; camera.aspect = w / h; camera.fov = w < h ? 68 : 56; camera.updateProjectionMatrix(); composer.setPixelRatio(d); composer.setSize(w, h); mirror.setSize(Math.round(w * d * (phone ? 0.4 : 0.6)), Math.round(h * d * (phone ? 0.4 : 0.6))); grade.uniforms.uPx.value.set(1 / (w * d), 1 / (h * d)); }
 export const finer = k => size(wide, high, k);
-let eyeOpen = 1, eyeWant = 1; export const adapt = dark => { eyeWant = dark ? (now === MOODS.day ? 2.0 : 1.12) : 1; };
+let eyeOpen = 1, eyeWant = 1; export const adapt = dark => { eyeWant = dark ? (now === MOODS.day ? 2.0 : now === MOODS.night ? 0.72 : 1.0) : 1; };
 export function step(dt) { time.value += dt; eyeOpen += (eyeWant - eyeOpen) * (still ? 1 : Math.min(1, dt * 2.2)); three.toneMappingExposure = now.exp * eyeOpen; for (const l of pool) { const u = l.userData; u.have += (u.want - u.have) * Math.min(1, still ? 1 : dt * 5); l.intensity = u.have * now.lamp * 2.4 * (1 + 0.05 * Math.sin(time.value * 9 + l.id) + 0.04 * Math.sin(time.value * 23 + l.id * 2)); } }
 export function draw() { three.info.reset(); reflect(); composer.render(); }
 export const ready = () => pictures().then(neutralise);
