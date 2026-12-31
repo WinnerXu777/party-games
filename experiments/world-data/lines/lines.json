@@ -1,0 +1,5245 @@
+[
+  {
+    "id": "farmer_greeting",
+    "situation": "greeting",
+    "job": "farmer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Morning! Dew's not even dry and you're already out.",
+    "zh": "早啊！露水還沒乾呢，你就出來走動了。"
+  },
+  {
+    "id": "farmer_selling",
+    "situation": "selling",
+    "job": "farmer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Fresh {good} straight off the stalk—yours for {price}.",
+    "zh": "剛割下來的{good}，拿{price}換去，包管飽滿。"
+  },
+  {
+    "id": "farmer_busy",
+    "situation": "busy",
+    "job": "farmer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Talk later—if rain hits before harvest, we eat dirt.",
+    "zh": "回頭再說，老天要下雨，再不搶收就糟了。"
+  },
+  {
+    "id": "farmer_tired",
+    "situation": "tired",
+    "job": "farmer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "My back feels bent like a bow after hoeing since dawn.",
+    "zh": "天沒亮就下地，這會兒腰都直不起來了。"
+  },
+  {
+    "id": "farmer_happy",
+    "situation": "happy",
+    "job": "farmer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Ears are heavy on the grain this year! Good days ahead.",
+    "zh": "今年穗子沉甸甸的，看來是個好年景！"
+  },
+  {
+    "id": "farmer_annoyed",
+    "situation": "annoyed",
+    "job": "farmer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Keep your feet off the ridge! That bank took all morning.",
+    "zh": "腳下留神！這田埂我修了一早上，別踩塌了。"
+  },
+  {
+    "id": "greens_greeting",
+    "situation": "greeting",
+    "job": "greens",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Up early, friend? Best leaves go before the sun gets high.",
+    "zh": "起得早啊！好菜都得趁日頭不高時挑。"
+  },
+  {
+    "id": "greens_selling",
+    "situation": "selling",
+    "job": "greens",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Crisp {good}, picked before dawn—only {price}!",
+    "zh": "天沒亮剛摘的{good}，水靈得很，只要{price}！"
+  },
+  {
+    "id": "greens_busy",
+    "situation": "busy",
+    "job": "greens",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Hands full, hands full—step aside or you wear greens!",
+    "zh": "讓一讓、讓一讓，別撞翻了我的菜籃子！"
+  },
+  {
+    "id": "greens_tired",
+    "situation": "tired",
+    "job": "greens",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Walked six miles with two baskets and my voice is gone.",
+    "zh": "挑著兩筐菜走了十來里，嗓子都喊啞了。"
+  },
+  {
+    "id": "greens_happy",
+    "situation": "happy",
+    "job": "greens",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Sold out before noon! Even the wilted stalks went.",
+    "zh": "還沒晌午就賣光了，連菜幫子都沒剩下！"
+  },
+  {
+    "id": "greens_annoyed",
+    "situation": "annoyed",
+    "job": "greens",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Pinch every leaf and buy none? Put it down, then!",
+    "zh": "挑挑揀揀捏了半天又不買，快放下罷！"
+  },
+  {
+    "id": "fisher_greeting",
+    "situation": "greeting",
+    "job": "fisher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "River smells sweet today—fish are jumping by the reeds.",
+    "zh": "今日河風清甜，蘆葦蕩裡魚正蹦呢。"
+  },
+  {
+    "id": "fisher_selling",
+    "situation": "selling",
+    "job": "fisher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Still flapping! Take this {good} home for {price}.",
+    "zh": "還活蹦亂跳呢！這尾{good}算你{price}。"
+  },
+  {
+    "id": "fisher_busy",
+    "situation": "busy",
+    "job": "fisher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Hold off—if this net tangles now, the whole shoal slips.",
+    "zh": "別岔嘴，這網要是纏住了，魚群全跑沒影啦。"
+  },
+  {
+    "id": "fisher_tired",
+    "situation": "tired",
+    "job": "fisher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Cold water up to my knees all day. Fire sounds good.",
+    "zh": "在冷水裡泡了一整日，就盼著烤烤火。"
+  },
+  {
+    "id": "fisher_happy",
+    "situation": "happy",
+    "job": "fisher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Pulled up a carp big as my forearm! Feast tonight.",
+    "zh": "網上一條胳膊長的大鯉魚，今晚有口福囉！"
+  },
+  {
+    "id": "fisher_annoyed",
+    "situation": "annoyed",
+    "job": "fisher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Quit throwing pebbles in the water! You scare off my catch.",
+    "zh": "別往水裡丟石子！魚全叫你嚇跑了。"
+  },
+  {
+    "id": "boatman_greeting",
+    "situation": "greeting",
+    "job": "boatman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Watch your step on the wet planks, friend.",
+    "zh": "踏板滑，朋友腳下踩穩了。"
+  },
+  {
+    "id": "boatman_selling",
+    "situation": "selling",
+    "job": "boatman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Cross to {place} for {price}—dry feet and a steady oar.",
+    "zh": "擺渡去{place}只要{price}，船穩水順不濕腳。"
+  },
+  {
+    "id": "boatman_busy",
+    "situation": "busy",
+    "job": "boatman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Mind the rope! Tide is turning and I must cast off.",
+    "zh": "躲開纜繩！趁著水勢，這就得開船啦。"
+  },
+  {
+    "id": "boatman_tired",
+    "situation": "tired",
+    "job": "boatman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Rowed against the current since dawn; arms feel like stone.",
+    "zh": "頂著風水划了一天槳，兩條胳膊沉得跟石頭似的。"
+  },
+  {
+    "id": "boatman_happy",
+    "situation": "happy",
+    "job": "boatman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Wind at our back and a full hold—nothing sweeter.",
+    "zh": "順風順水又滿載，這趟跑得真痛快！"
+  },
+  {
+    "id": "boatman_annoyed",
+    "situation": "annoyed",
+    "job": "boatman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Sit still! Rock the skiff again and we both swim.",
+    "zh": "坐穩了別亂晃！再折騰咱倆都得下河喝水。"
+  },
+  {
+    "id": "porter_greeting",
+    "situation": "greeting",
+    "job": "porter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Morning! Need strong shoulders today?",
+    "zh": "早啊！今日有重活兒要扛嗎？"
+  },
+  {
+    "id": "porter_selling",
+    "situation": "selling",
+    "job": "porter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "I will haul your {good} to {place} for {price}.",
+    "zh": "這批{good}我替你挑到{place}，只要{price}。"
+  },
+  {
+    "id": "porter_busy",
+    "situation": "busy",
+    "job": "porter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Make way! Heavy load coming through—watch your toes!",
+    "zh": "借過借過！沉貨來了，當心腳下！"
+  },
+  {
+    "id": "porter_tired",
+    "situation": "tired",
+    "job": "porter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "My shoulder is bruised purple from that pole.",
+    "zh": "扁擔壓了一整天，肩膀都青腫了。"
+  },
+  {
+    "id": "porter_happy",
+    "situation": "happy",
+    "job": "porter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Light bundles and generous pay—best day all month!",
+    "zh": "貨輕酬勞又厚，這月數今日最舒坦！"
+  },
+  {
+    "id": "porter_annoyed",
+    "situation": "annoyed",
+    "job": "porter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "You said light crates! Feels like you packed boulders.",
+    "zh": "還說是輕貨呢，這沉得跟大石頭一樣！"
+  },
+  {
+    "id": "carter_greeting",
+    "situation": "greeting",
+    "job": "carter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Good road ahead, friend? Dust is thick by the gate.",
+    "zh": "老兄，前頭路好走不？城門口的土可真厚。"
+  },
+  {
+    "id": "carter_selling",
+    "situation": "selling",
+    "job": "carter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Room on my cart for {good}—to {place} for {price}.",
+    "zh": "車上還有空位，拉{good}去{place}收你{price}。"
+  },
+  {
+    "id": "carter_busy",
+    "situation": "busy",
+    "job": "carter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Clear the lane! These heavy wheels do not stop at once.",
+    "zh": "閃開些！滿載的車子剎不住腳啊。"
+  },
+  {
+    "id": "carter_tired",
+    "situation": "tired",
+    "job": "carter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Pushed through axle-deep mud all afternoon. My legs are spent.",
+    "zh": "推了一下午泥濘路，車軸都快陷進去，累透了。"
+  },
+  {
+    "id": "carter_happy",
+    "situation": "happy",
+    "job": "carter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Dry ruts and greased axles—we flew like the wind today.",
+    "zh": "路乾軸滑，今日這趟跑得跟飛似的！"
+  },
+  {
+    "id": "carter_annoyed",
+    "situation": "annoyed",
+    "job": "carter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Who left jars in the middle of the street? Move them!",
+    "zh": "誰把大甕橫在路當中？快搬開！"
+  },
+  {
+    "id": "water_carrier_greeting",
+    "situation": "greeting",
+    "job": "water_carrier",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Cool well water today—clear as a mountain spring.",
+    "zh": "今日的井水清涼得很，跟山泉似的。"
+  },
+  {
+    "id": "water_carrier_selling",
+    "situation": "selling",
+    "job": "water_carrier",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Two buckets of fresh {good} to your door for {price}.",
+    "zh": "挑兩桶清甜的{good}送到府上，只要{price}。"
+  },
+  {
+    "id": "water_carrier_busy",
+    "situation": "busy",
+    "job": "water_carrier",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Kitchens are yelling for water—cannot stop to chat!",
+    "zh": "前頭飯鋪都催著要水呢，沒空閒聊！"
+  },
+  {
+    "id": "water_carrier_tired",
+    "situation": "tired",
+    "job": "water_carrier",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Forty trips from the well. My legs are shaking.",
+    "zh": "來回挑了四十趟，兩條腿直打顫。"
+  },
+  {
+    "id": "water_carrier_happy",
+    "situation": "happy",
+    "job": "water_carrier",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Well is full after last night's rain—easy hauling today.",
+    "zh": "昨晚下了雨，井水漲得高，今日打水省力多了。"
+  },
+  {
+    "id": "water_carrier_annoyed",
+    "situation": "annoyed",
+    "job": "water_carrier",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Hey! Do not bump my buckets—half my pay just spilled!",
+    "zh": "哎呀別撞著桶！潑了半桶水，白跑一趟！"
+  },
+  {
+    "id": "builder_greeting",
+    "situation": "greeting",
+    "job": "builder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Mind your head around the timber frame, friend.",
+    "zh": "老兄，木架底下走動當心頭上。"
+  },
+  {
+    "id": "builder_selling",
+    "situation": "selling",
+    "job": "builder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Need a wall patched at {place}? Give me {price} and mud.",
+    "zh": "要是{place}要修牆補漏，出{price}我包辦。"
+  },
+  {
+    "id": "builder_busy",
+    "situation": "busy",
+    "job": "builder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Mud is drying fast—hand me a pole or step back!",
+    "zh": "黃泥快乾了，要不遞根木頭，要不往後站！"
+  },
+  {
+    "id": "builder_tired",
+    "situation": "tired",
+    "job": "builder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Ramming earth till dusk leaves dust even in my teeth.",
+    "zh": "夯土夯到日落，連牙縫裡都是灰。"
+  },
+  {
+    "id": "builder_happy",
+    "situation": "happy",
+    "job": "builder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Roof beam went up straight and true! Drinks on the owner.",
+    "zh": "大梁上得穩穩當當，東家今晚定有酒肉賞！"
+  },
+  {
+    "id": "builder_annoyed",
+    "situation": "annoyed",
+    "job": "builder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Do not lean on that fresh mud wall! It is still wet!",
+    "zh": "別靠著新抹的泥牆！泥還沒乾透呢！"
+  },
+  {
+    "id": "beggar_greeting",
+    "situation": "greeting",
+    "job": "beggar",
+    "eras": [
+      "chunqiu",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "May good luck follow your heels today, kind master.",
+    "zh": "貴人今日步步順心，萬事如意啊。"
+  },
+  {
+    "id": "beggar_selling",
+    "situation": "selling",
+    "job": "beggar",
+    "eras": [
+      "chunqiu",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Spare {price} and I will sing blessings for your whole house!",
+    "zh": "行行好賞{price}，小人祝您闔府安康！"
+  },
+  {
+    "id": "beggar_busy",
+    "situation": "busy",
+    "job": "beggar",
+    "eras": [
+      "chunqiu",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Move along—the market gate is filling up and that is my spot.",
+    "zh": "別擋道，市口人正多，那是我的好位置。"
+  },
+  {
+    "id": "beggar_tired",
+    "situation": "tired",
+    "job": "beggar",
+    "eras": [
+      "chunqiu",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Not a warm bite since yesterday. Wind cuts straight through.",
+    "zh": "打昨兒起就沒吃口熱的，這風真刮骨頭。"
+  },
+  {
+    "id": "beggar_happy",
+    "situation": "happy",
+    "job": "beggar",
+    "eras": [
+      "chunqiu",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "A warm cake and a kind word—feels like a feast day!",
+    "zh": "討到個熱餅，還聽了句好話，像過節似的！"
+  },
+  {
+    "id": "beggar_annoyed",
+    "situation": "annoyed",
+    "job": "beggar",
+    "eras": [
+      "chunqiu",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "No need to kick my bowl! A plain no would do.",
+    "zh": "不給就不給，踢我破碗作甚！"
+  },
+  {
+    "id": "smith_greeting",
+    "situation": "greeting",
+    "job": "smith",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Come in, friend—stand clear of the sparks!",
+    "zh": "請進請進，留神火星濺到衣裳！"
+  },
+  {
+    "id": "smith_selling",
+    "situation": "selling",
+    "job": "smith",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Good tempered {good}, forged this morning—{price} takes it.",
+    "zh": "今早剛打好的{good}，火候足得很，{price}拿走。"
+  },
+  {
+    "id": "smith_busy",
+    "situation": "busy",
+    "job": "smith",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Iron is white-hot! Wait till I finish this strike!",
+    "zh": "鐵正燒紅呢，等我這幾錘落完再說！"
+  },
+  {
+    "id": "smith_tired",
+    "situation": "tired",
+    "job": "smith",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Heat and hammer all day—I could drink a river dry.",
+    "zh": "爐火烤著鐵錘掄著，這會兒能喝乾半條河。"
+  },
+  {
+    "id": "smith_happy",
+    "situation": "happy",
+    "job": "smith",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Hear that ring? Not a single flaw in the blade!",
+    "zh": "聽聽這聲脆響，一點兒砂眼都沒留！"
+  },
+  {
+    "id": "smith_annoyed",
+    "situation": "annoyed",
+    "job": "smith",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Touch red-hot tongs again and see how fast you dance!",
+    "zh": "手別亂摸！剛出爐的鐵鉗燙掉一層皮！"
+  },
+  {
+    "id": "carpenter_greeting",
+    "situation": "greeting",
+    "job": "carpenter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Good day! Smell those fresh cedar shavings?",
+    "zh": "日安！聞見這新刨的柏木香了沒？"
+  },
+  {
+    "id": "carpenter_selling",
+    "situation": "selling",
+    "job": "carpenter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Solid {good}, tight joints, no wobble—yours for {price}.",
+    "zh": "上好的{good}，榫卯嚴絲合縫，{price}賣你。"
+  },
+  {
+    "id": "carpenter_busy",
+    "situation": "busy",
+    "job": "carpenter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Quiet a moment—one slip of the saw ruins the whole plank.",
+    "zh": "先別出聲，這鋸要走偏了，整塊好木料就廢了。"
+  },
+  {
+    "id": "carpenter_tired",
+    "situation": "tired",
+    "job": "carpenter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Sawdust in my hair, splinters in my thumbs. Time to rest.",
+    "zh": "滿頭木屑一手木刺，今兒可算幹到頭了。"
+  },
+  {
+    "id": "carpenter_happy",
+    "situation": "happy",
+    "job": "carpenter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Every tenon slid home on the first tap. Pure joy!",
+    "zh": "個個榫頭一敲就合縫，幹木工就圖這痛快！"
+  },
+  {
+    "id": "carpenter_annoyed",
+    "situation": "annoyed",
+    "job": "carpenter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Green timber again! Half of it will warp by winter.",
+    "zh": "又送來濕木頭！沒到冬天就得全翹邊。"
+  },
+  {
+    "id": "potter_greeting",
+    "situation": "greeting",
+    "job": "potter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Mind my sleeves—wet clay sticks to everything.",
+    "zh": "別挨太近，我滿袖子濕泥，蹭髒了你衣裳。"
+  },
+  {
+    "id": "potter_selling",
+    "situation": "selling",
+    "job": "potter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Fired hard and rings like jade—{good} for {price}.",
+    "zh": "窯火燒透的{good}，敲著像玉磬，只要{price}。"
+  },
+  {
+    "id": "potter_busy",
+    "situation": "busy",
+    "job": "potter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Kiln is at full roar! Cannot leave the draft vent now.",
+    "zh": "窯裡正旺著火呢，火門片刻離不得人！"
+  },
+  {
+    "id": "potter_tired",
+    "situation": "tired",
+    "job": "potter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Kneading clay all morning wears the wrists right out.",
+    "zh": "揉了一上午陶泥，兩隻手腕酸得抬不起。"
+  },
+  {
+    "id": "potter_happy",
+    "situation": "happy",
+    "job": "potter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Opened the kiln—hardly a cracked pot in the whole batch!",
+    "zh": "開窯囉！這一窯幾乎沒一個炸裂的，真吉利！"
+  },
+  {
+    "id": "potter_annoyed",
+    "situation": "annoyed",
+    "job": "potter",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Do not tap my jars with your knuckles like a drum!",
+    "zh": "別拿指頭亂敲我的陶罐，敲裂了算誰的！"
+  },
+  {
+    "id": "weaver_greeting",
+    "situation": "greeting",
+    "job": "weaver",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Step in out of the sun—just mind the loom threads.",
+    "zh": "進來歇歇腳，當心別勾著機上的經線。"
+  },
+  {
+    "id": "weaver_selling",
+    "situation": "selling",
+    "job": "weaver",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Even weave, no knots—this {good} is fair at {price}.",
+    "zh": "織得細密勻稱，這匹{good}賣{price}最公道。"
+  },
+  {
+    "id": "weaver_busy",
+    "situation": "busy",
+    "job": "weaver",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Shuttle is flying—lose count now and the pattern breaks.",
+    "zh": "梭子正趕趟呢，一分神花紋就織錯了。"
+  },
+  {
+    "id": "weaver_tired",
+    "situation": "tired",
+    "job": "weaver",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "My eyes ache from watching fine threads since morning.",
+    "zh": "盯了一整天細紗，眼珠子都發酸發花。"
+  },
+  {
+    "id": "weaver_happy",
+    "situation": "happy",
+    "job": "weaver",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Finished a whole bolt before dusk! Smooth as water.",
+    "zh": "天黑前織完一整匹，摸著滑溜得跟水似的！"
+  },
+  {
+    "id": "weaver_annoyed",
+    "situation": "annoyed",
+    "job": "weaver",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Cheap tangled yarn snaps every three passes. Rubbish!",
+    "zh": "這爛線疙瘩多，走三梭斷兩回，真氣人！"
+  },
+  {
+    "id": "dyer_greeting",
+    "situation": "greeting",
+    "job": "dyer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Do not mind my blue hands—comes with the trade.",
+    "zh": "別笑我兩手藍黑，幹染坊的都這樣。"
+  },
+  {
+    "id": "dyer_selling",
+    "situation": "selling",
+    "job": "dyer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Deep colour that will not wash pale—{good} at {price}.",
+    "zh": "色正不褪色，這{good}只要{price}。"
+  },
+  {
+    "id": "dyer_busy",
+    "situation": "busy",
+    "job": "dyer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Pull the cloth out too late and the shade turns muddy!",
+    "zh": "得趕緊起布，泡過了頭顏色就發烏了！"
+  },
+  {
+    "id": "dyer_tired",
+    "situation": "tired",
+    "job": "dyer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Stirring heavy vats all day—my shoulders burn.",
+    "zh": "攪了一整天染缸，肩膀火辣辣地疼。"
+  },
+  {
+    "id": "dyer_happy",
+    "situation": "happy",
+    "job": "dyer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Look at that rich indigo drying in the breeze!",
+    "zh": "瞧瞧晾架上這抹靛藍，風一吹多亮眼！"
+  },
+  {
+    "id": "dyer_annoyed",
+    "situation": "annoyed",
+    "job": "dyer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Rain clouds right when I hung twenty bolts out to dry!",
+    "zh": "才晾出去二十匹布，偏偏這時候起陰雲！"
+  },
+  {
+    "id": "grain_seller_greeting",
+    "situation": "greeting",
+    "job": "grain_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Welcome! Bins are full and the grain is clean and dry.",
+    "zh": "裡邊請，糧倉滿滿的，顆顆乾爽乾淨。"
+  },
+  {
+    "id": "grain_seller_selling",
+    "situation": "selling",
+    "job": "grain_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Plump {good}, no chaff, honest measure—{price} today.",
+    "zh": "飽滿的{good}，半點糠殼沒有，今日{price}。"
+  },
+  {
+    "id": "grain_seller_busy",
+    "situation": "busy",
+    "job": "grain_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "One scoop at a time! Everybody gets their turn.",
+    "zh": "別擠別擠，一升一斗慢慢量，人人都有份！"
+  },
+  {
+    "id": "grain_seller_tired",
+    "situation": "tired",
+    "job": "grain_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Lifted sacks till my knees popped. Need a quiet evening.",
+    "zh": "扛了一天糧袋，膝蓋直響，只想早早歇著。"
+  },
+  {
+    "id": "grain_seller_happy",
+    "situation": "happy",
+    "job": "grain_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Grain boats came in early—plenty for the whole town!",
+    "zh": "運糧船早早靠岸了，全城都不愁沒糧吃！"
+  },
+  {
+    "id": "grain_seller_annoyed",
+    "situation": "annoyed",
+    "job": "grain_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "My measure is straight! Check the scoop yourself if you doubt.",
+    "zh": "我這斗量公道得很，不信你自個兒驗！"
+  },
+  {
+    "id": "cloth_seller_greeting",
+    "situation": "greeting",
+    "job": "cloth_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Step in and feel the weave—looking costs nothing.",
+    "zh": "進來摸摸料子，只看不買也沒關係。"
+  },
+  {
+    "id": "cloth_seller_selling",
+    "situation": "selling",
+    "job": "cloth_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Soft {good}, lasts for years—take it for {price}.",
+    "zh": "這{good}又軟又耐穿，算你{price}拿去。"
+  },
+  {
+    "id": "cloth_seller_busy",
+    "situation": "busy",
+    "job": "cloth_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Hold on—let me fold these bolts before the dust settles.",
+    "zh": "稍待片刻，我把這幾匹布疊好免得落灰。"
+  },
+  {
+    "id": "cloth_seller_tired",
+    "situation": "tired",
+    "job": "cloth_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Unrolled thirty bolts for one picky lady who bought thread.",
+    "zh": "替一位挑剔夫人展了三十匹布，末了只買根線。"
+  },
+  {
+    "id": "cloth_seller_happy",
+    "situation": "happy",
+    "job": "cloth_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Festival coming—half the street wants new robes!",
+    "zh": "快過節了，半條街的人都來裁新衣裳！"
+  },
+  {
+    "id": "cloth_seller_annoyed",
+    "situation": "annoyed",
+    "job": "cloth_seller",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Wipe your greasy fingers before you touch white silk!",
+    "zh": "手上有油先擦擦，別往雪白綢子上摸！"
+  },
+  {
+    "id": "stall_keeper_greeting",
+    "situation": "greeting",
+    "job": "stall_keeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Hey there! Stop by and see what came in today.",
+    "zh": "哎，朋友留步！來瞧瞧今日新到的貨。"
+  },
+  {
+    "id": "stall_keeper_selling",
+    "situation": "selling",
+    "job": "stall_keeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Best {good} on this whole street—only {price}!",
+    "zh": "整條街數我這{good}最好，只要{price}！"
+  },
+  {
+    "id": "stall_keeper_busy",
+    "situation": "busy",
+    "job": "stall_keeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Coming, coming! Only got two hands here!",
+    "zh": "來了來了！我就兩隻手，大夥兒別催！"
+  },
+  {
+    "id": "stall_keeper_tired",
+    "situation": "tired",
+    "job": "stall_keeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Stood in the sun all day calling out till my throat cracked.",
+    "zh": "日頭底下站了一整天，嗓子喊得直冒煙。"
+  },
+  {
+    "id": "stall_keeper_happy",
+    "situation": "happy",
+    "job": "stall_keeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Crowd is thick today—almost nothing left to pack up!",
+    "zh": "今兒街上人潮旺，收攤都省力氣了！"
+  },
+  {
+    "id": "stall_keeper_annoyed",
+    "situation": "annoyed",
+    "job": "stall_keeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "That offer is robbery! I have mouths to feed too.",
+    "zh": "你這還價太狠了，小本買賣也要吃飯哪！"
+  },
+  {
+    "id": "innkeeper_greeting",
+    "situation": "greeting",
+    "job": "innkeeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Come in from the street! A warm cup beats the chill.",
+    "zh": "老兄快請進，喝口熱酒暖暖身子！"
+  },
+  {
+    "id": "innkeeper_selling",
+    "situation": "selling",
+    "job": "innkeeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Fresh {good} straight from the jar—{price} a round.",
+    "zh": "剛開壇的{good}，香氣撲鼻，只要{price}。"
+  },
+  {
+    "id": "innkeeper_busy",
+    "situation": "busy",
+    "job": "innkeeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Full house tonight! Squeeze in or wait by the door.",
+    "zh": "今晚滿座囉！要不擠擠，要不門口稍候！"
+  },
+  {
+    "id": "innkeeper_tired",
+    "situation": "tired",
+    "job": "innkeeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Last guests never want to leave before midnight.",
+    "zh": "最後那桌客人不到夜深絕不肯散場，真熬人。"
+  },
+  {
+    "id": "innkeeper_happy",
+    "situation": "happy",
+    "job": "innkeeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "New batch of wine turned out mellow—every cup comes back dry!",
+    "zh": "這批新酒釀得醇厚，杯杯見底！"
+  },
+  {
+    "id": "innkeeper_annoyed",
+    "situation": "annoyed",
+    "job": "innkeeper",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Settle what you owe before you ask for another jar!",
+    "zh": "先把前頭的帳清了，再喊添酒！"
+  },
+  {
+    "id": "tea_keeper_greeting",
+    "situation": "greeting",
+    "job": "tea_keeper",
+    "eras": [
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Sit a while—water is just coming to a rolling boil.",
+    "zh": "請坐請坐，壺裡的水正滾著呢。"
+  },
+  {
+    "id": "tea_keeper_selling",
+    "situation": "selling",
+    "job": "tea_keeper",
+    "eras": [
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Fragrant spring {good}, brewed clear—{price} a bowl.",
+    "zh": "春山新採的{good}，清香解渴，只要{price}。"
+  },
+  {
+    "id": "tea_keeper_busy",
+    "situation": "busy",
+    "job": "tea_keeper",
+    "eras": [
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Every table wants hot water at once—patience, friends!",
+    "zh": "這桌喊添水那桌喊續茶，諸位稍安勿躁！"
+  },
+  {
+    "id": "tea_keeper_tired",
+    "situation": "tired",
+    "job": "tea_keeper",
+    "eras": [
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Been tending the stove since before dawn. My feet ache.",
+    "zh": "五更天就升爐燒水，這會兒腳底板直疼。"
+  },
+  {
+    "id": "tea_keeper_happy",
+    "situation": "happy",
+    "job": "tea_keeper",
+    "eras": [
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Half the town deals get struck right under my roof!",
+    "zh": "半城的買賣都在我這茶座上談成，真熱鬧！"
+  },
+  {
+    "id": "tea_keeper_annoyed",
+    "situation": "annoyed",
+    "job": "tea_keeper",
+    "eras": [
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "One bowl of tea does not buy a seat till midnight!",
+    "zh": "點一碗茶從早坐到晚，還讓我做不做生意啦？"
+  },
+  {
+    "id": "host_greeting",
+    "situation": "greeting",
+    "job": "host",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Long road, traveller? Clean mats and hot water inside.",
+    "zh": "遠道辛苦了！裡頭有乾淨席子和熱水。"
+  },
+  {
+    "id": "host_selling",
+    "situation": "selling",
+    "job": "host",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Safe courtyard and {good} by the hearth—{price} a night.",
+    "zh": "院門牢靠，還有{good}管夠，住一宿只要{price}。"
+  },
+  {
+    "id": "host_busy",
+    "situation": "busy",
+    "job": "host",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Caravan just arrived—every room is being swept at once!",
+    "zh": "剛來了大幫客人，屋子正趕著收拾呢！"
+  },
+  {
+    "id": "host_tired",
+    "situation": "tired",
+    "job": "host",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Late arrivals knocking at the gate keep me up half the night.",
+    "zh": "半夜總有趕路的敲門，一夜睡不安生。"
+  },
+  {
+    "id": "host_happy",
+    "situation": "happy",
+    "job": "host",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Quiet guests who pay on time—bless every one of them.",
+    "zh": "住客安靜又按時付帳，真是好客人！"
+  },
+  {
+    "id": "host_annoyed",
+    "situation": "annoyed",
+    "job": "host",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "No shouting after dark! Other guests need sleep.",
+    "zh": "天黑後別高聲喧嘩，旁人還要歇息呢！"
+  },
+  {
+    "id": "cook_greeting",
+    "situation": "greeting",
+    "job": "cook",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Smell that broth? Sit down before it cools!",
+    "zh": "聞見這湯香味沒？趁熱快坐下吃！"
+  },
+  {
+    "id": "cook_selling",
+    "situation": "selling",
+    "job": "cook",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Steaming {good}, right off the fire—{price} a serving.",
+    "zh": "剛離灶的熱乎{good}，只要{price}一份。"
+  },
+  {
+    "id": "cook_busy",
+    "situation": "busy",
+    "job": "cook",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Out of the kitchen! Boiling broth does not care who you are.",
+    "zh": "灶邊別站人！滾湯沸著呢，燙著可不是玩的。"
+  },
+  {
+    "id": "cook_tired",
+    "situation": "tired",
+    "job": "cook",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Smoke in my eyes and soot on my apron all day long.",
+    "zh": "煙熏火燎站了一整天，衣裳裡外都是灶煙味。"
+  },
+  {
+    "id": "cook_happy",
+    "situation": "happy",
+    "job": "cook",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Clean bowls back from every table—best praise a cook gets!",
+    "zh": "桌桌都吃得碗底朝天，廚子就圖這高興！"
+  },
+  {
+    "id": "cook_annoyed",
+    "situation": "annoyed",
+    "job": "cook",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Do not rush the stew! Half-raw meat ruins my name.",
+    "zh": "別催火候！端出半生不熟的菜豈不砸我招牌？"
+  },
+  {
+    "id": "healer_greeting",
+    "situation": "greeting",
+    "job": "healer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Peace to you. Sit steady and let me see your colour.",
+    "zh": "安好。請坐穩了，讓我瞧瞧你的氣色。"
+  },
+  {
+    "id": "healer_selling",
+    "situation": "selling",
+    "job": "healer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Prepared {good} for chill and fever—{price} a dose.",
+    "zh": "配好的{good}，專治風寒發熱，{price}一帖。"
+  },
+  {
+    "id": "healer_busy",
+    "situation": "busy",
+    "job": "healer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Three sick folk waiting—save the small talk for tomorrow.",
+    "zh": "裡頭還有三個病家等著看呢，閒話明兒再敘。"
+  },
+  {
+    "id": "healer_tired",
+    "situation": "tired",
+    "job": "healer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Been grinding roots and visiting beds since sunup.",
+    "zh": "天亮忙到這會兒，抓藥出診連口水都沒顧上喝。"
+  },
+  {
+    "id": "healer_happy",
+    "situation": "happy",
+    "job": "healer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Fever broke before noon! He will walk again in three days.",
+    "zh": "晌午熱就退了，不出三日便能下地走動！"
+  },
+  {
+    "id": "healer_annoyed",
+    "situation": "annoyed",
+    "job": "healer",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "You skipped the bitter herbs and wonder why the cough stays?",
+    "zh": "嫌藥苦不肯喝，咳嗽不好還來怪我？"
+  },
+  {
+    "id": "butcher_greeting",
+    "situation": "greeting",
+    "job": "butcher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Morning! Good fat cuts still left on the block.",
+    "zh": "早啊！案板上還留著上好的肥瘦肉呢。"
+  },
+  {
+    "id": "butcher_selling",
+    "situation": "selling",
+    "job": "butcher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Fresh cut {good}, lean and tender—{price} right now.",
+    "zh": "剛切下來的鮮{good}，肥瘦相宜，只要{price}。"
+  },
+  {
+    "id": "butcher_busy",
+    "situation": "busy",
+    "job": "butcher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Watch the cleaver! Step back while I split this rib.",
+    "zh": "當心刀口！剁排骨呢，往後退兩步！"
+  },
+  {
+    "id": "butcher_tired",
+    "situation": "tired",
+    "job": "butcher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Up in the dark to dress two hogs—my arms are spent.",
+    "zh": "摸黑起來收拾了兩口豬，胳膊快酸掉了。"
+  },
+  {
+    "id": "butcher_happy",
+    "situation": "happy",
+    "job": "butcher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Even the bones sold out for soup before noon!",
+    "zh": "連骨頭都叫人買去熬湯，晌午就清案板囉！"
+  },
+  {
+    "id": "butcher_annoyed",
+    "situation": "annoyed",
+    "job": "butcher",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Want all lean meat at scrap price? Try another block!",
+    "zh": "想拿邊角價買精肉？那你去別家問問罷！"
+  },
+  {
+    "id": "housewife_greeting",
+    "situation": "greeting",
+    "job": "housewife",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Good morning, neighbour! Have you eaten yet?",
+    "zh": "鄰居早啊！今日吃了沒有？"
+  },
+  {
+    "id": "housewife_selling",
+    "situation": "selling",
+    "job": "housewife",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Made extra {good} at home—take it for {price}.",
+    "zh": "家裡多做了些{good}，你要就拿{price}換去。"
+  },
+  {
+    "id": "housewife_busy",
+    "situation": "busy",
+    "job": "housewife",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Pot is boiling over and the baby is crying—not now!",
+    "zh": "湯快撲出來了，娃又在哭，回頭再聊！"
+  },
+  {
+    "id": "housewife_tired",
+    "situation": "tired",
+    "job": "housewife",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Wash, cook, spin, mend—a day is never long enough.",
+    "zh": "洗衣做飯紡線補衣，這一天忙得腳不沾地。"
+  },
+  {
+    "id": "housewife_happy",
+    "situation": "happy",
+    "job": "housewife",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Sun is bright, laundry dried fast, and supper smells fine.",
+    "zh": "日頭好，衣裳乾得快，晚飯也香噴噴的！"
+  },
+  {
+    "id": "housewife_annoyed",
+    "situation": "annoyed",
+    "job": "housewife",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Track mud across my clean threshold and you sweep it up!",
+    "zh": "剛掃乾淨的門檻，踩一腳泥就自個兒掃去！"
+  },
+  {
+    "id": "elder_greeting",
+    "situation": "greeting",
+    "job": "elder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Slow down, young one—the road is not running away.",
+    "zh": "年輕人走慢些，前頭的路又跑不了。"
+  },
+  {
+    "id": "elder_selling",
+    "situation": "selling",
+    "job": "elder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Grew this {good} myself—{price}, and a bit of good advice.",
+    "zh": "自家院裡種的{good}，{price}給你，白送一句老話。"
+  },
+  {
+    "id": "elder_busy",
+    "situation": "busy",
+    "job": "elder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Cannot linger—my old friend is waiting to talk at {place}.",
+    "zh": "不耽擱了，老夥計還在{place}等我敘舊呢。"
+  },
+  {
+    "id": "elder_tired",
+    "situation": "tired",
+    "job": "elder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Old knees always know when damp weather is creeping in.",
+    "zh": "老骨頭最靈，還沒落雨膝蓋就先發酸。"
+  },
+  {
+    "id": "elder_happy",
+    "situation": "happy",
+    "job": "elder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Warm sun on my back and lively children in the lane—enough!",
+    "zh": "曬著暖陽看娃們在巷裡跑，這日子足矣！"
+  },
+  {
+    "id": "elder_annoyed",
+    "situation": "annoyed",
+    "job": "elder",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Young folk have no manners anymore—nearly knocked me flat!",
+    "zh": "如今後生真沒規矩，橫衝直撞差點撞倒老頭子！"
+  },
+  {
+    "id": "scholar_greeting",
+    "situation": "greeting",
+    "job": "scholar",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Good day to you. A fine clear morning for reading.",
+    "zh": "兄台安好。今日天清氣爽，正宜讀書。"
+  },
+  {
+    "id": "scholar_selling",
+    "situation": "selling",
+    "job": "scholar",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Need a clean {good} brushed or a letter penned? {price}.",
+    "zh": "要代寫書信或題寫{good}？筆資只要{price}。"
+  },
+  {
+    "id": "scholar_busy",
+    "situation": "busy",
+    "job": "scholar",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Pardon me—ink dries fast and this verse will not wait.",
+    "zh": "失陪片刻，墨要乾了，這句詩正來神呢。"
+  },
+  {
+    "id": "scholar_tired",
+    "situation": "tired",
+    "job": "scholar",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Read by dim lamp till cockcrow; my eyes swim with strokes.",
+    "zh": "孤燈夜讀到雞鳴，滿眼都是字畫打轉。"
+  },
+  {
+    "id": "scholar_happy",
+    "situation": "happy",
+    "job": "scholar",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Found a rare text at {place}—worth ten meals to me!",
+    "zh": "在{place}尋到卷好書，十頓肉都不換！"
+  },
+  {
+    "id": "scholar_annoyed",
+    "situation": "annoyed",
+    "job": "scholar",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Do not shake the desk while I hold a full brush!",
+    "zh": "正蘸滿墨寫字呢，別碰桌子！"
+  },
+  {
+    "id": "merchant_greeting",
+    "situation": "greeting",
+    "job": "merchant",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Well met! Always glad to know a sharp eye in town.",
+    "zh": "幸會幸會！在城裡多結交個明眼人最要緊。"
+  },
+  {
+    "id": "merchant_selling",
+    "situation": "selling",
+    "job": "merchant",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Fine {good} from afar—today I can let it go at {price}.",
+    "zh": "遠道運來的上等{good}，今日算你{price}。"
+  },
+  {
+    "id": "merchant_busy",
+    "situation": "busy",
+    "job": "merchant",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Two carts waiting at {place}—talk business tonight!",
+    "zh": "兩車貨還在{place}等著點收，生意今晚再談！"
+  },
+  {
+    "id": "merchant_tired",
+    "situation": "tired",
+    "job": "merchant",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Half the day haggling over weights—my head rings.",
+    "zh": "跟人較了半天斤兩，腦袋都嗡嗡響。"
+  },
+  {
+    "id": "merchant_happy",
+    "situation": "happy",
+    "job": "merchant",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Sold the whole shipment before dusk—good profit all round!",
+    "zh": "天黑前整批貨全脫手，這趟賺得痛快！"
+  },
+  {
+    "id": "merchant_annoyed",
+    "situation": "annoyed",
+    "job": "merchant",
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Go back on your word after shaking hands? Never again!",
+    "zh": "說好的價錢臨時反悔？往後不再跟你做買賣！"
+  },
+  {
+    "id": "guard_greeting",
+    "situation": "greeting",
+    "job": "guard",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming"
+    ],
+    "mood": "warm",
+    "en": "Keep the peace and you will have no trouble from me.",
+    "zh": "安分守己走你的路，沒人找你麻煩。"
+  },
+  {
+    "id": "guard_selling",
+    "situation": "selling",
+    "job": "guard",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming"
+    ],
+    "mood": "eager",
+    "en": "Gate fee for {good} is {price}—pay up or turn back.",
+    "zh": "運{good}入城要納{price}，交清了才放行。"
+  },
+  {
+    "id": "guard_busy",
+    "situation": "busy",
+    "job": "guard",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming"
+    ],
+    "mood": "rushed",
+    "en": "Keep moving! Do not block the gatehouse.",
+    "zh": "快走快走，別堵在城門洞裡！"
+  },
+  {
+    "id": "guard_tired",
+    "situation": "tired",
+    "job": "guard",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming"
+    ],
+    "mood": "weary",
+    "en": "Half the day upright with a spear—my legs are stiff as wood.",
+    "zh": "握著長矛站了大半天，兩條腿硬得跟木頭似的。"
+  },
+  {
+    "id": "guard_happy",
+    "situation": "happy",
+    "job": "guard",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming"
+    ],
+    "mood": "cheerful",
+    "en": "Not a single brawl all shift. That is how I like it.",
+    "zh": "當了一整班差，半起打架都沒有，太平真好！"
+  },
+  {
+    "id": "guard_annoyed",
+    "situation": "annoyed",
+    "job": "guard",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming"
+    ],
+    "mood": "grumpy",
+    "en": "Step back! Argue with the watch and you sit in the yard.",
+    "zh": "退後！敢跟守衛頂嘴，叫你去院裡蹲著！"
+  },
+  {
+    "id": "watchman_greeting",
+    "situation": "greeting",
+    "job": "watchman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Quiet night, friend—see your hearth fire is banked.",
+    "zh": "夜深平靜，回家記著壓好灶火。"
+  },
+  {
+    "id": "watchman_selling",
+    "situation": "selling",
+    "job": "watchman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Leave {price} and I will check the gate at {place} twice.",
+    "zh": "給{price}好處，我夜裡替你多照看兩趟{place}。"
+  },
+  {
+    "id": "watchman_busy",
+    "situation": "busy",
+    "job": "watchman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Darkness is deep—must walk the rounds before the drum!",
+    "zh": "夜深了，得趕緊趕在鼓響前巡街去！"
+  },
+  {
+    "id": "watchman_tired",
+    "situation": "tired",
+    "job": "watchman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Walked every alley till frost bit my ears.",
+    "zh": "穿巷走了一整宿，耳朵都快凍掉了。"
+  },
+  {
+    "id": "watchman_happy",
+    "situation": "happy",
+    "job": "watchman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Clear moon, dry roofs, every door shut tight—all well!",
+    "zh": "月明星稀，門戶嚴實，天乾物燥平安無事！"
+  },
+  {
+    "id": "watchman_annoyed",
+    "situation": "annoyed",
+    "job": "watchman",
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Out past dark with no torch? Get indoors right now!",
+    "zh": "天黑了不舉火把亂晃什麼？快回屋去！"
+  },
+  {
+    "id": "peddler_greeting",
+    "situation": "greeting",
+    "job": "peddler",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Hear my call? Come see what I carry in these baskets!",
+    "zh": "聽見吆喝聲沒？快來瞧瞧挑子裡的稀罕物！"
+  },
+  {
+    "id": "peddler_selling",
+    "situation": "selling",
+    "job": "peddler",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "eager",
+    "en": "Handy {good} right at your doorstep—only {price}!",
+    "zh": "好用的{good}送到家門口，只要{price}！"
+  },
+  {
+    "id": "peddler_busy",
+    "situation": "busy",
+    "job": "peddler",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "rushed",
+    "en": "Three lanes left before dusk—buy quick or wait till tomorrow!",
+    "zh": "天黑前還得跑三條巷子，要買趁早！"
+  },
+  {
+    "id": "peddler_tired",
+    "situation": "tired",
+    "job": "peddler",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Wore through another pair of sandals walking the east ward.",
+    "zh": "在東市轉了一整天，又磨破一雙草鞋。"
+  },
+  {
+    "id": "peddler_happy",
+    "situation": "happy",
+    "job": "peddler",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Light pack going home and a jingling purse—sweet!",
+    "zh": "挑子輕飄飄，荷包沉甸甸，回家囉！"
+  },
+  {
+    "id": "peddler_annoyed",
+    "situation": "annoyed",
+    "job": "peddler",
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Looked through my whole pack and still want it for half?",
+    "zh": "翻遍我整副擔子，還想砍一半價？沒門兒！"
+  },
+  {
+    "id": "deed_served_self_1",
+    "situation": "deed:served:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "{name} gave me fine {good} at {place}—honest weight too.",
+    "zh": "{name}在{place}賣我的{good}真地道，份量一點不差。"
+  },
+  {
+    "id": "deed_served_self_2",
+    "situation": "deed:served:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Bought {good} from {name} at {place} for {price}. Worth it!",
+    "zh": "在{place}拿{price}跟{name}換了{good}，真划算！"
+  },
+  {
+    "id": "deed_served_self_3",
+    "situation": "deed:served:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "I always go back to {name} at {place}—never sells scraps.",
+    "zh": "我總去{place}找{name}換東西，從不拿次貨糊弄人。"
+  },
+  {
+    "id": "deed_served_self_4",
+    "situation": "deed:served:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grateful",
+    "en": "{name} picked out the best {good} for me at {place}.",
+    "zh": "{name}在{place}特地替我挑了最好的{good}。"
+  },
+  {
+    "id": "deed_served_heard_1",
+    "situation": "deed:served:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Folk say {name} deals straight at {place}.",
+    "zh": "聽說{name}在{place}做買賣最實在。"
+  },
+  {
+    "id": "deed_served_heard_2",
+    "situation": "deed:served:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Word is {name} has the freshest {good} over at {place}.",
+    "zh": "大夥兒都說{place}的{name}那兒{good}最鮮。"
+  },
+  {
+    "id": "deed_served_heard_3",
+    "situation": "deed:served:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "My neighbour swears by {name} at {place} for fair {price}.",
+    "zh": "鄰居直誇{place}的{name}，說要價{price}最公道。"
+  },
+  {
+    "id": "deed_served_heard_4",
+    "situation": "deed:served:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Everybody keeps praising how well {name} treats buyers at {place}.",
+    "zh": "街坊們都在誇{name}在{place}待客周到。"
+  },
+  {
+    "id": "deed_cheated_self_1",
+    "situation": "deed:cheated:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "{name} shorted my weight on {good} at {place}! Never again.",
+    "zh": "{name}在{place}賣{good}缺斤短兩！再也不登門了。"
+  },
+  {
+    "id": "deed_cheated_self_2",
+    "situation": "deed:cheated:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Paid {price} to {name} at {place} and got half chaff!",
+    "zh": "在{place}給了{name}{price}，換回去一半是糟糠！"
+  },
+  {
+    "id": "deed_cheated_self_3",
+    "situation": "deed:cheated:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "Watch your measure with {name} at {place}—stung me bad!",
+    "zh": "去{place}跟{name}換東西可得看緊份量，我吃過大虧！"
+  },
+  {
+    "id": "deed_cheated_self_4",
+    "situation": "deed:cheated:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "{name} swore that {good} was sound at {place}. Rotten inside!",
+    "zh": "{name}在{place}拍胸脯說這{good}好，拆開全壞了！"
+  },
+  {
+    "id": "deed_cheated_heard_1",
+    "situation": "deed:cheated:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Heard {name} rigged the measure over at {place}. Stay sharp.",
+    "zh": "聽說{name}在{place}做買賣動了手腳，你留神些。"
+  },
+  {
+    "id": "deed_cheated_heard_2",
+    "situation": "deed:cheated:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Word round town is {name} sold bad {good} at {place}.",
+    "zh": "滿街都在傳{name}在{place}拿壞{good}坑人。"
+  },
+  {
+    "id": "deed_cheated_heard_3",
+    "situation": "deed:cheated:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Do not pay {price} to {name} at {place} without checking twice.",
+    "zh": "去{place}別輕易給{name}{price}，聽說常坑熟客。"
+  },
+  {
+    "id": "deed_cheated_heard_4",
+    "situation": "deed:cheated:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "Folk are furious—they say {name} cheated a buyer at {place}.",
+    "zh": "大夥兒都氣壞了，說{name}在{place}狠坑了買家。"
+  },
+  {
+    "id": "deed_helped_self_1",
+    "situation": "deed:helped:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grateful",
+    "en": "{name} stepped in and carried my load at {place}. Good soul!",
+    "zh": "多虧{name}在{place}伸手幫我扛了重擔，真是好心人！"
+  },
+  {
+    "id": "deed_helped_self_2",
+    "situation": "deed:helped:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "I owe {name} a kindness after what they did at {place}.",
+    "zh": "在{place}受了{name}一回大忙，這份情我記著呢。"
+  },
+  {
+    "id": "deed_helped_self_3",
+    "situation": "deed:helped:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Would have been stuck at {place} till dark without {name}.",
+    "zh": "要不是{name}搭把手，我在{place}天黑都走不了。"
+  },
+  {
+    "id": "deed_helped_self_4",
+    "situation": "deed:helped:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grateful",
+    "en": "{name} helped me haul {good} at {place} and asked nothing.",
+    "zh": "{name}在{place}幫我搬{good}，半點報酬都不要。"
+  },
+  {
+    "id": "deed_helped_heard_1",
+    "situation": "deed:helped:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Heard {name} lent a strong hand over at {place}. Rare folk!",
+    "zh": "聽說{name}在{place}熱心幫了人，如今這號人少見。"
+  },
+  {
+    "id": "deed_helped_heard_2",
+    "situation": "deed:helped:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "People at {place} keep saying how kind {name} was.",
+    "zh": "{place}那頭的人都在說{name}古道熱腸。"
+  },
+  {
+    "id": "deed_helped_heard_3",
+    "situation": "deed:helped:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Word is {name} saved someone from a nasty spill at {place}.",
+    "zh": "聽說{name}在{place}拉了旁人一把，沒叫貨翻掉。"
+  },
+  {
+    "id": "deed_helped_heard_4",
+    "situation": "deed:helped:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "You can trust {name}—heard they helped out at {place}.",
+    "zh": "{name}這人靠得住，聽說在{place}幫過大忙。"
+  },
+  {
+    "id": "deed_gave_self_1",
+    "situation": "deed:gave:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grateful",
+    "en": "{name} brought me {good} at {place} out of pure kindness.",
+    "zh": "{name}在{place}白送了我一份{good}，真叫人過意不去。"
+  },
+  {
+    "id": "deed_gave_self_2",
+    "situation": "deed:gave:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Look what {name} pressed into my hands at {place}!",
+    "zh": "瞧瞧{name}在{place}硬塞給我的好禮！"
+  },
+  {
+    "id": "deed_gave_self_3",
+    "situation": "deed:gave:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "{name} never forgets a friend—brought a gift to {place}.",
+    "zh": "{name}真念舊情，特地帶禮來{place}看我。"
+  },
+  {
+    "id": "deed_gave_self_4",
+    "situation": "deed:gave:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grateful",
+    "en": "Sweet of {name} to share {good} with me at {place}.",
+    "zh": "{name}在{place}分了我些{good}，心腸真好。"
+  },
+  {
+    "id": "deed_gave_heard_1",
+    "situation": "deed:gave:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Heard {name} was handing out gifts over at {place}.",
+    "zh": "聽說{name}在{place}送了人禮，出手大方得很。"
+  },
+  {
+    "id": "deed_gave_heard_2",
+    "situation": "deed:gave:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "They say {name} brought fine {good} as a gift at {place}.",
+    "zh": "聽人講{name}提著好{good}去{place}送禮呢。"
+  },
+  {
+    "id": "deed_gave_heard_3",
+    "situation": "deed:gave:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "{name} must be doing well—sharing presents at {place}!",
+    "zh": "{name}近來定是發達了，聽說在{place}到處送禮！"
+  },
+  {
+    "id": "deed_gave_heard_4",
+    "situation": "deed:gave:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Word is {name} repaid an old favour at {place} with a gift.",
+    "zh": "聽說{name}帶了禮去{place}還老交情，真講禮數。"
+  },
+  {
+    "id": "deed_quarrel_self_1",
+    "situation": "deed:quarrel:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "{name} barked right in my face at {place}! Some nerve.",
+    "zh": "{name}在{place}指著我鼻子大吼，真是豈有此理！"
+  },
+  {
+    "id": "deed_quarrel_self_2",
+    "situation": "deed:quarrel:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Had a shouting match with {name} at {place}. Still steaming.",
+    "zh": "在{place}跟{name}吵了一架，這會兒氣還沒消。"
+  },
+  {
+    "id": "deed_quarrel_self_3",
+    "situation": "deed:quarrel:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "Over {price} at {place}, {name} lost their temper completely!",
+    "zh": "不過為{price}，{name}在{place}居然翻臉大鬧！"
+  },
+  {
+    "id": "deed_quarrel_self_4",
+    "situation": "deed:quarrel:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Keep {name} away from me—we had hard words at {place}.",
+    "zh": "別提{name}了，咱倆在{place}鬧得不歡而散。"
+  },
+  {
+    "id": "deed_quarrel_heard_1",
+    "situation": "deed:quarrel:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Heard {name} raised a terrible racket over at {place}!",
+    "zh": "聽說{name}在{place}跟人吵翻天了，半條街都聽見！"
+  },
+  {
+    "id": "deed_quarrel_heard_2",
+    "situation": "deed:quarrel:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Stay clear of {name} today—they just had a row at {place}.",
+    "zh": "今日別去惹{name}，聽說剛在{place}發了大火。"
+  },
+  {
+    "id": "deed_quarrel_heard_3",
+    "situation": "deed:quarrel:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Folk say {name} shouted over {good} at {place} till red-faced.",
+    "zh": "聽說{name}在{place}為點{good}吵得面紅耳赤。"
+  },
+  {
+    "id": "deed_quarrel_heard_4",
+    "situation": "deed:quarrel:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Another squabble at {place}, and {name} was in the middle.",
+    "zh": "{place}又吵起來了，聽說又是{name}挑的頭。"
+  },
+  {
+    "id": "deed_talked_self_1",
+    "situation": "deed:talked:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Had a nice long chat with {name} over at {place}.",
+    "zh": "剛在{place}跟{name}聊了半天，挺投緣的。"
+  },
+  {
+    "id": "deed_talked_self_2",
+    "situation": "deed:talked:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "calm",
+    "en": "Ran into {name} at {place}; we traded news of the ward.",
+    "zh": "在{place}碰見{name}，扯了會兒街坊閒話。"
+  },
+  {
+    "id": "deed_talked_self_3",
+    "situation": "deed:talked:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "{name} always knows a good story when we meet at {place}.",
+    "zh": "在{place}遇上{name}，總能聽見幾段趣事。"
+  },
+  {
+    "id": "deed_talked_self_4",
+    "situation": "deed:talked:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Paused at {place} to catch up with {name} for a spell.",
+    "zh": "在{place}停下腳步，跟{name}敘了會兒舊。"
+  },
+  {
+    "id": "deed_talked_heard_1",
+    "situation": "deed:talked:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Heard folk saying {name} was whispering away at {place}.",
+    "zh": "聽人說{name}在{place}跟誰嘀咕了好一會兒。"
+  },
+  {
+    "id": "deed_talked_heard_2",
+    "situation": "deed:talked:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "calm",
+    "en": "Heard {name} was over at {place} catching up with neighbours.",
+    "zh": "聽說{name}剛在{place}和鄰里說笑呢。"
+  },
+  {
+    "id": "deed_talked_heard_3",
+    "situation": "deed:talked:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Word is {name} spent half the morning talking at {place}.",
+    "zh": "聽說{name}一上午都在{place}跟人拉家常。"
+  },
+  {
+    "id": "deed_talked_heard_4",
+    "situation": "deed:talked:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "People say {name} had good news to share at {place}.",
+    "zh": "聽大夥兒說{name}在{place}傳了什麼好消息。"
+  },
+  {
+    "id": "deed_stole_self_1",
+    "situation": "deed:stole:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "{name} snatched my {good} right at {place}! Catch that thief!",
+    "zh": "{name}在{place}順走了我的{good}！快抓賊啊！"
+  },
+  {
+    "id": "deed_stole_self_2",
+    "situation": "deed:stole:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "Turned my back one blink at {place} and {name} robbed me!",
+    "zh": "在{place}一眨眼的工夫，就被{name}偷了個精光！"
+  },
+  {
+    "id": "deed_stole_self_3",
+    "situation": "deed:stole:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "{name} took {price} worth of mine at {place}. I will not forget.",
+    "zh": "{name}在{place}偷了我值{price}的東西，這仇忘不了！"
+  },
+  {
+    "id": "deed_stole_self_4",
+    "situation": "deed:stole:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "If I see {name} near {place} again, I am calling the watch!",
+    "zh": "要是再見{name}晃到{place}附近，立刻喊守衛！"
+  },
+  {
+    "id": "deed_stole_heard_1",
+    "situation": "deed:stole:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Guard your goods! Folk say {name} was caught thieving at {place}.",
+    "zh": "看好隨身物什！聽說{name}在{place}手腳不乾淨。"
+  },
+  {
+    "id": "deed_stole_heard_2",
+    "situation": "deed:stole:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "Word is {name} lifted {good} right off a stall at {place}!",
+    "zh": "聽說{name}在{place}光天化日偷了攤上的{good}！"
+  },
+  {
+    "id": "deed_stole_heard_3",
+    "situation": "deed:stole:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Watch out for {name}—heard they stole at {place} yesterday.",
+    "zh": "提防著{name}些，聽說昨兒在{place}行竊了。"
+  },
+  {
+    "id": "deed_stole_heard_4",
+    "situation": "deed:stole:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "angry",
+    "en": "Shameful! Everyone says {name} is a thief down at {place}.",
+    "zh": "真丟人！滿街都在傳{name}在{place}當賊。"
+  },
+  {
+    "id": "deed_feast_self_1",
+    "situation": "deed:feast:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "Drank and laughed with {name} at {place}—what a night!",
+    "zh": "在{place}跟{name}痛飲說笑，這夜晚真快活！"
+  },
+  {
+    "id": "deed_feast_self_2",
+    "situation": "deed:feast:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Shared the finest {good} with {name} at {place} for the feast!",
+    "zh": "過節在{place}和{name}分吃了好{good}，真美！"
+  },
+  {
+    "id": "deed_feast_self_3",
+    "situation": "deed:feast:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "{name} kept the whole crowd cheering over at {place}!",
+    "zh": "{name}在{place}把大夥兒逗得滿堂喝彩！"
+  },
+  {
+    "id": "deed_feast_self_4",
+    "situation": "deed:feast:self",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Nothing beats celebrating beside {name} at {place}.",
+    "zh": "過節能跟{name}在{place}湊在一塊兒，最痛快不過。"
+  },
+  {
+    "id": "deed_feast_heard_1",
+    "situation": "deed:feast:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "Heard {name} threw a lively feast over at {place}!",
+    "zh": "聽說{name}在{place}擺了好大一場熱鬧席！"
+  },
+  {
+    "id": "deed_feast_heard_2",
+    "situation": "deed:feast:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Everyone says {name} was the life of the crowd at {place}.",
+    "zh": "大夥兒都說{place}過節最數{name}會帶氣氛。"
+  },
+  {
+    "id": "deed_feast_heard_3",
+    "situation": "deed:feast:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Word is {name} shared heaps of {good} at {place} for the feast.",
+    "zh": "聽說過節時{name}在{place}拿出好多{good}請客。"
+  },
+  {
+    "id": "deed_feast_heard_4",
+    "situation": "deed:feast:heard",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "Folk are still talking about {name} singing at {place}!",
+    "zh": "街坊們還在說{name}在{place}唱曲助興的事呢！"
+  },
+  {
+    "id": "weather_01",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "calm",
+    "en": "Clear sky and a soft breeze—good day to air the bedding.",
+    "zh": "天朗風輕，正好把被褥抱出來曬曬。"
+  },
+  {
+    "id": "weather_02",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Dark clouds piling in the west; hurry home before the storm!",
+    "zh": "西邊烏雲壓頂了，趁沒落大雨快回家罷！"
+  },
+  {
+    "id": "weather_03",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Mud up to the ankles after last night's downpour.",
+    "zh": "昨晚一場傾盆雨，路上的泥都能沒過腳踝。"
+  },
+  {
+    "id": "weather_04",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Heat like a steamer today—even the dogs lie under the eaves.",
+    "zh": "今日悶熱得像蒸籠，連狗都趴在屋簷底下喘。"
+  },
+  {
+    "id": "weather_05",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "First crisp autumn wind! Summer sweat is finally gone.",
+    "zh": "秋風一起真爽利，這暑氣總算散了！"
+  },
+  {
+    "id": "weather_06",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "weary",
+    "en": "Frost on the eaves at dawn—winter is knocking early.",
+    "zh": "一大早屋簷上就結了白霜，今年冬來得早。"
+  },
+  {
+    "id": "weather_07",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "calm",
+    "en": "River mist is so thick you can barely see the bridge.",
+    "zh": "河面大霧迷茫，連橋頭都看不清了。"
+  },
+  {
+    "id": "weather_08",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Gentle spring rain—worth more than jade to the fields!",
+    "zh": "這場春雨下得細密，在莊稼地裡比美玉還金貴！"
+  },
+  {
+    "id": "weather_09",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "North wind blows grit straight into my eyes all morning.",
+    "zh": "北風吹了一上午，迷得人眼睛都睜不開。"
+  },
+  {
+    "id": "weather_10",
+    "situation": "weather",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Warm sunshine after three grey days—my bones feel new.",
+    "zh": "陰了三天終於放晴，曬得老骨頭都舒坦。"
+  },
+  {
+    "id": "festival_01",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "Spring earth-god day! Drums are rolling and meat is roasting.",
+    "zh": "春社到囉！大鼓敲起來，肉香飄滿街！"
+  },
+  {
+    "id": "festival_02",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "Lanterns lit from gate to gate—the whole town walks tonight!",
+    "zh": "滿城花燈亮到天明，大夥兒都出來看燈啦！"
+  },
+  {
+    "id": "festival_03",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "calm",
+    "en": "Cold Food day: no hearth smoke, just cold porridge and a stroll.",
+    "zh": "今日寒食不動煙火，吃碗涼粥出門踏青去。"
+  },
+  {
+    "id": "festival_04",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "Down to the river! The racing boats are lining up at {place}.",
+    "zh": "快去河邊！競渡的船都排在{place}那頭啦！"
+  },
+  {
+    "id": "festival_05",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "Moon is round as a bronze mirror—pour another cup!",
+    "zh": "今晚月亮圓得像面銅鏡，再斟一杯！"
+  },
+  {
+    "id": "festival_06",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "Fresh round cakes for Mid-Autumn—family reunion tonight!",
+    "zh": "中秋買幾塊月餅回去，今晚全家團圓！"
+  },
+  {
+    "id": "festival_07",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "festive",
+    "en": "Firecrackers popping down every lane—New Year is here!",
+    "zh": "家家巷口爆竹連響，真是過大年囉！"
+  },
+  {
+    "id": "festival_08",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "six",
+      "tang"
+    ],
+    "mood": "festive",
+    "en": "Burn green bamboo at cockcrow to scare the mountain spirits!",
+    "zh": "雞鳴時快燒青竹，劈啪作響好趕山魈！"
+  },
+  {
+    "id": "festival_09",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Double Nine today—let us climb high and drink chrysanthemum wine.",
+    "zh": "今日重陽，登高望遠喝杯菊花酒去！"
+  },
+  {
+    "id": "festival_10",
+    "situation": "festival",
+    "job": null,
+    "eras": [
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "warm",
+    "en": "Sweet cakes for the Kitchen God so he speaks well of us!",
+    "zh": "買塊糖瓜祭灶王爺，盼他上天多說好話！"
+  },
+  {
+    "id": "price_01",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "{good} jumped to {price} overnight! Who can afford to eat?",
+    "zh": "{good}一夜漲到{price}，這還讓不讓人過日子！"
+  },
+  {
+    "id": "price_02",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Good news—{good} is down to {price} over at {place}!",
+    "zh": "好消息，{place}那邊的{good}跌到{price}啦！"
+  },
+  {
+    "id": "price_03",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Stock up on {good} now; by winter {price} will look cheap.",
+    "zh": "趁早囤點{good}罷，到了冬天連{price}都買不著。"
+  },
+  {
+    "id": "price_04",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "They are asking {price} for {good} at {place}—is that fair?",
+    "zh": "{place}的{good}開價{price}，你說公道不公道？"
+  },
+  {
+    "id": "price_05",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Two boats late and already {good} costs {price}!",
+    "zh": "運貨船才晚了兩天，{good}就漲成{price}了！"
+  },
+  {
+    "id": "price_06",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "cheerful",
+    "en": "Bumper harvest brought {good} down to {price} this morning.",
+    "zh": "今年豐收，今早{good}落到{price}了，真鬆快！"
+  },
+  {
+    "id": "price_07",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Salt and iron never get cheaper—hold onto your coins.",
+    "zh": "鹽鐵哪有便宜的時候，手裡的錢還是捏緊些。"
+  },
+  {
+    "id": "price_08",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Hear {good} sells for {price} at {place}? Worth the walk.",
+    "zh": "聽說{place}的{good}只要{price}？多走兩步也值當。"
+  },
+  {
+    "id": "price_09",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "grumpy",
+    "en": "Festival week and every stall doubles the price on {good}!",
+    "zh": "一到過節，攤攤都把{good}的要價翻倍抬！"
+  },
+  {
+    "id": "price_10",
+    "situation": "price",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "calm",
+    "en": "{price} for honest {good}—high or low, a town must trade.",
+    "zh": "{good}要價{price}，貴賤都得買賣，城裡就這樣。"
+  },
+  {
+    "id": "rumour_01",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Heard a huge cargo boat just docked at {place}!",
+    "zh": "聽說有艘滿載大船剛靠了{place}的碼頭！"
+  },
+  {
+    "id": "rumour_02",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Keep your bolt shot—folk saw a stranger snooping by {place}.",
+    "zh": "晚上插好門栓，有人瞧見生面孔在{place}鬼祟轉悠。"
+  },
+  {
+    "id": "rumour_03",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Did you hear? {name} made a small fortune trading {good}!",
+    "zh": "聽說了嗎？{name}販{good}賺了一大筆！"
+  },
+  {
+    "id": "rumour_04",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Market clerk is checking weights at {place} before noon.",
+    "zh": "市吏晌午前要到{place}查斗秤，大夥兒當心點。"
+  },
+  {
+    "id": "rumour_05",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "They say a travelling troupe is setting up near {place}.",
+    "zh": "聽說百戲班子正在{place}附近搭台子呢！"
+  },
+  {
+    "id": "rumour_06",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Rumour has it {name} is looking to hire help at {place}.",
+    "zh": "聽人說{name}在{place}正缺人手，想招幫工呢。"
+  },
+  {
+    "id": "rumour_07",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Half the gossip in town starts over a bowl of tea at {place}.",
+    "zh": "城裡一半的風聲，都是從{place}的茶座上傳開的。"
+  },
+  {
+    "id": "rumour_08",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "song"
+    ],
+    "mood": "curious",
+    "en": "Night market near {place} stayed lively past the third watch!",
+    "zh": "{place}那頭的夜市昨兒過了三更還人聲鼎沸呢！"
+  },
+  {
+    "id": "rumour_09",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "wary",
+    "en": "Watch the bridge—two carts locked axles and blocked {place}.",
+    "zh": "前頭橋上兩輛車卡住軸了，{place}那邊堵得水洩不通。"
+  },
+  {
+    "id": "rumour_10",
+    "situation": "rumour",
+    "job": null,
+    "eras": [
+      "shang",
+      "chunqiu",
+      "qin",
+      "han",
+      "six",
+      "tang",
+      "song",
+      "ming",
+      "late"
+    ],
+    "mood": "curious",
+    "en": "Folk whisper {name} hid a stash of fine {good} at {place}.",
+    "zh": "有人私下說，{name}在{place}藏了一批上等{good}。"
+  }
+]
