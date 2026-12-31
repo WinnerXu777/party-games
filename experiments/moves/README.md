@@ -53,7 +53,7 @@ Who kneels has the skirt over the knees and down to the floor; what is too long 
 
 In the common jobs hands are within 3 cm of what they hold, except the woman planting rice and the woman at the spinning wheel (5 cm). `sleep_side.in` starts sitting on the bed with the knees up, not standing.
 
-In the jobs and festivals of single dynasties hands are within 3 cm of what they hold, except archery (11 cm while the arrow is fetched), the woman's paddle (5 cm) and the woman's sword (6 cm). Wide steps in a slit robe show a dark edge of the trousers at the slit.
+In the jobs and festivals of single dynasties things held in one hand stay in it; the woman's paddle is up to 5 cm off. `polo_swing` turns the upper arm very fast (60 degrees in a frame) at the hit. Wide steps in a slit robe show a dark edge of the trousers at the slit.
 
 ## Where the recordings come from
 - Microsoft Rocketbox avatars, MIT licence.

@@ -281,3 +281,13 @@ SHOWN = dict(light_firecracker=[[0, .52]], archery=dict(arrow=[[.10, .635]], dra
 TOGETHER = dict(wrestle=.86)                                                       # two of them, face to face, metres apart
 for _k in ("drill_halberd", "swing_on_swing", "wrestle", "lion_dance", "sword_practice"):                              # deep steps: the robe keeps farther from the knees
     TIMES[_k] = (lambda f: lambda sk: (lambda c: (setattr(c, "wide", .04), c)[1])(f(sk)))(TIMES[_k])
+
+
+
+def held_by(f, after=lambda c: c):                                                 # where an arm was too short, or the body moved afterwards, the thing stays in the hand, not where the hand should have been
+    def g(sk):
+        c = f(sk); own = [s for s, (_f, at) in c.asked.items() if f"{s} Hold" in c.held and min(np.abs(c.held[f"{s} Hold"][1] - x).max() for x in (at, c.palm(s))) < 1e-6]; wide = getattr(c, "wide", None); c = after(c)
+        for s in own: c.held[f"{s} Hold"] = (c.held[f"{s} Hold"][0], c.palm(s).copy())
+        if wide: c.wide = wide
+        return c
+    return g
