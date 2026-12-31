@@ -1,14 +1,14 @@
-// node server/server.mjs: the world server. PORT, DATA (folder of the saves), PEOPLE in a new town, PROXY=1 behind a proxy that names the caller.
+// node server/server.mjs: the world server. PORT, DATA (folder of the saves) or DATABASE_URL (Postgres), PEOPLE in a new town, PROXY=1 behind a proxy that names the caller.
 // Keys and recovery codes come in headers and bodies, never in an address, because addresses end up in logs.
 import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { fileURLToPath } from 'node:url'; import { makeNet } from '../../daily-life/nav.js'; import { standing } from '../../daily-life/cities/ground.js'; import { plain } from '../../daily-life/cities/plain.js'; import { LivingTown } from '../living.js'; import { FileStore } from './store.js'; import { Worlds, Refused } from './worlds.js'; import { ground, frame, person, place, news } from './view.js';
 const PAGE = new URL('./page/', import.meta.url), FILES = { '/': ['index.html', 'text/html'], '/page.js': ['page.js', 'text/javascript'], '/page.css': ['page.css', 'text/css'] };
 const HEAD = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:" };
 /** at most `max` tries in `ms` for each caller */
 class Gate { constructor(max, ms) { this.max = max; this.ms = ms; this.m = new Map(); } over(who, n = 1) { const t = Date.now(); let e = this.m.get(who); if (!e || t > e.end) { if (this.m.size > 5000) for (const [k, v] of this.m) if (t > v.end) this.m.delete(k); this.m.set(who, e = { n: 0, end: t + this.ms }); } e.n += n; return e.n > this.max; } }
-export async function serve({ port = 0, dir, people = 460, rules = {}, proxy = false, now = Date.now, makes = 10 } = {}) {
+export async function serve({ port = 0, dir, store = new FileStore(dir), people = 460, rules = {}, proxy = false, now = Date.now, makes = 10 } = {}) {
   let base; const city = () => base ||= (() => { const c = plain(), net = makeNet({ ...standing(c), seeds: [c.start], box: c.box, wide: 0.24 }); return { ...c, net }; })(); city();
-  const W = await new Worlds({ store: new FileStore(dir), city, build: era => new LivingTown(city(), era, { people, seed: 1 + Math.floor(Math.random() * 1e9), day: 100 }), rules, now }).start(), codes = new Gate(12, 6e5), making = new Gate(makes, 36e5), asks = new Gate(600, 6e4);
-  const who = req => proxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress || '?', key = req => String(req.headers['x-key'] || '');
+  const W = new Worlds({ store, city, build: era => new LivingTown(city(), era, { people, seed: 1 + Math.floor(Math.random() * 1e9), day: 100 }), rules, now }), codes = new Gate(12, 6e5), making = new Gate(makes, 36e5), asks = new Gate(600, 6e4);
+  let ready = false; const who = req => proxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress || '?', key = req => String(req.headers['x-key'] || '');
   const send = (res, status, o) => { const b = JSON.stringify(o); res.writeHead(status, { ...HEAD, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(b); };
   const body = async req => { let n = 0; const l = []; for await (const c of req) { n += c.length; if (n > 8192) throw new Refused(413, 'big', 'That is too long.'); l.push(c); } let o; try { o = JSON.parse(Buffer.concat(l).toString() || '{}'); } catch { throw new Refused(400, 'words', 'That could not be read.'); } if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Refused(400, 'words', 'That could not be read.'); return o; };
   /** a wrong code counts, a right one does not */
@@ -24,7 +24,7 @@ export async function serve({ port = 0, dir, people = 460, rules = {}, proxy = f
   }
   async function answer(req, res) {
     const url = new URL(req.url, 'http://x'), p = url.pathname, m = req.method, ip = who(req); if (m === 'GET' && FILES[p]) { const [f, type] = FILES[p]; res.writeHead(200, { ...HEAD, 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(await readFile(new URL(f, PAGE))); }
-    if (p === '/health') return send(res, 200, { ok: true, worlds: W.all.size, awake: W.live.size }); if (!p.startsWith('/api/')) return send(res, 404, { why: 'nothing', say: 'There is nothing here.' }); if (asks.over(ip)) throw new Refused(429, 'slow', 'Too many requests. Wait a minute.');
+    if (p === '/health') return send(res, 200, { ok: true, ready, worlds: W.all.size, awake: W.live.size }); if (!p.startsWith('/api/')) return send(res, 404, { why: 'nothing', say: 'There is nothing here.' }); if (!ready) throw new Refused(503, 'starting', 'The server is just waking up. Try again in a moment.'); if (asks.over(ip)) throw new Refused(429, 'slow', 'Too many requests. Wait a minute.');
     // a page of another site must not be able to act for somebody here
     if (m !== 'GET' && !/^application\/json/.test(req.headers['content-type'] || '')) throw new Refused(415, 'type', 'That could not be read.');
     if (m === 'POST') {
@@ -39,11 +39,13 @@ export async function serve({ port = 0, dir, people = 460, rules = {}, proxy = f
   const server = http.createServer((req, res) => answer(req, res).catch(e => { if (!(e instanceof Refused)) console.error(req.method, req.url, e); if (res.headersSent) return res.destroy(); send(res, e.status || 500, { why: e.why || 'broken', say: e instanceof Refused ? e.message : 'Something went wrong on the server.' }); }));
   let t = performance.now(); const clock = setInterval(() => { const n = performance.now(); try { W.tick((n - t) / 1000); } catch (e) { console.error('tick', e); } t = n; }, 100);
   await new Promise((ok, bad) => { server.once('error', bad); server.listen(port, ok); });
+  // it answers at once and lets nobody in until the server before it has saved
+  const opened = store.open().then(() => W.start()).then(() => { ready = true; }); if (dir) await opened;
   /** saves every town before it stops */
-  const stop = async () => { clearInterval(clock); await W.stop(); server.closeAllConnections(); await new Promise(r => server.close(r)); };
-  return { port: server.address().port, W, stop };
+  const stop = async () => { clearInterval(clock); ready = false; await opened.catch(() => {}); await W.stop(); await store.close(); server.closeAllConnections(); await new Promise(r => server.close(r)); };
+  return { port: server.address().port, W, stop, opened };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const E = process.env, s = await serve({ port: +(E.PORT || 4300), dir: E.DATA || fileURLToPath(new URL('../worlds', import.meta.url)), people: +(E.PEOPLE || 460), proxy: E.PROXY === '1' }); console.log(`worlds on http://localhost:${s.port}`);
+  const E = process.env, data = E.DATABASE_URL ? { store: new (await import('./pgstore.js')).PgStore(E.DATABASE_URL) } : { dir: E.DATA || fileURLToPath(new URL('../worlds', import.meta.url)) }, s = await serve({ ...data, port: +(E.PORT || 4300), people: +(E.PEOPLE || 460), proxy: E.PROXY === '1' }); console.log(`worlds on http://localhost:${s.port}, kept in ${E.DATABASE_URL ? 'a database' : 'files'}`); s.opened.then(() => console.log('ready'), e => { console.error('the saves cannot be reached:', e.message); process.exit(1); });
   let going = false; for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, async () => { if (going) return; going = true; try { await s.stop(); console.log('all worlds saved'); process.exit(0); } catch (e) { console.error(e); process.exit(1); } });
 }
