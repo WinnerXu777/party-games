@@ -8,8 +8,8 @@ Taken over on 31 December 2026, branch `round-eleven-cities` (from d0c69c8). Fou
 
 | Step | State |
 | --- | --- |
-| 1. A living Song city | Done, waits for Caleb. Built with the commits below and the folders from Google Drive, `check.mjs` says all well, opened in a browser without a graphics card. `offline.mjs` makes a folder that opens with a double click. Faults seen: top of `experiments/daily-life/HANDOVER.md` on the branch |
-| 2. Speed on Caleb's computer, 60 pictures a second | not started |
+| 1. A living Song city | Done. Built with the commits below and the folders from Google Drive, `check.mjs` says all well, opened in a browser without a graphics card. `offline.mjs` makes a folder that opens with a double click. Faults seen: top of `experiments/daily-life/HANDOVER.md` on the branch |
+| 2. Speed on Caleb's computer, 60 pictures a second | Prepared, waits for the numbers of Caleb's computer. A test page measures by day and at night, calm and full, before and after. One picture on the shop avenue went from 13.4 to 8.3 million triangles, at the river gate from 16.1 to 7.7, without a visible difference. Also repaired: gaps in the necks of people far away, lanterns, the monk's robe, people in the visitor's face, three stairs. Details: top of `experiments/daily-life/HANDOVER.md` on the branch |
 | 3. Animals, the seven other quarters of 1910, then Shang, Tang, Song and Ming again | not started |
 | 4. A test site, and a plan for work, money and a shared world | not started. Not on Winner's site without Winner's yes |
 
@@ -88,7 +88,7 @@ It has Canal Street, Tang (without living people), the ten 1910 pages, Antigravi
 - 1910: each quarter is a page of its own, and nobody walks from one to the next.
 - The animals are finished, but no city uses the twelve new ones yet.
 - Shang, Tang and Ming were not built again with the newest movements and people.
-- **Speed on a real computer has never been measured** for any of these cities. Everything was checked without a graphics card.
+- **Speed on a real computer has never been measured** for any of these cities. Everything was checked without a graphics card. For the Song city a test page is ready (`speed-test.html` in the built city).
 - Known faults of the daily life: see `daily-life/HANDOVER.md` (city by city) and "Not there yet" in its README; of the movements, in theirs.
 - Winner has not yet said yes to the look of the cities, the living people or the films of the movements.
 - Movements still missing: a plough with two oxen for Han, getting on a donkey or a kneeling camel, a running dog. Which animal suits which period is general knowledge and was not looked up.
