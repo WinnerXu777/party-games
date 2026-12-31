@@ -49,7 +49,7 @@ def wear(s):
     if s.k == "ox":
         W = Wear(s); y = -.70; zc = mid(y); A = np.linspace(1.75, -1.75, 25); Q = np.array([body(y, a, .040, zc) for a in A]); Q[:, 1] = y - .05 * abs(np.sin(A))
         for _ in range(3): Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
-        w = {"Spine2": .75, "Neck": .25}; W.tube(Q, .038 - .012 * abs(np.linspace(-1, 1, 25)) ** 2, WOOD, 10, w); L = np.array([body(y - .02, a, .014, zc) for a in np.linspace(1.75, 2 * np.pi - 1.75, 25)]); L[0], L[-1] = Q[0], Q[-1]; W.tube(L, .012, STRAW, 7, w)
+        w = {"Spine2": .75, "Neck": .25}; W.tube(Q, .038 - .012 * abs(np.linspace(-1, 1, 25)) ** 2, WOOD, 10, w); q = P[(abs(P[:, 1] - y) < .05) & (abs(P[:, 0]) < .06)]; low = q[:, 2].min() - .02; e = np.linspace(0, np.pi, 25); L = np.c_[Q[0][0] * np.cos(e) , np.full(25, y - .02), Q[0][2] - (Q[0][2] - low) * np.sin(e) ** .8]; L[0], L[-1] = Q[0], Q[-1]; W.tube(L, .012, STRAW, 7, w)
         for q in (Q[1], Q[-2]): W.tube(q + .03 * np.array([[0, np.cos(a), np.sin(a)] for a in np.linspace(0, 2 * np.pi, 13)]), .008, STRAW, 6, w, False)
         s.yoke = Q; out["yoke"] = W.done()
         W = Wear(s)                                                                # a water buffalo's horns: long, flat, swept back in a half moon
