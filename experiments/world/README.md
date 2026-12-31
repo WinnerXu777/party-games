@@ -1,6 +1,6 @@
 # The living world: goods, money and worlds of your own
 
-Winner's people (`../daily-life`, 3d97e90, unchanged) with purses, stores, shops, orders and prices. Parts 1 and 2 of [living-world.md](https://github.com/WinnerXu777/party-games/blob/round-eleven-manor-horror/docs/manor-horror/living-world.md), in the plain test town. Players can own a world, invite friends and watch; they cannot work or trade yet.
+Winner's people (`../daily-life`, 3d97e90, unchanged) with purses, stores, shops, orders and prices. Parts 1 to 3 of [living-world.md](https://github.com/WinnerXu777/party-games/blob/round-eleven-manor-horror/docs/manor-horror/living-world.md), in the plain test town. Players own a world, invite friends, and live in it: lodge, work, carry, buy, sell and order. Parts 1 to 3.
 
 | File | What it does |
 | --- | --- |
@@ -10,6 +10,8 @@ Winner's people (`../daily-life`, 3d97e90, unchanged) with purses, stores, shops
 | `economy.js` | Families, businesses, orders, porters, wages, rent, tax and the end of each day |
 | `living.js` | `LivingTown`: steps into `Town` where a person eats, shops, works or carries |
 | `run.mjs` | `node run.mjs 10 1 460`: ten days, seed 1, 460 people, one line for each day |
+| `players.js` | Players as people of the town: every command they have, and what their page shows |
+| `bots.mjs` | `node bots.mjs 7 1 230`: two players who use only those commands live a week. One helps in a shop, one carries loads |
 | `save.js` | A whole town as plain data, and back |
 | `server/` | `worlds.js`: who may do what, pausing and catching up. `store.js`: the saves. `server.mjs`: the web part. `view.js`: what a page may see. `page/`: the page |
 | `ledger/` | The account book as a page. `node ledger/record.mjs 60 1 460` lives a town and writes `town.json`; then serve the folder and open it |
@@ -18,7 +20,7 @@ Tests: `node --test test/*.mjs` (about half a minute).
 
 ## Try it
 
-`node server/server.mjs`, then open http://localhost:4300. Settings: `PORT`, `DATA` (folder of the saves, `worlds/` here), `PEOPLE` in a new town (460), `PROXY=1` behind a proxy that names the caller.
+`node server/server.mjs`, then open http://localhost:4300. Settings: `PORT`, `DATA` (folder of the saves, `worlds/` here) or `DATABASE_URL` (Postgres; the driver `pg` is the only package), `PEOPLE` in a new town (460), `PROXY=1` behind a proxy that names the caller.
 
 ## Worlds of your own
 
@@ -28,7 +30,20 @@ Tests: `node --test test/*.mjs` (about half a minute).
 - Whoever comes back after days away finds the town living one day for each, three at most. A day costs about 6 seconds of a whole processor, so on a small server this takes minutes; the owner can skip it.
 - What a person was about to do next is not saved. They stand where they were and choose anew; a porter still has the load.
 - Measured: four worlds of 460 people with eight open pages take 8 % of one processor and 220 MB. A new world is ready in 0.6 s and its save is 0.5 MB packed; a page gets about 5 kB a second.
-- `store.js` writes files. A server whose disk is wiped when it sleeps needs a database behind the same six functions.
+- `store.js` writes files, `pgstore.js` writes to Postgres, for a server whose disk is wiped when it sleeps. Two servers are up for a moment when a new version takes over; the new one lets nobody in until the old one has saved and let go of its lease, and one without the lease cannot write.
+- `npm ci` also makes eight new towns (`server/seeds.mjs`), because a small server needs half a minute for one. From the first moment each world goes its own way.
+
+## Living in the town
+
+- A newcomer has 150 coins and a free mat in the temple. A bed with a family is 12 coins a night, with meals at their table.
+- A helper in a business earns 50 coins for four hours, up to 110 when the trade is learned (40 hours of work), at most ten hours a day. The work is real: a potter's helper uses up charcoal and makes pots, and without charcoal there is no work. One helper for each business.
+- Loads pay the porter's 14 coins, less when the shop is short of money. Players take them from the same list as the porters.
+- Boats at the quay and carts at the gate sell cheaply in the daytime; shops buy what they lack at 0.8 of the day's price. A bag holds one and a half porter's loads.
+- Orders are paid at once, the coins are held back, and finished work goes to those who ordered first.
+- Nobody dies. A player too hungry or too tired cannot work. Whoever has no food and hardly any money gets rice from the temple at night.
+- The clock runs 40 times faster while everybody who is here sleeps, 15 times while they work, 6 while they eat and 3 while they walk, always at the pace of the slowest.
+- A player whose page is closed is nowhere: no hunger, no rent, nothing lost. A load they carry waits with them.
+- Tried with `bots.mjs`: in three towns of 230 people, seven days each, the helper went from 150 to 930 to 993 coins and the porter to 588 to 645, never too hungry, and all coins added up.
 
 ## How it works
 
@@ -42,7 +57,7 @@ Tests: `node --test test/*.mjs` (about half a minute).
 ## Not there yet
 
 - Loans, theft and law, learning a trade, orders by players, festivals that change what people buy.
-- Players have no body, purse or job in the town yet. That is part 3.
+- Players cannot own a stall or a house, hire people, borrow or steal.
 - A save from an older version is refused, not converted; there is only version 1 so far.
 - With fewer than about 200 people there are too few porters for all the shops of the test town, and heavy goods get dear.
 - Not tried in the real Song city.

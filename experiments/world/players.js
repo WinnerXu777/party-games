@@ -1,6 +1,6 @@
 // Players as people of the town. A player has a body, a purse, a bag, a bed and maybe a job; the town decides nothing for them.
 // Everything that has to be remembered is in `eco.s.players` and `eco.s.wishes`, as plain data. Every command either works or throws No with a sentence for the player.
-import { JOBS } from '../daily-life/life.js'; import { Memory } from '../daily-life/memory.js'; import { GOODS, DISHES } from './goods.js'; import { OUTSIDE } from './book.js'; import { landed } from './prices.js'; import { JOBS_PAY } from './trades.js';
+import { JOBS } from '../daily-life/life.js'; import { Memory } from '../daily-life/memory.js'; import { GOODS, DISHES } from './goods.js'; import { OUTSIDE } from './book.js'; import { RULES } from './economy.js'; import { landed } from './prices.js'; import { JOBS_PAY } from './trades.js';
 const { min, max, floor, ceil, round, hypot } = Math;
 export const LIFE = { purse: 150, bed: 12, lodgers: 2, bag: 1.5, wage: [50, 110], learn: 2400, speed: [0.6, 1.2], shift: 240, daily: 600, sellAt: 0.8, pace: 2.4, reach: 9, wish: 10, never: 1e12 };
 export class No extends Error {} const no = s => { throw new No(s); };
@@ -46,7 +46,7 @@ export class Players {
   /** the craft of a helper counts for the business too */
   job(st) { const b = st.shop && this.E.s.shops[st.shop], c = b && craftOf(b.trade); this.E.pays[st.p] = { pay: 'player', orders: true, makes: c ? { [c[0]]: c[1] } : undefined }; }
   /** what everybody does who only waits: then the clock may run faster. 0: nobody may hurry */
-  hurry(st) { const p = this.p(st), k = st.task?.kind; return p.way || p.with >= 0 || !k ? 0 : k === 'sleep' ? 40 : k === 'work' ? 15 : k === 'eat' ? 6 : 0; }
+  hurry(st) { const p = this.p(st), k = st.task?.kind; if (p.away) return 40; if (p.with >= 0 || p.trouble) return 0; return p.way ? 3 : !k ? 0 : k === 'sleep' ? 40 : k === 'work' ? 15 : k === 'eat' ? 6 : 0; }
 
   // ---- what stands in the way
   here(st, pl) { const p = this.p(st); return p.where === pl && !p.way && hypot(pl.x - p.x, pl.y - p.y) < LIFE.reach + (pl.wide || 0); }
@@ -110,7 +110,7 @@ export class Players {
   do_give(st, o, p, h, T, E, B) { const q = T.people[o.who]; if (!q || q === p || q.away || q.inside || hypot(q.x - p.x, q.y - p.y) > 5) no('They are not close enough.'); const g = E.house(q); let what; if (o.good) { const n = whole(o.n); if (!Object.hasOwn(GOODS, o.good) || B.has(h.id, o.good) < n) no('You have not that many.'); if (q.player && n > this.space(g, o.good)) no('Their bag is too full.'); B.move(h.id, g.id, o.good, n); what = `${n} ${GOODS[o.good].name}`; } else { const n = Number.isInteger(o.coins) && o.coins > 0 ? o.coins : no('How many coins?'); if (!E.pay(h.id, g.id, n, 'presents')) no('You have too few coins.'); what = `${n} coins`; } if (q.player) this.note(this.of(q), `${p.name} gives you ${what}.`); else T.memory.deed('gave', p.id, q.id, p.where?.id ?? -1, T.t); this.note(st, `You give ${q.name} ${what}.`); }
 
   // ---- once a night
-  night() { const { E, T } = this; for (const st of Object.values(this.all)) { const p = this.p(st), h = this.h(st); st.worked = 0; if (p.away || !st.lodge) continue; const g = E.s.houses[st.lodge]; if (!g || !E.pay(h.id, g.id, LIFE.bed, 'lodging')) { st.lodge = null; const t = T.first(['temple', 'altar', 'pagoda', 'square'])[0]; p.home = t; h.place = t.id; this.note(st, 'You could not pay for your bed. The temple gives you a mat.'); } else T.memory.deed('talked', g.who[0], p.id, g.place, T.t); } }
+  night() { const { E, T } = this; for (const st of Object.values(this.all)) { const p = this.p(st), h = this.h(st); st.worked = 0; const tax = h.week?.at(-1)?.out.rent; if (tax && !p.away) this.note(st, `The tax collector took ${tax} coins, ${round(100 * RULES.land)}% of your savings above ${RULES.comfort}.`); if (p.away || !st.lodge) continue; const g = E.s.houses[st.lodge]; if (!g || !E.pay(h.id, g.id, LIFE.bed, 'lodging')) { st.lodge = null; const t = T.first(['temple', 'altar', 'pagoda', 'square'])[0]; p.home = t; h.place = t.id; this.note(st, 'You could not pay for your bed. The temple gives you a mat.'); } else T.memory.deed('talked', g.who[0], p.id, g.place, T.t); } }
 
   // ---- what the player's page shows
   me(m) {

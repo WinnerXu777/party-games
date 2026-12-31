@@ -33,7 +33,7 @@ export class LivingTown extends Town {
   next(p) { if (p.player) { const then = p.then; p.then = null; p.with = -1; p.trouble = 0; if (!p.away && then && then()) return; return p.away ? void (p.until = 1e12) : this.players.finish(p); } this.credit(p); super.next(p); }
   begin(p, c) { this.credit(p); super.begin(p, c); }
   /** pedlars sell at the door */
-  doors(p) { const E = this.eco, b = E.shop(p); if (!b || !E.pays[p.id].rounds || p.act !== 'call_wares' || p.where === this.places[b.place]) return; const near = new Set(this.around(p, 8).map(q => E.house(q))); for (const h of Object.values(E.s.houses)) if (h.place === p.where?.id && h.who.some(i => this.people[i].where === p.where && !this.people[i].way)) near.add(h); for (const h of near) if (h !== E.house(p)) E.buy(h, b); }
+  doors(p) { const E = this.eco, b = E.shop(p); if (!b || !E.pays[p.id].rounds || p.act !== 'call_wares' || p.where === this.places[b.place]) return; const near = new Set(this.around(p, 8).map(q => E.house(q))); for (const h of Object.values(E.s.houses)) if (h.place === p.where?.id && h.who.some(i => this.people[i].where === p.where && !this.people[i].way)) near.add(h); for (const h of near) if (h !== E.house(p) && !h.player) E.buy(h, b); }
   task(p) {
     const E = this.eco; if (!E) return super.task(p); const J = E.pays[p.id], o = E.job(p); if (o && this.fetch(p, o)) return true; if (!J.orders) return super.task(p);
     return this.go(p, this.rnd() < 0.7 ? this.near1('quay', p) : p.place || p.home, this.rnd() < 0.5 ? 'sit_ground' : 'stand_wait', this.U(5, 12), { roam: true });
