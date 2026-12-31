@@ -1,0 +1,27 @@
+// All shapes of the town that are made of one material lie in one long buffer and are drawn with one call, however many houses there are. A piece is put in (add), switched on and off, and taken out again (free).
+import * as THREE from 'three';
+const frustum = new THREE.Frustum(), M4 = new THREE.Matrix4(), S = new THREE.Sphere();
+/** which owners a camera sees: worked out once for each camera and picture, and used by all materials */
+export class Eye { constructor() { this.seen = new WeakMap(); this.owners = new Set(); this.version = 0; } look(camera) { const e = M4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements; let c = this.seen.get(camera); if (!c) this.seen.set(camera, c = { id: this.seen.n = (this.seen.n || 0) + 1, m: new Float64Array(16), version: -1, stamp: 0 }); let same = c.version === this.version; for (let i = 0; i < 16; i++) if (c.m[i] !== e[i]) { same = false; c.m[i] = e[i]; } if (same) return c; c.version = this.version; c.stamp++; frustum.setFromProjectionMatrix(M4, camera.coordinateSystem, camera.reversedDepth); for (const o of this.owners) if (o.on) { S.center.set(o.c[0], o.c[1], o.c[2]); S.radius = o.r; if (frustum.intersectsSphere(S)) o.seen[c.id] = c.stamp; } return c; }
+  add(o) { o.seen = []; this.owners.add(o); return o; } drop(o) { this.owners.delete(o); } }
+export class Pool extends THREE.BatchedMesh {
+  constructor(material, eye, points = 4096, corners = 8192) {
+    super(1, 3, 3, material); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2)); g.setAttribute('tint', new THREE.BufferAttribute(new Uint8Array(12), 4, true)); g.setIndex([0, 1, 2]); this.addInstance(this.addGeometry(g)); this._indirectTexture.needsUpdate = this._matricesTexture.needsUpdate = true;
+    this.eye = eye; this.items = new Set(); this.live = []; this.stale = true; this.frustumCulled = false; this.grow(points, corners, true); this.spans = { v: [[0, points]], i: [[0, corners]] };
+  }
+  grow(points, corners) { const old = this.items.size || this.sized ? this.geometry : null, g = new THREE.BufferGeometry(), put = (name, A, n, norm) => { const a = new THREE.BufferAttribute(new A(points * n), n, norm); if (old) a.array.set(old.attributes[name].array); g.setAttribute(name, a); }; put('position', Float32Array, 3, false); put('normal', Int8Array, 4, true); put('uv', Float32Array, 2, false); put('tint', Uint8Array, 4, true); const f = new Uint32Array(corners); if (old) f.set(old.index.array); g.setIndex(new THREE.BufferAttribute(f, 1)); this.geometry.dispose(); this.geometry = g; this.sized = [points, corners]; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1e4, -1e4, -1e4), new THREE.Vector3(1e4, 1e4, 1e4)); }
+  take(kind, n) { const L = this.spans[kind]; for (let i = 0; i < L.length; i++) { const s = L[i]; if (s[1] >= n) { const at = s[0]; s[0] += n; s[1] -= n; if (!s[1]) L.splice(i, 1); return at; } } return -1; }
+  give(kind, at, n) { const L = this.spans[kind]; let i = L.findIndex(s => s[0] > at); if (i < 0) i = L.length; L.splice(i, 0, [at, n]); if (L[i + 1] && at + n === L[i + 1][0]) { L[i][1] += L[i + 1][1]; L.splice(i + 1, 1); } if (i > 0 && L[i - 1][0] + L[i - 1][1] === at) { L[i - 1][1] += L[i][1]; L.splice(i, 1); } }
+  /** s: { p, n, t, c, f }; owner: { on, c: middle, r: radius } in the world. Gives back the item, for free() */
+  add(s, owner) {
+    const nv = s.p.length / 3, ni = s.f.length; let v = this.take('v', nv), i = this.take('i', ni); if (v < 0 || i < 0) { if (v >= 0) this.give('v', v, nv); if (i >= 0) this.give('i', i, ni); const [a, b] = this.sized, A = v < 0 ? Math.ceil(Math.max(a * 1.5, a + nv * 2)) : a, B = i < 0 ? Math.ceil(Math.max(b * 1.5, b + ni * 2)) : b; this.grow(A, B); if (A > a) this.give('v', a, A - a); if (B > b) this.give('i', b, B - b); v = this.take('v', nv); i = this.take('i', ni); }
+    const g = this.geometry, put = (a, src, k) => { a.array.set(src, v * k); a.addUpdateRange(v * k, src.length); a.needsUpdate = true; }; put(g.attributes.position, s.p, 3); put(g.attributes.normal, s.n, 4); put(g.attributes.uv, s.t, 2); put(g.attributes.tint, s.c, 4); const F = g.index.array; for (let q = 0; q < ni; q++) F[i + q] = s.f[q] + v; g.index.addUpdateRange(i, ni); g.index.needsUpdate = true;
+    const item = { v, nv, i, ni, owner, pool: this }; this.items.add(item); this.stale = true; return item;
+  }
+  free(item) { if (!this.items.delete(item)) return; this.give('v', item.v, item.nv); this.give('i', item.i, item.ni); this.stale = true; }
+  _updateDrawParameters() {}
+  pick(camera) { const eye = this.eye, c = eye.look(camera); if (this.stale) { this.stale = false; this.live = [...this.items].sort((a, b) => a.i - b.i); if (this._multiDrawStarts.length < this.live.length) { const n = Math.ceil(this.live.length * 1.3); this._multiDrawStarts = new Int32Array(n); this._multiDrawCounts = new Int32Array(n); } }
+    const S = this._multiDrawStarts, C = this._multiDrawCounts; let n = 0, end = -1; for (const i of this.live) { if (i.owner.seen[c.id] !== c.stamp) continue; if (i.i === end) C[n - 1] += i.ni; else { S[n] = i.i * 4; C[n++] = i.ni; } end = i.i + i.ni; } this._multiDrawCount = n; }
+  onBeforeRender(r, s, camera) { this.pick(camera); }
+  onBeforeShadow(r, o, c, shadowCamera) { this.pick(shadowCamera); }
+}

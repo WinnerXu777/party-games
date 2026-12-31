@@ -3,6 +3,9 @@
 export const STEP = 0.5;
 const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], LONG = DIRS.map(([a, b]) => Math.hypot(a, b) * STEP);
 
+/** the foothold nearest to a point */
+export const atOf = ({ X, Y, Z, cells, x0, y0, W }) => (x, y, z, reach = 1.6) => { let best = -1, bd = 1e9; const r = Math.ceil(reach / STEP), i = Math.round((x - x0) / STEP), j = Math.round((y - y0) / STEP); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) for (const n of cells.get((j + b) * W + i + a) || []) { const dz = Math.abs(Z[n] - z); if (dz > 0.8) continue; const d = Math.hypot(X[n] - x, Y[n] - y) + dz; if (d < bd) { bd = d; best = n; } } return bd <= reach + 0.8 ? best : -1; };
+
 /** seeds: [x, y, z] on the street; box: [x0, y0, x1, y1]; wide: how much room a body needs */
 export function makeNet({ free, ground, seeds, box, wide = 0.26 }) {
   const X = [], Y = [], Z = [], near = [], cells = new Map(), [x0, y0, x1, y1] = box, W = Math.round((x1 - x0) / STEP) + 1;
@@ -23,7 +26,7 @@ export function makeNet({ free, ground, seeds, box, wide = 0.26 }) {
   // walking close to a wall is a little unpleasant, so people keep to the middle of the street
   const cost = new Float32Array(X.length); for (let n = 0; n < X.length; n++) { let shut = 0; for (let d = 0; d < 8; d += 2) { let m = n; for (let k = 0; k < 2 && m >= 0; k++) m = near[m][d]; if (m < 0) shut++; } cost[n] = 1 + 0.28 * shut; }
   const net = { X: Float32Array.from(X), Y: Float32Array.from(Y), Z: Float32Array.from(Z), near, cost, cells, W, x0, y0, size: X.length, fields: new Map() };
-  net.at = (x, y, z, reach = 1.6) => { let best = -1, bd = 1e9; const r = Math.ceil(reach / STEP), i = Math.round((x - x0) / STEP), j = Math.round((y - y0) / STEP); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) for (const n of cells.get((j + b) * W + i + a) || []) { const dz = Math.abs(Z[n] - z); if (dz > 0.8) continue; const d = Math.hypot(X[n] - x, Y[n] - y) + dz; if (d < bd) { bd = d; best = n; } } return bd <= reach + 0.8 ? best : -1; };
+  net.at = atOf(net);
   return net;
 }
 
