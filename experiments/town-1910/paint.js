@@ -66,8 +66,10 @@ export function sign(name, x, y, z, w = 1.7) { const [, , , cw, ch] = cells[name
 /** the narrow board that stands out from the wall and can be read from both sides. The wall is at y = 0 */
 export function sideSign(name, x, y, z, h = 1.3) { const [, , , cw, ch] = cells[name], w = h * cw / ch; block('lacquer', [x, y - w / 2 - 0.1, z], [0.045, w + 0.05, h + 0.05], { r: 0.01, tint: [0.12, 0.07, 0.05], keep: true }); within([x, y - w / 2 - 0.1, 0], { quarter: 1 }, () => picture(name, -w / 2, w / 2, z - h / 2, z + h / 2, -0.024)); within([x, y - w / 2 - 0.1, 0], { quarter: -1 }, () => picture(name, -w / 2, w / 2, z - h / 2, z + h / 2, -0.024)); tube('iron', [x, y, z + h / 2 + 0.05], [x, y - w - 0.16, z + h / 2 + 0.05], 0.012, { sides: 6 }); }
 
+/** the brush writing, before anything is painted with it */
+export async function font() { if (globalThis.townFont) return; globalThis.townFont = true; try { const f = new FontFace('Town Kai', `url(${FONT})`, { weight: '700' }); document.fonts.add(await f.load()); } catch (e) { console.warn('the town writes with a system font', e); } }
 /** draws both pictures, once the writing has arrived */
 export async function paint(THREE, { small = false, anisotropy = 8 } = {}) {
-  try { const f = new FontFace('Town Kai', `url(${FONT})`, { weight: '700' }); document.fonts.add(await f.load()); } catch (e) { console.warn('the town writes with a system font', e); }
+  await font();
   for (const page of ['print', 'signs']) { const c = document.createElement('canvas'), s = small ? 0.5 : 1; c.width = N * s; c.height = TALL[page] * s; const g = c.getContext('2d'); g.scale(s, s); g.fillStyle = '#6b5a40'; g.fillRect(0, 0, N, TALL[page]); for (const q of list) if (q.page === page) { seed = q.x * 31 + q.y * 17 + 5; g.save(); g.translate(q.x, q.y); g.beginPath(); g.rect(-3, -3, q.w + 6, q.h + 6); g.clip(); q.draw(g, q.w, q.h); g.restore(); } const t = pages[page]; t.image = c; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = anisotropy; t.needsUpdate = true; }
 }

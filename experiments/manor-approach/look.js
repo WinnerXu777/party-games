@@ -15,6 +15,7 @@ import { SHOW } from '../canal-street/kit.js';
 import { WATER } from './manor-kit.js';
 import { MOAT_X } from './landmarks.js';
 import { rich, phone, bounced, gain, light, bake, Air } from './rich.js';
+import { OPEN } from '../town-1910/materials.js';
 import { dress, pass } from './surfaces.js';
 export { phone, rich, pass };
 
@@ -81,7 +82,7 @@ function part(material, { wind = false, head = '', colour = '', glow = false, sk
       .replace('#include <common>', `#include <common>\nvarying vec4 vTint; varying vec2 vAt;\n${head}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${colour}\ndiffuseColor.rgb *= vTint.rgb;`)
       .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(7.0));\n#include <opaque_fragment>')
-      .replace('#include <aomap_fragment>', `float ambientOcclusion = mix(clamp(vTint.a, 0.0, 1.0), 1.0, ${rich ? 0.30 : 0.05});
+      .replace('#include <aomap_fragment>', `float ambientOcclusion = ${OPEN(rich)};
         #ifdef USE_AOMAP
         ambientOcclusion *= texture2D(aoMap, vAoMapUv).r;
         #endif
@@ -680,3 +681,6 @@ export function draw(t) {
   composer.render();
 }
 export const work = { bake: () => { manorWater.visible = manorMist.visible = false; const out = bake(three, scene, 1); manorWater.visible = manorMist.visible = true; return out; }, sun, lamps };
+
+/** what ../town-1910 needs to know of this quarter's materials and light */
+export const inner = { time, spots, get, wide, bounced, sun, MOODS, ao: gtaoPass, hemi };

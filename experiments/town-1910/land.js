@@ -1,0 +1,16 @@
+// The country round the town: fields, hills and groves, so that no quarter ends at an edge. Seen from far away, never walked on.
+import { U, mix, clamp, smooth, skin, mesh, chance, block, tube, within, wob } from '../canal-street/kit.js';
+
+/** inner: [x0, y0, x1, y1] that the quarter fills itself; low: how high the fields lie */
+export function country(inner, { seed = 5, low = -0.12, hills = 1, far = 230, groves = 90, open = null } = {}) {
+  chance(seed, 61); const [x0, y0, x1, y1] = inner, away = (x, y) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)), high = (x, y) => { const d = away(x, y), h = smooth(70, 215, d) * hills; return low + 0.35 * smooth(4, 30, d) * wob(x / 9 + seed, y / 9, 0, 1) + h * (17 + 13 * wob(x / 34 + seed, y / 34, 2, 1) + 7 * wob(x / 13, y / 13 + seed, 4, 1)); }, N = 74, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, X = [], Y = [];
+  for (let i = 0; i <= N; i++) { const t = i / N * 2 - 1, g = Math.sign(t) * Math.abs(t) ** 1.7; X.push(cx + g * far); Y.push(cy + g * far); } for (const [a, p, q] of [[X, x0, x1], [Y, y0, y1]]) for (const e of [p, q]) { let b = 0; a.forEach((v, i) => { if (Math.abs(v - e) < Math.abs(a[b] - e)) b = i; }); a[b] = e; }
+  const m = mesh('fields'), first = m.k, green = [0.62, 0.72, 0.5]; for (const x of X) for (const y of Y) { const e = 1.5, nx = high(x - e, y) - high(x + e, y), ny = high(x, y - e) - high(x, y + e), l = Math.hypot(nx, ny, 2 * e), up = smooth(4, 16, high(x, y)); m.point([x, y, high(x, y)], [nx / l, ny / l, 2 * e / l], x, y, [mix(1.05, green[0], up), mix(1.05, green[1], up), mix(1.0, green[2], up)]); }
+  m.grid(first, N + 1, N + 1, false, (i, j) => { const x = (X[i] + X[i + 1]) / 2, y = (Y[j] + Y[j + 1]) / 2; return x > x0 && x < x1 && y > y0 && y < y1; });
+  for (let i = 0; i < groves; i++) { const a = U(0, 6.283), r = U(12, 150) , x = cx + Math.cos(a) * (r + (x1 - x0) / 2), y = cy + Math.sin(a) * (r + (y1 - y0) / 2), d = away(x, y); if (d < 9 || open?.(x, y)) continue; const n = d > 80 ? 5 : 2 + Math.floor(U(0, 3)); for (let k = 0; k < n; k++) tree(x + U(-5, 5) * (k ? 1 : 0), y + U(-5, 5) * (k ? 1 : 0), high, U(5.5, 10.5)); }
+}
+/** a leafy tree for the distance: a trunk and tufts of leaves */
+export function tree(x, y, high, h) {
+  const z = typeof high === 'function' ? high(x, y) : high, lean = U(-0.6, 0.6); tube('bark', [x, y, z - 0.3], [x + lean, y, z + h * 0.55], h * 0.028, { r1: h * 0.014, sides: 6, keep: true, tint: [0.7, 0.62, 0.52] }); const m = mesh('leaf'), k = U(0.7, 1.15), c = [0.14 * k * U(0.9, 1.3), 0.19 * k, 0.075 * k];
+  for (let i = 0; i < 64; i++) { const a = U(0, 6.283), v = U(-0.5, 1), r = h * 0.3 * Math.sqrt(Math.max(0, 1 - (v * 0.85) ** 2)) * U(0.55, 1.05), p = [x + lean + Math.cos(a) * r, y + Math.sin(a) * r, z + h * (0.66 + 0.3 * v)], s = h * U(0.06, 0.12), u = [U(-1, 1), U(-1, 1), U(-0.6, 0.6)], w = [U(-1, 1), U(-1, 1), U(-0.6, 0.6)], f = m.k, nn = [Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0.4 + v * 0.6], l = Math.hypot(...nn), b = 0.5 + 0.5 * (v + 0.5) / 1.5, q = c.map(e => e * b * U(0.8, 1.25)); for (const [e, g] of [[-1, 0], [0, -1], [1, 0], [0, 1]]) m.point([p[0] + (u[0] * e + w[0] * g) * s, p[1] + (u[1] * e + w[1] * g) * s, p[2] + (u[2] * e + w[2] * g) * s], nn.map(e => e / l), 0, 0.2, q); m.face(f, f + 1, f + 2); m.face(f, f + 2, f + 3); }
+}

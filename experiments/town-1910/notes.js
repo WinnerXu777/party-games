@@ -9,14 +9,14 @@ const book = new Map(); let now = null, job = null, sunlit = null;
 export const open = name => { now = name; book.set(name, []); };
 export const jobs = name => book.get(name) || [];
 export const everyJob = () => [...book.values()].flat();
-export const shut = name => book.delete(name);
+export const shut = name => { book.delete(name); streetSpots.delete(name); };
 
-/** a piece says: here is something to go into. make() draws it, and calls floor, bar, lamp and spot. box: x0, y0, x1, y1 of the piece in its own frame */
-export function rooms(name, box, make, { seed = 1, solid = true } = {}) {
+/** a piece says: here is something to go into. make() draws it, and calls floor, bar, lamp and spot. low, high: which heights (of the eyes) are in this room, where one lies over another. box: x0, y0, x1, y1 of the piece in its own frame */
+export function rooms(name, box, make, { seed = 1, solid = true, low = -1, high = 12 } = {}) {
   const list = book.get(now); if (!list) return; const at = place([0, 0, 0]), X = aim([1, 0, 0]), Y = aim([0, 1, 0]), angle = Math.atan2(-Y[0], Y[1]), mirrored = X[0] * Math.cos(angle) + X[1] * Math.sin(angle) < 0;
   if (list.some(j => j.name === name && Math.hypot(j.at[0] - at[0], j.at[1] - at[1], j.at[2] - at[2]) < 0.01)) return;      // the far and the near version of a piece say it twice
   const c = Math.cos(angle), s = Math.sin(angle), m = mirrored ? -1 : 1, out = (x, y, z = 0) => [at[0] + m * c * x - s * y, at[1] + m * s * x + c * y, at[2] + z], corners = [[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]].map(p => out(...p));
-  list.push({ name, seed, box, solid, at, angle, mirrored, make, out, back: (x, y) => { const dx = x - at[0], dy = y - at[1]; return [m * (c * dx + s * dy), -s * dx + c * dy]; }, reach: [Math.min(...corners.map(p => p[0])), Math.min(...corners.map(p => p[1])), Math.max(...corners.map(p => p[0])), Math.max(...corners.map(p => p[1]))], floors: null, bars: [], lamps: [], spots: [], goals: [] });
+  list.push({ name, seed, box, solid, low, high, at, angle, mirrored, make, out, back: (x, y) => { const dx = x - at[0], dy = y - at[1]; return [m * (c * dx + s * dy), -s * dx + c * dy]; }, reach: [Math.min(...corners.map(p => p[0])), Math.min(...corners.map(p => p[1])), Math.max(...corners.map(p => p[0])), Math.max(...corners.map(p => p[1]))], floors: null, bars: [], lamps: [], spots: [], goals: [] });
 }
 const local = (...p) => { const q = place(p); const [x, y] = job.back(q[0], q[1]); return [x, y, q[2] - job.at[2]]; };
 const flat = (x0, y0, x1, y1, z) => { const a = local(x0, y0, z), b = local(x1, y1, z); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), a[2], a, b]; };
@@ -26,7 +26,10 @@ export function floor(x0, y0, x1, y1, z, { to = null, along = 'y', street = fals
 export function bar(x0, y0, x1, y1, z0 = 0, z1 = 1.2) { if (!job) return; const [a, b, c, d, h] = flat(x0, y0, x1, y1, z0); job.bars.push([a, b, c, d, h, h + z1 - z0]); }
 export function lamp(x, y, z, strength = 1, far = 7) { if (job) job.lamps.push({ p: place([x, y, z]), strength, far }); }
 /** a place where somebody stands, and which way they look (0: along +y). who: kinds that fit */
-export function spot(x, y, z, turn, who, act = 'stand') { if (!job) return; const d = aim([Math.sin(turn), Math.cos(turn), 0]); job.spots.push({ p: place([x, y, z]), turn: Math.atan2(d[0], d[1]), who, act }); }
+export function spot(x, y, z, turn, who, act = 'stand') { const d = aim([Math.sin(turn), Math.cos(turn), 0]), s = { p: place([x, y, z]), turn: Math.atan2(d[0], d[1]), who, act }; if (job) job.spots.push(s); else if (now) { const l = streetSpots.get(now) || streetSpots.set(now, []).get(now); if (!l.some(q => Math.hypot(q.p[0] - s.p[0], q.p[1] - s.p[1]) < 0.05)) l.push(s); } }
+const streetSpots = new Map();
+/** the places for people out of doors */
+export const outside = () => [...streetSpots.values()].flat();
 /** a room that the walking test has to reach */
 export function goal(name, x, y, z) { if (job) job.goals.push({ name, p: place([x, y, z]) }); }
 
