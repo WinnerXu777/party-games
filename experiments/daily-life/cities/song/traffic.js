@@ -41,8 +41,8 @@ export function traffic({ plan, camera, paint, cast, post, free, ground, phone, 
   pack(bridge, 262, 4, 'baskets', ['grey', 'dark', 'brown']); pack(bridge, 30, 4, 'sacks', ['brown', 'grey']); pack(main, 128, 3, 'sacks', ['dark', 'grey', 'brown']); pack(bridge, 430, 3, 'baskets', ['grey', 'brown']);
   // a scholar on a donkey, a servant before
   H.team(bridge, { from: 205, hours: [7, 19], wide: 1.1, animals: [{ kind: 'donkey', coat: 'dark', wear: ['halter', 'cloth', 'pad'], cloth: '#5c6b52', trim: '#8a7a58' }], folk: [men({ ahead: 1.5, out: .45, age: 17 }), { group: 'home', on: 1, act: 'stand', age: 44 }], tied: [led(), ...[1, -1].map(m => T => { const h = hand(T.folk[1], m > 0 ? 'L' : 'R'), a = T.animals[0]; return h && { points: [a.K.point(a, 'Head', [.055 * m, -.90, .96]), a.K.point(a, 'Neck1', [.10 * m, -.52, 1.14]), h], sag: .03, r: .006 }; })] });
-  // three camels, as in the scroll
-  H.team(main, { from: 20, hours: [6, 18], wide: 1.7, animals: [0, 1, 2].map(i => ({ kind: 'camel', ahead: -i * 3.9, coat: ['sand', 'dark', 'pale'][i], wear: ['halter', 'pad', 'pack'] })), folk: [men({ ahead: 2.4, out: .5 })], tied: [led(), behind(0, 1), behind(1, 2)] });
+  // three camels, as in the scroll: a rare sight, one train around noon
+  H.team(main, { from: 20, hours: [9, 14], wide: 1.7, animals: [0, 1, 2].map(i => ({ kind: 'camel', ahead: -i * 3.9, coat: ['sand', 'dark', 'pale'][i], wear: ['halter', 'pad', 'pack'] })), folk: [men({ ahead: 2.4, out: .5 })], tied: [led(), behind(0, 1), behind(1, 2)] });
   // pigs on the way to the gate for the butchers, from late afternoon on
   if (!phone) H.team(river, { from: 96, hours: [15.2, 20], wide: 3.2, pace: .62, animals: Array.from({ length: 22 }, (_, i) => ({ kind: 'pig', ahead: -Math.floor(i / 4) * 1.35 - (i % 2) * .5, out: (i % 4 - 1.5) * .82, stray: 1, coat: i % 6 === 5 ? 'pied' : 'black', size: .82 + .2 * Math.abs(Math.sin(i * 5.3)) })), folk: [[-8.4, .8], [-8.8, -1.1], [-3.5, 2.2]].map(([ahead, out]) => ({ act: 'herd_beasts', ahead, out, walks: ['herd_beasts', ['whip']], stands: ['stand', []] })) });
   // the oxen at the parked carts

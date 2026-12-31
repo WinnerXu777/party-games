@@ -210,13 +210,16 @@ export class Town {
   /** sec: seconds of the visitor's time. People walk at their real pace; the clock of the town runs faster (`minute` seconds for one minute) */
   step(sec) {
     const dm = sec / this.minute; this.t += dm; if (this.day !== this.dayNo) this.newDay(); this.shut = this.today.some(e => e.feast && e.shut === 'work'); this.feast = this.today.some(e => e.feast && e.on && e.pull >= 1); this.party = this.today.some(e => e.night && e.on); this.events(); this.grid();
+    // while a visitor looks on, those far away move every third time, three times as far, and only two people a picture think about what to do next: nobody sees it, and no picture comes late
+    const Y = sec <= 0.1 ? this.you : null, turn = this.turn3 = ((this.turn3 || 0) + 1) % 3, one = sec, odm = dm; let minds = 0;
     for (const p of this.people) {
+      let sec = one, dm = odm; if (Y && hypot(p.x - Y.x, p.y - Y.y) > 70) { if (p.id % 3 !== turn) continue; sec *= 3; dm *= 3; }
       const asleep = p.act === 'sleep_side', eat = p.act === 'eat'; p.hunger = clamp(p.hunger + dm * (asleep ? 0.0004 : eat ? -0.05 : 0.0027)); p.tired = clamp(p.tired + dm * (asleep ? -0.0026 : 0.0010)); p.dull = clamp(p.dull + dm * (p.opt === 'work' ? 0.0022 : ['tea', 'stroll', 'play', 'event', 'visit', 'pray'].includes(p.opt) && !p.way ? -0.02 : asleep ? -0.001 : 0.0008)); p.need = clamp(p.need + dm * 0.0004);
       if (p.trail) { this.follow(p, sec); continue; }
       if (p.trouble && p.trouble < this.t) { p.trouble = 0; } if (p.drop && this.t > p.drop && p.way) { p.drop = 0; p.trouble = this.t + 7; p.act = 'load_unload'; p.speed = 0; this.count('dropped'); for (const q of this.around(p, 11)) if (q.with < 0 && !q.trouble && q.act !== 'sleep_side') { const c = this.choose(q, true); if (c && c.o === 'help' && this.act(q, c)) break; } } if (p.trouble) continue;
       if (p.with >= 0) { if (this.t < p.talkTill) { if (((this.t * 0.7 + min(p.id, p.with)) | 0) % 2 === (p.id < p.with ? 0 : 1)) p.act = 'talk'; else p.act = 'listen'; continue; } p.with = -1; p.act = p.way ? p.travel : p.keep; }
       if (!asleep && !(p.mate >= 0) && p.group !== 'guard' && (this.t + p.id * 0.37) % 5 < dm) this.meet(p); if (p.with >= 0) continue;
-      if (p.way) this.walk(p, sec); else if (this.t >= p.until) this.next(p); else if (!asleep && (this.t + p.id) % 14 < dm) { const c = this.choose(p, true); if (c && c.o !== p.opt && !(p.mate >= 0) && (c.o === 'event' || c.o === 'talk' || c.o === 'help' || c.o === 'eat_home' || c.o === 'eat_out' || c.o === 'sleep') && !(p.then && c.o !== 'help')) this.begin(p, c); }
+      if (p.way) this.walk(p, sec); else if (this.t >= p.until) { if (!Y || ++minds < 3) this.next(p); } else if (!asleep && (this.t + p.id) % 14 < dm) { const c = this.choose(p, true); if (c && c.o !== p.opt && !(p.mate >= 0) && (c.o === 'event' || c.o === 'talk' || c.o === 'help' || c.o === 'eat_home' || c.o === 'eat_out' || c.o === 'sleep') && !(p.then && c.o !== 'help')) this.begin(p, c); }
     }
   }
   /** passing somebody one knows: a word or two, more often if one likes them or has news */

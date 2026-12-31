@@ -42,7 +42,7 @@ export async function speed(page, own) {
   sun.castShadow = false; for (let i = 0; i < 3; i++) picture(0, 0.016); parts['without shadows'] = await flatOut(FLAT); sun.castShadow = true;
   const wild = herd(); wild.visible = false; wild.on = false; parts['without animals and carts'] = await flatOut(FLAT); wild.on = true;
   for (const o of crowd) for (const m of o.children) { m.layers.mask <<= 5; } parts['without people'] = await flatOut(FLAT); for (const o of crowd) for (const m of o.children) m.layers.mask >>= 5;
-  resize(innerWidth, innerHeight, 0.7); parts['with half the points'] = await flatOut(FLAT); resize(innerWidth, innerHeight, 1); for (const k of ['shade', 'mirror', 'order', 'corners', 'wide']) { CUT[k] = false; choose(true); parts['saving off: ' + k] = await flatOut(FLAT / 2); CUT[k] = true; } choose(true);
+  resize(innerWidth, innerHeight, 0.7); parts['with half the points'] = await flatOut(FLAT); resize(innerWidth, innerHeight, 1); for (const k of ['shade', 'mirror', 'order', 'corners', 'wide', 'hold', 'spread']) { CUT[k] = false; choose(true); parts['saving off: ' + k] = await flatOut(FLAT / 2); CUT[k] = true; } choose(true);
   };
   say.textContent = 'Last part: what takes the time'; if (!quick || quick === 'parts') await costs();
   document.removeEventListener('visibilitychange', gone); removeEventListener('resize', grown);

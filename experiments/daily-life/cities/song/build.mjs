@@ -5,9 +5,9 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 import { pack } from '../../moves-pack.mjs'; import { UNPACK, change, clothes } from '../../kit-pack.mjs'; import { CITY, PEOPLE, edit } from './edits.mjs'; import { beastFiles, beasts } from '../../herds-build.mjs';
 const [song, nm, site, moves, people, kit, linen] = process.argv.slice(2, 9).map(p => path.resolve(p)), here = path.dirname(fileURLToPath(import.meta.url)), code = path.resolve(process.env.MOVES_CODE || path.join(here, '../../../moves')), esbuild = createRequire(nm + '/x.js')('esbuild');
 const EDIT = { ...CITY, 'people.js': [UNPACK, ...PEOPLE] };
-const mine = new Set(['crowd.js', 'main.js', 'light.js', 'cut.js', 'speed.js', 'traffic.js']), living = { name: 'living', setup(b) {
+const mine = new Set(['crowd.js', 'main.js', 'light.js', 'cut.js', 'speed.js', 'traffic.js', 'hold.js']), living = { name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|song)\.js$/ }, a => ({ path: path.join(people, a.path) }));
-  b.onResolve({ filter: /^\.\/[\w-]+\.js$/ }, a => { const n = a.path.slice(2); if ((n === 'crowd.js' || n === 'cut.js') && a.resolveDir !== here) return { path: path.join(here, n) }; if (n === 'city-light.js') return { path: path.join(song, 'light.js') }; return a.resolveDir === here ? { path: path.join(mine.has(n) ? here : song, n) } : null; });
+  b.onResolve({ filter: /^\.\/[\w-]+\.js$/ }, a => { const n = a.path.slice(2); if ((n === 'crowd.js' || n === 'cut.js' || n === 'hold.js') && a.resolveDir !== here) return { path: path.join(here, n) }; if (n === 'city-light.js') return { path: path.join(song, 'light.js') }; return a.resolveDir === here ? { path: path.join(mine.has(n) ? here : song, n) } : null; });
   b.onLoad({ filter: /\.js$/ }, a => { const n = path.basename(a.path), d = path.dirname(a.path), l = d === song && n !== 'people.js' || d === people ? EDIT[n] : null; return l ? { contents: edit(fs.readFileSync(a.path, 'utf8'), l, n), loader: 'js', resolveDir: d } : null; });
   b.onLoad({ filter: /places\.json$/ }, a => { const { walls, floors, ...c } = JSON.parse(fs.readFileSync(a.path, 'utf8')); return { contents: JSON.stringify(c), loader: 'json' }; });
 } };

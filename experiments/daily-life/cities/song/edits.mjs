@@ -34,11 +34,11 @@ function reflect() {`],
 ];
 
 const STAGE = [
-  ["import { mesh, plan, scene, camera, phone, three, water, pond, smoke, clock, world } from './look.js';", "import { mesh, plan, scene, camera, phone, three, water, pond, smoke, clock, world, sun, now } from './look.js';\nimport { CUT } from './cut.js';"],
+  ["import { mesh, plan, scene, camera, phone, three, water, pond, smoke, clock, world } from './look.js';", "import { mesh, plan, scene, camera, phone, three, water, pond, smoke, clock, world, sun, now } from './look.js';\nimport { CUT } from './cut.js';\nimport { STAND, DEEP, renew } from './hold.js';"],
   ['const shapes = g =>', `// ---- the shadow picture has two halves: the first 45 metres before the eye, and the rest as far as 170. What is shown casts into the near half, and only the first \`o.close\` of a list; the far half has its own lists, on a layer that is never shown
 const deepEye = sun.shadow.getCamera(1); sun.shadow.camera.layers.enable(1);
 const only = (o, far) => {
-  const list = o.isInstancedMesh, stop = far ? (cam) => cam !== deepEye : (cam) => cam === deepEye;
+  const list = o.isInstancedMesh; o.layers.enable(far ? DEEP : STAND); const stop = far ? (cam) => cam !== deepEye : (cam) => cam === deepEye;
   o.onBeforeShadow = (r, q, c, cam) => { if (!CUT.shade || CUT.rest) return; if (list) { o.full = o.count; if (stop(cam)) o.count = 0; else if (!far) o.count = o.close ?? o.count; } else if (stop(cam) || o.shut) o.geometry.setDrawRange(0, 0); };
   o.onAfterShadow = () => { if (!CUT.shade || CUT.rest) return; if (list) o.count = o.full; else o.geometry.setDrawRange(0, Infinity); }; return o;
 };
@@ -63,28 +63,32 @@ function falls(x, y, z, r, top) {
   const a = p0.sub(from).dot(way), b = p1.sub(from).dot(way); fall[0] = Math.min(a, b) - r < 48; fall[1] = Math.max(a, b) + r > 34 && Math.min(a, b) - r < 175;
 }
 const put = (o, i, p) => { const m = p.m, e = o.instanceMatrix.array, j = i * 16; for (let q = 0; q < 4; q++) { e[j + q * 4] = m[q * 3]; e[j + q * 4 + 1] = m[q * 3 + 1]; e[j + q * 4 + 2] = m[q * 3 + 2]; e[j + q * 4 + 3] = q === 3 ? 1 : 0; } }, inView = [];
-export function choose(force) {
-  camera.updateMatrixWorld(); camera.getWorldDirection(way); const cx = camera.position.x, cy = -camera.position.z, cz = camera.position.y;
-  if (!force && last && Math.hypot(last[0] - cx, last[1] - cy, last[2] - cz) < 0.7 && way.dot(last[3]) > 0.9985) return false; last = [cx, cy, cz, way.clone()]; from.copy(camera.position);
+/** what is shown in which form, for where the visitor is. The work is spread over some pictures, so that none of them comes late; at once when forced, or when the visitor has turned or gone too far for what was chosen */
+const WAIT = 1; let run = null; export function choose(force) {
+  if (force || last && CUT.spread && (camera.getWorldDirection(way).dot(last[3]) < 0.994 || Math.hypot(last[0] - camera.position.x, last[1] + camera.position.z, last[2] - camera.position.y) > 2)) { last = null; run = null; for (const _ of choosing()); return true; }
+  run ||= choosing(); const t = performance.now(); for (;;) { const q = run.next(); if (q.done) { run = null; return true; } if (q.value === WAIT || CUT.spread && performance.now() - t > 0.8) return false; }
+}
+function* choosing() {
+  camera.updateMatrixWorld(); while (last && Math.hypot(last[0] - camera.position.x, last[1] + camera.position.z, last[2] - camera.position.y) < 0.7 && camera.getWorldDirection(way).dot(last[3]) > 0.9985) yield WAIT; const cx = camera.position.x, cy = -camera.position.z, cz = camera.position.y; camera.updateMatrixWorld(); camera.getWorldDirection(way); last = [cx, cy, cz, way.clone()]; from.copy(camera.position);
   eye.copy(camera, false); eye.fov = Math.min(120, camera.fov + 14); eye.updateProjectionMatrix(); view.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix, camera.matrixWorldInverse));
   for (const c of chunks) {
     if (c.box) { const [a, b, d, e] = c.box, l = Math.hypot(Math.max(a - cx, 0, cx - d), Math.max(b - cy, 0, cy - e), Math.max(0, cz - 14)), near = c.wide && !CUT.wide || l < CLOSE * detail + (c.on ? 2 : 0); c.on = near; c.near.forEach(o => { o.visible = near; if (c.wide) o.frustumCulled = CUT.wide; o.renderOrder = CUT.order ? Math.round(l / 5) : 0; }); c.far.forEach(o => { o.visible = !near; o.renderOrder = CUT.order ? Math.round(l / 5) : 0; }); }
     else c.near.forEach(o => { o.renderOrder = CUT.order ? 90 : 0; });
     if (!CUT.shade) { c.deep.forEach(o => { o.visible = false; }); continue; }
-    let far = false; for (const o of c.on === false ? c.far : c.near) { const { min, max } = o.geometry.boundingBox; falls((min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2, Math.hypot(max.x - min.x, max.y - min.y, max.z - min.z) / 2, max.z); o.shut = !fall[0]; far ||= fall[1]; } c.deep.forEach(o => { o.visible = far; });
+    let far = false; for (const o of c.on === false ? c.far : c.near) { const { min, max } = o.geometry.boundingBox; falls((min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2, Math.hypot(max.x - min.x, max.y - min.y, max.z - min.z) / 2, max.z); o.shut = !fall[0]; o.shut ? o.layers.disable(STAND) : o.layers.enable(STAND); far ||= fall[1]; } c.deep.forEach(o => { o.visible = far; });
   }
-  for (const k of kinds.values()) { k.n = [0, 0, 0]; k.m = 0; } inView.length = 0;
+  for (const k of kinds.values()) { k.n = [0, 0, 0]; k.m = 0; } inView.length = 0; yield;
   for (const c of cells.values()) {
     const l = Math.hypot(c.x - cx, c.y - cy), r = CELL * 0.75 + (c.hi - c.lo) / 2 + 3; if (l > ALWAYS) { ball.center.set(c.x, (c.lo + c.hi) / 2, -c.y); ball.radius = r; if (!view.intersectsSphere(ball)) continue; }
     c.l = l; c.close = c.deep = true; if (CUT.shade) { falls(c.x, c.y, (c.lo + c.hi) / 2, r, c.hi); c.close = fall[0]; c.deep = fall[1]; } inView.push(c);
   }
-  if (CUT.order) inView.sort((a, b) => a.l - b.l);
+  if (CUT.order) inView.sort((a, b) => a.l - b.l); yield; let many = 0;
   // first those that cast into the near half, then the others
   for (const close of [true, false]) {
-    for (const c of inView) if (c.close === close) for (const p of c.items) { const k = p.k, a = k.a, near = a.near * k.trim * detail, l = Math.hypot(p.m[9] - cx, p.m[10] - cy, p.m[11] - cz); if (l > a.reach * (a.reach < 180 ? REACH : 1)) continue; const f = l < NEAR * near ? 0 : l < MID * near ? 1 : 2, i = k.n[f]++; for (const o of k.lod[f]) set(o, i, p); if (CUT.shade && c.deep) { const j = k.m++; for (const o of k.deep) put(o, j, p); } }
-    if (close) for (const k of kinds.values()) k.lod.forEach((l, f) => l.forEach(o => { o.close = k.n[f]; }));
+    for (const c of inView) if (c.close === close) for (const p of c.items) { const k = p.k, a = k.a, near = a.near * k.trim * detail, l = Math.hypot(p.m[9] - cx, p.m[10] - cy, p.m[11] - cz); if (l > a.reach * (a.reach < 180 ? REACH : 1)) continue; const f = l < NEAR * near ? 0 : l < MID * near ? 1 : 2, i = k.n[f]++; for (const o of k.lod[f]) set(o, i, p); if (CUT.shade && c.deep) { const j = k.m++; for (const o of k.deep) put(o, j, p); } if (++many % 24 === 0) yield; }
+    if (close) for (const k of kinds.values()) k.c = [...k.n];
   }
-  for (const k of kinds.values()) { k.lod.forEach((l, f) => l.forEach(o => { send(o, k.n[f]); o.renderOrder = CUT.order ? [1, 7, 16][f] : 0; })); for (const o of k.deep) { o.count = k.m; o.visible = k.m > 0; if (k.m) { o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, k.m * 16); o.instanceMatrix.needsUpdate = true; } } } return true;
+  for (const k of kinds.values()) { if (++many % 6 === 0) yield; k.lod.forEach((l, f) => l.forEach(o => { o.close = k.c[f]; o.close ? o.layers.enable(STAND) : o.layers.disable(STAND); send(o, k.n[f]); o.renderOrder = CUT.order ? [1, 7, 16][f] : 0; })); for (const o of k.deep) { o.count = k.m; o.visible = k.m > 0; if (k.m) { o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, k.m * 16); o.instanceMatrix.needsUpdate = true; } } } renew();
 }
 export function float()`],
 ];

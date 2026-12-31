@@ -6,6 +6,8 @@ export const CUT = {
   order: on,     // what is near is drawn first and the sky last, so that hidden points are not painted
   corners: on,   // the shade in corners is worked out for every second point each way, and laid on along the edges of things
   wide: on,      // of the city wall and the houses beyond only the part in view is drawn, and what is far away in its simple form
+  hold: on,      // the shadows of what stands still are kept for a few pictures; the far half of the shadow picture is drawn every seventh time
+  spread: on,    // choosing what is shown in which form is spread over some pictures
   rest: false    // the light of the city is being measured: draw everything
 };
-export const cut = v => { for (const k of ['shade', 'mirror', 'order', 'corners', 'wide']) CUT[k] = v; };
+export const cut = v => { for (const k of ['shade', 'mirror', 'order', 'corners', 'wide', 'hold', 'spread']) CUT[k] = v; };
