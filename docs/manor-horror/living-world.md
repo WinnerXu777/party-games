@@ -48,7 +48,7 @@ New here: goods used up and made by each job, other kinds of pay, learning a tra
 
 ## Steps
 
-1. Goods and money for the Song jobs in the plain test town, with a ledger page. 30 town days must run without a shop that stays empty for good or a hungry person nobody can explain.
+1. Goods and money for the Song jobs in the plain test town, with a ledger page. **Built, dcc4975.** In 60 days with 460 people, somebody went ten waking hours without a meal 87 times in 27,600 days lived, and coins and goods added up every night. Known weak points: one rice shop for the whole test town gets very rich, about a quarter of the families live from hand to mouth, sellers of fans, pots, incense and meat hardly live from their shops, and below about 200 people there are too few porters. Next for it: Antigravity's 122 goods and the occupations.
 2. The world server: worlds with an owner, invites and saves.
 3. Players lodge, get hired, work, get paid, buy, sell and order, on a simple map.
 4. The Song city page shows the server's town. Needs small additions in `town.js`, so it waits for Winner's handover.
