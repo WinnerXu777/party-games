@@ -7,7 +7,9 @@
 //   5. stoneArchway()      — 3-bay carved granite memorial archway (牌坊)
 // Plus noticeWall(), earthGodShrine(), tradeDress() (6 new trades), and drawVariedHouse() anti-repetition composer.
 import { U, rnd, mix, clamp, turn, within, solid, block, beam, tube, skin, wall, tiled, tuft, cloth, chance, mesh, fine, COLS } from '../canal-street/kit.js';
-import { house, width, stones, boards, plank, prism, lattice, lantern, jar, ridge, pent, firewall, WOOD, TONE, G, UP as FLOOR_UP, BAY } from '../canal-street/pieces.js';
+import { width, stones, boards, plank, prism, lattice, lantern, jar, ridge, pent, firewall, WOOD, TONE, G, UP as FLOOR_UP, BAY } from '../canal-street/pieces.js';
+import { house } from '../town-1910/house.js';
+import { chamber, dwelling, shopRoom, stair, rooms, floor, bar, goal, daylight, noDaylight, sign as board } from '../town-1910/chamber.js';
 import { streetWall, sign, basket, firewood, bench, table } from '../canal-street/landmarks.js';
 
 export { house, width, G, BAY, WOOD, TONE };
@@ -131,26 +133,12 @@ export function bridgeHouse(x, y, { span = 2.6, depth = 3.8, zClear = 3.15, angl
     }
     // Dark plank underside soffit ceiling over the alley
     block('board', [0, 0, zClear + 0.02], [span + 0.52, depth + 0.06, 0.08], { scale: 2, tint: DARK_WOOD, keep: true });
-    // Solid upper room walls (front -y and back +y) with framed paper lattice windows!
-    const roomW = span + 0.44;
-    for (const s of [-1, 1]) {
-      const wy = s * hy;
-      block('limeOld', [-roomW * 0.32, wy, zClear + roomH * 0.5], [roomW * 0.36, 0.22, roomH], { tint: LIME_OLD, keep: true });
-      block('limeOld', [roomW * 0.32, wy, zClear + roomH * 0.5], [roomW * 0.36, 0.22, roomH], { tint: LIME_OLD, keep: true });
-      block('limeOld', [0, wy, zClear + 0.32], [roomW * 0.34, 0.22, 0.64], { tint: LIME_OLD, keep: true });
-      block('limeOld', [0, wy, zTop - 0.28], [roomW * 0.34, 0.22, 0.56], { tint: LIME_OLD, keep: true });
-      // Recessed lattice window looking down the alley
-      within([-0.55, wy + s * 0.09, zClear + 0.62], { quarter: s > 0 ? 2 : 0 }, () => {
-        if (s > 0) within([-1.1, 0, 0], {}, () => lattice(0, 1.1, 0, 1.16, 0, { wood: DARK_WOOD, kind: 'grid', lit: true, foot: 0 }));
-        else lattice(0, 1.1, 0, 1.16, 0, { wood: DARK_WOOD, kind: 'grid', lit: true, foot: 0 });
-      });
-      // Timber framing posts & fascia beam
-      beam([-roomW * 0.5, wy + s * 0.12, zTop - 0.06], [roomW * 0.5, wy + s * 0.12, zTop - 0.06], 0.13, 0.15, { mat: 'timber', tint: DARK_WOOD, keep: true });
-    }
-    // Side walls closing into adjacent houses
-    for (const sx of [-roomW * 0.5 + 0.1, roomW * 0.5 - 0.1]) {
-      block('limeOld', [sx, 0, zClear + roomH * 0.5], [0.22, depth, roomH], { tint: LIME_OLD, keep: true });
-    }
+    // the room over the alley, with a door to the stair and windows both ways
+    const roomW = span + 0.44, X = roomW / 2, sx = -hx + 0.36, z0 = zClear + 0.06, run = 3.3;
+    chamber('room over the alley', -X, X, -hy, hy, z0, roomH - 0.02, { mat: 'limeOld', tint: LIME_OLD, tone: LIME_OLD, woodwork: DARK_WOOD, thick: 0.16, doors: [['f', sx + X - 0.42, sx + X + 0.42, 1.95]], windows: [['f', X + 0.2, roomW - 0.35, 0.75, 1.75], ['b', 0.5, roomW - 0.5, 0.75, 1.75]], room: ['plainBedroom', 'weaving', 'study', 'poor'][seed % 4], seed, street: false, solidRoom: false, reachOut: 0.5 });
+    stair(sx, -hy - 0.45 - run, -hy - 0.45, 0, z0 + 0.01, 0.78, WARM_WOOD); block('board', [sx, -hy - 0.24, z0 - 0.03], [0.86, 0.52, 0.06], { tint: WARM_WOOD, keep: true });
+    for (const s of [-1, 1]) { const x = sx + s * 0.38; beam([x, -hy - 0.45 - run, 0.92], [x, -hy - 0.45, z0 + 0.92], 0.045, 0.06, { tint: DARK_WOOD, keep: true }); for (let i = 0; i <= 3; i++) beam([x, -hy - 0.45 - run * i / 3, z0 * (1 - i / 3)], [x, -hy - 0.45 - run * i / 3, z0 * (1 - i / 3) + 0.92], 0.05, 0.05, { up: UP, tint: DARK_WOOD, keep: true }); beam([x, -hy - 0.45, 0], [x, -hy - 0.45, z0 - 0.05], 0.09, 0.09, { up: UP, tint: DARK_WOOD, keep: true }); }
+    rooms('stair in the alley', [sx - 0.4, -hy - 0.5 - run, sx + 0.4, -hy], () => { floor(sx - 0.22, -hy - 0.47 - run, sx + 0.22, -hy - 0.45, 0, { to: z0 + 0.01 }); floor(sx - 0.24, -hy - 0.5, sx + 0.24, -hy, z0 + 0.01); }, { seed, solid: false, low: 90, high: 91 });
     // Pitched black-tiled roof bridging across the alley
     const rRun = hy + 0.48, rRise = 1.25, rL = Math.hypot(rRun, rRise);
     for (const s of [-1, 1]) {
@@ -187,21 +175,11 @@ export function courtyardGatehouse(w, { wallH = 3.55, gateAt = 0.5, seed = 301 }
       tube('stone', [sx - Math.sign(sx) * 0.16, -0.32, 0.56], [sx - Math.sign(sx) * 0.16 + 0.01, -0.32, 0.56], 0.20, { sides: 12, tint: STONE });
     }
     // Stone threshold step + deep lintel wall above doors
-    stones(-1.15, 1.15, 0, 0.18, -0.36, 0.52, { long: 1.1 });
+    stones(-1.15, 1.15, 0, 0.06, -0.36, 0.72, { long: 1.1 });
     block('stone', [0, 0.04, 2.74], [2.72, 0.34, 0.30], { tint: STONE, r: 0.015, keep: true });
-    block('lime', [0, 0.36, 3.45], [2.85, 0.84, 1.18], { tint: LIME_WARM, keep: true });
-    // Recessed dark double timber doors with iron studs & knockers (set back at y = +0.58)
-    block('dark', [0, 0.66, 1.35], [2.16, 0.06, 2.52], { keep: true });
-    for (const s of [-1, 1]) {
-      within([s > 0 ? 0.03 : -1.04, 0.56, 0.18], {}, () => {
-        boards(0, 1.01, 0, 0, 2.42, DARK_WOOD, { w: 0.24, thick: 0.055, loose: 0 });
-        if (fine) for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) {
-          tube('iron', [0.14 + c * 0.24, -0.02, 0.32 + r * 0.44], [0.14 + c * 0.24, -0.05, 0.32 + r * 0.44], 0.018, { sides: 6, tint: 1.2 });
-        }
-      });
-      // Door knocker rings
-      tube('brass', [s * 0.22, 0.53, 1.32], [s * 0.22, 0.49, 1.32], 0.055, { sides: 10, tint: [0.85, 0.68, 0.30] });
-    }
+    block('lime', [0, 0.36, 3.3], [2.85, 0.84, 0.88], { tint: LIME_WARM, keep: true });
+    // the two leaves with iron studs and knockers, standing open
+    for (const s of [-1, 1]) within([s * 1.04, 0.62, 0.05], { mirrored: s > 0, angle: s < 0 ? 1.4 : -1.4 }, () => { boards(0, 1.01, 0, 0, 2.52, DARK_WOOD, { w: 0.24, thick: 0.055, loose: 0 }); if (fine) for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) tube('iron', [0.14 + c * 0.24, -0.02, 0.32 + r * 0.44], [0.14 + c * 0.24, -0.05, 0.32 + r * 0.44], 0.018, { sides: 6, tint: 1.2 }); tube('brass', [0.86, -0.03, 1.32], [0.86, -0.07, 1.32], 0.055, { sides: 10, tint: [0.85, 0.68, 0.3] }); });
     // Projecting upturned black-tiled gatehouse hood (门罩)
     for (const sx of [-1.25, 1.25]) {
       beam([sx, -0.02, 3.25], [sx, -0.78, 3.55], 0.12, 0.14, { mat: 'timber', tint: DARK_WOOD, keep: true });
@@ -218,7 +196,8 @@ export function courtyardGatehouse(w, { wallH = 3.55, gateAt = 0.5, seed = 301 }
 
   // Courtyard bamboo clumps peeking gracefully above the compound wall!
   if (g0 > 1.6) wallBamboo(g0 * 0.5, 1.25, 0, { stalks: 7, high: 5.4, seed: seed + 1 });
-  if (w - g1 > 1.6) wallBamboo(g1 + (w - g1) * 0.5, 1.25, 0, { stalks: 7, high: 5.8, seed: seed + 2 });
+  // the study at the end of the court
+  const c0 = w - 5.6, c1 = w - 0.35; if (c0 - g1 > 0.3) { chamber('study in the court', c0, c1, 0.34, 3.5, 0.1, 2.75, { out: 'lime', tint: LIME_WARM, woodwork: DARK_WOOD, floorMat: 'pavers', doors: [['l', 0.55, 1.5]], windows: [['b', 0.6, 1.9, 0.9, 2], ['b', 3.2, 4.6, 0.9, 2]], room: seed % 2 ? 'study' : 'smallHall', seed, kind: 'steps' }); const R = Math.hypot(3.9, 0.95); tiled((u, v) => [u, 4.05 - 3.9 * (v / R), 2.72 + 0.95 * (v / R)], c0 - 0.35, c1 + 0.1, R, { tint: 0.66, rafters: 0 }); for (const [q, at] of [[-1, [c0, 3.5]], [1, [c1, 0.34]]]) within(at, { quarter: q }, () => wall('lime', 0, 3.16, 2.8, u => 2.78 + 0.95 * ((q < 0 ? u : 3.16 - u) / 3.9 + 0.13), 0, { tint: LIME_WARM })); }
 }
 
 /**
@@ -234,12 +213,11 @@ export function cornerShop(x, y, { w = 7.6, d = 7.6, angle = 0, seed = 401, tone
     contactAO(w * 0.5, d * 0.5, 0.01, w * 0.54, d * 0.54, 0.44);
     solid(0.1, w - 0.1, 0.1, d - 0.1, 0, H2);
 
-    // Granite plinth + solid masonry core on back faces (+Y, -X)
-    block('stone', [w * 0.5, d * 0.5, 0.16], [w + 0.18, d + 0.18, 0.32], { tint: STONE, keep: true });
-    block('brick', [w * 0.5, d - 0.16, H1 * 0.5], [w, 0.32, H1], { tint: BRICK_GREY, keep: true });
-    block('lime', [w * 0.5, d - 0.16, H1 + (H2 - H1) * 0.5], [w, 0.32, H2 - H1], { tint: tCol, keep: true });
-    block('brick', [0.16, d * 0.5, H1 * 0.5], [0.32, d, H1], { tint: BRICK_GREY, keep: true });
-    block('lime', [0.16, d * 0.5, H1 + (H2 - H1) * 0.5], [0.32, d, H2 - H1], { tint: tCol, keep: true });
+    // two floors of rooms: the shop is open to both streets
+    block('stone', [w * 0.5, d * 0.5, 0.06], [w + 0.18, d + 0.18, 0.12], { tint: STONE, keep: true });
+    const bays = Math.max(2, Math.round(w / 2.4)), bay = w / bays, trade = ['cloth', 'tea', 'medicine', 'clocks'][seed % 4], win = (s, i, z0, z1) => [s, i * bay + 0.24, (i + 1) * bay - 0.24, z0, z1], k = n => [...Array(bays).keys()].filter(i => i !== n);
+    dwelling(`${trade} shop on the corner`, 0.05, w - 0.05, 0.05, d - 0.05, 0.14, H1 - 0.12, H2 - H1 - 0.02, { door: ['f', bay + 0.4, 2 * bay - 0.4, 2.3], side: -1, foot: 'back', seed, tone: tCol, wood: wCol, floorMat: 'pavers', kind: 'grid', rooms: [null, 'x'], more1: { out: 'lime', tint: tCol, lamps: 2, doors: [['f', bay + 0.4, 2 * bay - 0.4, 2.3], ['r', bay + 0.4, 2 * bay - 0.4, 2.3]], windows: [...k(1).map(i => win('f', i, 0.75, 2.4)), ...k(1).map(i => win('r', i, 0.75, 2.4))], room: shopRoom(trade, { w: 3.8, at: 0.62 }) }, more2: { floorMat: null, out: 'lime', tint: tCol, lamps: 2, windows: [...k().map(i => win('f', i, 0.75, 1.95)), ...k().map(i => win('r', i, 0.75, 1.95))], room: ['hall', 'tea', 'study', 'guest'][seed % 4] } });
+    for (const q of [0, 1]) within(q ? [w, 0, 0] : [0, 0, 0], { quarter: q }, () => board(`${trade}${q}`, w / 2, -0.12, 2.86, 1.7));
 
     // Active Ground & Upper shop facades on BOTH Front (-Y) and Right (+X) street faces!
     const drawFace = (len) => {
@@ -253,26 +231,6 @@ export function cornerShop(x, y, { w = 7.6, d = 7.6, angle = 0, seed = 401, tone
       }
       beam([0, 0.0, H1 - 0.08], [len, 0.0, H1 - 0.08], 0.18, 0.22, { mat: 'timber', tint: wCol, keep: true });
       beam([0, 0.0, H2 - 0.04], [len, 0.0, H2 - 0.04], 0.16, 0.18, { mat: 'timber', tint: wCol, keep: true });
-      for (let i = 0; i < nb; i++) {
-        const x0 = i * bw + 0.10, x1 = (i + 1) * bw - 0.10;
-        if (i === 1) {
-          // Recessed open shop counter alcove with plank interior, shelf jars & warm hanging lantern
-          block('board', [(x0 + x1) * 0.5, 1.35, 1.55], [x1 - x0, 0.08, 2.9], { tint: WARM_WOOD, keep: true });
-          for (const sx of [x0 + 0.04, x1 - 0.04]) block('board', [sx, 0.72, 1.55], [0.06, 1.35, 2.9], { tint: wCol, keep: true });
-          plank((x0 + x1) * 0.5, 0.34, 0.88, x1 - x0 - 0.14, 0.44, 0.05, PALE_WOOD, { grain: 0, keep: true });
-          block('board', [(x0 + x1) * 0.5, 0.38, 0.44], [x1 - x0 - 0.18, 0.36, 0.84], { tint: wCol, keep: true });
-          for (const sz of [1.15, 1.72]) {
-            plank((x0 + x1) * 0.5, 1.18, sz, x1 - x0 - 0.18, 0.24, 0.04, WARM_WOOD, { grain: 0, keep: true });
-            for (let j = 0; j < 4; j++) jar(x0 + 0.32 + j * 0.46, 1.16, sz + 0.02, 0.46, j + i);
-          }
-          lantern((x0 + x1) * 0.5, 0.68, 2.38, 0.14, [1.0, 0.84, 0.54], 0.22);
-        } else {
-          lattice(x0, x1, 0.30, 2.75, 0.06, { wood: wCol, kind: 'long', lit, foot: 0.32 });
-        }
-        // Upper floor lattice band + projecting wrap-around balcony rail!
-        lattice(x0, x1, H1 + 0.72, H2 - 0.16, 0.06, { wood: wCol, kind: 'grid', lit, foot: 0 });
-        boards(x0, x1, 0.06, H1 + 0.05, H1 + 0.72, wCol, { w: 0.22 });
-      }
       // Cantilevered upper wooden balcony & balustrade
       block('board', [len * 0.5, -0.34, H1 - 0.02], [len + 0.5, 0.72, 0.06], { grain: 0, tint: wCol, keep: true });
       beam([-0.25, -0.64, H1 + 0.88], [len + 0.25, -0.64, H1 + 0.88], 0.08, 0.07, { mat: 'timber', tint: wCol, keep: true });
@@ -586,11 +544,6 @@ export function placeTownHouse(spec, seed, { dress = true, arcade = false } = {}
   if (arcade) {
     shopArcade(X, { out: 1.48, wood: WOOD[spec.wood] || DARK_WOOD, seed: seed + 17 });
   } else {
-    if (spec.sign) {
-      chance(seed, 9);
-      const yOff = -(spec.jut || 0) - (spec.upper?.includes('balcony') ? 0.68 : 0);
-      within([0, yOff, 0], {}, () => sign(spec.sign[1], spec.sign[2], spec.sign[0]));
-    }
     if (dress && spec.extraTrade) {
       tradeDress(spec.extraTrade, X, seed + 31);
     }

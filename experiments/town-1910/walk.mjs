@@ -12,7 +12,7 @@ export function run(cfg) { const t = Date.now(), used = new Map(), look = m => {
 if (all.length > 1) { for (const p of all) bad += spawnSync(process.execPath, [self, modules, p], { stdio: 'inherit' }).status ? 1 : 0; process.exit(bad ? 1 : 0); }
 const page = all[0], out = path.join(os.tmpdir(), `walk-${page}-${process.pid}.mjs`), nothing = 'export default {}; ';
 await build({ entryPoints: [path.join(here, '..', page, 'quarter.js')], bundle: true, format: 'esm', platform: 'node', outfile: out, nodePaths: [path.resolve(modules)], logLevel: 'error', plugins: [{ name: 'test', setup(b) { b.onLoad({ filter: /town-1910\/town\.js$/ }, () => ({ contents: TEST, resolveDir: here })); b.onLoad({ filter: /\/look\.js$/ }, () => ({ contents: 'module.exports = new Proxy({}, { get: (t, k) => (k === "__esModule" ? false : {}) })', loader: 'js' })); b.onLoad({ filter: /audio\.js$/ }, () => ({ contents: 'export const toggleAudio = 0, updateAudio = 0;' })); } }] });
-globalThis.location ??= { search: '' }; try { await import(out); } finally { fs.rmSync(out, { force: true }); }
+globalThis.document ??= { getElementById: () => null }; globalThis.location ??= { search: '' }; try { await import(out); } finally { fs.rmSync(out, { force: true }); }
 // every surface that is used has to be in the look or in the materials
 const text = [`../${page}/look.js`, 'materials.js'].map(f => fs.readFileSync(path.join(here, f), 'utf8')).join('\n'), none = (globalThis.surfaces || []).filter(([k]) => !new RegExp(`(\\bM\\.|[{,\\s]|')${k}'?\\s*[:=,]`).test(text) && !(/\d$/.test(k) && text.includes('`' + k.replace(/\d+$/, '') + '$'))); for (const [k, where] of none) console.log('  no surface:', k, 'in', where);
 process.exit(globalThis.lost ? 1 : 0);

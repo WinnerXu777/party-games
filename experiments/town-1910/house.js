@@ -54,6 +54,7 @@ export function placeOf() { const o = place([0, 0, 0]), X = aim([1, 0, 0]), Y = 
 /** the house. x from 0 to its width, front at y = 0. Gives back its width and more */
 export function house(spec, seed) {
   patch(); const h = { depth: 8, wall: 'lime', wallUp: spec.wall || 'lime', gable: 'timber', tone: 'white', wood: 'plain', leafs: null, door: [0.62, 0.5, 0.46], lattice: 'steps', slope: 0.56, sag: 0.05, ridge: 'plain', foot: 0.3, age: 0.4, eave: 0.75, jut: 0, lit: false, trade: 'jars', tile: 0.8, pent: false, upper: null, ...spec }; h.tone = TONE[h.tone] || h.tone; h.leaf = WOOD[h.leafs || h.wood] || h.leafs; h.wood = WOOD[h.wood] || h.wood;
+  if (h.depth <= 5.4 && h.upper && !h.inn) { h.upper = null; h.jut = 0; }
   const inn = !!h.inn; if (inn) h.ground = h.upper.map((_, i) => ['leaves', 'window', 'leaves'][i % 3]); h.ground = [...h.ground]; if (!h.ground.some(g => OPEN[g])) { const i = Math.max(0, h.ground.findIndex(g => g === 'blank')); h.ground[i] = 'door'; }
   const n = h.ground.length, side = h.gable !== 'timber', a = side ? 0.32 : 0, W = n * BAY, X = W + 2 * a, D = h.depth, H = h.upper ? G + UP : G, half = D / 2 + h.eave, rise = half * h.slope, t0 = h.eave / half, curve = t => rise * (0.76 * t + 0.24 * t * t), base = H + 0.16 - curve(t0), top = base + rise, lay = side ? 0 : 0.38, sag = (u, t) => -h.sag * Math.sin(Math.PI * t) - h.sag * 1.4 * t * Math.sin(Math.PI * clamp(u / X, 0, 1)), roofAt = y => base + curve(1 - Math.abs(y - D / 2) / half);
   // what holds back the light: walls now, not one block

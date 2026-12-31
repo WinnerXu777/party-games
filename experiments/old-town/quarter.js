@@ -1,150 +1,18 @@
-// Chunked dual-LOD scene assembler for Old Town Streets (城中街巷).
-// Builds compact ~20x20 m blocks in near + far LODs so the full 150x112 m multi-street town stays fast,
-// and supports live procedural regeneration of all ordinary streets via another(seed)!
-import * as THREE from 'three';
-import { collect, forget, tileShapes, openness } from '../canal-street/kit.js';
-import { buildTownParts, WATER } from './landmarks.js';
-import { M, shape, plan, shade, phone, rich } from './look.js';
+// Old Town Streets (100 x 82 m): what one can walk on. The houses are listed in landmarks.js, because "New street" rolls them again. The engine is ../town-1910/town.js.
+import * as look from './look.js';
+import { buildTownParts, oldTownGround } from './landmarks.js';
+import { toggleAudio, updateAudio } from './audio.js';
+import { run } from '../town-1910/town.js';
 
-const kinds = tileShapes();
-const FLAT = new Set(['mud', 'ao', 'dye']);
-export const parts = [];
-export const facts = { ms: 0, seed: 0 };
-
-function group(made) {
-  const g = new THREE.Group();
-  g.tri = 0;
-  for (const [k, m] of Object.entries(made.shapes)) {
-    if (!m.f.length || !M[k]) continue;
-    const o = new THREE.Mesh(shape(m), M[k]);
-    o.castShadow = !FLAT.has(k);
-    o.receiveShadow = k !== 'ao';
-    o.name = k;
-    g.add(o);
-    g.tri += m.f.length / 3;
-  }
-  for (const [k, list] of Object.entries(made.tiles)) {
-    if (!list.length) continue;
-    const s = shape(kinds[k]);
-    const o = new THREE.InstancedMesh(s, M.tile, list.length);
-    const own = new Uint8Array(list.length * 4);
-    const x = new THREE.Matrix4();
-    list.forEach(({ m, c, n }, i) => {
-      x.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
-      o.setMatrixAt(i, x);
-      own.set(
-        [c[0] * 160, c[1] * 160, c[2] * 160, openness([m[9], m[10], m[11] + 0.04], n) * 255].map(v => Math.min(255, v)),
-        i * 4
-      );
-    });
-    s.setAttribute('own', new THREE.InstancedBufferAttribute(own, 4, true));
-    o.castShadow = o.receiveShadow = true;
-    o.computeBoundingSphere();
-    g.add(o);
-    g.tri += (kinds[k].f.length / 3) * list.length;
-  }
-  return g;
-}
-
-const drop = g => {
-  if (!g) return;
-  plan.remove(g);
-  g.traverse(o => {
-    o.geometry?.dispose();
-    if (o.isInstancedMesh) o.dispose();
-  });
-};
-
-function build(p) {
-  drop(p.near);
-  drop(p.far);
-  p.far = group(collect(false, p.seed, p.make));
-  p.near = p.back ? null : group(collect(true, p.seed, p.make));
-  plan.add(p.far);
-  if (p.near) {
-    plan.add(p.near);
-    p.near.visible = false;
-  }
-  if (p.at) {
-    for (const g of [p.near, p.far]) g?.position.set(...p.at);
-  }
-}
-
-export async function make(tell, pause, townSeed = 0) {
-  const t0 = performance.now();
-  facts.seed = townSeed;
-  const all = buildTownParts(townSeed);
-  forget();
-  for (const p of all) collect(false, p.seed, p.make);
-  for (const [i, p] of all.entries()) {
-    const old = parts.find(q => q.name === p.name);
-    if (old) {
-      drop(old.near);
-      drop(old.far);
-      parts.splice(parts.indexOf(old), 1);
-    }
-    build(p);
-    parts.push(p);
-    tell?.(i + 1, all.length);
-    await pause?.();
-  }
-  facts.ms = performance.now() - t0;
-  shade();
-}
-
-/**
- * Live procedural street regenerator ("New street" button):
- * Re-rolls all ordinary street rows (Avenue, Canal Waterfront, Craftsman Row) for a brand-new city seed
- * while keeping the Stone Archway, Canal Bridges, Corner Shops, Gentry Gatehouses, and Bridge-Houses anchored!
- */
-export async function another(townSeed, pause) {
-  facts.seed = townSeed;
-  const all = buildTownParts(townSeed);
-  forget();
-  for (const p of all) if (!p.back) collect(false, p.seed, p.make);
-  for (const p of all) {
-    if (!p.street) continue;
-    const idx = parts.findIndex(q => q.name === p.name);
-    if (idx < 0) continue;
-    drop(parts[idx].near);
-    drop(parts[idx].far);
-    build(p);
-    parts[idx] = p;
-    await pause?.();
-  }
-  shade();
-}
-
-// Compact near-LOD radius keeps active triangles ~2.5-3.8M & smooth FPS across 55+ buildings!
-let reach = phone ? 12 : rich ? 21 : 16;
-export const setReach = r => { reach = r; };
-export const getReach = () => reach;
-
-export function choose(x, y, z, t) {
-  for (const p of parts) {
-    if (p.near) {
-      const [a, b, c, d] = p.box;
-      const e = Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d), Math.max(0, z - 10));
-      const was = p.close;
-      p.close = e < reach + (was ? 1.8 : 0);
-      p.near.visible = p.close;
-      p.far.visible = !p.close;
-    }
-    if (p.at) {
-      for (const g of [p.near, p.far]) {
-        if (!g) continue;
-        g.position.z = WATER + 0.018 * Math.sin(t * 0.9 + p.bob * 2.1);
-        g.rotation.x = 0.012 * Math.sin(t * 0.72 + p.bob * 1.4);
-      }
-    }
-  }
-}
-
-export const onlyFar = on => {
-  for (const p of parts) {
-    if (p.near) {
-      p.near.visible = !on && p.close;
-      p.far.visible = on || !p.close;
-    }
-  }
-};
+const stair = (x, y) => [x - 0.4, y + 0.4, x + 0.4, y + 3.3];
+const town = run({
+  look, title: 'Old Town Streets', audio: { toggle: toggleAudio, update: (x, y, z, mood, time) => updateAudio(x, y, mood, time) }, land: { inner: [-52, -35, 52, 53], seed: 8, canal: [-118, 27.4, 118, 34.6] }, hint: 'Every house is open. "New street" builds other houses.',
+  parts: seed => buildTownParts(seed).map(({ name, box, seed, make, ...more }) => [name, box, seed, make, more]),
+  ways: [[-48.6, -3.7, 48.6, 3.7], [-3.7, -31.2, 3.7, 27.6], [-1.4, 26.2, 1.4, 35.8], [24.3, 27.4, 25.7, 34.6], [-48.6, 24.7, 48.6, 27.6], [-48.6, 34.4, 48.6, 37.4], [-42.5, 12.2, -3.4, 15.8], [3.4, 12.4, 44, 15.6], [-26.2, -18, -23.8, 25], [23.8, -18, 26.2, 28], [-44, -17.7, 44, -12.8], [-48.6, -31.2, 48.6, -26], [-48.6, 45.6, 48.6, 49.6], [-48.6, -31.2, -44.4, 27.6], [44.4, -31.2, 48.6, 27.6], [-48.6, 34.4, -44.4, 49.6], [44.4, 34.4, 48.6, 49.6], [-17.85, 15.6, -16.2, 17.4], [-23.3, 16.95, -10.2, 19.6], [-34.75, 15.6, -33.1, 17.4], [-43.2, 16.95, -32.2, 19.6]],
+  things: [[-3.9, 5.7, -3.3, 6.7], [-1.95, 5.7, -1.35, 6.7], [1.35, 5.7, 1.95, 6.7], [3.3, 5.7, 3.9, 6.7], [-3.9, -6.3, -2.5, -4.9], stair(23.96, 2.35), stair(23.96, 14.65), stair(-26.04, 2.35), [16.9, 12.56, 19.6, 13.36], [-21.6, 16.95, -20.2, 18.1], [-39.6, 16.95, -38.2, 18.1]],
+  ground: oldTownGround, reach: 21,
+  places: [['Crossroad & Archway', 0, -8.5, 0, 0.1], ['West High Street', -31.5, -0.6, 1.54, 0.05], ['North Canal Bridge', -12.6, 26.5, 1.34, 0.04], ['Gentry Courtyard Lane', -9.4, 13.8, -1.52, 0.06], ['Court behind the wall', -21.6, 18.9, 1.7, 0.02], ['Bridge-House Alley', 25.2, 0.6, 0, 0.1], ['Craftsman Row', -20, -15.2, 1.52, 0.04], ['East Canal Footbridge', 25, 25.8, -0.25, 0.02], ['From above']], over: { a: 0.42, r: 84, h: 0.62, at: [0, 8, 2] },
+  lamps: [[0, 4.8, 3, 16, 1.35], [-3.6, 3.2, 2.7, 13, 0.9], [3.6, -3.2, 2.7, 13, 0.9], [-18, 2.6, 2.8, 15, 1.05], [-33, 0, 3, 15, 0.95], [18, 2.6, 2.8, 15, 1.05], [33, 0, 3, 15, 0.95], [0, 31, 3.4, 17, 1.25], [-17, 27, 2.8, 15, 1.05], [14, 34.8, 2.8, 15, 1.05], [25, 28.5, 2.8, 14, 0.95], [-16.8, 15.6, 3.1, 14, 1], [-33.5, 15.6, 3.1, 14, 0.95], [25, 7.6, 2.7, 13, 1.05], [23.5, 15.6, 2.2, 12, 0.95], [-15, -13, 2.8, 14, 0.95], [13, -13, 2.8, 14, 0.95]],
+  cast: { crowd: 34 }
+});
+const again = document.getElementById('regen'); let n = 0; if (again) again.onclick = async () => { if (again.disabled || !window.trial?.ready) return; again.disabled = true; again.textContent = 'Building…'; await town.another(++n); again.disabled = false; again.textContent = `New street #${n + 1}`; };
