@@ -26,7 +26,7 @@ def cloth_wrap(b): return hood(b, C, .009, .010, (.38, .30, .30), .002) + [coil(
 def rain_hat(b): return cone_hat(b, .22, .13, .058, STRAW, .75)
 
 
-def round_robe(b, long=-.86, wide=.30, cuff=.16, waist=.06, tight=.05, legs=.10, slit=.05, hem=.43): return suit(b, long, "round", legs=legs, waist=waist, tight=tight, cuff=cuff, wide=wide, slit=slit, hem=hem, high=.022, sleeve=.13, collar_what=A, chest=.30)
+def round_robe(b, long=-.86, wide=.24, cuff=.16, waist=.06, tight=.05, legs=.10, slit=.05, hem=.43): return suit(b, long, "round", legs=legs, waist=waist, tight=tight, cuff=cuff, wide=wide, slit=slit, hem=hem, high=.022, sleeve=.13, collar_what=A, chest=.30)
 
 
 def hoop(b, z, out=.028):
@@ -40,7 +40,7 @@ def hoop(b, z, out=.028):
 def official(b): ps = round_robe(b); return ps + [badge(b, .135, .22), badge(b, .135, .20, True)] + hoop(b, b.J["L Thigh"][2] + .13) + boots(b, sole=WHITE) + skin(b, .05, .10) + [cap_of_hair(b, .002), beard(b, .12, .9)] + gauze_hat(b)
 
 
-def scholar(b, hat=square_cap, long=-.84, wide=.30, collar=.050):
+def scholar(b, hat=square_cap, long=-.84, wide=.24, collar=.050):
     ps = suit(b, long, "vee", vee=.13, collar=collar, legs=.10, waist=.12, tight=.10, cuff=.17, wide=wide, slit=.05, hem=.42, sleeve=.13, chest=.295); ps += sash(b, .125, .014, .62, .0, C, .010, .006); return ps + shoes(b, C if hat is flowing_cap else BLACK, lip=.03) + skin(b, .05, .18) + [cap_of_hair(b, .002)] + hat(b)
 
 
@@ -66,7 +66,7 @@ def craftsman(b): return worker_m(b, netted, -.30, .66, .12, B)
 
 
 def monk(b):
-    ps = suit(b, -.82, "vee", vee=.13, collar=.060, legs=.10, waist=None, cuff=.17, wide=.30, slit=.04, hem=.40); N = b.J["Neck"][2]; t = b.worn; x, y, z = t.x.T
+    ps = suit(b, -.82, "vee", vee=.13, collar=.060, legs=.10, waist=None, cuff=.17, wide=.24, slit=.04, hem=.40); N = b.J["Neck"][2]; t = b.worn; x, y, z = t.x.T
     top_ = np.where(y < b.J["Spine2"][1], N - .08 + .88 * (x - .055), N - .02 + .75 * (x - .08)); f = np.minimum.reduce([top_ - z, z - (b.J["L Thigh"][2] - .58), np.where(t.isarm & (x < 0), -1., .3), np.where(t.isarm & (x > 0), .24 - t.al, .3)]); q = ball([.085, b.front(.085, N - .16) - .022, N - .16], (.024, .006, .024), JADE, 6, 12); q.w = b.cling(q.x); q.level[:] = 4; return ps + [carve(t, f, .010, C, .012, 2), q] + shoes(b, BLACK, lip=.02) + skin(b, .05, .18)
 
 
@@ -93,7 +93,7 @@ def jacket(b, hair=gauze_crown, long=-.30, wide=.22, cuff=.13, hem=.02, vest=Non
     return ps + shoes(b, C) + skin(b, .05, .10 if stand else .18) + [cap_of_hair(b, .008, .008)] + hair(b)
 
 
-def lady(b): return jacket(b, lambda b: gauze_crown(b) + brow_band(b), -.36, .32, .15, -.01)
+def lady(b): return jacket(b, lambda b: gauze_crown(b) + brow_band(b), -.36, .23, .14, -.01)
 def woman(b): return jacket(b, lambda b: gauze_crown(b, False) + brow_band(b, C), -.26, .08, .11, .03, -.62, True, False)
 def workwoman(b):
     ps = suit(b, -.24, "vee", vee=.15, collar=.028, skirt=(.12, .44, .17), over=True, waist=.09, arm=.68, cuff=.11, slit=.14); ps = with_apron(b, ps, b.J["L Thigh"][2] + .10, .54, C, (.15, .20)); return ps + shoes(b, BLACK) + skin(b, .22, .20) + [cap_of_hair(b, .003)] + hood(b, WHITE, .008, .004, (.34, .24, .26), .002) + [lump(b, (0, .040, .104), (.034, .034, .030), WHITE)]

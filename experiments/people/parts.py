@@ -216,7 +216,10 @@ def plait(b, long=.55, r=.013, what=HAIR, end=C, start=-.02, side=0):
 
 
 def pins(b, pts, r=.0026, what=GOLD): return [tube([b.crown + np.array(p), b.crown + np.array(q)], r, 6, what).on(Head=1) for p, q in pts]
-def coil(b, way, r, what=HAIR, k=12, flat=1.): return tube(b.crown + np.asarray(way, float), r, k, what, flat).on(Head=1)
+def coil(b, way, r, what=HAIR, k=12, flat=1.):
+    way = np.asarray(way, float); r = np.broadcast_to(r, len(way)).astype(float)
+    if 3 < len(way) < 9: from scipy.interpolate import CubicSpline; t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))]; T = np.linspace(0, t[-1], 26); way, r = CubicSpline(t, way)(T), np.interp(T, t, r)
+    return tube(b.crown + np.asarray(way, float), r, k, what, flat).on(Head=1)
 def lump(b, at, r, what=HAIR, n=9, m=14): return ball(b.crown + np.array(at), r, what, n, m).on(Head=1)
 def ring_way(r, n=18, at=(0, 0, 0), axis="x"): t = np.linspace(0, 2 * np.pi, n); z = np.zeros(n); q = {"x": np.c_[z, r * np.sin(t), r * np.cos(t)], "y": np.c_[r * np.sin(t), z, r * np.cos(t)], "z": np.c_[r * np.sin(t), r * np.cos(t), z]}[axis]; return q + np.array(at)
 def buttons(b, pts, what=GOLD, r=.006): out = [ball([x, b.front(x, z) - .008, z], (r, r * .8, r), what, 5, 8) for x, z in pts]; [(q.w.__setitem__(slice(None), b.cling(q.x)), q.soft.__setitem__(slice(None), 1)) for q in out]; return out

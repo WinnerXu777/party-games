@@ -17,8 +17,8 @@ def soft_wrap(b, long=.10):
 
 def dongpo(b):
     """a tall straight-sided hat with a lower second wall, open at the corner in front"""
-    c = b.crown; p = [stack(b, [(.012, .098, .111, -.010), (.090, .098, .110, -.010), (.170, .094, .104, -.010), (.172, .088, .098, -.010)], C, 5)]; out = []
-    for s in (-1, 1): e = lambda t: c + np.array([s * .108 * min(1., t * 2.2), .010 - .124 * (1 if t < .4545 else 1 - 2 * (t - .4545) / .5455), 0]); out.append(sheet(np.array([[e(t) + [0, 0, z] for t in np.linspace(.03, 1, 12)] for z in (.012, .060, .118)]), False, C).on(Head=1))
+    c = b.crown; p = [stack(b, [(.012, .098, .111, -.010), (.090, .098, .110, -.010), (.170, .094, .104, -.010), (.172, .088, .098, -.010)], BLACK, 5)]; out = []
+    for s in (-1, 1): e = lambda t: c + np.array([s * .108 * min(1., t * 2.2), .010 - .124 * (1 if t < .4545 else 1 - 2 * (t - .4545) / .5455), 0]); out.append(sheet(np.array([[e(t) + [0, 0, z] for t in np.linspace(.03, 1, 12)] for z in (.012, .060, .118)]), False, BLACK).on(Head=1))
     return p + out
 
 

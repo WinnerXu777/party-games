@@ -161,7 +161,7 @@ class Body:
         w[np.ix_(body & (fz < pit[1] + .02), [IX['L UpperArm'], IX['R UpperArm']])] = 0; empty = w.sum(1) < 1e-6; w[empty, IX['Spine2']] = 1; w /= w.sum(1, keepdims=True); w = s.even(w, d['all'][d['tris']], 14)
         w[body] = s.skirt(x[body], w[body]); w = s.even(w, d['all'][d['tris']], 2)
         if wide:
-            hangs = smooth((across - .06) / .17) * smooth((al - el + .06) / .1) * isarm
+            hangs = (wide > .15) * smooth((across - .06) / .17) * smooth((al - el + .06) / .1) * isarm
             for sd, on in (("L", lf), ("R", ~lf)): h = hangs * on; w *= (1 - h)[:, None]; w[:, IX[sd + " Sleeve"]] += h
         trim = np.minimum(np.where(body, fz - hemz, 9), np.where(isarm, far - al, 9)); s.put_on(x, d["all"][d["tris"]], .004, "top"); a = d["all"]; pc = Piece(x[a], d["tris"], d["uv"], what, w[a], trim[a].clip(0), soft=1.0); pc.flat = d["flat"][:, [0, 2]]; pc.isarm = isarm[a]; pc.same = a; pc.hem = hemz; pc.al = al[a]; pc.fx = fx[a]; pc.fz = fz[a]; s.dressed.append(pc)
         if neck == 'vee': pc.tri = pc.tri[~(d['uv'][pc.tri][:, :, 0] > 3.2).all(1)]          # the crossed collar is a strip of its own
