@@ -110,3 +110,4 @@ import work; JOBS |= {k: (lambda f: lambda sk: work.stretch(f(sk)))(f) if k in w
 TOOLS |= {k: [(t, "") for t in v] for k, v in work.TOOLS.items()}; STAGE |= work.STAGE; SEAT = daily.SEAT | work.SEAT
 import times; JOBS |= {k: times.held_by(f, (lambda c: c.reach()) if k in times.REACH else work.stretch if k in times.SITS else lambda c: c) for k, f in times.TIMES.items()}; SEAT |= times.SEAT
 TOOLS |= {k: [(t, "") for t in v] for k, v in times.TOOLS.items()}; STAGE |= times.STAGE; SHOWN = work.SHOWN | times.SHOWN
+import ride; JOBS |= ride.RIDE; TOOLS |= {k: [(t, "") for t in v] for k, v in ride.TOOLS.items()}

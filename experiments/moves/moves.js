@@ -25,6 +25,8 @@ export class Moves {
   at(id, u, sex = 'M') {
     const c = this.clips[id]; u = c.loop ? u - Math.floor(u) : Math.min(1, Math.max(0, u)); const last = c.loop ? c.count : c.count - 1, f = Math.min(u * last, last - 1e-4), i = Math.floor(f), k = f - i; let way = [0, 0, 0]; if (c.way) { const w = c.way[sex], p = w[i], q = w[Math.min(i + 1, w.length - 1)]; way = p.map((v, j) => v + (q[j] - v) * k); } return { a: c.first + i, b: c.first + (i + 1) % c.count, k, way };
   }
+  // where a socket is now, in the town: w as from at(), with x, y, z, turn
+  socket(w, sock, sex = 'M', size = 1, out = new THREE.Vector3()) { const b = this.ix[sock], e = this.tex[sex].image.data, p = this.sk[sex].at[b], q = [0, 1, 2].map(k => { const f = row => { const o = (row * 58 + b) * 12 + k * 4; return e[o] * p[0] + e[o + 1] * p[1] + e[o + 2] * p[2] + e[o + 3]; }; return (f(w.a) * (1 - w.k) + f(w.b) * w.k) * size; }), c = Math.cos(w.turn), s = Math.sin(w.turn); return out.set(w.x + c * q[0] - s * q[1], w.y + s * q[0] + c * q[1], (w.z || 0) + q[2]); }
   // is the thing in the hand there at this moment (a sack that has been put down, a net that has been thrown)? w: what at() or day() gave, with its id
   shown(w, tool) { const c = this.clips[w.id], s = c.shown && (Array.isArray(c.shown) ? c.shown : c.shown[tool]); if (!s) return true; const u = (w.a - c.first + w.k) / c.count; return s.some(([p, q]) => u >= p && u <= q); }
   // a day in a few lines, from the place [x, y, direction]: [['stand', seconds], ['start'], ['walk', rounds], ['stop'], ['left'], ['back'], ['do', id, seconds]]. gait: a line of GAITS
