@@ -1,0 +1,4 @@
+// Soldiers who walk to and fro on a way that a city laid down. For post() of ../dressed.js.
+/** way: [[x, y], ...]; v: metres a second; go: how far along the first moment is */
+export function lap(way, v = 1.2, go = 0) { const l = [0]; for (let i = 1; i < way.length; i++) l.push(l[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1])); return { way, l, v, go, dir: 1, wait: 0 }; }
+export function onward(p, dt) { const o = p.round, was = o.go, L = o.l.at(-1); if (o.wait > 0) o.wait -= dt; else o.go += o.dir * o.v * dt; if (o.go > L || o.go < 0) { o.go = o.go < 0 ? 0 : L; o.dir *= -1; o.wait = 3; } let i = 1; while (i < o.l.length - 1 && o.go > o.l[i]) i++; const [a, b] = [o.way[i - 1], o.way[i]], u = (o.go - o.l[i - 1]) / (o.l[i] - o.l[i - 1]); p.x = a[0] + (b[0] - a[0]) * u; p.y = a[1] + (b[1] - a[1]) * u; if (o.go !== was) p.turn = Math.atan2((b[0] - a[0]) * o.dir, -(b[1] - a[1]) * o.dir); p.go = o.go === was ? 0 : 1; p.pace = p.go * o.v; }

@@ -14,6 +14,8 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `cities/han/` | the Han city, in its own renderer: `light.js` puts the people in the city's own baked light, shadow and haze; `crowd.js` keeps court, guards, boats and carts at their posts |
 | `cities/qin/` | the Qin city: `city.mjs` lets the houses note their things; `crowd.js` keeps the clay-army guards, the court, the prisoners and the rounds of the soldiers at their posts |
 | `cities/floorlight.js` | the light of the Han and Qin cities on living people, for every city drawn the same way |
+| `cities/chunqiu/` | the Chunqiu river town: boardwalks, rice fields, sword works, the bells on the terrace; doors open for whoever walks through |
+| `cities/rounds.js` | soldiers who march to and fro |
 | `cities/shang/` | the Shang city: homes and workshops from what the houses note, the bronze casters, the shrine of the oracle bones, and the court as posts |
 | `cities/ming/` | the Ming city: `city.mjs` lets the houses note their chairs, beds, desks and looms; the people sit on chairs, take the lantern light and haze of the city, and throw shadows |
 | `kit-pack.mjs` | what the builds share: reading a city's folder with small changes, and packing the clothes of one dynasty |
@@ -35,10 +37,11 @@ node cities/song/build.mjs ../song-dynasty NODE_MODULES SITE MOVES ../people KIT
 node cities/tang/build.mjs ../tang-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN CANAL   # see the head of the file
 node cities/han/build.mjs ../han-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
 node cities/qin/build.mjs ../qin-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
+node cities/chunqiu/build.mjs ../chunqiu NODE_MODULES SITE MOVES ../people KIT LINEN
 node cities/shang/build.mjs ../shang-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
 node cities/ming/build.mjs ../ming-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
 node check.mjs                                                 # an ordinary day and a feast in all nine dynasties; or: node check.mjs tang song
 node check.mjs memory                                          # does memory change what people do?
 ```
 
-**Not there yet.** Chunqiu, 450 and 1910 have no living city yet. During the draw of a bow its string stays straight. In the Ming city nobody of the town climbs the pagoda. In the Song city two upstairs rooms cannot be reached on foot. A town minute takes three seconds, but people walk at their real pace, so ways take longer than in life. Sources: `SOURCES.md`.
+**Not there yet.** 450 and 1910 have no living city yet. In the Chunqiu town no way on foot leads to the two stalls east of the canal, so their sellers only stand there. During the draw of a bow its string stays straight. In the Ming city nobody of the town climbs the pagoda. In the Song city two upstairs rooms cannot be reached on foot. A town minute takes three seconds, but people walk at their real pace, so ways take longer than in life. Sources: `SOURCES.md`.

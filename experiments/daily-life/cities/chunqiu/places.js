@@ -1,0 +1,48 @@
+// The Chunqiu city as a town sees it. Beds and hearths come from what the houses noted while they were made (city.mjs adds `note`), the work from where the city
+// had put its own people and what they did there (notes.folk). The open places are written down by hand from the plan in city.js.
+const PI = Math.PI, { sin, cos, hypot, abs } = Math, r2 = v => Math.round(v * 100) / 100, by = (q, a, b) => [q.p[0] + a * cos(q.a) - b * sin(q.a), q.p[1] + a * sin(q.a) + b * cos(q.a), q.p[2]], slot = ([x, y, z], turn, act, more = {}) => ({ x: r2(x), y: r2(y), z: r2(z), turn: r2(turn), act, ...more });
+// what a room is: [kind of place, more kinds]
+const ROOM = { home: ['home'], sleep: ['home'], fisher: ['home', ['workshop']], weave: ['loom', ['home', 'cloth']], dye: ['dye'], pottery: ['kiln', ['pots']], wine: ['wine', ['food']], healer: ['herbs'], grain: ['grain', ['store']], kitchen: ['food'], smith: ['smith'], polish: ['smith'], ore: ['store'], barracks: ['camp', ['home']], arms: ['camp'], hall: ['hall'], chamber: ['home', ['garden']], music: ['hall'], instruments: ['workshop'], treasury: ['store'], boat: ['shipyard', ['workshop']], jade: ['workshop'], lacquer: ['workshop'], basketry: ['home', ['workshop']], silk: ['loom', ['workshop']], reel: ['loom', ['home']], shrine: ['altar', ['temple', 'oracle']], scribe: ['office'], guard: ['camp'], salt: ['store', ['stall']] };
+// rooms that city.js fills by hand
+const BY = { 'The weaver’s house': 'weave', 'The house of rice wine': 'wine', 'The house of herbs and signs': 'healer', 'The master’s casting house': 'smith', 'The watch house over the gate': 'guard', 'The winch room over the water gate': 'guard', 'The hall on the terrace': 'treasury' };
+const DOES = { sit: 'sit', mend: 'sit', weave: 'weave', stir: 'cook', pot: 'mould_clay', pound: 'sell', chop: 'sell', grind: 'carve', plait: 'carve', paint: 'carve', reel: 'sit', bow: 'pray', write: 'write', hammer: 'hammer_forge', zither: 'music' }, SHOP = new Set(['wine', 'food', 'cloth', 'herbs', 'smith', 'grain', 'kiln', 'store', 'loom']), HOSTS = new Set(['sell', 'hammer_forge', 'mould_clay', 'carve', 'dye_stir']);
+const lower = s => s.replace(/^The /, 'the ').replace(/^A /, 'a ');
+export function places(notes) {
+  const out = [], add = (kind, name, x, y, z = 0, o = {}) => { const p = { kind, name, x: r2(x), y: r2(y), z: r2(z), slots: [], ...o }; out.push(p); return p; }, near = (l, p, d) => l.find(q => hypot(q.x - p[0], q.y - p[1]) < d);
+  for (const r of notes.rooms) {
+    const of = r.of || BY[r.house], known = ROOM[of]; if (!known) continue; const [kind, also = []] = known, z = r.z0, L = [], mid = { p: [r.x, r.y, z], a: Math.atan2(r.s, r.c) }, within = p => { const dx = p[0] - r.x, dy = p[1] - r.y; return abs(dx * r.c + dy * r.s) < r.w && abs(dy * r.c - dx * r.s) < r.d && p[2] > z - .3 && p[2] < r.z1 - .5; }, put = (p, turn, act, more) => L.push(slot([p[0], p[1], more?.z ?? z], turn, act, more));
+    for (const n of notes.town) { if (!within(n.p)) continue;
+      if (n.kind === 'bed') for (const b of [-.25, .25]) put(by(n, -.62, b), n.a + PI, 'sleep', { top: .31 });
+      if (n.kind === 'hearth') { put(by(n, .1, -.95), n.a + PI, 'cook', { bare: true, ...(kind === 'food' ? { host: true } : {}) }); for (const s of [-1, 1]) put(by(n, s * 1.32, .1), n.a - s * PI / 2, 'sit'); }
+    }
+    for (const w of notes.folk) { const p = [w.x, w.y, w.z]; if (!within(p) || near(L, p, .7)) continue; const act = w.does === 'stir' && kind === 'dye' ? 'dye_stir' : w.does === 'stand' && SHOP.has(kind) ? 'sell' : DOES[w.does]; if (act) put(p, w.a, act, { bare: true, z: Math.max(z, w.z - .03), ...(HOSTS.has(act) || act === 'cook' && kind === 'food' ? { host: true } : {}) }); }
+    // whoever has no bed sleeps on mats by the hearth
+    if (of === 'home') { const n = notes.town.find(q => q.kind === 'hearth' && within(q.p)); if (n) for (const s of [-1, 1]) put(by(n, s * 1.38, -.1), n.a + PI / 2, 'sleep', { top: .03 }); }
+    // soldiers sleep side by side on the long boards
+    if (of === 'barracks') { const n = Math.max(2, Math.floor((r.w * 2 - .4) / 1.15)); for (let i = 0; i < n; i++) put(by(mid, (i / (n - 1) - .5) * (r.w * 2 - 1.4), r.d - .32 - .3), mid.a - PI / 2, 'sleep', { top: .4 }); }
+    if (of === 'shrine') for (const x of [-1.6, 1.6]) put(by(mid, x, -.6), mid.a + PI, 'pray'); if (of === 'hall') for (const x of [-1.1, 0, 1.1]) put(by(mid, x, -r.d + 1), mid.a + PI, 'sit');
+    if (SHOP.has(kind) && !L.some(s => s.host)) L.push(slot(by(mid, 0, -.2), mid.a, 'sell', { host: true, free: false }));
+    const [x, y] = by(mid, 0, -r.d * .35); add(kind, lower(r.house), x, y, z, { also, slots: L, rooms: true, wide: Math.min(3, r.w) });
+  }
+  // ---- stalls stand where the city had its sellers
+  const WARES = [['a stall with fish', -13], ['a stall with pots', -19], ['a stall with cloth', 29.4], ['a stall with greens', 22]];
+  for (const w of notes.folk) if (w.does === 'sell') { const s = WARES.reduce((a, b) => abs(b[1] - w.x) < abs(a[1] - w.x) ? b : a); add('stall', s[0], w.x + 2.7 * sin(w.a), w.y - 2.7 * cos(w.a), 0, { wide: 2.4, also: ['market', ...(s[0].includes('cloth') ? ['cloth'] : s[0].includes('pots') ? ['pots'] : [])], slots: [slot([w.x, w.y, w.z], w.a, 'sell', { host: true })] }); }
+  for (const n of notes.town) if (n.kind === 'well') for (const s of [-1, 1]) add('well', 'the well', n.p[0] + s * 1.5, n.p[1] + .3, 0, { wide: 2.6 });
+  // ---- open places
+  for (const [n, x, y, w] of [['the court', -2, -6, 6], ['the foot of the high terrace', -2, .4, 4], ['the lane of the workshops', 40, 5, 3], ['the lane of the soldiers', 40, 20, 3], ['the lane of the jade cutter', 40, 33, 3], ['the back lane by the shrine', -38, 31.8, 4], ['the back lane by the kitchen', -8, 31.8, 4], ['the back lane by the rice store', 8, 31.8, 4], ['the lane by the lady’s gate', 27, 20.6, 3], ['the village road on the south bank', -20, -45, 4], ['the village road by the bridge', -2, -46, 4], ['the village road in the east', 20, -45, 4], ['the road under the wall', -8, -20.6, 4]]) add('square', n, x, y, 0, { wide: w });
+  for (const [n, x, y] of [['the boardwalk of the village', -30, 3], ['the boardwalk in the north', -28, 19.5], ['the boardwalk between the houses', -26, 11]]) add('square', n, x, y, .92, { wide: 3, also: ['yard'] });
+  for (const [n, x, y] of [['the market under the wall', -16, -20.2], ['the market by the water gate', 24.6, -20.2], ['the market in the court', 3, -8]]) add('market', n, x, y, 0, { wide: 5 });
+  add('gate', 'the land gate', -2, -20.8, 0, { wide: 4 }); add('gate', 'inside the land gate', -2, -11.6, 0, { wide: 4 }); add('bridge', 'the bridge of logs', -2, -33, .95, { wide: 5 }); for (const y of [-4.2, 2.6]) add('bridge', 'the bridge over the canal', 12, y, 1.1, { wide: 2 });
+  add('quay', 'the landing of the war ship', -14, -22.4, 0, { wide: 4, also: ['water'] }); add('quay', 'the canal bank', 18, -2.6, 0, { wide: 3 }); add('quay', 'the landing of the village', 10, -44, 0, { wide: 4 }); add('quay', 'the fishers’ landing', -16, -44, 0, { wide: 4, also: ['water'] });
+  for (const [x, y, f] of [[-25, -23.2, 0], [19, -23.2, 0], [35, -23.2, 0], [-9, -23.2, 0], [-22, -43.2, PI], [18, -43.2, PI], [30, -43.2, PI]]) add('water', 'the bank of the river', x, y, 0, { wide: 4, face: f, also: ['well'] });
+  add('altar', 'the great cauldrons', -2, 1.4, 0, { wide: 4 }); add('hall', 'the crown of the high terrace', -2, 17, 5.6, { wide: 5, also: ['altar', 'garden'] });
+  for (const [n, x, y, w] of [['the yard by the wood pile', -4, 32.8, 3], ['the yard by the pig pens', -46.4, 33, 3], ['the yard with the mortar', -25, 32.9, 3], ['a yard on the south bank', -25, -46, 4], ['the yard with the hens', 24, -46, 4], ['the yard by the kiln', 23, 12, 3], ['the lane with the hens', 42.4, -3.5, 3], ['the yard behind the store of arms', -9, 3.2, 3]]) add('yard', n, x, y, 0, { wide: w });
+  add('camp', 'the war chariot', -7.4, -4.4, 0, { wide: 3 }); add('camp', 'the drill ground', 39.8, 14, 0, { wide: 3 }); add('garden', 'the lady’s garden', 27, 23.6, 0, { wide: 4 }); add('garden', 'the willows by the river', -29, -21.4, 0, { wide: 4 }); add('site', 'where the wall is being mended', -36, -12, 0, { wide: 4 }); add('site', 'where the east wall is being mended', 50, -12.6, 0, { wide: 3 });
+  // ---- bronze, boats, clay under open roofs
+  const at = (x, y, r) => notes.folk.filter(w => hypot(w.x - x, w.y - y) < r);
+  add('foundry', 'the sword works', 27, 2.4, 0, { wide: 4, also: ['smith'], slots: [...at(30, 4.6, 5).map(w => slot([w.x, w.y, w.z], w.a, { bellows: 'bellows', hammer: 'hammer_forge', grind: 'carve' }[w.does] || 'sell', { host: true, bare: w.does !== 'hammer' })), slot([29.6, 3.7, .08], PI, 'pour_bronze', { host: true, bare: true })] });
+  add('shipyard', 'the yard of the boat builders', 28.6, -6.6, 0, { wide: 3, also: ['workshop'] }); add('shipyard', 'the new boat', 22.6, -7.2, 0, { wide: 3, also: ['workshop'], slots: at(24, -7.7, 2.4).map(w => slot([w.x, w.y, w.z], w.a, 'carve', { bare: true })) }); add('kiln', 'the long kiln', 21.6, 11.4, 0, { wide: 3 });
+  for (const [n, x, y] of [['the rice fields in the west', -20.5, -58.6], ['the rice fields by the road', -9, -58.6], ['the rice fields in the east', 18, -58.6], ['the far rice fields', -9, -67], ['the far fields in the east', 18, -67], ['the rice fields by the wood', 31, -58.6]]) add('field', n, x, y, -.56, { wide: 4 });
+  for (const [n, x, y, z] of [['the road to the south', -2, -70.6, 0], ['the road to the west', -44, -45.4, 0], ['the road to the east', 42, -45, 0]]) add('edge', n, x, y, z);
+  return { name: 'A river town of Wu and Yue', box: [-53, -72, 53, 42.4], start: [-2, -8, 0], places: out };
+}
