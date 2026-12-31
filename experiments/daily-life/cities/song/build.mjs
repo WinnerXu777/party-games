@@ -20,13 +20,13 @@ export function moved(s, count, sex, glsl, tMoves, bind) { const o = mesh(s, fal
   'people.js': [['export const TALL', 'export { cloth, robe, strip, crossed, round, belt, legs, feet, arm, arms, head, lady, seated, HANG, WORK, FOLD, POLE };\nexport const TALL']]
 };
 const living = { name: 'living', setup(b) {
-  b.onResolve({ filter: /^things(_work)?\.js$/ }, a => ({ path: path.join(code, a.path) }));
+  b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) }));
   b.onResolve({ filter: /^\.\/[\w-]+\.js$/ }, a => { const n = a.path.slice(2); if (n === 'crowd.js' && a.importer.endsWith('panel.js')) return { path: path.join(here, n) }; if (a.resolveDir !== here && a.resolveDir !== song || n === 'try.js') return null; return { path: ['crowd.js', 'figures.js', 'main.js', 'cast.js'].includes(n) ? path.join(here, n) : path.join(song, n) }; });
   b.onLoad({ filter: /\.js$/ }, a => { const n = path.basename(a.path); return path.dirname(a.path) === song && EDIT[n] ? { contents: change(fs.readFileSync(a.path, 'utf8'), EDIT[n], n), loader: 'js' } : null; });
   b.onLoad({ filter: /places\.json$/ }, a => { const { walls, floors, ...c } = JSON.parse(fs.readFileSync(a.path, 'utf8')); return { contents: JSON.stringify(c), loader: 'json' }; });
 } };
 fs.mkdirSync(site, { recursive: true }); fs.cpSync(song + '/art', site + '/art', { recursive: true });
-if (moves) pack(moves, site + '/moves');
+if (moves) pack(moves, site + '/moves', 'song');
 await esbuild.build({ entryPoints: [path.join(here, entry)], bundle: true, minify: true, format: 'iife', logLevel: 'warning', outfile: site + '/page.bundle.js', nodePaths: [nm], plugins: [living] });
 const v = crypto.createHash('sha256').update(fs.readFileSync(site + '/page.bundle.js')).digest('hex').slice(0, 8);
 fs.writeFileSync(site + '/index.html', change(fs.readFileSync(song + '/index.html', 'utf8'), [['page.bundle.js', 'page.bundle.js?v=' + v], ['<title>Song city: Bianjing, about 1100</title>', '<title>A living Song city: Bianjing, about 1100</title>']], 'index.html'));

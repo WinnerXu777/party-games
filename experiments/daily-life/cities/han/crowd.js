@@ -22,7 +22,7 @@ function keep(notes, rooms, walkers) {
   for (const n of notes) { if (n.kind !== 'who') continue; const w = n.who, r = room(n); n.kept = true;
     if (w.hat === 'helmet') at(n, { group: 'guard', act: 'guard_stand' });
     else if (/Deyang/.test(r)) w.act === 'sit' ? at(n, { group: 'rank', clip: ['sit_floor', []], low: true, hours: HOURS.court }) : w.act === 'bow' ? at(n, { group: 'rank', act: 'bow_deep', hours: HOURS.court }) : at(n, { group: 'rank', woman: true, clip: ['carry_arms', ['dishes']], still: true, hours: HOURS.court });
-    else if (/music bureau/.test(r)) at(n, { group: w.woman ? 'rank' : 'craft', hours: HOURS.music, ...(w.act === 'zither' ? { clip: ['sit_floor', []], low: true } : w.act === 'drum' ? { clip: ['beat_drum', ['drumstick', 'drumstick_l'], null] } : { clip: ['strike_gong', ['gongstick'], null] }) });
+    else if (/music bureau/.test(r)) at(n, { group: w.woman ? 'rank' : 'craft', hours: HOURS.music, ...(w.act === 'zither' ? { clip: ['play_qin', []], low: true } : w.act === 'drum' ? { clip: ['beat_drum', ['drumstick', 'drumstick_l'], null] } : { clip: ['play_bells', ['mallet', 'mallet_l']] }) });
     else if (w.act === 'punt') at(n, { group: 'worker', act: 'pole_boat', hours: HOURS.work }); else n.kept = false; }
   for (const [i, f] of walkers.entries()) for (const n of f.notes) { const w = n.who, o = { follow: f, off: n.p, x: 0, y: 0, z: 0 };
     if (w.act === 'sit') post({ ...o, group: 'worker', clip: ['sit_stool', []] }); else if (w.hat === 'helmet') post({ ...o, group: 'guard', act: 'patrol', load: 'spear' }); else if (walkers.some(q => q.lead === i)) post({ ...o, group: 'home', act: 'lead_animal' }); }

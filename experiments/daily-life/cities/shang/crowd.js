@@ -13,9 +13,9 @@ const { abs } = Math, HOURS = { court: [7, 12], hall: [7, 14], ride: [6, 18.5] }
 /** those who stay what the city made them: guards, the nobles in the court, the king and his guests, the two in the chariot */
 function keep(list) {
   for (const n of list) { if (n.kind !== 'who' || !n.kept) continue; const [x, y, z] = n.p, at = o => post({ x, y, z, turn: n.a, group: n.rank ? 'rank' : 'craft', ...o });
-    if (n.pose === 'guard') at({ group: 'guard', act: 'guard_stand' }); else if (y < 20) at({ clip: ['stand', []], hours: HOURS.ride });
+    if (n.pose === 'guard') at({ group: 'guard', act: 'guard_stand' }); else if (y < 20) at({ clip: x < 2.65 ? ['drive_chariot', ['reins']] : ['stand', []], hours: HOURS.ride });
     else if (y > 90) n.pose === 'kneel' ? at({ y: abs(x) < 1 ? y - .45 : y, clip: ['sit_floor', []], low: true, hours: HOURS.hall }) : at({ group: 'craft', clip: ['beat_drum', ['drumstick', 'drumstick_l'], null], hours: HOURS.hall });
-    else if (n.pose === 'bow') at({ act: 'bow_deep', hours: HOURS.court }); else if (n.pose === 'carry') at({ clip: ['carry_arms', ['dishes']], hours: HOURS.court }); else if (n.pose === 'work') at({ group: 'craft', clip: x < -21 ? ['beat_drum', ['drumstick', 'drumstick_l'], null] : ['strike_gong', ['gongstick'], null], hours: HOURS.court }); else at({ act: 'stand', hours: HOURS.court }); }
+    else if (n.pose === 'bow') at({ act: 'bow_deep', hours: HOURS.court }); else if (n.pose === 'carry') at({ clip: ['hold_offering_vessel', ['ding']], hours: HOURS.court }); else if (n.pose === 'work') at({ group: 'craft', clip: x < -21 ? ['beat_drum', ['drumstick', 'drumstick_l'], null] : ['strike_gong', ['gongstick'], null], hours: HOURS.court }); else at({ act: 'stand', hours: HOURS.court }); }
 }
 export async function settle(notes, { ground, free }) {
   keep(notes.town);

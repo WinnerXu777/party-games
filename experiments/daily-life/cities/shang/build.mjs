@@ -22,11 +22,11 @@ const keeps = ([x, y, z], pose) => pose === 'guard' || abs(x) < 28 && y > 56 && 
   'people.js': [UNPACK]
 }, mine = new Set(['crowd.js', 'main.js', 'places.js', 'light.js']);
 const living = { name: 'living', setup(b) {
-  b.onResolve({ filter: /^things(_work)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|shang)\.js$/ }, a => ({ path: path.join(people, a.path) }));
+  b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|shang)\.js$/ }, a => ({ path: path.join(people, a.path) }));
   b.onResolve({ filter: /^\.\/[\w-]+\.js$/ }, a => { const n = a.path.slice(2); if (n === 'crowd.js' && a.resolveDir !== here) return { path: path.join(here, n) }; return a.resolveDir === here ? { path: path.join(mine.has(n) ? here : shang, n) } : null; });
   b.onLoad({ filter: /\.js$/ }, a => { const n = path.basename(a.path), d = path.dirname(a.path), l = d === shang || d === people ? EDIT[n] : null; return l ? { contents: change(fs.readFileSync(a.path, 'utf8'), l, n), loader: 'js', resolveDir: d } : null; });
 } };
-all(shang + '/tex', site + '/tex'); pack(moves, site + '/moves'); clothes(kit, linen, 'shang', site);
+all(shang + '/tex', site + '/tex'); pack(moves, site + '/moves', 'shang', ['drive_chariot', 'hold_offering_vessel']); clothes(kit, linen, 'shang', site);
 await esbuild.build({ entryPoints: { page: path.join(here, 'main.js'), maker: path.join(shang, 'maker.js') }, entryNames: '[name].bundle', bundle: true, minify: true, format: 'iife', logLevel: 'warning', outdir: site, nodePaths: [nm], plugins: [living] });
 const v = crypto.createHash('sha256').update(fs.readFileSync(site + '/page.bundle.js')).update(fs.readFileSync(site + '/maker.bundle.js')).digest('hex').slice(0, 8);
 fs.writeFileSync(site + '/index.html', change(fs.readFileSync(shang + '/index.html', 'utf8'), [['src="page.bundle.js"', `src="page.bundle.js?v=${v}"`], ['</style>', '#shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}#shade.on{opacity:1}</style>'], ['<div id="wait">', '<div id="shade"></div><div id="wait">'], ['<title>The Great City Shang', '<title>Living in the Great City Shang']], 'index.html'));

@@ -2,6 +2,7 @@
 // for each set of body lengths, a row for each moment. Who moves how is decided here too, the same for every dynasty.
 // Until the files have arrived `ready` is false and a city keeps its simple movements.
 import * as THREE from 'three';
+import { timely, way } from './times.js';
 const WIDE = 58 * 3 * 11;
 export const MOVES = { ready: false, clips: {}, skeleton: null, tex: { M: { value: null }, F: { value: null } } };
 async function open(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const b = Uint8Array.from(atob(await r.json()), c => c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
@@ -32,7 +33,7 @@ const same = (id, held = [], ground = null) => [id, held, ground], WORK = {
   read_aloud: same('read_aloud', ['slips'], 'stool'), spin: same('spin', [], 'wheel'), weave: same('weave', [], 'loom'), sew: same('sew', ['sewing', 'needle'], 'stool'), nurse_child: same('nurse_child', ['baby'], 'stool')
 }, LOW = { write: same('write', ['brush'], 'lowdesk'), count: same('count_rods', [], 'counting') }, HIGH = { write: same('write_stool', ['brush'], 'desk') };
 /** is there a recording for this? */
-export const known = a => a in WORK || a in LOW || ['eat', 'drink', 'talk', 'sit_floor', 'sit_stool', 'sit_ground', 'child_run', 'child_squat_play', 'patrol'].includes(a);
+const ANY = { id: 0 }; export const known = a => a in WORK || !!timely(ANY, a) || a in LOW || ['eat', 'drink', 'talk', 'sit_floor', 'sit_stool', 'sit_ground', 'child_run', 'child_squat_play', 'patrol'].includes(a);
 /**
  * p: { woman, age, group, build, dress, id, speed }; act: what they do; o: { going, seat: height of the seat in metres, 0 for the floor, null standing; load: what they carry on the way; robe; hurry; talking: 1 speaks, 0 listens, -1 alone; bed }
  * gives [movement, held things, ground] or null when there is no recording for it yet
@@ -42,10 +43,11 @@ export function movement(p, act, o) {
   if (o.bed) return ['sleep_side', []];
   if (o.going) {
     if (child) return p.speed > 1.7 ? ['child_run', []] : ['walk', []];
-    if (o.load === 'spear') return ['patrol', ['shoulderspear']]; if (o.load === 'pole') return ['carry_pole', ['pole']]; if (o.load === 'cart') return ['push_cart', ['cart']]; if (o.load === 'pack') return ['carry_back', ['pack']]; if (o.load === 'lamp') return ['carry_bucket', ['lamp']]; if (o.load) return ['carry_arms', [o.load]];
+    if (o.load === 'spear') return ['patrol', ['shoulderspear']]; if (o.load === 'pole') return ['carry_pole', ['pole']]; if (o.load === 'cart') return ['push_cart', ['cart']]; if (o.load === 'pack') return ['carry_back', ['pack']]; if (o.load === 'lamp') return way('hold_lantern'); if (way(o.load)) return way(o.load); if (o.load) return ['carry_arms', [o.load]];
     if (o.hurry) return ['walk_hurry', []]; if (old) return [F ? 'walk_old_f' : 'walk_old', []]; if (o.robe) return [F ? 'walk_f' : p.dress > 0.5 ? 'stroll' : p.speed > 0.8 ? 'walk' : 'walk_robe', []]; if (F) return ['walk_f', []]; return [p.build > 0.72 ? 'walk_stout' : 'walk', []];
   }
   if (child && act === 'child_squat_play') return ['child_squat_play', []]; if (child && act === 'child_run') return ['child_run', []];
+  const own = o.talking < 0 && timely(p, act); if (own) return own;
   if (o.seat !== null && o.seat < 0.2 && LOW[act]) return LOW[act]; if (o.seat > 0.3 && HIGH[act]) return HIGH[act];
   if (o.seat !== null && !WORK[act] || o.seat > 0.3 && act === 'greet') {
     const low = o.seat < 0.2; if (act === 'eat' || act === 'drink' || act === 'toast') { const id = act === 'eat' ? 'eat' : 'drink'; return [low ? id + '_floor' : id, id === 'eat' ? ['bowl', 'sticks'] : ['cup']]; }
@@ -55,7 +57,7 @@ export function movement(p, act, o) {
   if (WORK[act]) return WORK[act]; if (act === 'talk') return [F ? 'talk_f' : 'talk', []]; if (act === 'walk' || act === 'wait' || act === 'watch' || act === 'listen') return [p.id % 2 ? 'stand_wait' : 'stand', []]; return null;
 }
 /** is the thing in the hand at this moment? A net that was thrown is not */
-export const shown = m => { const c = MOVES.clips[m.id]; return !c.shown || c.shown.some(([p, q]) => m.u >= p && m.u <= q); };
+export const shown = (m, what) => { const s = MOVES.clips[m.id].shown, l = Array.isArray(s) ? s : s?.[what]; return !l || l.some(([p, q]) => m.u >= p && m.u <= q); };
 /** the clock of one body: m keeps the state { id, u, a, b, k, was, mix }; far: metres walked since the last picture */
 export function run(m, id, sex, dt, far, size, rate = 1) {
   let c = MOVES.clips[id]; if (m.id !== id) { if (m.id && m.a >= 0) { m.was = m.k > 0.5 ? m.b : m.a; m.mix = 0; } else m.mix = 1; const into = c.stride && MOVES.clips[m.id]?.stride; if (!into) m.u = c.loop ? (m.odd = (m.odd || 0) * 7.3 % 1) : 0; m.id = id; m.over = false; }

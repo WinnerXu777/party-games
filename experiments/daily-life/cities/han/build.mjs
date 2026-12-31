@@ -19,11 +19,11 @@ export function unseen(make) { const was = new Map(Object.values(made.shapes).ma
   'people_.js': [UNPACK]
 }, mine = new Set(['crowd.js', 'main.js', 'places.js', 'light.js']);
 const living = { name: 'living', setup(b) {
-  b.onResolve({ filter: /^things(_work)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|han)\.js$/ }, a => ({ path: path.join(people, a.path) }));
+  b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|han)\.js$/ }, a => ({ path: path.join(people, a.path) }));
   b.onResolve({ filter: /^\.\/[\w-]+\.js$/ }, a => { const n = a.path.slice(2); if (n === 'crowd.js') return { path: path.join(here, n) }; if (a.resolveDir !== here && a.resolveDir !== han) return null; return { path: path.join(mine.has(n) ? here : han, n) }; });
   b.onLoad({ filter: /\.js$/ }, a => { const n = path.basename(a.path), d = path.dirname(a.path), l = d === han ? EDIT[n] : d === people && n === 'people.js' ? EDIT['people_.js'] : null; return l ? { contents: change(fs.readFileSync(a.path, 'utf8'), l, n), loader: 'js', resolveDir: d } : null; });
 } };
-for (const f of ['tex', 'sky', 'light']) all(path.join(han, f), path.join(site, f)); pack(moves, site + '/moves'); clothes(kit, linen, 'han', site);
+for (const f of ['tex', 'sky', 'light']) all(path.join(han, f), path.join(site, f)); pack(moves, site + '/moves', 'han'); clothes(kit, linen, 'han', site);
 await esbuild.build({ entryPoints: [path.join(here, 'main.js')], bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'warning', outfile: site + '/page.bundle.js', nodePaths: [nm], plugins: [living] });
 const v = crypto.createHash('sha256').update(fs.readFileSync(site + '/page.bundle.js')).digest('hex').slice(0, 8);
 fs.writeFileSync(site + '/index.html', change(fs.readFileSync(han + '/index.html', 'utf8'), [['src="page.bundle.js"', `src="page.bundle.js?v=${v}"`], ['</style>', '#shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}#shade.on{opacity:1}#name b{white-space:nowrap}</style>'], ['<div id="wait">', '<div id="shade"></div><div id="wait">'], ['<title>Han', '<title>A living Han'], ['<button data-m="day">Day</button><button data-m="evening">Evening</button><button data-m="night">Night</button><button id="sound" aria-pressed="false">Sound</button></div></div>', '<button data-m="day" data-mood="day">Day</button><button data-m="evening" data-mood="evening">Evening</button><button data-m="night" data-mood="night">Night</button></div><button id="sound" aria-pressed="false">Sound</button></div>']], 'index.html'));

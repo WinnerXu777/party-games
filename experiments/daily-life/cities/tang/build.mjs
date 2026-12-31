@@ -18,11 +18,11 @@ const EDIT = {
   'people.js': [UNPACK]
 };
 const mine = new Set(['crowd.js', 'main.js', 'places.js']), living = { name: 'living', setup(b) {
-  b.onResolve({ filter: /^things(_work)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|tang)\.js$/ }, a => ({ path: path.join(people, a.path) }));
+  b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|tang)\.js$/ }, a => ({ path: path.join(people, a.path) }));
   b.onResolve({ filter: /^\.\/[\w-]+\.js$/ }, a => { const n = a.path.slice(2), from = path.basename(a.importer); if (n === 'folk.js' && from === 'page.js') return { path: path.join(here, 'crowd.js') }; if (n === 'crowd.js' && from === 'panel.js') return { path: path.join(here, n) }; if (a.resolveDir !== here) return null; return { path: path.join(mine.has(n) ? here : tang, n) }; });
   b.onLoad({ filter: /\.js$/ }, a => { const n = path.basename(a.path), d = path.dirname(a.path); return (d === tang || d === people) && EDIT[n] ? { contents: change(fs.readFileSync(a.path, 'utf8'), EDIT[n], n), loader: 'js', resolveDir: d } : null; });
 } };
-all(tang + '/assets', site + '/assets'); all(canal + '/code', site + '/canal-street/code'); pack(moves, site + '/moves'); clothes(kit, linen, 'tang', site);
+all(tang + '/assets', site + '/assets'); all(canal + '/code', site + '/canal-street/code'); pack(moves, site + '/moves', 'tang'); clothes(kit, linen, 'tang', site);
 await esbuild.build({ entryPoints: [path.join(here, 'main.js')], bundle: true, minify: true, format: 'iife', logLevel: 'warning', outfile: site + '/page.bundle.js', nodePaths: [nm], plugins: [living] });
 const v = crypto.createHash('sha256').update(fs.readFileSync(site + '/page.bundle.js')).digest('hex').slice(0, 8);
 fs.writeFileSync(site + '/index.html', change(fs.readFileSync(tang + '/index.html', 'utf8'), [['page.bundle.js', 'page.bundle.js?v=' + v], ['content="../canal-street/"', 'content="canal-street/"'], ['</style>', '#shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}#shade.on{opacity:1}</style>'], ['<p id="count">', '<div id="shade"></div><p id="count">'], ['<title>', '<title>A living ']], 'index.html'));

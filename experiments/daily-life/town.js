@@ -5,6 +5,7 @@
 import { JOBS, HAPPENINGS, ACTS, words } from './life.js';
 import { ERAS } from './eras.js';
 import { STEP, field, route } from './nav.js';
+import { PAIRS, MOST } from './times.js';
 import { Memory, DAY, WARM, GRUDGE, OWED, KNOWN } from './memory.js';
 const { min, max, abs, hypot, floor, sin, cos, atan2, PI } = Math, TAU = PI * 2, clamp = v => max(0, min(1, v));
 
@@ -119,8 +120,12 @@ export class Town {
     if (pl.kind === 'edge') return { x: pl.x, y: pl.y, z: pl.z, n: pl.hub, by: -1, free: true, gone: true }; const free = s => s.by < 0 || s.by === p.id; if (!o.roam) { const kind = SEATS[act] || act, fit = pl.slots.filter(s => free(s) && (s.act === act || s.act === kind) && (!s.host || o.host || p.place === pl)); if (o.host) { const h = pl.slots.find(s => free(s) && s.host && (s.act === act)) || pl.slots.find(s => free(s) && s.host); if (h) return h; } if (fit.length) return this.one(fit); }
     const sp = this.spots(pl, !!o.crowd).filter(free); if (!sp.length) return null; if (o.near) return sp.reduce((a, b) => hypot(b.x - o.near.x, b.y - o.near.y) + (hypot(b.x - o.near.x, b.y - o.near.y) < 1 ? 9 : 0) < hypot(a.x - o.near.x, a.y - o.near.y) + (hypot(a.x - o.near.x, a.y - o.near.y) < 1 ? 9 : 0) ? b : a); return this.one(sp);
   }
+  /** the place opposite somebody who does this alone, for games and fights of two */
+  opposite(p, pl, act) {
+    const N = this.net; for (const q of this.people) if (q.where === pl && !q.way && q.with < 0 && q.act === act && !(q.mate >= 0) && q !== p && q.slot?.free) { const d = PAIRS[act][0], x = q.x + sin(q.turn) * d, y = q.y - cos(q.turn) * d, n = N.at(x, y, q.z, 0.8); if (n < 0 || abs(N.Z[n] - q.z) > 0.12) continue; return { x, y, z: q.z, n, by: -1, turn: q.turn + PI, free: true, across: q }; } return null;
+  }
   put(p, pl, start) { p.x = pl.x; p.y = pl.y; p.z = pl.z; p.node = pl.hub; p.where = pl; p.inside = start; const s = this.seat(p, pl, 'sleep_side'); this.take(p, s && s.act === 'sleep' ? s : null); if (p.slot) { p.x = s.x; p.y = s.y; p.z = s.z; p.node = s.n; p.inside = false; } p.act = 'sleep_side'; p.opt = 'sleep'; p.until = this.t + this.wake(p); }
-  take(p, s) { if (p.slot && p.slot.by === p.id) p.slot.by = -1; p.slot = s; if (s && !s.gone) s.by = p.id; }
+  take(p, s) { if (p.mate >= 0) { const q = this.people[p.mate]; q.mate = -1; q.second = false; if (PAIRS[q.act]) q.until = min(q.until, this.t + 4); } p.mate = -1; p.second = false; if (s?.across) { p.mate = s.across.id; p.second = true; s.across.mate = p.id; s.across.until = max(s.across.until, this.t + 25); } if (p.slot && p.slot.by === p.id) p.slot.by = -1; p.slot = s; if (s && !s.gone) s.by = p.id; }
 
   // ---- choosing
   options(p) {
@@ -136,7 +141,7 @@ export class Town {
       if (!child) { let best = -1, bv = 0.12; for (let k = 0; k < 6; k++) { const q = floor(this.rnd() * this.people.length), v = M.at(p.id, q, WARM) + 2 * M.at(p.id, q, OWED); if (q !== p.id && v > bv && this.people[q].home !== p.home) { bv = v; best = q; } } for (const m of M.heads[p.id]) if (m.did === 'helped' && m.me && M.at(p.id, m.who, OWED) > 0.1) best = m.who; if (best >= 0) add('visit', this.people[best].where && !this.people[best].way && this.people[best].where.kind !== 'edge' ? this.people[best].where : this.people[best].home, best); }
     }
     for (const e of this.today) if (e.on && !e.walk && e.pull > 0 && !(e.women && !p.woman) && !(p.seen === e && this.rnd() < (e.feast ? 0.35 : 0.8))) add('event', e.at, -1, { pull: FEEL.feast * e.pull * (e.feast ? 1 : 0.75), full: e.crowd / (e.feast ? 160 : 60), e });
-    if (!p.inside) for (const q of this.around(p, 7)) { if (q.trouble > this.t && p.group !== 'child') add('help', null, q.id, { need: 1 }); else if (q.with < 0 && q.act !== 'sleep_side' && !q.way && abs(p.age - q.age) < 40) add('talk', null, q.id); }
+    if (!p.inside) for (const q of this.around(p, 7)) { if (q.trouble > this.t && p.group !== 'child') add('help', null, q.id, { need: 1 }); else if (q.with < 0 && !(q.mate >= 0) && q.act !== 'sleep_side' && !q.way && abs(p.age - q.age) < 40) add('talk', null, q.id); }
     return out;
   }
   around(p, r) { const out = []; for (const q of this.near(p.x, p.y, r)) if (q !== p && !q.inside && abs(q.z - p.z) < 1.2 && hypot(q.x - p.x, q.y - p.y) < r) out.push(q); return out.length > 8 ? out.slice(0, 8) : out; }
@@ -155,14 +160,17 @@ export class Town {
 
   // ---- doing
   go(p, place, act, mins, o = {}) {
-    const s = o.slot || this.seat(p, place, act, o); if (!s) return false; const from = p.node ?? place.hub; const way = from === s.n ? [s.n] : route(this.net, from, s.n, place.hub); if (!way) return false; this.leave(p); this.take(p, s); p.where = place; place.inn++; p.way = way.length > 1 ? way : null; p.at = 0; p.stuck = 0; p.goalAct = act; p.mins = mins; p.carry = o.carry || null; p.travel = o.travel || 'walk'; p.inside = false; p.with = -1; p.show = !!o.show; if (!p.way) this.arrive(p); else { p.act = p.travel; p.since = this.t; } return true;
+    if (MOST[act] && this.people.reduce((n, q) => n + (q !== p && q.where === place && q.goalAct === act && !q.inside), 0) >= MOST[act]) act = 'watch';
+    const s = o.slot || PAIRS[act] && this.opposite(p, place, act) || this.seat(p, place, act, o); if (!s) return false; const from = p.node ?? place.hub; const way = from === s.n ? [s.n] : route(this.net, from, s.n, place.hub); if (!way) return false; this.leave(p); this.take(p, s); p.where = place; place.inn++; p.way = way.length > 1 ? way : null; p.at = 0; p.stuck = 0; p.goalAct = act; p.mins = mins; p.carry = o.carry || null; p.travel = o.travel || 'walk'; p.inside = false; p.with = -1; p.show = !!o.show; if (!p.way) this.arrive(p); else { p.act = p.travel; p.since = this.t; } return true;
   }
   leave(p) { if (p.where && p.inn) p.where.inn = max(0, p.where.inn - 1); p.inn = true; }
   arrive(p) {
-    p.way = null; p.speed = 0; const s = p.slot; if (s) { p.node = s.n; if (s.gone) { p.inside = true; } else if (!s.free) { p.x = s.x; p.y = s.y; p.z = s.z; p.turn = s.turn; } } p.act = p.goalAct; p.since = this.t; p.until = this.t + p.mins; p.carry = p.act.startsWith('carry') ? p.carry : null;
-    if (p.act === 'sleep_side' && !(s && s.act === 'sleep')) p.inside = true; if (s && s.free && p.where) { if (p.trail) p.turn = p.trail.turn; else { const q = p.watch || p.where, dx = q.x - p.x, dy = q.y - p.y; if (hypot(dx, dy) > 0.8 && p.where.kind !== 'water') p.turn = atan2(dx, -dy); else if (p.where.face !== undefined) p.turn = p.where.face; else p.turn += this.U(-1, 1); } }
-    this.done(p, p.opt);
+    p.way = null; p.speed = 0; const s = p.slot; if (s) { p.node = s.n; if (s.gone) { p.inside = true; } else if (!s.free || s.across) { p.x = s.x; p.y = s.y; p.z = s.z; p.turn = s.turn; } } p.act = p.goalAct; p.since = this.t; p.until = this.t + p.mins; p.carry = p.act.startsWith('carry') ? p.carry : null;
+    if (p.act === 'sleep_side' && !(s && s.act === 'sleep')) p.inside = true; if (s && s.free && !s.across && p.where) { if (p.trail) p.turn = p.trail.turn; else { const q = p.watch || p.where, dx = q.x - p.x, dy = q.y - p.y; if (hypot(dx, dy) > 0.8 && p.where.kind !== 'water') p.turn = atan2(dx, -dy); else if (p.where.face !== undefined) p.turn = p.where.face; else p.turn += this.U(-1, 1); } }
+    if (PAIRS[p.act] && !(p.mate >= 0)) this.invite(p); this.done(p, p.opt);
   }
+  /** a game for two needs a second one: whoever sits about nearby is asked over */
+  invite(p) { const q = this.around(p, 14).filter(q => ['tea', 'stroll', 'event', 'visit', 'play', 'work'].includes(q.opt) && !q.way && !q.trail && q.with < 0 && !q.then && !PAIRS[q.act] && !JOBS[q.job].host && (q.group === 'child') === (p.group === 'child') && (p.act !== 'wrestle' || !q.woman && q.age < 50) && (q.opt !== 'work' || q.job === p.job)).sort((a, b) => hypot(a.x - p.x, a.y - p.y) - hypot(b.x - p.x, b.y - p.y))[0]; if (q) { const s = this.opposite(q, p.where, p.act); if (s) this.go(q, p.where, p.act, max(10, p.until - this.t), { slot: s }); else p.until = min(p.until, this.t + 5); } else p.until = min(p.until, this.t + 12); }
   /** what an activity does to the person, and to what others will remember */
   done(p, o) {
     p.last[o] = this.t; const pl = p.where, k = pl && pl.host.find(q => q.where === pl && !q.way && q !== p && JOBS[q.job].host);
@@ -191,7 +199,7 @@ export class Town {
   /** the next piece of work: a step of the job, a load to carry, or a round from door to door */
   task(p) {
     const J = JOBS[p.job], [m] = this.date; const post = J.host && J.tasks.find(t => t.at === 'work'); if (post && p.place && p.lastTask && this.rnd() < 0.55) return this.go(p, p.place, post.act, this.U(...post.min), { host: true });
-    const list0 = J.tasks.filter(t => (!t.months || t.months.includes(m)) && (!t.south || this.era.south) && !this.era.never?.includes(t.act)); let w = list0.reduce((s, t) => s + t.w * (t === p.lastTask ? 0.45 : 1), 0) * this.rnd(), t = list0[0]; for (const q of list0) { w -= q.w * (q === p.lastTask ? 0.45 : 1); if (w <= 0) { t = q; break; } } p.lastTask = t;
+    const list0 = J.tasks.filter(t => (!t.months || t.months.includes(m)) && (!t.south || this.era.south) && (!t.eras || t.eras.includes(this.era.id)) && !this.era.never?.includes(t.act)); let w = list0.reduce((s, t) => s + t.w * (t === p.lastTask ? 0.45 : 1), 0) * this.rnd(), t = list0[0]; for (const q of list0) { w -= q.w * (q === p.lastTask ? 0.45 : 1); if (w <= 0) { t = q; break; } } p.lastTask = t;
     const where = k => k === 'work' || (k === 'home' && !t.haul && !t.rounds) ? (k === 'work' ? p.place || p.home : p.home) : (l => l.length ? l.reduce((a, b) => { const v = q => hypot(q.x - p.x, q.y - p.y) + (q === p.place ? -40 : 0) + q.inn * 3 + this.rnd() * 70; return v(b) < v(a) ? b : a; }) : null)(this.of(k === 'work' ? [] : k));
     if (t.haul) { const a = where(t.haul[0]), b = where(t.haul[1]); if (!a || !b || a === b) return this.go(p, p.place || p.home, 'stand_wait', 8); p.haul = b.name; if (!this.go(p, a, t.first || 'load_unload', this.U(3, 7), { travel: t.act === 'pull_rickshaw' ? t.act : 'walk' })) return false; p.then = () => { p.opt = 'work'; if (!this.go(p, b, t.last || 'load_unload', this.U(3, 6), { travel: t.act, carry: ACTS[t.act][2] || 'load' })) return false; if (this.rnd() < 0.06 && p.way) p.drop = this.t + this.U(6, 25); this.count('loads'); return true; }; return true; }
     if (t.rounds) { const l = this.of(t.rounds); if (!l.length) return this.idle(p, 10); let left = 3 + floor(this.rnd() * 4); const next = () => { if (left-- <= 0) return false; p.opt = 'work'; const at = l.reduce((a, b) => { const v = q => (q === p.where ? 1e3 : 0) + hypot(q.x - p.x, q.y - p.y) + this.rnd() * 60; return v(b) < v(a) ? b : a; }), ok = this.go(p, at, t.act, this.U(...t.min), { travel: t.carry === 'patrol' ? 'patrol' : t.carry || 'walk', roam: true, carry: t.carry && ACTS[t.carry]?.[2] }); if (ok) p.then = next; return ok; }; return next(); }
@@ -207,8 +215,8 @@ export class Town {
       if (p.trail) { this.follow(p, sec); continue; }
       if (p.trouble && p.trouble < this.t) { p.trouble = 0; } if (p.drop && this.t > p.drop && p.way) { p.drop = 0; p.trouble = this.t + 7; p.act = 'load_unload'; p.speed = 0; this.count('dropped'); for (const q of this.around(p, 11)) if (q.with < 0 && !q.trouble && q.act !== 'sleep_side') { const c = this.choose(q, true); if (c && c.o === 'help' && this.act(q, c)) break; } } if (p.trouble) continue;
       if (p.with >= 0) { if (this.t < p.talkTill) { if (((this.t * 0.7 + min(p.id, p.with)) | 0) % 2 === (p.id < p.with ? 0 : 1)) p.act = 'talk'; else p.act = 'listen'; continue; } p.with = -1; p.act = p.way ? p.travel : p.keep; }
-      if (!asleep && p.group !== 'guard' && (this.t + p.id * 0.37) % 5 < dm) this.meet(p); if (p.with >= 0) continue;
-      if (p.way) this.walk(p, sec); else if (this.t >= p.until) this.next(p); else if (!asleep && (this.t + p.id) % 14 < dm) { const c = this.choose(p, true); if (c && c.o !== p.opt && (c.o === 'event' || c.o === 'talk' || c.o === 'help' || c.o === 'eat_home' || c.o === 'eat_out' || c.o === 'sleep') && !(p.then && c.o !== 'help')) this.begin(p, c); }
+      if (!asleep && !(p.mate >= 0) && p.group !== 'guard' && (this.t + p.id * 0.37) % 5 < dm) this.meet(p); if (p.with >= 0) continue;
+      if (p.way) this.walk(p, sec); else if (this.t >= p.until) this.next(p); else if (!asleep && (this.t + p.id) % 14 < dm) { const c = this.choose(p, true); if (c && c.o !== p.opt && !(p.mate >= 0) && (c.o === 'event' || c.o === 'talk' || c.o === 'help' || c.o === 'eat_home' || c.o === 'eat_out' || c.o === 'sleep') && !(p.then && c.o !== 'help')) this.begin(p, c); }
     }
   }
   /** passing somebody one knows: a word or two, more often if one likes them or has news */
@@ -256,6 +264,6 @@ export class Town {
 }
 const round = Math.round, DEEDS = { talked: 0.2, served: 0.4, cheated: 3, stole: 3, helped: 2.5, gave: 2, quarrel: 1.5 };
 /** which sort of seat an activity can use */
-const SEATS = { sleep_side: 'sleep', eat: 'sit', drink: 'sit', board_game: 'sit', sit_stool: 'sit', sit_floor: 'sit', sew: 'sit', spin: 'sit', read_aloud: 'write', count: 'sell', play_music: 'music', bellows: 'hammer_forge', kneel_pray: 'pray', offer_incense: 'pray', chant: 'pray', nurse_child: 'sit', watch: 'sit', clap: 'sit', listen: 'sit', smoke: 'sit', read_news: 'sit', tell_story: 'show', act_on_stage: 'show', dance: 'show', puppet: 'show', whirl: 'show' };
+const SEATS = { sleep_side: 'sleep', eat: 'sit', drink: 'sit', sit_stool: 'sit', sit_floor: 'sit', sew: 'sit', spin: 'sit', read_aloud: 'write', count: 'sell', play_music: 'music', bellows: 'hammer_forge', kneel_pray: 'pray', offer_incense: 'pray', chant: 'pray', nurse_child: 'sit', watch: 'sit', clap: 'sit', listen: 'sit', smoke: 'sit', read_news: 'sit', tell_story: 'show', act_on_stage: 'show', dance: 'show', puppet: 'show', whirl: 'show' };
 const AUDIENCE = new Set(['watch', 'clap', 'listen', 'stroll', 'talk', 'drink', 'eat', 'toast', 'look_moon', 'haggle', 'greet', 'bow_deep', 'offer_incense', 'kneel_pray', 'hold_lantern', 'fly_kite', 'sweep_tomb', 'kick_ball', 'stand_wait', 'read_aloud', 'sing', 'sew']);
 export { TABLE, OPT };
