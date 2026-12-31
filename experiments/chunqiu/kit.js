@@ -25,6 +25,8 @@ class Shape {
   tri(a, b, c) { this.room(0, 3); this.f[this.m++] = a; this.f[this.m++] = b; this.f[this.m++] = c; }
   quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); }
 }
+/** several shapes of the same stuff as one */
+export const join = l => { if (l.length === 1) return l[0]; const o = { n: 0, m: 0 }; for (const s of l) { o.n += s.n; o.m += s.m; } o.p = new Float32Array(o.n * 3); o.d = new Int8Array(o.n * 4); o.t = new Float32Array(o.n * 2); o.c = new Uint8Array(o.n * 4); o.f = new Uint32Array(o.m); let n = 0, m = 0; for (const s of l) { o.p.set(s.p.subarray(0, s.n * 3), n * 3); o.d.set(s.d.subarray(0, s.n * 4), n * 4); o.t.set(s.t.subarray(0, s.n * 2), n * 2); o.c.set(s.c.subarray(0, s.n * 4), n * 4); for (let i = 0; i < s.m; i++) o.f[m + i] = s.f[i] + n; n += s.n; m += s.m; } return o; };
 export const notes = { floors: [], stops: [], rooms: [], lamps: [], smokes: [], doors: [], chests: [], folk: [], beasts: [] };
 let shapes = {}, tier = 0; const shape = m => shapes[m + '|' + tier] ||= new Shape();
 /** small things that are only drawn from near */

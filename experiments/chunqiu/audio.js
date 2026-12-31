@@ -1,4 +1,5 @@
 // The sounds of the Chunqiu city, made in the page without any download: river, wind, bells, hammers at the sword works, hearths; softer and duller indoors. Off until asked for.
+import { WATERS } from './plan.js';
 let ctx = null, master = null, extFilter = null, waterGain = null, windGain = null, hearthGain = null;
 let chimeTimer = null, workTimer = null;
 let enabled = false, currentPos = [0, -34, 2], indoors = false;
@@ -129,7 +130,7 @@ export function updateAudio(x, y, z, room = null) {
   indoors = !!room;
   if (!ctx || !enabled) return;
   const t = ctx.currentTime;
-  const nearWater = Math.max(Math.max(0, 1 - Math.abs(y + 33) / 26), Math.max(0, 1 - Math.hypot(x + 30, y - 3) / 22));
+  const nearWater = Math.max(Math.max(0, 1 - Math.abs(y + 33) / 26), ...WATERS.map(w => Math.max(0, 1 - Math.hypot(Math.max(w[0] - x, 0, x - w[2]), Math.max(w[1] - y, 0, y - w[3])) / 14) * .7));
   const mute = indoors ? 0.34 : 1.0;
   extFilter.frequency.setTargetAtTime(indoors ? 640 : 16000, t, 0.22);
   waterGain.gain.setTargetAtTime((0.03 + nearWater * 0.14) * mute, t, 0.25);
