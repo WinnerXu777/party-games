@@ -1,12 +1,25 @@
 # The living world: work, money and a shared town
 
-**Proposed, 31 December 2026. Waits for Caleb. Nothing is built.** Caleb wants the city to have a backend like [world-sim](https://github.com/WinnerXu777/world-sim), with occupations that matter.
+**Decided by Caleb, 31 December 2026; part 1 is being built on `round-eleven-living-world`.** Caleb wants the city to have a backend like [world-sim](https://github.com/WinnerXu777/world-sim), with occupations that matter.
 
 ## The idea
 
 The daily life of the cities (`experiments/daily-life`, `claude/project-thread-5lecbg`) gives every person a home, a job, a day and a memory. It has no goods, no money and no way for a player to take a job, and `memory.js` saves memories only. world-sim has goods, stalls, prices, wages, loans, theft and law, for a small village in Python.
 
-Recommended: rewrite world-sim's rules in JavaScript as their own module beside `town.js`, run both on a Node server, one town for each group of friends, and let the city pages draw what the server says. world-sim itself is not used as the server: its own reports measure 69 ms a step for 50 people, with a limit of 50 ms.
+The way: rewrite world-sim's rules in JavaScript as their own module beside `town.js`, run both on a Node server, one saved world for each owner, and let the city pages draw what the server says. world-sim itself is not used as the server: its own reports measure 69 ms a step for 50 people, with a limit of 50 ms.
+
+## Owned worlds, like Minecraft (Caleb, 31 December)
+
+| | |
+| --- | --- |
+| Owner | Whoever creates a world. No accounts: the device keeps a secret key for each world, the server only its hash. A recovery code or QR code opens the world as its owner on another device |
+| Friends | Invited with a code or link, up to eight people. Each keeps a character, purse and job in that world. The owner can remove somebody and change the code |
+| Owner away | Friends can enter only if the owner has allowed it; off at first (a proposal, Caleb may change it) |
+| Pause | The world stops when nobody is in it and catches up on at most three missed days |
+| Saves | About half a megabyte packed for 460 people without goods. The last three are kept |
+| Where | A free Render server that sleeps, plus a free database that does not expire (Neon, 1 GB), or a paid server with a disk from $7.25 a month. Nothing is signed up for without Caleb's yes |
+
+Four worlds of 460 people together took 223 MB of memory in Node; a small Render server has 512 MB. Not tried there.
 
 ## What was measured (31 December, 3d97e90, plain test town, in the cloud)
 
@@ -36,7 +49,7 @@ New here: goods used up and made by each job, other kinds of pay, learning a tra
 ## Steps
 
 1. Goods and money for the Song jobs in the plain test town, with a ledger page. 30 town days must run without a shop that stays empty for good or a hungry person nobody can explain.
-2. The world server: one town for each group, saved and continued.
+2. The world server: worlds with an owner, invites and saves.
 3. Players lodge, get hired, work, get paid, buy, sell and order, on a simple map.
 4. The Song city page shows the server's town. Needs small additions in `town.js`, so it waits for Winner's handover.
 5. Loans, theft and law, stalls of one's own, new occupations, then the other dynasties.
@@ -45,5 +58,5 @@ New code goes into `experiments/world/` on a branch of its own. No file of Winne
 
 ## Open
 
-- One town for each group of friends (recommended), one world for everybody, or one's own device only? Caleb decides.
+- May friends enter while the owner is away? Proposed: only if the owner has allowed it.
 - For Winner: is daily life finished, and from when may `town.js` be changed? Is anybody on Qin, Chunqiu, Six Dynasties or 1910? Was money, player jobs or a shared world already planned somewhere?
