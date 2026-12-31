@@ -13,7 +13,7 @@ export { open };
 export class Moves {
   async load(base = 'moves/', skeleton = 'moves/skeleton.json') {
     const [t, sk, m, f] = await Promise.all([fetch(base + 'clips.json').then(r => r.json()), fetch(skeleton).then(r => r.json()), open(base + 'clips_M.bin.gz'), open(base + 'clips_F.bin.gz')]);
-    this.sk = sk; this.ix = Object.fromEntries(sk.names.map((k, i) => [k, i])); this.rows = t.rows; this.clips = Object.fromEntries(t.clips.map(c => [c.id, c])); this.tex = { M: this.unpack(m, sk.M), F: this.unpack(f, sk.F) }; return this;
+    this.sk = sk; this.ix = Object.fromEntries(sk.names.map((k, i) => [k, i])); this.rows = t.rows; this.clips = Object.fromEntries(t.clips.map(c => [c.id, c])); for (const [k, v] of [['carry_head_or_arms', 'carry_arms'], ['plane_or_adze', 'adze']]) this.clips[k] = this.clips[v]; this.tex = { M: this.unpack(m, sk.M), F: this.unpack(f, sk.F) }; return this;
   }
   unpack(buf, S) {
     const B = 58, d = new Int16Array(buf), w = B * 7; for (let i = w; i < d.length; i++) d[i] += d[i - w];

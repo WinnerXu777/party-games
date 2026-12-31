@@ -3,9 +3,12 @@
 Walking, jobs and daily life for the shared skeleton of `../people/skeleton.json` (58 bones, lengths M and F). A person in the page is three numbers per frame: moment a, moment b, how far between.
 
 ## What there is
-- 13 ways to walk: `walk walk_f walk_robe walk_old walk_old_f walk_stout walk_hurry stroll carry_pole carry_back carry_arms carry_bucket push_cart`. Each also has `.stand .start .stop .left .right .back .back_r` (quarter turns, and half turns to either side).
+- 15 ways to walk: `walk walk_f walk_robe walk_old walk_old_f walk_stout walk_hurry stroll carry_pole carry_back carry_arms carry_bucket push_cart patrol lead_animal`. Each also has `.stand .start .stop .left .right .back .back_r` (quarter turns, and half turns to either side).
 - 11 jobs and doings: `sweep chop_wood hoe hammer_forge cook wash_clothes draw_water talk talk_f listen haggle`.
 - 16 of daily life (`daily.py`): `stand stand_wait greet* pay* sell call_wares sit_floor sit_stool sit_ground eat eat_floor drink drink_floor sleep_side child_run child_squat_play`. * once, from standing to standing. `eat` and `drink` are on a stool, `_floor` on the heels on a mat. `clips.json` gives the height of the `seat` in metres for which each was made (stool 0.45, step 0.12, mat 0).
+- Getting there: `sit_stool sit_floor sit_ground sleep_side`, each with `.in` and `.out` (once). `from` in `clips.json` is where the person stands before, in the space of the seat (metres, the person looks along -y): put the person at the seat and play `.in`; the walk has to end at `from`.
+- 40 common jobs (`work.py`): `write write_stool read_aloud count_rods weigh spin weave sew mould_clay nurse_child teach feed_hens winnow sow plant_rice reap thresh pound_grain ram_earth turn_mill ride_horse fish_rod cast_net haul_net scull_boat pole_boat load_unload bellows saw plane adze lay_brick dye_stir guard_stand beat_drum strike_gong kneel_pray offer_incense bow_deep`. `plane_or_adze` is `adze`; the plane is for Ming and later. `write`, `count_rods` and `kneel_pray` are on the heels at a low table or mat, which fits the periods before chairs.
+- `shown` in `clips.json`: the parts of a clip (0 to 1) in which the thing is in the hand (a net that has been thrown, a sack that has been put down); `moves.shown()` answers it. `eyes: closed` stands with `sleep_side`; the skeleton has no eyelids, so the face has to do it.
 
 Names follow `daily-life/activities-first-list.md` in the project files. Names there that come from here under another name: `carry_head_or_arms` is `carry_arms`.
 
@@ -16,6 +19,9 @@ Names follow `daily-life/activities-first-list.md` in the project files. Names t
 | `body.py` | the skeleton, clips, arms and legs that go where they are told, planted feet, hands round handles; `reach()` brings the body along when an arm is too short |
 | `walks.py`, `jobs.py` | what each movement is |
 | `daily.py` | daily life: standing, buying, sitting, eating, sleeping, children |
+| `work.py` | sitting down and getting up, the common jobs, with their `TOOLS`, `STAGE`, `SEAT`, `SHOWN`, `FROM` |
+| `things_work.js` | the tools and workplaces of the common jobs |
+| `dressed.js` | the finished people of `../people` in the test pages: `?who=tang:scholar:M:38:3` (dynasty, outfit or group, sex, age, seed) |
 | `cloth.py` | skirt strips, sleeves and plait swing with each movement (one set for short and long clothes) |
 | `bake.py` | writes `clips.json`, `clips_M.bin.gz`, `clips_F.bin.gz` |
 | `moves.js` | loads them; `at(id, u, sex)`, `day(gait, steps, from)` |
@@ -29,14 +35,18 @@ One row per moment, 58 bones in the order of `skeleton.json`, each 4 x int16 tur
 ## Steps
     RBF=folder_of_npz CMU=folder_of_bvh python bake.py SITE/moves [names]
     python borrow.py PEOPLE SITE/people porter clerk keeper elder woman granny
-    ./build.sh SITE NODE_MODULES [show.js]
+    PEOPLE=../people ./build.sh SITE NODE_MODULES [show.js]     # the finished people go to SITE/kit
 
 Python needs numpy, scipy, numba (and bpy for `take_rocketbox.py`).
 
 ## Checked
-Hands are within 1.2 cm of what they hold in the seven jobs with tools; soles are at most 1.6 cm in the ground; standing feet slide under 0.1 m/s. 450 people doing 24 things (before daily life was added): 0.2 ms of processor time per frame to place them, 63 draw calls, 18.6 million triangles with shadows because the test people have no simpler shapes for the distance. Never tried on a real graphics card.
+Hands are within 1.2 cm of what they hold in the seven jobs with tools; soles are at most 1.6 cm in the ground; standing feet slide under 0.1 m/s, except in `sweep`, `chop_wood` and `hoe`, where they shift up to 12 cm in a round. 450 people doing 24 things (before daily life was added): 0.2 ms of processor time per frame to place them, 63 draw calls, 18.6 million triangles with shadows because the test people have no simpler shapes for the distance. Never tried on a real graphics card.
 
-In daily life hands are within 1.7 cm of where they belong. A long robe on somebody kneeling spreads out in front on the floor, because the skirt has only two joints.
+In daily life hands are within 1.7 cm of where they belong. 
+
+Who kneels has the skirt over the knees and down to the floor; what is too long goes into the ground there, so a kneeling place needs a floor that cannot be seen through.
+
+In the common jobs hands are within 3 cm of what they hold, except the woman planting rice and the woman at the spinning wheel (5 cm). `sleep_side.in` starts sitting on the bed with the knees up, not standing.
 
 ## Where the recordings come from
 - Microsoft Rocketbox avatars, MIT licence.

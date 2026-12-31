@@ -5,6 +5,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { picture } from '../city-people/people.js';
 import { Moves } from './moves.js';
 import { Body } from './try_person.js';
+import { Dressed } from './dressed.js';
 import { Tools, materials, stage } from './things.js';
 import { WORK_SOCK } from './things_work.js';
 export const DYES = { porter: ['#4a5560', '#6a5a44', '#5c6a5e'], clerk: ['#3b4a5a', '#4d4a44', '#5a4038'], elder: ['#54463a', '#48505a'], woman: ['#5a7080', '#8e625a', '#7a8468'], granny: ['#4b4654', '#5c5148'], keeper: ['#5b626a', '#77705f'] }, LEGS = ['#2c2e34', '#3a3d42', '#544c40', '#2c3a4a'];
@@ -19,12 +20,12 @@ export async function world({ still = false, floor = true } = {}) {
   const size = () => { three.setSize(innerWidth, innerHeight); three.setPixelRatio(Math.min(devicePixelRatio, 2)); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', size); size();
   // people: [{ who, at(t), size, a, b, tools: id => [[tool, socket]] }] -> drawn, with everything they ever hold
   async function people(list) {
-    const kinds = [...new Set(list.map(p => p.who))]; await Promise.all(kinds.map(async k => { bodies[k] ||= await new Body(k).load(moves); }));
+    const kinds = [...new Set(list.map(p => p.who))]; await Promise.all(kinds.map(async k => { bodies[k] ||= k.includes(':') ? await new Dressed(k).load(moves, scene, still) : await new Body(k).load(moves); }));
     const hold = new Map(), groups = [];
-    for (const k of kinds) { const B = bodies[k], L = list.filter(p => p.who === k); L.forEach((p, i) => { p.a ||= DYES[k][i % DYES[k].length]; p.b ||= LEGS[(i + k.length) % LEGS.length]; p.body = B; p.sex = B.h.sex; }); town.add(B.crowd(L, cloth)); groups.push(B); L.forEach((p, i) => { p.now = () => B.now[i]; for (const id of p.does || []) for (const [t, s] of toolsOf(moves.clips[id])) { const key = [t, s, p.sex].join('|'); if (!hold.has(key)) hold.set(key, []); hold.get(key).push({ size: (p.size || 1) * B.h.size, now: () => { const w = B.now[i]; return { ...w, hide: !toolsOf(moves.clips[w.id]).some(x => x[0] === t && x[1] === s) || !moves.shown(w) }; } }); } }); }
-    for (const [key, l] of hold) { const [t, s, sex] = key.split('|'); tools.put(t, s, sex, l); } return groups;
+    for (const k of kinds) { const B = bodies[k], L = list.filter(p => p.who === k); L.forEach((p, i) => { p.a ||= (DYES[k] || ['#555555'])[i % (DYES[k] || [0]).length]; p.b ||= LEGS[(i + k.length) % LEGS.length]; p.body = B; p.sex = B.h.sex; }); const made = B.crowd(L, cloth); if (made) town.add(made); groups.push(B); L.forEach((p, i) => { p.now = () => B.now[i]; for (const id of p.does || []) for (const [t, s] of toolsOf(moves.clips[id])) { const key = [t, s, p.sex].join('|'); if (!hold.has(key)) hold.set(key, []); hold.get(key).push({ size: (p.size || 1) * B.h.size, now: () => { const w = B.now[i]; return { ...w, hide: !toolsOf(moves.clips[w.id]).some(x => x[0] === t && x[1] === s) || !moves.shown(w) }; } }); } }); }
+    for (const [key, l] of hold) { const [t, s, sex] = key.split('|'); tools.put(t, s, sex, l); } scene.userData.crowdNow = {}; for (const k in scene.userData.crowds) scene.userData.crowdNow[k] = await scene.userData.crowds[k]; return groups;
   }
-  const draw = (groups, t) => { for (const g of groups) g.place(t); tools.place(); three.render(scene, camera); };
+  const draw = (groups, t) => { for (const g of groups) g.place(t); tools.place(); for (const k in scene.userData.crowds) scene.userData.crowdNow?.[k]?.update(camera); three.render(scene, camera); };
   await sky; return { three, scene, town, camera, sun, area, orbit, look, moves, mats, tools, people, draw, stage: k => stage(k, mats), bodies };
 }
 const SOCK = { broom: 'R Hold', axe: 'R Hold', hoe: 'R Hold', hammer: 'R Hold', tongs: 'L Hold', ladle: 'R Hold', beater: 'R Hold', pole: 'R Shoulder', pack: 'Back', basket: 'L Hold', bucket: 'R Hold', cart: 'L Hold', bowl: 'L Hold', sticks: 'R Hold', cup: 'R Hold', purse: 'L Hold', goods: 'R Hold', ...WORK_SOCK };

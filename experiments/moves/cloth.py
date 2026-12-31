@@ -54,6 +54,10 @@ def everything(c, seat=None):
     if c.loop: go = np.r_[c.stride, 0]
     O1, O2 = hang(A.copy(), D1.copy(), D2.copy(), *capsules(X), ring1, ring2, go, laps, 25)
     O1, O2 = calm(O1 - A, c.loop) + A, calm(O2 - A, c.loop) + A
+    face = unit(base.apply([0, -1., 0]) * [1, 1, 0] + 1e-9); out_ = np.c_[-face[:, 1], face[:, 0], np.zeros(n)]
+    for i, s, along, fore, side in ((0, "L", 0, .13, 0), (5, "R", 0, .13, 0), (1, "L", .45, 0, .15), (4, "R", .45, 0, .15), (2, "L", 1.2, 0, .04), (3, "R", 1.2, 0, .04)):       # who kneels has the skirt over the knees and round the shins down to the floor (what is too long goes under the knees, here simply into the ground)
+        k, f = X[:, IX[f"{s} Calf"]], X[:, IX[f"{s} Foot"]]; h = X[:, IX["Pelvis"], 2] - k[:, 2]; q = ((k - f) * face).sum(1); on = np.clip((q - .22) / .14, 0, 1) * np.clip((.42 - h) / .16, 0, 1); on = (on * on * (3 - 2 * on))[:, None]
+        P = k + (f - k) * along + face * fore + out_ * (side if s == "L" else -side); P[:, 2] = np.minimum(k[:, 2], f[:, 2]) - .13; O2[:, i] = O1[:, i] + L2 * unit(unit(O2[:, i] - O1[:, i]) * (1 - on) + unit(P - O1[:, i]) * on)
     for i in range(6):
         g1 = spin(D1[:, i], O1[:, i] - A[:, i]) * base; g2 = spin(g1.apply(d2[i]), O2[:, i] - O1[:, i]) * g1; G[:, fx[i]], G[:, lo[i]] = (g1 * sk.restR[fx[i]]).as_quat(), (g2 * sk.restR[lo[i]]).as_quat(); X[:, lo[i]] = X[:, fx[i]] + g1.apply(sk.at[lo[i]] - sk.at[fx[i]])
     for s in "LR":                                                                 # a wide sleeve hangs down from the forearm
