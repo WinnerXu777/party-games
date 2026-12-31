@@ -1,170 +1,48 @@
-// Viewer entry, walking/collision, viewpoints, audio toggle & window.trial hooks
-// for Qin Dynasty Imperial Prefecture Town (大秦郡城 · ~215 BCE).
-import { WAYS, THINGS, PLACES, deckZ } from './landmarks.js';
-import {
-  three, scene, camera, world, still, ready, size, mood, step, draw,
-  currentMood, work, bake, rich, pass
-} from './look.js';
-import { make, choose, onlyFar, facts } from './quarter.js';
-import { toggleSound, updateAudio } from './audio.js';
+// The page: builds the city piece by piece, puts its light on it, and lets one walk through it.
+import { look } from './look.js';
+import { collect, clamp, mix } from './kit.js';
+import { CITY, PLACES, RIVER, EDGE, land, riverNet } from './city.js';
+import { folkList } from './folk.js';
+import { company } from './figures.js';
+import { walker } from './walk.js';
+import { sounds } from './audio.js';
 
-const say = document.getElementById('say'), wait = document.getElementById('wait');
-const hint = document.getElementById('hint'), count = document.getElementById('count'), why = document.getElementById('why');
-const placesEl = document.getElementById('places'), passBtn = document.getElementById('pass'), soundBtn = document.getElementById('sound');
-const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), H = new URLSearchParams(location.hash.slice(1)), opt = k => Q.get(k) ?? H.get(k), still = opt('still') !== null, touch = matchMedia('(pointer: coarse)').matches, small = opt('quality') ? opt('quality') === 'light' : touch && Math.min(screen.width, screen.height) < 700;
+const breathe = () => new Promise(r => setTimeout(r)), bar = $('#bar i'), said = $('#said'); const step = (v, text) => { bar.style.width = Math.round(v * 100) + '%'; if (text) said.textContent = text; };
+async function lights() { try { const j = await (await fetch('light/index.json')).json(), pics = await Promise.all(j.files.map(async f => { const b = await createImageBitmap(await (await fetch('light/' + f)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); b.close(); return g.getImageData(0, 0, c.width, c.height).data; })); return { j, pics }; } catch (e) { console.warn('no worked-out light', e.message); return null; } }
+function lightOf(L, name, key, n) { const e = L?.j.parts[name + '/' + key]; if (!e || e[2] !== n) { if (L) console.warn('light does not fit', name, key, n, e?.[2]); return null; } const d = L.pics[e[0]], light = new Uint8Array(n * 4), dir = new Uint8Array(n * 4); for (let i = 0, p = e[1] * 8; i < n; i++, p += 8) { light[i * 4] = d[p]; light[i * 4 + 1] = d[p + 1]; light[i * 4 + 2] = d[p + 2]; light[i * 4 + 3] = d[p + 4]; dir[i * 4] = d[p + 5]; dir[i * 4 + 1] = d[p + 6]; } return { light, dir }; }
 
-let pos = [...PLACES[0].at], yaw = PLACES[0].yaw, pitch = PLACES[0].pitch;
-let activePlace = 0, hintTimer = null, booted = false;
-
-const inWays = (x, y) => WAYS.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
-const hitThings = (x, y, r = 0.42) => THINGS.some(([x0, y0, x1, y1]) => x >= x0 - r && x <= x1 + r && y >= y0 - r && y <= y1 + r);
-
-function applyCam() {
-  camera.position.copy(world(pos[0], pos[1], pos[2]));
-  camera.rotation.order = 'YXZ'; camera.rotation.y = -yaw; camera.rotation.x = pitch; camera.rotation.z = 0;
-  choose(pos[0], pos[1], pos[2]);
-  updateAudio(pos[0], pos[1], pos[2]);
-}
-
-function showHint(text) {
-  hint.textContent = text || ''; hint.style.opacity = text ? '1' : '0';
-  clearTimeout(hintTimer);
-  if (text && !still) hintTimer = setTimeout(() => { hint.style.opacity = '0'; }, 6500);
-}
-
-function go(idx) {
-  const i = typeof idx === 'number' ? idx : PLACES.findIndex(p => p.name.toLowerCase().includes(String(idx).toLowerCase()));
-  const p = PLACES[i >= 0 ? i : 0];
-  activePlace = i >= 0 ? i : 0;
-  pos = [...p.at]; yaw = p.yaw; pitch = p.pitch;
-  applyCam(); showHint(p.hint);
-  [...placesEl.children].forEach((b, k) => b.setAttribute('aria-pressed', k === activePlace ? 'true' : 'false'));
-}
-
-PLACES.forEach((p, i) => {
-  const b = document.createElement('button');
-  b.textContent = p.name; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-  b.onclick = () => go(i); placesEl.append(b);
-});
-
-const moodBtns = [...document.querySelectorAll('[data-mood]')];
-async function setMood(name) {
-  moodBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === name ? 'true' : 'false'));
-  await mood(name); if (still) draw();
-}
-moodBtns.forEach(b => { b.onclick = () => setMood(b.dataset.mood); });
-
-if (rich) {
-  passBtn.hidden = false;
-  passBtn.onclick = () => {
-    pass.value = pass.value > 0.5 ? 0 : 1;
-    passBtn.setAttribute('aria-pressed', pass.value > 0.5 ? 'true' : 'false');
-    passBtn.textContent = `Pass 1+: ${pass.value > 0.5 ? 'on' : 'off'}`;
-    if (still) draw();
-  };
-}
-soundBtn.onclick = () => {
-  const on = toggleSound();
-  soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  soundBtn.textContent = `Sound: ${on ? 'on' : 'off'}`;
-};
-
-const keys = new Set();
-window.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  keys.add(e.code);
-  if (e.key >= '1' && e.key <= String(PLACES.length)) go(Number(e.key) - 1);
-});
-window.addEventListener('keyup', e => keys.delete(e.code));
-
-let dragId = null, lastX = 0, lastY = 0, stickId = null, stickOrigin = [0, 0], stickVec = [0, 0];
-const canvas = three.domElement;
-canvas.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.42 && stickId === null) {
-    stickId = e.pointerId; stickOrigin = [e.clientX, e.clientY]; stickVec = [0, 0];
-    stick.style.left = `${e.clientX - 48}px`; stick.style.top = `${e.clientY - 48}px`;
-    knob.style.transform = 'translate(0,0)'; stick.hidden = false; canvas.setPointerCapture(e.pointerId); return;
+async function main() {
+  const canvas = $('canvas'), lit = opt('flat') === null ? lights() : null, L = await look(canvas, { fine: !small, say: v => step(v * .45, 'Unrolling the surfaces') }), light = await lit, W = { floors: [], blocks: [], rooms: [], smokes: [] };
+  let i = 0, last = performance.now(); for (const c of CITY) { const g = collect(c.make, c.seed); for (const [key, s] of Object.entries(g.shapes)) { const [tier, sort] = key.split(' '); let b = null; if (sort !== 'glow') b = lightOf(light, c.name, key, s.k) || { light: new Uint8Array(s.k * 4).map((_, i) => [235, c.name === 'land' ? 120 : 150, 110, 0][i & 3]), dir: new Uint8Array(s.k * 4).fill(127) }; L.mesh(sort, s, b, tier); } W.floors.push(...g.floors); W.blocks.push(...g.blocks); W.rooms.push(...g.rooms); W.smokes.push(...g.smokes); i++; if (performance.now() - last > 60) { step(.45 + .5 * i / CITY.length, 'Building: ' + c.name); await breathe(); last = performance.now(); } }
+  L.U.uBaked.value = 1; L.water(...riverNet(), RIVER.z); L.setBox([-64, -70, 64, 60]); for (const q of W.smokes) for (const r of W.rooms) if (q[0] > r.x0 && q[0] < r.x1 && q[1] > r.y0 && q[1] < r.y1 && q[2] > r.z0 - .5 && q[2] < r.z1 + .2) q[2] = r.z1 + 1.1; L.life(W.smokes, [[0, 24, 30], [-34, -30, 20], [30, -52, 24]]);
+  const walk = walker({ ...W, land, edge: EDGE }), me = walk.me, cam = L.camera, audio = sounds(); let yaw = 0, pitch = 0, eye = 1.62, bob = 0, mood = '', t = still ? 7 : 0, auto = 1, room = null;
+  // ---- people and animals: folk.js says who is where, figures.js draws them
+  step(.96, 'Calling the people'); await breathe(); const folk = company(L, opt('empty') === null ? folkList(walk.under) : [], light?.j.folk, walk.under, (x, y, z) => walk.where(x, y, z)[0]); await breathe();
+  // ---- the picture's size; a slow machine gets fewer dots, never fewer things
+  let ratio = 1; const most = () => Math.min(devicePixelRatio || 1, small ? 1.5 : 2, Math.sqrt((small ? 1.6e6 : 5.2e6) / (innerWidth * innerHeight))); const fit = () => { ratio = most() * auto; const w = innerWidth, h = innerHeight; cam.fov = w > h ? 62 : 74; L.size(w, h, ratio); }; addEventListener('resize', fit); fit();
+  function setMood(m) { mood = m; L.setMood(m); document.body.dataset.mood = m; for (const b of document.querySelectorAll('#time button[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m); }
+  const hint = $('#hint'); let hintAt = 0; const tell = (a, b = '') => { hint.innerHTML = ''; const x = document.createElement('b'), y = document.createElement('span'); x.textContent = a; y.textContent = b; hint.append(x, y); hint.classList.add('on'); hintAt = performance.now(); };
+  function go(key) { const p = PLACES.find(q => q.key === key); if (!p) return; walk.put(...p.at); const dx = p.to[0] - me.x, dy = p.to[1] - me.y, dz = p.to[2] - me.z - eye; yaw = Math.atan2(dx, dy); pitch = Math.atan2(dz, Math.hypot(dx, dy)); snap = true; tell(p.name, p.text); room = null; for (const b of document.querySelectorAll('#places button')) b.setAttribute('aria-pressed', b.dataset.k === key); }
+  let snap = true;
+  // ---- hands
+  const keys = new Set(), stick = { id: null, x: 0, y: 0, ox: 0, oy: 0 }, drag = { id: null, x: 0, y: 0 }, knob = $('#stick'); addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; keys.add(e.code); if (/^Digit[1-9]$/.test(e.code)) { const p = PLACES[+e.code[5] - 1]; if (p) go(p.key); } if (e.code === 'KeyH') document.body.classList.toggle('bare'); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); if (e.pointerType === 'touch' && e.clientX < innerWidth * .42 && stick.id === null) { Object.assign(stick, { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 }); knob.style.left = e.clientX + 'px'; knob.style.top = e.clientY + 'px'; knob.classList.add('on'); } else if (drag.id === null) Object.assign(drag, { id: e.pointerId, x: e.clientX, y: e.clientY }); });
+  canvas.addEventListener('pointermove', e => { if (e.pointerId === stick.id) { stick.x = clamp((e.clientX - stick.ox) / 48, -1, 1); stick.y = clamp((e.clientY - stick.oy) / 48, -1, 1); knob.firstElementChild.style.transform = `translate(${stick.x * 30}px, ${stick.y * 30}px)`; } else if (e.pointerId === drag.id || document.pointerLockElement === canvas) { const k = .0042, dx = document.pointerLockElement ? e.movementX * .55 : drag.x - e.clientX, dy = document.pointerLockElement ? e.movementY * .55 : drag.y - e.clientY; yaw += (document.pointerLockElement ? dx : dx) * k; pitch = clamp(pitch - (document.pointerLockElement ? dy : dy) * k, -1.35, 1.35); drag.x = e.clientX; drag.y = e.clientY; } });
+  const off = e => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; knob.classList.remove('on'); knob.firstElementChild.style.transform = ''; } if (e.pointerId === drag.id) drag.id = null; }; canvas.addEventListener('pointerup', off); canvas.addEventListener('pointercancel', off); canvas.addEventListener('dblclick', () => { if (!touch) canvas.requestPointerLock?.()?.catch?.(() => {}); });
+  for (const p of PLACES) { const b = document.createElement('button'); b.textContent = p.name; b.dataset.k = p.key; b.addEventListener('click', () => { go(p.key); b.blur(); }); $('#places').append(b); } for (const b of document.querySelectorAll('#time button[data-m]')) b.addEventListener('click', () => { setMood(b.dataset.m); b.blur(); }); $('#sound').addEventListener('click', e => { e.currentTarget.setAttribute('aria-pressed', audio.toggle()); e.currentTarget.blur(); });
+  // ---- time
+  let dark = 0, stride = 0, slow = 0, n = 0, since = performance.now();
+  function pose() { cam.position.set(me.x, me.y, me.z + eye + Math.sin(bob) * .025); cam.up.set(0, 0, 1); const c = Math.cos(pitch); cam.lookAt(cam.position.x + Math.sin(yaw) * c, cam.position.y + Math.cos(yaw) * c, cam.position.z + Math.sin(pitch)); }
+  let shown = me.z;
+  function move(dt) {
+    const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y, s = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0) + stick.x, turn = (keys.has('ArrowRight') || keys.has('KeyE') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyQ') ? 1 : 0); yaw += turn * dt * 1.7; const l = Math.hypot(f, s), v = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 6.2 : 3.1) * Math.min(1, l) * dt; if (l > .05) { const a = s / l, b = f / l, S = Math.sin(yaw), C = Math.cos(yaw); if (walk.go((b * S + a * C) * v, (b * C - a * S) * v, dt)) { stride += v; bob = stride * 4.2; if (stride > (audio.next || 0)) { audio.step(me.z > .02); audio.next = stride + .78; } } } else walk.go(0, 0, dt);
+    if (snap) shown = me.z; shown += (me.z - shown) * (1 - Math.exp(-dt * 14));
   }
-  dragId = e.pointerId; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId);
-});
-canvas.addEventListener('pointermove', e => {
-  if (e.pointerId === stickId) {
-    const dx = e.clientX - stickOrigin[0], dy = e.clientY - stickOrigin[1];
-    const d = Math.hypot(dx, dy), max = 36, k = d > max ? max / d : 1;
-    stickVec = [(dx * k) / max, (dy * k) / max]; knob.style.transform = `translate(${dx * k}px,${dy * k}px)`;
-  } else if (e.pointerId === dragId) {
-    yaw += (e.clientX - lastX) * 0.0042;
-    pitch = Math.max(-1.25, Math.min(1.25, pitch - (e.clientY - lastY) * 0.0038));
-    lastX = e.clientX; lastY = e.clientY; applyCam(); if (still) draw();
-  }
-});
-const endPtr = e => {
-  if (e.pointerId === stickId) { stickId = null; stickVec = [0, 0]; stick.hidden = true; }
-  if (e.pointerId === dragId) dragId = null;
-};
-canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
-
-function move(dt) {
-  let f = 0, s = 0;
-  if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1;
-  if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
-  if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1;
-  if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
-  f -= stickVec[1]; s += stickVec[0];
-  if (Math.abs(f) < 0.01 && Math.abs(s) < 0.01) return;
-  const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 9.5 : 4.8;
-  const sin = Math.sin(yaw), cos = Math.cos(yaw);
-  const dx = (sin * f + cos * s) * speed * dt, dy = (cos * f - sin * s) * speed * dt;
-  if (pos[2] > 10.5) { pos[0] += dx * 2.2; pos[1] += dy * 2.2; applyCam(); return; }
-  const nx = pos[0] + dx, ny = pos[1] + dy;
-  if (inWays(nx, ny) && !hitThings(nx, ny)) { pos[0] = nx; pos[1] = ny; }
-  else if (inWays(nx, pos[1]) && !hitThings(nx, pos[1])) pos[0] = nx;
-  else if (inWays(pos[0], ny) && !hitThings(pos[0], ny)) pos[1] = ny;
-  const targetZ = deckZ(pos[0], pos[1]) + 1.72;
-  pos[2] += (targetZ - pos[2]) * Math.min(1, dt * 10);
-  applyCam();
+  function see(dt) { const z = me.z; me.z = shown; pose(); me.z = z; folk.step(t, dt, me, cam.position, room); const [r, deep] = walk.where(me.x, me.y, me.z), lum = r && light?.j.rooms?.[W.rooms.indexOf(r)]; dark = snap ? deep : dark + (deep - dark) * (1 - Math.exp(-dt * 3)); if (r !== room) { room = r; if (r) tell(r.name, r.note); } if (snap) { L.snapEye(dark, lum); snap = false; } L.draw(t, dark, dt, lum); if (performance.now() - hintAt > 7500) hint.classList.remove('on'); audio.tick(mood, { river: clamp(1 - (Math.abs(me.y + 33.6) - 8) / 32), market: clamp(1 - Math.hypot(me.x, me.y - 2) / 34), music: clamp(1 - Math.hypot(me.x - 18, me.y - 38) / 16), smith: clamp(1 - Math.hypot(me.x + 34, me.y + 8) / 26), loom: clamp(1 - Math.min(Math.hypot(me.x - 13, me.y + 5.6), Math.hypot(me.x + 10.5, me.y - 40), Math.hypot(me.x + 21.5, me.y - 48)) / 9) }, dark > .5); }
+  function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; t += dt; move(dt); see(dt); n++; if (now - since > 1000) { const fps = n * 1000 / (now - since); $('#fps').textContent = Math.round(fps) + ' fps'; n = 0; since = now; if (document.visibilityState === 'visible') { slow = fps < 27 ? slow + 1 : fps > 55 ? Math.min(0, slow - 1) : 0; if (slow > 2 && auto > .5) { auto = Math.max(.5, auto * .84); if (auto < .75) { L.reach.trim = 62; L.reach.tiny = 24; } slow = 0; fit(); } else if (slow < -12 && auto < 1) { auto = Math.min(1, auto * 1.12); slow = 0; fit(); } } } }
+  const first = PLACES[0].key; setMood(opt('time') in L.MOODS ? opt('time') : 'day'); go(opt('at') || first); step(1, 'Welcome');
+  window.trial = { L, scene: L.scene, camera: cam, PLACES, CITY, walk, W, ready: () => true, three: L.renderer, folk, go: k => { window.trial.held = null; go(k); shown = me.z; }, mood: setMood, room: i => { const r = W.rooms[i], c = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], z = r.z0; let b = null; for (const u of [.6, .9, 1.3]) for (const [x, y] of [[r.x0 + u, r.y0 + u], [r.x1 - u, r.y0 + u], [r.x0 + u, r.y1 - u], [r.x1 - u, r.y1 - u]]) { const h = walk.under(x, y, z); if (h === null || Math.abs(h - z) > .5 || walk.hit(x, y, h)) continue; const d = Math.hypot(x - c[0], y - c[1]); if (!b || d > b[3]) b = [x, y, h, d]; } if (!b) return r.name + ' : no place'; walk.put(b[0], b[1], b[2]); yaw = Math.atan2(c[0] - b[0], c[1] - b[1]); pitch = -.16; snap = true; shown = me.z; window.trial.held = null; return r.name; }, step: s => { for (let i = 0; i < Math.round(s * 30); i++) move(1 / 30); }, draw: () => { if (window.trial.held) return window.trial.pose(...window.trial.held); shown = me.z; snap = true; see(.03); see(.03); }, pose: (x, y, z, a, b, c, d = 0) => { window.trial.held = [x, y, z, a, b, c, d]; cam.position.set(x, y, z); cam.up.set(0, 0, 1); cam.lookAt(a, b, c); folk.step(t, 1, { x: 0, y: 0, z: -99 }, cam.position); L.snapEye(d); L.dirty(); L.draw(t, d, .01); L.draw(t, d, .01); }, stand: (x, y, z, a = 0, b = 0) => { window.trial.held = null; walk.put(x, y, z); yaw = a; pitch = b; snap = true; shown = me.z; }, keys, info: () => ({ ...L.renderer.info.render, x: me.x, y: me.y, z: me.z, room: room?.name }) };
+  if (still) see(.03); else { last = performance.now(); requestAnimationFrame(frame); } $('#wait').classList.add('gone'); document.body.classList.add('ready');
 }
-
-window.addEventListener('resize', () => { size(window.innerWidth, window.innerHeight); if (still && booted) draw(); });
-
-window.trial = {
-  three, scene, camera, PLACES,
-  ready: () => booted,
-  go: i => { go(i); if (still) draw(); },
-  pose: (x, y, z, yw, pt) => { pos = [x, y, z]; yaw = yw; pitch = pt; applyCam(); if (still) draw(); },
-  mood: m => setMood(m),
-  step: dt => step(dt),
-  draw: () => draw(),
-  onlyFar: on => { onlyFar(on); if (still) draw(); },
-  bake: (b = 1) => bake(three, scene, b),
-  info: () => ({ mood: currentMood, place: PLACES[activePlace]?.name, pos, yaw, pitch, buildMs: Math.round(facts.ms), ...work() }),
-  work
-};
-
-async function boot() {
-  try {
-    size(window.innerWidth, window.innerHeight);
-    say.textContent = 'Building ~215 BCE Qin Dynasty Prefecture Town…';
-    await make((i, n) => { say.textContent = `Building Qin imperial zones (${i}/${n})…`; }, () => new Promise(r => setTimeout(r, 0)));
-    say.textContent = 'Loading textures & imperial sky…';
-    await ready();
-    await mood('day');
-    go(0); booted = true; wait.hidden = true;
-    if (still) { step(0.05); draw(); return; }
-    let last = performance.now(), frames = 0, fpsAt = last;
-    const loop = now => {
-      requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      move(dt); step(dt); draw(); frames++;
-      if (now - fpsAt > 750) {
-        const w = work();
-        count.textContent = `${Math.round(frames * 1000 / (now - fpsAt))} fps · ${w.calls} draws · ${(w.tris / 1000).toFixed(0)}k tris`;
-        frames = 0; fpsAt = now;
-      }
-    };
-    requestAnimationFrame(loop);
-  } catch (err) {
-    console.error(err); say.textContent = 'Failed to start WebGL scene'; why.textContent = String(err?.message || err); why.hidden = false;
-  }
-}
-boot();
+main().catch(e => { console.error(e); said.textContent = 'This page needs WebGL 2 with a fairly recent browser. (' + e.message + ')'; });

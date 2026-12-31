@@ -1,23 +1,34 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="asset-base" content="../canal-street/"><title>Qin Dynasty Prefecture Town (大秦郡城 · ~215 BCE) — Three.js</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Qin city</title>
+<meta name="claude:search" content="Walkable 3D city: Eastern A Qin city about 130 CE, with river, gate, avenue, market, mansion, observatory and palace; every building has an interior">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0a0a0c;color:#ece4d2;font:15px/1.4 Georgia,"Songti SC",serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{display:block;position:fixed;inset:0;touch-action:none}[hidden]{display:none!important}
-button{font:inherit;color:inherit;background:rgba(12,12,15,.82);border:1px solid rgba(232,199,110,.30);border-radius:3px;padding:0 12px;min-height:44px;cursor:pointer;touch-action:manipulation;white-space:nowrap;backdrop-filter:blur(4px)}button:hover{border-color:rgba(232,199,110,.72)}button[aria-pressed=true]{background:#e4cc8e;color:#101012}button:focus-visible{outline:2px solid #ece4d2;outline-offset:2px}button:disabled{opacity:.5}
-#top,#places{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px;pointer-events:none}#top{top:max(12px,env(safe-area-inset-top));flex-wrap:wrap}#places{bottom:max(14px,env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none;pointer-events:auto}#places::-webkit-scrollbar{display:none}#top>*{pointer-events:auto}
-#hint,#count,#why{position:fixed;left:max(16px,env(safe-area-inset-left));margin:0;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}#hint{bottom:calc(64px + max(14px,env(safe-area-inset-bottom)));max-width:36em;transition:opacity .6s}#why{top:calc(72px + max(12px,env(safe-area-inset-top)));font-size:12px;opacity:.8;right:16px}#count{top:calc(54px + max(12px,env(safe-area-inset-top)));font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
-#stick{position:fixed;left:0;top:0;width:96px;height:96px;border:1px solid rgba(232,199,110,.45);border-radius:50%;pointer-events:none}#knob{position:absolute;left:26px;top:26px;width:44px;height:44px;border-radius:50%;background:rgba(232,199,110,.5)}
-#wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#0a0a0c}
-</style></head><body>
-<div id="top">
-  <button data-mood="day" aria-pressed="true">Day</button>
-  <button data-mood="evening">Evening</button>
-  <button data-mood="night">Night</button>
-  <button id="pass" aria-pressed="true" hidden>Pass 1+: on</button>
-  <button id="sound" aria-pressed="false">Sound: off</button>
-</div>
-<p id="count"></p><p id="why" hidden></p><p id="hint"></p>
-<div id="places" role="group" aria-label="Go to"></div>
-<div id="stick" hidden><i id="knob"></i></div>
-<div id="wait"><p id="say" role="status">Loading</p></div>
-<script src="page.bundle.js"></script>
-</body></html>
+:root { --ink: #0f0e10; --paper: #e6dfd0; --red: #7a2318; --gold: #b99a5e; --pad: max(14px, env(safe-area-inset-left)); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 500 14px/1.45 "Songti SC", "Noto Serif", Georgia, serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; } canvas:active { cursor: grabbing; }
+button { font: inherit; color: var(--paper); background: rgba(14, 13, 15, .62); border: 1px solid rgba(185, 154, 94, .35); border-radius: 3px; padding: 0 14px; min-height: 44px; cursor: pointer; white-space: nowrap; transition: background .2s, border-color .2s; }
+button:hover { border-color: var(--gold); } button[aria-pressed=true] { background: var(--red); border-color: var(--gold); } button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#top { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--pad); right: max(14px, env(safe-area-inset-right)); display: flex; justify-content: space-between; gap: 10px; pointer-events: none; } #top > * { pointer-events: auto; }
+#name { display: flex; align-items: baseline; gap: 10px; text-shadow: 0 1px 6px #000a; padding-top: 8px; } #name b { font-size: 21px; letter-spacing: .12em; } #name a { color: inherit; opacity: .8; } #fps { font-size: 12px; opacity: .65; font-variant-numeric: tabular-nums; }
+#time { display: flex; gap: 6px; } #time button, #sound { padding: 0 12px; }
+#places { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 0; right: 0; padding: 4px var(--pad); display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; } #places::-webkit-scrollbar { display: none; } #places button:first-child { margin-left: auto; } #places button:last-child { margin-right: auto; }
+#hint { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 8px); width: max-content; max-width: min(520px, 90vw); text-align: center; background: rgba(14, 13, 15, .66); border-left: 3px solid var(--red); border-right: 3px solid var(--red); padding: 8px 18px; opacity: 0; transition: opacity .5s, transform .5s; pointer-events: none; text-wrap: balance; } #hint.on { opacity: 1; transform: translate(-50%, 0); } #hint b { display: block; color: var(--gold); font-size: 16px; }
+#stick { position: fixed; width: 104px; height: 104px; margin: -52px; border: 2px solid #e6dfd066; border-radius: 50%; opacity: 0; pointer-events: none; transition: opacity .2s; } #stick.on { opacity: 1; } #stick i { position: absolute; inset: 30px; border-radius: 50%; background: #e6dfd088; }
+#wait { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #26211f, var(--ink) 70%); transition: opacity 1s; text-align: center; padding: 20px; } #wait.gone { opacity: 0; pointer-events: none; } #wait h1 { font-size: 64px; font-weight: 500; letter-spacing: .15em; margin-right: -.15em; color: var(--gold); } #bar { width: 240px; height: 3px; background: #e6dfd022; } #bar i { display: block; height: 100%; width: 0; background: var(--red); } #said { opacity: .75; min-height: 1.5em; } #how { opacity: .75; max-width: 420px; }
+#time, #sound, #places, #name { opacity: 0; transition: opacity .6s; } .ready #time, .ready #sound, .ready #places, .ready #name { opacity: 1; } .bare #top, .bare #places, .bare #hint { display: none; }
+@media (max-width: 640px) { #name b { font-size: 17px; } #fps { display: none; } #time button, #sound { padding: 0 9px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas aria-label="A walk through A Qin city"></canvas>
+<div id="top"><div id="name"><b>秦城</b><span id="fps"></span></div><div id="time"><button data-m="day">Day</button><button data-m="evening">Evening</button><button data-m="night">Night</button><button id="sound" aria-pressed="false">Sound</button></div></div>
+<div id="hint" role="status"></div><nav id="places" aria-label="Places"></nav><div id="stick"><i></i></div>
+<div id="wait"><h1>秦城</h1><p>A city of the First Emperor, about 215 BCE</p><div id="bar"><i></i></div><p id="said">Loading</p><p id="how">Walk with W A S D or the arrow keys, look with the mouse, hold Shift to run, keys 1 to 9 jump. Double-click to look without holding. On a touch screen: left thumb walks, right thumb looks.</p></div>
+<script type="module" src="page.bundle.js"></script>
+</body>
+</html>

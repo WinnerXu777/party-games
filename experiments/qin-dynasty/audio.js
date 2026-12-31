@@ -1,71 +1,18 @@
-// Zero-download spatial Web Audio ambience for Qin Dynasty Imperial Prefecture Town (~215 BCE).
-// Strictly muted by default; mixes pine wind, canal water, and deep solemn imperial garrison war-drum beats (秦军暮鼓)!
-let ctx = null, master = null, windGain = null, waterGain = null, drumTimer = null;
-let enabled = false, currentPos = [0, -34, 2];
-
-function makeNoise(c) {
-  const n = Math.floor(c.sampleRate * 3.0), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < n; i++) { last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04; d[i] = last * 3.0; }
-  return buf;
-}
-
-function beatQinDrum() {
-  if (!ctx || !enabled || ctx.state !== 'running') return;
-  const now = ctx.currentTime;
-  [0, 0.55, 1.1].forEach((delay, idx) => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(idx === 2 ? 78 : 88, now + delay);
-    o.frequency.exponentialRampToValueAtTime(42, now + delay + 0.45);
-    g.gain.setValueAtTime(0.0001, now + delay);
-    g.gain.exponentialRampToValueAtTime(0.18, now + delay + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.95);
-    o.connect(g).connect(master);
-    o.start(now + delay); o.stop(now + delay + 1.0);
-  });
-}
-
-export function toggleSound() {
-  if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    ctx = new AC();
-    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    const buf = makeNoise(ctx);
-    const s1 = ctx.createBufferSource(); s1.buffer = buf; s1.loop = true;
-    const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 520; f1.Q.value = 1.4;
-    windGain = ctx.createGain(); windGain.gain.value = 0.08;
-    s1.connect(f1).connect(windGain).connect(master); s1.start();
-
-    const s2 = ctx.createBufferSource(); s2.buffer = buf; s2.loop = true;
-    const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 300; f2.Q.value = 0.9;
-    waterGain = ctx.createGain(); waterGain.gain.value = 0.05;
-    s2.connect(f2).connect(waterGain).connect(master); s2.start();
-
-    document.addEventListener('visibilitychange', () => {
-      if (!ctx) return;
-      if (document.hidden) ctx.suspend();
-      else if (enabled) ctx.resume();
-    });
-  }
-  enabled = !enabled;
-  if (enabled) {
-    ctx.resume();
-    master.gain.setTargetAtTime(0.55, ctx.currentTime, 0.25);
-    beatQinDrum();
-    drumTimer = setInterval(beatQinDrum, 12000);
-  } else {
-    master.gain.setTargetAtTime(0.0, ctx.currentTime, 0.20);
-    if (drumTimer) { clearInterval(drumTimer); drumTimer = null; }
-  }
-  return enabled;
-}
-
-export function updateAudio(x, y, z) {
-  currentPos = [x, y, z];
-  if (!ctx || !enabled) return;
-  const nearRiver = Math.max(0, 1 - Math.abs(y + 33.5) / 26);
-  waterGain.gain.setTargetAtTime(0.02 + nearRiver * 0.12, ctx.currentTime, 0.25);
-  windGain.gain.setTargetAtTime(0.05 + (z > 4 ? 0.07 : 0.02), ctx.currentTime, 0.25);
+// The sounds of the Qin city, all made here: wind, water, birds by day, crickets by night, voices on the highway, the hammer of the smith, the looms, bells and zither from the music room.
+export function sounds() {
+  let A = null, out, parts = {}, next = 0, on = false; const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
+  const noise = (sec, f) => { const b = A.createBuffer(1, A.sampleRate * sec, A.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { v = v * f + (Math.random() * 2 - 1) * (1 - f); d[i] = v; } const n = Math.floor(A.sampleRate * .2); for (let i = 0; i < n; i++) d[i] = d[i] * i / n + d[d.length - n + i] * (1 - i / n); return b; };
+  const loop = (b, type, freq, q) => { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0; s.connect(f).connect(g).connect(out); s.start(); return { g, f }; };
+  function start() { A = new (window.AudioContext || window.webkitAudioContext)(); out = A.createGain(); out.gain.value = .0; const c = A.createDynamicsCompressor(); out.connect(c).connect(A.destination); const n = noise(7, .2), b = noise(9, .96); parts.wind = loop(b, 'lowpass', 420, .4); parts.water = loop(n, 'bandpass', 620, .6); parts.crowd = loop(noise(11, .8), 'bandpass', 480, 1.4); const l = A.createOscillator(), lg = A.createGain(); l.frequency.value = 2.7; lg.gain.value = 160; l.connect(lg).connect(parts.crowd.f.frequency); l.start(); }
+  const tone = (t, f0, f1, d, v, type = 'sine', pan = 0) => { const o = A.createOscillator(), g = A.createGain(), p = A.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0004, t + d); p.pan.value = pan; o.connect(g).connect(p).connect(out); o.start(t); o.stop(t + d + .02); };
+  function pluck(t, f, v, pan) { const n = Math.floor(A.sampleRate * 1.8), b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0), p = Math.round(A.sampleRate / f), r = Array.from({ length: p }, () => Math.random() * 2 - 1); for (let i = 0; i < n; i++) { d[i] = r[i % p]; r[i % p] = .4985 * (r[i % p] + r[(i + 1) % p]); } const s = A.createBufferSource(), g = A.createGain(), q = A.createStereoPanner(); s.buffer = b; g.gain.value = v; q.pan.value = pan; s.connect(g).connect(q).connect(out); s.start(t); }
+  return {
+    get on() { return on; }, toggle() { if (!A) start(); on = !on; A.resume(); out.gain.setTargetAtTime(on ? .8 : 0, A.currentTime, .25); return on; },
+    step(hard) { if (!on) return; const t = A.currentTime, s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = parts.wind && (this.n ||= noise(.5, .1)); f.type = 'bandpass'; f.frequency.value = hard ? 900 + Math.random() * 500 : 420 + Math.random() * 200; f.Q.value = .9; g.gain.setValueAtTime(hard ? .16 : .12, t); g.gain.exponentialRampToValueAtTime(.0005, t + .11); s.connect(f).connect(g).connect(out); s.start(t, Math.random() * .3, .14); },
+    /** river, market, music, smith, loom: how near they are, 0..1 */
+    tick(mood, near, inside) { if (!on) return; const t = A.currentTime, set = (p, v) => p.g.gain.setTargetAtTime(v, t, .5); set(parts.wind, .5 * (inside ? .35 : 1)); set(parts.water, .11 * near.river); set(parts.crowd, (mood === 'night' ? 0 : .16) * near.market); if (t < next) return; next = t + .45 + Math.random() * .8; const pan = Math.random() * 1.6 - .8, far = inside ? .4 : 1;
+      if (mood === 'night' || (mood === 'evening' && Math.random() < .5)) { for (let i = 0; i < 5; i++) tone(t + i * .055, 4300, 4200, .04, .012 * far, 'triangle', pan); } else if (Math.random() < .55) { const f = 2400 + Math.random() * 1700, n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(t + i * (.09 + Math.random() * .05), f * (1 + Math.random() * .25), f * (.8 + Math.random() * .4), .08, .022 * far, 'sine', pan); }
+      if (mood === 'day') { if (near.smith > .02 && Math.random() < .8) for (let i = 0; i < 2 + Math.floor(Math.random() * 2); i++) { tone(t + i * .42, 2350, 2300, .35, .05 * near.smith, 'triangle', -.1); tone(t + i * .42, 3910, 3880, .22, .022 * near.smith, 'sine', -.1); } if (near.loom > .02) for (let i = 0; i < 2; i++) { tone(t + i * .22, 210, 90, .07, .09 * near.loom, 'square', .1); tone(t + .1 + i * .22, 900, 500, .03, .03 * near.loom, 'triangle', -.1); } }
+      if (near.music > .1 && Math.random() < .25) { const k = 262 * 2 ** (PENTA[Math.floor(Math.random() * 6)] / 12); tone(t + .1, k, k * .998, 1.6, .05 * near.music, 'sine', .3); tone(t + .1, k * 2.4, k * 2.39, .7, .02 * near.music, 'sine', .3); }
+      if (near.music > .02) { const k = 196 * 2 ** (PENTA[Math.floor(Math.random() * 8)] / 12); pluck(t, k, .22 * near.music, -.2); if (Math.random() < .4) pluck(t + .28, k * 1.5, .15 * near.music, .2); } } };
 }
