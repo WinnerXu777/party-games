@@ -8,6 +8,8 @@ import { FLOCKS } from './city.js';
 import { figures, scene, plan, camera, phone } from './look.js';
 import { open, walk as live, town, everyone, post, skip, pace, met, meshes } from '../../dressed.js';
 import { paint } from './light.js';
+import { sun } from './look.js';
+import { CUT } from './cut.js';
 import CITY from './places.json';
 export { town, everyone, skip, pace, met };
 const { sin, cos, PI, hypot } = Math, TAU = PI * 2, NEAR = phone ? 6 : 13, MID = phone ? 20 : 42, FAR = phone ? 140 : 380, WORKER = ['#8a7c62', '#6f7a80', '#9a8d74', '#5e6b72'], BEAST = { ox: 1, cat: 1, drake: 1, duck: 1, goose: 1.5, crane: 1.15 }, odd = n => { const v = sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, of = v => colour(WORKER[Math.floor(v * WORKER.length)]);
@@ -21,8 +23,13 @@ export function gather(staying, drifting, free, ground) {
   for (const f of FLOCKS) for (let i = 0; i < f.many; i++) beasts.push(beast(f.who[i % f.who.length], { flock: f, at: i / f.many * (f.fly ? 2.2 : TAU) + 0.5 * odd(i + f.at[0]), wide: 0.75 + 0.5 * odd(i * 3 + f.at[1]), high: f.fly ? 7 * odd(i + 5) : 0 }));
   for (const n of new Set(beasts.map(b => b.kind))) kind(n, ANIMALS[n], beasts.filter(b => b.kind === n).length);
   for (const { b, g } of drifting) if (b.drift) crew.push({ g, dx: -b.l * 0.37, dz: b.o.big ? 0.95 : 0.42, p: post({ group: 'worker', act: 'scull_boat', x: 0, y: 0, z: 0, turn: PI / 2 }) });
-  open({ city: places(), spots: { free, ground }, era: 'song', dynasty: 'song', wardrobe: SONG, scene, plan, camera, people: phone ? 260 : 560, seen: phone ? 55 : 150, far: phone ? [4, 14] : [9, 28], chairs: true, seatTop: 0.05, paint }).then(c => { folk = c; ready = true; for (const m of meshes()) m.castShadow = !phone; }).catch(e => console.error('the people could not come', e));
+  open({ city: places(), spots: { free, ground }, era: 'song', dynasty: 'song', wardrobe: SONG, scene, plan, camera, people: phone ? 260 : 560, seen: phone ? 55 : 150, far: phone ? [4, 14] : [9, 28], chairs: true, seatTop: 0.05, paint }).then(c => { folk = c; ready = true; shades(c); dispatchEvent(new Event('people')); }).catch(e => console.error('the people could not come', e));
   return phone ? 260 : 560;
+}
+/** who casts a shadow where: into the near half of the shadow picture everybody as far as it reaches, into the far half only those who are far away, from lists of their own */
+function shades(c) {
+  const deep = sun.shadow.getCamera(1), own = meshes(), cast = (m, far) => { m.castShadow = !phone; m.renderOrder = CUT.order ? 3 : 0; m.onBeforeShadow = (r, o, cam, eye) => { m.full = m.geometry.instanceCount; if ((eye === deep) !== far) { if (CUT.shade || far) m.geometry.instanceCount = 0; } else if (!CUT.shade) { if (far) m.geometry.instanceCount = 0; } else if (!far) m.geometry.instanceCount = m.close ?? m.full; }; m.onAfterShadow = () => { m.geometry.instanceCount = m.full; }; };
+  for (const m of own) cast(m, false); if (!phone) for (const m of c.farShade()) cast(m, true);
 }
 export const hide = v => { if (folk) folk.visible = !v; for (const k of kinds.values()) for (const o of k.lod) if (o) o.visible = !v && o.count > 0; };
 let time = 0;
