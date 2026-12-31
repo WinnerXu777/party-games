@@ -94,12 +94,12 @@ def jacket(b, hair=gauze_crown, long=-.30, wide=.22, cuff=.13, hem=.02, vest=Non
 
 
 def lady(b): return jacket(b, lambda b: gauze_crown(b) + brow_band(b), -.36, .23, .14, -.01)
-def woman(b): return jacket(b, lambda b: gauze_crown(b, False) + brow_band(b, C), -.26, .08, .11, .03, -.62, True, False)
+def woman(b): return jacket(b, lambda b: gauze_crown(b, False) + brow_band(b, C), -.52, .08, .11, .03, -.44, True, False)
 def workwoman(b):
     ps = suit(b, -.24, "vee", vee=.15, collar=.028, skirt=(.12, .44, .17), over=True, waist=.09, arm=.68, cuff=.11, slit=.14); ps = with_apron(b, ps, b.J["L Thigh"][2] + .10, .54, C, (.15, .20)); return ps + shoes(b, BLACK) + skin(b, .22, .20) + [cap_of_hair(b, .003)] + hood(b, WHITE, .008, .004, (.34, .24, .26), .002) + [lump(b, (0, .040, .104), (.034, .034, .030), WHITE)]
 
 
-def maid(b): return jacket(b, peach, -.24, .04, .10, .04, -.44, False, False)
+def maid(b): return jacket(b, peach, -.36, .04, .10, .04, -.10, False, False)
 def granny(b): return jacket(b, lambda b: brow_band(b) + [lump(b, (0, .055, .088), (.038, .036, .032)), coil(b, [(-.046, .06, .092), (.046, .06, .092)], .003, JADE, 6)], -.38, .14, .13, .05, None, False, False)
 def child(b): F = b.sex == "F"; ps = suit(b, -.40 if F else -.30, "vee", vee=.13, collar=.030, legs=.12, waist=.09, arm=.93, cuff=.10, slit=.12); return ps + sash(b, .085, .026, .18, .04, C, .014) + shoes(b, C if F else BLACK) + skin(b, .15, .17) + [cap_of_hair(b, .003)] + ([q for s in (-1, 1) for q in (lump(b, (s * .066, .006, .066), (.024, .024, .024)), coil(b, ring_way(.018, 12, (s * .060, .006, .050), "z"), .005, RED, 6))] if F else [lump(b, (0, -.020, .106), (.020, .020, .018)), coil(b, ring_way(.016, 12, (0, -.018, .092), "z"), .005, RED, 6)])
 

@@ -141,7 +141,7 @@ def sash(b, h=.085, high=.05, long=.25, x=.0, what=C, w=.026, out=.010, knot=Tru
 def facing(b, t, gap, width, what=C, level=3, lift=.012):
     """the straight band of an open coat: from the back of the neck over the breast to the hem, on both sides"""
     from body import P
-    N = b.J["Neck"]; NR = b.neck(); T = tree_of(t); body = ~t.isarm; out = []; r0 = NR((np.pi / 2, 0.)).item() + .022
+    N = b.J["Neck"]; NR = b.neck(); T = tree_of(t); body = ~t.isarm if hasattr(t, 'isarm') else np.ones(len(t.x), bool); out = []; r0 = NR((np.pi / 2, 0.)).item() + .022
     def fr(x, z): h = T.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)), .75)[0]; return h[1] if h is not None else np.nan
     for s in (-1, 1):
         xc = gap + width / 2; low = t.x[body & (abs(t.x[:, 0] * s - xc) < .035) & (t.x[:, 1] < N[1] - .02), 2].min(); rows = []
@@ -165,9 +165,9 @@ def facing(b, t, gap, width, what=C, level=3, lift=.012):
 
 def overcoat(b, long=-.5, gap=.045, edge=.030, wide=0, cuff=.11, sleeve=.125, arm=1., slit=.35, chest=None, hem=None, what=A, trim=C, neck_gap=.02, level=2):
     """a coat open in front, hung over everything that is worn already; its two front edges have a band"""
-    F = b.sex == "F"; N = b.J["Neck"]; t = b.top(long, chest=chest or (.265 if F else .30), hem=hem or (.36 if F else .39), cuff=cuff, sleeve=sleeve, slit=slit, neck="round", band=.018, wide=wide, arm=arm, what=what); t.tri = t.tri[~(t.uv[t.tri][:, :, 0] > 3.2).all(1)]; x, y, z = t.x.T; front = y < N[1] - .02; f = np.where(front, abs(x) - gap - neck_gap * smooth((z - N[2] + .16) / .12), 9.)
-    f = np.minimum(f, .25); body = carve(t, f - edge if edge else f, .003, None, level=level); body.what[:] = what; out = [body]
-    if edge: out += facing(b, t, gap, edge + .004, trim, level + 1)
+    F = b.sex == "F"; N = b.J["Neck"]; vest = arm < .2; t = b.worn if vest else b.top(long, chest=chest or (.265 if F else .30), hem=hem or (.36 if F else .39), cuff=cuff, sleeve=sleeve, slit=slit, neck="round", band=.018, wide=wide, arm=arm, what=what); t.tri = t.tri if vest else t.tri[~(t.uv[t.tri][:, :, 0] > 3.2).all(1)]; x, y, z = t.x.T; front = y < N[1] - .02; f = np.where(front, abs(x) - gap - neck_gap * smooth((z - N[2] + .16) / .12), 9.)
+    f = np.minimum.reduce([f, np.where(t.isarm, .128 - t.al, .25), np.where(t.isarm, 9, z - b.J['L Thigh'][2] - long)]) if vest else np.minimum(f, .25); body = carve(t, f if vest else f - edge if edge else f, .008 if vest else .003, None, level=level); body.what[:] = what; out = [body]
+    if edge: out += facing(b, body if vest else t, gap, edge + .004, trim, level + 1)
     for p in out: p.hides = False
     b.worn = t; return out
 
