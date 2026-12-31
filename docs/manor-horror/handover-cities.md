@@ -2,6 +2,17 @@
 
 **From Winner's side to Caleb, 31 December 2026. Final version.** Nothing here is merged. The pull requests are open, and nobody has asked for a merge.
 
+## State on Caleb's side
+
+Taken over on 31 December 2026, branch `round-eleven-cities` (from d0c69c8). Four steps, each waits for Caleb's yes.
+
+| Step | State |
+| --- | --- |
+| 1. A living Song city | Done, waits for Caleb. Built with the commits below and the folders from Google Drive, `check.mjs` says all well, opened in a browser without a graphics card. `offline.mjs` makes a folder that opens with a double click. Faults seen: top of `experiments/daily-life/HANDOVER.md` on the branch |
+| 2. Speed on Caleb's computer, 60 pictures a second | not started |
+| 3. Animals, the seven other quarters of 1910, then Shang, Tang, Song and Ming again | not started |
+| 4. A test site, and a plan for work, money and a shared world | not started. Not on Winner's site without Winner's yes |
+
 ## Start here
 
 1. Read the README in the folder you want to work on. Each says what the files do and how to build.
