@@ -70,17 +70,17 @@ def crown_knot(b): return [lump(b, (0, .012, .102), (.042, .040, .026)), lump(b,
 
 def lady(b):
     """the winding robe: the front goes round the body in a spiral with a broad border"""
-    hp = b.J["L Thigh"][2]; ps = suit(b, -.87, "vee", vee=.12, collar=.056, legs=None, waist=.15, cuff=.13, wide=.24, slit=.02, hem=.33, sleeve=.105); ps += [spiral(b, hp + .10, drop=.62, width=.080)] + sash(b, .145, .066, .40, .02, C, .030); return ps + shoes(b, C, lip=.04) + skin(b, .05, .19) + [cap_of_hair(b, .010, .012)] + crown_knot(b) + low_knot(b, .9) + step_shaker(b)
+    hp = b.J["L Thigh"][2]; ps = suit(b, -.87, "vee", vee=.12, collar=.056, legs=None, waist=.15, cuff=.13, wide=.24, slit=.02, hem=.33, sleeve=.105); ps += [spiral(b, hp + .10, drop=.94, width=.080)] + sash(b, .145, .066, .40, .02, C, .030); return ps + shoes(b, C, lip=.04) + skin(b, .05, .19) + [cap_of_hair(b, .010, .012)] + crown_knot(b) + low_knot(b, .9) + step_shaker(b)
 
 
 def woman(b, long=-.10, arm=1., apron=None, head=low_knot, hem=.03, wide=.10, cuff=.10):
-    ps = suit(b, long, "vee", vee=.14, collar=.036, skirt=(.15, .52, hem), tuck=b.J["L Thigh"][2] + .02, arm=arm, cuff=cuff, wide=wide, slit=.06, waist=.15); ps += sash(b, .150, .044, .46, -.03, B, .022)
+    ps = suit(b, long, "vee", vee=.14, collar=.036, skirt=(.15, .52, hem), tuck=b.J["L Thigh"][2] + .02, arm=arm, cuff=cuff, wide=wide, slit=.06, waist=.15); ps += sash(b, .150, .044, .46, -.03, C, .022)
     if apron: ps = with_apron(b, ps, b.J["L Thigh"][2] + .16, .56, apron, (.14, .20))
     return ps + shoes(b, C if not apron else STRAW, sole=STRAW) + skin(b, .12, .20) + [cap_of_hair(b, .008)] + head(b)
 
 
 def workwoman(b): return woman(b, -.10, .66, B, lambda b: headband(b, C, .34, .16, 6, tail=0) + low_knot(b, .85, False), .14, 0, .11)
-def maid(b): hp = b.J["L Thigh"][2]; ps = suit(b, -.80, "vee", vee=.13, collar=.044, legs=None, waist=.14, cuff=.10, wide=.06, slit=.02, hem=.32); return ps + [spiral(b, hp + .06, drop=.52, width=.045)] + sash(b, .135, .040, 0, 0, C, knot=False) + shoes(b, C) + skin(b, .05, .20) + [cap_of_hair(b, .008)] + low_knot(b, .8)
+def maid(b): hp = b.J["L Thigh"][2]; ps = suit(b, -.80, "vee", vee=.13, collar=.044, legs=None, waist=.14, cuff=.10, wide=.06, slit=.02, hem=.32); return ps + [spiral(b, hp + .06, drop=.83, width=.045)] + sash(b, .135, .040, 0, 0, C, knot=False) + shoes(b, C) + skin(b, .05, .20) + [cap_of_hair(b, .008)] + low_knot(b, .8)
 def granny(b): return woman(b, -.10, 1., None, lambda b: [lump(b, (0, .085, .040), (.036, .034, .034)), coil(b, [(-.044, .10, .045), (.044, .10, .045)], .003, WOOD, 6)], .05, 0)
 def child(b): F = b.sex == "F"; ps = suit(b, -.44 if F else -.24, "vee", vee=.14, collar=.032, legs=.13, waist=.09, arm=.88, cuff=.10, slit=.08, wide=.04); return ps + sash(b, .085, .030, .16, .03, C, .016) + shoes(b, BLACK) + skin(b, .20, .20) + [cap_of_hair(b, .003)] + [q for s in (-1, 1) for q in ([lump(b, (s * .050, .0, .084), (.022, .020, .020)), coil(b, ring_way(.015, 10, (s * .046, .0, .066), "z"), .0045, RED, 6)] if not F else [coil(b, [(s * .070, .03, .040), (s * .098, .034, .050), (s * .108, .038, .010), (s * .092, .040, -.030)], .015), coil(b, [(s * .080, .012, .044), (s * .080, .050, .044)], .006, RED)])]
 

@@ -54,7 +54,7 @@ def elder(b): return soldier_robe(b, -.60, .11, .14) + shoes(b, BLACK) + skin(b,
 def worker_q(b, head=black_cloth, long=-.24, arm=.80, legs=.20, apron=None):
     ps = suit(b, long, "vee", vee=.15, collar=.036, collar_to=(-.14, b.J["L Thigh"][2] + .11), legs=legs, leg=.13, waist=.085, arm=arm, cuff=.10, slit=.05); ps += [b.ring(b.J["L Thigh"][2] + .085, .026, .008, C)]
     if apron: ps = with_apron(b, ps, b.J["L Thigh"][2] + .10, .46, apron)
-    return ps + shins(b, .085, .235, B, .8) + shoes(b, STRAW, sole=STRAW) + skin(b, .22, .20) + [cap_of_hair(b, .004)] + head(b)
+    return ps + shins(b, .085, max(.235, legs + .05), B, .8) + shoes(b, STRAW, sole=STRAW) + skin(b, .22, .20) + [cap_of_hair(b, .004)] + head(b)
 
 
 def farmer(b): return worker_q(b, lambda b: cone_hat(b, .20, .12, .055, STRAW, .8), -.22, .66, .32)

@@ -44,7 +44,7 @@ def tube(path, r, k=10, what=HAIR, flat=1, cap=True):
     path = np.asarray(path, float); n = len(path); r = np.broadcast_to(r, n).astype(float); d = np.gradient(path, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; up = np.array([1., 0, 0]) if abs(d[0, 0]) < .8 else np.array([0, 0, 1.]); R = []
     for i in range(n): s = np.cross(d[i], up); s /= np.linalg.norm(s) + 1e-9; up = np.cross(s, d[i]); a = np.linspace(0, 2 * np.pi, k, endpoint=False); R.append(path[i] + r[i] * (np.cos(a)[:, None] * up + np.sin(a)[:, None] * s * flat))
     if cap: R = [np.repeat(path[:1], k, 0)] + R + [np.repeat(path[-1:], k, 0)]
-    return sheet(np.array(R), True, what, flip=True)
+    return sheet(np.array(R), True, what, flip=False)
 
 
 def ball(c, r, what=HAIR, n=9, m=14):
@@ -161,7 +161,7 @@ class Body:
         w[np.ix_(body & (fz < pit[1] + .02), [IX['L UpperArm'], IX['R UpperArm']])] = 0; empty = w.sum(1) < 1e-6; w[empty, IX['Spine2']] = 1; w /= w.sum(1, keepdims=True); w = s.even(w, d['all'][d['tris']], 14)
         w[body] = s.skirt(x[body], w[body]); w = s.even(w, d['all'][d['tris']], 2)
         if wide:
-            hangs = smooth((across - .10) / .16) * smooth((al - el + .06) / .1) * isarm
+            hangs = smooth((across - .06) / .17) * smooth((al - el + .06) / .1) * isarm
             for sd, on in (("L", lf), ("R", ~lf)): h = hangs * on; w *= (1 - h)[:, None]; w[:, IX[sd + " Sleeve"]] += h
         trim = np.minimum(np.where(body, fz - hemz, 9), np.where(isarm, far - al, 9)); s.put_on(x, d["all"][d["tris"]], .004, "top"); a = d["all"]; pc = Piece(x[a], d["tris"], d["uv"], what, w[a], trim[a].clip(0), soft=1.0); pc.flat = d["flat"][:, [0, 2]]; pc.isarm = isarm[a]; pc.same = a; pc.hem = hemz; pc.al = al[a]; pc.fx = fx[a]; pc.fz = fz[a]; s.dressed.append(pc)
         if neck == 'vee': pc.tri = pc.tri[~(d['uv'][pc.tri][:, :, 0] > 3.2).all(1)]          # the crossed collar is a strip of its own
@@ -191,9 +191,9 @@ class Body:
         cy = s.J["Pelvis"][1] + .0; R = []; worn = s.dressed[-1:] if last else s.dressed + getattr(s, "laid", []); no = lambda q: getattr(q, "isarm", np.zeros(len(q.x), bool)); over = tree(np.concatenate([q.x for q in worn]), np.concatenate([q.tri[~no(q)[q.tri].any(1)] + k for q, k in zip(worn, np.cumsum([0] + [len(q.x) for q in worn]))])) if worn else s.over
         for a in np.linspace(0, 2 * np.pi, n, endpoint=False):
             d = Vector((np.sin(a), -np.cos(a), 0)); r = [(lambda h: .6 - h if h is not None else np.nan)(over.ray_cast(Vector((0, cy, z + dip * np.cos(a) + k)) + d * .6, -d, .6)[3]) for k in (-high / 2, 0, high / 2)]; R.append(r)
-        R = np.array(R, float); R[np.isnan(R)] = np.nanmedian(R); R = np.minimum(R, np.minimum(np.median(R) * 1.45, .22)); R = np.sort(R, 1)[:, 1]; hug = gaussian_filter1d(np.maximum(R, gaussian_filter1d(R, 2., mode="wrap")), 1.2, mode="wrap") + out; R = hug
-        for q in worn:                                                               # a belt pulls the cloth in: what lies under it goes behind it, what is above and below bulges out
-            e = q.x[:, :2] - [0, cy]; r = np.linalg.norm(e, axis=1); t = np.arctan2(e[:, 0], -e[:, 1]) % (2 * np.pi); away = np.maximum(0, abs(q.x[:, 2] - z - dip * np.cos(t)) - high / 2 + .002); most = np.interp(t, np.linspace(0, 2 * np.pi, n + 1), np.r_[hug, hug[0]]) - .006 + 3.2 * away ** 1.25; f = np.where(no(q) | (away > .06), 1, np.minimum(1, most / r.clip(.01))); q.x[:, :2] = [0, cy] + e * f[:, None]
+        R = np.array(R, float); R[np.isnan(R)] = np.nanmedian(R); R = np.minimum(R, np.minimum(np.median(R) * 1.45, .22)); R = np.sort(R, 1)[:, 1]; hug = gaussian_filter1d(np.maximum(R, gaussian_filter1d(R, 2., mode="wrap")), 1.2, mode="wrap") + out - .015; R = hug
+        for q in worn + [q for q in getattr(s, 'shown', []) if not any(q is k for k in worn)]:      # a belt pulls the cloth in: what lies under it goes behind it, what is above and below bulges out
+            e = q.x[:, :2] - [0, cy]; r = np.linalg.norm(e, axis=1); t = np.arctan2(e[:, 0], -e[:, 1]) % (2 * np.pi); away = np.maximum(0, abs(q.x[:, 2] - z - dip * np.cos(t)) - high / 2 + .002); most = np.interp(t, np.linspace(0, 2 * np.pi, n + 1), np.r_[hug, hug[0]]) - (.006 if q is worn[-1] or any(q is k for k in getattr(s, 'laid', [])) else .014) + 3.2 * away ** 1.25; f = np.where(no(q) | (away > .06), 1, np.minimum(1, most / r.clip(.01))); q.x[:, :2] = [0, cy] + e * f[:, None]
         hug = np.repeat(hug[:, None], 3, 1); a = np.linspace(0, 2 * np.pi, n, endpoint=False); G = np.array([[((hug[j, q] + e) * np.sin(t), cy - (hug[j, q] + e) * np.cos(t), z + dip * np.cos(t) + h) for j, t in enumerate(a)] for h, e, q in [(-high / 2, -.012, 0), (-high / 2, 0, 0), (0, .001, 1), (high / 2, 0, 2), (high / 2, -.032, 2)]]); pc = sheet(G, True, what); pc.w = s.cling(pc.x, last, tri=pc.tri, rounds=3); pc.level[:] = 2; pc.R = R; pc.cy = cy; pc.soft[:] = 1; return pc
     def wrap(s, way, width, what=C, lift=.005, rows=4, steps=40, w=None, curl=0, waves=0):
         """a long cloth over everything, along points in space: a shawl, a sash over the shoulder. width: one number, or one for each point"""

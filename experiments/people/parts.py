@@ -31,7 +31,7 @@ def belt(b, h=.10, plates=GOLD, what=BLACK, tail=True):
     z = b.J["L Thigh"][2] + h; r = b.ring(z, .030, .007, what); out = [r]; n = 40
     if plates:
         for j in range(0, n, 3): a = 2 * np.pi * j / n; R = r.R[j] + .003; q = np.array([[((R + e) * np.sin(a + u), r.cy - (R + e) * np.cos(a + u), z + v) for u in (-.07, -.06, .06, .07)] for v, e in ((-.012, -.003), (-.011, .002), (.011, .002), (.012, -.003))]); p = sheet(q, False, plates); p.w = near(r, p.x); p.level[:] = 3; p.soft[:] = 1; out.append(p)
-    return out
+    b.bands = getattr(b, 'bands', []) + out; return out
 
 
 def near(p, x):
@@ -124,7 +124,7 @@ def suit(b, long=-.66, neck="round", vee=.17, collar=.042, collar_to=None, cuff=
     if tuck and lay: lay[0] = cut_plain(lay[0], tuck)
     if skirt and not over: s = b.lower(hp + skirt[0], skirt[2], width=skirt[1], what=B); lay += [cut(t, hp + skirt[0] - .05), s]
     else: lay.append(t); t.level[:] = 1 if skirt else 0
-    out = crowded(lay)
+    out = crowded(lay); b.shown = out[:-1]
     if vee_: x1, z1 = collar_to or ((-.03, hp + skirt[0] - .01) if skirt and not over else (-.115 - .02 * (long < -.4), hp + (waist or .05) + .02)); out += band(b, vee, x1, z1, collar, collar_what)
     b.worn = t; b.hem_ = skirt[2] if skirt else .20 if legs is None else legs; return out
 
@@ -164,6 +164,8 @@ def plates(b, what=LEATHER, bottom=.125, hole=.16, shoulder=.092, sides=True, fl
     h = .30 - (.30 - hole) * smooth((z - (N - .31)) / .12) - ax; k = np.hypot(ax / shoulder, (z - N - .01) / np.where(x[:, 1] < y0, neck, .045)) - 1; f = np.minimum.reduce([z - hp - bottom, h, k * .1]); c = carve(t, f, lift, what, round_=14, level=2); c.uv = np.c_[np.arctan2(c.x[:, 0], y0 - c.x[:, 1]) * .16, c.x[:, 2]]; out.append(c)
     if flaps: a = np.degrees(np.arctan2(x[:, 0], -(x[:, 1] - b.J["Pelvis"][1]))); q = np.minimum(abs(a) - gap, 176 - abs(a)) * .0035; f = np.minimum.reduce([hp + .075 - z, z - (hp - flaps), q if gap else np.full(len(z), 9.), np.where(t.isarm, -1., 9)]); c = carve(t, f, lift * .8, what, round_=6, level=2); c.uv = np.c_[np.arctan2(c.x[:, 0], y0 - c.x[:, 1]) * .18, c.x[:, 2]]; out.append(c)
     if pads: f = np.minimum.reduce([t.al - .015, pads - t.al, z - (b.J['L UpperArm'][2] - .10 - .62 * t.al), ax - .165]); c = carve(t, f, lift * .95, what, round_=8, level=2); c.uv = np.c_[c.x[:, 1], np.hypot(c.x[:, 0], c.x[:, 2] - N)]; out.append(c)
+    for q in getattr(b, 'bands', []):                                                # the collar ends where the armour covers it
+        m = q.x[q.tri].mean(1); q.tri = q.tri[~((m[:, 1] < y0) & (np.hypot(m[:, 0] / shoulder, (m[:, 2] - N - .01) / neck) > 1.12) & (m[:, 2] < N - .03) & (m[:, 2] > hp + bottom))]
     for q in out: q.isarm = np.full(len(q.x), bool(pads) and q is out[-1])
     b.laid = getattr(b, 'laid', []) + out; return out
 
