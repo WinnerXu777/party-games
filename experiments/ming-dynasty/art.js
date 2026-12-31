@@ -3,9 +3,12 @@ import * as THREE from 'three';
 import { farColours } from './kit.js';
 export const WORDS = {
   gate: '聚寶門', arch: '南都繁會', temple: '敕建大報恩寺', hall: '大雄寶殿', pagoda: '琉璃寶塔', school: '欞星門', schoolhall: '大成殿', schoolarch: '天下文樞', garden: '瞻園', pavilion: '聽雨', gallery: '曲水', tower: '南京',
-  silk: '綢緞莊', tea: '茶莊', drug: '藥材鋪', book: '書坊', wine: '醉仙樓', china: '瓷器行', rice: '米行', fans: '傘扇鋪', lamps: '燈籠鋪', spice: '香料鋪', bank: '銀莊', inn: '客棧'
+  silk: '綢緞莊', tea: '茶莊', drug: '藥材鋪', book: '書坊', wine: '醉仙樓', china: '瓷器行', rice: '米行', fans: '傘扇鋪', lamps: '燈籠鋪', spice: '香料鋪', bank: '銀莊', inn: '客棧',
+  dye: '染坊', cloth: '青藍布行', umbrella: '油紙傘', lanternart: '燈彩', weave: '織錦坊', loom: '雲錦機戶', mosque: '敕建淨覺寺', prayer: '禮拜寺', drumtower: '鼓樓', granary: '軍儲倉', storehouse: '水次倉', archery: '較場', bow: '弓箭坊', saddle: '鞍轡坊', marquis: '侯府', court: '世德堂', smith: '鐵作坊', copper: '打銅鋪', foundry: '鑄鐘廠',
+  sanshan: '三山街', booksellers: '三山書坊', printer: '刻書鋪', tavern: '南市樓', shoes: '靴鞋鋪', hats: '頭巾鋪', paper: '紙劄行', incense: '香燭鋪', mounting: '裱褙鋪', sundries: '川廣雜貨', meat: '羊肉鋪', cakes: '燒餅鋪', fish: '鮮魚行', rope: '繩纜行', fruit: '果子行', furs: '皮貨行', ferry: '渡口', shipyard: '龍江船廠', market: '來賓街市', timber: '竹木行', firewood: '柴炭行', cattle: '牛市', carters: '車馬店', guests: '來賓樓', garden2: '菜圃'
 };
-export const FLAGS = { wine: ['酒', '#8c2f1c', '#f0dfb8'], tea: ['茶', '#2f4a33', '#efe3c2'], rice: ['米', '#c9b88e', '#2b2018'], drug: ['藥', '#dccfa8', '#6b1d14'], dye: ['染', '#27405e', '#e9dcc0'], silk: ['綢', '#6a2036', '#f0dcae'], book: ['書', '#e2d6b4', '#241a14'], bank: ['當', '#1f1a18', '#d9a945'], ming: ['大明', '#8e1f16', '#e8b34a'], capital: ['南京', '#b9812c', '#3a120c'] };
+export const FLAGS = { wine: ['酒', '#8c2f1c', '#f0dfb8'], tea: ['茶', '#2f4a33', '#efe3c2'], rice: ['米', '#c9b88e', '#2b2018'], drug: ['藥', '#dccfa8', '#6b1d14'], dye: ['染', '#27405e', '#e9dcc0'], silk: ['綢', '#6a2036', '#f0dcae'], book: ['書', '#e2d6b4', '#241a14'], bank: ['當', '#1f1a18', '#d9a945'], ming: ['大明', '#8e1f16', '#e8b34a'], capital: ['南京', '#b9812c', '#3a120c'],
+  bow: ['弓', '#6b2a1a', '#ead9ae'], iron: ['鐵', '#22201f', '#c9b48a'], shoes: ['靴', '#38465a', '#efe3c4'], cakes: ['餅', '#b88a3c', '#2c1810'], fish: ['魚', '#2f5a63', '#efe6cc'], mutton: ['羊', '#28523c', '#f0e2bb'], paper: ['紙', '#e6ddc2', '#33241a'], incense: ['香', '#7a4b1c', '#f2dfae'], umbrella: ['傘', '#a33f1f', '#f3deb0'], cloth: ['布', '#1f3a66', '#e8e0cb'], fruit: ['果', '#6f7a2a', '#f3e6bd'], saddle: ['鞍', '#5a3a20', '#ecd9ad'], inn: ['宿', '#7b2230', '#f1ddb2'], army: ['軍', '#8a1c14', '#f0c65a'] };
 const STELE = ['大明永樂十年敕建寶塔於長干', '高三十二丈九級八面五色琉璃', '晝則金碧照耀雲霄夜則篝燈', '百四十有四光徹江淮行者百里', '可望焉工匠軍夫十萬歷十九年', '始成立石紀之以示後世永寶之'];
 const FONT = '"Ming Kai","LXGW WenKai TC","Kaiti TC","STKaiti","Songti TC",serif';
 for (const [k, [, c]] of Object.entries(FLAGS)) farColours[k] = [1, 3, 5].map(i => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2);
