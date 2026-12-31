@@ -1,80 +1,76 @@
-# Time Story — Version 2 (`docs/time-story/`)
+# Time Story — Version 3 (`docs/time-story/`)
 
-Version 2 of the nine-city time-travel story bible for our Zelda-like open-world game. Version 1 ([`docs/manor-horror/time-story.md`](../manor-horror/time-story.md)) is left untouched as an archive.
+Version 3 of the nine-city time-travel story bible for our Zelda-like open-world game, built on the owner-approved centre (**The Skeptic's Ledger**, `八件說謊的物事`) and **Six Dynasties Jiankang in 529 CE**.
 
-## What Changed From Version 1
+Version 1 ([`docs/manor-horror/time-story.md`](../manor-horror/time-story.md)) and Version 2's [`side-stories.md`](side-stories.md) are left completely untouched as requested.
 
-1. **Midnight Manor removed from the centre:** No Seventh Guest, no Guest Book, no Blank Stone, and none of the eight manor objects. Midnight Manor is strictly one small, optional side game — referenced in **one** small 1910 side story (`side-stories.md` 9.3, *The Liaozhai Club at the Manor Gate*) and nowhere else.
-2. **Legends & literature as the spine:** Every city's main story and side stories grow out of verified Chinese legends, origin myths, and literature — with explicit `[LATER THAN CITY]` flags whenever a work was written after our city's year so residents never read books from the future.
-3. **All three specific historical fixes applied:**
-   - **Tang (750):** Dropped the anachronistic 1910 glass negative; replaced with a genuine **Tang high-tin bronze mirror (`瑞獸葡萄鏡`)** anchored in *The Record of an Ancient Mirror* (`古鏡記`) and *The World Inside a Pillow* (`枕中記`).
-   - **Han (130):** Removed earthquake/flood prediction completely; anchored in Zhang Heng's 125 CE water-powered armillary sphere, Double Seventh (`七夕`), and the Weaver Girl & Cowherd (`牛郎織女`).
-   - **Six Dynasties:** Entered via the **1910 `temple-quarter` Buddhist temple**; compared ~450 CE against 520–530 CE and recommended **529 CE (Emperor Wu of Liang & Tongtai Temple)** with an exact list of required city changes.
-4. **Cross-city fabric & tragic variety:** Added **7 order-independent older-city-to-later-older-city links** (`thread-map.md`), **8 distinct story genres** with **3 non-happy endings** (Chunqiu, Qin, Tang), and **27 side stories** (3 per city, zero "fetch ten things").
+---
+
+## What Changed in Version 3
+
+1. **Fraud & paperwork plots cut to ONE city (Qin only — well under "two at most"):**
+   - **Chunqiu (500 BCE):** Removed the tin-skimming quartermaster. The tragedy now grows from **monsoon plum-rain (`梅雨`), stubborn master-smith pride, and double-cast composite bronze metallurgy** (low-tin copper-rich spine + high-tin hard edges).
+   - **Han (130 CE):** Removed the crooked silk-broker and bribed clock-keeper. The obstacle is **Luo River mist, a worn bronze clepsydra float-pin on Zhang Heng's 125 CE armillary sphere, and an anxious clan elder's curfew worry**.
+   - **Six Dynasties (529 CE):** Removed the iron-coin skimming scam. Boatman Lu Mian lost his state timber barge in a real Yangtze squall, and Abbot Fahai sincerely upholds monastic discipline — turning monk Hui's choice into a genuine collision between **obedience and compassion where nobody is a crook**.
+   - **Tang (750 CE):** Removed the reversed forged ministry seal. The Luoyang noble clan's marriage offer is completely genuine; its cruelty is ordinary social snobbery, and the polished high-tin bronze mirror forces scholar Lu Shi to face **his own ambition**.
+   - **Qin (215 BCE):** Remains the **sole** paperwork/tally/weight cheat across all eight main stories, fitting Legalist bureaucracy and `連坐` organically.
+2. **Song (`1100 CE`) rewritten around `ag/city-life` with a brand-new mystery:**
+   - Removed the chipped news-sheet woodblock and retired Judge Bao bailiff (which overlapped with `song-02` and `song_zhao_an` in `song-04` on `origin/ag/city-life`).
+   - Replaced with ***The Arch Above the Current* (`虹橋聽水`)**, starring `ag/city-life`'s **`song_meng_hu` (Meng Hu)**, **`song_wang_er` (Wang Er)**, **`song_brother_fu` (Brother Fu)**, and **`song_zhou_sao` (Zhou Sao)** — a river-current and sunken weir-block mystery beneath Bianjing's **pierless** cantilevered wooden Rainbow Bridge, anchored in 1910 by a cast **Song bronze river plumb-bob (`測水銅錘`)**.
+3. **Dates & materials audited and fixed across every era:**
+   - **Ming (1430):** Replaced the anachronistic Lantern Festival (`1/15`, which fell *after* Zheng He's **19 January 1431** / `宣德五年閏十二月初六` departure) with **Winter Solstice (`冬至`) and Laba (`臘八`, late December 1430)** — three to four weeks *before* sailing. Fixed the pagoda tile mark so Chen Bao presses his thumbprint and wave-mark into the **wet unglazed clay masonry-wing before kiln-firing**, not into fired porcelain or mortar.
+   - **Tang (750):** Replaced the silver hairpin (softer than high-tin speculum bronze!) with a **steel graver (`鋼鏨`)**, and polished the mirror with authentic dark-tin abrasive (`玄錫`) and white cloth.
+   - **Han (130):** Replaced every `"brass"` instrument reference with **bronze (`銅`)** and removed `"parchment"` completely (Han Luoyang writes on bamboo/wood slips, silk, and Cai Lun's 105 CE hemp/mulberry-bark/rag paper).
+   - **Song (1100):** Verified that the Rainbow Bridge had **no piers in the river** (interlocking horizontal and cantilevered timbers), so the underwater snag is a washed-down submerged sluice weir-block, never a bridge piling.
+   - **Chunqiu (500 BCE) & Shang (1200 BCE):** Grounded Chunqiu in Wu–Yue **double-cast composite bronze** and Shang in **brush-inked, bronze-knife-carved (`銅刀`)** turtle plastrons sealed in ash-pits (modeled on Yinxu Pit YH127).
+4. **All five open design points locked into `story.md` §2:**
+   - Empty-handed arrival in every past city (the object already exists naturally in its own time — no duplicate-object teleportation).
+   - Only **knowledge** crosses eras; physical items stay in 1910 or in their own era.
+   - First arrival in each past city falls just before the feast or season its story needs; afterward the living-world calendar runs freely.
+   - Choices change how people remember you and what you write in 1910, **never history**.
+   - A seasonal **travelling curio fair (`古玩廟會`)** of Jiangnan antique boats moored at `harbour` / `market` explains naturally how four out-of-town relics (Qin weight, Han sighting-ring, Tang mirror, Song plumb-bob) sit within walking distance of four local town relics (Shang herb-shop bone, Chunqiu canal pommel, Six Dynasties temple sutra-board, Ming salvaged pagoda tile).
+5. **More to do with hands and feet + visiting friend co-op in EVERY city:**
+   - Added a dedicated **`Hands & Feet Scene (Little Talk)`** (timing plastron cracks, pumping twin bellows & poling a dark reed-skiff, curfew stealth & filing a weight-notch, climbing the Han sighting-terrace & signalling through river mist, carrying balanced feast-bowls through the Tongtai crowd, chasing a Tang carriage & climbing the Great Goose Pagoda to catch sunset light, leaping onto `the big boat` to knock loose a jammed mast-pin beneath `the Rainbow Bridge`, and climbing all 184 steps of `the Porcelain Pagoda` against December gales) AND a concrete **`Visiting Friend Role (Co-op)`** to all eight main stories.
+6. **Cleaned prose & non-Wikipedia verification:**
+   - Stripped all working/drafting notes (including the v2 `"Wait — catch that tiny detail..."` note) out of `story.md`.
+   - Verified every plot-critical claim previously tagged `usual` using authoritative **non-Wikipedia** academic, museum, and government sources (UNESCO, Academia Sinica IHP & *Asia Major*, NIST Museum, *American Journal of Archaeology*, Cambridge University Press, Brill *Bamboo and Silk*, Columbia University AFE, Harvard University EALC & Dept. of Music, JAOS / Smith College, University of Hawai'i Press, The Mariners' Museum, World History Encyclopedia, MDPI *Land*, Academy of Chinese Studies HK, Science and Technology Daily).
 
 ---
 
 ## Reading Guide
 
-| File | What's Inside |
-|---|---|
-| [`story.md`](story.md) | Two competing non-manor centres (half a page each) + full write-up of the recommended centre (*The Skeptic's Ledger*); the one-sentence Time Logic Rule + full 1200 BCE–1910 timeline stress test; First Ten Minutes scene by scene; Six Dynasties 450 vs. 529 comparison & engine delta; all 8 city main stories with "why here, why then" provenance; all 4 endings in full. |
-| [`legends.md`](legends.md) | 46 cataloged legends & literary works (5–6 per era across all 9 eras) with author, written date, set date, 2-sentence summary, our twist, `[LATER THAN CITY]` flags, source tags (`read` / `usual` / `guess`), and chosen main legend per city. |
-| [`side-stories.md`](side-stories.md) | 27 optional side stories (3 per city × 9 cities), each with EN+ZH title, source tag, who asks, gameplay (no fetch-ten), twist, reward, and cross-city thread. Includes the single small Midnight Manor side story (9.3). |
-| [`new-places.md`](new-places.md) | 8 proposed new locations/scenes ordered most useful first (with visual look, rough size, player actions, historical reality, and source tags) + complete audit confirming all 8 main stories and 27 side stories can run on already-built places today. |
-| [`thread-map.md`](thread-map.md) | Mermaid map of the 9-city web, 7 concrete older-to-later cross-city links with explicit "A first vs. B first" payoffs, and the complete 35-story cross-reference matrix. |
+| File | Status | What's Inside |
+|---|---|---|
+| [`story.md`](story.md) | **v3** | Approved centre (*The Skeptic's Ledger*, Jiankang 529 CE); one-sentence Time Logic Rule + 5 locked traversal rules + 1200 BCE–1910 timeline stress test; First Ten Minutes (empty-handed arrival + curio fair); 529 CE city delta; all 8 main stories with non-fraud hearts, verified materials/dates, hands-and-feet gameplay, visiting friend co-op roles, and all 4 endings. |
+| [`legends.md`](legends.md) | **v3** | 46 cataloged legends & literary works across all 9 eras with `[LATER THAN CITY]` flags, v3 twists, non-Wikipedia `read` citations, and chosen main legend per city. |
+| [`new-places.md`](new-places.md) | **v3** | 9 ranked proposed locations (adding the 1910 Travelling Curio-Boat Fair Wharf and updating Song's pierless Rainbow Bridge sounding steps, Tang's steel-graver alcove, and Ming's Winter Solstice/Laba quay) + built-places audit. |
+| [`thread-map.md`](thread-map.md) | **v3** | Mermaid web of the 9 cities (4 local relics + 4 curio-fair relics), 7 order-independent older-to-later links (`Luoyang celestial bronze`, `ag/city-life` Lotus playhouse tie-in), and complete 35-story cross-reference matrix. |
+| [`side-stories.md`](side-stories.md) | **v2 (frozen)** | 27 optional side stories (3 per city × 9 cities), left intentionally untouched per owner instruction. |
 
 ### Source Tag Convention
-- **`read`** — Verified directly from a source page opened during this task (URL cited inline).
-- **`usual`** — Widely established historical/literary consensus not individually opened during this task.
+- **`read`** — Verified directly in a source page opened during this task (URL cited inline; non-Wikipedia academic, museum, and government sources prioritized for all plot-critical facts).
+- **`usual`** — Widely established consensus not opened on a separate URL (in v3, zero plot-critical facts in `story.md` or `thread-map.md` remain `usual`; only five minor background references remain in `legends.md` and `new-places.md`).
 - **`guess`** — Original game fiction or plausible extrapolation in the spirit of the era.
 
 ---
 
-## Critic's Review: What Still Doesn't Hold
+## Critic's Review: What Still Doesn't Hold in Version 3
 
-Before pushing, we reread all five documents as a hostile critic — historian, systems designer, and skeptical player. One outright anachronism we caught during reread (calling the 529 CE Jiankang temple object a "sutra-printing block" before Tang woodblock printing existed) was fixed directly in `story.md` and `new-places.md` to a historically accurate **carved cedarwood sutra cover-board (`經夾木板`)**.
+Rereading the entire Version 3 directory with a hostile critic's eye, the major v2 flaws (too many fraud plots, Song collision with `ag/city-life`, Ming Lantern Festival / Tang hairpin / Han brass & parchment errors, duplicate-object arrival, missing physical/co-op beats, unverified `usual` items) are all mended — **and four real cracks remain** to handle in the next pass or during implementation:
 
-The **eight honest cracks below still remain** and need deliberate owner/engineering decisions before implementation:
+### 1. Frozen `side-stories.md` Now Drifts Slightly From Version 3 Rules & Facts
+Because we honored the explicit instruction to leave `side-stories.md` untouched, four small v2 mismatches still live inside `side-stories.md` and should be patched the next time that file is opened:
+- **Han 4.3 (`side-stories.md`):** Still uses the phrase *"old Luoyang celestial brass"* instead of **bronze**, and still references a bronze gear-tooth theft plot.
+- **Physical cross-era rewards (`side-stories.md`):** Several v2 side-story rewards are physical objects (e.g., Shang clay spindle, Six Dynasties rain clogs, Song recipe book, Ming peony lantern). Under v3's locked rule (*"only knowledge crosses between eras"*), those rewards should be converted to **knowledge/skills** (or explicitly marked as 1910 loft-shelf keepsakes / era-local tools only).
+- **Chunqiu 2.1 (`side-stories.md`):** Still leans on hiding a spoken Chu vs. Wu accent, which gently pokes at the game's unspoken universal-translation convention (better solved with a written bamboo pass or silent gesture).
+- **Ming 8.2 (`side-stories.md`):** Refers to a *"brass shard"* of Shen Wansan's Treasure Basin (historically early Ming did begin transitioning toward brass/zinc alloys, though bronze/copper is safer in 1430; `legends.md` was updated to bronze while `side-stories.md` remains frozen).
 
-### 1. Carrying Rewards Across Eras Breaks Both Immersion and the Time Logic Rule
-In `side-stories.md`, several rewards are physical period objects (a 1430 Ming peony lantern, 529 Six Dynasties oiled rain clogs, a 1100 Song recipe book, a 1200 BCE Shang clay spindle). If a player carries a 1430 silk peony lantern into 1200 BCE Great City Shang and lights it in front of bronze-casters, our strict historical grounding and closed-loop Time Logic Rule shatter instantly!
-- **What needs deciding:** Either (a) **physical items never cross eras** — only *knowledge* (journal notes, skills, songs, recipes, trade-savviness) crosses between cities, while physical keepsakes stay safely on your 1910 loft shelf, OR (b) the game explicitly accepts a lightweight "Zelda-pocket" exception for utility tools like lanterns and rain clogs. Option (a) is far cleaner for our tone.
+### 2. Song's "No Piers" Rainbow Bridge vs. Existing 3D Geometry
+Columbia University's Asia for Educators confirmed that the historical Song Rainbow Bridge had **no piers in the river** — it arched completely clear on interlocking cantilevered timbers. That made our v3 submerged sluice weir-block mystery historically sharper, **but** when building or reviewing the 3D scene in `cities/song/`, artists should check whether the existing Rainbow Bridge mesh already avoids mid-river piers (and ensure `the big boat` has enough water clearance to stage the mast-pin scramble cleanly!).
 
-### 2. The Tang Mirror Arrival Scene Has a Subtle Duplicate-Object Glitch
-In `story.md` §3 (Minute 8–10), you touch the scratched Tang bronze mirror in 1910 and materialize in 750 Chang'an *holding* the unscratched mirror — which Pei Qing immediately calls "my father's mirror!" Wait: if you appeared out of thin air holding it, how did it vanish from her father's workshop?
-- **Better fix for v3 / implementation:** You should arrive in each past city **empty-handed**, standing right near the object as it naturally exists in that era (e.g., Pei Qing is *already* holding the mirror at `the West Market`, or it's sitting on the polisher's cloth). To step back to 1910, you touch a small neutral return-charm or simply use the menu/mirror reflection when resting — avoiding "quantum object teleportation."
+### 3. Moving `six` From `450` to `529` Still Carries Two Small Integration Tasks
+- `experiments/daily-life/eras.js` and `cities/six/places.js` still say `450` until Claude/engineering applies the minimal 529 CE delta listed in `story.md` §4 (year string, Liang surnames, 517 vegetarian offerings, iron coin props, `dharma_assembly` event).
+- `new-places.md` #4 still merges historical **Tongtai Temple** (Emperor Wu's self-offering) and **Anle Temple** (Zhang Sengyou's four dragons in Side Story 5.1) into one cloister complex for game scale. Emotionally it plays smoothly, though Nanjing architectural purists will notice they were two separate monasteries.
 
-### 3. Branching Moral Choices Strain a Strict Closed Loop
-Our one-sentence Time Logic Rule is a tight closed loop (*"you were always the unnamed stranger who made that mark"*). That holds cleanly for linear climaxes, **but** several quests invite genuine player choice (e.g., Chunqiu: shout the truth to Ye vs. let her believe Jiang died; Six Dynasties 5.3: deliver the clogs faithfully vs. swap the notes; Ming 8.3: smuggle medicine vs. submit Xiulan's essay; Qin 3.3: pass vs. expose the hidden songs).
-- **The tension:** If both branches produce the *exact same* physical mark and historical aftermath, a cynical player might notice their choice didn't alter history. If the branches *do* alter later cities, the closed-loop rule breaks.
-- **Honest verdict:** The closed loop holds best when choices explicitly alter **how people remember you, your 1910 notebook text, and local rewards** — never the macro-historical mark. We should avoid promising "history-changing" choices anywhere in UI copy.
-
-### 4. Eight Unrelated National Relics Landing in One Small 1910 Canal Town Is Still a Convenience
-Each individual provenance chain works (Anyang dragon-bone medicine trade in 1900s, local Suzhou Wu–Yue canal dredging, 1856 salvaged Nanjing pagoda bricks, 1127 Song and 549 Liang refugees fleeing south into Jiangnan). Still, having **all eight** happen to sit within walking distance of one single 1910 canal town stretches coincidence — especially the Qin bronze weight in a county courthouse cupboard and the Han Luoyang astronomer's ring in a small-town bookshop.
-- **Possible softening:** Make the 1910 `harbour` steam launch (`小火輪`) explicitly bring a traveling Shanghai/Suzhou antiquarian fair or county collector's estate auction into town — or simply accept the classic RPG hub-town concentration as a deliberate design trade-off for open-world accessibility.
-
-### 5. Festival-Locked Stories Clash With a Live Running Calendar
-Several main and side stories rely on specific calendar moments: Han's Main Story culminates on **Double Seventh (`7/7`)**, Shang Side 1.3 needs **Dancing for Rain (`5/10`)**, Chunqiu Side 2.2 needs **War Boats (`5/5`)**, Six Dynasties Main Story needs **autumn 529's 12-day Tongtai ransom**, and 1910 Side 9.1 needs **Squeezing Past the Immortals (`4/14`)**.
-- **The friction:** In a continuous-calendar simulation (`eras.js`), a player who steps into Han Luoyang in the 10th month would have to wait nine in-game months for Double Seventh unless the engine intervenes!
-- **What needs deciding:** Either (a) each time-portal pins the past city's **initial arrival week** to the eve of its signature season/festival (and afterward time flows freely), OR (b) players can sleep/wait at inns to jump ahead to festival days, OR (c) main stories decouple from exact calendar dates. Option (a) feels most seamless.
-
-### 6. Merging Tongtai Temple and Anle Temple — Plus the Engineering Cost of Moving `six` From 450 to 529 CE
-- In `new-places.md` (#3), we combined **Tongtai Temple** (Emperor Wu's self-offering) and **Anle Temple** (Zhang Sengyou's four dragons) into one monastery complex for game scale. Historically, they were two separate Jiankang temples. Keeping Side Story 5.1 as a mural commissioned at a *wing* of the same grand temple works emotionally, though strict Nanjing historians will notice the conflation.
-- Moving Jiankang from `450` to `529` requires real edits to `eras.js` and `cities/six/places.js` (year, surnames, vegetarian offerings, iron coins). If the engineering team wants zero changes to `six`, Six Dynasties' main story and Side Story 5.1 would need to be rewritten for 450 CE Liu Song.
-
-### 7. The 3,110-Year Language Barrier Is Quietly Hand-Waved — Then Poked in Chunqiu 2.1
-A 1910 Suzhou student could not understand a single spoken sentence in 1200 BCE Shang, 500 BCE Wu–Yue, 215 BCE Qin, or 130 CE Han Luoyang. Like almost every historical time-travel game, we accept universal translation as a necessary storytelling convention — **except** Chunqiu Side Story 2.1 (*White Hair at the Water Gate*) explicitly hinges on a Chu vs. Wu spoken accent difference! A sharp player might chuckle and ask how a 1910 stranger speaks spotless 500 BCE Wu dialect well enough to pass as a local toll-speaker.
-- **Easy fix:** Have the player carry Old Boatman Wen's *written bamboo tally* or pay with a silent gesture/rice-wine bowl rather than imitating a native Wu accent.
-
-### 8. Narrative Density vs. 3D Open-World Gameplay (and Co-op Roles)
-Reading across all 35 stories (8 main + 27 side), the dominant verbs are **talk, inspect, compare ledgers, smuggle, expose fraud, and make moral choices**. While that completely avoids boring "fetch ten things" quests and fits our ordinary-people tone, a 3D Zelda-like open world also thrives on **physical, spatial, wordless gameplay** (climbing the 184 steps of the Porcelain Pagoda, steering a pole-skiff through Chunqiu reeds, racing across Song's crowded bridges before the 5th-watch iron plates, balancing Zhang Heng's water-clock).
-- **Next step for prototyping:** When turning any of these stories into playable scenes, keep dialogue short and put the puzzle *in the 3D space* (sightlines, timing, moving props, sound cues), and design clear **two-player co-op beats** (one distracts the watch while a visiting friend slips the tally, or two players carry oil jars up the pagoda together) so visiting friends feel essential rather than sidelined.
-
-### 9. Remaining `usual` Claims to Verify Before Final In-Game Text
-Most major figures and literary works are tagged `read` with verified URLs, but a handful of supporting details remain tagged `usual` and should be verified directly before shipping final dialogue or codex cards:
-- Exact dating and text of the Yunmeng/Shuihudi **Heifu wooden letters** (c. 223 BCE)
-- **Cai Lun's** 105 CE paper-making memorial date and Luoyang workshop details
-- **General Meng Tian's** 215 BCE northern wall campaign start date and **221 BCE** Qin weapon-melting edict
-- **Yinxu Pit YH127** exact shell count
-- **Tang Xianzu's *Peony Pavilion*** (1598) date
+### 4. Exact Co-op Fallbacks When Playing Solo
+Every city in v3 now has a genuinely tactile **Visiting Friend Role (Co-op)** (winch counter-wheel, lane watch-whistle, south-bank lantern pole, iron-coin cart gap, street-level bell signal, bridge lantern markers, pagoda oil-flask relay). During prototyping, each of those beats must also feel snappy and satisfying **solo** — with an NPC companion (Ye, Heifu, Liang Ji's cousin, Hui, Pei Qing's brother, Wang Er / Zhou Sao, or Chen Yin) seamlessly taking the partner's station whenever no friend is visiting, so solo players never feel stuck doing clunky double-duty.
