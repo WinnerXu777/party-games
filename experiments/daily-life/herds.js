@@ -2,7 +2,7 @@
 // Shapes and movements are those of experiments/moves (beasts.js, horses.js, rides.js). Here they get a will: a team goes its road, waits for whoever is in the way, stops where it unloads, and people walk around it.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Beasts } from 'beasts.js';                                                   // these three from experiments/moves
+import { Beasts } from 'beasts.js'; import { Horses } from 'horses.js';                                                   // these three from experiments/moves
 import { VEHICLES } from 'rides.js';
 import { plain } from 'things.js';
 import { socketAt } from './tools.js';
@@ -10,9 +10,11 @@ const { sin, cos, min, max, abs, hypot, floor, atan2, PI } = Math, TAU = PI * 2,
 /** the view, with room around it for shadows that fall in */
 const VIEW = new THREE.Frustum(), BALL = new THREE.Sphere();
 /** where the rope is tied, on the head at rest */
-const NOSE = { ox: [0, -1.50, 1.02], cow: [0, -1.40, 1.0], donkey: [0, -1.00, .88], camel: [0, -1.70, 1.84], goat: [0, -.55, .55] };
+const NOSE = { horse: [0, -1.52, 1.50], ox: [0, -1.50, 1.02], cow: [0, -1.40, 1.0], donkey: [0, -1.00, .88], camel: [0, -1.70, 1.84], goat: [0, -.55, .55] };
 /** how much room an animal takes on the ground: how far its two circles lie before and behind the middle, and how wide they are */
-const ROOM = { ox: [.55, .48], cow: [.5, .45], camel: [.6, .5], donkey: [.4, .36], goat: [0, .34], sheep: [0, .36], pig: [0, .36], dog: [0, .28] };
+const ROOM = { horse: [.62, .44], ox: [.55, .48], cow: [.5, .45], camel: [.6, .5], donkey: [.4, .36], goat: [0, .34], sheep: [0, .36], pig: [0, .36], dog: [0, .28] };
+/** how high one sits; people are not all as tall as the movement, but the saddle stays where it is */
+const SEAT = { horse: 1.425, donkey: 1.1, camel: 2.03 };
 const POS = V(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = V(0, 0, 1), SIDE = V(1, 0, 0), SC = V(), M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4();
 const place = (o, w, size = 1) => o.compose(POS.set(w.x, w.y, w.z), Q.setFromAxisAngle(UP, w.turn).multiply(Q2.setFromAxisAngle(SIDE, -(w.pitch || 0))), SC.setScalar(size));
 
@@ -20,7 +22,7 @@ const place = (o, w, size = 1) => o.compose(POS.set(w.x, w.y, w.z), Q.setFromAxi
 export function road(points, ground, z0 = 0) {
   const P = [], put = (x, y) => { const l = P[P.length - 1]; if (!l || hypot(l[0] - x, l[1] - y) > 1e-3) P.push([x, y]); }, n = points.length;
   points.forEach(([x, y, r = 5], i) => { if (!i || i === n - 1) return put(x, y); const a = points[i - 1], b = points[i + 1], la = hypot(a[0] - x, a[1] - y), lb = hypot(b[0] - x, b[1] - y), k = min(r, la / 2, lb / 2), p = [x + (a[0] - x) * k / la, y + (a[1] - y) * k / la], q = [x + (b[0] - x) * k / lb, y + (b[1] - y) * k / lb]; for (let j = 0; j <= 16; j++) { const t = j / 16, u = 1 - t; put(u * u * p[0] + 2 * u * t * x + t * t * q[0], u * u * p[1] + 2 * u * t * y + t * t * q[1]); } });
-  const S = .25, X = [], Y = [], Z = []; let left = 0, z = z0; for (let i = 0; i + 1 < P.length; i++) { const [a, b] = P[i], [c, d] = P[i + 1], l = hypot(c - a, d - b); let s = left; for (; s < l; s += S) { const x = a + (c - a) * s / l, y = b + (d - b) * s / l; z = ground(x, y, z); X.push(x); Y.push(y); Z.push(z); } left = s - l; }
+  const S = .25, X = [], Y = [], Z = []; let left = 0, z = z0; for (let i = 0; i + 1 < P.length; i++) { const [a, b] = P[i], [c, d] = P[i + 1], l = hypot(c - a, d - b); let s = left; for (; s < l; s += S) { const x = a + (c - a) * s / l, y = b + (d - b) * s / l; const g = ground(x, y, z); if (g > -5) z = g; X.push(x); Y.push(y); Z.push(z); } left = s - l; }
   // a cart does not feel every joint of the paving
   const soft = Z.map((_, i) => { let v = 0, w = 0; for (let k = -3; k <= 3; k++) if (Z[i + k] !== undefined) { v += Z[i + k]; w++; } return v / w; }), last = X.length - 1, of = (A, s) => { const f = clamp(s / S, 0, last - 1e-3), i = floor(f); return A[i] + (A[i + 1] - A[i]) * (f - i); };
   return { long: last * S, X, Y, Z: soft, at: s => { const e = clamp(s, .5, last * S - .5), x0 = of(X, e - .4), x1 = of(X, e + .4), y0 = of(Y, e - .4), y1 = of(Y, e + .4), over = s - clamp(s, 0, last * S), turn = atan2(x1 - x0, -(y1 - y0)); return { x: of(X, s) + sin(turn) * over, y: of(Y, s) - cos(turn) * over, z: of(soft, s), turn, pitch: Math.atan((of(soft, e + .4) - of(soft, e - .4)) / .8) }; } };
@@ -29,7 +31,10 @@ export function road(points, ground, z0 = 0) {
 // ---- one kind of animal, any number of them: three shapes by distance, and what they wear
 class Kind {
   constructor(H, name) { this.H = H; this.name = name; this.list = []; }
-  async load(base) { this.B = await new Beasts(this.name).load(base); return this; }
+  async load(base) {
+    if (this.name !== 'horse') { this.B = await new Beasts(this.name).load(base); return this; }
+    const B = this.B = await new Horses().load(base); B.clips = Object.fromEntries(Object.entries(B.clips).map(([k, c]) => [k === 'h_graze' ? 'eat' : k.slice(2), c])); for (const a of this.list) a.size *= B.size; return this;
+  }
   ready() {
     const { H, B, list } = this, n = list.length, col = c => new THREE.Color(c); H.paint(B.mat, false); list.forEach((a, k) => { a.look = B.look(a, a.odd * 97 | 0, col); });
     const make = (key, room) => { const g = new THREE.BufferGeometry(); Object.assign(g.attributes, B.geo[key].attributes); g.setIndex(B.geo[key].index); const o = new THREE.InstancedMesh(g, B.mat, room), A = {}; o.customDepthMaterial = B.depth; o.receiveShadow = true; o.frustumCulled = false; o.count = 0; o.visible = false; o.name = H.name; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); for (const [a, s] of [['gait', 3], ['cBody', 4], ['cPoint', 4], ['cMane', 4]]) { A[a] = new THREE.InstancedBufferAttribute(new Float32Array(room * s), s).setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, A[a]); } H.plan.add(o); H.cast(o, key.startsWith('lod') ? +key[3] : 1); return { o, A, n: 0 }; };
@@ -77,7 +82,17 @@ class Carts {
 
 export class Herds {
   /** plan: a group with z up; paint(material, person): the city's own light; cast(mesh, form): how it throws shadows; post: dressed.js, for the people who go with animals; free, ground: the city's */
-  constructor({ plan, camera, paint = () => {}, cast = o => { o.castShadow = true; }, post, free, ground, base = 'beasts/', name = 'beasts', seen = 230, near = 45 }) { Object.assign(this, { plan, camera, paint, cast, post, free, ground, base, name, seen, near }); this.kinds = new Map(); this.teams = []; this.idle = []; this.roam = []; this.ropes = []; this.cells = new Map(); this.carts = new Carts(this); this.time = 0; this.n = 0; }
+  constructor({ plan, camera, paint = () => {}, cast = o => { o.castShadow = true; }, post, free, ground, base = 'beasts/', name = 'beasts', seen = 230, near = 45 }) { Object.assign(this, { plan, camera, paint, cast, post, free, ground, base, name, seen, near }); this.kinds = new Map(); this.teams = []; this.idle = []; this.roam = []; this.ropes = []; this.cells = new Map(); this.carts = new Carts(this); this.time = 0; this.n = 0; this.narrows = []; this.mills = []; }
+  /** a gate or a bridge where two teams cannot pass each other: whoever comes the other way waits outside */
+  narrow(x0, y0, x1, y1) { this.narrows.push({ box: [x0, y0, x1, y1], on: new Map() }); }
+  /** from where to where this road leads through a narrow place, and which way */
+  through(q, way) { let v = q.on.get(way); if (v === undefined) { const [a, b, c, d] = q.box; let i = -1, k = -1; way.X.forEach((x, n) => { if (x > a && x < c && way.Y[n] > b && way.Y[n] < d) { if (i < 0) i = n; k = n; } }); v = null; if (i >= 0) { v = []; let from = i; for (let n = i; n <= k + 1; n++) { const x = way.X[n], y = way.Y[n], ok = n <= k && x > a && x < c && y > b && y < d; if (ok && from < 0) from = n; if (!ok && from >= 0) { const m = n - 1; v.push({ s0: from * .25, s1: m * .25, north: abs(way.Y[m] - way.Y[from]) > abs(way.X[m] - way.X[from]) ? way.Y[m] > way.Y[from] : way.X[m] > way.X[from] }); from = -1; } } } q.on.set(way, v); } return v; }
+  /** the way a team leads through a narrow place now, or null */
+  inside(q, T, more = 0) { return this.through(q, T.way)?.find(v => T.s + T.back < v.s1 && T.s + T.front + more > v.s0) || null; }
+  waits(T) { for (const q of this.narrows) { const v = this.through(q, T.way)?.find(v => T.s + T.front < v.s0 + .3 && T.s + T.front > v.s0 - 1.2); if (v && this.teams.some(O => O !== T && !O.away && (this.inside(q, O)?.north ?? v.north) !== v.north)) return true; } return false; }
+  /** a stone roller mill that a donkey turns */
+  mill(x, y, colour, o = {}) { const z = this.ground(x, y, 1), at = (n, k) => Object.assign(this.carts.add(n, VEHICLES[k], colour), { x, y, z, turn: 0 }); at('millstone', 'millstone'); const M = { x, y, z, a: 0, beam: at('millbeam', 'millbeam'), beast: this.animal('donkey', { wear: ['halter'], coat: 'dark', ...o }) }; this.mills.push(M); return M; }
+  grind(M, dt, hour) { const a = M.beast, c = a.K.B.clips.walk, on = hour > 6 && hour < 18 && (this.time + 20) % 140 < 110, v = M.v = clamp((M.v || 0) + (on ? .5 : -1) * dt, 0, c.stride * a.size / c.seconds * .85); M.a += v * dt / 1.95; const t = M.a; M.beam.turn = t; M.beam.rolled += v * dt * .6 / 1.95; a.x = M.x + cos(t) * 1.95; a.y = M.y + sin(t) * 1.95; a.z = M.z; a.turn = t + PI; a.K.play(a, v > .05 ? 'walk' : 'stand', dt, v * dt); }
   animal(kind, o = {}) { let k = this.kinds.get(kind); if (!k) this.kinds.set(kind, k = new Kind(this, kind)); const i = this.n++, a = { kind, K: k, odd: odd(i), size: 1 * (.95 + .1 * odd(i + .4)), x: 0, y: 0, z: 0, turn: 0, pitch: 0, m: { id: null, u: 0, a: -1, k: 0 }, ...o }; k.list.push(a); return a; }
   /** stands about, eats and looks up. lie: it may lie down too */
   stay(kind, x, y, turn, o = {}) { const a = this.animal(kind, { x, y, z: this.ground(x, y, 1), turn, ...o }); this.idle.push(a); return a; }
@@ -96,20 +111,20 @@ export class Herds {
   /** sets every team where it would be at this hour */
   seed(hour) { for (const T of this.teams) { const go = hour >= T.hours[0] && hour < T.hours[1]; T.s = T.from; T.v = 0; T.wait = T.rest = 0; T.at = 0; T.away = !go; T.next = 0; for (const a of T.animals) a.m.id = null; }
     // nobody starts inside another team
-    const spots = T => { const l = []; for (let s = T.back - .6; s <= T.front + .8; s += .8) { const w = T.way.at(T.s + s); l.push([w.x, w.y, w.z]); } return l; }, done = []; for (const T of this.teams) { if (T.away) continue; let l = spots(T); for (let i = 0; i < 60 && done.some(([O, q]) => q.some(a => l.some(b => abs(a[2] - b[2]) < 1.5 && hypot(a[0] - b[0], a[1] - b[1]) < (O.wide + T.wide) / 2 + .3))); i++) { T.s += 2; l = spots(T); } done.push([T, l]); } }
+    const spots = T => { const l = []; for (let s = T.back - .6; s <= T.front + .8; s += .8) { const w = T.way.at(T.s + s); l.push([w.x, w.y, w.z]); } return l; }, done = []; for (const T of this.teams) { if (T.away) continue; let l = spots(T); const jam = O => this.narrows.some(n => { const v = this.inside(n, T, 2), u = v && this.inside(n, O, 2); return u && u.north !== v.north; }); for (let i = 0; i < 90 && done.some(([O, q]) => jam(O) || q.some(a => l.some(b => abs(a[2] - b[2]) < 1.5 && hypot(a[0] - b[0], a[1] - b[1]) < (O.wide + T.wide) / 2 + .3))); i++) { T.s += 2; l = spots(T); } done.push([T, l]); } }
   // ---- one moment on
   step(dt, town, me) {
     if (!this.on) return; this.time += dt; const hour = town.hour; if (this.was === undefined || abs(town.t - this.was) > 40 + dt * 4) this.seed(hour); this.was = town.t;
-    for (const T of this.teams) this.drive(T, dt, hour, town, me); for (const a of this.idle) this.rest(a, dt); for (const a of this.roam) this.run(a, dt, town, me); this.room(town);
+    for (const T of this.teams) this.drive(T, dt, hour, town, me); for (const M of this.mills) this.grind(M, dt, hour); for (const a of this.idle) this.rest(a, dt); for (const a of this.roam) this.run(a, dt, town, me); this.room(town);
   }
   drive(T, dt, hour, town, me) {
     if (T.away) { if (hour >= T.hours[0] && hour < T.hours[1] && (T.next -= dt) <= 0) { T.away = false; T.did = null; T.s = 0; T.v = 0; } }
     else if (T.s + T.back > T.way.long) { T.away = true; T.next = 5 + 20 * odd(T.i + floor(this.time)); }
     if (T.away) { for (const a of T.animals) a.away = true; for (const p of T.folk) { p.away = true; } if (T.cart) T.cart.away = true; return; }
     let want = T.pace; const stop = T.stops.find(([s]) => s > T.s && s < T.s + .6 && T.did !== s); if (stop) { T.did = stop[0]; T.rest = stop[1]; } if (T.rest > 0) { T.rest -= dt; want = 0; }
-    const why = want && dt ? this.blocked(T, town, me) : 0; if (why) { want = 0; if (why === 'somebody') T.wait += dt; } else T.wait = max(0, T.wait - dt * .5); T.push = max(0, (T.push || 0) - dt); T.why = why; T.v += clamp(want - T.v, -1.6 * dt, .7 * dt); if (!want && T.v < .06) T.v = 0; const d = T.v * dt; T.s += d; if (T.cart) { const w = T.way.at(T.s), L = T.animals[0]?.ahead || 0; T.cart.away = false; if (L > .5) { const n = T.way.at(T.s + L); w.turn = atan2(n.x - w.x, -(n.y - w.y)); } const j = T.v ? .004 * sin(T.s * 23) : 0; Object.assign(T.cart, w); T.cart.z += j; T.cart.rolled += d; }
+    const why = want && dt ? this.waits(T) ? 'gate' : this.blocked(T, town, me) : 0; if (why) { want = 0; if (why === 'somebody') T.wait += dt; } else T.wait = max(0, T.wait - dt * .5); T.push = max(0, (T.push || 0) - dt); T.why = why; T.v += clamp(want - T.v, -1.6 * dt, .7 * dt); if (!want && T.v < .06) T.v = 0; const d = T.v * dt; T.s += d; if (T.cart) { const w = T.way.at(T.s), L = T.animals[0]?.ahead || 0; T.cart.away = false; if (L > .5) { const n = T.way.at(T.s + L); w.turn = atan2(n.x - w.x, -(n.y - w.y)); } const j = T.v ? .004 * sin(T.s * 23) : 0; Object.assign(T.cart, w); T.cart.z += j; T.cart.rolled += d; }
     for (const a of T.animals) { const s = T.s + a.ahead + (a.stray ? a.stray * .5 * sin(this.time * .13 + a.odd * 40) : 0), w = T.way.at(s), out = a.out + (a.stray ? a.stray * .35 * sin(this.time * .21 + a.odd * 70) : 0), was = [a.x, a.y]; a.away = false; a.x = w.x + cos(w.turn) * out; a.y = w.y + sin(w.turn) * out; a.z = w.z; a.pitch = w.pitch; a.turn = a.stray && a.m.id ? a.turn + bend(a.turn, w.turn + a.stray * .25 * cos(this.time * .4 + a.odd * 50)) * min(1, dt * 2) : w.turn; const far = a.m.id ? min(hypot(a.x - was[0], a.y - was[1]), 2 * dt) : 0; a.K.play(a, T.v > .05 ? 'walk' : 'stand', dt, a.stray ? max(far, T.v * dt * .8) : d); }
-    for (const p of T.folk) { const w = T.way.at(T.s + p.ahead); p.away = false; p.x = w.x + cos(w.turn) * p.aside; p.y = w.y + sin(w.turn) * p.aside; p.z = w.z; p.turn = w.turn; p.go = p.pace = T.v; if (p.on) { const a = T.animals[p.on - 1]; p.x = a.x; p.y = a.y; p.z = a.z; p.turn = a.turn; p.go = 0; p.clip = [`ride_${a.kind}_${a.m.id === 'walk' ? 'walk' : 'stand'}`, []]; p.clock = a.m.u; } else p.clip = T.v > .05 ? p.walks : p.stands; }
+    for (const p of T.folk) { const w = T.way.at(T.s + p.ahead); p.away = false; p.x = w.x + cos(w.turn) * p.aside; p.y = w.y + sin(w.turn) * p.aside; p.z = w.z; p.turn = w.turn; p.go = p.pace = T.v; if (p.on) { const a = T.animals[p.on - 1]; const way = a.kind === 'horse' ? p.pad ? 'ride_pad' : 'ride' : 'ride_' + a.kind; p.x = a.x; p.y = a.y; p.z = a.z + SEAT[a.kind] * (a.size / (a.kind === 'horse' ? .86 : 1) - p.size); p.turn = a.turn; p.go = 0; p.clip = [`${way}_${a.m.id === 'walk' ? 'walk' : 'stand'}`, []]; p.clock = a.m.u; } else p.clip = T.v > .05 ? p.walks : p.stands; }
   }
   /** somebody or something before the nose. Those who stand there are given a while to go; after that the driver finds a way past */
   blocked(T, town, me) {
@@ -127,7 +142,7 @@ export class Herds {
   /** the circles that nobody walks through, in squares of four metres for town.js and for the visitor */
   room(town) {
     const C = this.cells; C.clear(); const put = (l, x, y, z, r, turn) => { const b = { x, y, z, r, turn }; l?.push(b); for (let i = floor((x - r - 1.6) / 4); i <= floor((x + r + 1.6) / 4); i++) for (let j = floor((y - r - 1.6) / 4); j <= floor((y + r + 1.6) / 4); j++) { const k = i * 4096 + j; let q = C.get(k); if (!q) C.set(k, q = []); q.push(b); } }, body = (a, l) => { const R = ROOM[a.kind]; if (!R || a.away) return; for (const e of R[0] ? [-1, 1] : [0]) put(l, a.x + sin(a.turn) * R[0] * e * a.size, a.y - cos(a.turn) * R[0] * e * a.size, a.z, R[1] * a.size, a.turn); };
-    for (const T of this.teams) { T.blobs = []; if (T.away) continue; for (const a of T.animals) body(a, T.blobs); const c = T.cart; if (c) for (const e of c.K.long || [-.75, .1, .85]) put(T.blobs, c.x - sin(c.turn) * e, c.y + cos(c.turn) * e, c.z, c.K.half || .92, c.turn); for (const p of T.folk) if (!p.on) put(T.blobs, p.x, p.y, p.z, .25, p.turn); } for (const a of this.roam) body(a); town.herd = this;
+    for (const T of this.teams) { T.blobs = []; if (T.away) continue; for (const a of T.animals) body(a, T.blobs); const c = T.cart; if (c) for (const e of c.K.long || [-.75, .1, .85]) put(T.blobs, c.x - sin(c.turn) * e, c.y + cos(c.turn) * e, c.z, c.K.half || .92, c.turn); for (const p of T.folk) if (!p.on) put(T.blobs, p.x, p.y, p.z, .25, p.turn); } for (const a of this.roam) body(a); for (const M of this.mills) { put(null, M.x, M.y, M.z, 1.15, 0); body(M.beast); } for (const a of this.idle) if (a.kind === 'horse' || a.kind === 'camel') body(a); town.herd = this;
   }
   around(x, y) { return this.cells.get(floor(x / 4) * 4096 + floor(y / 4)) || []; }
   hit(x, y, z, r = .3) { for (const b of this.around(x, y)) if (abs(b.z - z) < 1.2 && hypot(b.x - x, b.y - y) < b.r + r) return b; return null; }
@@ -138,11 +153,17 @@ export class Herds {
   }
   set visible(v) { if (!this.on) return; for (const k of this.kinds.values()) for (const s of [...k.lod, ...Object.values(k.wear)]) s.o.visible = v && s.o.count > 0; for (const o of this.carts.meshes) o.visible = v && o.count > 0; this.rope.visible = v && this.rope.count > 0; }
 }
+/** for cities that draw shadows or the shade in corners from scenes of their own: the same animal or cart once more, in this material. It is filled together with the first */
+export function twin(o, material) { const q = new THREE.InstancedMesh(o.geometry, material, 0); q.instanceMatrix = o.instanceMatrix; q.frustumCulled = false; q.matrixAutoUpdate = false; Object.defineProperty(q, 'count', { get: () => o.count, set() {} }); Object.defineProperty(q, 'visible', { get: () => o.visible, set() {} }); return q; }
+/** which way its surface looks, for the shade in corners */
+export const surface = depth => { const m = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide, blending: THREE.NoBlending }); if (depth) { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '').replace('#include <defaultnormal_vertex>', '').replace('#include <normal_vertex>', ''); depth.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('#include <morphtarget_vertex>', 'vec3 objectNormal = normalize(mat3(now_) * normal);\n#include <defaultnormal_vertex>\n#include <normal_vertex>\n#include <morphtarget_vertex>'); }; m.customProgramCacheKey = () => depth.customProgramCacheKey() + 'n'; } return m; };
 export { VEHICLES };
 // ---- ropes: from what to what
 export const nose = a => a.K.point(a, 'Head', NOSE[a.kind]);
 export const hand = (p, s = 'R') => p.out?.m.A >= 0 && socketAt(p.sex, `${s} Hold`, p.x, p.y, p.z, p.turn, p.size, p.out.m);
 /** person f holds animal a */
+/** the reins of rider f on animal a */
+export const reins = (f = 0, a = 0) => [1, -1].map(m => T => { const h = hand(T.folk[f], m > 0 ? 'L' : 'R'), b = T.animals[a], K = b.K; return h && { points: b.kind === 'horse' ? [K.point(b, 'Head', [.078 * m, -1.47, 1.60]), K.point(b, 'Neck3', [.185 * m, -.98, 1.76]), K.point(b, 'Neck1', [.150 * m, -.62, 1.80]), h] : b.kind === 'camel' ? [K.point(b, 'Head', [.055 * m, -1.60, 1.92]), K.point(b, 'Neck1', [.17 * m, -1.05, 1.62]), h] : [K.point(b, 'Head', [.055 * m, -.90, .96]), K.point(b, 'Neck1', [.10 * m, -.52, 1.14]), h], sag: .03, r: .006 }; });
 export const led = (f = 0, a = 0, s = 'R') => T => { const h = hand(T.folk[f], s); return h && { points: [nose(T.animals[a]), h], sag: .1 }; };
 /** animal b goes behind animal a, tied to its load */
 export const behind = (a, b) => T => { const p = T.animals[a], q = { x: p.x - sin(p.turn) * .75 * p.size, y: p.y + cos(p.turn) * .75 * p.size }; return { points: [nose(T.animals[b]), V(q.x, q.y, p.z + (p.kind === 'camel' ? 1.75 : 1.0))], sag: .12 }; };
