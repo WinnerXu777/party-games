@@ -16,7 +16,7 @@ let crowd, things, H = null, time = 0, close = [];
 const LOAD = { carry_pole: 'pole', carry_back: 'pack', carry_arms: 'basket', push_cart: 'cart', push_barrow: 'cart', patrol: 'spear', deliver_food: 'dishes', hold_lantern: 'lamp' }, FACTS = { going: false, seat: null, load: null, robe: false, hurry: false, talking: -1, bed: false };
 const SITS = new Set(['sit', 'write', 'music', 'weave', 'mould_clay']), DOWN = new Set(['sit_floor', 'sit_ground', 'kneel_pray']), LOWLY = new Set(['eat', 'drink', 'sew', 'read_aloud', 'write', 'board_game', 'play_music', 'beg', 'chant', 'count', 'nurse_child']), OWN = new Set(['kneel_pray', 'wash_clothes', 'child_squat_play', 'sew', 'spin', 'weave', 'mould_clay', 'read_aloud', 'nurse_child']);
 // things that rest in a lap or on a stool of their own bring their seat with them; `chairs` is false for the dynasties that sat on mats
-const known_ = a => known(a) || a === 'stand' || a === 'walk' || a === 'sleep_side';
+const PIPA = ['play_pipa', ['pipa'], 'stool'], known_ = a => known(a) || a === 'stand' || a === 'walk' || a === 'sleep_side';
 
 export async function open(o) {
   H = { people: 480, small: 45, seen: 120, chairs: false, name: 'people', seatTop: 0.12, light: 'lamp', group: () => null, under: null, shade: null, ...o }; live(H.era); const net = H.net || makeNet({ ...H.spots, seeds: [H.city.start], box: H.city.box, wide: 0.24 }); town = new Town({ ...H.city, net }, H.era, { people: H.people, day: 100 });
@@ -51,11 +51,12 @@ function movementOf(p) {
   if (p.post) { f.going = p.go > 0.1; f.robe = false; if (p.clip) { o.sit = p.low ? 1 : 0; return p.clip; } if (f.going) return p.act === 'lead_animal' ? ['lead_animal', ['lead']] : movement(p, 'walk', f); return movement(p, p.act === 'lead_animal' ? 'stand' : p.act, f) || ['stand', []]; }
   const base = p.with >= 0 ? (p.way ? p.travel : p.keep) : p.act, act = tools(p, drawn(base, known_)), moving = !!(p.way || p.trail) && !p.trouble, seat = p.slot && !p.slot.free && SITS.has(p.slot.act) && !moving, q = p.with >= 0 ? town.people[p.with] : null;
   o.act = act; f.going = moving && p.with < 0 && p.speed > 0.05; f.robe = p.group === 'rank' || p.travel === 'stroll'; f.hurry = town.rain && !p.carry; f.bed = o.bed = act === 'sleep_side' && p.slot?.act === 'sleep' && !moving; o.bed && (o.sit = 0);
-  const trip = p.trail ? p.act : p.travel === 'carry_pole' && p.job === 'peddler' && way('hawk') ? 'hawk' : p.travel, pair = PAIRS[p.act], own = !moving && !q && timely(p, act);
+  const trip = p.trail ? p.act : p.travel === 'carry_pole' && p.job === 'peddler' && way('hawk') ? 'hawk' : p.travel, pair = PAIRS[p.act], chair = H.chairs && seat, had = !moving && !q && timely(p, act), own = chair && had && LOW.has(had[0]) ? act === 'play_music' ? PIPA : null : had;
+  if (H.chairs && act === 'count' && !moving && !q && p.slot?.act === 'sell') return ['weigh', ['steelyard']]; // behind a counter there is no room for a desk
   if (own) { if (act === 'wrestle' && !mateOf(p)) return ['stand_wait', []]; o.sit = LOW.has(own[0]) || STOOL.has(own[0]) ? 1 : 0; if (LOW.has(own[0])) f.seat = 0; return pair && p.second ? [own[0], own[1], own[0] === 'play_liubo' ? 'mat' : pair[1]] : own; }
-  if (!moving) { if (seat && p.slot.act === 'weave' && act !== 'weave') f.seat = 0.45; else if (seat && !OWN.has(act) || DOWN.has(act) || LOWLY.has(act) && !(act === 'eat' && p.where?.kind === 'stall') && act !== 'read_aloud' && act !== 'sew' && act !== 'nurse_child') f.seat = 0; else if (act === 'sit_stool') f.seat = H.chairs ? 0.45 : 0; } o.sit = f.seat === null ? (OWN.has(act) && act !== 'kneel_pray' ? 1 : 0) : 1;
+  if (!moving) { if (seat && p.slot.act === 'weave' && act !== 'weave') f.seat = 0.45; else if (H.chairs && (act === 'write' || (act === 'eat' || act === 'drink') && p.where?.kind !== 'stall') || chair && !OWN.has(act)) f.seat = 0.45; else if (seat && !OWN.has(act) || DOWN.has(act) || LOWLY.has(act) && !(act === 'eat' && p.where?.kind === 'stall') && act !== 'read_aloud' && act !== 'sew' && act !== 'nurse_child') f.seat = 0; else if (act === 'sit_stool') f.seat = H.chairs ? 0.45 : 0; } o.sit = f.seat === null ? (OWN.has(act) && act !== 'kneel_pray' ? 1 : 0) : 1;
   if (!known(act) && act !== 'stand' && act !== 'walk' && act !== 'sleep_side') return ['stand', []]; f.talking = q ? (floor(time / 6 + min(p.id, q.id) * 0.37) % 2 === (p.id < q.id ? 1 : 0) ? 1 : 0) : -1;
-  f.load = !f.going ? null : p.carry === 'present' || p.travel === 'carry_arms' && p.carry === 'load' ? 'goods' : way(trip) ? trip : LOAD[trip] || (dark(p) ? 'lamp' : null); return movement(p, q ? p.act : act, f) || (f.seat === null ? ['stand', []] : ['sit_floor', []]);
+  f.load = !f.going ? null : p.carry === 'present' || p.travel === 'carry_arms' && p.carry === 'load' ? 'goods' : way(trip) ? trip : LOAD[trip] || (dark(p) ? 'lamp' : null); const rec = movement(p, q ? p.act : act, f) || (f.seat === null ? ['stand', []] : ['sit_floor', []]); return H.chairs && f.seat === 0.45 && !chair && !rec[2] ? [rec[0], rec[1], 'stool'] : rec;
 }
 /** everybody one moment on. me: where the visitor stands, as town.js wants it */
 export function walk(dt, me = null) {
@@ -69,9 +70,9 @@ function draw(p, dt, cx, cy, cz) {
   const still = p.with >= 0 ? 'listen' : 'stand'; let id = rec[0]; if (o.keep === id) { if (m.over || o.over) { o.over = true; id = still; } } else { o.keep = id; o.over = false; }
   if (id === 'wrestle' && p.second) { const w = mateOf(p); if (w?.out.m.id === id) m.u = w.out.m.u - dt / c.seconds; }
   run(m, id, sex, dt, FACTS.going ? (p.post ? p.pace || 1 : p.speed * pace.times) * dt : 0, S); crowd.gait(o.id, m.A, m.B, m.K);
-  let z = p.z; const s = p.slot; if (s && !s.free && !p.way && !p.trail) { if (o.bed) z += s.top || 0; else if (FACTS.seat === 0) z += H.seatTop; } crowd.place(o.id, p.x, z, -p.y, p.turn);
+  let z = p.z; const s = p.slot; if (s && !s.free && !p.way && !p.trail) { if (o.bed) z += s.top || 0; else if (FACTS.seat === 0) z += H.seatTop; else if (H.chairs && o.sit) z += 0.44 - 0.44 * S; } crowd.place(o.id, p.x, z, -p.y, p.turn);
   if (H.shade && hypot(p.x - o.ox, p.y - o.oy) + abs(p.z - o.oz) > 0.45) { o.ox = p.x; o.oy = p.y; o.oz = p.z; o.want = min(0.96, max(0.08, H.shade(p.x, p.y, p.z + 1))); if (o.open === 1) o.open = o.want; } if (H.shade) { o.open += (o.want - o.open) * (dt ? min(1, dt * 3) : 1); b.data[5][3] = b.own + 100 * floor(o.open * 50 + .5); }
   crowd.eyes(o.id, o.bed ? 1 : 0);
   if (H.under && l < 50 && !o.bed) H.under(p.x, p.y, z, S * (o.sit ? 0.5 : 0.36));
-  if (l < H.small || rec[1].includes('lamp')) { for (const t of rec[1]) if (shown(m, t)) things.hold(t === 'lamp' ? H.light : t, sex, p.x, p.y, z, p.turn, S, m); const g = rec[2]; if (g && !(s && !s.free && !p.way && ['weave', 'mould_clay', 'cook', 'write'].includes(s.act)) && !(s && s.bare && !p.way && g !== 'stool')) things.stand(g, p.x, p.y, p.z, p.turn, S); }
+  if (l < H.small || rec[1].includes('lamp')) { for (const t of rec[1]) if (shown(m, t)) things.hold(t === 'lamp' ? H.light : t, sex, p.x, p.y, z, p.turn, S, m); const g = rec[2]; if (g && !(H.chairs && s && !s.free && !p.way && g === 'stool') && !(s && !s.free && !p.way && ['weave', 'mould_clay', 'cook', 'write'].includes(s.act)) && !(s && s.bare && !p.way && g !== 'stool')) things.stand(g, p.x, p.y, p.z, p.turn, S); }
 }
