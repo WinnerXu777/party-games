@@ -13,10 +13,12 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `cities/tang/` | the Tang city: `places.js` turns what the buildings note into homes, shops, seats, beds, stoves and looms; the people wear the clothes and faces of `experiments/people` |
 | `cities/han/` | the Han city, in its own renderer: `light.js` puts the people in the city's own baked light, shadow and haze; `crowd.js` keeps court, guards, boats and carts at their posts |
 | `cities/shang/` | the Shang city: homes and workshops from what the houses note, the bronze casters, the shrine of the oracle bones, and the court as posts |
+| `cities/ming/` | the Ming city: `city.mjs` lets the houses note their chairs, beds, desks and looms; the people sit on chairs, take the lantern light and haze of the city, and throw shadows |
 | `kit-pack.mjs` | what the builds share: reading a city's folder with small changes, and packing the clothes of one dynasty |
 | `cities/plain.js` | a plain town for tests, with every kind of place |
 | `panel.js` | clock, feast days, the Street sliders, and a card for the person one clicks on |
 | `feel.js` | **the feel of the street in one place**: how full, how fast the day goes, talk, going out, feasts, lanterns. Also `?feel=people:0.6,talk:2` |
+| `times.js` | which recorded movement belongs to which dynasty, and which games need two |
 | `moves.js`, `moves-pack.mjs` | the recorded movements of `experiments/moves` in the page, and which one a person makes |
 | `dressed.js` | draws the people of any city that has a wardrobe in `experiments/people`; guards and leaders of animals join with `post()` |
 | `tools.js` | what people hold and what stands before them, for any city |
@@ -27,12 +29,13 @@ A town in which every person has a family, a home, a job and a day of their own.
 **A city needs** walls and floors (or its own `free` and `ground`), a start, a box, and a list of places `{ kind, name, x, y, z, slots }`. `read-city.sh` makes that list for the Song city.
 
 ```
-node cities/song/build.mjs ../song-dynasty NODE_MODULES SITE MOVES   # MOVES: folder with clips.json of experiments/moves (MOVES_CODE: its code, until it is beside this one); NODE_MODULES: three@0.187.0 and esbuild; song-dynasty is pull request 6
+node cities/song/build.mjs ../song-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN   # MOVES: folder with clips.json of experiments/moves (MOVES_CODE: its code, until it is beside this one); NODE_MODULES: three@0.187.0 and esbuild; song-dynasty is pull request 6
 node cities/tang/build.mjs ../tang-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN CANAL   # see the head of the file
 node cities/han/build.mjs ../han-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
 node cities/shang/build.mjs ../shang-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
+node cities/ming/build.mjs ../ming-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
 node check.mjs                                                 # an ordinary day and a feast in all nine dynasties; or: node check.mjs tang song
 node check.mjs memory                                          # does memory change what people do?
 ```
 
-**Not there yet.** People walk and work with the recordings (`movement()` in `moves.js` chooses); for what has no recording yet, such as music, dancing or a board game, the city's simple movement stays. In the Tang, Han and Shang cities such people stand or sit instead. The Song bodies are stand-ins until the new people are ready: `cities/song/cast.js` is the place to change. Two upstairs rooms cannot be reached on foot. A town minute takes three seconds, but people walk at their real pace, so ways take longer than in life. Sources: `SOURCES.md`.
+**Not there yet.** Qin, Chunqiu, 450 and 1910 have no living city yet. During the draw of a bow its string stays straight. In the Ming city nobody of the town climbs the pagoda. In the Song city two upstairs rooms cannot be reached on foot. A town minute takes three seconds, but people walk at their real pace, so ways take longer than in life. Sources: `SOURCES.md`.

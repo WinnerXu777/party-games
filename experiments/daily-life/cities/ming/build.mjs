@@ -1,0 +1,9 @@
+// node build.mjs MING_FOLDER NODE_MODULES SITE MOVES PEOPLE KIT LINEN: the Ming city with living people. The Ming folder (experiments/ming-dynasty) is only read, never changed.
+// MOVES holds clips.json of experiments/moves; PEOPLE is experiments/people, KIT its finished clothes and heads; LINEN a folder with rough_linen_diff.jpg and rough_linen_nor.jpg. MOVES_CODE names experiments/moves while it is on a branch of its own.
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+import { pack } from '../../moves-pack.mjs'; import { all, change, clothes } from '../../kit-pack.mjs'; import { reader } from './city.mjs';
+const [ming, nm, site, moves, people, kit, linen] = process.argv.slice(2, 9).map(p => path.resolve(p)), here = path.dirname(fileURLToPath(import.meta.url)), code = path.resolve(process.env.MOVES_CODE || path.join(here, '../../../moves')), esbuild = createRequire(nm + '/x.js')('esbuild');
+for (const f of ['tex', 'sky']) all(path.join(ming, f), path.join(site, f)); pack(moves, site + '/moves', 'ming'); clothes(kit, linen, 'ming', site);
+await esbuild.build({ entryPoints: [path.join(here, 'main.js')], bundle: true, minify: true, format: 'iife', logLevel: 'warning', outfile: site + '/page.bundle.js', nodePaths: [nm], plugins: [reader({ ming, people, code })] });
+const v = crypto.createHash('sha256').update(fs.readFileSync(site + '/page.bundle.js')).digest('hex').slice(0, 8);
+fs.writeFileSync(site + '/index.html', change(fs.readFileSync(ming + '/index.html', 'utf8'), [['page.bundle.js', 'page.bundle.js?v=' + v], ['</style>', '#shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}#shade.on{opacity:1}</style>'], ['<div id="wait">', '<div id="shade"></div><div id="wait">'], ['<title>Ming', '<title>A living Ming']], 'index.html'));
