@@ -4,7 +4,7 @@ import { lattice, WOOD, TONE } from '../canal-street/pieces.js';
 import { lining, boardFloor, stair } from './house.js';
 import { rooms, floor, bar, goal, daylight, noDaylight, spot, lamp, patch } from './notes.js';
 import { sign } from './paint.js';
-import { furnish, layout, hangLamp, hangLantern, wood } from './furnish.js';
+import { counter, wares, furnish, layout, hangLamp, hangLantern, wood } from './furnish.js';
 const up = [0, 1, 0];
 /** x0..x1, y0..y1: outside. front looks to -y. doors: [side, from, to, high?], windows: [side, from, to, sill, top]; from and to along the wall, left to right seen from outside. Sides f b l r.
  *  shell: false when the outside is drawn elsewhere. room: a name of furnish.js ROOMS, or a function. Everything stands on z */
@@ -39,3 +39,6 @@ export function dwelling(name, x0, x1, y0, y1, z, h1, h2, { door, rooms: [low, h
   chamber(`${name}, upstairs`, x0, x1, y0, y1, up, h2, { doors: [], windows: windows2, room: high, seed: seed + 5, woodwork: w, floorMat: null, street: false, solidRoom: false, ...o, ...more2, cut: [HOLE], no: [...(more2.no || []), [HOLE[0] - 0.12, HOLE[1] - 0.1, HOLE[2] + 0.12, HOLE[3] + 0.8 * (turn > 0)], [Math.min(e, e + inn * 0.75), turn > 0 ? HOLE[3] - 0.75 : HOLE[1] - 0.8, Math.max(e, e + inn * 0.75), turn > 0 ? HOLE[3] + 0.9 : HOLE[1] + 0.75], ...(turn < 0 ? [[HOLE[0], HOLE[1] - 0.85, HOLE[2], HOLE[1]]] : [])], extra: (r, k) => {
     const far = turn > 0 ? HOLE[1] : HOLE[3]; for (const [p, q] of [[[e, HOLE[1]], [e, HOLE[3]]], [[HOLE[0], far], [HOLE[2], far]]]) { for (const g of [0.12, 0.9]) beam([...p, up + g], [...q, up + g], 0.05, 0.06, { tint: w }); const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(2, Math.round(l / 0.17)); for (let i = 0; i <= n; i++) beam([mix(p[0], q[0], i / n), mix(p[1], q[1], i / n), up], [mix(p[0], q[0], i / n), mix(p[1], q[1], i / n), up + 0.9], 0.028, 0.028, { up: [0, 1, 0], tint: w }); bar(p[0] - 0.03, p[1] - 0.03, q[0] + 0.03, q[1] + 0.03, up, 1); } more2.extra?.(r, k); } });
 }
+
+/** a shop for chamber(): shelves on the back wall, the counter before them, chairs and pictures. back: which wall */
+export const shopRoom = (trade, { w = 3.4, at = 0.5, more = ['godShelf', 'chairs', 'poster', 'scroll', 'shelf'] } = {}) => (r, keep, blind) => { const cx = mix(r.x0 + w / 2 + 0.05, r.x1 - w / 2 - 0.05, at); within([cx, r.y1, r.z], {}, () => wares(trade, w)); within([cx, r.y1 - 1.5, r.z], {}, () => { counter(w - 0.7, trade); spot(0, 0.42, 0, Math.PI, 'keeper'); }); layout(r, more, { no: keep, taken: [[cx - w / 2, r.y1 - 2.05, cx + w / 2, r.y1, 2.1]], blind }); };

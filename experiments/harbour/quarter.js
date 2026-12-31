@@ -1,113 +1,22 @@
-// Builds Quarter 7: Harbour Basin (河港码头, 58 x 49 m) with dual LOD (near / far) split into fast spatial chunks.
-import * as THREE from 'three';
-import { collect, forget, tileShapes, openness } from '../canal-street/kit.js';
+// Harbour Basin (58 x 49 m): the list of what stands where. The engine is ../town-1910/town.js.
+import * as look from './look.js';
 import * as L from './landmarks.js';
-import { M, shape, plan, shade, phone, rich } from './look.js';
+import { DECK_Z } from './harbour-kit.js';
+import { toggleAudio, updateAudio } from './audio.js';
+import { run } from '../town-1910/town.js';
+import { row } from '../town-1910/rows.js';
 
-const kinds = tileShapes();
-const FLAT = new Set(['mud', 'ao', 'net']);
-export const parts = [], facts = { ms: 0 };
-
-function group(made) {
-  const g = new THREE.Group();
-  g.tri = 0;
-  for (const [k, m] of Object.entries(made.shapes)) {
-    if (!m.f.length) continue;
-    const mat = M[k];
-    if (!mat) continue;
-    const o = new THREE.Mesh(shape(m), mat);
-    o.castShadow = !FLAT.has(k);
-    o.receiveShadow = k !== 'ao';
-    if (k === 'ao') o.renderOrder = 2;
-    o.name = k;
-    g.add(o);
-    g.tri += m.f.length / 3;
-  }
-  for (const [k, list] of Object.entries(made.tiles)) {
-    if (!list.length) continue;
-    const s = shape(kinds[k]);
-    const o = new THREE.InstancedMesh(s, M.tile, list.length);
-    const own = new Uint8Array(list.length * 4), x = new THREE.Matrix4();
-    list.forEach(({ m, c, n }, i) => {
-      x.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
-      o.setMatrixAt(i, x);
-      own.set([c[0] * 160, c[1] * 160, c[2] * 160, openness([m[9], m[10], m[11] + 0.04], n) * 255].map(v => Math.min(255, v)), i * 4);
-    });
-    s.setAttribute('own', new THREE.InstancedBufferAttribute(own, 4, true));
-    o.castShadow = o.receiveShadow = true;
-    o.computeBoundingSphere();
-    g.add(o);
-    g.tri += kinds[k].f.length / 3 * list.length;
-  }
-  return g;
-}
-
-const drop = g => {
-  if (!g) return;
-  plan.remove(g);
-  g.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); });
-};
-
-function build(p) {
-  drop(p.near); drop(p.far);
-  p.far = group(collect(false, p.seed, p.make));
-  p.near = p.back ? null : group(collect(true, p.seed, p.make));
-  plan.add(p.far);
-  if (p.near) { plan.add(p.near); p.near.visible = false; }
-}
-
-function list() {
-  const out = [];
-  const part = (name, box, seed, make, more = {}) => out.push({ name, box, seed, make, ...more });
-
-  part('basinQuays', [-30, -28, 30, 28], 701, () => L.harbourBasinAndQuays());
-  part('fleetEast', [1, -18, 14, 5], 702, () => L.mooredFleetPart([0, 1, 2, 3]));
-  part('fleetWest', [-14, -18, 2, 17], 703, () => L.mooredFleetPart([4, 5, 6, 7]));
-  part('gangplanks', [-15, -20, 15, 8], 704, () => L.gangplanksAndMoorings());
-  part('grainWarehouse', [15, -11, 26, 11], 705, () => L.grainWarehouse());
-  part('westShedsProps', [-26, -24, -13, 18], 706, () => L.westShedsAndQuayProps());
-  part('townBackdrop', [-44, -42, 44, 40], 707, () => L.perimeterTownBackdrop(), { back: true });
-
-  return out;
-}
-
-export async function make(tell, pause) {
-  const t0 = performance.now();
-  const all = list();
-  forget();
-  for (const p of all) collect(false, p.seed, p.make);
-  for (const [i, p] of all.entries()) {
-    const old = parts.find(q => q.name === p.name);
-    if (old) { drop(old.near); drop(old.far); parts.splice(parts.indexOf(old), 1); }
-    build(p);
-    parts.push(p);
-    tell?.(i + 1, all.length);
-    await pause?.();
-  }
-  facts.ms = performance.now() - t0;
-  shade();
-}
-
-let reach = phone ? 16 : rich ? 34 : 24;
-export const setReach = r => { reach = r; };
-export const getReach = () => reach;
-
-export function choose(x, y, z) {
-  for (const p of parts) {
-    if (!p.near) continue;
-    const [a, b, c, d] = p.box;
-    const e = Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d), Math.max(0, z - 14));
-    const was = p.close;
-    p.close = e < reach + (was ? 2.0 : 0);
-    p.near.visible = p.close;
-    p.far.visible = !p.close;
-  }
-}
-
-export const onlyFar = on => {
-  for (const p of parts) {
-    if (!p.near) continue;
-    p.near.visible = !on && p.close;
-    p.far.visible = on || !p.close;
-  }
-};
+const C = { color: 0xff9840 }, up = v => Math.min(1, Math.max(0, v)) * -DECK_Z + DECK_Z, O = { mix: 'market', bays: [2, 4] };
+run({
+  look, title: 'Harbour Basin', audio: { toggle: toggleAudio, update: updateAudio }, land: { inner: [-35, -34.5, 35, 53], seed: 7 }, hint: 'Walk down the planks onto the boats: the families live in the cabins.',
+  parts: () => [
+    ['basinQuays', [-30, -28, 30, 28], 701, L.harbourBasinAndQuays], ['fleetEast', [1, -18, 14, 5], 702, () => L.mooredFleetPart([0, 1, 2, 3])], ['fleetWest', [-14, -18, 2, 17], 703, () => L.mooredFleetPart([4, 5, 6, 7])], ['gangplanks', [-15, -20, 15, 8], 704, L.gangplanksAndMoorings], ['grainWarehouse', [15, -11, 26, 11], 705, L.grainWarehouse], ['westShedsProps', [-26, -24, -13, 18], 706, L.westShedsAndQuayProps],
+    ...row('northW', 'south', 28, -30, -6.4, 71, O), ...row('northE', 'south', 28, 6.4, 30, 72, O), ...row('south', 'north', -28, -30, 30, 73, O), ...row('west', 'east', -30, -27, 27, 74, O), ...row('east', 'west', 30, -27, 27, 75, O)
+  ],
+  ways: [[14, -27.6, 29.6, 27.6], [-29.6, -27.6, -14, 27.6], [-26, -27.6, 26, -19], [-26, 19, -5, 27.6], [5, 19, 26, 27.6], [-6.2, 19.8, 6.2, 23.4], [12.2, 1, 14.4, 1.8], [12.2, -6.6, 14.4, -5.8], [8.4, 1.2, 10.4, 2], [8.4, -6.2, 10.4, -5.4], [4.4, 1.4, 6.4, 2.2], [4.4, -6, 6.4, -5.2], [-14.4, 4.8, -11.8, 5.6], [-9.8, 5, -7.8, 5.8], [9.1, -19.4, 9.9, -17.4], [-3.6, -19.4, -2.8, -17.2]],
+  things: [[16.5, -9.2, 17.2, -5.7], [16.5, -2.7, 17.2, 2.7], [16.5, 5.7, 17.2, 9.2], [24.4, -9.2, 25.2, -0.7], [24.4, 0.7, 25.2, 9.2], [16.5, -9.3, 25.2, -8.7], [16.5, 8.7, 25.2, 9.3], [17.2, 5.7, 19.4, 8.8], [17.2, -8.8, 19.7, -5.7], [17.2, -2.2, 19.7, 2.2], [22.1, -8.8, 24.5, -2.9], [22.1, -2.9, 24.5, -0.7], [22.1, 0.7, 24.5, 8.8], [-16.9, 0.5, -14.1, 2.7], [-17.9, -8.2, -15.9, -4]],
+  ground: (x, y) => (Math.abs(x) < 6 && y > 19.6 && y < 23.6 ? L.northBridgeAt(x) : x > 16.8 && x < 24.8 && Math.abs(y) < 9 ? 0.18 : x > 12.5 && x < 14.1 && Math.abs(y) < 18.5 ? up((x - 12.5) / 1.6) : x < -12 && x > -14.1 && Math.abs(y) < 18.5 ? up((-12 - x) / 2.1) : y < -17.6 && y > -19.1 && Math.abs(x) < 13 ? up((-17.6 - y) / 1.5) : Math.abs(x) < 13.8 && Math.abs(y) < 18.8 ? DECK_Z : 0),
+  places: [['Harbour Quay', 15.3, -14.8, -0.44, 0.04], ['Boat Deck (#47)', 11.2, 2.85, -1.06, -0.1], ['Grain Warehouse (#49)', 20.6, -7.2, 0.06, 0.04], ['Harbour Crane (#50)', -15, -5.8, -0.1, 0.08], ['Cargo Boat Close', 14.5, -5.5, -1.12, -0.06], ['Inside a boat', 11.4, -4.0, 0.1, -0.12, DECK_Z], ['North Stone Bridge', 0, 21.6, Math.PI, -0.08], ['From above']], over: { a: 0.48, r: 60, h: 0.64 },
+  lamps: [[11.4, -0.1, DECK_Z + 1.35, 13, 1.25, C], [3.4, -0.3, DECK_Z + 1.35, 13, 1.25, C], [-10.8, 3.4, DECK_Z + 1.35, 13, 1.15, C], [14, -9.8, 2.75, 14, 1.1, C], [14, 9.8, 2.75, 14, 1.1, C], [-14, -5.8, 2.75, 14, 1.1, C], [-14, 7.6, 2.75, 14, 1.1, C], [-5, 19.5, 2.75, 14, 1.05, C], [5, 19.5, 2.75, 14, 1.05, C], [16.3, -4.2, 3.1, 11, 0.9, C], [16.3, 4.2, 3.1, 11, 0.9, C]],
+  cast: { crowd: 24 }
+});

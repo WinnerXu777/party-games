@@ -26,6 +26,8 @@ export {
   splineTube, contactAO, quad, chiwen, plinth, column, dougong, bambooClump
 };
 
+import { rooms, floor, bar, goal, spot, daylight, noDaylight, hangLantern } from '../town-1910/chamber.js';
+import { small } from '../town-1910/furnish.js';
 export const WATER = -1.20;
 export const DECK_Z = WATER + 0.80; // -0.40 m (exact canon #47/#48: deck 0.8 m above water!)
 
@@ -140,6 +142,7 @@ export function cargoBoat(x, y, { angle = 0, sink = 0, list = 0, seed = 1, lante
     if (openHatch) {
       // Aft & midship deck (-5.35..+2.05)
       block('board', [-1.65, 0, -0.04], [7.4, W - 0.28, 0.08], { R: tilt, grain: 0, tint: DECK_WOOD, keep: true });
+      for (const s of [-1, 1]) block('board', [-0.5, s * 1.3, -0.045], [4.7, 0.2, 0.08], { R: tilt, grain: 0, tint: DECK_WOOD, keep: true });
       // Foredeck ahead of hatch (+3.15..+5.35)
       block('board', [4.25, 0, 0.02], [2.2, W * 0.78, 0.08], { R: tilt, grain: 0, tint: DECK_WOOD, keep: true });
       // Side deck strips flanking the 1.0 x 1.0 m open hatch (x in +2.05..+3.15, |y| > 0.52)
@@ -159,7 +162,7 @@ export function cargoBoat(x, y, { angle = 0, sink = 0, list = 0, seed = 1, lante
     }
 
     // 3. Curved woven-bamboo barrel cabin (乌篷, 4.3 m long x 2.38 m wide x 1.60 m high above deck per #48!)
-    const cabX0 = -2.6, cabX1 = 1.7, cabW = 1.22, cabH = 1.62;
+    const mastX = 3.75, cabX0 = -2.6, cabX1 = 1.3, cabW = 1.3, cabH = 2.08;
     skin('matting', (a, b) => {
       const lx = mix(cabX0, cabX1, a);
       const th = mix(-Math.PI * 0.46, Math.PI * 0.46, b);
@@ -173,21 +176,27 @@ export function cargoBoat(x, y, { angle = 0, sink = 0, list = 0, seed = 1, lante
       for (let j = 0; j < 8; j++) {
         const th0 = mix(-Math.PI * 0.46, Math.PI * 0.46, j / 8);
         const th1 = mix(-Math.PI * 0.46, Math.PI * 0.46, (j + 1) / 8);
-        const p0 = [lx, Math.sin(th0) * (cabW + 0.025), 0.18 + Math.cos(th0) * (cabH - 0.155) + Math.sin(th0) * cabW * list];
-        const p1 = [lx, Math.sin(th1) * (cabW + 0.025), 0.18 + Math.cos(th1) * (cabH - 0.155) + Math.sin(th1) * cabW * list];
-        beam(p0, p1, 0.045, 0.036, { mat: 'timber', tint: TIMBER_DARK, keep: true });
+        const p0 = [lx, Math.sin(th0) * (cabW + 0.005), 0.18 + Math.cos(th0) * (cabH - 0.175) + Math.sin(th0) * cabW * list];
+        const p1 = [lx, Math.sin(th1) * (cabW + 0.005), 0.18 + Math.cos(th1) * (cabH - 0.175) + Math.sin(th1) * cabW * list];
+        beam(p0, p1, 0.07, 0.07, { mat: 'timber', tint: TIMBER_DARK, keep: true });
       }
     }
     // Fore & aft dark timber cabin end bulkheads (with small doorway/window opening)
     for (const ex of [cabX0 + 0.06, cabX1 - 0.06]) {
-      block('board', [ex, -0.62, 0.72], [0.07, 0.92, 1.32], { R: tilt, tint: TIMBER_DARK, keep: true });
-      block('board', [ex, 0.62, 0.72], [0.07, 0.92, 1.32], { R: tilt, tint: TIMBER_DARK, keep: true });
-      block('board', [ex, 0, 1.34], [0.07, 0.64, 0.42], { R: tilt, tint: TIMBER_DARK, keep: true });
-      block('dark', [ex + (ex > 0 ? -0.04 : 0.04), 0, 0.62], [0.04, 0.56, 1.12], { R: tilt, keep: true });
+      block('board', [ex, -0.79, 0.8], [0.07, 0.72, 1.5], { R: tilt, tint: TIMBER_DARK, keep: true });
+      block('board', [ex, 0.79, 0.8], [0.07, 0.72, 1.5], { R: tilt, tint: TIMBER_DARK, keep: true });
+      block('board', [ex, 0, 1.92], [0.07, 0.9, 0.2], { R: tilt, tint: TIMBER_DARK, keep: true });
     }
+    // the family of the boat lives in the cabin
+    if (!sink) rooms('cargo boat', [-5.45, -1.38, 5.45, 1.38], () => {
+      floor(-3.0, -1.38, 2.0, 1.38, 0.0); floor(-5.46, -0.8, -4.4, 0.8, 0.0); floor(-4.5, -1.38, -2.9, 1.38, 0.0); for (const s of [-1, 1]) floor(1.9, Math.min(s * 0.62, s * 1.36), 3.3, Math.max(s * 0.62, s * 1.36), 0.0); floor(3.2, -1.38, 4.5, 1.38, 0.05); floor(4.4, -0.8, 5.46, 0.8, 0.05);
+      for (const s of [-1, 1]) { bar(cabX0 - 0.03, Math.min(s * 1.1, s * 1.34), cabX1 + 0.03, Math.max(s * 1.1, s * 1.34), 0, 1.6); for (const ex of [cabX0 + 0.06, cabX1 - 0.06]) bar(ex - 0.05, Math.min(s * 0.44, s * 1.3), ex + 0.05, Math.max(s * 0.44, s * 1.3), 0, 1.8); } bar(2.0, -0.56, 3.2, 0.56, 0, 0.8); bar(mastX - 0.06, -0.06, mastX + 0.06, 0.08, 0, 2);
+      daylight([[cabX0, 0, 1, 1.2], [cabX1, 0, 1, 1.2]], 0.1); const y0 = seed % 2 ? 1 : -1; within([-0.35, y0 * 0.78, 0], {}, () => { block('board', [0, 0, 0.16], [1.95, 0.62, 0.05], { tint: DECK_WOOD, scale: 2 }); block('straw', [0, 0, 0.2], [1.9, 0.6, 0.03], { tint: 0.95 }); block('quilt', [-0.35, 0, 0.27], [0.85, 0.56, 0.12], { r: 0.05, tint: [[0.1, 0.17, 0.42], [0.5, 0.1, 0.08], [0.16, 0.34, 0.27]][seed % 3] }); tube('linen', [0.8, -0.2, 0.28], [0.8, 0.2, 0.28], 0.07, { sides: 10, tint: [0.75, 0.68, 0.55] }); bar(-1, -0.32, 1, 0.32, 0, 0.5); }); within([0.75, -y0 * 0.88, 0], {}, () => { tube('pot', [0, 0, 0], [0, 0, 0.3], 0.16, { r1: 0.19, sides: 16, tint: [0.45, 0.3, 0.22] }); tube('ember', [0, 0, 0.27], [0, 0, 0.285], 0.13, { sides: 14 }); tube('iron', [0, 0, 0.32], [0, 0, 0.42], 0.13, { r1: 0.18, sides: 16 }); }); within([-1.7, -y0 * 0.85, 0], {}, () => { small.basket(0, 0, 0, 0.19, 0.24, [0.9, 0.85, 0.7]); for (let i = 0; i < 4; i++) small.bowl(0.42, 0.05, i * 0.035, 0.07); small.teapot(0.7, 0, 0); }); beam([cabX0 + 0.2, y0 * 0.62, 1.62], [cabX1 - 0.2, y0 * 0.62, 1.62], 0.03, 0.03, { mat: 'timber', tint: BAMBOO_MAT }); for (let i = 0; i < 4; i++) skin('cloth', (a, b) => [-0.9 + i * 0.5 + 0.38 * a, y0 * 0.62 + 0.015 * Math.sin(a * 9), 1.6 - b * 0.55], 6, 5, { tint: [[0.05, 0.08, 0.2], [0.35, 0.3, 0.22], [0.22, 0.05, 0.04], [0.08, 0.1, 0.12]][(i + seed) % 4], both: true });
+      hangLantern(-0.3, 0, 2.02, 0.12, 0.09, 0.55); goal('cabin', -0.3, 0, 0); goal('stern', -4, 0, 0); spot(-3.6, 0.3, 0, Math.PI / 2, seed % 2 ? 'porter' : 'woman', 'stand'); noDaylight();
+    }, { seed, low: 0.4, high: 3 });
     // Optional warm cabin lantern hanging under the front eave of the bamboo arch!
     if (lanternLit) {
-      lantern(cabX1 + 0.24, 0.34, 1.24, 0.14, [1.0, 0.74, 0.38], 0.28);
+      lantern(cabX1 + 0.24, 0.62, 1.55, 0.14, [1.0, 0.74, 0.38], 0.28);
     }
 
     // 4. Short timber foremast (4.3 m) + folded brown canvas sail lashed to bamboo yardarm (#48!)

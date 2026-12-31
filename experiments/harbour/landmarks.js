@@ -17,6 +17,8 @@ import {
   WATER, DECK_Z, HULL_WOOD, DECK_WOOD, TIMBER_DARK, BAMBOO_MAT, SACK_JUTE, STRAW_ROPE,
   mooringBollard, gangplank, cargoBoat, harbourCrane, jarStack, netRack, grainBin, sackStack, balanceScale, dockLanternPost
 } from './harbour-kit.js';
+import { chamber, hall, sign, bar } from '../town-1910/chamber.js';
+import { load, around } from '../town-1910/goods.js';
 import { paving, hipped, streetWall, bridge, willow } from '../canal-street/landmarks.js';
 
 export const BASIN = { x0: -14.0, x1: 14.0, y0: -19.0, y1: 19.0 };
@@ -55,7 +57,8 @@ export const PLANKS = [
   // West quay (x=-14, z=0) down onto Boat B5 <-> Boat B6
   { a: [-14.1, 5.2, 0.02], b: [-12.0, 5.2, DECK_Z + 0.04] },
   { a: [-9.5, 5.4, DECK_Z + 0.04], b: [-8.1, 5.4, DECK_Z + 0.04] },
-  // South quay (y=-19) onto Boat B4
+  // South quay (y=-19) onto Boats B3 and B4
+  { a: [9.5, -19.1, 0.02], b: [9.5, -17.6, DECK_Z + 0.04] },
   { a: [-3.2, -19.1, 0.02], b: [-3.2, -17.6, DECK_Z + 0.04] }
 ];
 
@@ -95,14 +98,9 @@ export function harbourBasinAndQuays() {
   // Dark silt basin bed safely beneath WATER = -1.20 (no sky bleed under water edge!)
   skin('mud', (a, b) => [mix(-16, 16, a), mix(-21, 56, b), WATER - 1.15], 4, 4, { tint: 0.18 });
 
-  // Wide 360° outer earth aprons closing all horizons (a->x, b->y -> +Z upward normals!)
-  const apron = (ax0, ax1, ay0, ay1, tint = 0.60) =>
-    skin('mud', (a, b) => [mix(ax0, ax1, a), mix(ay0, ay1, b), -0.04], 6, 6, { uv: (a, b, p) => [p[0] / 3.0, p[1] / 3.0], tint });
-  apron(-92, 92, -82, -27.8, 0.60);
-  apron(-92, -29.8, -28, 82, 0.60);
-  apron(29.8, 92, -28, 82, 0.60);
-  apron(-30, -5.2, 27.8, 82, 0.60);
-  apron(5.2, 30, 27.8, 82, 0.60);
+  // the ground under the houses, and the banks of the canal behind them
+  const apron = (ax0, ax1, ay0, ay1, tint = 0.60) => skin('mud', (a, b) => [mix(ax0, ax1, a), mix(ay0, ay1, b), -0.04], 6, 6, { uv: (a, b, p) => [p[0] / 3.0, p[1] / 3.0], tint });
+  apron(-38, -5.2, 27.8, 53); apron(5.2, 38, 27.8, 53); for (const x of [-7.4, 7.4]) for (const y of [42, 48]) within([x, y, 0], {}, () => willow(6.4, y + x));
 
   // Stone water-landing steps carved into East & South quay corners down to water level
   for (let i = 0; i < 6; i++) {
@@ -269,7 +267,7 @@ export function grainWarehouse() {
         tint: 0.65, moss: 0.42, rafters: 0
       });
       // Solid interior wooden roof sheathing underside so looking up inside shows warm dark planks, not sky!
-      skin('board', (a, b) => [s * (hx + 0.1) * (1 - b), mix(-hy, hy, a), H - 0.10 + (rRise - 0.18) * b], 4, 4, {
+      skin('board', (a, b) => [s * (hx + 0.1) * (1 - b), mix(-hy, hy, a), H - 0.2 + (rRise - 0.2) * b], 4, 4, {
         flip: s < 0, uv: (a, b) => [a * 8, b * 3], tint: TIMBER_DARK
       });
     }
@@ -280,6 +278,7 @@ export function grainWarehouse() {
       chiwen(hy + 0.50, 0, H + 2.24, { dir: 1, scale: 0.95 });
     });
 
+    hall('grain warehouse', -hx + 0.15, -hy + 0.15, hx - 0.15, hy - 0.15, 0.18, { high: 5, tiles: true, light: [[-4, -4.2, 1.8, 8], [-4, 4.2, 1.8, 8], [4, 0, 1.3, 2]], goals: [['aisle', 0, 0], ['south end', 0, -7.4], ['north end', 0, 7.4]], lamps: [[0, -5.2, 4, 0.8, 10], [0, 0, 4, 0.8, 10], [0, 5.2, 4, 0.8, 10]], spots: [[0.4, -2.8, 0.18, 0, 'clerk', 'write'], [-0.4, 4, 0.18, Math.PI / 2, 'porter', 'stand']] });
     // FULL WALKABLE INTERIOR OF THE GRAIN WAREHOUSE (#49!):
     // Leaving a clear central longitudinal 1.4 m walkable aisle (local x in -0.9..+0.9, y in -7.8..+7.8) + cross aisles to both doors!
     // 1) Tall round woven-bamboo matting grain bins (2.0 m diameter x 2.4 m high) along East & North-West bays!
@@ -309,15 +308,14 @@ export function westShedsAndQuayProps() {
     within([cx, cy, 0], {}, () => {
       contactAO(0, 0, 0.01, w * 0.56, l * 0.56, 0.40);
       block('stone', [0, 0, 0.08], [w + 0.3, l + 0.3, 0.16], { tint: STONE_DARK, keep: true });
-      block('brick', [0, 0, 0.65], [w, l, 1.0], { tint: [0.76, 0.75, 0.72], keep: true });
-      block('lime', [0, 0, 1.95], [w, l, 1.75], { tint: [0.83, 0.80, 0.73], keep: true });
+      const o = { mat: 'lime', out: 'lime', tint: [0.83, 0.80, 0.73], woodwork: HULL_WOOD, floorMat: 'pavers', seed: sd, windows: [['r', 0.7, 1.9, 1.0, 1.9], ['r', l - 1.9, l - 0.7, 1.0, 1.9], ['l', l / 2 - 0.6, l / 2 + 0.6, 1.3, 1.9]], lamps: 2 }; chamber(['fish dealer', 'shipping office', 'net loft'][sd - 901], -w / 2, w / 2, -l / 2, l / 2, 0.16, 2.35, { ...o, doors: [['r', l / 2 - 0.85, l / 2 + 0.85, 2.05]], leaves: false, room: ['kitchen', 'office', 'store'][sd - 901], lamps: 2, extra: () => { if (sd === 901) within([0, 0.2, 0.17], {}, () => { block('board', [0, 0, 0.76], [2.2, 1.1, 0.05], { tint: HULL_WOOD, scale: 2 }); for (const x of [-1, 1]) for (const y of [-0.45, 0.45]) beam([x, y, 0], [x, y, 0.75], 0.07, 0.07, { up: UP, tint: TIMBER_DARK }); load('fish', 2.1, 1.0, 0.785); bar(-1.1, -0.55, 1.1, 0.55, 0, 0.8); }); } });
+      // the wall goes up to the roof, higher at the back
+      const topAt = x => h - 0.6 + 1.35 * (1 - (x + w * 0.5 + 0.25) / (w + 1.95)); within([-w / 2, -l / 2], {}, () => wall('board', 0, w, 2.45, u => topAt(u - w / 2), 0, { tint: HULL_WOOD })); within([w / 2, l / 2], { quarter: 2 }, () => wall('board', 0, w, 2.45, u => topAt(w / 2 - u), 0, { tint: HULL_WOOD })); within([-w / 2, l / 2], { quarter: -1 }, () => wall('board', 0, l, 2.45, topAt(-w / 2), 0, { tint: HULL_WOOD })); within([w / 2, -l / 2], { quarter: 1 }, () => { wall('board', 0, l, 2.45, topAt(w / 2), 0, { tint: HULL_WOOD }); sign(['魚行', '船行', '竹行'][sd - 901], l / 2, -0.06, 2.6, 0.95); });
       // Open planked lean-to porch facing the water (+x)
       for (const py of [-l * 0.44, 0, l * 0.44]) {
         beam([w * 0.5 + 1.35, py, 0.12], [w * 0.5 + 1.35, py, h - 0.42], 0.14, 0.14, { mat: 'timber', up: UP, tint: HULL_WOOD, keep: true });
       }
       beam([w * 0.5 + 1.35, -l * 0.48, h - 0.42], [w * 0.5 + 1.35, l * 0.48, h - 0.42], 0.14, 0.16, { mat: 'timber', tint: TIMBER_DARK, keep: true });
-      // Dark plank double door on water-side wall
-      block('board', [w * 0.5 + 0.04, 0, 1.15], [0.08, 1.85, 2.05], { tint: HULL_WOOD, keep: true });
       // Single-slope tiled roof shedding water toward the basin
       const rRun = w + 1.95, rRise = 1.35, rL = Math.hypot(rRun, rRise);
       tiled((u, v) => [-w * 0.5 - 0.25 + rRun * (1 - v / rL), u, h - 0.52 + rRise * (v / rL)], -l * 0.5 - 0.3, l * 0.5 + 0.3, rL, {
@@ -353,31 +351,4 @@ export function westShedsAndQuayProps() {
   dockLanternPost(-14.5, -5.8, 0, { angle: 0 });
   dockLanternPost(-14.5, 7.6, 0, { angle: 0 });
   dockLanternPost(0.0, -19.8, 0, { angle: Math.PI * 0.5 });
-}
-
-// ---- 5. Distant 1910 Town Roofs Ringing the Harbour Basin (360° horizon closure, back: true)
-export function perimeterTownBackdrop() {
-  const boxHouse = (x, y, w, d, h, sd) => {
-    chance(sd, 29);
-    within([x, y, 0], {}, () => {
-      prism('lime', 0, w, 0, d, 0, h, { tint: [0.80, 0.78, 0.71], sides: 'fblr' });
-      const rL = Math.hypot(d * 0.5 + 0.4, 1.9);
-      for (const s of [-1, 1]) tiled((u, v) => [u, d * 0.5 + s * (d * 0.5 + 0.4) * (1 - v / rL), h - 0.1 + 1.9 * (v / rL)], -0.2, w + 0.2, rL, { tint: 0.68, rafters: 0 });
-      ridge(-0.2, w + 0.2, d * 0.5, () => h + 1.84, { kind: 'plain', tint: 0.48 });
-    });
-  };
-  const rings = [
-    // North town behind the canal bridge (flanking the canal channel)
-    [-34, 30, 11, 7.5, 5.8, 1], [-20, 31, 11, 7.5, 6.2, 2], [9, 31, 11, 7.5, 6.2, 3], [23, 30, 11, 7.5, 5.8, 4],
-    // East town behind the Grain Warehouse
-    [32, -22, 8.5, 11, 6.0, 5], [33, -7, 8.5, 12, 6.4, 6], [32, 9, 8.5, 11, 5.8, 7],
-    // West town behind the dockside sheds
-    [-40, -22, 8.5, 11, 5.8, 8], [-41, -7, 8.5, 12, 6.2, 9], [-40, 9, 8.5, 11, 6.0, 10],
-    // South harbour street houses
-    [-28, -38, 11, 7.5, 5.8, 11], [-14, -39, 11, 7.5, 6.2, 12], [2, -39, 11, 7.5, 6.0, 13], [16, -38, 11, 7.5, 5.8, 14]
-  ];
-  for (const r of rings) boxHouse(...r);
-  // Low stone harbour yard perimeter walls behind the south quay
-  within([-28, -28], {}, () => streetWall(22, 2.8, { mat: 'lime', shift: 17 }));
-  within([6, -28], {}, () => streetWall(22, 2.8, { mat: 'lime', shift: 23 }));
 }

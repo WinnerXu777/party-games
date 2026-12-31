@@ -1,116 +1,21 @@
-// Builds Quarter 5: Exam Ground (贡院 / 考棚, 58 x 48 m) with dual LOD (near / far).
-import * as THREE from 'three';
-import { collect, forget, tileShapes, openness } from '../canal-street/kit.js';
+// Exam Ground (58 x 48 m), empty since the examinations ended in 1905: the list of what stands where. The engine is ../town-1910/town.js.
+import * as look from './look.js';
 import * as L from './landmarks.js';
-import { M, shape, plan, shade, phone, rich } from './look.js';
+import { toggleAudio, updateAudio } from './audio.js';
+import { run } from '../town-1910/town.js';
+import { ring, lanes } from '../town-1910/rows.js';
 
-const kinds = tileShapes();
-const FLAT = new Set(['mud', 'ash', 'ember', 'ao', 'paper']);
-export const parts = [], facts = { ms: 0 };
-
-function group(made) {
-  const g = new THREE.Group();
-  g.tri = 0;
-  for (const [k, m] of Object.entries(made.shapes)) {
-    if (!m.f.length) continue;
-    const mat = M[k];
-    if (!mat) continue;
-    const o = new THREE.Mesh(shape(m), mat);
-    o.castShadow = !FLAT.has(k);
-    o.receiveShadow = k !== 'ember' && k !== 'ao';
-    if (k === 'ao') o.renderOrder = 2;
-    o.name = k;
-    g.add(o);
-    g.tri += m.f.length / 3;
-  }
-  for (const [k, list] of Object.entries(made.tiles)) {
-    if (!list.length) continue;
-    const s = shape(kinds[k]);
-    const o = new THREE.InstancedMesh(s, M.tile, list.length);
-    const own = new Uint8Array(list.length * 4), x = new THREE.Matrix4();
-    list.forEach(({ m, c, n }, i) => {
-      x.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
-      o.setMatrixAt(i, x);
-      own.set([c[0] * 160, c[1] * 160, c[2] * 160, openness([m[9], m[10], m[11] + 0.04], n) * 255].map(v => Math.min(255, v)), i * 4);
-    });
-    s.setAttribute('own', new THREE.InstancedBufferAttribute(own, 4, true));
-    o.castShadow = o.receiveShadow = true;
-    o.computeBoundingSphere();
-    g.add(o);
-    g.tri += kinds[k].f.length / 3 * list.length;
-  }
-  return g;
-}
-
-const drop = g => {
-  if (!g) return;
-  plan.remove(g);
-  g.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); });
-};
-
-function build(p) {
-  drop(p.near); drop(p.far);
-  p.far = group(collect(false, p.seed, p.make));
-  p.near = p.back ? null : group(collect(true, p.seed, p.make));
-  plan.add(p.far);
-  if (p.near) { plan.add(p.near); p.near.visible = false; }
-}
-
-function list() {
-  const out = [];
-  const part = (name, box, seed, make, more = {}) => out.push({ name, box, seed, make, ...more });
-
-  part('groundWalls', [-30, -28, 30, 26], 501, () => L.examGroundAndWalls());
-  part('dragonGate', [-7, -26, 7, -20], 502, () => L.dragonGate());
-  part('mingyuanTower', [-4, -5, 4, 2], 503, () => L.mingyuanTower());
-  part('cellsSW', [-22, -19, -4, -4], 504, () => L.examCellQuadrant(-1, 0, 5));
-  part('cellsSE', [4, -19, 22, -4], 505, () => L.examCellQuadrant(1, 0, 5));
-  part('cellsNW', [-22, 2, -4, 12], 506, () => L.examCellQuadrant(-1, 5, 8));
-  part('cellsNE', [4, 2, 22, 12], 507, () => L.examCellQuadrant(1, 5, 8));
-  part('laneLamps', [-5, -18, 5, 14], 508, () => L.examLaneLamps());
-  part('clerksHall', [-14, 14, 14, 25], 509, () => L.clerksHallAndStore());
-  part('townBackdrop', [-44, -40, 44, 38], 510, () => L.perimeterTownBackdrop(), { back: true });
-
-  return out;
-}
-
-export async function make(tell, pause) {
-  const t0 = performance.now();
-  const all = list();
-  forget();
-  for (const p of all) collect(false, p.seed, p.make);
-  for (const [i, p] of all.entries()) {
-    const old = parts.find(q => q.name === p.name);
-    if (old) { drop(old.near); drop(old.far); parts.splice(parts.indexOf(old), 1); }
-    build(p);
-    parts.push(p);
-    tell?.(i + 1, all.length);
-    await pause?.();
-  }
-  facts.ms = performance.now() - t0;
-  shade();
-}
-
-let reach = phone ? 15 : rich ? 26 : 22;
-export const setReach = r => { reach = r; };
-export const getReach = () => reach;
-
-export function choose(x, y, z) {
-  for (const p of parts) {
-    if (!p.near) continue;
-    const [a, b, c, d] = p.box;
-    const e = Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d), Math.max(0, z - 14));
-    const was = p.close;
-    p.close = e < reach + (was ? 2.0 : 0);
-    p.near.visible = p.close;
-    p.far.visible = !p.close;
-  }
-}
-
-export const onlyFar = on => {
-  for (const p of parts) {
-    if (!p.near) continue;
-    p.near.visible = !on && p.close;
-    p.far.visible = on || !p.close;
-  }
-};
+const RING = [-32.6, -36, 32.6, 30.2], C = { color: 0xff9a42 };
+run({
+  look, title: 'Exam Ground', audio: { toggle: toggleAudio, update: updateAudio }, land: { inner: [-37, -40, 37, 34.2], seed: 5 }, hint: 'The stairs of the lookout tower go up to both galleries.',
+  parts: () => [
+    ['groundWalls', [-30, -28, 30, 26], 501, L.examGroundAndWalls], ['dragonGate', [-7, -26, 7, -20], 502, L.dragonGate], ['mingyuanTower', [-4, -5, 4, 2], 503, L.mingyuanTower], ['cellsSW', [-22, -19, -4, -4], 504, () => L.examCellQuadrant(-1, 0, 5)], ['cellsSE', [4, -19, 22, -4], 505, () => L.examCellQuadrant(1, 0, 5)], ['cellsNW', [-22, 2, -4, 12], 506, () => L.examCellQuadrant(-1, 5, 8)], ['cellsNE', [4, 2, 22, 12], 507, () => L.examCellQuadrant(1, 5, 8)], ['laneLamps', [-5, -18, 5, 14], 508, L.examLaneLamps], ['clerksHall', [-21, 14, 21, 25], 509, L.clerksHallAndStore],
+    ...ring('town', RING, 50, { mix: 'market', bays: [2, 4] })
+  ],
+  ways: [...lanes(RING, 4.8), [-32, -35.5, 32, -26], [-1.65, -26.4, 1.65, -21], [-3.85, -22.2, 3.85, 18.4], [-26, 12.4, 26, 18.4], [-26, 12, -21.2, 23], [21.2, 12, 26, 23], [-1.1, 17.6, 1.1, 19.2], [-5.2, 18.5, 5.2, 23.2], [-22.5, -21.5, 22.5, -18.8], [-26.4, -21.5, -21.4, 14], [21.4, -21.5, 26.4, 14], [-22.5, -4.4, 22.5, 2.8], ...L.ROW_YS.map(y => [-21.8, y - 1.5, 21.8, y - 0.18])],
+  things: [[-2.55, -4.05, -1.1, -2.6], [1.1, -4.05, 2.55, -2.6], [-2.55, -0.4, -1.1, 1.05], [1.1, -0.4, 2.55, 1.05], [-5, -25.6, -1.85, -21.4], [1.85, -25.6, 5, -21.4], [-2.75, 20.1, 1.95, 21.5], [1.85, 20, 2.85, 21], [-5.1, 22.9, 5.1, 23.8], [-12.2, 14.8, -8.8, 18.2], [8.8, 14.8, 12.2, 18.2]],
+  ground: (x, y) => (y > 17.5 && Math.abs(x) < 6 && y < 24.5 ? 0.24 : 0),
+  places: [['Central Lane', -1.4, -18.8, 0.08, 0.14], ['Exam Passage (#37)', -4.5, -13.12, -Math.PI / 2, -0.02], ['Lit Exam Cell', -8.8, -13.38, -0.42, -0.14], ['Mingyuan Tower', -3.3, -10.8, 0.3, 0.24], ['Top of the tower', 0.2, -2.6, 1.75, -0.1, 6.21], ["Clerks' Hall", 0, 12.2, 0, 0.08], ['Paper Store Inside', -2.55, 19.55, 0.86, -0.04], ['Dragon Gate', 0, -29.2, 0, 0.09], ['From above']], over: { a: 0.44, r: 58, h: 0.68 },
+  lamps: [[-9.2, -11.74, 1.04, 10.5, 1.45, { color: 0xff9234, always: true }], [12.16, 3.76, 1.04, 7.5, 0.9, { color: 0xff9234, always: true }], [0, -1.5, 2.95, 13.5, 1.15, C], [0, -3.5, 5.55, 14, 1.1, C], [2.35, 20.5, 1.02, 7.5, 0.95, { color: 0xff5c18, always: true }], [0, -23.5, 3.3, 12, 1, C], [-3.7, -17, 2.75, 11.5, 0.9, C], [3.7, -8, 2.75, 11.5, 0.9, C], [0, 17, 2.75, 12.5, 1.05, C]],
+  cast: { crowd: 18 }
+});
