@@ -26,7 +26,7 @@ export async function world({ still = false, floor = true } = {}) {
   const draw = (groups, t) => { for (const g of groups) g.place(t); tools.place(); three.render(scene, camera); };
   await sky; return { three, scene, town, camera, sun, area, orbit, look, moves, mats, tools, people, draw, stage: k => stage(k, mats), bodies };
 }
-const SOCK = { broom: 'R Hold', axe: 'R Hold', hoe: 'R Hold', hammer: 'R Hold', tongs: 'L Hold', ladle: 'R Hold', beater: 'R Hold', pole: 'R Shoulder', pack: 'Back', basket: 'L Hold', bucket: 'R Hold', cart: 'L Hold' };
+const SOCK = { broom: 'R Hold', axe: 'R Hold', hoe: 'R Hold', hammer: 'R Hold', tongs: 'L Hold', ladle: 'R Hold', beater: 'R Hold', pole: 'R Shoulder', pack: 'Back', basket: 'L Hold', bucket: 'R Hold', cart: 'L Hold', bowl: 'L Hold', sticks: 'R Hold', cup: 'R Hold', purse: 'L Hold', goods: 'R Hold' };
 export const toolsOf = c => { if (!c) return []; const n = c.tools || []; return n[0] === 'pole' ? [['pole', 'R Shoulder'], ['load', 'L Shoulder'], ['load', 'Back']] : n.map(t => [t, SOCK[t]]); };
 
 if (globalThis.LOOK !== false) {

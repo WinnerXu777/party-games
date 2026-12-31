@@ -36,7 +36,7 @@ def hang(A, D1, D2, ca, cb, r0, r1, ring1, ring2, go, laps, warm):
                     for t in (.4, .8): e = out(((p1[i] + p1[j]) * (1 - t) + (p2[i] + p2[j]) * t) / 2, .006, a, b, r0, r1); p1[i] += e * (1 - t); p1[j] += e * (1 - t); p2[i] += e * t; p2[j] += e * t
                 for i in range(6):                                                 # the cloth between two strips does not stretch
                     j = (i + 1) % 6; d = p1[j] - p1[i]; s = np.sqrt((d * d).sum()); e = d * max(0., s - ring1[i] * 1.4) / max(s, 1e-6) * .4; p1[i] += e; p1[j] -= e; d = p2[j] - p2[i]; s = np.sqrt((d * d).sum()); e = d * max(0., s - ring2[i] * 1.6) / max(s, 1e-6) * .4; p2[i] += e; p2[j] -= e
-                for i in range(6): d = p1[i] - an[i]; p1[i] = an[i] + d / np.sqrt((d * d).sum()) * L1; d = p2[i] - p1[i]; p2[i] = p1[i] + d / np.sqrt((d * d).sum()) * L2; p1[i, 2] = max(p1[i, 2], .05); p2[i, 2] = max(p2[i, 2], .02)
+                for i in range(6): d = p1[i] - an[i]; p1[i] = an[i] + d / np.sqrt((d * d).sum()) * L1; d = p2[i] - p1[i]; d[2] = min(d[2], -.02); p2[i] = p1[i] + d / np.sqrt((d * d).sum()) * L2; p1[i, 2] = max(p1[i, 2], .05); p2[i, 2] = max(p2[i, 2], .02)
             v1 = np.clip((p1 - o1) / h, -6, 6); v2 = np.clip((p2 - o2) / h, -6, 6)
         pA, pa, pb = qA, qa, qb; O1[f] = p1 - off; O2[f] = p2 - off
     return O1, O2

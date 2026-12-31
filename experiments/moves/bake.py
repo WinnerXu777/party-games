@@ -23,8 +23,9 @@ def pack(c, step):
 def make(a):
     name, sex, out = a; sk = SK[sex]; got = walks.gait(name, sk) if name in walks.GAITS else {name: jobs.JOBS[name](sk)}; tools = walks.TOOLS.get(name) or jobs.TOOLS.get(name, [])
     for k, c in got.items():
-        step = EVERY["stand"] if k.endswith(".stand") else EVERY["walk"] if name in walks.GAITS and k == name else 2 if name in walks.GAITS else EVERY["job"]; step = 1 if name in ("chop_wood", "hoe", "hammer_forge", "wash_clothes") else step; G, X, way, sec = pack(c, step); meta = dict(id=k, count=len(G), loop=c.loop, seconds=round(sec, 4), tools=[t for t, _ in tools], stage=jobs.STAGE.get(name))
+        step = EVERY["stand"] if k.endswith(".stand") else EVERY["walk"] if name in walks.GAITS and k == name else 2 if name in walks.GAITS else EVERY["stand"] if name in jobs.daily.QUIET else 1 if name == "child_run" else EVERY["job"]; step = 1 if name in ("chop_wood", "hoe", "hammer_forge", "wash_clothes") else step; G, X, way, sec = pack(c, step); meta = dict(id=k, count=len(G), loop=c.loop, seconds=round(sec, 4), tools=[t for t, _ in tools], stage=jobs.STAGE.get(name))
         if c.loop and c.stride.any(): meta["stride"] = round(float(-c.stride[1]), 4)
+        if name in jobs.daily.SEAT: meta["seat"] = jobs.daily.SEAT[name]
         if hasattr(c, "meta"): meta |= c.meta
         np.savez_compressed(f"{out}/made/{k}_{sex}.npz", G=G, X=X, way=way, meta=json.dumps(meta))
     return name, sex, len(got)

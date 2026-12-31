@@ -70,7 +70,7 @@ class Clip:
         sign = HINGE[arm]; z = sign * unit(np.cross(t, side)); X1, X2 = unit(B - A), unit(C - B); g1, g2 = frame(X1, np.cross(z, X1), z), frame(X2, np.cross(z, X2), z)
         c.set(up, g1); c.solve(); c.set(low, g2); c.solve()
         if arm:                                                                    # half of the hand's roll is taken by the forearm, as in a real arm
-            r = g2.inv() * e * c.sk.wrist[s].inv(); q = r.as_quat(); a = 2 * np.arctan2(q[:, 0], q[:, 3]); a = (a + np.pi) % (2 * np.pi) - np.pi; c.set(low, g2 * rot([1, 0, 0], np.clip(a, -2.6, 2.6) * .5)); c.solve()
+            r = g2.inv() * e * c.sk.wrist[s].inv(); q = r.as_quat(); a = 2 * np.arctan2(q[:, 0], q[:, 3]); a = np.unwrap((a + np.pi) % (2 * np.pi) - np.pi); a -= 2 * np.pi * np.round(np.median(a) / (2 * np.pi)); c.set(low, g2 * rot([1, 0, 0], np.clip(a, -2.6, 2.6) * .5)); c.solve()
         c.set(tip, e); return c.solve()
     def pole(c, s, arm):
         up, low, tip = (f"{s} UpperArm", f"{s} Forearm", f"{s} Hand") if arm else (f"{s} Thigh", f"{s} Calf", f"{s} Foot"); t = unit(c.x(tip) - c.x(up)); own = -HINGE[arm] * np.cross(t, c.g(up).apply([0, 0, 1])); b = c.x(low) - c.x(up); b = b - t * dot(b, t); w = smooth((np.linalg.norm(b, axis=1, keepdims=True) - .015) / .04); return unit(unit(b) * w + unit(own) * (1 - w))

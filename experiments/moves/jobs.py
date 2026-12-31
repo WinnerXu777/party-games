@@ -102,5 +102,7 @@ def haggle(sk): return talkers("m_gestic_talk_excited_01", sk)
 
 JOBS = dict(sweep=sweep, chop_wood=chop, hoe=hoe, hammer_forge=hammer_forge, cook=cook, wash_clothes=wash_clothes, draw_water=draw_water, talk=talk, talk_f=talk_f, listen=listen, haggle=haggle)
 JOBS = {k: (lambda f: lambda sk: f(sk).reach())(f) for k, f in JOBS.items()}          # nobody holds what the arm cannot reach
+import daily; JOBS |= {k: (lambda f: lambda sk: f(sk).reach())(f) if k in daily.WORK_STANDING else f for k, f in daily.DAILY.items()}
 TOOLS = dict(sweep=[("broom", "R Hold")], chop_wood=[("axe", "R Hold")], hoe=[("hoe", "R Hold")], hammer_forge=[("hammer", "R Hold"), ("tongs", "L Hold")], cook=[("ladle", "R Hold")], wash_clothes=[("beater", "R Hold")], draw_water=[])
 STAGE = dict(chop_wood="block", hammer_forge="anvil", cook="stove", wash_clothes="stone", draw_water="well", hoe="soil")
+TOOLS |= daily.TOOLS; STAGE |= daily.STAGE
