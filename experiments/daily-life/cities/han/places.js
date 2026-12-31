@@ -1,5 +1,6 @@
 // The Han city as a town sees it. Homes, shops and seats come from what the buildings noted while they were made (build.mjs adds `note`): beds, tables, looms and stoves,
 // and where the city's own figures stood and what they did there. The open places are written down by hand from the plan in city.js.
+import { SPOKEN, OPEN } from './districts/index.js';
 const PI = Math.PI, { sin, cos, hypot } = Math, r2 = v => Math.round(v * 100) / 100, by = (q, a, b) => [q.p[0] + a * cos(q.a) - b * sin(q.a), q.p[1] + a * sin(q.a) + b * cos(q.a), q.p[2]], slot = ([x, y, z], turn, act, more = {}) => ({ x: r2(x), y: r2(y), z: r2(z), turn: r2(turn), act, ...more });
 // the name of a room: [kind of place, what people call it, more kinds]
 const ROOM = {
@@ -14,7 +15,7 @@ const DOES = { drink: 'sit', chat: 'sit', sit: 'sit', dice: 'sit', write: 'write
 export function places(notes, rooms) {
   const out = [], add = (kind, name, x, y, z = 0, o = {}) => { const p = { kind, name, x: r2(x), y: r2(y), z: r2(z), slots: [], ...o }; out.push(p); return p; }, near = (l, s, d) => l.some(q => hypot(q.x - s.x, q.y - s.y) < d);
   for (const r of rooms) {
-    const has = notes.filter(n => n.p[0] > r.x0 && n.p[0] < r.x1 && n.p[1] > r.y0 && n.p[1] < r.y1 && n.p[2] > r.z0 - .3 && n.p[2] < r.z1 - .6 && !rooms.some(q => q !== r && n.p[2] > q.z0 - .3 && q.z0 > r.z0 + 1 && n.p[0] > q.x0 && n.p[0] < q.x1 && n.p[1] > q.y0 && n.p[1] < q.y1)), stall = STALL.test(r.name), [kind, name, also = []] = ROOM[r.name] || (stall ? ['stall', r.name[0].toLowerCase() + r.name.slice(1), ['market']] : []); if (!kind) continue;
+    const has = notes.filter(n => n.p[0] > r.x0 && n.p[0] < r.x1 && n.p[1] > r.y0 && n.p[1] < r.y1 && n.p[2] > r.z0 - .3 && n.p[2] < r.z1 - .6 && !rooms.some(q => q !== r && n.p[2] > q.z0 - .3 && q.z0 > r.z0 + 1 && n.p[0] > q.x0 && n.p[0] < q.x1 && n.p[1] > q.y0 && n.p[1] < q.y1)), stall = STALL.test(r.name), [kind, name, also = []] = ROOM[r.name] || SPOKEN[r.name] || (stall ? ['stall', r.name[0].toLowerCase() + r.name.slice(1), ['market']] : []); if (!kind) continue;
     const L = [], z = r.z0; for (const n of has) {
       if (n.kind === 'bed') for (const b of n.d > 1.3 ? [-.3, .3] : [-.25, .3]) L.push(slot(by(n, -n.w / 2 + .42, b), n.a + PI, 'sleep', { top: .47, z }));
       if (n.kind === 'meal') L.push(slot(by(n, 0, .62), n.a, 'sit', { z }));
@@ -32,6 +33,7 @@ export function places(notes, rooms) {
   for (const [n, x, y, w] of [['the yard by the granary', -49.6, 45.4, 4], ['the lane of the farms', -48.4, 56, 4], ['the silk farmer’s yard', -50.6, 87.6, 4], ['the miller’s yard', 57.4, 47.6, 4], ['the gardener’s yard', 53, 81.4, 4], ['the lane behind the shops', -22, 26, 4], ['the lane by the Liang house', 23.4, 28, 4]]) add('yard', n, x, y, 0, { wide: w });
   for (const [n, x, y] of [['the melon beds', 55, 70], ['the mulberry field', -54.6, 79.6], ['the leek beds', 55, 100]]) add('field', n, x, y, 0, { wide: 6 }); add('garden', 'the court of the Liang house', 39, 27.4, 0, { wide: 4 }); add('garden', 'the pines of the west court', -32, 66, 0, { wide: 6 }); add('garden', 'the pines of the east court', 32, 66, 0, { wide: 6 });
   add('altar', 'the old tree of the earth god', -36, 50.6, 0, { wide: 4, slots: [-1, 0, 1].map(k => slot([-36 + k * .9, 50.2 - Math.abs(k) * .3, 0], PI, 'pray')) }); add('altar', 'the foot of the palace steps', 0, 68, 0, { wide: 5, also: ['hall'] }); add('site', 'where the city wall is being mended', -48, -6.8, 0, { wide: 4 });
-  for (const [n, x, y] of [['the south road', 0, -74], ['the west road', -64, -72], ['the east road', 64, -72]]) add('edge', n, x, y, 0, { also: ['field'] }); for (const [n, x, y] of [['the lanes of the west quarter', -64.5, 43], ['the lanes of the east quarter', 64, 46.6], ['the lanes by the north wall', 0, 109.6]]) add('edge', n, x, y);
-  return { name: 'Han Luoyang', box: [-66, -75, 66, 111], start: [0, 1, 0], places: out };
+  for (const [kind, n, x, y, z, o] of OPEN) add(kind, n, x, y, z, o);
+  for (const [n, x, y] of [['the south road', 0, -150.5], ['the west road', -174.5, 42], ['the road up the river', -170, -68], ['the road down the river', 158.5, -68]]) add('edge', n, x, y, 0, { also: ['field'] }); for (const [n, x, y] of [['the lanes by the north wall', 0, 109.6], ['the lanes of the north-east quarter', 134, 110.4]]) add('edge', n, x, y);
+  return { name: 'Han Luoyang', box: [-176, -152, 161, 111], start: [0, 1, 0], places: out };
 }

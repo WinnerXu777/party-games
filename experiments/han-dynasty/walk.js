@@ -6,7 +6,7 @@ export function walker({ floors, blocks, rooms, land, edge }) {
   const heightOf = (f, x, y) => f.z0 === f.z1 ? f.z0 : f.z0 + (f.z1 - f.z0) * clamp(f.axis === 'x' ? (x - f.x0) / (f.x1 - f.x0) : (y - f.y0) / (f.y1 - f.y0));
   /** the highest thing to stand on at x, y that feet at z can reach; null: water or nothing */
   function under(x, y, z) { const g = land(x, y); let h = g > -.5 && g <= z + STEP + .3 ? g : -99; for (const f of F(x, y)) if (x >= f.x0 - .01 && x <= f.x1 + .01 && y >= f.y0 - .01 && y <= f.y1 + .01) { const t = heightOf(f, x, y); if (t <= z + STEP && t > h) h = t; } return h < -50 ? null : h; }
-  const hit = (x, y, z) => { for (const { b } of B(x, y)) if (x > b.x0 - R && x < b.x1 + R && y > b.y0 - R && y < b.y1 + R && z + STEP < b.z1 && z + 1.6 > b.z0) return true; return z > 6 ? Math.abs(x) > edge.x + 13 || y > edge.n + 13 : Math.abs(x) > edge.x || y < edge.s || y > edge.n; };
+  const hit = (x, y, z) => { for (const { b } of B(x, y)) if (x > b.x0 - R && x < b.x1 + R && y > b.y0 - R && y < b.y1 + R && z + STEP < b.z1 && z + 1.6 > b.z0) return true; const e = z > 6 ? edge.high : edge; return x < e.x0 || x > e.x1 || y < e.y0 || y > e.y1; };
   const me = { x: 0, y: 0, z: 0, up: 0 };
   function put(x, y, z = 0) { me.x = x; me.y = y; me.z = under(x, y, z + .6) ?? z; me.up = 0; }
   const free = (x, y, z) => !hit(x, y, z) && under(x, y, z) !== null;

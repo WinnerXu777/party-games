@@ -95,7 +95,9 @@ export const BEAST = {
   roll: () => ({})
 };
 function beastly(f, t, d, first, eye) {
-  const K = f.beast, o = f.o, p = BEAST[f.act](t * (f.act === 'walk' || f.act === 'roll' ? 1 : f.pace) + f.when * (f.act === 'roll' ? 0 : 1), o), out = [];
+  const K = f.beast, o = f.o, p = (BEAST[f.act] || BEAST.roll)(t * (f.act === 'walk' || f.act === 'roll' ? 1 : f.pace) + f.when * (f.act === 'roll' ? 0 : 1), o), out = [];
+  // a water mill: the wheel turns on the x axis at height o.z; four hammers rise as its pegs pass and fall again (pivot o.y behind the axle)
+  if (f.act === 'mill') { const w = t * .9 + f.when; for (let i = 0; i < BONES; i++) out[i] = about([0, 0, 0]); out[G.wheel] = about([0, 0, o.z], w); for (let i = 0; i < 4; i++) { const c = frac(w / 2.0944 + i * .25), up = c < .72 ? c / .72 : 1 - (c - .72) / .1; out[1 + i] = about([0, o.y, o.z], -.32 * Math.max(0, up)); } return write(f, out, d, first); }
   if (f.act === 'roll') { out[G.wheel] = about([0, 0, .66], t / (o.rate || 6.5) / .66); for (let i = 0; i < BONES; i++) out[i] ||= about([0, 0, 0]); return write(f, out, d, first); }
   const P = ([y, z]) => [0, y, z], base = K.bird ? [0, .02, K.fore[1] || .05] : [0, 0, .5], body = out[G.body] = about(base, p.pitch || 0, 0, 0, p.go || [0, 0, 0]);
   let side = p.side || 0, neck = p.neck || 0, want = 0; if (eye) { const l = Math.hypot(eye[0], eye[1]), a = Math.atan2(eye[0], -eye[1]); if (l < 4.5 && l > .4 && Math.abs(a) < 2) { want = smooth(4.5, 3, l) * .85; f.a = clamp(a, -.9, .9); } }

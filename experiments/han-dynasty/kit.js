@@ -70,6 +70,13 @@ export function jointed(rec, make) { const was = [body, hang]; body = { ...rec, 
 /** what is made hangs on one bone, or on two: on(p) gives [bone, bone, how much of the second] */
 export function hangs(b, make) { const was = hang; hang = b; try { return make(); } finally { hang = was; } }
 const shape = s => { if (body && s === 'all') { const S = made.shapes[tier + ' folk'] ||= new Shape(); S.b ||= new Uint16Array(4096); return S; } return made.shapes[tier + ' ' + s] ||= new Shape(); };
+/** what stands where and who does what there, for the living town (experiments/daily-life): a bed, a table, a loom, a stove, somebody at work */
+export const NOTE = { list: [], only: false };
+export function note(kind, more = {}, p = [0, 0, 0]) { const d = aim([0, -1, 0]); NOTE.list.push({ kind, p: place(p), a: Math.atan2(d[0], -d[1]), ...more }); }
+/** somebody works here: does nothing but write it down. a: where he looks, 0: south */
+export const worker = (x, y, z, a, act, who = {}) => at(x, y, z, () => note('who', { who: { act, ...who } }), { angle: a });
+/** runs make, and leaves nothing of it behind */
+export function unseen(make) { const was = new Map(Object.entries(made.shapes).map(([k, s]) => [k, [s.n, s.k]])), f = made.folk.length, out = make(); for (const [k, s] of Object.entries(made.shapes)) was.has(k) ? [s.n, s.k] = was.get(k) : delete made.shapes[k]; made.folk.length = f; return out; }
 /** runs make and gives back what it made */
 export function collect(make, s = 1) { const was = [made, tier, T]; made = { shapes: {}, lamps: [], floors: [], blocks: [], rooms: [], smokes: [], flags: [], folk: [] }; tier = 'big'; T = ONE; reseed(s); try { make(); return made; } finally { [made, tier, T] = was; } }
 const on = t => make => { const was = tier; if (tier !== 'tiny') tier = t; try { return make(); } finally { tier = was; } };

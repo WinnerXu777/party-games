@@ -3,7 +3,7 @@ import { look } from './look.js';
 import { collect, clamp, mix, BONES } from './kit.js';
 import { pose as bend, seenBy } from './act.js';
 import { person, anyone } from './people.js';
-import { CITY, WALKERS, PLACES, RIVER, EDGE, land, riverNet } from './city.js';
+import { CITY, WALKERS, PLACES, RIVER, EDGE, land, waterNet, wet } from './city.js';
 import { walker } from './walk.js';
 import { sounds } from './audio.js';
 
@@ -15,7 +15,7 @@ function lightOf(L, name, key, n) { const e = L?.j.parts[name + '/' + key]; if (
 async function main() {
   const canvas = $('canvas'), lit = opt('flat') === null ? lights() : null, L = await look(canvas, { fine: !small, say: v => step(v * .45, 'Unrolling the surfaces') }), light = await lit, W = { floors: [], blocks: [], rooms: [], smokes: [] }, bodies = [];
   let i = 0, last = performance.now(); for (const c of CITY) { const g = collect(c.make, c.seed); for (const [key, s] of Object.entries(g.shapes)) { const [tier, sort] = key.split(' '); let b = null; if (sort !== 'glow') b = lightOf(light, c.name, key, s.k) || { light: new Uint8Array(s.k * 4).map((_, i) => [235, c.name === 'land' ? 120 : 150, 110, 0][i & 3]), dir: new Uint8Array(s.k * 4).fill(127) }; L.mesh(sort, s, b, tier, bodies.length * BONES); } bodies.push(...g.folk); W.floors.push(...g.floors); W.blocks.push(...g.blocks); W.rooms.push(...g.rooms); W.smokes.push(...g.smokes); i++; if (performance.now() - last > 60) { step(.45 + .5 * i / CITY.length, 'Building: ' + c.name); await breathe(); last = performance.now(); } }
-  L.U.uBaked.value = 1; L.water(...(([p, t, s]) => [p, t, s])(riverNet()), RIVER.z); L.setBox([-80, -80, 80, 124]); for (const q of W.smokes) for (const r of W.rooms) if (q[0] > r.x0 && q[0] < r.x1 && q[1] > r.y0 && q[1] < r.y1 && q[2] > r.z0 - .5 && q[2] < r.z1 + .2) q[2] = r.z1 + .15; L.life(W.smokes, [[0, -30, 34], [-45, 20, 26], [10, 84, 36]]);
+  L.U.uBaked.value = 1; L.water(...waterNet(), RIVER.z, wet); L.setBox([-176, -152, 174, 122]); for (const q of W.smokes) for (const r of W.rooms) if (q[0] > r.x0 && q[0] < r.x1 && q[1] > r.y0 && q[1] < r.y1 && q[2] > r.z0 - .5 && q[2] < r.z1 + .2) q[2] = r.z1 + .15; L.life(W.smokes, [[0, -30, 34], [-45, 20, 26], [10, 84, 36]]);
   const walk = walker({ ...W, land, edge: EDGE }), me = walk.me, cam = L.camera, audio = sounds(); let yaw = 0, pitch = 0, eye = 1.62, bob = 0, mood = '', t = still ? 7 : 0, auto = 1, room = null;
   // ---- those who walk
   let count = 0; const folk = WALKERS.map((w, k) => { const g = collect(w.make || (() => person(anyone({ ...w.who, hold: null, act: 'walk', o: { arms: w.who?.hold === 'book' ? 'read' : w.who?.hold, k: 1 }, block: false }))), 200 + k), l = [0], first = count; count += g.folk.length; if (w.loop) w.way.push(w.way[0]); for (let i = 1; i < w.way.length; i++) l.push(l[i - 1] + Math.hypot(w.way[i][0] - w.way[i - 1][0], w.way[i][1] - w.way[i - 1][1])); const parts = Object.entries(g.shapes).map(([key, s]) => { const o = L.mesh(key.split(' ')[1], s, { light: new Uint8Array(s.k * 4).map((_, i) => [205, 120, 95, 30][i & 3]), dir: new Uint8Array(s.k * 4).fill(127) }, 'trim', (bodies.length + first) * BONES); o.c = o.c.clone(); o.walks = true; return o; }); return { ...w, l, parts, folk: g.folk, first, at: (w.start ?? k * .37 % 1) * l.at(-1), to: w.loop || w.lead || k % 2 ? 1 : -1, a: null, x: 0, y: 0 }; });

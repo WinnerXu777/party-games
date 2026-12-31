@@ -5,11 +5,7 @@ import { pack } from '../../moves-pack.mjs'; import { CLOTHES, all, change, clot
 const [han, nm, site, moves, people, kit, linen] = process.argv.slice(2, 9).map(p => path.resolve(p)), here = path.dirname(fileURLToPath(import.meta.url)), code = path.resolve(process.env.MOVES_CODE || path.join(here, '../../../moves')), esbuild = createRequire(nm + '/x.js')('esbuild');
 const EDIT = {
   // the city notes where things stand and who did what; its people leave no picture, but where their points were counted by the worked-out light they stay counted
-  'kit.js': [['/** runs make and gives back what it made */', `export const NOTE = { list: [], only: false };
-export function note(kind, more = {}, p = [0, 0, 0]) { const d = aim([0, -1, 0]); NOTE.list.push({ kind, p: place(p), a: Math.atan2(d[0], -d[1]), ...more }); }
-export function unseen(make) { const was = new Map(Object.values(made.shapes).map(s => [s, s.n])), out = make(); for (const s of Object.values(made.shapes)) s.n = was.get(s) ?? 0; return out; }
-/** runs make and gives back what it made */`]],
-  'people.js': [["import { sheet, rod,", "import { NOTE, note, unseen, sheet, rod,"], ['export function person({ woman = false,', "export function person(who = {}) { note('who', { who }); if (!NOTE.only) unseen(() => person_(who)); }\nfunction person_({ woman = false,"]],
+  'people.js': [["import { sheet, rod,", "import { note, unseen, sheet, rod,"], ['export function person({ woman = false,', "export function person(who = {}) { note('who', { who });  }\nfunction person_({ woman = false,"]],
   'furnish.js': [["tint = '#7a2a26' } = {}) {", "tint = '#7a2a26' } = {}) { note('bed', { w, d }, [x, y, z]);"], ['export function meal(x, y, z, a = 0) { at(x, y, z, () => {', "import { note } from './kit.js';\nexport function meal(x, y, z, a = 0) { at(x, y, z, () => { note('meal');"], ['export function loom(x, y, z) { at(x, y, z, () => {', "export function loom(x, y, z) { at(x, y, z, () => { note('loom');"], ['fire = true } = {}) { box(', "fire = true } = {}) { note('stove', { w, d }, [x, y, z]); box("]],
   // the people stand in the city's light and throw shadows from near
   'look.js': [['const COMMON = ', 'export const COMMON = '], ['const LIGHT = ', 'export const LIGHT = '], ['renderer.setRenderTarget(to); renderer.clear(true, true, false);', 'if (api.folk) api.folk.visible = to === near; renderer.setRenderTarget(to); renderer.clear(true, true, false);'], ['beat % 4 === 0', 'beat % 2 === 0']],
@@ -20,6 +16,7 @@ export function unseen(make) { const was = new Map(Object.values(made.shapes).ma
 }, mine = new Set(['crowd.js', 'main.js', 'places.js', 'light.js']);
 const living = { name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|han)\.js$/ }, a => ({ path: path.join(people, a.path) }));
+  b.onResolve({ filter: /^\.\/districts\/index\.js$/ }, () => ({ path: path.join(han, 'districts/index.js') }));
   b.onResolve({ filter: /^\.\/[\w-]+\.js$/ }, a => { const n = a.path.slice(2); if (n === 'crowd.js') return { path: path.join(here, n) }; if (a.resolveDir !== here && a.resolveDir !== han) return null; return { path: path.join(mine.has(n) ? here : han, n) }; });
   b.onLoad({ filter: /\.js$/ }, a => { const n = path.basename(a.path), d = path.dirname(a.path), l = d === han ? EDIT[n] : d === people && n === 'people.js' ? EDIT['people_.js'] : null; return l ? { contents: change(fs.readFileSync(a.path, 'utf8'), l, n), loader: 'js', resolveDir: d } : null; });
 } };
