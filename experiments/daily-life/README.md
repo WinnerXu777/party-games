@@ -10,10 +10,13 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `memory.js` | the memory tensor: what everybody remembers about everybody |
 | `nav.js` | where one can walk |
 | `cities/song/` | the Song city’s places, its living crowd and a build that reads the city’s folder and changes nothing in it |
+| `cities/tang/` | the Tang city: `places.js` turns what the buildings note into homes, shops, seats, beds, stoves and looms; the people wear the clothes and faces of `experiments/people` |
 | `cities/plain.js` | a plain town for tests, with every kind of place |
 | `panel.js` | clock, feast days, the Street sliders, and a card for the person one clicks on |
 | `feel.js` | **the feel of the street in one place**: how full, how fast the day goes, talk, going out, feasts, lanterns. Also `?feel=people:0.6,talk:2` |
 | `moves.js`, `moves-pack.mjs` | the recorded movements of `experiments/moves` in the page, and which one a person makes |
+| `dressed.js` | draws the people of any city that has a wardrobe in `experiments/people`; guards and leaders of animals join with `post()` |
+| `tools.js` | what people hold and what stands before them, for any city |
 | `rig.js` | puts simple figures on the shared skeleton, so that they can use the recordings |
 
 **How a person chooses.** Everything one could do now is one row of numbers: how hungry, how tired, how far, how full, is it time to work, is there a feast. Four more numbers come from the memory tensor `M[me][other]`: warm, grudge, owed, known. `score = X·W + (X·U)·(P·V) + b`; the best row wins, and the person’s own character `P` changes the weights. Memories fade in days, are passed on in talk, and what was done to oneself stays.
@@ -22,8 +25,9 @@ A town in which every person has a family, a home, a job and a day of their own.
 
 ```
 node cities/song/build.mjs ../song-dynasty NODE_MODULES SITE MOVES   # MOVES: folder with clips.json of experiments/moves (MOVES_CODE: its code, until it is beside this one); NODE_MODULES: three@0.187.0 and esbuild; song-dynasty is pull request 6
+node cities/tang/build.mjs ../tang-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN CANAL   # see the head of the file
 node check.mjs                                                 # an ordinary day and a feast in all nine dynasties; or: node check.mjs tang song
 node check.mjs memory                                          # does memory change what people do?
 ```
 
-**Not there yet.** People walk and work with the recordings (`movement()` in `moves.js` chooses); for what has no recording yet, such as music, dancing or a board game, the city's simple movement stays. The bodies are stand-ins until the new people are ready: `cities/song/cast.js` is the place to change. Two upstairs rooms cannot be reached on foot. A town minute takes three seconds, but people walk at their real pace, so ways take longer than in life. Sources: `SOURCES.md`.
+**Not there yet.** People walk and work with the recordings (`movement()` in `moves.js` chooses); for what has no recording yet, such as music, dancing or a board game, the city's simple movement stays. In the Tang city such people stand or sit instead. The Song bodies are stand-ins until the new people are ready: `cities/song/cast.js` is the place to change. Two upstairs rooms cannot be reached on foot. A town minute takes three seconds, but people walk at their real pace, so ways take longer than in life. Sources: `SOURCES.md`.
