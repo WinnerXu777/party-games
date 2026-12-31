@@ -50,6 +50,8 @@ for name in sys.argv[3:]:
     for s in "LR":
         e = sk.at[IX[f"{s} UpperArm"]], sk.at[IX[f"{s} Forearm"]], sk.at[IX[f"{s} Hand"]]
         for a, c_, stop in ((e[0], e[1], 1.), (e[1], e[2], .75)): u = ((rest - a) @ (c_ - a)) / ((c_ - a) @ (c_ - a)); mid = a + np.clip(u, 0, 1)[:, None] * (c_ - a); k = skin_ & (u > -.1) & (u < stop) & (np.linalg.norm(rest - mid, axis=1) < .12); rest[k] = mid[k] + (rest[k] - mid[k]) * .7
+    if name in ("clerk", "keeper"):                                                # under a long gown the thighs only fill it
+        for s in "LR": a, c_ = sk.at[IX[f"{s} Thigh"]], sk.at[IX[f"{s} Calf"]]; k = cloth & (what == 1) & (rest[:, 0] * a[0] > 0) & (rest[:, 2] < 1.0); u = np.clip((a[2] - rest[:, 2]) / (a[2] - c_[2]), 0, 1.6)[:, None]; mid = a + (c_ - a) * u; f = (.72 * smooth((rest[:, 2] - .30) / .12))[:, None]; rest[k] -= (rest[k] - mid[k]) * [1, 1, 0] * f[k]
     # the skirt: jacket or gown below the hips hangs on the strips
     hip = sk.at[IX["Skirt FL"], 2]; gown = cloth & np.isin(what, (0, 5) if name != "lady" else (0, 4, 5)) & (arms < .3) & (rest[:, 2] < hip - .0); k = smooth((hip + .01 - rest[:, 2]) / .12) * gown; cy = sk.at[0, 1]; an = np.degrees(np.arctan2(rest[:, 0], -(rest[:, 1] - cy))) % 360; S6 = [("FL", 25), ("SL", 90), ("BL", 155), ("BR", 205), ("SR", 270), ("FR", 335)]; low = smooth((sk.at[IX["Skirt FL1"], 2] + .07 - rest[:, 2]) / .14); V = np.zeros_like(W)
     for i, (s, a) in enumerate(S6):

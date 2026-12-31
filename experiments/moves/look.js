@@ -24,7 +24,7 @@ export async function world({ still = false, floor = true } = {}) {
     for (const [key, l] of hold) { const [t, s, sex] = key.split('|'); tools.put(t, s, sex, l); } return groups;
   }
   const draw = (groups, t) => { for (const g of groups) g.place(t); tools.place(); three.render(scene, camera); };
-  await sky; return { three, scene, town, camera, sun, area, orbit, look, moves, mats, people, draw, stage: k => stage(k, mats), bodies };
+  await sky; return { three, scene, town, camera, sun, area, orbit, look, moves, mats, tools, people, draw, stage: k => stage(k, mats), bodies };
 }
 const SOCK = { broom: 'R Hold', axe: 'R Hold', hoe: 'R Hold', hammer: 'R Hold', tongs: 'L Hold', ladle: 'R Hold', beater: 'R Hold', pole: 'R Shoulder', pack: 'Back', basket: 'L Hold', bucket: 'R Hold', cart: 'L Hold' };
 export const toolsOf = c => { if (!c) return []; const n = c.tools || []; return n[0] === 'pole' ? [['pole', 'R Shoulder'], ['load', 'L Shoulder'], ['load', 'Back']] : n.map(t => [t, SOCK[t]]); };
