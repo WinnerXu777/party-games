@@ -1,6 +1,6 @@
 # The pieces the city is put together from
 
-**Decided by Caleb, 27 December 2026.** One sample house is modelled at the new quality and approved by Caleb. **The first batch is made** (`round-eleven-city-pieces`, 5546acc): wall, door and roof, each rich and poor, [put together to two houses](pictures/city-pieces-first.jpg). How to make the next ones: `experiments/city-pieces/kit/README.md` there. The rest of the set waits for Caleb. The city itself: [town.md](town.md).
+**Decided by Caleb, 27 December 2026.** One sample house is modelled at the new quality and approved by Caleb. **The first batch is made** (`round-eleven-city-pieces`, 5546acc): wall, door and roof, each rich and poor, [put together to two houses](pictures/city-pieces-first.jpg). How to make the next ones: `experiments/city-pieces/kit/README.md` there. No more are made (31 December): the dynasty cities build their houses in code. The six pieces, scripts and masters stay as they are. The city itself: [town.md](town.md).
 
 Building the next pieces? First: [Save tokens: build in a fresh session](rule.md#save-tokens-build-in-a-fresh-session).
 
