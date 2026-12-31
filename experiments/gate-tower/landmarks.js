@@ -17,6 +17,7 @@ import {
   RAMP, rampAt, BRIDGE, moatBridgeAt,
   ironGateDoor, signalBrazier, sentryBox, weaponRack, noticePavilion, watchDrumAndBell, scholarTree
 } from './gate-kit.js';
+import { chamber, dwelling, hall, rooms, floor, bar, goal, spot } from '../town-1910/chamber.js';
 import { paving, earth, quay, mooring, landing, hipped, boat, willow, lampPost, bench, firewood, streetWall } from '../canal-street/landmarks.js';
 
 export { WALL_H, WALL_T, WATER, MOAT_Y0, MOAT_Y1, RAMP, rampAt, BRIDGE, moatBridgeAt };
@@ -49,12 +50,12 @@ export function cityWallAndArch() {
     });
     // Solid inner masonry body backing (keeps battlements watertight and casts clean solid shadows)
     block('brick', [cx, 0, WALL_H * 0.5 - 0.05], [len - 0.04, WALL_T - 0.28, WALL_H - 0.12], {
-      grain: 0, tint: [0.76, 0.75, 0.72], keep: true
+      tint: [0.76, 0.75, 0.72], keep: true
     });
   }
 
   // Central gate bastion masonry OVER the 4.0 x 4.6 m semicircular arch (x in -2.0..+2.0, y in -3.0..+3.0)
-  block('brick', [0, 0, 5.84], [ARCH_W + 0.2, WALL_T - 0.12, 2.32], { grain: 0, tint: BRICK_WALL, keep: true });
+  block('brick', [0, 0, 5.84], [ARCH_W + 0.2, WALL_T - 0.12, 2.32], { tint: BRICK_WALL, keep: true });
   // Spandrel brick infill triangles between arch extrados and z = 4.72 on both south & north faces
   for (const sy of [-halfT, halfT]) {
     const sgn = Math.sign(sy);
@@ -67,7 +68,7 @@ export function cityWallAndArch() {
         const w = (archR + 0.20) - archX;
         for (const sx of [-1, 1]) {
           block('brick', [sx * (archX + w * 0.5), sy - sgn * 0.14, (z0 + z1) * 0.5], [w + 0.06, 0.30, (z1 - z0) + 0.03], {
-            grain: 0, tint: BRICK_WALL, keep: true
+            tint: BRICK_WALL, keep: true
           });
         }
       }
@@ -145,20 +146,22 @@ export function cityWallAndArch() {
     });
   }
   // Outer (North) crenellated brick parapet & merlons (城垛) with firing loopholes & granite coping!
-  block('brick', [0, halfT - 0.32, WALL_H + 0.46], [WALL_SPAN * 2, 0.66, 0.92], { grain: 0, tint: BRICK_WALL, keep: true });
-  block('stone', [0, halfT - 0.32, WALL_H + 0.96], [WALL_SPAN * 2, 0.74, 0.10], { grain: 0, tint: STONE, keep: true });
+  // in pieces: one stone of 232 m is too thin for the graphics card and leaves white threads in the air
+  const PIECES = 20, PL = WALL_SPAN * 2 / PIECES; for (let i = 0; i < PIECES; i++) { const px = -WALL_SPAN + (i + 0.5) * PL;
+  block('brick', [px, halfT - 0.32, WALL_H + 0.46], [PL, 0.66, 0.92], { tint: BRICK_WALL, keep: true });
+  block('stone', [px, halfT - 0.32, WALL_H + 0.96], [PL, 0.74, 0.10], { grain: 0, tint: STONE, keep: true }); }
   for (let x = -WALL_SPAN + 1.2; x <= WALL_SPAN - 1.2; x += 2.2) {
     // Individual brick merlon with central embrasure slot & granite cap
-    block('brick', [x - 0.38, halfT - 0.32, WALL_H + 1.38], [0.56, 0.62, 0.76], { grain: 0, tint: BRICK_WALL, keep: true });
-    block('brick', [x + 0.38, halfT - 0.32, WALL_H + 1.38], [0.56, 0.62, 0.76], { grain: 0, tint: BRICK_WALL, keep: true });
-    block('brick', [x, halfT - 0.32, WALL_H + 1.64], [0.26, 0.62, 0.24], { grain: 0, tint: BRICK_WALL, keep: true });
+    block('brick', [x - 0.38, halfT - 0.32, WALL_H + 1.38], [0.56, 0.62, 0.76], { tint: BRICK_WALL, keep: true });
+    block('brick', [x + 0.38, halfT - 0.32, WALL_H + 1.38], [0.56, 0.62, 0.76], { tint: BRICK_WALL, keep: true });
+    block('brick', [x, halfT - 0.32, WALL_H + 1.64], [0.26, 0.62, 0.24], { tint: BRICK_WALL, keep: true });
     block('stone', [x, halfT - 0.32, WALL_H + 1.81], [1.44, 0.72, 0.11], { grain: 0, r: 0.018, tint: STONE_WARM, keep: true });
   }
   // Inner (South) low safety parapet (宇墙) — leaving a 2.8 m walkable opening at x = -8.6..-5.8 for the rampart staircase!
-  for (const [x0, x1] of [[-WALL_SPAN, -8.6], [-5.8, WALL_SPAN]]) {
-    const len = x1 - x0, cx = (x0 + x1) * 0.5;
-    block('brick', [cx, -halfT + 0.24, WALL_H + 0.44], [len, 0.48, 0.88], { grain: 0, tint: BRICK_WALL, keep: true });
-    block('stone', [cx, -halfT + 0.24, WALL_H + 0.92], [len + 0.06, 0.56, 0.10], { grain: 0, r: 0.015, tint: STONE, keep: true });
+  for (const [xa, xb] of [[-WALL_SPAN, -8.6], [-5.8, WALL_SPAN]]) for (let i = 0; i < 10; i++) {
+    const x0 = mix(xa, xb, i / 10), x1 = mix(xa, xb, (i + 1) / 10), len = x1 - x0, cx = (x0 + x1) * 0.5;
+    block('brick', [cx, -halfT + 0.24, WALL_H + 0.44], [len, 0.48, 0.88], { tint: BRICK_WALL, keep: true });
+    block('stone', [cx, -halfT + 0.24, WALL_H + 0.92], [len, 0.56, 0.10], { grain: 0, r: 0.015, tint: STONE, keep: true });
   }
   // Carved granite rainwater drainage spouts (吐水石槽) projecting from both wall faces below rampart level
   for (let x = -34; x <= 34; x += 7.5) {
@@ -170,7 +173,8 @@ export function cityWallAndArch() {
 }
 
 // ---- 2. Monumental Two-Storey Timber Gate Tower (望江楼, 12 m wide, roof peak 16.0 m!)
-export function gateTowerBuilding() {
+/** plaque: false for a tower on another gate */
+export function gateTowerBuilding({ plaque = true } = {}) {
   const z0 = WALL_H; // 7.0 m
   const zPlinth = z0 + 0.36; // 7.36 m
   const z1Top = zPlinth + 3.20; // 10.56 m (lower storey eave)
@@ -223,54 +227,12 @@ export function gateTowerBuilding() {
       }
     }
   }
-  // Recessed Lower Core Watch Hall (x = -4.2..+4.2, y = -1.32..+1.32) with deep recessed double doors & glowing oiled-paper lattice windows
-  for (const sy of [-1.32, 1.32]) {
-    const sgn = Math.sign(sy);
-    // Grey-brick dado base + timber-framed walls with door & flanking lattice windows
-    if (sgn < 0) {
-      wall('brick', -4.2, 4.2, zPlinth, zPlinth + 1.05, sy, { holes: [[-0.88, 0.88, zPlinth, zPlinth + 1.05]], tint: BRICK_WALL, shift: 17 });
-      wall('lime', -4.2, 4.2, zPlinth + 1.05, z1Top - 0.1, sy, {
-        holes: [[-0.88, 0.88, zPlinth, zPlinth + 2.35], [-3.45, -1.65, zPlinth + 1.08, zPlinth + 2.30], [1.65, 3.45, zPlinth + 1.08, zPlinth + 2.30]],
-        tint: [0.84, 0.81, 0.75], shift: 23
-      });
-    } else {
-      within([4.2, sy], { quarter: 2 }, () => {
-        wall('brick', 0, 8.4, zPlinth, zPlinth + 1.05, 0, { holes: [[3.32, 5.08, zPlinth, zPlinth + 1.05]], tint: BRICK_WALL, shift: 31 });
-        wall('lime', 0, 8.4, zPlinth + 1.05, z1Top - 0.1, 0, {
-          holes: [[3.32, 5.08, zPlinth, zPlinth + 2.35], [0.75, 2.55, zPlinth + 1.08, zPlinth + 2.30], [5.85, 7.65, zPlinth + 1.08, zPlinth + 2.30]],
-          tint: [0.84, 0.81, 0.75], shift: 37
-        });
-      });
-    }
-    // Deep recessed wooden double doorway + slightly ajar door leaf
-    block('timber', [0, sy - sgn * 0.04, zPlinth + 2.38], [2.04, 0.24, 0.14], { grain: 0, tint: GATE_WOOD_DARK, keep: true });
-    for (const dx of [-0.90, 0.90]) block('timber', [dx, sy - sgn * 0.04, zPlinth + 1.18], [0.12, 0.24, 2.38], { tint: GATE_WOOD_DARK, keep: true });
-    block('dark', [0, sy - sgn * 0.78, zPlinth + 1.18], [1.78, 0.06, 2.34], { keep: true });
-    within([-0.84, sy - sgn * 0.10, zPlinth], { angle: sgn < 0 ? 0.22 : Math.PI - 0.22 }, () => {
-      boards(0, 0.82, 0, 0.04, 2.30, GATE_WOOD_DARK, { w: 0.20, thick: 0.06 });
-    });
-    within([0.84, sy - sgn * 0.10, zPlinth], { mirrored: true, angle: sgn < 0 ? -0.05 : Math.PI + 0.05 }, () => {
-      boards(0, 0.82, 0, 0.04, 2.30, GATE_WOOD_DARK, { w: 0.20, thick: 0.06 });
-    });
-    // Flanking recessed warm oiled-paper lattice windows
-    for (const [wx0, wx1] of [[-3.45, -1.65], [1.65, 3.45]]) {
-      const wcx = (wx0 + wx1) * 0.5;
-      block('timber', [wcx, sy + sgn * 0.04, zPlinth + 1.04], [1.96, 0.24, 0.10], { grain: 0, tint: GATE_WOOD_DARK, keep: true });
-      block('timber', [wcx, sy + sgn * 0.04, zPlinth + 2.34], [1.96, 0.24, 0.10], { grain: 0, tint: GATE_WOOD_DARK, keep: true });
-      block('oiledPaper', [wcx, sy - sgn * 0.14, zPlinth + 1.69], [1.76, 0.05, 1.22], { keep: true });
-      for (let gx = wx0 + 0.30; gx < wx1 - 0.1; gx += 0.30) {
-        beam([gx, sy - sgn * 0.08, zPlinth + 1.08], [gx, sy - sgn * 0.08, zPlinth + 2.30], 0.026, 0.032, { mat: 'timber', up: UP, tint: GATE_WOOD_DARK });
-      }
-      for (const gz of [1.38, 1.68, 1.98]) {
-        beam([wx0, sy - sgn * 0.08, zPlinth + gz], [wx1, sy - sgn * 0.08, zPlinth + gz], 0.026, 0.032, { mat: 'timber', tint: GATE_WOOD_DARK });
-      }
-    }
-  }
-  // Core side walls (west & east)
-  for (const sx of [-4.2, 4.2]) {
-    block('brick', [sx, 0, zPlinth + 0.52], [0.28, 2.66, 1.05], { tint: BRICK_WALL, keep: true });
-    block('lime', [sx, 0, zPlinth + 2.08], [0.26, 2.66, 2.08], { tint: [0.84, 0.81, 0.75], keep: true });
-  }
+  // the hall of the watch, with a door at each end so that the walk along the wall leads through it, and the stair to the gallery with the drum and the bell
+  within([0, 0, 0], { quarter: 1 }, () => dwelling('hall of the watch', -1.76, 1.76, -4.2, 4.2, zPlinth, z2Floor - zPlinth, z2Top - z2Floor, {
+    door: ['f', 0.5, 1.6, 2.2], side: 1, foot: 'front', seed: 811, tint: [0.84, 0.81, 0.75], tone: [0.84, 0.81, 0.75], wood: GATE_WOOD_DARK, rooms: ['poor', 'x'], kind: 'grid',
+    more1: { solidRoom: false, street: false, lamps: 2, doors: [['f', 0.5, 1.6, 2.2], ['b', 1.92, 3.02, 2.2]], windows: [['l', 0.75, 2.55, 0.9, 2.1], ['l', 3.3, 5.1, 0.9, 2.1], ['l', 5.85, 7.65, 0.9, 2.1], ['r', 5.85, 7.65, 0.9, 2.1], ['r', 0.75, 2.55, 0.9, 2.1]], extra: () => { spot(-0.9, 0.9, zPlinth + 0.01, 0, 'porter', 'sit'); spot(-0.6, -2.4, zPlinth + 0.01, Math.PI, 'porter', 'guard'); } },
+    more2: { sides: '', ceiling: false, lamps: 0, windows: [], room: () => { bar(-0.42, 1.65, 0.42, 2.8, z2Floor, 1.4); bar(-0.42, -2.75, 0.42, -1.65, z2Floor, 1.4); for (const x of [-1.76, 1.76]) bar(x - 0.05, -4.4, x + 0.05, 4.4, z2Floor, 0.9); spot(-0.95, 2.3, z2Floor + 0.01, -Math.PI / 2, 'porter', 'watch'); spot(-0.95, -3.4, z2Floor + 0.01, 0, 'elder', 'watch'); } }
+  }));
   // Four warm hanging watch-lanterns under the lower colonnade eaves
   for (const lx of [-2.28, 2.28]) for (const ly of [-2.42, 2.42]) {
     lantern(lx, ly, z1Top - 0.74, 0.21, [1.0, 0.76, 0.42], 0.36);
@@ -285,7 +247,7 @@ export function gateTowerBuilding() {
   });
 
   // UPPER WATCH STOREY (z = 10.84..13.12 m): 9.2 x 3.8 m open timber gallery with drum, bell & 望江楼 plaques!
-  block('board', [0, 0, z2Floor - 0.06], [9.4, 4.0, 0.14], { scale: 2, tint: GATE_WOOD_DARK, keep: true });
+  for (const e of [-1, 1]) { block('board', [0, e * 1.86, z2Floor - 0.06], [9.4, 0.28, 0.14], { grain: 0, scale: 2, tint: GATE_WOOD_DARK, keep: true }); block('board', [e * 4.44, 0, z2Floor - 0.06], [0.52, 4, 0.14], { grain: 1, scale: 2, tint: GATE_WOOD_DARK, keep: true }); }
   const uColXs = [-4.4, -2.2, 0, 2.2, 4.4];
   const uColYs = [-1.76, 1.76];
   for (const cx of uColXs) for (const cy of uColYs) {
@@ -314,7 +276,7 @@ export function gateTowerBuilding() {
   block('dark', [0, 0, z2Top + 0.08], [8.8, 3.5, 0.06], { keep: true });
   watchDrumAndBell(z2Floor);
   // Hero Carved Dark-Wood Gate Tower Plaques (望 江 楼) on BOTH South (inside city) and North (over moat) faces!
-  for (const sy of [-1.88, 1.88]) {
+  if (plaque) for (const sy of [-1.88, 1.88]) {
     const sgn = Math.sign(sy);
     block('timber', [0, sy, z2Top - 0.56], [2.88, 0.14, 0.94], { grain: 0, r: 0.014, tint: GATE_WOOD_DARK, keep: true });
     if (sgn < 0) {
@@ -357,7 +319,8 @@ export function gateTowerBuilding() {
 }
 
 // ---- 3. Walkable West Rampart Stone Staircase (0 -> 7.0 m), Sentry Box & Signal Braziers
-export function rampartStaircaseAndProps() {
+/** the stair up the inside of the wall. more: how the walk goes on at the top */
+export function rampartStair({ lamp = true } = {}) {
   const { x0, x1, y0, y1 } = RAMP; // x: -24.0 -> -8.0, y: -5.8 -> -3.0
   const stairW = y1 - y0; // 2.8 m wide stone stairs
   const midY = (y0 + y1) * 0.5;
@@ -370,7 +333,7 @@ export function rampartStaircaseAndProps() {
     const sx = x0 + (i + 0.5) * run;
     const h = (i + 1) * dz;
     block('brick', [sx, midY, h * 0.5 - 0.08], [run + 0.06, stairW - 0.24, Math.max(0.16, h - 0.14)], {
-      grain: 0, tint: BRICK_WALL, keep: true
+      tint: BRICK_WALL, keep: true
     });
     // Cut-granite stair tread slab
     block('stone', [sx, midY, h - 0.09], [run + 0.06, stairW, 0.18], {
@@ -378,27 +341,38 @@ export function rampartStaircaseAndProps() {
     });
   }
   // Top rampart stair landing (x = -8.0..-5.8, y = -5.8..-3.0, z = 7.0 m) turning smoothly into the rampart!
-  block('brick', [-6.9, midY, WALL_H * 0.5 - 0.08], [2.25, stairW - 0.20, WALL_H - 0.14], { grain: 0, tint: BRICK_WALL, keep: true });
+  block('brick', [-6.9, midY, WALL_H * 0.5 - 0.08], [2.25, stairW - 0.20, WALL_H - 0.14], { tint: BRICK_WALL, keep: true });
   block('stone', [-6.9, midY, WALL_H - 0.07], [2.32, stairW + 0.08, 0.16], { grain: 0, r: 0.018, tint: STONE, keep: true });
 
   // Solid stepped grey-brick outer stair parapet wall extending cleanly down to z=0 + granite coping along south edge
   for (let i = 0; i < 8; i++) {
     const segX0 = mix(x0, x1, i / 8), segX1 = mix(x0, x1, (i + 1) / 8);
     const zTop = mix(0, WALL_H, (i + 0.5) / 8) + 0.94;
-    block('brick', [(segX0 + segX1) * 0.5, y0 - 0.18, zTop * 0.5], [segX1 - segX0 + 0.08, 0.36, zTop], { grain: 0, tint: BRICK_WALL, keep: true });
+    block('brick', [(segX0 + segX1) * 0.5, y0 - 0.18, zTop * 0.5], [segX1 - segX0 + 0.08, 0.36, zTop], { tint: BRICK_WALL, keep: true });
     block('stone', [(segX0 + segX1) * 0.5, y0 - 0.18, zTop + 0.04], [segX1 - segX0 + 0.14, 0.44, 0.10], { grain: 0, r: 0.015, tint: STONE, keep: true });
   }
   // Solid landing south & east safety parapet down to z=0
-  block('brick', [-6.9, y0 - 0.18, (WALL_H + 0.88) * 0.5], [2.4, 0.38, WALL_H + 0.88], { grain: 0, tint: BRICK_WALL, keep: true });
+  block('brick', [-6.9, y0 - 0.18, (WALL_H + 0.88) * 0.5], [2.4, 0.38, WALL_H + 0.88], { tint: BRICK_WALL, keep: true });
   block('stone', [-6.9, y0 - 0.18, WALL_H + 0.92], [2.48, 0.46, 0.10], { grain: 0, r: 0.015, tint: STONE, keep: true });
-  block('brick', [-5.78, midY, (WALL_H + 0.88) * 0.5], [0.38, stairW + 0.2, WALL_H + 0.88], { grain: 0, tint: BRICK_WALL, keep: true });
+  block('brick', [-5.78, midY, (WALL_H + 0.88) * 0.5], [0.38, stairW + 0.2, WALL_H + 0.88], { tint: BRICK_WALL, keep: true });
   block('stone', [-5.78, midY, WALL_H + 0.92], [0.46, stairW + 0.28, 0.10], { grain: 0, r: 0.015, tint: STONE, keep: true });
 
   // Foot of stairs granite newel piers & warm street lamp post
   for (const sy of [y0 - 0.18, y1 - 0.16]) {
     block('stone', [x0 - 0.24, sy, 0.56], [0.46, 0.46, 1.12], { r: 0.025, tint: STONE_WARM, keep: true });
   }
-  lampPost(x0 - 1.2, y0 - 0.5, 1);
+  if (lamp) lampPost(x0 - 1.2, y0 - 0.5, 1);
+  rooms('stair to the wall', [x0 - 1, y0, -5.9, y1 + 0.8], () => { floor(x0 - 0.7, y0 + 0.2, x0, y1 - 0.2, 0, { street: true }); floor(x0 - 0.02, y0 + 0.2, x1, y1 - 0.2, 0, { to: WALL_H, along: 'x' }); floor(x1 - 0.02, y0 + 0.2, -6.15, y1 + 0.8, WALL_H); }, { solid: false, low: 90, high: 91 });
+}
+/** the walk on the wall from a to b, with the terrace of the tower in its middle; the hall of the tower leads through it */
+export function wallWalk(a, b, { bars = [] } = {}) {
+  rooms('walk on the wall', [a, -WALL_T / 2, b, WALL_T / 2], () => {
+    floor(a, -2.35, -6.18, 2.2, WALL_H); floor(6.18, -2.35, b, 2.2, WALL_H); for (const s of [-1, 1]) { const [p, q] = s < 0 ? [-6.2, -4.3] : [4.3, 6.2]; floor(p, -2.05, q, 2.05, WALL_H + 0.36); for (const y of [-2.22, 0, 2.22]) bar(s * 5.7 - 0.16, y - 0.16, s * 5.7 + 0.16, y + 0.16, WALL_H, 3); }
+    for (const e of bars) bar(e[0], e[1], e[2], e[3], WALL_H, e[4] || 1.2); goal('west end', a + 0.6, 0.4, WALL_H); goal('east end', b - 0.6, 0.4, WALL_H); spot(a + 4, 1.9, WALL_H, 0, 'porter', 'watch'); spot(b - 5, 1.9, WALL_H, 0.4, 'porter', 'guard'); spot(9, -2, WALL_H, Math.PI, 'clerk', 'watch');
+  }, { solid: false, low: 90, high: 91 });
+}
+export function rampartProps() {
+  wallWalk(-44, 44, { bars: [[-10.85, 1, -9.95, 1.9], [9.95, 1, 10.85, 1.9], [15.1, 0.95, 16.7, 2, 0.8], [15.7, -1.7, 15.9, -1.5]] });
 
   // RAMPART STORYTELLING PROPS (at z = 7.0 m)
   // Twin glowing cast-iron signal braziers flanking the Gate Tower!
@@ -416,97 +390,23 @@ export function rampartStaircaseAndProps() {
 }
 
 // ---- 4. Inner Gate Plaza, Guardhouse (门房), Notice Pavilion, Scholar Tree & 1910 Town Houses
-function simpleTownHouse(x, y, { w = 6.2, d = 7.8, quarter = 0, seed = 1, rich = false } = {}) {
-  chance(seed, 31, w);
-  const H1 = 3.1, H2 = 5.6, ridgeH = 7.6;
-  within([x, y, 0], { quarter }, () => {
-    contactAO(w * 0.5, d * 0.5, 0.01, w * 0.6, d * 0.6, 0.35);
-    // Stone base plinth + ground floor boarded shopfront or brick/lime wall
-    stones(0, w, 0, 0.42, -0.06, 0.24, { long: 1.0, tint: STONE_DARK, grown: 0.22 });
-    if (rich) {
-      wall('brick', 0, w, 0.40, H1, 0, { holes: [[w * 0.5 - 0.75, w * 0.5 + 0.75, 0.20, 2.28]], tint: [0.82, 0.80, 0.76], shift: seed * 7 });
-    } else {
-      boards(0.25, w - 0.25, 0.06, 0.22, H1 - 0.18, GATE_WOOD, { w: 0.26, thick: 0.05 });
-      for (const sx of [0.12, w - 0.12]) beam([sx, 0, 0.2], [sx, 0, H1], 0.18, 0.18, { mat: 'timber', up: UP, tint: GATE_WOOD_DARK, keep: true });
-    }
-    // Recessed doorway (0.88 m deep dark vestibule — zero flat cutout!)
-    const dx = w * 0.5;
-    block('stone', [dx, -0.18, 0.10], [1.75, 0.44, 0.20], { grain: 0, r: 0.02, tint: STONE, keep: true });
-    block('dark', [dx, 0.86, 1.24], [1.48, 0.06, 2.08], { keep: true });
-    for (const sx of [dx - 0.76, dx + 0.76]) block('timber', [sx, 0.04, 1.24], [0.10, 0.24, 2.12], { tint: GATE_WOOD_DARK, keep: true });
-    block('timber', [dx, 0.04, 2.30], [1.68, 0.26, 0.12], { grain: 0, tint: GATE_WOOD_DARK, keep: true });
-    within([dx - 0.70, 0.16, 0.20], { angle: 0.24 }, () => boards(0, 0.68, 0, 0, 2.04, GATE_WOOD_DARK, { w: 0.22, thick: 0.05 }));
-    within([dx + 0.70, 0.16, 0.20], { mirrored: true, angle: -0.06 }, () => boards(0, 0.68, 0, 0, 2.04, GATE_WOOD_DARK, { w: 0.22, thick: 0.05 }));
-
-    // Upper lime-plaster storey + two recessed shuttered lattice windows
-    wall('lime', 0, w, H1, H2, 0, {
-      holes: [[w * 0.26 - 0.55, w * 0.26 + 0.55, H1 + 0.65, H1 + 1.85], [w * 0.74 - 0.55, w * 0.74 + 0.55, H1 + 0.65, H1 + 1.85]],
-      tint: [0.88, 0.85, 0.79], shift: seed * 13
-    });
-    for (const wx of [w * 0.26, w * 0.74]) {
-      block('timber', [wx, -0.02, H1 + 0.62], [1.22, 0.20, 0.08], { grain: 0, tint: GATE_WOOD_DARK, keep: true });
-      block('timber', [wx, -0.02, H1 + 1.88], [1.22, 0.20, 0.08], { grain: 0, tint: GATE_WOOD_DARK, keep: true });
-      block('oiledPaper', [wx, 0.18, H1 + 1.25], [1.08, 0.05, 1.18], { keep: true });
-      for (const gx of [wx - 0.34, wx, wx + 0.34]) beam([gx, 0.12, H1 + 0.65], [gx, 0.12, H1 + 1.85], 0.025, 0.03, { mat: 'timber', up: UP, tint: GATE_WOOD_DARK });
-      for (const gz of [H1 + 1.05, H1 + 1.45]) beam([wx - 0.54, 0.12, gz], [wx + 0.54, 0.12, gz], 0.025, 0.03, { mat: 'timber', tint: GATE_WOOD_DARK });
-    }
-    // Lower shop eave canopy + side/back solid enclosure + stepped white horse-head firewalls (马头墙)!
-    const eL = Math.hypot(1.05, 0.42);
-    tiled((u, s) => [u, -1.05 * (1 - s / eL), H1 - 0.38 + 0.42 * (s / eL)], -0.1, w + 0.1, eL, { tint: 0.72, slip: 0.02, rafters: 0.5 });
-    prism('lime', 0, w, 0.15, d, 0, H2, { tint: [0.84, 0.81, 0.76], sides: 'blr' });
-    // Stepped firewalls on left & right gable ends
-    for (const sx of [0.14, w - 0.14]) {
-      block('lime', [sx, d * 0.5, H2 + 1.15], [0.28, d + 0.3, 2.3], { tint: [0.88, 0.85, 0.80], keep: true });
-      block('stone', [sx, d * 0.5, H2 + 2.34], [0.42, d + 0.44, 0.10], { grain: 0, tint: STONE_DARK, keep: true });
-      block('lime', [sx, d * 0.5, H2 + 2.68], [0.28, d * 0.52, 0.68], { tint: [0.88, 0.85, 0.80], keep: true });
-      block('stone', [sx, d * 0.5, H2 + 3.06], [0.42, d * 0.52 + 0.16, 0.10], { grain: 0, tint: STONE_DARK, keep: true });
-    }
-    // Black-tiled pitched main roof between the firewalls
-    const rL = Math.hypot(d * 0.5 + 0.55, ridgeH - H2 + 0.15);
-    for (const s of [-1, 1]) {
-      tiled((u, v) => [u, d * 0.5 + s * (d * 0.5 + 0.55) * (1 - v / rL), H2 - 0.15 + (ridgeH - H2 + 0.15) * (v / rL)], 0.28, w - 0.28, rL, { tint: 0.68, slip: 0.02, rafters: 0.4 });
-    }
-    ridge(0.24, w - 0.24, d * 0.5, () => ridgeH + 0.05, { kind: 'plain', tint: 0.48 });
-    lantern(dx, -0.82, H1 - 0.68, 0.18, [1.0, 0.78, 0.44], 0.32);
-  });
-}
-
 export function innerGatePlazaAndHouses() {
   // Rain-dappled granite plaza paving covering the inner city gate square & south street
-  paving(-15.5, 15.5, -36.0, -3.0, { long: 1.25, wide: 0.62, tint: 0.92 });
+  paving(-12.6, 12.6, -40.4, -10.6, { long: 1.25, wide: 0.62, tint: 0.92 });
+  paving(-49, 49, -10.8, -3.0, { long: 1.25, wide: 0.62, tint: 0.9 }); for (const q of [-1, 1]) paving(Math.min(q * 12.5, q * 49), Math.max(q * 12.5, q * 49), -40.4, -35.9, { long: 1.2, wide: 0.6, tint: 0.88 });
   // Worn stone paving running straight through the 4 m wide gate barrel vault & out to the outer bridge approach!
   paving(-2.2, 2.2, -3.2, 7.6, { long: 1.15, wide: 0.65, tint: 0.86 });
   // Wide ground skirt planes closing south, east & west horizons seamlessly (zero exposed edges from above!)
   const flatGround = (x0, x1, y0, y1, tint = 0.70) => skin('mud', (a, b) => [mix(x0, x1, a), mix(y0, y1, b), -0.03], 8, 8, { uv: (a, b, p) => [p[0] / 3.0, p[1] / 3.0], tint });
-  flatGround(-126, -15.0, -96, -2.8, 0.70);
-  flatGround(15.0, 126, -96, -2.8, 0.70);
-  flatGround(-126, 126, -96, -35.6, 0.68);
+  flatGround(-58, 58, -50, -2.8, 0.68);
 
   // GUARDHOUSE / WATCHMAN'S DUTY ROOM (门房, tucked flush against the inner east city wall x = 7.4..13.4, y = -6.8..-3.0)
   within([7.4, -6.8, 0], {}, () => {
     const W = 6.0, D = 3.8, H = 3.15;
     contactAO(W * 0.5, D * 0.5, 0.01, 3.6, 2.5, 0.46);
-    stones(0, W, 0, 0.52, -0.06, 0.24, { long: 0.9, tint: STONE_DARK, grown: 0.28 });
-    // Front wall facing south into the plaza with deep recessed door & warm oiled-paper lattice window
-    wall('brick', 0, W, 0.50, 1.35, 0, { holes: [[1.05, 2.05, 0.22, 2.24]], tint: BRICK_WALL, shift: 71 });
-    wall('lime', 0, W, 1.35, H, 0, {
-      holes: [[1.05, 2.05, 0.22, 2.24], [3.25, 4.95, 1.18, 2.22]], tint: [0.85, 0.82, 0.76], shift: 73
-    });
-    // Side walls (west & east)
-    within([0, D], { quarter: -1 }, () => { wall('brick', 0, D, 0, 1.35, 0, { tint: BRICK_WALL, shift: 77 }); wall('lime', 0, D, 1.35, H + 0.5, 0, { tint: [0.85, 0.82, 0.76], shift: 79 }); });
-    within([W, 0], { quarter: 1 }, () => { wall('brick', 0, D, 0, 1.35, 0, { tint: BRICK_WALL, shift: 83 }); wall('lime', 0, D, 1.35, H + 0.5, 0, { tint: [0.85, 0.82, 0.76], shift: 89 }); });
-    // Deep recessed plank doorway (0.95 m deep vestibule + ajar plank door)
-    block('stone', [1.55, -0.20, 0.11], [1.26, 0.44, 0.22], { grain: 0, r: 0.02, tint: STONE, keep: true });
-    for (const sx of [1.02, 2.08]) block('timber', [sx, 0.04, 1.24], [0.10, 0.24, 2.08], { tint: GATE_WOOD_DARK, keep: true });
-    block('timber', [1.55, 0.04, 2.28], [1.24, 0.26, 0.12], { grain: 0, tint: GATE_WOOD_DARK, keep: true });
-    block('dark', [1.55, 0.96, 1.24], [1.04, 0.06, 2.04], { keep: true });
-    within([1.08, 0.16, 0.22], { angle: 0.34 }, () => boards(0, 0.94, 0, 0, 2.00, GATE_WOOD_DARK, { w: 0.22, thick: 0.05 }));
-    // Recessed warm oiled-paper lattice window
-    block('timber', [4.10, -0.02, 1.14], [1.86, 0.22, 0.09], { grain: 0, tint: GATE_WOOD_DARK, keep: true });
-    block('timber', [4.10, -0.02, 2.26], [1.86, 0.22, 0.09], { grain: 0, tint: GATE_WOOD_DARK, keep: true });
-    block('oiledPaper', [4.10, 0.18, 1.70], [1.68, 0.05, 1.04], { keep: true });
-    for (const gx of [3.55, 3.85, 4.10, 4.35, 4.65]) beam([gx, 0.12, 1.18], [gx, 0.12, 2.22], 0.024, 0.03, { mat: 'timber', up: UP, tint: GATE_WOOD_DARK });
-    for (const gz of [1.52, 1.88]) beam([3.26, 0.12, gz], [4.94, 0.12, gz], 0.024, 0.03, { mat: 'timber', tint: GATE_WOOD_DARK });
+    for (const [a, b] of [[0, 0.98], [2.12, W]]) stones(a, b, 0, 0.52, -0.06, 0.24, { long: 0.9, tint: STONE_DARK, grown: 0.28 });
+    chamber('guardhouse', 0, W, 0, D - 0.05, 0.1, H - 0.1, { out: 'brick', tint: BRICK_WALL, tone: [0.85, 0.82, 0.76], woodwork: GATE_WOOD_DARK, floorMat: 'pavers', doors: [['f', 1.05, 2.05]], windows: [['f', 3.25, 4.95, 1.05, 2.1], ['l', 1.2, 2.3, 1.2, 2]], room: 'poor', lamps: 2, seed: 812, extra: r => { spot(3.6, 1.6, 0.11, Math.PI, 'porter', 'sit'); } });
+    for (const [q, at] of [[-1, [0, D]], [1, [W, 0]]]) within(at, { quarter: q }, () => wall('brick', 0, D, H - 0.02, u => H + 0.02 + 1.45 * (((q < 0 ? D - u : u) + 0.95) / (D + 0.95)) - 0.2, 0, { tint: BRICK_WALL, shift: 77 }));
     // Single-slope lean-to tiled roof sloping down from city wall face (y=D, z=H+1.25) over front porch (y=-0.85, z=H-0.18)
     const rL = Math.hypot(D + 0.95, 1.45);
     tiled((u, s) => [u, -0.85 + (D + 0.95) * (s / rL), H - 0.18 + 1.45 * (s / rL)], -0.35, W + 0.35, rL, { tint: 0.68, slip: 0.025, rafters: 0.6 });
@@ -536,18 +436,6 @@ export function innerGatePlazaAndHouses() {
   lampPost(-6.8, -22.5, 1);
   lampPost(6.8, -22.5, -1);
 
-  // Flanking 2-Storey 1910 Jiangnan Town Houses lining the main street entering the city (West & East rows)
-  simpleTownHouse(-12.5, -16.2, { w: 6.4, d: 7.8, quarter: 1, seed: 101, rich: false });
-  simpleTownHouse(-12.5, -23.0, { w: 6.4, d: 7.8, quarter: 1, seed: 102, rich: true });
-  simpleTownHouse(-12.5, -29.8, { w: 6.4, d: 7.8, quarter: 1, seed: 103, rich: false });
-
-  simpleTownHouse(12.5, -22.6, { w: 6.4, d: 7.8, quarter: -1, seed: 104, rich: false });
-  simpleTownHouse(12.5, -29.4, { w: 6.4, d: 7.8, quarter: -1, seed: 105, rich: true });
-  simpleTownHouse(12.5, -36.2, { w: 6.4, d: 7.8, quarter: -1, seed: 106, rich: false });
-
-  // Side street walls enclosing east/west gaps behind guardhouse & stair
-  within([-25.0, -10.2], {}, () => streetWall(12.2, 3.0, { shift: 12 }));
-  within([13.6, -10.2], {}, () => streetWall(14.0, 3.0, { shift: 19 }));
 }
 
 // ---- 5. Outer Reflective City Moat (护城河), Three-Arch Cut-Granite Bridge & Willow Country Bank
@@ -555,8 +443,8 @@ export function outerMoatBridgeAndBank() {
   // Outer city gate stone apron (y = 3.0..8.0) & mossy granite moat quay walls along both banks (y = 8.0 & y = 22.0)
   paving(-12.0, 12.0, 3.0, MOAT_Y0 - 0.1, { long: 1.2, wide: 0.62, tint: 0.90 });
   const flatGround = (x0, x1, y0, y1, tint = 0.66) => skin('mud', (a, b) => [mix(x0, x1, a), mix(y0, y1, b), -0.03], 8, 6, { uv: (a, b, p) => [p[0] / 3.2, p[1] / 3.2], tint });
-  flatGround(-126, -11.6, 2.8, MOAT_Y0 + 0.2, 0.68);
-  flatGround(11.6, 126, 2.8, MOAT_Y0 + 0.2, 0.68);
+  flatGround(-58, -11.6, 2.8, MOAT_Y0 + 0.2, 0.68);
+  flatGround(11.6, 58, 2.8, MOAT_Y0 + 0.2, 0.68);
   // South & north moat quay walls along central 96 m + solid granite embankments on far wings
   within([48, MOAT_Y0], { quarter: 2 }, () => quay(0, 96, { gaps: [[45.5, 50.5]] }));
   within([-48, MOAT_Y1], {}, () => quay(0, 96, { gaps: [[45.5, 50.5], [32, 37]] }));
@@ -655,15 +543,8 @@ export function outerMoatBridgeAndBank() {
 
   // NORTH COUNTRY ROAD, MILEPOST, WEEPING WILLOWS & BOUNDED ROLLING FOOTHILLS (360° horizon closure!)
   paving(-2.4, 2.4, MOAT_Y1 + 0.1, 40.0, { long: 1.35, wide: 0.72, tint: 0.84 });
-  flatGround(-126, 126, MOAT_Y1 - 0.1, 44.0, 0.66);
-  // Bounded gentle rolling foothills beyond y = 43 spanning x = -140..+140 (a->x, b->y -> upward +Z normals!)
-  skin('mud', (a, b) => {
-    const x = mix(-140, 140, a), y = mix(43.2, 128.0, b);
-    const d = Math.max(0, y - 43.2);
-    const h = 7.4 * Math.tanh(d / 32.0) * (0.68 + 0.32 * Math.sin(x * 0.055 + 1.1));
-    return [x, y, -0.04 + h];
-  }, 26, 14, { uv: (a, b, p) => [p[0] / 4.2, p[1] / 4.2], tint: [0.44, 0.46, 0.36] });
-
+  flatGround(-58, 58, MOAT_Y1 - 0.1, 46.0, 0.66);
+  paving(-34, 34, MOAT_Y1 + 0.6, 28.6, { long: 1.2, wide: 0.7, tint: 0.82 });
   // Stone country milepost (官道界碑) & watch lantern on the north bridgehead
   block('stone', [3.4, 25.0, 0.55], [0.46, 0.18, 1.10], { r: 0.022, rough: 0.008, tint: STONE_DARK, keep: true });
   lampPost(-3.4, 24.4, -1);
@@ -681,7 +562,7 @@ export function outerMoatBridgeAndBank() {
     chance(sd, 19);
     within([wx, wy, -0.04], { angle: U(0, 6.28) }, () => willow(h));
   }
-  for (const [bx, by, sd] of [[-18.5, 29.0, 31], [17.5, 28.5, 32], [28.0, 32.0, 33]]) {
+  for (const [bx, by, sd] of [[-34.5, 31.0, 31], [35.5, 30.5, 32], [1.4, 43.0, 33]]) {
     within([bx, by, -0.02], {}, () => bambooClump(5.4, sd));
   }
   // Waterline tufts & reeds along moat banks
@@ -696,14 +577,3 @@ export function outerMoatBridgeAndBank() {
   }
 }
 
-// ---- 6. Distant 1910 Town Roofs Closing the Southern Horizon (back: true)
-export function distantSouthTown() {
-  const specs = [
-    [-26, -34, 6.4, 7.8, 0, 201], [-18, -38, 6.4, 7.8, 0, 202], [-8, -42, 6.8, 8.0, 0, 203],
-    [2, -43, 6.8, 8.0, 0, 204], [14, -40, 6.4, 7.8, 0, 205], [24, -34, 6.4, 7.8, 0, 206],
-    [-24, -18, 6.2, 7.6, 0, 207], [22, -18, 6.2, 7.6, 0, 208]
-  ];
-  for (const [x, y, w, d, q, sd] of specs) {
-    simpleTownHouse(x, y, { w, d, quarter: q, seed: sd, rich: sd % 2 === 0 });
-  }
-}

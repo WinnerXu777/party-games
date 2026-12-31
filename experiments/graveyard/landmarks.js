@@ -463,7 +463,7 @@ function brokenWallRun(pts, seedBase = 1) {
         // Rough stone base course + weathered grey-brick upper course
         block('stone', [0, 0, 0.26], [segL + 0.04, 0.44, 0.54], { grain: 0, r: 0.024, rough: 0.012, tint: STONE_DARK, keep: true });
         block('brick', [0, 0, 0.50 + (h - 0.46) * 0.5], [segL + 0.02, 0.34, Math.max(0.18, h - 0.46)], {
-          grain: 0, r: 0.018, rough: 0.008, tint: [0.80, 0.79, 0.74], keep: true
+          r: 0.018, rough: 0.008, tint: [0.80, 0.79, 0.74], keep: true
         });
         // Intact segments get broken black-tile coping; ruined dips get scattered rubble stones
         if (!ruined) {
@@ -557,14 +557,14 @@ export function eastCityWallBackdrop() {
   for (const [y0, y1] of [[-95, -26], [-14, 95]]) {
     const len = y1 - y0, midY = (y0 + y1) * 0.5;
     // Solid thick grey-brick wall core & walkable parapet deck so aerial views see true city-wall mass
-    block('brick', [wallX - wallT * 0.5, midY, wallH * 0.5], [wallT, len, wallH], { grain: 0, tint: 0.78, keep: true });
+    block('brick', [wallX - wallT * 0.5, midY, wallH * 0.5], [wallT, len, wallH], { tint: 0.78, keep: true });
     block('stone', [wallX - wallT * 0.5, midY, wallH + 0.04], [wallT - 0.2, len, 0.14], { grain: 0, tint: STONE_DARK, keep: true });
     within([wallX, y0], { quarter: 1 }, () => {
       wall('brick', 0, len, 0, wallH, 0, { tint: 0.84, shift: y0 * 0.3 });
       stones(0, len, 0, 1.4, -0.08, 0.32, { long: 1.4, tint: STONE_DARK, grown: 0.25 });
-      block('brick', [len / 2, 0.35, wallH + 0.45], [len, 0.7, 0.9], { grain: 0, tint: 0.80, keep: true });
+      block('brick', [len / 2, 0.35, wallH + 0.45], [len, 0.7, 0.9], { tint: 0.80, keep: true });
       for (let x = 0.6; x < len - 0.6; x += 2.2) {
-        block('brick', [x, 0.35, wallH + 1.25], [1.35, 0.68, 0.78], { grain: 0, tint: 0.82, keep: true });
+        block('brick', [x, 0.35, wallH + 1.25], [1.35, 0.68, 0.78], { tint: 0.82, keep: true });
         block('stone', [x, 0.35, wallH + 1.66], [1.44, 0.76, 0.10], { grain: 0, tint: STONE, keep: true });
       }
     });

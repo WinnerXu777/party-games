@@ -79,7 +79,7 @@ export function examCellRow(x0, y0, { cells = 14, dir = 1, litCell = -1, seed = 
       const isEnd = i === 0 || i === cells;
       const thick = isEnd ? 0.22 : 0.14;
       block('brick', [cx, D * 0.5, (hFront + hBack) * 0.25], [thick, D - 0.06, (hFront + hBack) * 0.5 - 0.04], {
-        grain: 1, r: 0.012, tint: BRICK_TINT, keep: true
+        r: 0.012, tint: BRICK_TINT, keep: true
       });
       // Small front brick pier nib framing each 1 m open cell mouth
       if (!isEnd && fine) {

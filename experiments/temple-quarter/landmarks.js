@@ -1027,9 +1027,9 @@ export function cityWallAndGate() {
       wall('brick', 0, len, 0, wallH, 0, { tint: 0.86, shift: y0 * 0.3 });
       stones(0, len, 0, 1.4, -0.08, 0.32, { long: 1.4, tint: STONE_DARK, grown: 0.25 });
       // Stone parapet & crenellated battlements (垛口) along wall top
-      block('brick', [len / 2, 0.35, wallH + 0.45], [len, 0.7, 0.9], { grain: 0, tint: 0.82, keep: true });
+      block('brick', [len / 2, 0.35, wallH + 0.45], [len, 0.7, 0.9], { tint: 0.82, keep: true });
       for (let x = 0.6; x < len - 0.6; x += 2.2) {
-        block('brick', [x, 0.35, wallH + 1.25], [1.35, 0.68, 0.78], { grain: 0, tint: 0.84, keep: true });
+        block('brick', [x, 0.35, wallH + 1.25], [1.35, 0.68, 0.78], { tint: 0.84, keep: true });
         block('stone', [x, 0.35, wallH + 1.66], [1.44, 0.76, 0.10], { grain: 0, tint: STONE, keep: true });
       }
     });

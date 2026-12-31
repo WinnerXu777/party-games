@@ -6,6 +6,7 @@
 // - Rampart iron signal brazier (烽火盆), watchman's sentry box (哨亭), guardhouse halberd rack, civic notice pavilion (告示亭)
 // - Watchman's bronze signal bell & hide war-drum for the upper Gate Tower gallery
 // - Watertight ancient courtyard scholar-tree (古槐) via parallel-transport splineTube() + canopy-depth AO sprays
+import { rooms, floor, bar, goal, spot } from '../town-1910/notes.js';
 import {
   U, rnd, mix, smooth, clamp, wob, add, unit, cross, turn,
   within, solid, block, beam, tube, skin, wall, tiled, tuft, cloth,
@@ -174,6 +175,7 @@ export function sentryBox(x, y, z = WALL_H, { angle = 0 } = {}) {
       });
     }
     tube('stone', [0, 0, H + 0.66], [0, 0, H + 0.92], 0.09, { r1: 0.03, sides: 8, tint: STONE_DARK, keep: true });
+    rooms('sentry box', [-hw, -hw - 0.6, hw, hw], () => { floor(-hw + 0.24, -hw - 0.55, hw - 0.24, 0.02, 0.14); bar(-hw - 0.03, -hw, -hw + 0.03, hw, 0, 2); bar(hw - 0.03, -hw, hw + 0.03, hw, 0, 2); goal('inside', 0, -0.2, 0.14); spot(0, -0.15, 0.14, Math.PI, 'porter', 'watch'); }, { solid: false, low: 90, high: 91 });
     lantern(0, -hw - 0.18, H - 0.24, 0.16, [1.0, 0.78, 0.44], 0.32);
   });
 }
