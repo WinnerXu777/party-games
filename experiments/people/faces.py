@@ -119,6 +119,7 @@ def main(sex, out):
     # ---- file
     buf = b""; head_ = dict(sex=sex, points=n, box=[b / S for b in BOX], faces=[{k: v for k, v in f.items() if k in ("age", "child", "far")} for f in FACES[sex]])
     def put(k, a): nonlocal buf; buf += b"\0" * (-len(buf) % 4); head_[k] = [len(buf), int(a.size)]; buf += a.tobytes()
+    from unfold import unfold; shapes = unfold(q, tri, weld, np.array(shapes))
     put("at", q.astype("f4")); put("uv", np.c_[uv[:, 0], 1 - uv[:, 1]].astype("f4")); put("same", weld.astype("u4")); put("tris", tri.astype("u4")); put("bone", bone); put("weight", (weight * 255).round().astype("u1")); put("shapes", (np.array(shapes) * 20000).round().clip(-32767, 32767).astype("i2")); head_["unit"] = 1 / 20000
     json.dump(head_, open(f"{out}/head_{sex}.json", "w")); open(f"{out}/head_{sex}.bin", "wb").write(buf); print(sex, n, "points", len(tri), "triangles", len(shapes), "faces", len(buf) // 1024, "KB")
 

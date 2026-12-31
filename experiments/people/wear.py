@@ -40,12 +40,12 @@ def fewer(p, share):
                 pt = Vector(x[v] * .92 + np.array(c) * .08); k2 = T.find_nearest(pt)[2]; s3 = src[k2]; a, b, d = p.x[s3]; M = np.linalg.lstsq(np.c_[b - a, d - a], x[v] - a, rcond=None)[0]; u = np.clip([1 - M.sum(), *M], 0, 1); seen[key] = len(nx); nx.append(x[v]); get.append((s3, u / u.sum()))
             new.append(seen[key])
         nt.append(new)
-    s3 = np.array([g[0] for g in get]); u = np.array([g[1] for g in get]); g = lambda a: (a[s3] * u[..., None]).sum(1) if a.ndim == 2 else (a[s3] * u).sum(1); return D.Piece(np.array(nx), np.array(nt), g(p.uv), p.what[s3[np.arange(len(s3)), u.argmax(1)]], g(p.w), g(p.trim), g(p.tone), g(p.soft))
+    s3 = np.array([g[0] for g in get]); u = np.array([g[1] for g in get]); g = lambda a: (a[s3] * u[..., None]).sum(1) if a.ndim == 2 else (a[s3] * u).sum(1); return D.Piece(np.array(nx), np.array(nt), g(p.uv), p.what[s3[np.arange(len(s3)), u.argmax(1)]], g(p.w), g(p.trim), g(p.tone), g(p.soft), p.level[s3[:, 0]])
 
 
 def tidy(p):
     """every corner of a triangle where the material changes gets its own point; then only used points stay"""
-    key = np.c_[p.tri.ravel(), np.repeat(p.what[p.tri[:, 0]], 3)]; u, inv = np.unique(key, axis=0, return_inverse=True); i = u[:, 0]; return D.Piece(p.x[i], inv.reshape(-1, 3), p.uv[i], u[:, 1], p.w[i], p.trim[i], p.tone[i], p.soft[i])
+    key = np.c_[p.tri.ravel(), np.repeat(p.what[p.tri[:, 0]], 3)]; u, inv = np.unique(key, axis=0, return_inverse=True); i = u[:, 0]; return D.Piece(p.x[i], inv.reshape(-1, 3), p.uv[i], u[:, 1], p.w[i], p.trim[i], p.tone[i], p.soft[i], p.level[i])
 
 
 def save(name, sex, ps, more, out, B):
@@ -55,7 +55,7 @@ def save(name, sex, ps, more, out, B):
     def put(a): nonlocal buf; buf += b"\0" * (-len(buf) % 4); at = len(buf); buf += a.tobytes(); return at
     for share in FAR:
         q = tidy(D.join([fewer(p, share if len(p.tri) * share > 30 else min(1, 30 / len(p.tri))) for p in ps])); n = len(q.x); N = D.normals(q); o = np.argsort(-q.w, 1)[:, :4]; w = np.take_along_axis(q.w, o, 1); w /= w.sum(1, keepdims=True).clip(1e-9); wi = np.floor(w * 255).astype(int); wi[:, 0] += 255 - wi.sum(1); o[wi == 0] = 0
-        head["near"].append(dict(points=n, tris=len(q.tri), at=put(q.x.astype("f4")), facing=put((N * 127).round().astype("i1").copy() if False else np.c_[N * 127, np.zeros(n)].round().astype("i1")), uv=put(q.uv.astype("f4")), bone=put(o.astype("u1")), weight=put(wi.astype("u1")), more=put(np.c_[q.what * 8, np.clip(q.tone, 0, 1.25) / 1.25 * 255, np.clip(q.trim / .25, 0, 1) * 255, q.soft * 255].round().clip(0, 255).astype("u1")), index=put(q.tri.astype("u2" if n < 65536 else "u4")), wide=n >= 65536))
+        head["near"].append(dict(points=n, tris=len(q.tri), at=put(q.x.astype("f4")), facing=put((N * 127).round().astype("i1").copy() if False else np.c_[N * 127, np.zeros(n)].round().astype("i1")), uv=put(q.uv.astype("f4")), bone=put(o.astype("u1")), weight=put(wi.astype("u1")), more=put(np.c_[q.what * 8 + np.clip(q.level, 0, 7).round(), np.clip(q.tone, 0, 1.25) / 1.25 * 255, np.clip(q.trim / .25, 0, 1) * 255, q.soft * 255].round().clip(0, 255).astype("u1")), index=put(q.tri.astype("u2" if n < 65536 else "u4")), wide=n >= 65536))
     head["bytes"] = len(buf); gz = gzip.compress(buf, 9); open(f"{out}/{name}.bin.gz", "wb").write(gz); json.dump(head, open(f"{out}/{name}.json", "w")); print(name, [(m["points"], m["tris"]) for m in head["near"]], len(gz) // 1024, "KB", flush=True)
 
 

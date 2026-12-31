@@ -1,6 +1,5 @@
+"""Reads the head of every Rocketbox person: python heads.py K N, run in the folder that holds RB/ (microsoft-rocketbox); part K of N goes to headsK.pkl. Join the parts into one dictionary, heads.pkl."""
 import sys,glob,os,numpy as np,bpy,pickle
-sys.path.insert(0,"/home/user/party-games/experiments/city-people")
-os.environ["RB"]="/home/user/w/RB"
 import io,contextlib
 k,n=int(sys.argv[1]),int(sys.argv[2])
 avs=sorted({"/".join(f.split("/")[3:5]) for f in glob.glob("RB/Assets/Avatars/*/*/Export/*.fbx")})[k::n]
