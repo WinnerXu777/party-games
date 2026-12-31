@@ -50,7 +50,7 @@ def worker_c(b, head=kerchief, long=-.22, arm=.82, legs=.18, apron=None):
     return ps + shoes(b, STRAW, sole=STRAW) + skin(b, .22, .22, .26) + [cap_of_hair(b)] + head(b)
 
 
-def farmer(b): return worker_c(b, lambda b: cone_hat(b, .22, .10, .058, STRAW, 1.4) + plain_knot(b)[:0], -.20, .62, .34)
+def farmer(b): return worker_c(b, lambda b: cone_hat(b, .22, .115, .068, STRAW, 1.6) + plain_knot(b)[:0], -.20, .62, .34)
 def porter(b): return worker_c(b, plain_knot, -.18, .70, .22)
 def potter(b): return worker_c(b, kerchief, -.26, .72, .16, B)
 
@@ -63,7 +63,7 @@ def guard(b):
 
 def lady(b):
     """a robe to the ground, broad borders, a wide sash, a string of jade from the belt"""
-    hp = b.J["L Thigh"][2]; ps = suit(b, -.86, "vee", vee=.13, collar=.055, legs=None, waist=.15, cuff=.12, wide=.18, slit=.03, hem=.36, sleeve=.105); ps += sash(b, .145, .085, 0, 0, B, knot=False); y = lambda z: b.front(.07, z) - .012; p = [ball([.07, y(z), z], (.014, .005, .014 if k % 2 else .020), JADE, 6, 10) for k, z in enumerate(np.linspace(hp + .06, hp - .36, 8))]
+    hp = b.J["L Thigh"][2]; ps = suit(b, -.86, "vee", vee=.13, collar=.055, legs=None, waist=.15, cuff=.12, wide=.18, slit=.03, hem=.36, sleeve=.105); ps += sash(b, .145, .085, 0, 0, B, knot=False); y = lambda z: b.front(.07, z) - .012; p = [ball([.07, y(z), z], (.010, .004, .010 if k % 2 else .016), JADE, 6, 10) for k, z in enumerate(np.linspace(hp + .06, hp - .36, 8))]
     for q in p: q.w = b.cling(np.repeat(q.x.mean(0)[None], len(q.x), 0)); q.soft[:] = 1; q.level[:] = 3
     return ps + p + shoes(b, C, lip=.02) + skin(b, .05, .20) + [cap_of_hair(b, .008, .004)] + low_tail(b, .50) + pins(b, [((-.04, .01, .098), (.05, .01, .104))], what=JADE)
 
