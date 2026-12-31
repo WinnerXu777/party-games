@@ -1,7 +1,6 @@
 // The animals of the Chunqiu city. The districts say which animals live where (notes.beasts of experiments/chunqiu); here they get the real shapes and movements of experiments/moves and a will of their own (../../herds.js).
 // Wu and Yue about 500 BCE, after experiments/world-data/animals (branch ag/world-animals): water buffaloes in the wet fields, ox carts at the quays and in the great streets, black pigs, hens, dogs, ducks and geese on the water,
 // a few goats; horses only before war chariots. No donkeys, no camels, nobody rides.
-import { Horses } from 'horses.js';
 import { VEHICLES } from 'rides.js';
 import { Herds, road, led } from '../../herds.js';
 import { CARTS as WAYS } from './plan.js';
@@ -17,7 +16,7 @@ export function traffic({ plan, camera, paint, post, free, ground, high, wet, no
     else if (b.kind === 'hen') H.wander(n ? 'hen' : 'rooster', x, y, r + 1.2, { coat: ['brown', 'yellow', 'black'][i % 3], night: true });
     else if (b.kind === 'dog') H.wander('dog', x, y, r + 4, { coat: ['yellow', 'black', 'pied'][i % 3], quick: 1 });
     else if (b.kind === 'duck') { if (wet(x, y)) swim.wander(i % 23 < 6 ? 'goose' : 'duck', x, y, r + 1.6, {}); }
-    else if (b.kind === 'horse') { const h = H.animal('horse', { x, y, z: near(x, y, 1), turn: a, coat: i % 2 ? 'bay' : 'darkbay', wear: b.does === 'stand' ? ['bridle', 'yoke'] : ['bridle'] }); h.K.load = async function (base) { this.B = await new Horses().load(base); for (const [n, m] of [['stand', 'h_stand'], ['eat', 'h_graze'], ['head_down', 'h_head_down'], ['head_up', 'h_head_up'], ['walk', 'h_walk']]) this.B.clips[n] = this.B.clips[m]; return this; }; h.does = 'stand'; H.idle.push(h); h.left = 1e9; }
+    else if (b.kind === 'horse') { H.stay('horse', x, y, a, { coat: i % 2 ? 'bay' : 'darkbay', wear: b.does === 'stand' ? ['bridle', 'yoke'] : ['bridle'] }); }
     else H.stay('ox', x, y, a, b.kind === 'buffalo' ? { coat: 'buffalo', wear: ['halter', 'horns'], size: 1.05 } : { coat: OX[i % 5], wear: ['halter'], lie: true }); }
   for (const [x, y] of [[-108, -57], [-106.6, -58.4], [-100, 22.6], [103, 28.4], [-78, 113.6]]) H.wander('goat', x, y, 3, { coat: x > 0 ? 'black' : 'white', lie: true });
   // ---- carts, and animals led to the fields

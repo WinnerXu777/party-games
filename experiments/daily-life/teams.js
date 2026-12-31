@@ -1,0 +1,31 @@
+// Teams that several dynasties share: ox carts, pack animals tied one behind the other, riders, droves, animals that wait or run about. What a city needs of them, and where, stands in its own traffic.js.
+import * as THREE from 'three';
+import { V, rod } from 'things.js';
+import { all, ball } from 'things_work.js';
+import { VEHICLES, Herds, road, led, reins, behind, hand, onCart } from './herds.js';
+/** a man or woman who walks along; ahead: metres before the axle or the first animal, out: to the left */
+export const man = (more = {}) => ({ act: 'lead_animal', walks: ['lead_animal', []], stands: ['stand', []], ...more });
+export const driver = (more = {}) => ({ act: 'herd_beasts', walks: ['herd_beasts', ['whip']], stands: ['stand', []], ...more });
+export const COLOUR = { wood: '#7a6047', dark: '#4a3828', palm: '#4c3522', hoodcloth: '#503a26', curtain: '#4f6a63', lacquer: '#5a2a1c', gauze: '#20211d', rope: '#9a865c', bamboo: '#a8954f', sackcloth: '#a3906b' };
+/** chopped straw for an animal that waits */
+export const heap = () => ({ r: 1, wheel: [], body: [{ m: 'straw', g: all(Array.from({ length: 150 }, (_, i) => { const a = i * 2.4, q = Math.sqrt(i / 150) * .42, z = .16 * (1 - (q / .44) ** 2), b = i * 1.7; return rod(V(q * Math.cos(a) - .11 * Math.cos(b), q * Math.sin(a) - .11 * Math.sin(b), z), V(q * Math.cos(a) + .11 * Math.cos(b), q * Math.sin(a) + .11 * Math.sin(b), z + .05 * Math.sin(i * 3.1)), .006, .004, 4); }), ball(.40, 1, 1, .34, 0, 0, 0, 16)) }] });
+export function teams(H, { hours: day = [4.8, 19.6], colour = COLOUR, phone = false } = {}) {
+  const T = {
+    /** a cart before which one animal goes. kind: a name of VEHICLES, or [name, make] */
+    cart(way, from, what, coat, { beast = 'ox', wear, ...o } = {}) { const [name, make] = Array.isArray(what) ? what : [what, () => ({ half: .95, ...VEHICLES[what]() })], horse = beast === 'horse', ahead = horse ? 2.75 : what === 'oxcarriage' ? 2.55 : 2.35; return H.team(way, { from, hours: day, wide: 1.9, cart: { name, make, paint: colour }, animals: [{ kind: beast, ahead, coat, wear: wear || (horse ? ['bridle', 'harness'] : ['halter', 'yoke']) }], folk: [man({ ahead: ahead + (horse ? 1.2 : 1), out: .80 })], tied: [led()], ...o }); },
+    /** n pack animals in a row; whoever leads goes in front, one more behind */
+    pack(way, from, n, { beast = 'donkey', wear = ['halter', 'pad', 'sacks'], coat = ['grey', 'brown', 'dark'], cloth = '#75654a', trim = cloth, first = man({ age: 19 }), last = driver(), ...o } = {}) { const gap = beast === 'camel' ? 3.9 : beast === 'horse' ? 3.3 : 2.35, big = beast !== 'donkey'; return H.team(way, { from, hours: day, wide: big ? 1.7 : 1.2, animals: Array.from({ length: n }, (_, i) => ({ kind: beast, ahead: -i * gap, out: .12 * Math.sin(i * 2.1), coat: coat[i % coat.length], wear, cloth: Array.isArray(cloth) ? cloth[i % cloth.length] : cloth, trim: Array.isArray(trim) ? trim[i % trim.length] : trim })), folk: [{ ...first, ahead: big ? 2.4 : 1.5, out: big ? .5 : .35 }, ...(last ? [{ ...last, ahead: -n * gap + .5, out: -.55 }] : [])], tied: [led(), ...Array.from({ length: n - 1 }, (_, i) => behind(i, i + 1))], ...o }); },
+    /** riders one behind the other. each: { coat, wear, cloth, trim, who: { group, woman, age, pad } }; lead: somebody who walks before the first */
+    ride(way, from, each, { beast = 'horse', lead = null, ...o } = {}) { const horse = beast === 'horse', n = lead ? 1 : 0; return H.team(way, { from, hours: [6.5, 19], wide: 1.2, animals: each.map((e, i) => ({ kind: beast, ahead: -i * 3.4, out: .3 * Math.sin(i * 2.6), wear: horse ? ['bridle', 'saddle'] : ['halter', 'cloth', 'pad'], ...e })), folk: [...(lead ? [{ ...man(), ahead: horse ? 2.3 : 1.5, out: .45, ...lead }] : []), ...each.map((e, i) => ({ group: 'home', act: 'stand', age: 38, ...e.who, on: i + 1 }))], tied: [...(lead ? [led()] : []), ...each.flatMap((_, i) => reins(i + n, i))], ...o }); },
+    /** animals that go loose, driven from behind */
+    drove(way, from, kind, n, { coat = ['black'], row = 4, dogs = 0, ...o } = {}) { const sheep = kind === 'sheep' || kind === 'goat', big = kind === 'ox' || kind === 'cow', long = big ? 2.9 : 1.35, side = big ? 1.5 : .82, back = -Math.ceil(n / row) * long; return H.team(way, { from, hours: day, wide: big ? 2.6 : 3.2, pace: big ? undefined : .62, animals: [...Array.from({ length: n }, (_, i) => ({ kind, ahead: -Math.floor(i / row) * long - (i % 2) * .5, out: (i % row - (row - 1) / 2) * side, stray: 1, coat: coat[i % coat.length], size: (sheep ? .9 : .82) + .2 * Math.abs(Math.sin(i * 5.3)) })), ...Array.from({ length: dogs }, (_, i) => ({ kind: 'dog', ahead: back - .6, out: 1.6 - 3 * i, stray: 1, coat: 'yellow' }))], folk: [[back - .9, .8], [back * .45, side * row / 2 + .5]].map(([ahead, out]) => driver({ ahead, out })), ...o }); },
+    /** a cart that waits; its ox eats */
+    parked(x, y, t, what = 'oxcart', coat = 'yellow', beast = 'ox') { const [name, make] = Array.isArray(what) ? what : [what, () => ({ half: .95, ...VEHICLES[what]() })], z = H.ground(x, y, 1), L = beast === 'horse' ? 2.75 : 2.35; Object.assign(H.carts.add(name, make, colour), { x, y, z, turn: t }); T.hay(x + (L + 1.7) * Math.sin(t), y - (L + 1.7) * Math.cos(t), t); H.stay(beast, x + L * Math.sin(t), y - L * Math.cos(t), t, { coat, wear: beast === 'horse' ? ['bridle', 'harness'] : ['halter', 'yoke'] }); },
+    hay(x, y, turn = 0) { Object.assign(H.carts.add('hay', heap, colour), { x, y, z: H.ground(x, y, 1), turn }); },
+    dogs(list) { for (const [x, y, r, coat = 'yellow'] of list) H.wander('dog', x, y, r, { coat, quick: 1 }); },
+    hens(list) { for (const [x, y, n = 5] of list) for (let i = 0; i < (phone ? 2 : n); i++) H.wander(i ? 'hen' : 'rooster', x + Math.cos(i * 2.4) * 1.2, y + Math.sin(i * 2.4) * 1.2, 4, { coat: ['brown', 'yellow', 'black'][i % 3], night: true, home: [x, y, 4.5] }); },
+    /** a few of a kind that keep together about here */
+    flock(kind, x, y, n, r, coat, o = {}) { for (let i = 0; i < n; i++) H.wander(kind, x + Math.cos(i * 2.4) * r * .45, y + Math.sin(i * 2.4) * r * .45, r * .6, { coat: Array.isArray(coat) ? coat[i % coat.length] : coat, home: [x, y, r], ...o }); }
+  }; return T;
+}
+export { V, VEHICLES, Herds, road, led, reins, behind, hand, onCart };
