@@ -1,6 +1,6 @@
 # The living world: work, money and a shared town
 
-**Decided by Caleb, 31 December 2026; parts 1 and 2 are built on `round-eleven-living-world`, part 3 is next.** Caleb wants the city to have a backend like [world-sim](https://github.com/WinnerXu777/world-sim), with occupations that matter.
+**Decided by Caleb, 31 December 2026; parts 1 to 3 are built on `round-eleven-living-world` and run on a free test address.** Caleb wants the city to have a backend like [world-sim](https://github.com/WinnerXu777/world-sim), with occupations that matter.
 
 ## The idea
 
@@ -17,9 +17,9 @@ The way: rewrite world-sim's rules in JavaScript as their own module beside `tow
 | Owner away | Friends can enter only if the owner has allowed it; off at first (a proposal, Caleb may change it) |
 | Pause | The world stops when nobody is in it and catches up on at most three missed days |
 | Saves | About half a megabyte packed for 460 people without goods. The last three are kept |
-| Where | A free Render server that sleeps, plus a free database that does not expire (Neon, 1 GB), or a paid server with a disk from $7.25 a month. Nothing is signed up for without Caleb's yes |
+| Where | Decided by Caleb: a free Render server that sleeps, plus a free Neon database that does not expire (1 GB). Free plans only. The address of the database is a secret and stands only in the server's settings on Render |
 
-Four worlds of 460 people together took 223 MB of memory in Node; a small Render server has 512 MB. Not tried there.
+Four worlds of 460 people together took 219 MB of memory in Node, with eight pages open; the free Render server has 512 MB and a tenth of a processor. There it was tried with one world at a time.
 
 ## What was measured (31 December, 3d97e90, plain test town, in the cloud)
 
@@ -49,8 +49,8 @@ New here: goods used up and made by each job, other kinds of pay, learning a tra
 ## Steps
 
 1. Goods and money for the Song jobs in the plain test town, with a ledger page. **Built, dcc4975.** In 60 days with 460 people, somebody went ten waking hours without a meal 87 times in 27,600 days lived, and coins and goods added up every night. Known weak points: one rice shop for the whole test town gets very rich, about a quarter of the families live from hand to mouth, sellers of fans, pots, incense and meat hardly live from their shops, and below about 200 people there are too few porters. Next for it: Antigravity's 122 goods and the occupations.
-2. The world server: worlds with an owner, invites and saves, and a page with a map from above. **Built, ec0b8ea.** Tried with the real server and three browsers: a friend joined by link and both saw the same town; the server was stopped and started and the town went on at the same minute; the recovery code opened the world as its owner on another device. Four worlds of 460 people with eight pages: 8 % of one processor, 220 MB. Not on any public address yet, and not tried on a small rented server, where catching up on missed days may take minutes. How it works: `experiments/world/README.md`
-3. Players lodge, get hired, work, get paid, buy, sell and order, on a simple map.
+2. The world server: worlds with an owner, invites and saves, and a page with a map from above. **Built, ec0b8ea.** Tried with the real server and three browsers: a friend joined by link and both saw the same town; the server was stopped and started and the town went on at the same minute; the recovery code opened the world as its owner on another device. Four worlds of 460 people with eight pages: 8 % of one processor, 220 MB. It is on a free test address since 31 December: a world went on at the same minute across a new version of the server. Seen there: the picture of the town sometimes stops for up to nine seconds. Catching up on three missed days may take minutes there; not measured. How it works: `experiments/world/README.md`
+3. Players lodge, get hired, work, get paid, buy, sell and order, on a simple map. **Built, 50bbbe1.** Two bots that use only the players' commands lived a week in each of three towns of 230 people: the shop helper went from 150 coins to between 930 and 993, the porter to between 588 and 645, neither went hungry, and everything added up. The rules and numbers are in `experiments/world/README.md`. Work is probably paid too well; look at it again with Antigravity's goods.
 4. The Song city page shows the server's town. Needs small additions in `town.js`, so it waits for Winner's handover.
 5. Loans, theft and law, stalls of one's own, new occupations, then the other dynasties.
 
