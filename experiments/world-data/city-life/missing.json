@@ -1,0 +1,42 @@
+[
+  {
+    "era": "song",
+    "kind": "action",
+    "wanted": "light_coal_brazier",
+    "used_instead": "cook",
+    "where_needed": ["song_zhou_sao"],
+    "why": "Song Bianjing street stalls burned coal balls in clay braziers rather than open wood hearths; nearest ACTS key is cook."
+  },
+  {
+    "era": "song",
+    "kind": "action",
+    "wanted": "hide_face_with_fan",
+    "used_instead": "walk",
+    "where_needed": ["song_zheng_gui"],
+    "why": "Officials in 1100 Kaifeng famously raised a fan across their face to avoid greeting disgraced faction members; no dedicated gesture exists in ACTS."
+  },
+  {
+    "era": "song",
+    "kind": "action",
+    "wanted": "set_clay_type",
+    "used_instead": "print",
+    "where_needed": ["song_li_sheng"],
+    "why": "Setting baked-clay movable type into a pine-resin-and-wax iron tray differs from rubbing a woodblock; nearest ACTS key is print."
+  },
+  {
+    "era": "song",
+    "kind": "action",
+    "wanted": "inspect_paper_note",
+    "used_instead": "count",
+    "where_needed": ["song_qian_wulang"],
+    "why": "Checking Sichuan Jiaozi paper notes for forged stamps and seals has no separate ACTS key; count is the closest match."
+  },
+  {
+    "era": "song",
+    "kind": "place",
+    "wanted": "Kaifeng Prefectural Yamen (開封府衙)",
+    "used_instead": "the hall over the gate",
+    "where_needed": ["song_zhao_an", "song_zheng_gui"],
+    "why": "cities/song/places.json has no office kind place; the hall over the gate is the nearest civic/official seat for daily schedules."
+  }
+]

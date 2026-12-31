@@ -1,0 +1,36 @@
+# Story & Character Web Across the Nine Cities
+
+This map shows how named townspeople, rivalries, debts, and side stories connect **inside each city** and **across the centuries** through families, objects, places, songs, and recipes.
+
+---
+
+## Inside-City Connections
+
+### Song, Bianjing (`song`, 1100 CE)
+
+| Person | Role | Kin / Close Ties | Debts, Rivalries & Secrets | Connected Stories |
+| --- | --- | --- | --- | --- |
+| Zhao Erniang (`song_zhao_erniang`) | Tea whisker (`the tea house`) | Wife of `song_sun_sanlang`; niece of `song_zhao_an` | Defends her lease and Jian-ware bowl against `song_qian_wulang`; hides separate dowry ledger | `song-01` |
+| Sun Sanlang (`song_sun_sanlang`) | Food porter (`the tea house`) | Husband of `song_zhao_erniang`; nephew-in-law of `song_zhao_an` | Owes 80 strings to `song_qian_wulang` from New Year dice; let Qian's runner swap tea water | `song-01`, `song-04` |
+| Zhao An (`song_zhao_an`) | Retired Kaifeng clerk (`a home`) | Uncle of `song_zhao_erniang` | Old lane-boundary feud with `song_zheng_gui`; remembers Bao Zheng's 1057 court | `song-02`, `song-03`, `song-04` |
+| Qian Wulang (`song_qian_wulang`) | Moneychanger (`an upstairs room`) | Courting official tie with `song_zheng_gui` | Holds `song_sun_sanlang`'s debt; quarrels with `song_meng_hu` over 75-coin short strings; holds 3 forged Jiaozi notes | `song-01` |
+| Zheng Gui (`song_zheng_gui`) | Ministry official (`the scholar’s study`) | Former betrothal alliance with `song_shen_qiniang`'s family | Dodges `song_shen_qiniang` behind his round fan; secretly hid her father's confiscated poems; suspects `song_li_sheng` | `song-02`, `song-03` |
+| Shen Qiniang (`song_shen_qiniang`) | Exiled censor's daughter (`a home`) | Friend of `song_li_sheng` and `song_wu_xiaoyi` | Printed the Rainbow Bridge clay-type broadsheet using southern types brought by `song_meng_hu`; reclaiming betrothal fan from `song_zheng_gui` | `song-02`, `song-03` |
+| Li Sheng (`song_li_sheng`) | Book printer (`the book printer`) | Teaches `song_wu_xiaoyi` to read from waste proofs | Accused by `song_zheng_gui` over clay-type sheet; prints unauthorized `小報` news leaks | `song-02`, `song-05` |
+| Wu Xiaoyi (`song_wu_xiaoyi`) | Playhouse actress (`an upstairs room`) | Friends with `song_li_sheng`, `song_shen_qiniang`, `song_zhou_sao` | Threatened with stage closure; gathers Liu Yong's *Song of Boiling Sea-Water* from `song_zhou_sao` and `song_brother_fu` | `song-05` |
+| Zhou Sao (`song_zhou_sao`) | Night-market seller (`a home`) | Watches over orphan `song_wang_er` | Holds her late husband's Zhejiang salt-worker songbook; feeds `song_meng_hu` and `song_sun_sanlang` | `song-04`, `song-05` |
+| Wang Er (`song_wang_er`) | Schoolboy & news runner (`a home`) | Looked after by `song_zhou_sao` and `song_brother_fu` | Paid to paste the clay-type bridge bill (`song-02`); rescued from the canal quay by `song_meng_hu` and `song_brother_fu` | `song-02` |
+| Brother Fu (`song_brother_fu`) | Dawn iron-plate monk (`the pagoda`) | Protects `song_wang_er` and temple-fair peddlers | Shelters runaway indebted peasants; knows the final verses of Liu Yong's salt song from Yuhang | `song-04`, `song-05` |
+| Meng Hu (`song_meng_hu`) | Canal barge captain (`the big boat`) | Eats at `song_zhou_sao`'s stall; rescues `song_wang_er` | Quarrels with `song_qian_wulang`; smuggled Zhejiang clay types north for `song_shen_qiniang` | `song-01`, `song-02` |
+
+---
+
+## Cross-Century Threads (Expanded as Each Era Is Completed)
+
+| Thread Kind | Anchor | How It Travels Across Centuries |
+| --- | --- | --- |
+| **Object** | Black hare's-fur Jian-ware bowl (`建盞`) | Won in `song-01` (1100 Bianjing whisked-tea contest) → resurfaces as an antique curiosity in `ming` (1430 Nanjing) beside new Ming loose-leaf porcelain teapots. |
+| **Object** | Painted round silk fan (`團扇`) | Betrothal fan in `song-03` (1100) → poem copied onto a Ming folding fan in `ming` (`the shop for fans and umbrellas`). |
+| **Law / Theme** | Protection of plough oxen | `qin` (215 BCE `課牛` cattle inspection) → `song-04` (1100 Kaifeng draft-ox slaughter ban & Bao Zheng's ox-tongue trap). |
+| **Craft** | Movable clay type vs. woodblock printing | `song-02` (1100 Bianjing experiments from Shen Kuo's 1088 book) → `ming` (1430 Nanjing bookshop craft debate). |
+| **Song** | Liu Yong's coastal salt-workers' melody (`煮海歌`) | Sung onstage in `song-05` (1100 Bianjing Lotus playhouse) → echoed by a *pingtan* lute storyteller in `late` (1910 tea house). |

@@ -1,0 +1,297 @@
+[
+  {
+    "id": "song_moment_01",
+    "era": "song",
+    "title": "Iron Plates Before Dawn",
+    "zh": "五更鐵牌報曉",
+    "place": "the gate square",
+    "hours": [4.5, 5.5],
+    "who": ["song_brother_fu", "song_zhou_sao", "song_wang_er"],
+    "what_happens": "Before the sky turns pale, Brother Fu walks out from the temple striking his iron plate to call out the clear dawn and fifth watch. Zhou Sao banks her night-market coal stove, pours steaming wash-water for early porters, and slips a hot mutton bun to Wang Er before his morning news-sheet run.",
+    "lines": [
+      {
+        "speaker": "song_brother_fu",
+        "en": "Fifth watch! Clear sky after midnight frost—wake up, good folk!",
+        "zh": "五更啦！半夜落霜天晴了，各家快起來吧！"
+      },
+      {
+        "speaker": "song_zhou_sao",
+        "en": "Still warm, Master Fu. Wang Er, eat this bun before your hands freeze on the bridge.",
+        "zh": "師父早，湯還熱著呢。王二，趁熱把這饃吃了，別上橋凍僵了手。"
+      },
+      {
+        "speaker": "song_wang_er",
+        "en": "Thanks, Auntie Zhou! I'll save you the first court sheet if the new emperor sends down an edict.",
+        "zh": "謝周嫂！今兒要是新君降旨，頭張朝報我留給您！"
+      }
+    ],
+    "if_player_steps_in": "If the player buys hot wash-water or pays for Wang Er's bun, Zhou Sao shares a tip about who arrived late at the night market; if the player walks with Brother Fu, he explains why Song Bianjing has no night curfew and warns about unattended coal braziers.",
+    "sure": "read",
+    "source": "https://www.rujiazg.com/article/23602"
+  },
+  {
+    "id": "song_moment_02",
+    "era": "song",
+    "title": "The Gazette at the Tea Counter",
+    "zh": "茶肆讀朝報",
+    "place": "the tea house",
+    "hours": [6.5, 7.5],
+    "who": ["song_zhao_erniang", "song_zhao_an", "song_wang_er"],
+    "what_happens": "Wang Er darts in waving fresh damp morning news sheets (朝報). Zhao Erniang whisks a thick white foam in a black Jian-ware bowl while Old Clerk Zhao An adjusts his sleeves, reads the list of recalled officials aloud, and complains that Kaifeng's clerks have grown soft since Lord Bao's day.",
+    "lines": [
+      {
+        "speaker": "song_wang_er",
+        "en": "Morning court sheet! Two cash! Empress Dowager Xiang has sent word to the inner gate!",
+        "zh": "朝報！兩文錢一張！向太后又傳話進內東門啦！"
+      },
+      {
+        "speaker": "song_zhao_an",
+        "en": "Hmph! Two Empresses Dowager in one palace, and not a single clerk dares speak straight like Lord Bao did in the Jiayou years.",
+        "zh": "哼！宮裡兩位太后並立，開封府的吏員卻沒一個敢像當年包龍圖那樣直言。"
+      },
+      {
+        "speaker": "song_zhao_erniang",
+        "en": "Drink your tea while the white foam still clings to the black rim, Uncle—court quarrels won't pay our coal bill.",
+        "zh": "叔父趁雪沫還咬著盞沿快喝茶吧，朝堂上爭來爭去，可不替咱們交煤錢。"
+      }
+    ],
+    "if_player_steps_in": "The player can buy a morning gazette from Wang Er (unlocking current 1100 court news), ask Zhao An about Bao Zheng's 1057 Kaifeng cases, or taste Zhao Erniang's whisked tea and notice how fiercely she guards her Jian-ware bowls.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Empress_Xiang"
+  },
+  {
+    "id": "song_moment_03",
+    "era": "song",
+    "title": "Seventy-Five to the Hundred",
+    "zh": "省陌短錢之爭",
+    "place": "the quay",
+    "hours": [8.5, 9.5],
+    "who": ["song_meng_hu", "song_qian_wulang"],
+    "what_happens": "On the stone quay beside unloaded crates of Fujian tea cakes and coal baskets, Meng Hu dumps a copper string onto a plank and counts it coin by coin in front of Qian Wulang, accusing the moneychanger of paying 75 coins instead of the customary 77-coin short string.",
+    "lines": [
+      {
+        "speaker": "song_meng_hu",
+        "en": "Seventy-five! Even a blind river-hand knows a short hundred is seventy-seven, Master Qian!",
+        "zh": "七十五文！連瞎眼船夫都知道省陌是七十七文作一百，錢掌櫃你這手太黑了！"
+      },
+      {
+        "speaker": "song_qian_wulang",
+        "en": "Lower your voice, Captain. Two coins are my brokerage for turning your damp Sichuan Jiaozi paper into ringing bronze.",
+        "zh": "船家小聲些。那兩文是替你把潮皺的四川交子換成響銅錢的牙錢。"
+      }
+    ],
+    "if_player_steps_in": "If the player counts the string aloud or sides with Meng Hu, Qian Wulang tosses two extra cash with a cold smile and Meng Hu trusts the player enough to mention southern cargo; if the player backs Qian Wulang's exchange fee, Qian offers the player a better rate on silver.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  {
+    "id": "song_moment_04",
+    "era": "song",
+    "title": "Scrap Proofs in the Printshop",
+    "zh": "書肆廢紙學字",
+    "place": "the book printer",
+    "hours": [10.0, 11.0],
+    "who": ["song_li_sheng", "song_shen_qiniang", "song_wu_xiaoyi"],
+    "what_happens": "Li Sheng brushes ink over a pear-wood block while Wu Xiaoyi quietly traces Classical characters from his misprinted waste sheets. Shen Qiniang steps in with a rolled notebook, and the two women trade wry jokes about scholars who quote classics by day and sneak to the playhouse by night.",
+    "lines": [
+      {
+        "speaker": "song_wu_xiaoyi",
+        "en": "Master Li, what is this crooked word on the margin? Our troupe boss writes it on every wage slip.",
+        "zh": "李師父，紙邊這個歪字唸什麼？班主每回寫工錢單子都畫這個。"
+      },
+      {
+        "speaker": "song_li_sheng",
+        "en": "That's 'deduct', Xiaoyi—keep practising and he won't shave ten cash off your share again.",
+        "zh": "那是個『扣』字，小乙。多認幾個字，省得他再剋扣你十文份錢。"
+      },
+      {
+        "speaker": "song_shen_qiniang",
+        "en": "Better a crooked word on a wage slip than a crooked name on a court memorial. Have the new recall lists come off the block yet?",
+        "zh": "工錢單子上的歪字還好認，朝堂彈章上的字才咬人。今早內降的名錄刻出來了嗎？"
+      }
+    ],
+    "if_player_steps_in": "The player can inspect Li Sheng's heated pine-resin iron tray (a hint toward baked-clay movable type) or offer Wu Xiaoyi help with a difficult Classical stanza from her next zaju role.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Dream_Pool_Essays"
+  },
+  {
+    "id": "song_moment_05",
+    "era": "song",
+    "title": "The Fan Across the Face",
+    "zh": "舉扇遮面避舊友",
+    "place": "the middle of the avenue",
+    "hours": [16.0, 17.0],
+    "who": ["song_zheng_gui", "song_shen_qiniang"],
+    "what_happens": "Walking home from the silk shop, Shen Qiniang comes face to face with Ministry official Zheng Gui. The instant he sees her, Zheng Gui raises his round silk fan across his eyes and hurries past without bowing, pretending not to recognize the daughter of his old banished friend.",
+    "lines": [
+      {
+        "speaker": "song_shen_qiniang",
+        "en": "That is a fine round silk fan, Lord Zheng—does it really hide a whole face in bright daylight?",
+        "zh": "鄭大人好一把素絹團扇，大白天裡真能遮住整張臉嗎？"
+      },
+      {
+        "speaker": "song_zheng_gui",
+        "en": "The dust on the avenue is dreadful today—forgive me, I must report to the Ministry before dusk!",
+        "zh": "大街上風沙迷眼——失禮，下官還要趕在申時前回部裡點卯！"
+      }
+    ],
+    "if_player_steps_in": "If the player blocks Zheng Gui politely or asks why he hid, he whispers frantically about censors watching from Fan Lou; if the player comforts Shen Qiniang, she reveals the broken betrothal fan and starts the thread toward her side story.",
+    "sure": "read",
+    "source": "https://www.cambridge.org/core/journals/bulletin-of-the-school-of-oriental-and-african-studies/article/foreign-policy-of-benevolence-reinvestigating-identities-and-material-culture-in-the-handscroll-eighteen-songs-of-a-nomad-flute/25D20FA96B60CE96ACDCB8BC4169D6D7"
+  },
+  {
+    "id": "song_moment_06",
+    "era": "song",
+    "title": "Silver Cups and a Shaking Tray",
+    "zh": "樊樓銀盞與債主",
+    "place": "Fan Lou, floor 2",
+    "hours": [14.0, 15.0],
+    "who": ["song_qian_wulang", "song_zheng_gui", "song_sun_sanlang"],
+    "what_happens": "Qian Wulang pours warm wine into gleaming silver cups for Zheng Gui, boasting of his nephew's dowry. Sun Sanlang climbs the stairs balancing a hot pie-shop tray, freezes when he spots his creditor Qian Wulang, and nearly spills mutton broth onto Zheng Gui's robe.",
+    "lines": [
+      {
+        "speaker": "song_qian_wulang",
+        "en": "Look how steady your hand is, Sun Sanlang—shame your dice hand at New Year wasn't half as steady. Remind your wife the tea-contest stake is due.",
+        "zh": "孫三郎托盤倒是穩當，可惜元日擲骰子時手沒這麼穩。回去提醒二娘，點茶的賭約快到期了。"
+      },
+      {
+        "speaker": "song_sun_sanlang",
+        "en": "Keep your voice down, Master Qian—I'll bring this month's interest by the fifteenth, don't breathe a word to her!",
+        "zh": "錢掌櫃小聲些！十五前我一定把這月利錢湊齊，千萬別讓二娘知道！"
+      },
+      {
+        "speaker": "song_zheng_gui",
+        "en": "Set the mutton pies down and go, boy. A noisy tavern servant spoils good Yuezhou wine.",
+        "zh": "把羊肉餅放下快走吧，酒樓裡吵吵嚷嚷，敗了越州好酒的興致。"
+      }
+    ],
+    "if_player_steps_in": "If the player steadies Sun Sanlang's tray, Sanlang quietly begs the player not to tell Zhao Erniang; if the player asks Qian Wulang about the tea-contest stake, Qian brags about hiring a Fujian master to crush Zhao Erniang's shop.",
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "song_moment_07",
+    "era": "song",
+    "title": "Five-Day Fair at the Temple Cloister",
+    "zh": "相國寺萬姓交易",
+    "place": "the temple court",
+    "hours": [9.0, 10.5],
+    "who": ["song_brother_fu", "song_zhao_erniang", "song_shen_qiniang", "song_wang_er"],
+    "what_happens": "On the five-times-a-month temple fair day, silk bolts, medicine herbs, brushes, and tea stalls pack the temple court. Brother Fu keeps the central aisle clear for incense-bearers while Zhao Erniang sells whisked tea bowls and Wang Er helps carry water jars between stalls.",
+    "lines": [
+      {
+        "speaker": "song_brother_fu",
+        "en": "Leave two paces clear before the incense burner, friends—let the ladies pass without scorching their sleeves!",
+        "zh": "各位掌櫃往後退兩步，香爐前留出兩步空道，別燎著香客的袖子！"
+      },
+      {
+        "speaker": "song_zhao_erniang",
+        "en": "Fresh whisked Beiyuan tea, ten cash a bowl! Lady Shen, try this foam—not a trace of canal silt in my water.",
+        "zh": "現點北苑茶，十文一盞！沈娘子嘗嘗這雪沫，一絲汴河泥腥氣也沒有。"
+      },
+      {
+        "speaker": "song_shen_qiniang",
+        "en": "You have the lightest wrist on the avenue, Erniang. Wang Er, take five cash and fetch me two sheets of Xuan paper from the west rail.",
+        "zh": "整條御街就數二娘手腕最輕巧。王二，拿這五文錢去西廊替我買兩張宣紙來。"
+      },
+      {
+        "speaker": "song_wang_er",
+        "en": "Right away, Lady Shen—I'll run faster than a postal courier!",
+        "zh": "得令，沈娘子！我跑得比急腳遞還快！"
+      }
+    ],
+    "if_player_steps_in": "The player can sample temple-fair bargains, learn how Song Bianjing's five-times-a-month fair gathers every trade under one roof, or help Brother Fu break up a shouting match over a stolen pair of silk shoes.",
+    "sure": "read",
+    "source": "https://www.rujiazg.com/article/23602"
+  },
+  {
+    "id": "song_moment_08",
+    "era": "song",
+    "title": "Laughing at the Clerk on Stage",
+    "zh": "瓦舍雜劇嘲貪吏",
+    "place": "the Lotus playhouse",
+    "hours": [19.5, 21.0],
+    "who": ["song_wu_xiaoyi", "song_zhao_an", "song_li_sheng"],
+    "what_happens": "Under hanging lanterns in the Lotus playhouse, Wu Xiaoyi delivers a crisp Classical-Chinese comic speech parodying a greedy salt inspector, then breaks into a lingering Liu Yong lyric. Old Zhao An thumps his cane in delight while Li Sheng hawks fresh lyric sheets along the benches.",
+    "lines": [
+      {
+        "speaker": "song_wu_xiaoyi",
+        "en": "When the salt pot boils dry, the clerk weighs the steam and taxes the wind! Now hear Old Liu's tune for parted lovers...",
+        "zh": "鹽鍋熬乾了，吏員連鍋氣都要稱斤收稅！列位且聽一段柳七郎的慢詞——"
+      },
+      {
+        "speaker": "song_zhao_an",
+        "en": "Ha! Bravo! If only the prefect had ears as sharp as that girl's tongue!",
+        "zh": "好！妙極！開封府的大人們要有這丫頭一半利嘴，哪還有冤案！"
+      },
+      {
+        "speaker": "song_li_sheng",
+        "en": "Fresh-printed Liu Yong lyrics, three cash a leaf—follow every word while she sings!",
+        "zh": "新印柳永詞單，三文一張，跟著臺上唱詞看，一字不差！"
+      }
+    ],
+    "if_player_steps_in": "If the player applauds and tosses copper coins onstage, Wu Xiaoyi slips a riddle about the examiner threatening her troupe; if the player buys a sheet from Li Sheng, they notice two characters printed with unusually sharp, identical clay-type edges.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Society_of_the_Song_dynasty"
+  },
+  {
+    "id": "song_moment_09",
+    "era": "song",
+    "title": "Second-Watch Broth After the Barge",
+    "zh": "二更夜市羊肉湯",
+    "place": "the night market",
+    "hours": [21.5, 22.5],
+    "who": ["song_zhou_sao", "song_meng_hu", "song_sun_sanlang"],
+    "what_happens": "Long after other dynasties would have locked their gates, the night market glows with coal braziers and paper lanterns. Meng Hu and Sun Sanlang sit on wooden stools slurping Zhou Sao's peppered mutton broth and trading warnings about rising river currents and unpaid debts.",
+    "lines": [
+      {
+        "speaker": "song_zhou_sao",
+        "en": "Hot stewed pork and mutton broth—no wood smoke in the soup, pure Huainan coal underneath! Eat up, you two look half-drowned in sweat.",
+        "zh": "熱騰騰的燴豬肉、羊肉湯，底下燒的純煤球，一點煙薰味沒有！快吃，瞧你們倆累得。"
+      },
+      {
+        "speaker": "song_meng_hu",
+        "en": "Only Bianjing lets a boatman eat hot meat at the second watch. My cousin in the old Chang'an stories would have been flogged for stepping outdoors!",
+        "zh": "也就汴京城二更天還能吃上熱肉湯。聽說前朝長安這時候出門，非挨金吾衛棍子不可！"
+      },
+      {
+        "speaker": "song_sun_sanlang",
+        "en": "If only Qian Wulang slept at the second watch too—my legs feel like wet hemp after climbing Fan Lou six times.",
+        "zh": "要是錢五郎二更天也肯睡覺就好了。今兒跑了六趟樊樓，我兩條腿軟得像濕麻繩。"
+      }
+    ],
+    "if_player_steps_in": "The player can buy a bowl of mutton broth (and hear Zhou Sao mention her late husband's coastal salt-worker songs) or warn Sun Sanlang that his wife suspects something is wrong with the tea house accounts.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  {
+    "id": "song_moment_10",
+    "era": "song",
+    "title": "Lowering the Mast at Rainbow Bridge",
+    "zh": "虹橋落桅驚呼",
+    "place": "the Rainbow Bridge",
+    "hours": [11.0, 12.0],
+    "who": ["song_meng_hu", "song_wang_er", "song_zhao_an"],
+    "what_happens": "As Meng Hu's heavy canal barge surges toward the wooden arch of Rainbow Bridge, his crew hauls frantically on the mast rope while onlookers lean over the rail shouting advice. Wang Er runs along the bridge tossing a guiding line, and Zhao An yells at careless gawkers to step back.",
+    "lines": [
+      {
+        "speaker": "song_meng_hu",
+        "en": "Down with the mast! Clear the arch rail up there—if the boom catches a beam, we'll spill thirty sacks of coal into the Bian!",
+        "zh": "放倒桅杆！橋欄上的人閃開些，橫木要是掛住橋樑，三十袋煤全得餵汴河！"
+      },
+      {
+        "speaker": "song_wang_er",
+        "en": "Catch the bow rope, Uncle Meng! Pull left—the current's pushing hard on the east pier!",
+        "zh": "孟大叔，接住頭纜！往左拉，水流頂著東邊橋墩呢！"
+      },
+      {
+        "speaker": "song_zhao_an",
+        "en": "Back away from the railing, you fools! And hold that boy's sash before he tumbles into the river!",
+        "zh": "都退後些，別擠欄杆！快拉住那小子的衣帶，別掉下河去！"
+      }
+    ],
+    "if_player_steps_in": "If the player grabs the tow-rope with Wang Er, the barge clears the arch cleanly and Meng Hu rewards the player with a small Jian-ware cup or a canal secret; if the player hesitates, a coal sack bursts on deck, revealing the corner of a sealed Zhejiang wooden type-box.",
+    "sure": "usual",
+    "source": null
+  }
+]

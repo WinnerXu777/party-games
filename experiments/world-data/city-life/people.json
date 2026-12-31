@@ -1,0 +1,418 @@
+[
+  {
+    "id": "song_zhao_erniang",
+    "era": "song",
+    "name": "Zhao Erniang",
+    "zh": "趙二娘",
+    "age": 33,
+    "sex": "F",
+    "job": "tea_whisker",
+    "family": "Married to food porter Sun Sanlang (song_sun_sanlang); niece of retired Kaifeng yamen scribe Zhao An (song_zhao_an).",
+    "home": "the tea house",
+    "wants": "To win the autumn whisked-tea contest at Fan Lou and buy out the lease of her tea house outright.",
+    "fears": "That her husband's hidden gambling debt will cost them the shop and force her to pawn her dowry chests.",
+    "secret": "She keeps a private dowry ledger sewn inside a silk tea-caddy pouch, legally separate from her husband's debts.",
+    "habit": "Warms every black Jian-ware bowl twice with boiling water and taps the rim with her thumbnail to check for hairline cracks.",
+    "likes": [
+      "sweet well water drawn before dawn",
+      "Fujian dragon-cake tea",
+      "sharp banter with regular patrons"
+    ],
+    "dislikes": [
+      "hard alkaline canal water",
+      "short-counted copper strings",
+      "men who boast about tea without knowing how to whisk"
+    ],
+    "knows": [
+      "song_sun_sanlang",
+      "song_zhao_an",
+      "song_qian_wulang",
+      "song_wang_er",
+      "song_zhou_sao",
+      "song_brother_fu"
+    ],
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "song_sun_sanlang",
+    "era": "song",
+    "name": "Sun Sanlang",
+    "zh": "孫三郎",
+    "age": 35,
+    "sex": "M",
+    "job": "food_porter",
+    "family": "Husband of Zhao Erniang (song_zhao_erniang); nephew-in-law of Zhao An (song_zhao_an).",
+    "home": "the tea house",
+    "wants": "To pay off the 80 strings he lost at New Year dice before his wife learns the true size of the debt.",
+    "fears": "Moneychanger Qian Wulang sending yamen bailiffs to seize the tea house counters.",
+    "secret": "He let Qian Wulang's runner swap a jar of Zhao Erniang's soft tea water once to buy a month's grace on his interest, and hates himself for it.",
+    "habit": "Balances a stacked lacquer tray of five hot bowls on one palm while whistling Liu Yong tunes up the stairs.",
+    "likes": [
+      "mutton pies fresh from the iron griddle",
+      "generous tips on Fan Lou floor 2",
+      "watchful dogs that stay out of his ankles"
+    ],
+    "dislikes": [
+      "slippery rain-slick bridge planks",
+      "haughty wine-house idlers who steal tips",
+      "arithmetic on loan tallies"
+    ],
+    "knows": [
+      "song_zhao_erniang",
+      "song_zhao_an",
+      "song_qian_wulang",
+      "song_zhou_sao",
+      "song_meng_hu",
+      "song_zheng_gui"
+    ],
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "song_zhao_an",
+    "era": "song",
+    "name": "Zhao An",
+    "zh": "趙安",
+    "age": 68,
+    "sex": "M",
+    "job": "elder",
+    "family": "Widowed paternal uncle of Zhao Erniang (song_zhao_erniang); his only son died serving on the Shaanxi frontier.",
+    "home": "a home",
+    "wants": "To see Kaifeng's clerks judge cases as cleanly as Lord Bao Zheng did in 1057 when he sat behind the railing.",
+    "fears": "Dying with his lane boundary dispute against official Zheng Gui still unsettled, leaving his niece with a weak title deed.",
+    "secret": "He still keeps a copy of a 1058 Kaifeng prefectural case note signed under Bao Zheng's seal, tucked beneath his floor tile.",
+    "habit": "Raps his bamboo cane twice before quoting old Song statutes and wipes his Duanzhou inkstone every morning.",
+    "likes": [
+      "the morning court gazette read aloud",
+      "old-style zaju skits mocking greedy clerks",
+      "warm millet wine with pickled ginger"
+    ],
+    "dislikes": [
+      "officials who hide behind fans in the street",
+      "bribed yamen runners",
+      "reckless youths racing carts on the bridge"
+    ],
+    "knows": [
+      "song_zhao_erniang",
+      "song_sun_sanlang",
+      "song_zheng_gui",
+      "song_shen_qiniang",
+      "song_li_sheng",
+      "song_wu_xiaoyi",
+      "song_wang_er"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Bao_Zheng"
+  },
+  {
+    "id": "song_qian_wulang",
+    "era": "song",
+    "name": "Qian Wulang",
+    "zh": "錢五郎",
+    "age": 45,
+    "sex": "M",
+    "job": "moneychanger",
+    "family": "Eldest brother of a Hangzhou merchant clan branch in Bianjing; arranging a nephew's match with a minor official's house.",
+    "home": "an upstairs room",
+    "wants": "To acquire Zhao Erniang's prime avenue tea house lease and marry his nephew into officialdom through Zheng Gui.",
+    "fears": "That the prefectural treasury will discover three smudged Sichuan Jiaozi notes sitting in his strongbox are clever counterfeits.",
+    "secret": "He quietly takes 75 coins to the hundred when buying from canal boatmen and pays out 77, skimming two coins per string.",
+    "habit": "Clinks two copper coins between thumb and forefinger to hear the bronze ring before weighing silver.",
+    "likes": [
+      "silver wine cups on Fan Lou floor 3",
+      "clean abacus columns",
+      "gossip about court appointments before the gazette prints"
+    ],
+    "dislikes": [
+      "damp paper notes from Sichuan",
+      "canal captains who count every coin twice",
+      "state price-fixing edicts"
+    ],
+    "knows": [
+      "song_zhao_erniang",
+      "song_sun_sanlang",
+      "song_zheng_gui",
+      "song_meng_hu"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  {
+    "id": "song_zheng_gui",
+    "era": "song",
+    "name": "Zheng Gui",
+    "zh": "鄭貴",
+    "age": 52,
+    "sex": "M",
+    "job": "official",
+    "family": "Married with a son studying for the prefectural exams; once betrothed his eldest son to Shen Qiniang before her father's exile.",
+    "home": "the scholar’s study",
+    "wants": "To survive the 1100 shift under young Emperor Huizong and Empress Dowager Xiang without either faction impeaching him.",
+    "fears": "An underground clay-type gossip sheet exposing his signature on a 1094 impeachment scroll.",
+    "secret": "He never burned Shen Qiniang's exiled father's poetry manuscript as ordered; it is stitched inside the lining of his winter court robe trunk.",
+    "habit": "Lifts his round silk fan across his face whenever he spots an acquaintance from the Conservative faction in the avenue.",
+    "likes": [
+      "sky-blue Ru celadon bowls",
+      "quiet walks by the garden pond",
+      "carefully worded court memorials"
+    ],
+    "dislikes": [
+      "unauthorized capital gossip sheets",
+      "satirical playhouse actors",
+      "old clerks with long memories"
+    ],
+    "knows": [
+      "song_qian_wulang",
+      "song_shen_qiniang",
+      "song_zhao_an",
+      "song_li_sheng",
+      "song_wu_xiaoyi",
+      "song_sun_sanlang"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Empress_Xiang"
+  },
+  {
+    "id": "song_shen_qiniang",
+    "era": "song",
+    "name": "Shen Qiniang",
+    "zh": "沈七娘",
+    "age": 27,
+    "sex": "F",
+    "job": "lady",
+    "family": "Daughter of an exiled Conservative censor who died in the south; lives with one elderly maid on her mother's dowry rent.",
+    "home": "a home",
+    "wants": "To recover her late father's confiscated poems and reclaim her broken betrothal fan from Zheng Gui so her family's name is cleared.",
+    "fears": "That Reformer censors will seize her remaining dowry deeds before the 1100 amnesty reaches the prefectural archive.",
+    "secret": "She secretly received a box of baked-clay movable types from a Zhejiang cousin via Meng Hu's barge and printed the bridge broadsheet herself.",
+    "habit": "Grinds ink slowly counter-clockwise while humming lines of Su Shi before writing letters.",
+    "likes": [
+      "bamboo shadows on paper windows",
+      "clear-spoken people who do not hide behind fans",
+      "well-cut woodblock poetry books"
+    ],
+    "dislikes": [
+      "fair-weather friends who crossed the street in 1094",
+      "court flatterers",
+      "damp autumn mildew on scrolls"
+    ],
+    "knows": [
+      "song_zheng_gui",
+      "song_li_sheng",
+      "song_wu_xiaoyi",
+      "song_zhao_an",
+      "song_brother_fu",
+      "song_meng_hu"
+    ],
+    "sure": "read",
+    "source": "https://www.cambridge.org/core/journals/bulletin-of-the-school-of-oriental-and-african-studies/article/foreign-policy-of-benevolence-reinvestigating-identities-and-material-culture-in-the-handscroll-eighteen-songs-of-a-nomad-flute/25D20FA96B60CE96ACDCB8BC4169D6D7"
+  },
+  {
+    "id": "song_li_sheng",
+    "era": "song",
+    "name": "Li Sheng",
+    "zh": "李昇",
+    "age": 39,
+    "sex": "M",
+    "job": "printer",
+    "family": "Unmarried; supports a widowed younger sister in Luoyang by sending money orders twice a year.",
+    "home": "the book printer",
+    "wants": "To perfect baked-clay movable type from Shen Kuo's Dream Pool Essays so he can print exam cribs and lyric sheets overnight.",
+    "fears": "Prefectural runners smashing his blocks and iron trays over the unauthorized bridge broadsheet.",
+    "secret": "He sells early leaks of court appointments on small scrap sheets before the official morning gazette goes out.",
+    "habit": "Always has black pine-soot ink under his left thumbnail and smells faintly of warm pine resin and wax.",
+    "likes": [
+      "crisp pear-wood blocks",
+      "witty playhouse lyrics",
+      "Shen Kuo's notes on crafts and astronomy"
+    ],
+    "dislikes": [
+      "censors inspecting his back shelves",
+      "smudged mulberry paper",
+      "pirated editions that misprint rhymes"
+    ],
+    "knows": [
+      "song_shen_qiniang",
+      "song_wu_xiaoyi",
+      "song_zheng_gui",
+      "song_zhao_an",
+      "song_wang_er"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Dream_Pool_Essays"
+  },
+  {
+    "id": "song_wu_xiaoyi",
+    "era": "song",
+    "name": "Wu Xiaoyi",
+    "zh": "吳小乙",
+    "age": 22,
+    "sex": "F",
+    "job": "player",
+    "family": "Sold into a travelling acrobatic troupe at nine after a Yellow River flood; has no kin in Bianjing.",
+    "home": "an upstairs room",
+    "wants": "To buy out her troupe contract and lead her own zaju and ci-singing company at the Lotus playhouse.",
+    "fears": "An offended examiner shutting the playhouse stage and leaving the troupe starving before winter.",
+    "secret": "She is quietly learning to read and write Classical Chinese from Li Sheng's waste proofs so the troupe manager can never cheat her on a contract again.",
+    "habit": "Taps the beat of Liu Yong's slow ci tunes against her collarbone with two fingers before stepping onstage.",
+    "likes": [
+      "packed third-watch crowds laughing at corrupt clerks",
+      "warm pear syrup for her throat",
+      "bright peacock-feather stage flags"
+    ],
+    "dislikes": [
+      "drunk playboys throwing copper coins at singers",
+      "pompous officials pretending not to know Liu Yong's lyrics",
+      "cold drafts backstage"
+    ],
+    "knows": [
+      "song_li_sheng",
+      "song_shen_qiniang",
+      "song_zhao_an",
+      "song_zheng_gui",
+      "song_zhou_sao"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Liu_Yong_(Song_dynasty)"
+  },
+  {
+    "id": "song_zhou_sao",
+    "era": "song",
+    "name": "Zhou Sao",
+    "zh": "周嫂",
+    "age": 44,
+    "sex": "F",
+    "job": "night_seller",
+    "family": "Widow of a former Bian Canal salt-barge deckhand; acts like an aunt to orphan Wang Er (song_wang_er).",
+    "home": "a home",
+    "wants": "To save enough copper strings to rent a roofed soup counter near the playhouse so autumn rain stops ruining her business.",
+    "fears": "A brazier spark catching a neighbour's awning and bringing the fire-watch soldiers down on her.",
+    "secret": "Her late husband left her a salt-stained notebook of Liu Yong's coastal verses and salt-boilers' songs, hidden inside her spice jar.",
+    "habit": "Taps her iron ladle three times on the pot rim whenever the fifth-watch monk passes, and slips an extra pork rib into Wang Er's bowl.",
+    "likes": [
+      "glowing coal balls that burn clean without smoke",
+      "boatmen with honest appetites",
+      "clear dry autumn nights"
+    ],
+    "dislikes": [
+      "pickpockets lingering near her broth pot",
+      "sudden downpours during the second watch",
+      "watery salt from smugglers"
+    ],
+    "knows": [
+      "song_wang_er",
+      "song_brother_fu",
+      "song_meng_hu",
+      "song_zhao_erniang",
+      "song_sun_sanlang",
+      "song_wu_xiaoyi"
+    ],
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "song_wang_er",
+    "era": "song",
+    "name": "Wang Er",
+    "zh": "王二",
+    "age": 13,
+    "sex": "M",
+    "job": "pupil",
+    "family": "Orphaned son of a drowned Bian Canal boatman; lives with his grandmother in a back alley and is watched over by Zhou Sao.",
+    "home": "a home",
+    "wants": "To learn enough characters to become a canal freight clerk instead of hauling tow-ropes like his father.",
+    "fears": "Falling asleep in the schoolroom after his dawn news-sheet run and getting his palms rapped by the teacher.",
+    "secret": "He sneaks behind the Lotus playhouse curtain to listen to Three Kingdoms storytellers and cries whenever Liu Bei loses a battle.",
+    "habit": "Keeps a stub of charcoal in his sleeve to copy shop signs onto flat river stones.",
+    "likes": [
+      "Zhou Sao's dawn mutton-broth buns",
+      "shouting the morning court news on Rainbow Bridge",
+      "watching barges shoot the bridge arch"
+    ],
+    "dislikes": [
+      "copying the same character fifty times",
+      "older apprentices stealing his bridge pitch",
+      "muddy alleys after rain"
+    ],
+    "knows": [
+      "song_zhou_sao",
+      "song_brother_fu",
+      "song_zhao_erniang",
+      "song_zhao_an",
+      "song_li_sheng",
+      "song_meng_hu"
+    ],
+    "sure": "read",
+    "source": "https://www.rujiazg.com/article/14649"
+  },
+  {
+    "id": "song_brother_fu",
+    "era": "song",
+    "name": "Brother Fu",
+    "zh": "釋福",
+    "age": 56,
+    "sex": "M",
+    "job": "monk",
+    "family": "Took monastic vows thirty years ago after a famine in Hebei; treats the temple novices and street orphans as his household.",
+    "home": "the pagoda",
+    "wants": "To keep the five-times-a-month temple fair peaceful and rebuild the temple's storm-damaged cloister roof.",
+    "fears": "That rising land rents around the temple will push poor peddlers and old pilgrims out of the courtyard.",
+    "secret": "He quietly hides two runaway indebted peasants in the back woodshed until they can pay off their salt fines and avoid being forcibly tattooed into the army.",
+    "habit": "Strikes his iron dawn plate in a steady three-beat cadence and calls out whether rain or wind is coming before anyone opens a shutter.",
+    "likes": [
+      "the quiet blue hour before the fifth watch",
+      "scented temple sugar-water on Buddha's birthday",
+      "well-swept stone courtyards"
+    ],
+    "dislikes": [
+      "moneylenders hounding debtors inside temple grounds",
+      "drunk brawlers on fair days",
+      "wasted lamp oil"
+    ],
+    "knows": [
+      "song_zhou_sao",
+      "song_wang_er",
+      "song_zhao_erniang",
+      "song_shen_qiniang",
+      "song_meng_hu"
+    ],
+    "sure": "read",
+    "source": "https://www.rujiazg.com/article/23602"
+  },
+  {
+    "id": "song_meng_hu",
+    "era": "song",
+    "name": "Meng Hu",
+    "zh": "孟虎",
+    "age": 36,
+    "sex": "M",
+    "job": "boatman",
+    "family": "Supports an elderly mother and two deckhands aboard his Bian Canal cargo barge.",
+    "home": "the big boat",
+    "wants": "To haul one more clean cargo of Fujian Jian-ware bowls and Huainan coal before winter ice locks the canal.",
+    "fears": "Snapping a mast under Rainbow Bridge or getting trapped in Qian Wulang's docking-fee loans.",
+    "secret": "He carried a sealed wooden box of Zhejiang clay types and an exiled scholar's letter north for Shen Qiniang hidden inside a coal sack.",
+    "habit": "Spits into his palms before grabbing a tow-pole and always tests the canal current by tossing a wood chip off the bow.",
+    "likes": [
+      "wide lock gates that save half a day's hauling",
+      "Zhou Sao's late-night stewed pork",
+      "honest weights at the quay"
+    ],
+    "dislikes": [
+      "Qian Wulang's clipped copper strings",
+      "gawkers crowding the Rainbow Bridge rail while he lowers his mast",
+      "silt bars at low water"
+    ],
+    "knows": [
+      "song_qian_wulang",
+      "song_zhou_sao",
+      "song_shen_qiniang",
+      "song_sun_sanlang",
+      "song_wang_er",
+      "song_brother_fu"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  }
+]

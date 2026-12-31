@@ -1,0 +1,100 @@
+# Side Stories of the Nine Cities
+
+45 side stories (five for each era). Every story works independently of the main story and is grounded in the laws, beliefs, objects, and literature of its own year.
+
+---
+
+## Song, Bianjing (`song`, 1100 CE)
+
+### song-01: The White-Foam Wager (點茶爭鋒)
+- **Kind:** Contest / Trade
+- **Source / Origin:** Grounded in Northern Song whisked-tea contests (*doucha*, 鬥茶) described in Cai Xiang's *Cha Lu* (《茶錄》, 1049–1053), which praises dark-glazed Fujian Jian-ware bowls for showing off clinging white tea foam (**usual**; tea-house commerce **read**, [Economy of the Song dynasty](https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty)).
+- **Who asks:** Zhao Erniang (`song_zhao_erniang`, 趙二娘) at `the tea house`.
+- **How the player comes across it naturally:** Stopping at `the tea house` in the morning, the player sees Zhao Erniang furiously pouring out a freshly whisked bowl of tea whose white foam splits into watery rings almost at once, while moneychanger Qian Wulang (`song_qian_wulang`) smirks from the doorway reminding her that the three-cup contest on `Fan Lou, floor 2` is set for tomorrow afternoon.
+- **Step by step:**
+  1. Taste or test Zhao Erniang's water jar — it tastes faintly chalky and brackish, unlike sweet dawn well water.
+  2. Trace the jar's fresh clay smudge down to `the quay`, where barge captain Meng Hu (`song_meng_hu`) recalls seeing someone dipping a bucket near the alkaline canal bank before dawn instead of the sweet well — and recognizes the porter's straw sandal print.
+  3. Visit `the porcelain shop` to inspect a replacement Jian-ware hare's-fur black bowl and test which bamboo whisk holds an even froth.
+  4. Confront Sun Sanlang (`song_sun_sanlang`) during his midday delivery at `the pie shop`, uncovering the 80-string New Year dice debt he tried to hide.
+  5. Join Zhao Erniang at `Fan Lou, floor 2` for the public whisking match against Qian Wulang's hired Fujian tea master — either competing by choosing water temperature, bowl-warming, and brisk whisking rhythm, or laying out proof of the rigged water and short-counted 75-coin strings in front of the crowd.
+- **Choice & outcomes:**
+  - **Outcome A (Win cleanly and expose Sun Sanlang gently):** You help Zhao Erniang fetch pure dawn well water, beat Qian Wulang's hired master on foam-cling, and tell Zhao Erniang the truth privately. She settles Sanlang's real principal from her legally protected dowry chest (`奩錢`) on condition that he never touches dice again, and keeps full control of the tea house lease.
+  - **Outcome B (Publicly humiliate Qian Wulang with his 75-coin short strings):** You expose Qian's clipped strings and water-bribe before the Fan Lou patrons; Qian storms out losing face and forfeits the wager, but Sun Sanlang's shame drives a quiet rift between husband and wife for days.
+- **Twist:** Qian Wulang did not sneak into the tea house himself — Sun Sanlang let Qian's runner swap the water jar in a panicked attempt to buy thirty days' grace on his hidden gambling debt.
+- **Reward:** A genuine black-glazed Fujian Jian-ware tea bowl (`建盞`, "hare's-fur" streak) and free morning whisked tea at `the tea house`.
+- **What changes in the city afterwards:** Zhao Erniang hangs a wooden winner's plaque outside `the tea house`, drawing scholars and officials down from Fan Lou; Qian Wulang starts paying honest 77-coin short strings at `the quay` when the player is watching.
+- **Thread to another city or story:** The Jian-ware bowl travels down the centuries — in `ming` (1430 Nanjing), a porcelain dealer at `the porcelain shop` marvels at an old Northern Song black bowl and contrasts it with Ming white porcelain teapots used after loose-leaf steeping replaced tea cakes in 1391.
+
+### song-02: The Clay Characters of Dream Brook (泥字暗報)
+- **Kind:** Mystery / Clever
+- **Source / Origin:** Grounded in Shen Kuo's *Dream Pool Essays* (《夢溪筆談》, 1088, widely printed by 1095) recording artisan Bi Sheng's baked-clay movable type set in pine resin, wax, and paper ash (**read**, [Dream Pool Essays](https://en.wikipedia.org/wiki/Dream_Pool_Essays)), combined with the real 1100 succession crisis and restoration of deposed Empress Meng (**read**, [Empress Xiang](https://en.wikipedia.org/wiki/Empress_Xiang)).
+- **Who asks:** Li Sheng (`song_li_sheng`, 李昇) at `the book printer`.
+- **How the player comes across it naturally:** At dawn on `the Rainbow Bridge`, a crowd gathers around a pasted anonymous broadsheet (`小報`) accusing Ministry official Zheng Gui (`song_zheng_gui`) of signing a false accusation during the 1096 palace witchcraft purge. Minutes later, prefectural guards rattle the shutters of `the book printer` because Li Sheng is the only printer in the quarter known to experiment with clay movable type.
+- **Step by step:**
+  1. Examine the bridge broadsheet closely alongside Li Sheng's woodblock proofs: notice that every instance of the character `詔` ("edict") carries the exact same hairline nick on its right stroke — proof it was printed from a single reusable movable type, not hand-carved repeatedly on wood.
+  2. Check Li Sheng's own clay type trays: his character `詔` is unbroken, and his plate paste of pine resin, wax, and paper ash smells faintly of northern pine soot, whereas the bridge sheet carries the sharp scent of southern camphorwood ash.
+  3. Ask young news-runner Wang Er (`song_wang_er`) at `the gate square` who paid him two copper cash before the fifth watch to paste sheets while the iron-plate monk walked by — he describes a woman's plain grey sleeve smelling of southern ink.
+  4. Trace the southern clay box back to `the big boat`, where Meng Hu (`song_meng_hu`) admits he smuggled a small Zhejiang crate in a coal sack for Lady Shen Qiniang (`song_shen_qiniang`).
+  5. Visit Shen Qiniang at `a home`, where she shows you her late father's copy of the 1096 accusation bearing Zheng Gui's real seal — she printed the sheet hoping Empress Dowager Xiang's brief co-regency would reopen her father's case before June 1.
+- **Choice & outcomes:**
+  - **Outcome A (Shield Shen Qiniang and clear Li Sheng):** You prove to the guards that Li Sheng's `詔` clay block is unchipped and quietly return the cracked Zhejiang type to Shen Qiniang, warning her to stop before censors trace it. Li Sheng's shop survives, and Shen Qiniang keeps her freedom.
+  - **Outcome B (Help Li Sheng print a verified, signed petition):** Instead of an anonymous libel sheet, you help Li Sheng and Shen Qiniang set a clean, lawful petition citing the June 23 restoration of Empress Meng and deliver it to Old Clerk Zhao An (`song_zhao_an`) to witness. Zheng Gui drops the raid in terror rather than let the petition reach the Censorate.
+- **Twist:** Li Sheng was innocent of this sheet — yet he *had* lent Shen Qiniang his copy of Shen Kuo's *Dream Pool Essays* the previous winter, never dreaming she would actually fire clay types in her courtyard brazier.
+- **Reward:** A single baked-clay movable type stamp of the character `信` ("trust") and half-price access to Li Sheng's underground capital news (`小報`).
+- **What changes in the city afterwards:** Li Sheng moves his clay-type tray into plain view to print harmless almanacs and *ci* lyric sheets, while `the Rainbow Bridge` posts a new wooden noticeboard forbidding anonymous bills.
+- **Thread to another city or story:** Links directly to `song-03` (Shen Qiniang's confrontation with Zheng Gui) and echoes forward to `ming` Nanjing's woodblock bookshops (`the bookshop`), where printers argue over whether movable type can ever rival carved pear-wood blocks.
+
+### song-03: The Fan Across the Face (遮面一揖)
+- **Kind:** Sad / Romantic (bittersweet)
+- **Source / Origin:** Grounded in the real Northern Song political ostracism of c. 1094–1100, when officials in Kaifeng literally lifted round fans (`便面` / `團扇`) across their faces in the street to avoid bowing to relatives of banished Conservatives such as Su Shi — an event later recalled in Shao Bo's *Henan Shaoshi Wenjian Houlu* (《河南邵氏聞見後錄》, 1157; used here strictly as the lived 1100 event, not a known book) (**read**, [Cambridge BSOAS](https://www.cambridge.org/core/journals/bulletin-of-the-school-of-oriental-and-african-studies/article/foreign-policy-of-benevolence-reinvestigating-identities-and-material-culture-in-the-handscroll-eighteen-songs-of-a-nomad-flute/25D20FA96B60CE96ACDCB8BC4169D6D7)).
+- **Who asks:** Shen Qiniang (`song_shen_qiniang`, 沈七娘) at `the garden walk`.
+- **How the player comes across it naturally:** After witnessing Zheng Gui (`song_zheng_gui`) lift his round silk fan across his face on `the middle of the avenue` to dodge Shen Qiniang, you find her sitting quietly at `the pavilion on the water` holding one of a matched pair of painted round silk betrothal fans from before her father's 1094 exile. Word on the morning `朝報` says Su Shi has been pardoned — but her father died on the road before the news reached him.
+- **Step by step:**
+  1. Speak with Shen Qiniang: she wants Zheng Gui to return the matching round silk betrothal fan so she can burn both at her father's spirit tablet and free herself from a frozen, unspoken engagement.
+  2. Catch Zheng Gui away from court peers at `the scholar’s study` or `the wine house, upstairs`; he nervously insists he cannot be seen speaking to a Conservative exile's daughter while Cai Jing's allies still watch the Ministry.
+  3. Notice an old cedar robe trunk in `the scholar’s study` smelling of southern camphor and ink — inside its false lining lies the confiscated bamboo-paper manuscript of Shen Qiniang's father's poems, which Zheng Gui risked his career to save from the 1094 bonfire.
+  4. Decide how the meeting between Zheng Gui and Shen Qiniang will happen.
+- **Choice & outcomes:**
+  - **Outcome A (A quiet midnight handoff at `the pavilion on the water`):** Zheng Gui arrives without his official hat, returns both the betrothal fan and her father's hidden manuscript, and weeps for his cowardice. Shen Qiniang releases him with dignity; Zheng keeps his post and secretly uses his office to secure her dowry land deeds.
+  - **Outcome B (Force an open apology at `the temple court` before the noon crowd):** You escort Shen Qiniang to confront Zheng Gui publicly where he cannot hide behind his fan. He bows deeply before her father's tablet and hands over the poems in front of Old Zhao An and the neighbourhood, restoring the Shen name at once — but word reaches the Ministry and Zheng Gui is transferred to a lowly granary post outside Bianjing.
+- **Twist:** Zheng Gui's cowardice in the street hid a quiet act of loyalty: he never destroyed her father's banned writings, and kept hiding behind his fan partly out of terror that his own guilty face would give the secret away.
+- **Reward:** A painted round silk fan (`團扇`) inscribed with a farewell verse in Shen Qiniang's hand, plus a favour from either the Ministry clerk's desk (Outcome A) or the temple fair elders (Outcome B).
+- **What changes in the city afterwards:** Shen Qiniang wears a light celadon ribbon instead of mourning hemp and opens a small poetry-copying circle at `the pavilion on the water`; Zheng Gui either stops lifting his fan in the avenue (Outcome A) or leaves his study to a quieter nephew (Outcome B).
+- **Thread to another city or story:** The painted round silk fan connects forward to `ming` (`the shop for fans and umbrellas`), where a descendant of the Shen family keeps a Northern Song poem copied from an old family round fan onto a new Ming folding fan.
+
+### song-04: The Ox Without a Tongue (割舌辨牛)
+- **Kind:** Trial / Clever
+- **Source / Origin:** Grounded in the historical case solved by Bao Zheng (包拯, 999–1062) during his career before serving as Prefect of Kaifeng in 1057–1058, in which a man sliced out a neighbour's plough ox's tongue knowing that slaughtering a draft ox was a penal crime under Song law (**read**, [Bao Zheng](https://en.wikipedia.org/wiki/Bao_Zheng)).
+- **Who asks:** Old Clerk Zhao An (`song_zhao_an`, 趙安) at `the gate square`.
+- **How the player comes across it naturally:** Just inside `the river gate`, a distraught suburban farmer from `the south road east` kneels weeping beside a tethered plough ox whose tongue has been cleanly cut out in the night. A smiling butcher's runner lingers nearby waiting to see if the farmer will slaughter the dying animal — which carries a year of penal servitude! Old Zhao An slams his cane on the flagstones and mutters, "I haven't seen that dirty trick since Lord Bao sat in Kaifeng!"
+- **Step by step:**
+  1. Inspect the ox's stall straw near `the south bank` and `the grain stall by the river` with Zhao An: find a dropped leather cord tied in a butcher's slip-knot and learn the farmer recently refused to sell his land to a greedy butcher-creditor backed by a corrupt gate clerk.
+  2. Recall with Zhao An how Bao Zheng cracked the Tianchang ox-tongue case: never chase the knife first — set a trap for the accuser!
+  3. Help Zhao An stage a loud, fake rumour at `the night market` (with Zhou Sao `song_zhou_sao` and Sun Sanlang `song_sun_sanlang` spreading the word) that the desperate farmer has slaughtered the wounded ox behind `the river gate` and is selling beef cheap before dawn.
+  4. Wait hidden beside `the hall over the gate` at dawn: within an hour, the rival creditor sprints up breathless to file a formal accusation of "private slaughter of a plough ox" (`私宰耕牛`) — knowing details of the ox's wound that nobody who hadn't cut it could possibly know!
+  5. Spring Zhao An's trap with Brother Fu (`song_brother_fu`) and the farmer bringing the still-living ox straight into `the gate square` as witnesses.
+- **Choice & outcomes:**
+  - **Outcome A (Press full Song statutory prosecution):** You hand the stunned culprit and his forged debt slip straight to the prefectural guard at `the hall over the gate`. He faces penal servitude and bamboo strokes under Song law, and the gate clerk is dismissed; the farmer keeps his land, though the butcher's guild grumbles at Zhao An.
+  - **Outcome B (Compel public restitution before the temple fair crowd):** Zhao An lets the culprit escape prison only if he buys the farmer a healthy young ox on the spot, cancels the debt publicly, and pays medicine fees for the wounded beast at `the medicine shop`. The farmer wins immediate relief and the neighbourhood cheers Old Zhao An as "Little Lord Bao."
+- **Twist:** The wounded ox does not die — the healer at `the medicine shop` saves it with herbal gruel fed through a bamboo tube, meaning the trap catches the culprit without costing the farmer his old beast at all.
+- **Reward:** Zhao An's spare Duanzhou inkstone chip (a memento of Bao Zheng's famous refusal to take extra Duanzhou tribute inkstones, **read**, [Bao Zheng](https://en.wikipedia.org/wiki/Bao_Zheng)) and lasting respect from the gate guards and farmers.
+- **What changes in the city afterwards:** The corrupt gate clerk stops extorting carts at `the river gate`, and people at `the tea house` greet Zhao An with deeper bow and fresh tea whenever he walks in.
+- **Thread to another city or story:** Connects back to `qin` (215 BCE), where Qin's strict `課牛` cattle-measuring law inspected plough oxen four times a year and fined keepers whose oxen lost girth!
+
+### song-05: Wherever There Is Well Water (井水柳詞)
+- **Kind:** Funny / Musical / Touching
+- **Source / Origin:** Grounded in Northern Song poet Liu Yong (柳永, c. 984–1053), whose colloquial slow *ci* lyrics were so universally sung that people said "wherever there is well water, people sing Liu's songs" (`凡有井水處，即能歌柳詞`), and his 1039 protest poem *Song of Boiling Sea-Water* (《煮海歌》) about suffering Zhejiang salt workers (**read**, [Liu Yong](https://en.wikipedia.org/wiki/Liu_Yong_(Song_dynasty))), staged in a Northern Song *washi* playhouse (**read**, [Society of the Song dynasty](https://en.wikipedia.org/wiki/Society_of_the_Song_dynasty)).
+- **Who asks:** Wu Xiaoyi (`song_wu_xiaoyi`, 吳小乙) at `the Lotus playhouse`.
+- **How the player comes across it naturally:** Backstage at `the Lotus playhouse`, Wu Xiaoyi is arguing loudly with a pompous visiting prefectural official who has threatened to padlock the theatre for "vulgar" Liu Yong ballads and a *zaju* comedy mocking salt-monopoly clerks. On a dare, Xiaoyi bets the troupe's autumn rent that before the third watch tomorrow she can make the stony-faced official wipe away a tear in front of the whole house — if only she can piece together the full text of Liu Yong's rarely printed *Song of Boiling Sea-Water*.
+- **Step by step:**
+  1. Ask `song_li_sheng` at `the book printer`: he only has the opening four lines because cautious printers cut the verse criticizing salt taxes, and points you to older river folk who remember the tune by heart.
+  2. Visit `song_zhou_sao` at `the night market`: her late husband was a Zhejiang salt-barge deckhand! If you help her mend her wet awning or mind her broth pot for a rush, she brings out her spice-jar notebook containing the middle verses about scraping brine sand in winter wind and repaying one borrowed string with ten.
+  3. Climb up to `the pagoda` and speak with `song_brother_fu`, who remembers the final lines from an old monk from Yuhang (where Liu Yong served as magistrate in 1037) — and reveals a secret about the visiting official's accent: he speaks with the exact coastal drawl of a Zhejiang salt-boiler's son who failed the exams twice just like Liu Yong!
+  4. Return to `the Lotus playhouse` before the evening show and rehearse the delivery with Wu Xiaoyi (`song_wu_xiaoyi`), choosing how she should stage it.
+- **Choice & outcomes:**
+  - **Outcome A (A quiet, heartfelt ballad without mocking him):** Wu Xiaoyi drops the slapstick clown mask, steps to the front of `the stage of the Lotus playhouse` with a single wooden clapper, and sings *Song of Boiling Sea-Water* straight and clear. The visiting official sits frozen, quietly dabs his sleeve, drops ten strings of cash onto the stage edge, and signs a full year's playhouse license before slipping out into the night.
+  - **Outcome B (A roaring satirical *zaju* comedy):** Wu Xiaoyi weaves the salt-boiler lines into a hilarious Classical-Chinese skit starring a pompous examiner who hides his own salty boots under a silk robe. The crowd roars until the rafters shake and packs the Lotus playhouse for a solid month, raising double the rent — though the humiliated official vows never to set foot near the pleasure ground again.
+- **Twist:** The official who called Liu Yong "vulgar" actually knows every verse by heart — he tried to shut the playhouse because he feared his colleagues at Fan Lou would recognize his own salt-worker origins if they saw him weeping at a *washi* stage.
+- **Reward:** A hand-copied songbook of Liu Yong's tunes (opening special dialogue with singers and boatmen) and a reserved front bench at `the Lotus playhouse`.
+- **What changes in the city afterwards:** On warm evenings, porters and boatmen around `the quay` and `the night market` hum lines of *Song of Boiling Sea-Water* alongside *Yu Lin Ling*, and Wu Xiaoyi buys out her troupe indenture to lead the Lotus company.
+- **Thread to another city or story:** The salt-boiling melody survives in the south — in `late` (1910), a *pingtan* lute storyteller in the tea house still opens an afternoon session with an old Zhejiang brine-boiler's tune descended from the Song lyric.

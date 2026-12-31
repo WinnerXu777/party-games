@@ -1,0 +1,8 @@
+# Proposed New Places for Side Stories
+
+All daily schedules (`days.json`) and street moments (`moments.json`) use **only** existing places already present in `experiments/daily-life/cities/*/places.*`. The places below are proposed additions that would enrich specific side stories (`side-stories.md`).
+
+| City (`era`) | Place Name (EN / ZH) | What It Is | Which Story Needs It | Rough Size | What Happens There | Really Existed? | Sure & Source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `song` | **Kaifeng Prefectural Yamen Gate** (開封府衙門前) | Magistrate's gated entrance with the grievance drum, stone railing, and clerk benches outside the courtroom. | `song-04` (The Ox Without a Tongue) | ~18 × 14 m courtyard | Zhao An stages the dawn ox-slaughter accusation trap and presents the living ox before the prefectural guard. | Yes — Kaifeng Prefecture Yamen stood in the heart of Bianjing, where Bao Zheng famously opened direct grievance hearings in 1057–1058. | `read` — [Bao Zheng](https://en.wikipedia.org/wiki/Bao_Zheng) |
+| `song` | **Xiangguo Temple Fair Cloister** (相國寺萬姓交易廊) | Long roofed wooden gallery lining the temple courtyard for the five-times-a-month capital fair. | `song-01` (The White-Foam Wager), `song-04` (The Ox Without a Tongue) | ~30 × 8 m covered gallery | Tea-bowl merchants, book peddlers, and silk dealers set up weatherproof booths; Zhao An holds public restitution in Outcome B of `song-04`. | Yes — Great Xiangguo Temple held the massive *wanxing jiaoyi* fair five times monthly in Northern Song Kaifeng. | `read` — [Economy of the Song dynasty](https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty) |
