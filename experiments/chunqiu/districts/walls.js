@@ -21,7 +21,7 @@ district('The moat and the canals', [-132, 48, 132, 97], () => {
   piece('moatLotus', 0, 53, 70, () => { for (let i = 0; i < 60; i++) { const n = i % 3, t = U(0, 1); P.lotus(n === 0 ? U(-64.5, -61.5) : n === 1 ? U(61.5, 64.5) : -58 + t * 116, n === 2 ? U(51.3, 54.7) : -8 + t * 58, U(.7, 1)); } });
   open(['bridge', 'the bridge at the west gate', -63, 28, { z: .5, wide: 4 }], ['bridge', 'the bridge at the east gate', 63, 37.5, { z: .5, wide: 4 }], ['bridge', 'the bridge at the north gate', 2, 53, { z: .5, wide: 4 }], ['bridge', 'the bridge of the avenue', 2, 91.5, { z: 1.2, wide: 4 }], ['bridge', 'the bridge of the great street', 83.5, 83.5, { z: 1.2, wide: 4 }], ['bridge', 'the bridge in the east road', 83.5, 37.5, { z: 1.2, wide: 4 }]);
   herd(['duck', -63, 8, 5, 2], ['duck', 63, 14, 5, 2], ['duck', 34, 53, 6, 2.5], ['duck', -34, 91.5, 6, 2.6], ['duck', 52, 91.5, 5, 2.6]);
-  trees('willow', [[-58.6, 50.6, 1], [-69, 57, 1.1], [30, 48.8, .9], [56, 57.6, .9], [68.4, 24, .9], [67.3, 58.4, .8], [-20, 48.9, .9], [-73, 86.8, .9], [47, 86.6, .8], [-12, 97, .8], [36, 97, .9]]);
+  trees('willow', [[-58.6, 50.6, 1], [-65.6, 58, .8], [30, 48.8, .9], [56, 57.6, .9], [68.4, 24, .9], [67.3, 58.4, .8], [-20, 48.9, .9], [-73, 86.8, .9], [47, 86.6, .8], [-12, 97, .8], [36, 97, .9]]);
 });
 
 district('The outer wall', [-124, -20, 124, 134], () => {

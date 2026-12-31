@@ -15,6 +15,10 @@ let now = null; const DISTRICT = new Map();
 /** everything that is laid out inside `make` belongs to this district. box: [x0, y0, x1, y1] */
 export const district = (name, box, make) => { now = name; DISTRICTS.push({ name, box }); try { make(); } finally { now = null; } };
 export const piece = (name, x, y, r, make) => { PIECES.push({ name, at: [x, y], r, make, of: now, seed: now ? PIECES.length * 31 + 7 : 6e5 + common++ * 31 }); }; let common = 0;   // grass, ground and woods count for themselves, so a new street at the end changes nothing else
+/** a bent lane through points [x, y], w wide */
+export const lane = (w, ...pts) => { for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], n = max(1, round(hypot(b[0] - a[0], b[1] - a[1]) / 1.6)); for (let k = 0; k <= n; k++) { const x = mix(a[0], b[0], k / n), y = mix(a[1], b[1], k / n); ROADS.push([x - w / 2, y - w / 2, x + w / 2, y + w / 2]); } } };
+/** wet or trodden ground: [x0, y0, x1, y1, how dark 0..1] */
+export const MUD = []; export const mud = (...l) => MUD.push(...l);
 export const road = (...boxes) => ROADS.push(...boxes), water = (...boxes) => WATERS.push(...boxes), open = (...l) => OPEN.push(...l.map(o => [...o, now]));
 
 // ---- the ground: how high it is
@@ -28,7 +32,7 @@ export function high(x, y) {
   for (const f of FIELDS) if (inBox(x, y, f, 1)) z = mix(z, -.56, box01(x, y, f[0], f[1], f[2], f[3], .28)); return z;
 }
 /** what covers it: grass and mud, 0..1 */
-export const cover = (x, y) => { const X = x + wob(x, y, .6), Y = y + wob(y, x, .6); let r = 0; for (const [a, b, c, d] of ROADS) if (X > a - 1.2 && X < c + 1.2 && Y > b - 1.2 && Y < d + 1.2) r = max(r, box01(X, Y, a, b, c, d, 1.1)); const z = high(x, y); let g = .86 - r * .95; if (max(abs(x) - 120, y - 129) > 0 || y < -73) g = 1; const m = max(smooth(-.05, -.45, z) * 1.1, r * .20 * smooth(.45, .75, cloud(x * .5, y * .5 + 7, 2))); return [g, m]; };
+export const cover = (x, y) => { const X = x + wob(x, y, .6), Y = y + wob(y, x, .6); let r = 0; for (const [a, b, c, d] of ROADS) if (X > a - 1.2 && X < c + 1.2 && Y > b - 1.2 && Y < d + 1.2) r = max(r, box01(X, Y, a, b, c, d, 1.1)); const z = high(x, y); let g = .86 - r * .95; if (max(abs(x) - 120, y - 129) > 0 || y < -73) g = 1; const m = max(smooth(-.05, -.45, z) * 1.1, r * .20 * smooth(.45, .75, cloud(x * .5, y * .5 + 7, 2))); let d = 0; for (const [a, b, c, e, k] of MUD) if (x > a - 2 && x < c + 2 && y > b - 2 && y < e + 2) d = max(d, k * box01(X, Y, a, b, c, e, 1.6) * smooth(.3, .62, cloud(x * .33 + 5, y * .33, 3))); return [g * (1 - d * .8), max(m, d)]; };
 const LOW = -.55;
 export const feet = (x, y) => { if (x < TOWN[0] || x > TOWN[2] || y < TOWN[1] || y > TOWN[3]) return null; const z = high(x, y); return z < LOW ? null : z; };
 export const land = (x0, y0, x1, y1, s) => { const nx = round((x1 - x0) / s), ny = round((y1 - y0) / s); sheet('ground', (u, v) => { const x = x0 + u * nx * s, y = y0 + v * ny * s; return [x, y, high(x, y)]; }, nx, ny, { uv: (u, v, p) => [p[0], p[1]], mark: p => cover(p[0], p[1]) }); };
@@ -44,14 +48,18 @@ export const put = (name, h) => piece(name, ...h.at, h.r, h.make);
 const WIDE = { home: 3.6, sleep: 3.2, fisher: 3.7, weave: 4.2, dye: 4.2, pottery: 4, wine: 3.6, healer: 3.9, grain: 3.8, kitchen: 4.4, smith: 4.4, polish: 4, ore: 4.2, barracks: 4.6, arms: 4.2, hall: 6, chamber: 4.2, music: 5.2, instruments: 4.4, treasury: 3.6, boat: 4, jade: 4.2, lacquer: 4.2, basketry: 3.7, silk: 4.2, reel: 4, shrine: 6, scribe: 4, guard: 3.4, salt: 3.8, tavern: 5.4, butcher: 4, measures: 5, guest: 4.6, mould: 4.2, rope: 4, ancestors: 6.6 };
 export const rooms = s => s.split(' ').map(t => { const [, k, w] = t.match(/^([a-z]+)([\d.]*)$/); if (!ROOMS[k]) throw Error('no room ' + k); return [k, w ? +w : WIDE[k]]; });
 const SKINS = ['daub', 'wattle', 'daub', 'bamboo', 'daub', 'wattle'], odd = n => { const v = sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+/** straw from this harvest, dried, weathered grey, black from smoke, green with moss; walls of bare clay, washed white with shell lime, of red and of grey mud */
+export const STRAW = { fresh: [1.16, 1.06, .82], dry: [1.02, .98, .9], grey: [.74, .75, .77], smoke: [.52, .47, .43], moss: [.72, .82, .6] }, WALL = { clay: [1, 1, 1], white: [1.32, 1.32, 1.3], red: [1.06, .74, .56], grey: [.76, .76, .74], dark: [.6, .54, .5] };
 /** a row of houses along a street. x or y: the line their middles stand on; from: where the first one begins; look: where the fronts look; list: [name, rooms, more]. A number in the list is an empty space of so many metres.
- *  No two neighbours are the same: walls, straw, depth and height of the roof change from house to house, unless `more` says how it has to be */
+ *  No two neighbours are the same: walls, straw, depth and height of the roof change from house to house, unless `more` says how it has to be. more.end: the gable with the door stands at the street and the house runs back from it;
+ *  more.set: so many metres back from the street; more.bare: nothing before the house */
 export function row({ x = null, y = null, from, look, gap = 1.7, back = 1.1, list, id }) {
-  let p = from; const a = LOOK[look]; list.forEach((e, i) => { if (typeof e === 'number') { p += e; return; } const [name, what, more = {}] = e, r = Array.isArray(what) ? what : rooms(what), w = r.reduce((s, q) => s + q[1], 0), k = i + id.length * 7 + (x ?? y) * .13, tone = .9 + .18 * odd(k + .3), c = p + w / 2, set = back * odd(k + .8), high_ = odd(k + .6) > .72;
-    const o = { name, rooms: r, enter: [0], skin: SKINS[Math.floor(odd(k) * SKINS.length)], straw: [tone, tone * (.97 + .03 * odd(k + .5)), tone * (.86 + .14 * odd(k + .7))], d: 4.6 + .4 * Math.round(odd(k + .9)), rise: 2 + .7 * odd(k + .1), h: 2.45 + .3 * odd(k + .2), ...(odd(k + .4) > .74 ? { roof: 'hip' } : {}), ...(high_ ? { lift: .42, stair: [.02, .65] } : {}), ...more }, h = H(x === null ? c : x + set * -sin(a), y === null ? c : y + set * cos(a), a, o), make = h.make, [X, Y] = h.at;
-    // something stands before every house: jars, baskets, a bundle, fish drying under the roof
-    h.make = () => { make(); at(X, Y, o.lift ?? .16, a, () => { const Q = -o.d / 2 - .34; for (const [n, s] of [[k + .15, 1], [k + .35, -1]]) { const v = odd(n), q = s * (w / 2 - .4); if (o.enter.includes(s > 0 ? r.length - 1 : 0) && r[s > 0 ? r.length - 1 : 0][1] < 3) continue; if (v < .26) T.jar(q, Q, 0); else if (v < .48) T.basket(q, Q, 0); else if (v < .62) T.bundle(q, Q, 0, 0); else if (v < .74) T.hoe(q, Q + .1, 0, 0); } const v = odd(k + .55); if (v < .5) T.hang(w * .18, Q - .2, 2.2, v < .2 ? 'fish' : v < .36 ? 'gourds' : 'meat', w * .36); }); };
-    put(id + i, h); p += w + gap + (odd(k + .45) - .5) * 1.3; });
+  let p = from; const a0 = LOOK[look]; list.forEach((e, i) => { if (typeof e === 'number') { p += e; return; } const [name, what, more = {}] = e, r = Array.isArray(what) ? what : rooms(what), w = r.reduce((s, q) => s + q[1], 0), k = i + id.length * 7 + (x ?? y) * .13, high_ = odd(k + .6) > .72, S = Object.values(STRAW), W = Object.values(WALL);
+    const o = { name, rooms: r, enter: [0], skin: SKINS[Math.floor(odd(k) * SKINS.length)], straw: S[Math.floor(odd(k + .3) * 3.4)].map(v => v * (.94 + .12 * odd(k + .7))), tint: W[Math.floor(odd(k + .35) * 4)], d: 4.4 + .8 * odd(k + .9), rise: 1.8 + 1.2 * odd(k + .1), h: 2.35 + .55 * odd(k + .2), ...(odd(k + .4) > .74 ? { roof: 'hip' } : {}), ...(high_ ? { lift: .42, stair: [.02, .65] } : {}), ...more };
+    const long = o.end ? o.d + (o.porch ?? 1.1) : w, a = o.end ? a0 + PI / 2 : a0, set = (o.set ?? back * odd(k + .8)) + (o.end ? w / 2 - o.d / 2 - .6 : 0), c = p + long / 2 + (o.end ? (o.porch ?? 1.1) / 2 * (look === 'east' || look === 'south' ? -1 : 1) : 0), h = H(x === null ? c : x + set * -sin(a0), y === null ? c : y + set * cos(a0), a, o), make = h.make, [X, Y] = h.at;
+    // something stands before many of the houses: jars, baskets, a bundle, fish drying under the roof
+    if (!o.end && !o.bare) h.make = () => { make(); at(X, Y, o.lift ?? .16, a, () => { const Q = -o.d / 2 - .34; for (const [n, s] of [[k + .15, 1], [k + .35, -1]]) { const v = odd(n), q = s * (w / 2 - .4); if (o.enter.includes(s > 0 ? r.length - 1 : 0) && r[s > 0 ? r.length - 1 : 0][1] < 3) continue; if (v < .16) T.jar(q, Q, 0); else if (v < .32) T.basket(q, Q, 0); else if (v < .44) T.bundle(q, Q, 0, 0); else if (v < .56) T.hoe(q, Q + .1, 0, 0); } const v = odd(k + .55); if (v < .4) T.hang(w * .18, Q - .2, 2.2, v < .16 ? 'fish' : v < .3 ? 'gourds' : 'meat', w * .36); }); };
+    put(id + i, h); p += long + gap + (odd(k + .45) - .5) * 1.3; });
   return p;
 }
 export const PILE = { lift: 1.45, piles: 3, skin: 'wattle', doorKind: 'wattle', stair: [.92, .8], d: 5, porch: 1.1 };
@@ -109,9 +117,9 @@ void clamp; void small;
 /** the ways of the ox carts, each from one end of the town to the other, [x, y, how round the corner is]. They come in by a gate or a road and leave by another; 2 m on every way have to be free (tools/reach.mjs looks) */
 export const CARTS = {
   south: [[-128, -45.2], [128, -45.2]],
-  // over the second bridge, through the farmers' and the weavers' lane, along the great street and out at the east gate
-  west: [[-88, -84], [-88, 84.4, 6], [91, 84.4, 5], [91, 37.5, 5], [132, 37.5]],
-  back: [[132, 38.2], [70, 38.2, 4], [70, 82.3, 5], [-85.9, 82.3, 5], [-85.9, -45.2, 4], [-128, -45.2]],
+  // over the second bridge, through the farmers' lane, along the moat to the great street and out at the east gate
+  west: [[-88, -84], [-88, -15, 3], [-90.4, -4, 5], [-85.6, 9, 5], [-88.8, 20, 4], [-88.2, 27, 4], [-71, 27, 3], [-71, 84.4, 5], [91, 84.4, 5], [91, 37.5, 5], [132, 37.5]],
+  back: [[132, 38.2], [70, 38.2, 4], [70, 82.3, 5], [-68.9, 82.3, 3], [-68.9, 29.1, 3], [-86.1, 29.1, 4], [-86.7, 20, 4], [-83.5, 9, 5], [-88.3, -4, 5], [-85.9, -15, 3], [-85.9, -45.2, 4], [-128, -45.2]],
   // from the great north gate down the avenue, past the market and to the road by the lake
   north: [[1.2, 146], [1.2, 59.4, 5], [-62.5, 59.4, 5], [-62.5, 84.4, 4], [-87, 84.4, 4], [-87, 98.4, 4], [-130, 98.4]]
 };

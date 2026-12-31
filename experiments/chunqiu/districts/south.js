@@ -1,5 +1,5 @@
 // The south bank: the ship palace of the king of Wu (Yuejue shu: 船宮) in the east, a farming village with burial mounds in the west.
-import { FINE, MOUNDS, PATHS, PLACES, STANDS, bridge, district, herd, open, orchard, piece, ricefields, road, row, trees } from '../plan.js';
+import { FINE, MOUNDS, PATHS, PLACES, STANDS, STRAW, WALL, bridge, district, herd, open, orchard, piece, ricefields, road, row, trees } from '../plan.js';
 import * as K from '../works.js'; import * as T from '../things.js'; import { PI, folk } from '../kit.js'; import { flag, torch } from '../parts.js';
 
 district('The ship palace', [42, -72, 116, -42], () => {
@@ -20,12 +20,12 @@ district('The ship palace', [42, -72, 116, -42], () => {
 
 district('The south-west village', [-116, -72, -40, -42], () => {
   road([-114, -46.2, -34, -43.2], [-89.2, -72, -84.8, -42]); bridge([-87, -44.1], [-87, -23.8], 4.7, 'bridge2', { up: .85, z: .12 });
-  row({ id: 'swA', y: -49.8, from: -82.6, look: 'north', list: [['The village elder’s house', 'home sleep', { h: 2.7 }], ['The bamboo cutter’s house', 'basketry home', { skin: 'bamboo' }], ['The rice wine maker’s house', 'wine home'], ['The singing girl’s house', 'home weave', { skin: 'wattle' }]] });
-  row({ id: 'swB', y: -49.8, from: -112, look: 'north', list: [['The grave keeper’s house', 'home sleep', { straw: [.9, .9, .92] }], ['The frog catcher’s house', 'fisher home', { skin: 'wattle' }]] });
+  row({ id: 'swA', y: -49.8, from: -82.6, look: 'north', list: [['The village elder’s house', 'home sleep', { h: 2.8, rise: 3, set: 0, roof: 'hip', tint: WALL.white, skin: 'daub', straw: STRAW.dry }], 3.4, ['The bamboo cutter’s house', 'home3.2 basketry', { end: true, skin: 'bamboo', set: 0, d: 4, straw: STRAW.fresh, rise: 2.6 }], 6.6, ['The singing girl’s house', 'home3.2', { skin: 'wattle', set: .4, d: 3.8, h: 2.2, rise: 1.9, straw: STRAW.moss }], ['The rice wine maker’s house', 'wine home', { skin: 'daub', tint: WALL.red, straw: STRAW.grey, set: 1.4 }]] });
+  row({ id: 'swB', y: -49.8, from: -112, look: 'north', list: [['The grave keeper’s house', 'home sleep', { straw: STRAW.smoke, skin: 'daub', tint: WALL.grey, set: 1.6, roof: 'hip', rise: 2.6 }], ['The frog catcher’s house', 'fisher home', { skin: 'wattle', straw: STRAW.moss, set: 0, lift: .9, piles: .6, stair: [.02, 1.3], d: 4.2 }]] });
   // over two hundred burial mounds lie around the old town of Yancheng
   MOUNDS.push([-108, -64, 7, 3.4], [-97.6, -66.4, 5, 2.2], [-98.6, -57.8, 3.6, 1.4]);
   ricefields([-82, -62.6, -70, -55], [-68.6, -62.6, -57, -55], [-55.6, -62.6, -43, -55], [-82, -71, -70, -63.8], [-68.6, -71, -57, -63.8], [-55.6, -71, -43, -63.8]);
-  piece('swyards', -76, -46, 40, () => { K.pen(-94, -51, 0, 5, 4.4, 'pig', 4); T.mortar(-91, -47.6, 0, 0); folk(-91, -48.25, 0, PI, 'woman', 'pound'); K.rackOfFish(-60, -45.2 + 2.4, 0, 0); K.landing(-70, -43, .1, 0, 3.6, 1.6, 3); K.dugout(-66, -39.4, -.55, .2, 6, { load: 2 }); K.dugout(-104, -38.4, -.55, 3, 6, { who: 'fisher', load: 3 }); for (const s of [-1, 1]) { torch(-87 + s * 3.4, -47.4, 0); torch(-87 + s * 3, -22.6, 0); } });
+  piece('swyards', -76, -46, 40, () => { K.pen(-94, -51, 0, 5, 4.4, 'pig', 4); T.mortar(-91, -47.6, 0, 0); folk(-91, -48.25, 0, PI, 'woman', 'pound'); K.rackOfFish(-60, -45.2 + 2.4, 0, 0); for (const [x, a] of [[-72.6, .1], [-61.6, -.2], [-60.4, .4]]) { T.net(x, -47.8, 0, 2.2, 1.7); void a; } K.upturned(-61.4, -50, 0, PI / 2 - .2, 5.6); K.greens(-61.8 - 2.2, -52.6, -62.6, -48.6); K.landing(-70, -43, .1, 0, 3.6, 1.6, 3); K.dugout(-66, -39.4, -.55, .2, 6, { load: 2 }); K.dugout(-104, -38.4, -.55, 3, 6, { who: 'fisher', load: 3 }); for (const s of [-1, 1]) { torch(-87 + s * 3.4, -47.4, 0); torch(-87 + s * 3, -22.6, 0); } });
   trees('camphor', [[-91.6, -60.6, 1.2], [-113, -55, 1], [-46.6, -52, 1]]); trees('willow', [[-79, -44 + 1.6, .8], [-52, -42.6, .8]]); trees('bamboo', [[-93, -70, 1], [-113.6, -70.4, 1]]); orchard('mulberry', -91.6, -55.6, -91.6, -55.6, 5);
   herd(['hen', -72, -47, 5, 1.6], ['buffalo', -63, -59, 1, 1.4], ['buffalo', -76, -67.4, 1, 1.4], ['egret', -50, -59, 3, 4], ['egret', -64, -68, 2, 4], ['dog', -98, -45, 1, 2], ['duck', -76, -40.4, 6, 2.4], ['duck', -50, -67, 5, 2.4]);
   STANDS.push([-76, -59, 1, 'farmer', 'hoe'], [-62, -57, 2, 'woman', 'hoe'], [-49, -60, .4, 'farmer', 'hoe'], [-64, -67, 1, 'farmer', 'hoe'], [-66, -45, 1, 'elder', 'talk'], [-65, -44.8, -1.4, 'woman', 'talk']);
