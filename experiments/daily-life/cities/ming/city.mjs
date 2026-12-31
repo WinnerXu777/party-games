@@ -1,6 +1,6 @@
 // How the Ming city's own files are read: the small changes made on the way, and where each file comes from. Used by build.mjs. The Ming folder itself is never changed.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { UNPACK, change } from '../../kit-pack.mjs';
+import { CLOTHES, change } from '../../kit-pack.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), EDIT = {
   // the houses note what they put where
   'kit.js': [['flags = [], floors = [], voids = [], rooms = [], folk = [];', `flags = [], floors = [], voids = [], rooms = [], folk = [], notes = [];
@@ -13,7 +13,7 @@ export function note(kind, more = {}, [x, y, z] = [0, 0, 0]) { const a = at(x, y
     ['blobs.count = nb; blobs.visible', 'for (const [x, y, z, r] of more.under) { if (nb >= blobs.instanceMatrix.count) break; mat.makeScale(r * 2.6, r * 2.6, 1).setPosition(x, y, z + 0.012); blobs.setMatrixAt(nb++, mat); } blobs.count = nb; blobs.visible'],
     ["p.route && p.walk > 0.2 ||", "!p.beast && p.who !== 'guardian' || p.route && p.walk > 0.2 ||"]],
   'look.js': [['const HEAD = `', 'export const HEAD = `'], ['const FOG = `', 'export const FOG = `']],
-  'kit_people.js': [UNPACK]
+  'kit_people.js': CLOTHES
 }, MINE = new Set(['crowd.js', 'main.js', 'town-places.js', 'light.js']);
 export const reader = ({ ming, people, code }) => ({ name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^ming\.js$/ }, a => ({ path: path.join(people, a.path) }));

@@ -7,7 +7,7 @@ export const FEEL = {
   work: 1,        // how strongly work holds them
   feast: 1,       // how strongly feasts and shows draw them
   lamps: 0.65,    // share of the people who carry a light after dark
-  legs: 1.5       // how much quicker than recorded a walk may be played before the person has to go slower
+  legs: 1.3       // how much quicker than recorded a walk may be played before the person has to go slower
 };
 /** what the page offers to change: [name, words, least, most, step] */
 export const KNOBS = [['people', 'People in the streets', 0.2, 1, 0.05], ['hour', 'Minutes for one hour', 0.5, 12, 0.5], ['talk', 'Stopping to talk', 0, 3, 0.1], ['out', 'Going out', 0.4, 1.8, 0.1], ['feast', 'Pull of feasts and shows', 0, 2, 0.1], ['lamps', 'Lanterns after dark', 0, 1, 0.05]];

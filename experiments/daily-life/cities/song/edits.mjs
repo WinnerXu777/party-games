@@ -123,7 +123,6 @@ export const CITY = { 'buildings.js': STAIRS, 'city.js': TOWN, 'parts.js': PARTS
 
 /** experiments/people/people.js: of cloth over cloth the outer one is seen, also from far away where the shapes are simple and the few millimetres between them get lost; and in every list the people near enough for the near half of the shadow picture come first */
 export const PEOPLE = [
-  ['const BEHIND = `', 'const BEHIND = `{ float up_ = mod(floor(aMore.x * 255. + .5), 8.); if (up_ > .5 && deep_ <= 0.) { float l_ = length(mvPosition.xyz); vec4 n_ = projectionMatrix * vec4(mvPosition.xyz * (1. - min(.04, .0015 * up_ * l_) / max(l_, .3)), 1.); gl_Position.z = n_.z / n_.w * gl_Position.w; } }\n'],
   ['for (const p of this.people) { if (p.hidden) continue; const w', 'for (const late of [false, true]) { if (late) for (const m of all) m.close = m.n; for (const p of this.people) { if (p.hidden) continue; const w'],
   ['* zoom, K = this.kinds[p.kind].near;', '* zoom; if (d > 58 !== late) continue; const K = this.kinds[p.kind].near;'],
   ['\n    for (const m of all) m.end();', ' }\n    for (const m of all) m.end(); for (const m of this.deep.values()) m.end();'],

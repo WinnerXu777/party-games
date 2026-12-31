@@ -1,6 +1,6 @@
 // What build.mjs changes in the Chunqiu city while it reads it (experiments/chunqiu, pull request 12). The city's own folder stays as it is.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { UNPACK, change } from '../../kit-pack.mjs';
+import { CLOTHES, change } from '../../kit-pack.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const EDIT = {
   // the houses note where their beds, hearths and furnaces stand, and what each room is
@@ -15,7 +15,7 @@ export const EDIT = {
     ["light('day')]);", "light('day')]); $('say').textContent = 'The people wake up'; await living.settle(notes, W, PATHS, high);"], ['stepFolk(dt, pos, ground); step(dt); draw(); n++;', 'stepFolk(dt, pos, ground); living.live(dt, pos); step(dt); draw(); n++;'],
     // doors open for everybody, but one hears only the own
     ['want = still ? d.open : n || d.hold ? 1 : 0; if (want === 1 &&', 'want = still ? d.open : n || d.hold || living.at(d.mx, d.my, d.z) ? 1 : 0; if (n && want === 1 &&'], ['window.trial = { go,', 'window.trial = { moodName: () => moodNow, camera, go,']],
-  'people.js': [UNPACK]
+  'people.js': CLOTHES
 }, OWN = new Set(['crowd.js', 'main.js', 'places.js', 'light.js']);
 export const reader = ({ city, people, code }) => ({ name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|chunqiu)\.js$/ }, a => ({ path: path.join(people, a.path) }));

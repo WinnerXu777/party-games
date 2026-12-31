@@ -2,7 +2,7 @@
 // TANG_FOLDER is experiments/tang-dynasty with ../canal-street and ../threejs-compare beside it; MOVES holds clips.json of experiments/moves; PEOPLE is experiments/people, KIT its finished
 // clothes and heads; LINEN a folder with rough_linen_diff.jpg and rough_linen_nor.jpg (Poly Haven, CC0); CANAL a built canal-street page, for its code/ pictures. MOVES_CODE names experiments/moves while it is on a branch of its own.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
-import { pack } from '../../moves-pack.mjs'; import { UNPACK, all, change, clothes } from '../../kit-pack.mjs';
+import { pack } from '../../moves-pack.mjs'; import { CLOTHES, all, change, clothes } from '../../kit-pack.mjs';
 const [tang, nm, site, moves, people, kit, linen, canal] = process.argv.slice(2, 10).map(p => path.resolve(p)), here = path.dirname(fileURLToPath(import.meta.url)), code = path.resolve(process.env.MOVES_CODE || path.join(here, '../../../moves')), esbuild = createRequire(nm + '/x.js')('esbuild');
 const EDIT = {
   // the buildings note what they put where
@@ -15,7 +15,7 @@ const EDIT = {
   'look.js': [["ao._visibilityCache.push(o); } }); }; composer.addPass(ao); }", "ao._visibilityCache.push(o); } }); }; const paint = ao._renderOverride.bind(ao); ao._renderOverride = (r, m, target, ...more) => { paint(r, m, target, ...more); if (m !== ao.normalMaterial && m !== ao._normalMaterial || !ghosts.children.length) return; const c = r.autoClear; r.autoClear = false; r.setRenderTarget(target); r.render(ghosts, camera); r.autoClear = c; }; composer.addPass(ao); }"], ['// ---- the finish', '// ---- the finish\nexport const ghosts = new THREE.Scene();']],
   // three scans come in the lighter size, because only that one is kept in the project
   'surfaces.js': [["'slab', '/stone', '/timber', '/board']", "'slab']"]],
-  'people.js': [UNPACK]
+  'people.js': CLOTHES
 };
 const mine = new Set(['crowd.js', 'main.js', 'places.js']), living = { name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|tang)\.js$/ }, a => ({ path: path.join(people, a.path) }));

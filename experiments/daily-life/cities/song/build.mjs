@@ -2,9 +2,9 @@
 // SONG_FOLDER is experiments/song-dynasty; MOVES holds clips.json of experiments/moves; PEOPLE is experiments/people, KIT its finished clothes and heads; LINEN a folder with
 // rough_linen_diff.jpg and rough_linen_nor.jpg (Poly Haven, CC0). MOVES_CODE names experiments/moves while it is on a branch of its own. NODE_MODULES holds three@0.187.0 and esbuild.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
-import { pack } from '../../moves-pack.mjs'; import { UNPACK, change, clothes } from '../../kit-pack.mjs'; import { CITY, PEOPLE, edit } from './edits.mjs'; import { beastFiles, beasts } from '../../herds-build.mjs';
+import { pack } from '../../moves-pack.mjs'; import { CLOTHES, change, clothes } from '../../kit-pack.mjs'; import { CITY, PEOPLE, edit } from './edits.mjs'; import { beastFiles, beasts } from '../../herds-build.mjs';
 const [song, nm, site, moves, people, kit, linen] = process.argv.slice(2, 9).map(p => path.resolve(p)), here = path.dirname(fileURLToPath(import.meta.url)), code = path.resolve(process.env.MOVES_CODE || path.join(here, '../../../moves')), esbuild = createRequire(nm + '/x.js')('esbuild');
-const EDIT = { ...CITY, 'people.js': [UNPACK, ...PEOPLE] };
+const EDIT = { ...CITY, 'people.js': [...CLOTHES, ...PEOPLE] };
 const mine = new Set(['crowd.js', 'main.js', 'light.js', 'cut.js', 'speed.js', 'traffic.js']), living = { name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|song)\.js$/ }, a => ({ path: path.join(people, a.path) }));
   b.onResolve({ filter: /^\.\/[\w-]+\.js$/ }, a => { const n = a.path.slice(2); if ((n === 'crowd.js' || n === 'cut.js') && a.resolveDir !== here) return { path: path.join(here, n) }; if (n === 'city-light.js') return { path: path.join(song, 'light.js') }; return a.resolveDir === here ? { path: path.join(mine.has(n) ? here : song, n) } : null; });

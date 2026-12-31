@@ -1,7 +1,7 @@
 // node build.mjs SHANG_FOLDER NODE_MODULES SITE MOVES PEOPLE KIT LINEN: the Shang city with living people. The Shang folder (experiments/shang-dynasty, with ../canal-street and ../threejs-compare beside it) is only read, never changed.
 // MOVES holds clips.json of experiments/moves; PEOPLE is experiments/people, KIT its finished clothes and heads; LINEN a folder with rough_linen_diff.jpg and rough_linen_nor.jpg. MOVES_CODE names experiments/moves while it is on a branch of its own.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
-import { pack } from '../../moves-pack.mjs'; import { UNPACK, all, change, clothes } from '../../kit-pack.mjs';
+import { pack } from '../../moves-pack.mjs'; import { CLOTHES, all, change, clothes } from '../../kit-pack.mjs';
 const [shang, nm, site, moves, people, kit, linen] = process.argv.slice(2, 9).map(p => path.resolve(p)), here = path.dirname(fileURLToPath(import.meta.url)), code = path.resolve(process.env.MOVES_CODE || path.join(here, '../../../moves')), esbuild = createRequire(nm + '/x.js')('esbuild');
 const EDIT = {
   // the houses note what they put where, and who stood there; those people make room, all but guards, the court and the king's guests
@@ -19,7 +19,7 @@ const keeps = ([x, y, z], pose) => pose === 'guard' || abs(x) < 28 && y > 56 && 
     ['export const noShade = [];', 'export const ghosts = new THREE.Scene(), noShade = [];'], ['const ROOMS = 8;\nconst all = ', 'export const ROOMS = 8;\nexport const all = '], ['const HAZE = `', 'export const HAZE = `']],
   'page.js': [["import * as L from './look.js';", "import * as L from './look.js';\nimport * as living from './crowd.js';"], ['people(notes.folk, ask);', 'people(notes.folk.filter(f => f.kind), ask);'], ["if (b.man) ride(g, { x: -b.l * 0.34, y: 0, z: 0.1, a: Math.PI / 2, pose: 'carry', holds: 'pole', dye: [0.30, 0.22, 0.13], size: 1 });", 'if (b.man) living.boatman(g, -b.l * 0.34, 0.1);'],
     ['plant(TREES); shore();', 'plant(TREES); shore(); await living.settle(notes, { ground, free }); L.onStep(dt => living.live(dt, pos, foot));'], ['window.trial = {', 'window.trial = { L, eye: () => [pos, foot],']],
-  'people.js': [UNPACK]
+  'people.js': CLOTHES
 }, mine = new Set(['crowd.js', 'main.js', 'places.js', 'light.js']);
 const living = { name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|shang)\.js$/ }, a => ({ path: path.join(people, a.path) }));
