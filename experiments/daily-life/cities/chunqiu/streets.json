@@ -1,0 +1,18 @@
+{
+  "The farmers’ lane": [[-87, -12], [-87, 24]],
+  "The weavers’ lane": [[-87, 32], [-87, 79]],
+  "The bronze lane": [[69.6, -11], [69.6, 38]],
+  "The potters’ quarter": [[69.6, 42], [69.6, 79]],
+  "The clay workers’ lane": [[103.4, 42.4], [103.4, 79]],
+  "The lane behind the bronze casters": [[92, -11], [92, 38]],
+  "The market": [[-6, 67.3], [-58, 67.3]],
+  "The shop street": [[8, 72], [62, 72]],
+  "The avenue": [[2, 52], [2, 86]],
+  "The canal street": [[-60, 84], [60, 84]],
+  "The north bank": [[-82, 99], [-8, 99]],
+  "The lord’s street": [[6, 99], [80, 99]],
+  "The ship palace": [[44, -44.6], [112, -44.6]],
+  "The south-west village": [[-112, -45], [-44, -45]],
+  "The lane by the moat": [[-69.4, -8], [-69.4, 56]],
+  "The king’s small city": [[-2, -14], [-2, 0]]
+}

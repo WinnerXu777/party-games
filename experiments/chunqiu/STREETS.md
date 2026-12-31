@@ -28,6 +28,37 @@ Also there: `water`, `bridge`, `bank`, `boatgate`, `gateway`, `rampartLine`, `ri
 
 **Import a new file last in `city.js`.** Chance numbers count on from the piece before; so the streets that stand already stay as they are, and so does their light.
 
+## No two streets alike
+
+Caleb asked for this in every city. The first version of this town failed: seen without names, the farmers' and the weavers' lane were the same street, and so were the bronze casters' and the potters'. Each had good houses, but every row was one straight unbroken line of long roofs of the same height, with the same jars and torches before it.
+
+**Look.** Write the middle line of every street into `streets.json` of the city, and photograph all of them from eye height, from the beginning, the middle and back from the end:
+
+```sh
+node lab/streets.mjs SITE cities/chunqiu/streets.json OUT          # in daily-life; about 15 s a street without a graphics card. A name behind it: only that street
+```
+
+`blind-N.jpg` shows one street in a row, without names and in mixed order. Say which is which before you open `names.txt`. A street fails if
+
+1. you take it for another one, or can only tell by a small thing;
+2. the same house, or the same row of props, stands twice in one picture;
+3. the line of the eaves runs on unbroken over more than three houses;
+4. nothing stands at the end of the view.
+
+**Before building, write one sentence for each street that is true of no other**, as you would tell a friend the way: "the crooked one with the pig pens, where you see the drum tower". If you cannot, two streets have the same plan. What makes the difference, the strongest first:
+
+| | what can differ |
+|---|---|
+| the sides | houses on both sides; houses and water; houses and a wall; fences with yards behind; open sheds; one side empty |
+| the line | straight, bent, a crossing, a small square in the middle, wide and narrow |
+| the houses | gable or long side to the street, one long house or many small ones, on the ground or on piles, one or two floors, gaps and yards between |
+| the work | what the street makes stands in it: vats and wet cloth, slag and charcoal, pots drying on boards. Not jars everywhere |
+| the end | a gate, a tower, a big tree, a hall, a bridge. Each only once in the city |
+| the ground | beaten earth, mud with ruts, planks, gravel, grass, all as the period had it |
+| light and people | torches only where there is a reason; another trade, other animals |
+
+Colour alone, or other goods before the same row of houses, is not enough. And it has to be right for the period: a difference that has no source is marked as a guess.
+
 ## Then
 
 | step | command | time on 4 cores |
