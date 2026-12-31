@@ -55,7 +55,7 @@ export function dressTown(look) {
     grass: plain({ color: 0xffffff, roughness: 0.75, ...both }, { wind: 0.06 }), leaf: plain({ color: 0xffffff, roughness: 0.6, ...both }, { wind: 0.045 }), print: plain({ map: pages.print, roughness: 0.92 }), signs: plain({ map: pages.signs, roughness: 0.42 }),
     fields: plain({ color: 0xffffff, roughness: 1 }, { head: NOISE, colour: `{ vec4 a = sp(vAt / 61.0), b = sp(vAt / 13.0), c = sp(vAt / 2.6); vec2 plot = vAt / vec2(23.0, 15.0) + 0.12 * a.rg; vec2 id = floor(plot), e = abs(fract(plot) - 0.5); float bund = smoothstep(0.455, 0.475, max(e.x, e.y)), k = fract(sin(dot(id, vec2(12.99, 78.2))) * 43758.5); vec3 col = k < 0.35 ? vec3(0.17, 0.2, 0.07) : k < 0.6 ? vec3(0.25, 0.23, 0.1) : k < 0.85 ? vec3(0.12, 0.16, 0.06) : vec3(0.2, 0.15, 0.09); col = mix(col, vec3(0.16, 0.17, 0.08), bund); col *= 1.0 + 0.12 * b.r + 0.1 * c.g; diffuseColor.rgb = col; }` })
   };
-  for (const [k, m] of Object.entries(mine)) { if (['ember', 'grass', 'leaf', 'dye'].includes(k) && M[k]) continue; M[k] = m; }
+  for (const [k, m] of Object.entries(mine)) { if (['ember', 'grass', 'leaf', 'dye', 'lacquer'].includes(k) && M[k]) continue; M[k] = m; }
   for (const [k, from] of [['timber', null], ['bark', 'timber'], ['redwood', 'timber']]) M[k] ||= M[from];
   M.fields.envMapIntensity = 0.7; return { painted: paint(THREE, { small: phone, anisotropy: wide }) };
 }

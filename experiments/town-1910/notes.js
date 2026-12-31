@@ -22,8 +22,8 @@ const local = (...p) => { const q = place(p); const [x, y] = job.back(q[0], q[1]
 const flat = (x0, y0, x1, y1, z) => { const a = local(x0, y0, z), b = local(x1, y1, z); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), a[2], a, b]; };
 /** a floor to stand on, z high. to: the height at its far end, along y ('y') or x ('x'): a stair */
 export function floor(x0, y0, x1, y1, z, { to = null, along = 'y', street = false } = {}) { if (!job) return; const [a, b, c, d, h, p, q] = flat(x0, y0, x1, y1, z), f = { a, b, c, d, z: h, street }; if (to !== null) { const turned = Math.abs(p[0] - local(x0 + 1, y0, z)[0]) < 0.5, ax = (along === 'x') !== turned ? 0 : 1; Object.assign(f, { ax, from: p[ax], till: q[ax], to: to - z + h }); } job.floors.push(f); }
-/** something in the way: x0, y0, x1, y1, from z0 to z1 */
-export function bar(x0, y0, x1, y1, z0 = 0, z1 = 1.2) { if (!job) return; const [a, b, c, d, h] = flat(x0, y0, x1, y1, z0); job.bars.push([a, b, c, d, h, h + z1 - z0]); }
+/** something in the way: x0, y0, x1, y1, from z0 to z1. A z1 that is not over z0 is a height */
+export function bar(x0, y0, x1, y1, z0 = 0, z1 = 1.2) { if (!job) return; if (z1 <= z0) z1 += z0; const [a, b, c, d, h] = flat(x0, y0, x1, y1, z0); job.bars.push([a, b, c, d, h, h + z1 - z0]); }
 export function lamp(x, y, z, strength = 1, far = 7) { if (job) job.lamps.push({ p: place([x, y, z]), strength, far }); }
 /** a place where somebody stands, and which way they look (0: along +y). who: kinds that fit */
 export function spot(x, y, z, turn, who, act = 'stand') { const d = aim([Math.sin(turn), Math.cos(turn), 0]), s = { p: place([x, y, z]), turn: Math.atan2(d[0], d[1]), who, act }; if (job) job.spots.push(s); else if (now) { const l = streetSpots.get(now) || streetSpots.set(now, []).get(now); if (!l.some(q => Math.hypot(q.p[0] - s.p[0], q.p[1] - s.p[1]) < 0.05)) l.push(s); } }

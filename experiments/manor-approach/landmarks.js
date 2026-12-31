@@ -5,9 +5,9 @@
 // into the walkable Spirit Screen Entry Courtyard (影壁院) & Moon Gate (月亮门),
 // beneath the towering silhouette of the Star Tower (观星楼), Opera Stage (戏台), Ancestral Hall (祠堂), & Rockery Grotto (假山)!
 import { U, rnd, mix, clamp, turn, within, solid, block, beam, tube, tiled, chance, fine } from '../canal-street/kit.js';
-import { house, width } from '../canal-street/pieces.js';
 import * as L from '../canal-street/landmarks.js';
-import { drawVariedHouse } from '../old-town/town-kit.js';
+import { chamber, floor, goal, rooms, spot } from '../town-1910/chamber.js';
+import { innerGateWall, operaStage, ancestralHall } from './inner.js';
 import {
   WATER, LACQUER, VERMILION, VERMILION_DARK, GOLD_TRIM, LIME_MANOR,
   UP, STONE, STONE_WARM, STONE_DARK, MOSSY, contactAO, quad,
@@ -65,15 +65,11 @@ export function grandManorGatehouse() {
       block('stone', [hd + 0.68, sy, 0.34], [1.45, 0.34, 0.68], { R: turn(0, 0.34, 0), r: 0.02, tint: STONE_DARK, keep: true });
     }
 
-    // Solid side gatehouse guard rooms (south y in [-6.5..-2.1], north y in [+2.1..+6.5]) leaving wide 4.2 m central gate passage!
+    // the two rooms of the gate, for the doorkeeper and for the bearers, each with a door to the passage and a window to the forecourt
     for (const s of [-1, 1]) {
-      const yMid = s * 4.35;
-      block('brick', [0, yMid, zBase + 0.72], [D - 0.36, 4.35, 1.44], { tint: [0.68, 0.67, 0.64], keep: true });
-      block('lime', [0, yMid, zBase + 2.72], [D - 0.36, 4.35, 2.56], { tint: LIME_MANOR, keep: true });
-      // Recessed lacquer-framed lattice windows facing East onto forecourt
-      within([hd - 0.14, yMid - 0.75, zBase + 1.45], { quarter: 1 }, () => {
-        lattice(0, 1.50, 0, 1.38, 0, { wood: LACQUER, kind: 'steps', lit: true, foot: 0 });
-      });
+      const y0 = s > 0 ? 2.18 : -6.52, y1 = s > 0 ? 6.52 : -2.18;
+      chamber(s > 0 ? 'room of the doorkeeper' : 'room of the bearers', -2.22, 2.22, y0, y1, zBase, 3.2, { mat: 'lime', out: 'lime', tint: LIME_MANOR, tone: LIME_MANOR, woodwork: LACQUER.map(v => v * 1.6), floorMat: 'pavers', doors: [s > 0 ? ['f', 0.6, 1.6, 2.2] : ['b', 2.84, 3.84, 2.2]], windows: [['r', 1.2, 2.8, 0.95, 2.25]], kind: 'steps', room: s > 0 ? 'poor' : 'store', seed: 104 + s, street: true });
+      block('lime', [0, s * 4.35, (zBase + 3.2 + H1) / 2 - 0.05], [D - 0.36, 4.34, H1 - zBase - 3.12], { tint: LIME_MANOR, keep: true });
     }
 
     // Heavy Aged Vermilion Columns (front east row x = +2.15, center door row x = 0, rear west row x = -2.15)
@@ -115,7 +111,7 @@ export function grandManorGatehouse() {
       tube('brass', [0.08, 1.62, 1.48], [0.14, 1.62, 1.48], 0.11, { sides: 12, tint: GOLD_TRIM, keep: true });
     });
     // North Door Leaf (hinged at y = +1.94, SWUNG INWARD AJAR by 42° so players walk right into the Entry Courtyard!)
-    within([0, 1.94, zBase + 0.14], { angle: 0.74 }, () => {
+    within([0, 1.94, zBase + 0.14], { angle: 1.3 }, () => {
       block('lacquer', [0, -0.96, 1.62], [0.12, 1.92, 3.24], { tint: LACQUER, keep: true });
       block('vermilion', [0.065, -0.96, 1.62], [0.02, 1.72, 3.00], { tint: VERMILION_DARK, keep: true });
       if (fine) for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) {
@@ -210,7 +206,7 @@ export function innerEntryCourtyard() {
   // North Inner Garden Wall with Walkable 2.5 m Circular Moon Gate (月亮门) opening onto the Dark Garden Pond!
   within([-24.6, 11.8, 0], {}, () => moonGateWall(16.4, { h: 3.35, gateAt: 0.38, seed: 201 }));
   // West Rear Courtyard Wall separating the Entry Courtyard from the inner Opera Stage garden (with vermilion leak-windows!)
-  within([-24.6, -11.8, 0], { quarter: 1 }, () => manorWall(23.6, { h: 3.45, windowAt: 0.32, seed: 202 }));
+  within([-24.6, -11.8, 0], { quarter: 1 }, innerGateWall);
 
   // South Covered Garden Veranda (游廊) along y = -11.8 with vermilion pillars, bench rail & gold silk lanterns!
   within([-24.6, -11.8, 0], {}, () => {
@@ -289,10 +285,8 @@ export function forecourtAndApproach() {
   within([MOAT_X, 0, 0], { quarter: 1 }, L.bridge);
   // East Bank Quay & Approach from West Gentry Courtyard Lane (x in [+16.4..+36.0])!
   within([16.4, 28.0, 0], { quarter: -1 }, () => L.quay(0, 56.0, { gaps: [[26.3, 29.7]] }));
-  L.paving(16.4, 38.0, -3.4, 3.4, { long: 1.3, wide: 0.68, tint: 0.92 });
-  // Tall whitewashed Gentry Courtyard Lane walls lining the East Approach!
-  within([16.6, 3.5, 0], {}, () => L.streetWall(21.0, 3.4, { mat: 'lime', tint: LIME_MANOR, shift: 11 }));
-  within([16.6, -3.8, 0], {}, () => L.streetWall(21.0, 3.4, { mat: 'lime', tint: LIME_MANOR, shift: 29 }));
+  L.paving(16.4, 20.7, -26, 26, { long: 1.2, wide: 0.6, tint: 0.88 });
+  L.paving(20.6, 39.0, -3.8, 3.8, { long: 1.3, wide: 0.68, tint: 0.92 });
   // Weeping willows & floating lotus pads along the dark Manor Moat!
   for (const [wx, wy, wh] of [[17.6, -8.5, 6.6], [17.6, 9.2, 6.2], [9.8, -16.5, 6.4], [9.8, 16.5, 6.0]]) {
     within([wx, wy, 0], {}, () => L.willow(wh));
@@ -320,11 +314,10 @@ export function innerManorSkyline() {
   within([-27.5, 17.0, 0], {}, () => cypress(9.0, 71, { ribbons: false }));
   within([-20.5, 24.5, 0], {}, () => L.willow(6.8));
 
-  // 3. Opera Stage Double-Eave Pavilion (戏台) rising directly behind the Spirit Screen!
+  // 3. the opera stage behind the spirit screen, open to the court before it
+  within([-33.5, -1.0, 0], { quarter: 1 }, operaStage);
   within([-33.5, -1.0, 0], {}, () => {
     const W = 11.6, D = 8.4, H1 = 5.4, H2 = 7.4;
-    block('lime', [0, 0, H1 * 0.5], [D, W, H1], { tint: [0.76, 0.74, 0.68], keep: true });
-    for (const cy of [-5.2, -1.8, 1.8, 5.2]) column(D * 0.5 + 0.1, cy, 0.2, H1, 0.20, { tint: VERMILION });
     // Lower sweeping hipped eave
     const eL = Math.hypot(1.8, 1.0);
     for (const s of [-1, 1]) tiled((u, v) => [s * (D * 0.5 + 1.6 - v * 1.8 / eL), u, H1 - 0.1 + 1.0 * (v / eL) + 0.26 * Math.pow(Math.abs(u) / (W * 0.5 + 1.2), 3) * (1 - v / eL)], -W * 0.5 - 1.2, W * 0.5 + 1.2, eL, { tint: 0.50, rafters: 0 });
@@ -339,11 +332,11 @@ export function innerManorSkyline() {
     within([0, W * 0.5 + 0.85, H2 + mRise + 0.24], { quarter: 1 }, () => chiwen(0, 0, 0, { dir: 1, scale: 1.0 }));
   });
 
-  // 4. Ancestral Hall (祠堂) — solemn stepped horse-head gables & dark tile ridge on the SW flank!
+  // 4. the hall of the ancestors
+  within([-32.5, -16.5, 0], { quarter: 1 }, ancestralHall);
   within([-32.5, -16.5, 0], {}, () => {
     const W = 10.4, D = 7.6, H = 5.8;
-    block('brick', [0, 0, 1.4], [D, W, 2.8], { tint: [0.64, 0.63, 0.60], keep: true });
-    block('lime', [0, 0, 4.3], [D, W, 3.0], { tint: [0.80, 0.78, 0.73], keep: true });
+    block('lime', [0, 0, 5.45], [D - 0.02, W - 0.02, 0.9], { tint: [0.80, 0.78, 0.73], keep: true });
     // Stepped horse-head end gables along North/South ends
     for (const sy of [-W * 0.5, W * 0.5]) {
       for (let st = 0; st < 3; st++) {
@@ -357,40 +350,22 @@ export function innerManorSkyline() {
     within([0, 0, 0], { quarter: 1 }, () => ridge(-W * 0.5 + 0.15, W * 0.5 - 0.15, 0, () => H + rRise - 0.04, { kind: 'fine', tint: 0.42 }));
   });
 
+  // the paving of the inner garden, and seats before the stage
+  for (const [a, b, c, d] of [[-29.3, -24.7, -26, 7.4], [-45.8, -29.3, -11.2, -6.9], [-45.8, -29.3, 4.9, 7.6], [-45.8, -37.8, -26, 27.6], [-37.8, -32.3, 15.2, 27.6]]) L.paving(a, b, c, d, { long: 1.2, wide: 0.65, tint: 0.86 });
+  for (const x of [-27.9, -26.6]) for (const y of [-3.4, -1, 1.4]) within([x, y, 0], { quarter: 1 }, () => L.bench(0, 0, 0, 1.7));
+  spot(-27.9, -1.2, 0, -Math.PI / 2, 'elder', 'watch'); spot(-26.4, 1.2, 0, -Math.PI / 2, 'granny', 'watch'); spot(-26.4, -3.2, 0, -Math.PI / 2, 'boy', 'watch');
   // Framing estate cypresses & garden walls closing the inner compound silhouette
   for (const [cx, cy, ch, sd] of [[-28.5, 6.2, 8.8, 81], [-29.0, -9.8, 8.6, 82], [-38.5, -8.5, 9.6, 83], [-39.0, 5.5, 9.4, 84]]) {
     within([cx, cy, 0], {}, () => cypress(ch, sd, { ribbons: false }));
   }
 }
 
-/**
- * 5. 360-Degree Perimeter Town & Estate Closure (`back: true`, far-only for crisp performance)
- */
+/** 5. the wall round the estate, the earth inside it, the beds of the moat and the pond */
 export function perimeterClosure() {
-  let k = 919;
-  const r = () => { k = (Math.imul(k ^ (k >>> 15), 0x2c1b3c6d) + 0x297a2d39) | 0; return ((k ^ (k >>> 13)) >>> 0) / 4294967296; };
-  // East Town Skyline (connecting seamlessly back into West Gentry Courtyard Lane & Old Town Streets!)
-  const eastTown = [
-    [22, 5.5, 0, 4, 801], [32, 5.5, 0, 4, 802], [22, -5.5, 2, 4, 803], [32, -5.5, 2, 4, 804],
-    [42, -5.5, -1, 5, 805], [22, 18.0, 0, 4, 806], [22, -18.0, 2, 4, 807],
-    [34, 18.0, 0, 4, 808], [34, -18.0, 2, 4, 809]
-  ];
-  for (const [x, y, q, bays, sd] of eastTown) {
-    const h = drawVariedHouse(r, bays, 'canal');
-    const X = width(h);
-    within(q === 2 ? [x + X, y] : [x, y], { quarter: q }, () => house(h, sd));
-  }
-  // High dark estate outer walls continuing North, South & West + far misty hills/earth apron
   within([-46, 28, 0], {}, () => manorWall(57, { h: 3.4, seed: 820 }));
   within([-46, -26, 0], {}, () => manorWall(57, { h: 3.4, seed: 821 }));
   within([-46, -26, 0], { quarter: 1 }, () => manorWall(54, { h: 3.4, seed: 822 }));
-
-  L.earth(-85, 10.8, -68, 14.4, -0.06, 0.56);
-  L.earth(-85, 10.8, 24.5, 68, -0.06, 0.56);
-  L.earth(-85, -32.0, 14.4, 24.5, -0.06, 0.56);
-  L.earth(-14.2, 10.8, 12.2, 26.0, -0.06, 0.56); // Seals NE garden strip between inner pond & moat!
-  L.earth(16.4, 80, -68, 68, -0.06, 0.62);
-  // Dark water beds beneath Outer Moat & Inner Garden Pond
-  block('mud', [MOAT_X, 0, WATER - 0.85], [7.2, 84, 0.2], { tint: [0.10, 0.12, 0.10], keep: true });
+  L.earth(-48, 10.8, -30, 14.4, -0.06, 0.56); L.earth(-48, 10.8, 24.5, 31, -0.06, 0.56); L.earth(-48, -32.0, 14.4, 24.5, -0.06, 0.56); L.earth(-14.2, 10.8, 12.2, 26.0, -0.06, 0.56); L.earth(16.4, 50, -31, 31, -0.06, 0.62);
+  block('mud', [MOAT_X, 0, WATER - 0.85], [7.2, 180, 0.2], { tint: [0.10, 0.12, 0.10], keep: true });
   block('mud', [-23.0, 19.5, WATER - 0.85], [18.5, 14.0, 0.2], { tint: [0.10, 0.12, 0.10], keep: true });
 }

@@ -367,6 +367,7 @@ export const M = {
   bambooCulm: plain({ color: 0x6c863e, roughness: 0.55 }),
   bamboo: plain({ map: bambooTex, alphaTest: 0.26, roughness: 0.84, envMapIntensity: 0.22, ...both }, { wind: 0.036 }),
   lotusLeaf: plain({ color: 0x3b5834, roughness: 0.68, ...both }),
+  lotus: plain({ color: 0x3b5834, roughness: 0.68, ...both }),
   lotusFlower: plain({ map: lotusFlowerTex, roughness: 0.66, ...both }),
   manorPlaque: plain({ map: manorPlaqueTex, roughness: 0.34, metalness: 0.25 }),
   coupletL: plain({ map: coupletLTex, roughness: 0.38, metalness: 0.22 }),
