@@ -23,7 +23,8 @@ import { paving, earth, quay, mooring, landing, hipped, boat, willow, lampPost, 
 export { WALL_H, WALL_T, WATER, MOAT_Y0, MOAT_Y1, RAMP, rampAt, BRIDGE, moatBridgeAt };
 
 // ---- 1. Massive 7 m Battered Grey-Brick City Wall, 4 x 4.6 m Vaulted Arch & Iron-Studded Doors
-export function cityWallAndArch() {
+/** plaque: false for another gate than this one */
+export function cityWallAndArch({ plaque = true } = {}) {
   const halfT = WALL_T / 2; // 3.0 m (y in -3..+3)
   const archR = ARCH_W / 2; // 2.0 m
   const springZ = ARCH_H - archR; // 2.6 m (semicircle center -> apex 4.6 m)
@@ -76,7 +77,7 @@ export function cityWallAndArch() {
     // Moulded granite stringcourse ledge above the arch & recessed stone gate plaque (望江门)!
     block('stone', [0, sy + sgn * 0.05, 4.92], [ARCH_W + 1.6, 0.26, 0.18], { grain: 0, r: 0.02, tint: STONE, keep: true });
     block('stone', [0, sy + sgn * 0.02, 5.62], [2.42, 0.24, 0.96], { grain: 0, r: 0.018, tint: STONE_DARK, keep: true });
-    if (sgn < 0) {
+    if (!plaque) { /* the stone stays blank */ } else if (sgn < 0) {
       quad('gateArchPlaque',
         [-1.08, sy - 0.155, 5.20], [1.08, sy - 0.155, 5.20],
         [1.08, sy - 0.155, 6.04], [-1.08, sy - 0.155, 6.04],

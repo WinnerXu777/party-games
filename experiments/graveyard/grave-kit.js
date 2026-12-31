@@ -47,14 +47,14 @@ export function hillZ(x, y) {
   const northOut = Math.max(0, y - 19.5);
   const eastOut = Math.max(0, x - 18.0);
   const westClear = smooth(-24.5, -15.5, x);
-  const northHill = 5.4 * Math.tanh(northOut / 28.0) * (0.76 + 0.24 * Math.sin(x * 0.085 + 0.8));
-  const eastHill = 4.6 * Math.tanh(eastOut / 26.0) * (0.76 + 0.24 * Math.cos(y * 0.075 - 0.5));
+  const northHill = 5.4 * Math.tanh(northOut / 28.0) * (1 - smooth(38, 64, northOut)) * (0.76 + 0.24 * Math.sin(x * 0.085 + 0.8));
+  const eastHill = 4.6 * Math.tanh(eastOut / 26.0) * (1 - smooth(26, 52, eastOut)) * (0.76 + 0.24 * Math.cos(y * 0.075 - 0.5));
   z += (northHill + eastHill) * westClear;
   // Keep south approach road & west flank toward the East City Wall level near z = 0..0.3
   if (y < -16.5) z *= smooth(-21.5, -16.5, y);
   if (x < -17.0) {
     const westBlend = smooth(-24.0, -17.0, x);
-    z *= mix(0.18, 1.0, westBlend);
+    z *= westBlend;
   }
   // Gently level pad under the Rich Horseshoe Tomb (x ~ 8.5, y ~ 10.5, z = 1.72)
   const dRich = Math.hypot((x - 8.6) / 4.4, (y - 10.6) / 4.2);

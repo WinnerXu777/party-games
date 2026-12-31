@@ -19,7 +19,9 @@ import {
   hillZ, gravePaper, graveMound, bentPine, oilLamp, mourningLantern,
   spade, ropeCoil, firewoodStack, bambooBroom, ashRing
 } from './grave-kit.js';
-import { hipped, jarOn } from '../canal-street/landmarks.js';
+import { chamber, rooms, floor, bar, goal, spot } from '../town-1910/chamber.js';
+import { cityWallAndArch, gateTowerBuilding, rampartStair, wallWalk } from '../gate-tower/landmarks.js';
+import { hipped, jarOn, paving } from '../canal-street/landmarks.js';
 
 export { hillZ, bentPine };
 
@@ -324,23 +326,16 @@ export function richHorseshoeTomb() {
 //  a lean-to with spades and a coil of rope, firewood along the wall" — completely UNLIT at night!
 export function keeperHut() {
   const hx = -8.8, hy = 10.2, z0 = hillZ(hx, hy);
-  const W = 4.4, D = 3.6, H = 2.25, halfW = W / 2, halfD = D / 2;
+  const W = 4.4, D = 3.6, H = 2.4, halfW = W / 2, halfD = D / 2;
 
   within([hx, hy, z0], { angle: -0.36 }, () => {
-    solid(-halfW, halfW, -halfD, halfD, 0, H + 0.8);
     contactAO(0, 0, 0.02, 3.4, 2.8, 0.48);
 
     // Rough fieldstone foundation plinth all around
     block('stone', [0, 0, 0.16], [W + 0.24, D + 0.24, 0.36], { grain: 0, r: 0.03, rough: 0.012, tint: STONE_DARK, keep: true });
 
-    // Front rammed-earth wall (y = -halfD) with recessed plank door (0.9 x 1.9 m) & small torn-paper window
-    const doorHole = [-1.18, -0.24, 0.26, 2.08];
-    const winHole = [0.46, 1.32, 1.02, 1.78];
-    wall('clay', -halfW, halfW, 0.30, H, -halfD, { holes: [doorHole, winHole], tint: RAMMED_EARTH, shift: 13 });
-    // Back & side rammed-earth walls + smooth triangular gable ends
-    within([halfW, halfD], { quarter: 2 }, () => wall('clay', 0, W, 0.30, H, 0, { tint: RAMMED_EARTH, shift: 29 }));
-    within([-halfW, halfD], { quarter: -1 }, () => wall('clay', 0, D, 0.30, H, 0, { tint: RAMMED_EARTH, shift: 41 }));
-    within([halfW, -halfD], { quarter: 1 }, () => wall('clay', 0, D, 0.30, H, 0, { tint: RAMMED_EARTH, shift: 57 }));
+    // one room of rammed earth: a bed, a stove, a table, and the roof over it
+    chamber("keeper's hut", -halfW, halfW, -halfD, halfD, 0.33, H - 0.33, { mat: 'clay', out: 'clay', tint: RAMMED_EARTH, tone: RAMMED_EARTH.map(v => v * 1.15), woodwork: WOOD.dark, floorMat: 'earthGround', ceiling: false, high: 3, doors: [['f', 1.02, 1.96, 1.86]], windows: [['f', 2.66, 3.52, 0.8, 1.5]], leaves: false, thick: 0.24, room: 'poor', seed: 306, extra: () => { spot(0.5, 0.3, 0.34, Math.PI, 'elder', 'sit'); bar(halfW + 0.1, -halfD, halfW + 1.6, halfD, 0.1, 2); bar(-halfW - 0.7, -1.4, -halfW - 0.1, 0.9, 0.1, 1.2); } });
     // Smooth fine-stepped rammed-earth gable ends flush up into the roof ridge
     for (const sx of [-halfW + 0.12, halfW - 0.12]) {
       const steps = 14;
@@ -356,34 +351,13 @@ export function keeperHut() {
     }
     for (const sy of [-halfD, halfD]) beam([-halfW - 0.1, sy, H], [halfW + 0.1, sy, H], 0.14, 0.16, { mat: 'timber', tint: WOOD.dark, keep: true });
 
-    // RECESSED PLANK DOORWAY (0.94 x 1.82 m, deep 0.95 m unlit interior vestibule — ZERO flat cutout!)
-    const dx = -0.71;
-    block('stone', [dx, -halfD - 0.10, 0.18], [1.14, 0.42, 0.22], { grain: 0, r: 0.02, tint: STONE, keep: true });
-    for (const sx of [-1.18, -0.24]) block('timber', [sx, -halfD + 0.04, 1.18], [0.11, 0.26, 1.84], { r: 0.01, tint: WOOD.dark, keep: true });
-    block('timber', [dx, -halfD + 0.04, 2.11], [1.16, 0.28, 0.12], { grain: 0, r: 0.01, tint: WOOD.dark, keep: true });
-    // Deep recessed dark interior reveals & unlit room shadow
-    for (const sx of [-1.14, -0.28]) block('clay', [sx, -halfD + 0.48, 1.16], [0.10, 0.86, 1.80], { tint: [0.36, 0.31, 0.25], keep: true });
-    block('dark', [dx, -halfD + 0.96, 1.16], [0.96, 0.06, 1.82], { keep: true });
-    // Slightly ajar rough weathered plank door with timber cross-battens & iron ring pull
-    within([-1.14, -halfD + 0.16, 0.28], { angle: -0.34 }, () => {
-      boards(0, 0.86, 0, 0, 1.78, WOOD.plain, { w: 0.21, thick: 0.045, loose: 0.008 });
-      for (const rz of [0.24, 1.48]) beam([0, -0.03, rz], [0.86, -0.03, rz], 0.03, 0.08, { mat: 'timber', tint: WOOD.dark, keep: true });
+    const dx = -0.71; block('stone', [dx, -halfD - 0.24, 0.14], [1.14, 0.42, 0.26], { grain: 0, r: 0.02, tint: STONE, keep: true });
+    // the plank door, open, on its iron ring
+    within([-1.1, -halfD + 0.24, 0.35], { angle: 1.5 }, () => {
+      boards(0, 0.84, 0, 0, 1.78, WOOD.plain, { w: 0.21, thick: 0.045, loose: 0.008 });
+      for (const rz of [0.24, 1.48]) beam([0, -0.03, rz], [0.84, -0.03, rz], 0.03, 0.08, { mat: 'timber', tint: WOOD.dark, keep: true });
       tube('iron', [0.72, -0.025, 0.92], [0.72, -0.055, 0.92], 0.042, { sides: 8, keep: true });
     });
-
-    // RECESSED SMALL WINDOW WITH TORN YELLOWED PAPER (0.86 x 0.76 m)
-    const wx = 0.89;
-    block('timber', [wx, -halfD - 0.03, 0.98], [0.98, 0.22, 0.09], { grain: 0, r: 0.01, tint: WOOD.dark, keep: true });
-    block('timber', [wx, -halfD + 0.04, 1.81], [0.98, 0.22, 0.09], { grain: 0, r: 0.01, tint: WOOD.dark, keep: true });
-    for (const sx of [0.43, 1.35]) block('timber', [sx, -halfD + 0.04, 1.40], [0.08, 0.22, 0.82], { r: 0.01, tint: WOOD.dark, keep: true });
-    block('dark', [wx, -halfD + 0.24, 1.40], [0.86, 0.05, 0.76], { keep: true });
-    // Torn yellowed window paper texture quad + wooden cross mullions
-    quad('tornPaper',
-      [0.47, -halfD + 0.14, 1.03], [1.31, -halfD + 0.14, 1.03],
-      [1.31, -halfD + 0.14, 1.77], [0.47, -halfD + 0.14, 1.77],
-      [0, -1, 0], { tint: 1 });
-    for (const gx of [0.68, 0.89, 1.10]) beam([gx, -halfD + 0.12, 1.03], [gx, -halfD + 0.12, 1.77], 0.025, 0.03, { mat: 'timber', up: UP, tint: WOOD.dark, keep: true });
-    for (const gz of [1.26, 1.52]) beam([0.47, -halfD + 0.12, gz], [1.31, -halfD + 0.12, gz], 0.025, 0.03, { mat: 'timber', tint: WOOD.dark, keep: true });
 
     // THATCHED ROOF PATCHED WITH SALVAGED BLACK ROOF TILES (#60 keeper_hut!)
     const overX = halfW + 0.52, overY = halfD + 0.62, rise = 1.36;
@@ -401,7 +375,7 @@ export function keeperHut() {
         const p = roofAt(s, 0.06)(u, v);
         const fluff = 0.032 * wob(u * 2.5, v * 2.5, s * 7, 0.4);
         return [p[0], p[1], p[2] + fluff];
-      }, fine ? 10 : 4, fine ? 14 : 6, { uv: (a, b) => [b * 4.5, a * 2.8], tint: THATCH_TINT, flip: s > 0 });
+      }, fine ? 10 : 4, fine ? 14 : 6, { uv: (a, b) => [b * 4.5, a * 2.8], tint: THATCH_TINT, flip: s > 0 }); if (fine) skin('thatch', (a, b) => { const p = roofAt(s, 0.02)(mix(-overX, overX, b), a * slopeL); return p; }, 6, 8, { uv: (a, b) => [b * 4.5, a * 2.8], tint: THATCH_TINT.map(v => v * 0.45), flip: s < 0 });
       // Under-eave timber rafters visible beneath the thatch
       if (fine) {
         for (let rx = -overX + 0.25; rx <= overX - 0.2; rx += 0.62) {
@@ -551,39 +525,11 @@ export function graveyardMoundsField() {
 
 // ---- 9. Monumental East City Wall & Two-Storey East Gate Tower closing the Western Skyline!
 // Canon: Graveyard sits right outside the East Gate (east of the East City Wall, so the wall looms at x = -25).
-export function eastCityWallBackdrop() {
-  const wallX = -25.5, wallH = 7.0, wallT = 6.2;
-  // Battered grey-brick city wall running north-south from y = -95 to y = +95, facing east (+x) toward graveyard!
-  for (const [y0, y1] of [[-95, -26], [-14, 95]]) {
-    const len = y1 - y0, midY = (y0 + y1) * 0.5;
-    // Solid thick grey-brick wall core & walkable parapet deck so aerial views see true city-wall mass
-    block('brick', [wallX - wallT * 0.5, midY, wallH * 0.5], [wallT, len, wallH], { tint: 0.78, keep: true });
-    block('stone', [wallX - wallT * 0.5, midY, wallH + 0.04], [wallT - 0.2, len, 0.14], { grain: 0, tint: STONE_DARK, keep: true });
-    within([wallX, y0], { quarter: 1 }, () => {
-      wall('brick', 0, len, 0, wallH, 0, { tint: 0.84, shift: y0 * 0.3 });
-      stones(0, len, 0, 1.4, -0.08, 0.32, { long: 1.4, tint: STONE_DARK, grown: 0.25 });
-      block('brick', [len / 2, 0.35, wallH + 0.45], [len, 0.7, 0.9], { tint: 0.80, keep: true });
-      for (let x = 0.6; x < len - 0.6; x += 2.2) {
-        block('brick', [x, 0.35, wallH + 1.25], [1.35, 0.68, 0.78], { tint: 0.82, keep: true });
-        block('stone', [x, 0.35, wallH + 1.66], [1.44, 0.76, 0.10], { grain: 0, tint: STONE, keep: true });
-      }
-    });
-  }
-  // East Gate Bastion (y = -26 to -14, centered at y = -20 aligned with the west approach road!)
-  within([wallX, -26], { quarter: 1 }, () => {
-    wall('brick', 0, 12, 0, wallH + 0.5, 0, { holes: [[4, 8, 0, 4.6]], tint: 0.84, shift: 11 });
-    block('dark', [6, 0.5, 2.3], [4.1, 0.2, 4.6], { keep: true });
-    block('stone', [6, 0.0, 4.75], [4.5, 0.4, 0.32], { grain: 0, tint: STONE_WARM, keep: true });
-  });
-  block('brick', [wallX - wallT / 2, -20, wallH / 2], [wallT, 12.2, wallH + 0.5], { tint: 0.80, keep: true });
-
-  // Towering Two-Storey East Gate Tower (城楼) rising over the western horizon!
-  within([wallX - wallT / 2, -20, wallH + 0.5], { quarter: 1 }, () => {
-    const gw = 11.4, gd = 5.4, h1 = 3.2, h2 = 5.8;
-    prism('brick', -gw / 2 + 0.4, gw / 2 - 0.4, -gd / 2 + 0.4, gd / 2 - 0.4, 0, h1, { tint: 0.80 });
-    hipped(gw / 2 + 1.2, gd / 2 + 1.2, h1 - 0.1, 2.0, { lift: 0.52, flat: gw / 2 - 2.2, cut: 0.46, tint: 0.66 });
-    prism('timber', -gw / 2 + 1.2, gw / 2 - 1.2, -gd / 2 + 0.9, gd / 2 - 0.9, h1 + 0.4, h2, { tint: [0.46, 0.24, 0.19] });
-    hipped(gw / 2 + 0.5, gd / 2 + 0.6, h2 - 0.05, 3.1, { lift: 0.72, flat: gw / 2 - 2.4, tint: 0.64 });
-    ridge(-(gw / 2 - 2.4), gw / 2 - 2.4, 0, () => h2 + 3.12, { kind: 'fine', tint: 0.50 });
-  });
-}
+/** the frame of the city wall: its inside looks west, the gate stands where the road from the graveyard comes in */
+const wallFrame = make => within([-28.5, -20, 0], { quarter: -1 }, make);
+export const eastWall = () => wallFrame(() => cityWallAndArch({ plaque: false }));
+export const eastTower = () => wallFrame(() => gateTowerBuilding({ plaque: false }));
+export const eastStair = () => wallFrame(() => rampartStair());
+export const eastWalk = () => wallFrame(() => wallWalk(-40, 26));
+/** the paving of the lane behind the wall and of the road before the gate */
+export const eastPaving = () => { paving(-39, -31.4, -41, 15, { long: 1.2, wide: 0.6, tint: 0.88 }); paving(-31.6, -25.2, -22.2, -17.8, { long: 1.1, wide: 0.6, tint: 0.84 }); };
