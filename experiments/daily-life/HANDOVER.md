@@ -28,3 +28,7 @@ Shang, Chunqiu, Qin, Han, 450 (Six Dynasties), Tang, Song, Ming, and 1910. For 1
 
 ## Checks
 `node check.mjs` runs an ordinary day and a feast in all nine dynasties: all well on 31 December 2026, after the last change to the code.
+
+## Next, not started
+1. The finished animals of `experiments/moves` (`beasts.js`, `rides.js`: ox, camel, donkey, goat, sheep, pig, dog, hen, duck, goose, ox cart) into the towns. The cities still show their own older animals. A way in: a herd has to go into the same scene as the people of `dressed.js`, get the same `paint` or `shade`, and be drawn in each city's shadow pass the way `meshes()` is in each `crowd.js`. Not tried yet.
+2. The other seven quarters of 1910: build each with `cities/late/build.mjs` and look at it in a browser.
