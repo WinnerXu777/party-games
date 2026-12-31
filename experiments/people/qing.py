@@ -5,8 +5,8 @@ from parts import *                                                             
 
 def shaved(b, puff=.002): p = cap_of_hair(b, puff); y0 = b.crown[1]; p.tri = p.tri[(p.x[p.tri][:, :, 1] > y0 + .004 + .05 * np.maximum(0, .06 - abs(p.x[p.tri][:, :, 0] - b.crown[0]))).all(1)]; return p
 def queue(b, long=.78): return plait(b, long, .0135, end=BLACK, start=-.015)
-def wound(b): t = np.linspace(-.3, 2 * np.pi + .5, 46); return [coil(b, np.c_[(.094 + .006 * t / 6) * np.sin(t), .006 - (.108 + .004 * t / 6) * np.cos(t), .052 + .010 * t / 6 + .014 * -np.cos(t)], .0115 * (1 + .18 * np.sin(t * 38)), k=8)]
-def skullcap(b, knob=RED): return [b.dome(lambda a, e, r, h: max(r, .088) + .015 + .0025 * np.cos(a * 3) ** 12 * np.cos(e), BLACK, lambda a: .40 - .20 * smooth(abs((a + np.pi) % (2 * np.pi) - np.pi) / 2.2)).on(Head=1), stack(b, [(.036, .104, .117, -.010), (.054, .104, .117, -.010)], BLACK, cap=False), lump(b, (0, 0, .124), (.011, .011, .011), knob, 7, 11)]
+def wound(b): t = np.linspace(-.3, 2 * np.pi + .5, 46); return [coil(b, np.c_[(.080 + .005 * t / 6) * np.sin(t), .004 - (.096 + .003 * t / 6) * np.cos(t), .056 + .010 * t / 6 + .012 * np.cos(t)], .0115 * (1 + .18 * np.sin(t * 38)), k=8)]
+def skullcap(b, knob=RED): return [b.dome(lambda a, e, r, h: max(r, .088) + .015 + .0025 * np.cos(a * 3) ** 12 * np.cos(e), BLACK, lambda a: .40 - .20 * smooth(abs((a + np.pi) % (2 * np.pi) - np.pi) / 2.2)).on(Head=1), stack(b, [(.036, .098, .111, -.010), (.054, .098, .110, -.010)], BLACK, cap=False), lump(b, (0, 0, .124), (.011, .011, .011), knob, 7, 11)]
 
 
 def visor_cap(b, badge_=GOLD):
@@ -15,10 +15,15 @@ def visor_cap(b, badge_=GOLD):
 
 
 def closing(b, width=.012, what=C, lift=.006, t=None, down=.55, cloud=0):
-    """the edge of the front: from the throat to the right armpit and down the side"""
-    t = t or b.worn; N = b.J["Neck"][2]; y0 = b.J["Spine2"][1]; x, y, z = t.x.T; q = np.c_[-x, z]; P_ = np.array([[0, N - .005], [.030, N - .060], [.105, N - .100], [.150, N - .175], [.158, N - down]]); d = np.full(len(q), 9.)
-    for a, e in zip(P_[:-1], P_[1:]): v = e - a; u = np.clip(((q - a) @ v) / (v @ v), 0, 1); d = np.minimum(d, np.linalg.norm(q - a - u[:, None] * v, axis=1))
-    return carve(t, np.where(t.isarm | (y > y0 + .03), -1., width / 2 - d), lift, what, level=2)
+    """the edge of the front: from the throat to the right armpit and down the side, a strip that lies on the cloth"""
+    N = b.J["Neck"][2]; P_ = np.array([[.004, N - .022], [-.030, N - .058], [-.100, N - .098], [-.140, N - .150], [-.150, N - .24], [-.150, N - down]]); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]; T = np.linspace(0, d[-1], 60); q = gaussian_filter1d(np.c_[np.interp(T, d, P_[:, 0]), np.interp(T, d, P_[:, 1])], 2.2, axis=0, mode="nearest"); return _strip(b, q, width, what, lift)
+
+
+def middle(b, low, width=.010, what=A): N = b.J["Neck"][2]; return _strip(b, np.c_[np.zeros(40), np.linspace(N - .03, low, 40)], width, what, .004)
+
+
+def _strip(b, q, width, what, lift):
+    e = np.gradient(q, axis=0); e /= np.linalg.norm(e, axis=1, keepdims=True); n = np.c_[-e[:, 1], e[:, 0]]; ks = np.linspace(-.5, .5, 5 if width > .02 else 3); y = np.array([[b.front(*(p + m * width * k)) for k in ks] for p, m in zip(q, n)]); y = gaussian_filter1d(y, 1., axis=0, mode="nearest"); G = np.array([[[*(p + m * width * k)] for k in ks] for p, m in zip(q, n)]); G = np.stack([G[..., 0], y - lift, G[..., 1]], -1); s_ = [G[:, :1] + [0, lift + .003, 0], G, G[:, -1:] + [0, lift + .003, 0]]; p = sheet(np.concatenate(s_, 1), False, what); m = np.cross(p.x[p.tri[:, 1]] - p.x[p.tri[:, 0]], p.x[p.tri[:, 2]] - p.x[p.tri[:, 0]]); p.tri = p.tri if m[:, 1].sum() < 0 else p.tri[:, ::-1]; p.w = b.cling(p.x, tri=p.tri, rounds=2); p.soft[:] = 1; p.level[:] = 2; return p
 
 
 def knots(b, what=C, n=3): N = b.J["Neck"][2]; return buttons(b, [(-.004, N - .012), (-.095, N - .098), (-.146, N - .175)][:n], what, .008)
@@ -41,7 +46,7 @@ def shopman(b): ps = gown(b, -.80); ps += overcoat(b, -.06, .004, .010, 0, .30, 
 
 def worker_q(b, head=wound, long=-.20, arm=.72, legs=.20, apron=None, open_=False, leg=.16):
     """short jacket buttoned in front, wide trousers, cloth shoes"""
-    ps = suit(b, long, "round", legs=legs, leg=leg, waist=None, arm=arm, cuff=.12, slit=.10, chest=.29, hem=.345, high=.022, collar_what=A); N = b.J["Neck"][2]; ps += [stripe(b, lambda x, y, z, a: np.where(y < b.J["Spine2"][1], x, 9), .012, A, .005)] + buttons(b, [(0, N - .035 - .085 * k) for k in range(6)], C, .008)
+    ps = suit(b, long, "round", legs=legs, leg=leg, waist=None, arm=arm, cuff=.12, slit=.10, chest=.29, hem=.345, high=.022, collar_what=A); N = b.J["Neck"][2]; ps += [middle(b, b.J["L Thigh"][2] + long + .012)] + buttons(b, [(0, N - .035 - .085 * k) for k in range(6)], C, .008)
     if apron: ps = with_apron(b, ps, b.J["L Thigh"][2] + .13, .60, apron, (.16, .20))
     return ps + shoes(b, BLACK if legs < .3 else STRAW, sole=STRAW) + skin(b, .26, .12) + [shaved(b)] + head(b)
 
@@ -53,7 +58,7 @@ def craftsman(b): return worker_q(b, wound, -.22, .70, .12, C)
 
 def guard(b):
     """policeman: dark short tunic with a standing collar and brass buttons, belt, trousers, puttees, cap with a peak"""
-    ps = suit(b, -.20, "round", legs=.10, leg=.095, waist=.085, tight=.18, cuff=.085, sleeve=.10, slit=.02, chest=.270, hem=.305, high=.036, collar_what=A); N = b.J["Neck"][2]; ps += belt(b, .085, None, HIDE) + buttons(b, [(0, b.J["L Thigh"][2] + .085)], GOLD, .013) + [stripe(b, lambda x, y, z, a: np.where(y < b.J["Spine2"][1], x, 9), .010, A, .004)] + buttons(b, [(0, N - .045 - .074 * k) for k in range(5)], GOLD, .0085)
+    ps = suit(b, -.20, "round", legs=.10, leg=.095, waist=.085, tight=.18, cuff=.085, sleeve=.10, slit=.02, chest=.270, hem=.305, high=.036, collar_what=A); N = b.J["Neck"][2]; ps += belt(b, .085, None, HIDE) + buttons(b, [(0, b.J["L Thigh"][2] + .085)], GOLD, .013) + [middle(b, b.J["L Thigh"][2] - .185)] + buttons(b, [(0, N - .045 - .074 * k) for k in range(5)], GOLD, .0085)
     return ps + shins(b, .085, .36, C, .9, .004) + shoes(b, BLACK) + skin(b, .04, .08) + [cap_of_hair(b, .001)] + visor_cap(b)
 
 

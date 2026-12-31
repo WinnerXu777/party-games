@@ -50,7 +50,7 @@ def tidy(p):
 
 def save(name, sex, ps, more, out, B):
     ps = [p for p in ps if p is not None and len(p.tri)]; buf = b""; head = dict(name=name, sex=sex, **more, near=[])
-    whole = D.join(ps); block = D.tree(np.concatenate([whole.x, B.hx]), np.concatenate([whole.tri, B.htri + len(whole.x)]))
+    whole = D.join([p for p in ps if not hasattr(p, 'free')]); block = D.tree(np.concatenate([whole.x, B.hx]), np.concatenate([whole.tri, B.htri + len(whole.x)]))
     for p in ps: p.tone = p.tone * 1.; p.ao = shade(p, block); p.tone2 = p.tone; p.tone = p.ao * p.tone
     def put(a): nonlocal buf; buf += b"\0" * (-len(buf) % 4); at = len(buf); buf += a.tobytes(); return at
     for share in FAR:

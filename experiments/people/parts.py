@@ -237,7 +237,7 @@ def topknot(b, at=(0, .015, .108), r=(.026, .026, .030), tie=C, pin=WOOD): c = b
 
 def plait(b, long=.55, r=.013, what=HAIR, end=C, start=-.02, side=0):
     """a plait down the back, on the two tail bones"""
-    c = b.crown; z0 = c[2] + start; Z = np.linspace(z0, z0 - long, 40); y = [max(c[1] + .098 - .03 * smooth((z0 - z) / .10) if z > b.J["Neck"][2] + .02 else -9, b.front(side, z, True) + r * .9) for z in Z]; y = gaussian_filter1d(y, 1.5); k = (z0 - Z); way = np.c_[side + 0 * Z, y, Z]; rad = r * (1 - .35 * k / long) * (1 + .22 * abs(np.sin(k * 95))) ; p = tube(way, rad, 8, what); d = z0 - p.x[:, 2]; a, e = smooth((d - .04) / .08), smooth((d - .24) / .12); p.w[:] = 0; p.w[:, IX["Head"]] = 1 - a; p.w[:, IX["Tail"]] = a * (1 - e); p.w[:, IX["Tail1"]] = a * e; q = tube([way[-1], way[-1] - [0, 0, .06]], [r * .75, r * .5], 7, end); q.w[:, IX["Tail1"]] = 1; return [p, q]
+    c = b.crown; z0 = c[2] + start; Z = np.linspace(z0, z0 - long, 40); y = [max(c[1] + .098 - .03 * smooth((z0 - z) / .10) if z > b.J["Neck"][2] + .02 else -9, b.front(side, z, True) + r * .9) for z in Z]; y = gaussian_filter1d(y, 1.5); k = (z0 - Z); way = np.c_[side + 0 * Z, y, Z]; rad = r * (1 - .35 * k / long) * (1 + .22 * abs(np.sin(k * 95))) ; p = tube(way, rad, 8, what); d = z0 - p.x[:, 2]; a, e = smooth((d - .04) / .08), smooth((d - .24) / .12); p.w[:] = 0; p.w[:, IX["Head"]] = 1 - a; p.w[:, IX["Tail"]] = a * (1 - e); p.w[:, IX["Tail1"]] = a * e; q = tube([way[-1], way[-1] - [0, 0, .06]], [r * .75, r * .5], 7, end); q.w[:, IX["Tail1"]] = 1; p.free = q.free = 1; return [p, q]
 
 
 def pins(b, pts, r=.0026, what=GOLD): return [tube([b.crown + np.array(p), b.crown + np.array(q)], r, 6, what).on(Head=1) for p, q in pts]
