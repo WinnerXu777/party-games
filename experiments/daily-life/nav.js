@@ -27,10 +27,17 @@ export function makeNet({ free, ground, seeds, box, wide = 0.26 }) {
   return net;
 }
 
+function flat({ near, cost, size }) {
+  const to = new Int32Array(size * 8).fill(-1), far = new Uint8Array(size * 8); for (let n = 0; n < size; n++) for (let d = 0, o = n * 8; d < 8; d++) { const m = near[n][d]; if (m >= 0) { to[o] = m; far[o++] = Math.round(LONG[d] * 10 * cost[m]); } }
+  return { to, far, rings: Array.from({ length: 64 }, () => []) };      // no step is longer than 63
+}
+
 /** how far every foothold is from one of them, in decimetres (65535: cannot be reached) */
 export function field(net, goal) {
   let f = net.fields.get(goal); if (f) return f; f = new Uint16Array(net.size).fill(65535); f[goal] = 0;
-  const ring = [[goal]]; let left = 1; for (let c = 0; left > 0; c++) { const l = ring[c]; if (!l) continue; for (let k = 0; k < l.length; k++) { left--; const n = l[k]; if (f[n] !== c) continue; const to = net.near[n]; for (let d = 0; d < 8; d++) { const m = to[d]; if (m < 0) continue; const e = c + Math.round(LONG[d] * 10 * net.cost[m]); if (e < f[m]) { f[m] = e; (ring[e] ||= []).push(m); left++; } } } ring[c] = null; }
+  // the neighbours of all footholds in one row of numbers with the length of each step, made once: a big town asks for hundreds of these
+  const F = net.flat ||= flat(net), { to, far, rings } = F; let left = 1; rings[0].push(goal);
+  for (let c = 0; left > 0; c++) { const l = rings[c & 63]; if (!l.length) continue; for (let k = 0; k < l.length; k++) { const n = l[k]; if (f[n] !== c) continue; for (let o = n * 8, end = o + 8; o < end; o++) { const m = to[o]; if (m < 0) break; const e = c + far[o]; if (e < f[m]) { f[m] = e; rings[e & 63].push(m); left++; } } } left -= l.length; l.length = 0; }
   net.fields.set(goal, f); return f;
 }
 
