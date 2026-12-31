@@ -44,15 +44,15 @@ def swordsman(b):
     return ps + [blade, grip] + shins(b, .085, .28, C, .9) + shoes(b, HIDE) + skin(b, .05, .22) + [cap_of_hair(b)] + plain_knot(b)
 
 
-def worker_c(b, head=kerchief, long=-.22, arm=.82, legs=.18, apron=None):
+def worker_c(b, head=kerchief, long=-.42, arm=.82, legs=.18, apron=None, barefoot=False):
     ps = suit(b, long, "vee", vee=.17, collar=.032, legs=legs, leg=.12, waist=.085, arm=arm, cuff=.10); ps += sash(b, .08, .040, .20, -.05, C)
     if apron: ps = with_apron(b, ps, b.J["L Thigh"][2] + .10, .50, apron)
-    return ps + shoes(b, STRAW, sole=STRAW) + skin(b, .22, .22, .26) + [cap_of_hair(b)] + head(b)
+    return ps + ([] if barefoot else shoes(b, STRAW, sole=STRAW)) + skin(b, .22, .22, .46 if barefoot else .26) + [cap_of_hair(b)] + head(b)
 
 
-def farmer(b): return worker_c(b, lambda b: cone_hat(b, .22, .115, .068, STRAW, 1.6) + plain_knot(b)[:0], -.20, .62, .34)
-def porter(b): return worker_c(b, plain_knot, -.18, .70, .22)
-def potter(b): return worker_c(b, kerchief, -.26, .72, .16, B)
+def farmer(b): return worker_c(b, lambda b: cone_hat(b, .22, .115, .068, STRAW, 1.6) + plain_knot(b)[:0], -.38, .62, .36, None, True)
+def porter(b): return worker_c(b, plain_knot, -.40, .74, .20)
+def potter(b): return worker_c(b, kerchief, -.42, .72, .16, B)
 
 
 def guard(b):

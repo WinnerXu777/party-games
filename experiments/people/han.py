@@ -37,14 +37,14 @@ def elder(b): return long_robe(b, -.72, .10, .046) + shoes(b, BLACK) + skin(b, .
 def merchant(b): return long_robe(b, -.58, .0, .046, C, .11) + shoes(b, BLACK) + skin(b, .05, .22) + [cap_of_hair(b, .004), beard(b, .04, .7)] + flat_ze(b)
 
 
-def worker_h(b, head=brow_cloth, long=-.24, arm=.72, legs=.26, apron=None, half=(.15, .18), chest=.29):
+def worker_h(b, head=brow_cloth, long=-.24, arm=.72, legs=.26, apron=None, half=(.15, .18), chest=.29, barefoot=False):
     ps = suit(b, long, "vee", vee=.19, collar=.036, legs=legs, leg=.13, waist=.085, arm=arm, cuff=.115, chest=chest, slit=.10); ps += sash(b, .08, .036, .14, -.03, C, .018)
     if apron: ps = with_apron(b, ps, b.J["L Thigh"][2] + .10, .44, apron, half)
-    return ps + shoes(b, STRAW, sole=STRAW) + skin(b, .30, .24, .34) + [cap_of_hair(b, .004)] + head(b)
+    return ps + ([] if barefoot else shoes(b, STRAW, sole=STRAW)) + skin(b, .30, .24, .44 if barefoot else .34) + [cap_of_hair(b, .004)] + head(b)
 
 
 def farmer(b): return worker_h(b, lambda b: cone_hat(b, .23, .11, .058, STRAW, 1.1), -.22, .60, .36)
-def porter(b): return worker_h(b, brow_cloth, -.20, .58, .30)
+def porter(b): return worker_h(b, brow_cloth, -.20, .58, .34, barefoot=True)
 def cook(b): return worker_h(b, lambda b: hood(b, BLACK, .009, .020, (.44, .34, .22), .002, ((0, .02, .118), (.030, .030, .024))), -.34, .66, .14, WHITE, (.17, .21))
 
 

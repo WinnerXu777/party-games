@@ -34,9 +34,9 @@ def official(b):
 def elder(b): return recluse(b, lambda b: scarf_cap(b) + [beard(b, .20, 1.2)], -.74, .20, .18)
 
 
-def kuzhe(b, long=-.30, wide=.18, cuff=.15, arm=.95, legs=.10, vest=None, h=.09):
+def kuzhe(b, long=-.30, wide=.18, cuff=.15, arm=.95, legs=.10, vest=None, h=.09, tie=None):
     """a jacket with broad sleeves, very wide trousers, tied below the knee"""
-    ps = suit(b, long, "vee", vee=.16, collar=.044, legs=legs, leg=.20, waist=h, cuff=cuff, wide=wide, arm=arm, slit=.06); ps += plates(b, vest, .11, .120, .085, flaps=0, pads=0, neck=.15) if vest else []; ps += belt(b, h, None, HIDE); K = b.J["L Calf"][2] - .055
+    ps = suit(b, long, "vee", vee=.16, collar=.044, legs=legs, leg=.20, waist=h, cuff=cuff, wide=wide, arm=arm, slit=.06); ps += plates(b, vest, .11, .120, .085, flaps=0, pads=0, neck=.15) if vest else []; ps += tie(b) if tie else belt(b, h, None, HIDE); K = b.J["L Calf"][2] - .055
     for s in "LR":
         rows = []
         for z in (K - .012, K, K + .012): m = b.slice(z, s); c, r = (m.max(0) + m.min(0)) / 2, (m.max(0) - m.min(0)) / 2 + .030; rows.append([[c[0] + r[0] * np.cos(a), c[1] + r[1] * np.sin(a), z] for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)])
@@ -59,8 +59,13 @@ def worker_x(b, head=scarf_cap, long=-.26, arm=.62, legs=.34, apron=None, vee=.2
 
 
 def farmer(b): return worker_x(b, lambda b: cone_hat(b, .27, .16, .060, STRAW, 1.0), -.24, .58, .36)
-def boatman(b): return worker_x(b, lambda b: [lump(b, (0, .012, .108), (.028, .026, .028)), coil(b, ring_way(.022, 12, (0, .012, .088), "z"), .006, C, 7)], -.20, .56, .40)
-def potter(b): return worker_x(b, scarf_cap, -.28, .60, .16, B)
+def worker_k(b, head, long=-.26, arm=.66, apron=None):
+    """jacket and wide trousers tied under the knee, as ordinary men wear them on the painted bricks of Dengxian"""
+    ps = kuzhe(b, long, 0, .13, arm, .13, tie=lambda b: sash(b, .085, .034, .18, .05, C, .018)); ps = with_apron(b, ps, b.J["L Thigh"][2] + .10, .44, apron) if apron else ps; return ps + shoes(b, STRAW, sole=STRAW) + skin(b, .30, .24) + [cap_of_hair(b, .004)] + head(b)
+
+
+def boatman(b): return worker_k(b, lambda b: [lump(b, (0, .012, .108), (.028, .026, .028)), coil(b, ring_way(.022, 12, (0, .012, .088), "z"), .006, C, 7)], -.22, .58)
+def potter(b): return worker_k(b, small_cap, -.28, .62, A)
 
 
 def monk(b):
@@ -83,14 +88,14 @@ def round_bun(b): return [lump(b, (0, .030, .100), (.044, .040, .034)), coil(b, 
 
 
 def skirted(b, hair=round_bun, wide=.22, arm=1., cuff=.14, hem=.0, half=.62, vee=.15, high=.21, apron=None, straps=0, shoe=None):
-    hp = b.J["L Thigh"][2]; ps = suit(b, -.02, "vee", vee=vee, collar=.036, skirt=(high, half, hem), tuck=hp + .13, arm=arm, cuff=cuff, wide=wide, slit=.05, waist=high); ps += [stripe(b, lambda x, y, z, a, k=k: ((a - k * np.pi / 7 + np.pi) % (2 * np.pi) - np.pi) * .17 + 0 * z, .040 if straps else .0, C, .004, b.dressed[-1], 1) for k in range(14)] if straps else []
+    hp = b.J["L Thigh"][2]; b.fan = straps; ps = suit(b, -.02, "vee", vee=vee, collar=.036, skirt=(high, half, hem), tuck=hp + .13, arm=arm, cuff=cuff, wide=wide, slit=.05, waist=high)
     ps += sash(b, high - .008, .050, .62, .02, C, .026)
     if apron: ps = with_apron(b, ps, hp + high + .01, .62, apron, (.13, .20))
     return ps + shoes(b, shoe if shoe is not None else C, lip=.0 if apron else .06) + skin(b, .10, .20) + [cap_of_hair(b, .010, .010)] + hair(b)
 
 
 def lady(b): return skirted(b, flying, .24, 1., .15, -.01, .66)
-def woman(b): return skirted(b, cross_bun, .16, 1., .13, .02, .56)
+def woman(b): return skirted(b, cross_bun, .10, 1., .12, .03, .56, straps=1)
 def workwoman(b): return skirted(b, lambda b: headband(b, C, .36, .16, 6, tail=0) + round_bun(b)[:1], 0, .62, .11, .16, .48, apron=WHITE, shoe=STRAW)
 def maid(b): return skirted(b, lambda b: [q for s in (-1, 1) for q in (coil(b, ring_way(.030, 16, (s * .058, .02, .112), "y"), .011), coil(b, ring_way(.012, 10, (s * .048, .02, .080), "z"), .005, C, 6))], .06, .95, .11, .03, .52)
 def granny(b): return skirted(b, lambda b: [lump(b, (0, .070, .070), (.038, .034, .032)), coil(b, [(-.046, .08, .075), (.046, .08, .075)], .003, WOOD, 6)], .10, 1., .13, .05, .48, high=.16)
@@ -99,7 +104,7 @@ def child(b): F = b.sex == "F"; ps = suit(b, -.40 if F else -.26, "vee", vee=.15
 
 WEAR = {
     "official": (official, "M", dict(border=.07, silk=.5)), "recluse": (recluse, "M", dict(border=.055)), "elder": (elder, "M", dict(border=.05, grey=1)), "traveller": (traveller, "M", dict(border=.035, room=.06)), "monk": (monk, "M", dict(bald=1)),
-    "farmer": (farmer, "M", {}), "boatman": (boatman, "M", {}), "potter": (potter, "M", {}), "guard": (guard, "M", dict(room=.06)),
-    "lady": (lady, "F", dict(skirt=1, silk=1, border=.05)), "woman": (woman, "F", dict(skirt=1, border=.03)), "workwoman": (workwoman, "F", dict(skirt=1)), "maid": (maid, "F", dict(skirt=1)), "granny": (granny, "F", dict(skirt=1, grey=1)),
+    "farmer": (farmer, "M", {}), "boatman": (boatman, "M", dict(room=.06)), "potter": (potter, "M", dict(room=.06)), "guard": (guard, "M", dict(room=.06)),
+    "lady": (lady, "F", dict(skirt=1, silk=1, border=.05)), "woman": (woman, "F", dict(skirt=1, border=.03, stripe=.10)), "workwoman": (workwoman, "F", dict(skirt=1)), "maid": (maid, "F", dict(skirt=1)), "granny": (granny, "F", dict(skirt=1, grey=1)),
     "boy": (child, "M", dict(child=1)), "girl": (child, "F", dict(child=1)),
 }

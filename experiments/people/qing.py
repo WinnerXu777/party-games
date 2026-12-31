@@ -1,5 +1,5 @@
 """1910, the last years of the Qing: what people wear in a small town. Nothing here is used for any other time.
-After photographs: men shave the front of the head and wear the plait; a long gown that closes on the right side, for better dress a short jacket (magua) over it, a skullcap with a knob; labourers in a short blue cotton jacket and wide trousers, the plait wound round the head or under a cone hat. Women: a wide jacket with broad trimmings over trousers or a pleated skirt, high collar, a low knot of hair. Pupils in caps, policemen in dark uniform with brass buttons."""
+After photographs: men shave the front of the head and wear the plait; a long gown that closes on the right side, for better dress a short jacket (magua) over it, a skullcap with a knob; labourers in a short blue cotton jacket and wide trousers, the plait wound round the head or under a cone hat. Women: a wide jacket with broad trimmings over trousers or a pleated skirt, high collar, a low knot of hair. Pupils in caps, policemen in khaki with brass buttons."""
 from parts import *                                                                # noqa: F403
 
 
@@ -51,13 +51,15 @@ def worker_q(b, head=wound, long=-.20, arm=.72, legs=.20, apron=None, open_=Fals
     return ps + shoes(b, BLACK if legs < .3 else STRAW, sole=STRAW) + skin(b, .26, .12) + [shaved(b)] + head(b)
 
 
-def porter(b): ps = worker_q(b, wound, -.18, .66, .24); return ps
+def porter(b):
+    """as travellers of 1911 describe carriers: a belted long-sleeved shirt and short, full, square-cut trousers of faded blue, a strip of cotton round the head, straw sandals, the plait tucked into the belt"""
+    ps = suit(b, -.24, "round", legs=.30, leg=.17, waist=.085, tight=.24, arm=.90, cuff=.115, slit=.10, chest=.29, hem=.345, high=.022, collar_what=A); N = b.J["Neck"][2]; ps += [middle(b, b.J["L Thigh"][2] + .12)] + buttons(b, [(0, N - .035 - .085 * k) for k in range(4)], A, .007) + sash(b, .08, .040, .14, .06, B); return ps + shoes(b, STRAW, sole=STRAW) + skin(b, .10, .12, .38) + [shaved(b)] + queue(b, .56) + headband(b, WHITE, .36, .12, 7, tail=0)
 def farmer(b): return worker_q(b, lambda b: cone_hat(b, .24, .15, .054, STRAW, .85) + queue(b, .60), -.20, .70, .36)
 def craftsman(b): return worker_q(b, wound, -.22, .70, .12, C)
 
 
 def guard(b):
-    """policeman: dark short tunic with a standing collar and brass buttons, belt, trousers, puttees, cap with a peak"""
+    """policeman: khaki short tunic (a traveller of 1911 met them in khaki; the rules of 1908 followed the army) with a standing collar and brass buttons, belt, trousers, puttees, cap with a peak"""
     ps = suit(b, -.20, "round", legs=.33, leg=.110, waist=.085, tight=.18, cuff=.085, sleeve=.10, slit=.02, chest=.270, hem=.305, high=.036, collar_what=A); N = b.J["Neck"][2]; ps += belt(b, .085, None, HIDE) + buttons(b, [(0, b.J["L Thigh"][2] + .085)], GOLD, .013) + [middle(b, b.J["L Thigh"][2] - .185)] + buttons(b, [(0, N - .045 - .074 * k) for k in range(5)], GOLD, .0085)
     return ps + shins(b, .085, .36, C, .9, .004) + shoes(b, BLACK) + skin(b, .04, .08) + [cap_of_hair(b, .001)] + visor_cap(b)
 
@@ -67,19 +69,19 @@ def low_knot(b, big=1., net=True): return [lump(b, (0, .104, -.012), (.040 * big
 def fringe(b): return [b.dome(lambda a, e, r, h: max(r, .084) + .0105, HAIR, lambda a: .13 + .04 * np.cos(a * 9) if abs((a + np.pi) % (2 * np.pi) - np.pi) < .62 else 1.0, n=20).on(Head=1)]
 
 
-def jacket(b, long=-.34, wide=.10, cuff=.155, legs=.07, arm=.90, trim=True, skirt=None, hair=low_knot, leg=.15, high=.040, shoe=C, chest=.265):
+def jacket(b, long=-.34, wide=.10, cuff=.155, legs=.07, arm=.90, trim=True, skirt=None, hair=low_knot, leg=.15, high=.040, shoe=C, chest=.265, hem=.37):
     """a wide jacket with broad bands along its edge, sleeve ends and hem"""
-    ps = suit(b, long, "round", legs=legs, leg=leg, waist=None, cuff=cuff, wide=wide, arm=arm, slit=.20, hem=.37, chest=chest, high=high, sleeve=.115, skirt=skirt, over=bool(skirt), collar_what=C if trim else A)
+    ps = suit(b, long, "round", legs=legs, leg=leg, waist=None, cuff=cuff, wide=wide, arm=arm, slit=.20, hem=hem, chest=chest, high=high, sleeve=.115, skirt=skirt, over=bool(skirt), collar_what=C if trim else A)
     ps += [closing(b, .040, C, .005), closing(b, .010, WHITE, .008)] + knots(b, WHITE) if trim else [closing(b, .012, C)] + knots(b, C); return ps + shoes(b, shoe, sole=WHITE) + skin(b, .10, .09) + [cap_of_hair(b, .003)] + hair(b)
 
 
-def lady(b): return jacket(b, -.42, .14, .165, .07, .88, True, (.12, .44, .02), lambda b: fringe(b) + low_knot(b, 1.1))
-def woman(b): return jacket(b, -.32, .05, .145, .09, .86)
+def lady(b): return jacket(b, -.36, .06, .140, .07, .86, True, (.12, .42, .02), lambda b: fringe(b) + low_knot(b, 1.1), .15, .056, C, .250, .34)
+def woman(b): return jacket(b, -.26, 0, .125, .09, .84, False, None, low_knot, .118, .052, BLACK, .245, .325)
 def workwoman(b):
     ps = suit(b, -.26, "round", legs=.14, leg=.15, waist=None, cuff=.12, arm=.72, slit=.14, hem=.35, high=.026, collar_what=A); ps += [closing(b, .012, C)] + knots(b, C); ps = with_apron(b, ps, b.J["L Thigh"][2] + .13, .58, B, (.14, .18)); return ps + shoes(b, BLACK, sole=WHITE) + skin(b, .22, .10) + [cap_of_hair(b, .002)] + headband(b, C, .33, .16, 8, tail=0) + low_knot(b, .9, False)
 
 
-def maid(b): return jacket(b, -.24, 0, .115, .10, .90, False, None, lambda b: fringe(b) + plait(b, .62, .014, end=RED, start=-.02), .125, .034, BLACK, .25)
+def maid(b): return jacket(b, -.24, 0, .105, .10, .88, False, None, lambda b: fringe(b) + plait(b, .62, .014, end=RED, start=-.02), .112, .044, BLACK, .242, .315)
 def granny(b): return jacket(b, -.38, .06, .15, .10, .88, False, None, lambda b: [q for q in headband(b, BLACK, .34, .20, 6, tail=0)] + [lump(b, (0, -.114, .040), (.010, .005, .010), JADE, 5, 8)] + low_knot(b, .85, False), .14, .030, BLACK)
 def boy(b): return worker_q(b, lambda b: queue(b, .42) + skullcap(b), -.26, .92, .10, leg=.13)
 def pupil(b):
@@ -92,6 +94,6 @@ def girl(b): return jacket(b, -.26, .03, .125, .10, .90, False, None, lambda b: 
 WEAR = {
     "gentleman": (gentleman, "M", dict(closed=1, bald=1, silk=1)), "scholar": (scholar, "M", dict(closed=1, bald=1)), "elder": (elder, "M", dict(closed=1, bald=1, grey=1)), "shopman": (shopman, "M", dict(closed=1, bald=1)),
     "porter": (porter, "M", dict(closed=1, bald=1)), "farmer": (farmer, "M", dict(closed=1, bald=1)), "craftsman": (craftsman, "M", dict(closed=1, bald=1)), "guard": (guard, "M", dict(closed=1)),
-    "lady": (lady, "F", dict(skirt=1, silk=1, border=.045, closed=1)), "woman": (woman, "F", dict(border=.040, closed=1)), "workwoman": (workwoman, "F", dict(closed=1)), "maid": (maid, "F", dict(closed=1)), "granny": (granny, "F", dict(grey=1, closed=1)),
+    "lady": (lady, "F", dict(skirt=1, silk=1, border=.045, closed=1)), "woman": (woman, "F", dict(border=.018, closed=1)), "workwoman": (workwoman, "F", dict(closed=1)), "maid": (maid, "F", dict(closed=1)), "granny": (granny, "F", dict(grey=1, closed=1)),
     "boy": (boy, "M", dict(child=1, closed=1, bald=1)), "pupil": (pupil, "M", dict(child=1, closed=1)), "girl": (girl, "F", dict(child=1, closed=1)),
 }

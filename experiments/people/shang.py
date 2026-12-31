@@ -38,11 +38,16 @@ def diviner(b):
 
 def worker_s(b, hair=crown_plait, long=-.16, arm=.62, legs=.36, apron=None, wraps=False):
     ps = suit(b, long, "vee", vee=.18, collar=.034, legs=legs, leg=.115, waist=.08, arm=arm, cuff=.11); ps += sash(b, .075, .036, .16, .06, B); ps = with_apron(b, ps, b.J["L Thigh"][2] + .10, .56, apron, (.14, .19)) if apron else ps
-    return ps + (shins(b, .085, .34, B, .85) if wraps else []) + shoes(b, STRAW, sole=STRAW) + skin(b, .36, .24, None if wraps else .44) + [cap_of_hair(b)] + hair(b)
+    return ps + (shins(b, .085, .34, B, .85) if wraps else []) + shoes(b, STRAW, sole=STRAW) + skin(b, .36 if arm < .7 else .20, .24, None if wraps else legs + .08) + [cap_of_hair(b)] + hair(b)
 
 
-def farmer(b): return worker_s(b, lambda b: headband(b, B, .30, .14, 4, tail=0) + plait(b, .20, .013))
-def porter(b): return worker_s(b, lambda b: crown_plait(b), -.20, .80, .20, None, False)
+def wound_cloth(b):
+    """a cloth wound slantwise up the head like the horn of a ram, as Shen Congwen describes common people and slaves of the figures"""
+    t = np.linspace(0, 5.2 * np.pi, 90); u = t / t[-1]; r = 1 - .62 * u; return [b.dome(lambda a, e, r, h: max(r, .086) + .008, C, lambda a: .34, n=26).on(Head=1), coil(b, np.c_[(.094 * r) * np.sin(t) + .020 * u, .004 - (.108 * r) * np.cos(t), .040 + .098 * u + .010 * np.sin(t)], .0165 * (1 - .30 * u), C, 9)]
+
+
+def farmer(b): return worker_s(b, wound_cloth, -.42, .72, .16)
+def porter(b): return worker_s(b, lambda b: headband(b, B, .30, .14, 4, tail=0) + plait(b, .20, .013), -.40, .80, .16, None, False)
 def caster(b): return worker_s(b, lambda b: hood(b, C, .010), -.18, .55, .22, FUR, True)
 def carver(b): return worker_s(b, lambda b: headband(b, C, .30, .12, 5, tail=.10), -.30, .9, .16)
 

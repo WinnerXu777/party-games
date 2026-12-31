@@ -66,8 +66,13 @@ def caftan(b):
     ps.append(b.lay([(-.012, z, False) for z in np.linspace(T - .10, b.J["L Thigh"][2] - .50, 34)], .050, C, .005)); return ps
 
 
-def porter(b): return worker(b, lambda b: cloth_cap(b, C))
-def farmer(b): return worker(b, straw_hat)
+def quekua(b, long, head, arm=1., legs=.16, wraps=True):
+    """the working man's shirt of the Dunhuang murals (Mogao caves 23 and 323, Yulin cave 25): round collar, open at the sides from the hip, to the knee or shorter, over white trousers; strips round the shins, hemp or straw shoes"""
+    ps = suit(b, long, "round", legs=legs, leg=.120, waist=.085, arm=arm, cuff=.095, sleeve=.115, slit=.34, chest=.285, hem=.36, collar_what=A); ps += sash(b, .08, .040, .20, .05, C); return ps + (shins(b, .085, .27, WHITE, .75) if wraps else []) + shoes(b, STRAW, sole=STRAW) + skin(b, .05 if arm > .9 else .22, .10) + [cap_of_hair(b, .003)] + head(b)
+
+
+def porter(b): return quekua(b, -.44, lambda b: cloth_cap(b, C), .84)
+def farmer(b): return quekua(b, -.36, straw_hat, .72, .30, False)
 def shopman(b): return with_apron(b, worker(b, lambda b: futou(b, .8, tails=.08)))
 
 

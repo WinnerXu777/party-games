@@ -183,7 +183,9 @@ class Body:
         o, d = P.garment("lower", O, sew, place); z = d["z"]; held = [i for i, v in enumerate(z) if v > waist - .028]; pin = np.where(z > waist - .028, 1., 0); x = s.fitted(o, d, held, .011, 700, pin, frames, bend, quality=9 if width else 14); x = s.press(x, d)
         if width: up = s.follow(x); keep = np.array([k in ("Pelvis", "Spine", "Spine1", "Spine2") for k in NAMES]); up = up * keep; up[up.sum(1) < 1e-6, IX["Pelvis"]] = 1; up /= up.sum(1, keepdims=True); W = s.skirt(x, up, fade=.12)
         else: W = s.legs(x)
-        s.put_on(x, d["all"][d["tris"]], .003, "lower"); a = d["all"]; pc = Piece(x[a], d["tris"], d["uv"], what, W[a], np.maximum(0, z - hem)[a], soft=1.0); pc.flat = d["flat"][:, [0, 2]]; pc.isarm = np.zeros(len(a), bool); pc.same = a; s.dressed.append(pc); return pc
+        s.put_on(x, d["all"][d["tris"]], .003, "lower"); a = d["all"]; pc = Piece(x[a], d["tris"], d["uv"], what, W[a], np.maximum(0, z - hem)[a], soft=1.0); pc.flat = d["flat"][:, [0, 2]]; pc.isarm = np.zeros(len(a), bool)
+        if width and getattr(s, "fan", 0): pc.uv = pc.uv.copy(); pc.uv[:, 0] = pc.flat[:, 0] / np.interp(pc.flat[:, 1], [hem, waist], [width, w]) * .40           # panels that narrow to the waist, for stripes
+        pc.same = a; s.dressed.append(pc); return pc
     # ---------------------------------------------------------------- strips and rings laid on the clothes
     def lay(s, pts, width, what=C, lift=.004, w=None, rows=3, thick=.0):
         """a ribbon along points (x, z, back?) on the outermost surface of the front or back; width in metres, across the way"""

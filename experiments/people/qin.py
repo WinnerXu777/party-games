@@ -58,7 +58,7 @@ def worker_q(b, head=black_cloth, long=-.24, arm=.80, legs=.20, apron=None):
 
 
 def farmer(b): return worker_q(b, lambda b: cone_hat(b, .21, .15, .058, STRAW, .85), -.22, .66, .32)
-def porter(b): return worker_q(b, side_knot, -.20, .70, .24)
+def porter(b): return worker_q(b, black_cloth, -.34, .74, .22)
 def smith(b): return worker_q(b, black_cloth, -.26, .62, .18, HIDE)
 
 
