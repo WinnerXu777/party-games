@@ -1,0 +1,304 @@
+{
+  "note": "Highest-impact missing 3D assets (workplaces, tools, outfits, movements) not yet built in experiments/people/ or experiments/moves/, ordered most useful first (at most 25 entries).",
+  "missing": [
+    {
+      "kind": "outfit",
+      "name": "tinker_apron_outfit",
+      "zh": "工匠粗布圍裙",
+      "needed_by": [
+        "charcoal_burner",
+        "smelter",
+        "oil_presser",
+        "brewer",
+        "tofu_maker",
+        "tanner",
+        "lacquerer",
+        "coppersmith"
+      ],
+      "describe": "Full-front heavy leather or coarse undyed hemp bib apron (waist-to-shin, 0.55 m wide, tied behind the neck and waist with cloth straps) worn over rolled-sleeve era tunic and trousers, stained darker at the front hem for workshop trades.",
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "kind": "tool",
+      "name": "stone_chisel",
+      "zh": "石鑿與刻刀",
+      "needed_by": [
+        "stonecutter",
+        "jade_carver",
+        "bronze_engraver",
+        "seal_carver"
+      ],
+      "describe": "Tapered octagonal iron or bronze chisel (0.20 m long, 0.018 m shaft flaring to a flat bevel edge) held in L Hold with point resting toward the work block, paired with a compact hardwood mallet or hammer in R Hold.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "workplace",
+      "name": "scroll_mount_table",
+      "zh": "裱畫長案",
+      "needed_by": [
+        "scroll_mounter",
+        "calligrapher",
+        "portrait_painter",
+        "bookbinder"
+      ],
+      "describe": "Long smooth red-lacquered or waxed hardwood pasting table (2.20 m wide x 0.95 m deep x 0.80 m tall) with an unrolled paper scroll laid flat, a ceramic paste bowl, wide flat horsehair brush, and two wooden drying boards leaning at one side.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "tool",
+      "name": "scale_balance",
+      "zh": "戥子 · 小天平",
+      "needed_by": [
+        "apothecary_clerk",
+        "goldsmith",
+        "pawnbroker",
+        "moneychanger"
+      ],
+      "describe": "Fine bone or hardwood miniature steelyard (dengzi, 0.30 m graduated beam, 0.008 m thick) suspended by a silk finger-loop in L Hold, with a 0.055 m shallow brass pan hanging on three threads at one end and a sliding brass weight moved by R Hold.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "workplace",
+      "name": "high_pawn_counter",
+      "zh": "高櫃檯 · 當鋪櫃檯",
+      "needed_by": [
+        "pawnbroker",
+        "moneychanger",
+        "accountant"
+      ],
+      "describe": "Chin-high dark hardwood security counter (2.00 m wide x 0.65 m deep x 1.55 m tall) topped with vertical square wooden grille bars, a small pass-through window, an inkstone and ledger inside, and a 0.30 m raised wooden step behind it for the clerk.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "workplace",
+      "name": "jade_treadle_lathe",
+      "zh": "玉石腳踏水凳",
+      "needed_by": [
+        "jade_carver",
+        "seal_carver",
+        "goldsmith"
+      ],
+      "describe": "Low hardwood lathe bench (0.95 m long x 0.45 m wide, seat height 0.42 m) with an upright wooden frame holding a horizontal iron shaft and 0.14 m circular grinding disc above a slurry catch-pan, linked by twin leather straps to hinged foot treadles.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "tool",
+      "name": "tinker_bow_drill",
+      "zh": "牽鑽 · 弓鑽",
+      "needed_by": [
+        "jade_carver",
+        "goldsmith",
+        "tinker"
+      ],
+      "describe": "Hand-operated bamboo bowstring drill: a 0.36 m vertical hardwood spindle weighted with a 0.07 m flywheel disc and fine steel or diamond tip, spun by a curved 0.45 m bamboo bow strung with hemp cord drawn horizontally by R Hold.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "workplace",
+      "name": "escort_weapon_rack",
+      "zh": "兵器架 · 鏢局旗架",
+      "needed_by": [
+        "armed_escort",
+        "martial_instructor"
+      ],
+      "describe": "Heavy timber frame rack (1.80 m wide x 0.50 m deep x 1.40 m tall) notched along the top rail to hold three spears, two broadswords, two hardwood staffs, and a tall 2.60 m bamboo pole flying a triangular fringed escort banner.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "outfit",
+      "name": "escort_martial_outfit",
+      "zh": "鏢師短打武服",
+      "needed_by": [
+        "armed_escort",
+        "martial_instructor"
+      ],
+      "describe": "Fitted dark indigo or charcoal crossover martial jacket (duanda) with narrow buttoned cuffs, wide red or dark cloth waist sash knotted tightly, baggy trousers bound tightly from knee to ankle with cloth puttees, and stout cloth or leather boots.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "workplace",
+      "name": "silk_reel_basin",
+      "zh": "繅絲灶盆",
+      "needed_by": [
+        "silk_reeler"
+      ],
+      "describe": "Low mud-brick stove (0.75 m x 0.75 m x 0.65 m tall) recessed with a 0.55 m shallow basin of hot water holding floating white silk cocoons, fitted with an upright wooden guide-bridge and a 0.45 m four-arm hand-cranked bamboo reeling frame mounted behind the basin.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Silk_reeling"
+    },
+    {
+      "kind": "workplace",
+      "name": "charcoal_kiln_mound",
+      "zh": "土炭窯",
+      "needed_by": [
+        "charcoal_burner"
+      ],
+      "describe": "Domed clay-and-turf charcoal earth mound (2.40 m diameter, 1.45 m high) with a low arched brick-lined stoking mouth (0.55 m wide) at the front, two short rear smoke vents emitting thin grey smoke, and stacked split oak logs piled beside it.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "workplace",
+      "name": "salt_evaporation_pan",
+      "zh": "煎鹽鐵鍋灶",
+      "needed_by": [
+        "salt_maker"
+      ],
+      "describe": "Wide shallow flat-bottomed brine boiling pan (1.35 m diameter, 0.16 m rim; riveted iron plates from Han on, coarse stoneware earlier) set atop a low mud-brick firebox (0.55 m high) with reed fuel bundles and two conical woven salt-draining baskets nearby.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "workplace",
+      "name": "tanner_scraping_beam",
+      "zh": "刮皮木馬",
+      "needed_by": [
+        "tanner"
+      ],
+      "describe": "Peeled half-round hardwood log beam (1.35 m long, 0.24 m wide) sloped at 35 degrees from the ground to two braced legs at 0.85 m height, draped with a wet dampened rawhide skin, beside a sunken stone-rimmed lime soaking tub.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "workplace",
+      "name": "post_horse_rail",
+      "zh": "驛站拴馬樁",
+      "needed_by": [
+        "courier"
+      ],
+      "describe": "Carved stone hitching post (1.10 m tall) paired with a 2.20 m horizontal timber tie-rail, a hollowed stone watering trough (0.90 m x 0.40 m x 0.35 m), and a low wooden saddle-and-dispatch rack beside the post-station gate.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "outfit",
+      "name": "courier_cloak_outfit",
+      "zh": "驛卒號衣與背囊",
+      "needed_by": [
+        "courier"
+      ],
+      "describe": "Short belted riding jacket in muted ochre or slate cloth with narrow cuffs, tied leg-wraps and leather riding boots, an oiled-cloth shoulder cape against rain, and a lacquered cylindrical dispatch tube strapped diagonally across the back.",
+      "sure": "guess",
+      "source": null
+    },
+    {
+      "kind": "workplace",
+      "name": "oil_press_beam",
+      "zh": "木榨油槽",
+      "needed_by": [
+        "oil_presser"
+      ],
+      "describe": "Hollowed heavy hardwood log press (2.20 m long, 0.55 m wide, resting on timber trestles 0.70 m high) packed with round straw-wrapped seed cakes and wooden wedges, with a 1.80 m swinging iron-ringed ramming log hung from a frame above and an oil catch jar below.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "tool",
+      "name": "luopan_compass",
+      "zh": "羅盤 · 式盤",
+      "needed_by": [
+        "fengshui_master"
+      ],
+      "describe": "Square-based wooden earth plate (0.18 m x 0.18 m x 0.022 m) holding a recessed round lacquered heaven dial painted in fine red and black concentric trigram rings around a glazed central south-pointing magnetic needle well (square-and-round shipan board in Han/Six), held level in L Hold.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Luopan"
+    },
+    {
+      "kind": "movement",
+      "name": "survey_luopan",
+      "zh": "持羅盤勘察",
+      "needed_by": [
+        "fengshui_master"
+      ],
+      "describe": "Looping 6-second survey clip: takes three slow steps forward, halts with feet shoulder-width apart, holds L Hold level at sternum height with luopan_compass while R Hold steadies the rim, turns torso 25 degrees left then right eyeing the roofline, then nods.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Luopan"
+    },
+    {
+      "kind": "tool",
+      "name": "nightsoil_ladle",
+      "zh": "長柄糞杓",
+      "needed_by": [
+        "nightsoil_collector"
+      ],
+      "describe": "Long 1.50 m bamboo handle (0.024 m diameter) mortised at a 20-degree angle into a deep iron-hooped wooden scoop bucket (0.18 m diameter, 0.20 m deep) coated dark brown, carried across the shoulder or dipped with R Hold.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "tool",
+      "name": "acupuncture_case",
+      "zh": "針灸布囊與銅針",
+      "needed_by": [
+        "acupuncturist"
+      ],
+      "describe": "Unrolled dark-blue cloth pocket wrap (0.18 m x 0.14 m) held in L Hold displaying a row of six slender 0.08 m bronze or silver needles, paired with a single held needle or glowing moxa roll in R Hold.",
+      "sure": "usual",
+      "source": null
+    },
+    {
+      "kind": "outfit",
+      "name": "yamen_runner_outfit",
+      "zh": "衙役號衣與高帽",
+      "needed_by": [
+        "yamen_runner"
+      ],
+      "describe": "Knee-length black cotton coat (zaoyi) edged with crimson collar and cuff borders, wide red waist sash with wooden waist-pass tablet, dark trousers tucked into cloth boots, and a tall conical black felt or lacquered bamboo hat topped with a red tassel.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Yamen"
+    },
+    {
+      "kind": "tool",
+      "name": "yamen_bamboo_paddle",
+      "zh": "衙役水火棍",
+      "needed_by": [
+        "yamen_runner"
+      ],
+      "describe": "Straight hardwood yamen baton (shuihuogun, 1.55 m long, 0.032 m diameter) painted vermilion on the upper half and lacquer-black on the lower half, held upright beside the body or sloped over the right shoulder in R Hold.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Yamen"
+    },
+    {
+      "kind": "workplace",
+      "name": "sedan_chair",
+      "zh": "轎子",
+      "needed_by": [
+        "sedan_carrier"
+      ],
+      "describe": "Enclosed bamboo-and-wood passenger litter cabin (0.78 m wide x 0.90 m deep x 1.30 m tall, pitched roof, dark-blue cotton curtains and side lattice windows) fixed onto two parallel 3.60 m flexible bamboo carrying poles resting on front and rear bearers.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Litter_(vehicle)"
+    },
+    {
+      "kind": "workplace",
+      "name": "camera_tripod",
+      "zh": "木箱照相機",
+      "needed_by": [
+        "photographer"
+      ],
+      "describe": "Late-Qing mahogany field view camera (0.28 m x 0.28 m box with accordion black leather bellows extended to 0.42 m, gleaming brass barrel lens, and draped black cotton focusing cloth at the rear) mounted atop a 1.35 m folding wooden tripod.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Photography_in_China"
+    },
+    {
+      "kind": "movement",
+      "name": "photograph_pose",
+      "zh": "對焦拍照",
+      "needed_by": [
+        "photographer"
+      ],
+      "describe": "Looping 7-second studio clip behind camera_tripod: leans forward ducking head under focusing cloth while adjusting lens with both hands, stands upright beside the tripod, raises R Hold palm-out to steady the sitter, then lifts and replaces the lens cap.",
+      "sure": "read",
+      "source": "https://en.wikipedia.org/wiki/Photography_in_China"
+    }
+  ]
+}
