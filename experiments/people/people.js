@@ -14,7 +14,7 @@ const TONES = { fair: ['#deb391', '#dbad89', '#d9b08e'], home: ['#dcae8a', '#d6a
 
 const VERTEX = `
 uniform highp sampler2D tMoves; attribute uvec4 aBone; attribute vec4 aWeight; attribute vec4 aMore;
-attribute vec4 iWhere, iGait, iA, iB, iC, iD;                      // place and yaw; rows a, b, between, size; dye + build; dye + grey; dye + big head; skin + number
+attribute vec4 iWhere, iGait, iA, iB, iC, iD, iMore;                      // place and yaw; rows a, b, between, size; dye + build; dye + grey; dye + big head; skin + number
 varying vec4 vMore; varying vec3 vDyeA, vDyeB, vDyeC, vTone; varying vec4 vOwn; varying vec2 vThread;
 mat4 bone(int b, int row) { int w = textureSize(tMoves, 0).x, i = row * 174 + b * 3; ivec2 p = ivec2(i % w, i / w); return mat4(texelFetch(tMoves, p, 0), texelFetch(tMoves, p + ivec2(1, 0), 0), texelFetch(tMoves, p + ivec2(2, 0), 0), vec4(0., 0., 0., 1.)); }      // rows, so points are multiplied from the left
 mat4 blend(int row) { return bone(int(aBone.x), row) * aWeight.x + bone(int(aBone.y), row) * aWeight.y + bone(int(aBone.z), row) * aWeight.z + bone(int(aBone.w), row) * aWeight.w; }
@@ -39,7 +39,7 @@ const NORMAL = `mat4 M_ = mat4(0.); float deep_ = 0., bag_ = 0., bagR_ = 0., ski
 vec3 objectNormal = normalize(upright((vec4(facing_, 0.) * M_).xyz)); vMore = aMore; vDyeA = iA.rgb; vDyeB = iB.rgb; vDyeC = iC.rgb; vTone = iD.rgb; vOwn = vec4(iA.w, iB.w, iC.w, iD.w); vThread = uv;`;
 // trousers and boots count as a few centimetres farther away than they are, so that cloth hanging just in front of them always hides them
 const BEHIND = `if (deep_ > 0.) { vec4 far_ = projectionMatrix * vec4(mvPosition.xyz * (1. + deep_ / max(length(mvPosition.xyz), .3)), 1.); gl_Position.z = far_.z / far_.w * gl_Position.w; }`;
-const PLACE = `vec3 told_ = (vec4(rest_, 1.) * M_).xyz; if (skirt_ > .01 && lap_ < .99) { vec3 w_ = normalize((vec4(normalize(rest_.xy - uLegs[6].xy), 0., 0.) * M_).xyz); vec2 o_ = w_.xy; told_ = mix(told_, legs_(told_, normalize(o_), over_, abs(normalize(rest_.xy - uLegs[6].xy).y)), min(1., skirt_ * 1.6) * (1. - lap_)); } if (bag_ + bagR_ > .01) told_ = beside_(told_, bag_ > bagR_ ? 0 : 1, min(1., (bag_ + bagR_) * 2.), over_); vec3 transformed = upright(told_) * iGait.w + iWhere.xyz;`;
+const PLACE = `vec3 told_ = (vec4(rest_, 1.) * M_).xyz; if (skirt_ > .01 && lap_ < .99) { vec3 w_ = normalize((vec4(normalize(rest_.xy - uLegs[6].xy), 0., 0.) * M_).xyz); vec2 o_ = w_.xy; told_ = mix(told_, legs_(told_, normalize(o_), over_, abs(normalize(rest_.xy - uLegs[6].xy).y)), min(1., skirt_ * 1.6) * (1. - lap_)); } if (bag_ + bagR_ > .01) told_ = beside_(told_, bag_ > bagR_ ? 0 : 1, min(1., (bag_ + bagR_) * 2.), over_); if (iMore.y > .5) { float f_ = iMore.x / iGait.w + .003 + over_ * .35, much_ = min(1., (skirt_ + bag_ + bagR_) * 3.); if (told_.z < f_) told_.z = mix(told_.z, f_ + .02 * (1. - exp((told_.z - f_) * 4.)), much_); } vec3 transformed = upright(told_) * iGait.w + iWhere.xyz;`;
 
 const NOISE = `
 uniform sampler2D tWeave, tWeaveN; uniform float uBorder, uBorder2, uSilk, uPattern, uStripe; varying vec4 vMore; varying vec3 vDyeA, vDyeB, vDyeC, vTone; varying vec4 vOwn; varying vec2 vThread;
@@ -84,7 +84,7 @@ async function layers(urls, masks, colour) {                                    
 async function withMask(url, mask) { const [a, m] = await Promise.all([image(url), image(mask)]), p = pixels(a), q = pixels(m); for (let i = 0; i < p.length; i += 4) p[i + 3] = q[i]; const t = new THREE.DataTexture(new Uint8Array(p.buffer), a.width, a.height); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }
 
 // ---- lists of people that one mesh draws: six numbers of four per person
-const LIST = ['iWhere', 'iGait', 'iA', 'iB', 'iC', 'iD', 'iFace'];
+const LIST = ['iWhere', 'iGait', 'iA', 'iB', 'iC', 'iD', 'iMore', 'iFace'];
 class Many extends THREE.Mesh {
   constructor(geometry, material, depth, most, extra) {
     const g = new THREE.InstancedBufferGeometry(); g.setIndex(geometry.index); for (const k in geometry.attributes) g.setAttribute(k, geometry.attributes[k]); for (const k of LIST) if (k !== 'iFace' || extra) { const a = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); }
@@ -145,12 +145,13 @@ export class Crowd extends THREE.Group {
     const W = this.wardrobe, r = chance(who.seed || 1), sex = who.sex || 'M', age = who.age ?? 30, kid = age < 14, list = (W.groups[who.group] || W.groups.worker)[sex]; let kind = who.kind || pick(r, (kid ? W.groups.child[sex] : age > 62 && W.groups.old && !W.special?.includes(who.group) ? W.groups.old[sex] : list) || list); if (!this.kinds[kind]) kind = Object.keys(this.kinds).find(k => this.kinds[k].h.sex === sex && !this.kinds[k].h.child === !kid) || Object.keys(this.kinds)[0];
     const K = W.kinds[kind], h = this.kinds[kind].h, F = this['faces' + h.sex], fits = F.map((f, i) => i).filter(i => !!F[i].far === !!h.far && (h.far || !!F[i].child === kid && (kid || (age > 55 ? (F[i].age || 0) >= .5 : age > 42 ? (F[i].age || 0) > .1 && (F[i].age || 0) < .8 : (F[i].age || 0) < .3)))), fam = who.family != null ? chance(who.family * 7919 + 13) : null; const f0 = pick(r, fits.length ? fits : [0]); let f1 = pick(fam || r, F.map((f, i) => i).filter(i => !F[i].far === !h.far && !F[i].child === !kid)); if (h.far) f1 = f0;
     const mix = (h.far ? 0 : .12 + .33 * r()), col = s => new THREE.Color(s), dye = k => { const c = col(pick(r, K.dyes[k])); const v = .88 + r() * .24; return c.multiplyScalar(v); }, a = dye(0), b = dye(1), c = dye(2), tone = col(pick(r, TONES[K.skin || 'home'])).multiplyScalar(.94 + .12 * r()), grown = kid ? .52 + .036 * Math.min(age, 13) : 1, size = grown * (kid ? 1 : .955 + .09 * r()), build = who.build ?? (r() ** 2) * .85 - .2, grey = age > 45 ? Math.min(1, (age - 45) / 25) * (.6 + .4 * r()) : 0, big = kid ? 1.30 - .018 * Math.min(age, 13) : 1;
-    return { kind, sex: h.sex, size, data: [[0, 0, 0, 0], [0, 0, 0, size], [a.r, a.g, a.b, build], [b.r, b.g, b.b, h.bald ? -1 - grey : grey], [c.r, c.g, c.b, big], [tone.r, tone.g, tone.b, (who.seed || 1) % 97], [f0, f1, mix, h.closed ? 1 : 0]].map(v => Float32Array.from(v)) };
+    return { kind, sex: h.sex, size, data: [[0, 0, 0, 0], [0, 0, 0, size], [a.r, a.g, a.b, build], [b.r, b.g, b.b, h.bald ? -1 - grey : grey], [c.r, c.g, c.b, big], [tone.r, tone.g, tone.b, (who.seed || 1) % 97], [0, 0, 0, 0], [f0, f1, mix, h.closed ? 1 : 0]].map(v => Float32Array.from(v)) };
   }
   add(who, ...rest) { if (who.isObject3D) return super.add(who, ...rest); this.people.push(this.look(who)); return this.people.length - 1; }
   place(id, x, y, z, yaw) { const w = this.people[id].data[0]; w[0] = x; w[1] = y; w[2] = z; w[3] = yaw; }
   gait(id, a, b, k) { const g = this.people[id].data[1]; g[0] = a; g[1] = b; g[2] = k; }
   eyes(id, closed) { const s = this.people[id].data[5]; s[3] = Math.floor(s[3]) + Math.min(.98, closed); }                       // 0 open, 1 shut
+  floor(id, y) { const f = this.people[id].data[6]; f[0] = y ?? 0; f[1] = y == null ? 0 : 1; }                                               // cloth that is too long lies on a floor this far above the person's own height; null: no floor
   update(camera) {
     camera.updateMatrixWorld(); this.cam.setFromMatrixPosition(camera.matrixWorld); this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const all = [this.headM, this.headF, this.farM, this.farF, ...Object.values(this.kinds).flatMap(k => k.near)]; for (const m of all) m.start(); const zoom = camera.isPerspectiveCamera ? Math.tan(camera.fov * Math.PI / 360) / Math.tan(25 * Math.PI / 180) : 1;
     for (const p of this.people) { if (p.hidden) continue; const w = p.data[0]; this.ball.center.set(w[0], w[1] + .9, w[2]); this.ball.radius = 3.2; if (!this.frustum.intersectsSphere(this.ball)) continue; const d = this.cam.distanceTo(this.ball.center) * zoom, K = this.kinds[p.kind].near; K[d < this.far[0] ? 0 : d < this.far[1] ? 1 : 2].put(p.data); this[(d < this.far[0] ? 'head' : 'far') + p.sex].put(p.data); }

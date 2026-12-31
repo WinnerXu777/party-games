@@ -21,7 +21,7 @@ crowd.place(id, x, y, z, yaw); const m = clips.at('walk_f', u, 'F'); crowd.gait(
 
 Groups in every dynasty: worker, craft, home, old, child, rank, guard; `monk` in six, tang, song and ming, `sogdian` in tang. The same seed is always the same person. `festival` is not there yet.
 
-Skirts and robes hang from the hips and are pushed out by the legs on the graphics card, so no movement needs cloth of its own. Whoever sits, squats or bends has the skirt carried by the legs, with a lap; kneeling uses the baked strips. `crowd.eyes(id, 1)` shuts somebody's eyes.
+Skirts and robes hang from the hips and are pushed out by the legs on the graphics card, so no movement needs cloth of its own. Whoever sits, squats or bends has the skirt carried by the legs, with a lap; kneeling uses the baked strips. `crowd.eyes(id, 1)` shuts somebody's eyes. `crowd.floor(id, 0)` lays cloth that would sink through the floor flat on it, for a kneeling person on a carriage or a platform; the number is the floor's height above the place the person was given, and `null` takes it away.
 
 To change an outfit: edit its function, then `python wear.py qin official KIT` (a cut that was draped before comes from the cache in seconds). To change colours or who wears what: only the `.js` file, nothing to build.
 
