@@ -1,212 +1,51 @@
-// Viewer entry, walking/collision, viewpoints, interactive doors/chests, indoor lighting/audio
-// & window.trial hooks for Spring & Autumn Wu-Yue River Town (春秋 · 吴越水城, ~500 BCE).
-import { WAYS, THINGS, PLACES, deckZ } from './landmarks.js';
-import { inWhichRoom } from './interiors.js';
-import {
-  nearestInteract, autoOpenDoorNear, toggleNearest,
-  setDoorState, setAllDoors, setChestState
-} from './interact.js';
-import {
-  three, scene, camera, world, still, ready, size, mood, step, draw,
-  currentMood, work, bake, rich, pass, updateInteriorLights
-} from './look.js';
-import { make, choose, onlyFar, facts } from './quarter.js';
-import { toggleSound, updateAudio, playSfx } from './audio.js';
+// The page: makes the city piece by piece, walks through it, opens doors and chests, and draws.
+import * as THREE from 'three';
+import { three, scene, camera, city, still, phone, world, M, shape, ready, setMood, mood, size, step, draw, pace, dots, water, WATER, deep, fires, loadLight, facts, notInMirror } from './look.js';
+import { C, at, box, collect, notes, pole, sheet, turned } from './kit.js';
+import { doorLeaf } from './parts.js';
+import { CHESTS, PATHS, PIECES, PLACES, feet, high } from './city.js';
+import * as T from './things.js';
+import { ways } from './walk.js';
+import { folkFacts, people, stepFolk } from './folk.js';
+import { playSfx, toggleSound, updateAudio } from './audio.js';
+const $ = id => document.getElementById(id), EYE = 1.62, flatMats = new Set(['ground', 'water']);
+let pos = [0, 0, 0], yaw = 0, pitch = 0, fly = false, W = null, booted = false, place = 0, shown = '';
 
-const say = document.getElementById('say'), wait = document.getElementById('wait');
-const hint = document.getElementById('hint'), count = document.getElementById('count'), why = document.getElementById('why');
-const placesEl = document.getElementById('places'), passBtn = document.getElementById('pass'), soundBtn = document.getElementById('sound');
-const actionBtn = document.getElementById('action'), roomEl = document.getElementById('room');
-const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+// ---- making the city
+const groups = []; const put = (shapes, tier, group) => { for (const k in shapes) { const [n, t] = k.split('|'); if (+t !== tier || !shapes[k].m) continue; const m = new THREE.Mesh(shape(shapes[k]), M[n]); if (!M[n]) throw Error('no surface ' + n); m.castShadow = !flatMats.has(n) && n !== 'ember'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = n; group.add(m); } return group; };
+async function make() { let last = performance.now(); for (const [i, p] of PIECES.entries()) { const s = collect(i * 31 + 7, p.make), far = put(s, 0, new THREE.Group()), near = put(s, 1, new THREE.Group()); near.traverse(o => { if (o.isMesh && !['lacquer', 'cast', 'bronze', 'stamped', 'potClay', 'silk'].includes(o.name)) o.userData.fine = true; }); if (p.name === 'woods') far.traverse(o => { o.castShadow = false; }); city.add(far); if (near.children.length) { city.add(near); notInMirror(near); groups.push({ near, at: p.at, r: p.r }); } if (performance.now() - last > 60) { $('say').textContent = `Building the town ${Math.round(i / PIECES.length * 100)}%`; await new Promise(r => setTimeout(r)); last = performance.now(); } } }
+const choose = () => { const reach = phone ? 9 : 24; for (const g of groups) { const d = Math.hypot(pos[0] - g.at[0], pos[1] - g.at[1]) - g.r; g.near.visible = d < reach + (g.near.visible ? 2 : 0) && pos[2] < 20; } };
+function river() { const N = 256, d = new Uint8Array(N * N * 4), B = [-80, -80, 160, 160]; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const z = high(B[0] + (i + .5) / N * B[2], B[1] + (j + .5) / N * B[3]); d[(j * N + i) * 4] = Math.max(0, Math.min(255, (WATER - z) / 3 * 255)); d[(j * N + i) * 4 + 3] = 255; } const t = new THREE.DataTexture(d, N, N); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; deep(t, B); for (const [x0, y0, x1, y1] of [[-224, -80, 224, -20], [6, -20, 18, 18], [-50, -10, -13, 33], [21, 21, 33, 33]]) { const g = new THREE.PlaneGeometry(x1 - x0, y1 - y0, 1, 1); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, WATER, -(y0 + y1) / 2); water(g); } }
 
-let pos = [...PLACES[0].at], yaw = PLACES[0].yaw, pitch = PLACES[0].pitch;
-let activePlace = 0, hintTimer = null, booted = false, lastRoomId = null;
+// ---- doors open by themselves; chests with a touch
+const doors = [], chests = [];
+function hinges() { const leaf = {}; for (const [i, d] of notes.doors.entries()) { const key = d.kind + d.w.toFixed(2) + d.h.toFixed(2), s = leaf[key] ||= collect(9, () => doorLeaf(d.w, d.h, d.kind)), g = new THREE.Group(); put(s, 0, g); put(s, 1, g); g.position.copy(world(d.x, d.y, d.z)); g.rotation.y = d.a; g.traverse(o => o.updateMatrix()); city.add(g); doors.push({ ...d, g, i, open: still ? .55 : 0, mx: d.x + Math.cos(d.a) * d.w / 2, my: d.y + Math.sin(d.a) * d.w / 2 }); }
+  const base = collect(3, () => { for (const [a, b, c, e] of [[-.42, -.27, .42, -.24], [-.42, .24, .42, .27], [-.42, -.24, -.39, .24], [.39, -.24, .42, .24]]) box('lacquer', a, b, .05, c, e, .36, { tint: C.black }); box('lacquer', -.4, -.25, .05, .4, .25, .09, { tint: C.red }); for (const a of [-.36, .36]) for (const b of [-.21, .21]) box('lacquer', a - .04, b - .04, 0, a + .04, b + .04, .06, { tint: C.red }); sheet('scroll', (u, v) => [-.4 + u * .8, -.273, .1 + v * .22], 1, 1, { uv: (u, v) => [u * .8, v * .25] }); }), lid = collect(4, () => { box('lacquer', -.44, -.56, 0, .44, .01, .07, { tint: C.red, r: .02 }); turned('cast', 0, -.28, .065, [[.05, 0], [.05, .012], [0, .02]], { sides: 14, tint: C.bronze }); });
+  const inside = { token: () => { for (const s of [-1, 1]) turned('cast', s * .09, 0, .12, [[.004, 0], [.05, .012], [.06, .05], [.03, .09], [.004, .1]], { sides: 12, wide: .5, tint: C.bronze }); T.slips(-.25, 0, .1, 0); }, jade: () => { T.jade(-.18, 0, .1, 0); T.jade(.12, .03, .1, .4); }, silk: () => { T.bolts(-.12, 0, .09, 0); T.bolts(.16, 0, .09, 0); }, signs: () => { for (const x of [-.2, .02, .22]) turned('bone', x, 0, .1, [[.09, 0], [.08, .03], [.03, .05], [0, .053]], { sides: 14, wide: 1.25, tint: C.bone }); pole('bronze', [-.3, -.15, .12], [.3, -.12, .12], .006, { tint: C.bronze }); }, sword: () => { box('silk', -.38, -.22, .1, .38, .22, .13, { tint: C.madder }); at(-.2, 0, .14, 0, () => T.sword(0, 0, 0, 0, 1)); } };
+  for (const c of notes.chests) { const g = new THREE.Group(), l = new THREE.Group(); put(base, 0, g); put(collect(6, inside[c.key]), 0, g); put(collect(6, inside[c.key]), 1, g); put(lid, 0, l); l.position.copy(world(0, .27, .36)); g.add(l); g.position.copy(world(c.x, c.y, c.z)); g.rotation.y = c.a; g.traverse(o => o.updateMatrix()); city.add(g); chests.push({ ...c, g, l, open: 0, want: 0 }); } }
+function swing(dt) { let moved = false; for (const d of doors) { const n = Math.hypot(pos[0] - d.mx, pos[1] - d.my) < 2.5 && Math.abs(pos[2] - d.z) < 1.6 && !fly, want = still ? d.open : n || d.hold ? 1 : 0; if (want === 1 && d.open < .02 && !still) playSfx('door'); const o = d.open + (want - d.open) * Math.min(1, dt * 4.5); if (Math.abs(o - d.open) > 1e-3 || d.g.rotation.y !== d.a + d.open * 1.65) { d.open = o; d.g.rotation.y = d.a + o * 1.65; d.g.updateMatrix(); moved = true; } } for (const c of chests) { c.open += (c.want - c.open) * Math.min(1, dt * 4); c.l.rotation.x = -c.open * 1.75; c.l.updateMatrix(); } return moved; }
 
-const inWays = (x, y) => WAYS.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
-const hitThings = (x, y, r = 0.36) => THINGS.some(([x0, y0, x1, y1]) => x >= x0 - r && x <= x1 + r && y >= y0 - r && y <= y1 + r);
-
-function refreshPrompt() {
-  const near = nearestInteract(pos[0], pos[1], pos[2]);
-  if (!near || still) { actionBtn.hidden = true; return; }
-  actionBtn.hidden = false;
-  const verb = near.item.open ? 'Close' : 'Open';
-  actionBtn.textContent = `${verb} ${near.item.cfg.label} [E]`;
-}
-
-function applyCam() {
-  camera.position.copy(world(pos[0], pos[1], pos[2]));
-  camera.rotation.order = 'YXZ'; camera.rotation.y = -yaw; camera.rotation.x = pitch; camera.rotation.z = 0;
-  choose(pos[0], pos[1], pos[2]);
-  updateInteriorLights(pos[0], pos[1], pos[2]);
-  const room = inWhichRoom(pos[0], pos[1], pos[2]);
-  updateAudio(pos[0], pos[1], pos[2], room);
-  if ((room?.id || null) !== lastRoomId) {
-    lastRoomId = room?.id || null;
-    if (room) { roomEl.textContent = `Indoors · ${room.name}`; roomEl.hidden = false; }
-    else { roomEl.hidden = true; }
-  }
-  refreshPrompt();
-}
-
-function showHint(text, dur = 6500) {
-  hint.textContent = text || ''; hint.style.opacity = text ? '1' : '0';
-  clearTimeout(hintTimer);
-  if (text && !still) hintTimer = setTimeout(() => { hint.style.opacity = '0'; }, dur);
-}
-
-function doInteract() {
-  const res = toggleNearest(pos[0], pos[1], pos[2]);
-  if (!res) return null;
-  playSfx(res.kind);
-  showHint(res.text, res.kind === 'chest' ? 8000 : 4000);
-  refreshPrompt();
-  if (still) { step(0.5); draw(); }
-  return res;
-}
-
-actionBtn.onclick = () => doInteract();
-
-function go(idx) {
-  const i = typeof idx === 'number' ? idx : PLACES.findIndex(p => p.name.toLowerCase().includes(String(idx).toLowerCase()));
-  const p = PLACES[i >= 0 ? i : 0];
-  activePlace = i >= 0 ? i : 0;
-  pos = [...p.at]; yaw = p.yaw; pitch = p.pitch;
-  applyCam(); showHint(p.hint);
-  [...placesEl.children].forEach((b, k) => b.setAttribute('aria-pressed', k === activePlace ? 'true' : 'false'));
-}
-
-PLACES.forEach((p, i) => {
-  const b = document.createElement('button');
-  b.textContent = p.name; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-  b.onclick = () => go(i); placesEl.append(b);
-});
-
-const moodBtns = [...document.querySelectorAll('[data-mood]')];
-async function setMood(name) {
-  moodBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === name ? 'true' : 'false'));
-  await mood(name); if (still) draw();
-}
-moodBtns.forEach(b => { b.onclick = () => setMood(b.dataset.mood); });
-
-if (rich) {
-  passBtn.hidden = false;
-  passBtn.onclick = () => {
-    pass.value = pass.value > 0.5 ? 0 : 1;
-    passBtn.setAttribute('aria-pressed', pass.value > 0.5 ? 'true' : 'false');
-    passBtn.textContent = `Pass 1+: ${pass.value > 0.5 ? 'on' : 'off'}`;
-    if (still) draw();
-  };
-}
-soundBtn.onclick = () => {
-  const on = toggleSound();
-  soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  soundBtn.textContent = `Sound: ${on ? 'on' : 'off'}`;
-};
-
-const keys = new Set();
-window.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  keys.add(e.code);
-  if (e.code === 'KeyE' || e.code === 'Space') { if (doInteract()) e.preventDefault(); }
-  if (e.key >= '1' && e.key <= String(PLACES.length)) go(Number(e.key) - 1);
-});
-window.addEventListener('keyup', e => keys.delete(e.code));
-
-let dragId = null, lastX = 0, lastY = 0, stickId = null, stickOrigin = [0, 0], stickVec = [0, 0];
-const canvas = three.domElement;
-canvas.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.42 && stickId === null) {
-    stickId = e.pointerId; stickOrigin = [e.clientX, e.clientY]; stickVec = [0, 0];
-    stick.style.left = `${e.clientX - 48}px`; stick.style.top = `${e.clientY - 48}px`;
-    knob.style.transform = 'translate(0,0)'; stick.hidden = false; canvas.setPointerCapture(e.pointerId); return;
-  }
-  dragId = e.pointerId; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId);
-});
-canvas.addEventListener('pointermove', e => {
-  if (e.pointerId === stickId) {
-    const dx = e.clientX - stickOrigin[0], dy = e.clientY - stickOrigin[1];
-    const d = Math.hypot(dx, dy), max = 36, k = d > max ? max / d : 1;
-    stickVec = [(dx * k) / max, (dy * k) / max]; knob.style.transform = `translate(${dx * k}px,${dy * k}px)`;
-  } else if (e.pointerId === dragId) {
-    yaw += (e.clientX - lastX) * 0.0042;
-    pitch = Math.max(-1.25, Math.min(1.25, pitch - (e.clientY - lastY) * 0.0038));
-    lastX = e.clientX; lastY = e.clientY; applyCam(); if (still) draw();
-  }
-});
-const endPtr = e => {
-  if (e.pointerId === stickId) { stickId = null; stickVec = [0, 0]; stick.hidden = true; }
-  if (e.pointerId === dragId) dragId = null;
-};
-canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
-
-function move(dt) {
-  let f = 0, s = 0;
-  if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1;
-  if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
-  if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1;
-  if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
-  f -= stickVec[1]; s += stickVec[0];
-  if (Math.abs(f) < 0.01 && Math.abs(s) < 0.01) return;
-  const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 9.2 : 4.6;
-  const sin = Math.sin(yaw), cos = Math.cos(yaw);
-  const dx = (sin * f + cos * s) * speed * dt, dy = (cos * f - sin * s) * speed * dt;
-  if (pos[2] > 11.5) { pos[0] += dx * 2.2; pos[1] += dy * 2.2; applyCam(); return; }
-  const nx = pos[0] + dx, ny = pos[1] + dy;
-  // Auto-open doors smoothly when walking right up to them!
-  const opened = autoOpenDoorNear(nx, ny, pos[2]);
-  if (opened) { playSfx('door'); showHint(`Entered ${opened}`, 3200); }
-  if (inWays(nx, ny) && !hitThings(nx, ny)) { pos[0] = nx; pos[1] = ny; }
-  else if (inWays(nx, pos[1]) && !hitThings(nx, pos[1])) pos[0] = nx;
-  else if (inWays(pos[0], ny) && !hitThings(pos[0], ny)) pos[1] = ny;
-  const targetZ = deckZ(pos[0], pos[1], pos[2] - 1.72) + 1.72;
-  pos[2] += (targetZ - pos[2]) * Math.min(1, dt * 10);
-  applyCam();
-}
-
-window.addEventListener('resize', () => { size(window.innerWidth, window.innerHeight); if (still && booted) draw(); });
-
-window.trial = {
-  three, scene, camera, PLACES,
-  ready: () => booted,
-  go: i => { go(i); if (still) draw(); },
-  pose: (x, y, z, yw, pt) => { pos = [x, y, z]; yaw = yw; pitch = pt; applyCam(); if (still) draw(); },
-  mood: m => setMood(m),
-  step: dt => step(dt),
-  draw: () => draw(),
-  onlyFar: on => { onlyFar(on); if (still) draw(); },
-  openDoor: (id, open = true) => { setDoorState(id, open, true); if (still) draw(); },
-  openAllDoors: (open = true) => { setAllDoors(open, true); if (still) draw(); },
-  openChest: (id, open = true) => { setChestState(id, open, true); if (still) draw(); },
-  inRoom: () => inWhichRoom(pos[0], pos[1], pos[2])?.name || null,
-  bake: (b = 1) => bake(three, scene, b),
-  info: () => ({ mood: currentMood, place: PLACES[activePlace]?.name, room: inWhichRoom(pos[0], pos[1], pos[2])?.id || null, interiorsBuilt: facts.interiorsBuilt, pos, yaw, pitch, buildMs: Math.round(facts.ms), ...work() }),
-  work
-};
-
-async function boot() {
-  try {
-    size(window.innerWidth, window.innerHeight);
-    say.textContent = 'Building ~500 BCE Spring & Autumn Wu-Yue Town…';
-    await make((i, n) => { say.textContent = `Building Wu-Yue zones (${i}/${n})…`; }, () => new Promise(r => setTimeout(r, 0)));
-    say.textContent = 'Loading textures & Jiangnan marsh sky…';
-    await ready();
-    await mood('day');
-    go(0); booted = true; wait.hidden = true;
-    if (still) { step(0.05); draw(); return; }
-    let last = performance.now(), frames = 0, fpsAt = last;
-    const loop = now => {
-      requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      move(dt); step(dt); draw(); frames++;
-      if (now - fpsAt > 750) {
-        const w = work();
-        count.textContent = `${Math.round(frames * 1000 / (now - fpsAt))} fps · ${w.calls} draws · ${(w.tris / 1000).toFixed(0)}k tris`;
-        frames = 0; fpsAt = now;
-      }
-    };
-    requestAnimationFrame(loop);
-  } catch (err) {
-    console.error(err); say.textContent = 'Failed to start WebGL scene'; why.textContent = String(err?.message || err); why.hidden = false;
-  }
-}
+// ---- where I am
+const nearChest = () => chests.find(c => Math.hypot(pos[0] - c.x, pos[1] - c.y) < 1.7 && Math.abs(pos[2] - c.z) < 1);
+let hintT = 0; const hint = (t, s = 7) => { $('hint').textContent = t; $('hint').style.opacity = t ? 1 : 0; clearTimeout(hintT); if (!still) hintT = setTimeout(() => { $('hint').style.opacity = 0; }, s * 1000); };
+let bob = 0; function look() { camera.position.copy(world(pos[0], pos[1], pos[2] + (fly ? 0 : EYE + Math.sin(bob) * .018))); camera.rotation.set(pitch, -yaw, 0, 'YXZ'); choose(); const r = W && !fly ? W.inside(...pos) : null, n = r ? r.name : ''; if (n !== shown) { shown = n; $('room').textContent = n; $('room').hidden = !n; } updateAudio(pos[0], pos[1], pos[2], r ? { name: n } : null); const c = fly ? null : nearChest(); $('action').hidden = !c || still; if (c) $('action').textContent = `${c.want ? 'Close' : 'Open'} the chest [E]`; }
+function act() { const c = nearChest(); if (!c) return false; c.want = c.want ? 0 : 1; playSfx('chest'); if (c.want) hint(CHESTS[c.key].join('. '), 10); look(); return true; } $('action').onclick = act;
+function go(i) { const p = PLACES[place = i]; pos = [...p.at]; fly = p.at[2] > 20; if (!fly) pos[2] = W.under(pos[0], pos[1], pos[2] + .1, .6, 2) ?? pos[2]; yaw = p.yaw; pitch = p.pitch; look(); hint(p.hint); [...$('places').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
+PLACES.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p.name; b.onclick = () => go(i); $('places').append(b); });
+const moods = [...document.querySelectorAll('[data-mood]')]; const light = async n => { moods.forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === n)); await setMood(n); }; moods.forEach(b => { b.onclick = () => light(b.dataset.mood); });
+$('sound').onclick = () => { const on = toggleSound(); $('sound').setAttribute('aria-pressed', on); $('sound').textContent = `Sound: ${on ? 'on' : 'off'}`; };
+const keys = new Set(); addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; keys.add(e.code); if (e.code === 'KeyE') act(); if (+e.key >= 1 && +e.key <= PLACES.length) go(+e.key - 1); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+const cv = three.domElement, stick = $('stick'), knob = $('knob'); let drag = null, st = null, sv = [0, 0];
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); if (e.pointerType === 'touch' && e.clientX < innerWidth * .42 && !st) { st = { id: e.pointerId, x: e.clientX, y: e.clientY }; stick.style.transform = `translate(${e.clientX - 48}px,${e.clientY - 48}px)`; stick.hidden = false; } else drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointermove', e => { if (st?.id === e.pointerId) { const dx = e.clientX - st.x, dy = e.clientY - st.y, k = Math.min(1, 36 / (Math.hypot(dx, dy) || 1)); sv = [dx * k / 36, dy * k / 36]; knob.style.transform = `translate(${dx * k}px,${dy * k}px)`; } else if (drag?.id === e.pointerId) { const k = e.pointerType === 'touch' ? .0062 : .0038; yaw += (e.clientX - drag.x) * k; pitch = Math.max(-1.3, Math.min(1.3, pitch - (e.clientY - drag.y) * k)); drag.x = e.clientX; drag.y = e.clientY; } });
+const up = e => { if (st?.id === e.pointerId) { st = null; sv = [0, 0]; stick.hidden = true; knob.style.transform = ''; } if (drag?.id === e.pointerId) drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+const has = (...k) => k.some(c => keys.has(c)) ? 1 : 0, v = [0, 0];
+function move(dt) { const f = has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') - sv[1], s = has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + sv[0], fast = has('ShiftLeft', 'ShiftRight') ? 2.1 : 1, sp = (fly ? 9 : 2.9) * fast, l = Math.max(1, Math.hypot(f, s)), k = Math.min(1, dt * 9); v[0] += ((Math.sin(yaw) * f + Math.cos(yaw) * s) / l * sp - v[0]) * k; v[1] += ((Math.cos(yaw) * f - Math.sin(yaw) * s) / l * sp - v[1]) * k; if (Math.hypot(...v) < .02) return; const dx = v[0] * dt, dy = v[1] * dt; if (fly) { pos[0] = Math.max(-75, Math.min(75, pos[0] + dx)); pos[1] = Math.max(-78, Math.min(62, pos[1] + dy)); return; }
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / .08)); for (let i = 0; i < n; i++) { const [x, y, z] = pos, a = dx / n, b = dy / n, p = W.go(x, y, z, x + a, y + b) || W.go(x, y, z, x + a, y) || W.go(x, y, z, x, y + b); if (!p) break; pos[0] = p[0]; pos[1] = p[1]; rise = p[2]; pos[2] += (rise - pos[2]) * Math.min(1, dt / n * 14); if (Math.abs(rise - pos[2]) > .5) pos[2] = rise; } bob += Math.hypot(dx, dy) * 4.1; } let rise = 0;
+addEventListener('resize', () => { size(innerWidth, innerHeight); });
+const ground = (x, y, z, any) => W.under(x, y, any ? (z ?? 0) + 1 : z, any ? 9 : .5, any ? 99 : 3);
+window.trial = { go, pose: (x, y, z, a, b, f = false) => { pos = [x, y, z]; fly = f; yaw = a; pitch = b; look(); }, mood: light, draw: () => { look(); swing(1); stepFolk(.016, pos, ground, true); step(0); draw(); draw(); }, run: s => { for (let i = 0; i < s * 20; i++) stepFolk(.05, pos, ground); }, doors: o => doors.forEach(d => { d.open = o; }), notes, PLACES, facts, ways: () => W, pos: () => [...pos], three, scene, get ready() { return booted; }, act, M, folk: folkFacts };
+async function boot() { try { size(innerWidth, innerHeight); const l = loadLight(); $('say').textContent = 'Building the town'; await new Promise(r => setTimeout(r, 20)); await make(); river(); hinges(); W = ways(notes, feet); fires(notes.lamps, notes.smokes); people(notes, PATHS, (x, y, z, any) => ground(x, y, z, any)); $('say').textContent = 'Loading surfaces and sky'; await Promise.all([l, ready(), light('day')]); go(0); booted = true; $('wait').hidden = true; if (still) return; hint('Walk with W, A, S, D and look with the mouse. Every door opens when you come near.', 9); let last = performance.now(), n = 0, t0 = last, sum = 0;
+    const loop = now => { requestAnimationFrame(loop); const real = now - last, dt = Math.min(.05, real / 1000); last = now; move(dt); look(); swing(dt); stepFolk(dt, pos, ground); step(dt); draw(); n++; if (real < 500) sum += real; if (now - t0 > 1000) { if (document.visibilityState === 'visible') pace(sum / n); $('count').textContent = `${Math.round(n * 1000 / (now - t0))} pictures a second${dots() < 1 ? `, ${Math.round(dots() * 100)}% sharp` : ''}`; n = 0; sum = 0; t0 = now; } }; requestAnimationFrame(loop);
+  } catch (e) { console.error(e); $('say').textContent = 'The town could not start: ' + (e?.message || e); } }
 boot();

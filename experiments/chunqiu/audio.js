@@ -1,6 +1,4 @@
-// Zero-download spatial Web Audio ambience for Spring & Autumn Wu-Yue River Town (~500 BCE).
-// Strictly muted by default; mixes marsh water, reed wind, pentatonic bronze chime-bells (编钟),
-// Bronze Sword Foundry hammer clinks, indoor hearth crackle, indoor acoustic muffling & door/chest SFX!
+// The sounds of the Chunqiu city, made in the page without any download: river, wind, bells, hammers at the sword works, hearths; softer and duller indoors. Off until asked for.
 let ctx = null, master = null, extFilter = null, waterGain = null, windGain = null, hearthGain = null;
 let chimeTimer = null, workTimer = null;
 let enabled = false, currentPos = [0, -34, 2], indoors = false;
