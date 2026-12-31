@@ -24,7 +24,7 @@ def pheasant(b):
 def black_cloth(b): return hood(b, BLACK, .011, .014, (.44, .40, .30), .002, ((0, .106, .010), (.018, .013, .016)))
 
 
-def soldier_robe(b, long=-.42, cuff=.085, legs=.24, chest=.29):
+def soldier_robe(b, long=-.42, cuff=.085, legs=.30, chest=.29):
     ps = suit(b, long, "vee", vee=.12, collar=.050, collar_to=(-.150, b.J["L Thigh"][2] + .12), legs=legs, leg=.115, waist=.09, cuff=cuff, chest=chest, hem=.40, slit=.04, sleeve=.115); return ps + belt(b, .09, None, HIDE) + buttons(b, [(-.02, b.J["L Thigh"][2] + .09), (.008, b.J["L Thigh"][2] + .09)], BRONZE, .011)
 
 
@@ -57,7 +57,7 @@ def worker_q(b, head=black_cloth, long=-.24, arm=.80, legs=.20, apron=None):
     return ps + shins(b, .085, max(.235, legs + .05), B, .8) + shoes(b, STRAW, sole=STRAW) + skin(b, .22, .20) + [cap_of_hair(b, .004)] + head(b)
 
 
-def farmer(b): return worker_q(b, lambda b: cone_hat(b, .20, .12, .055, STRAW, .8), -.22, .66, .32)
+def farmer(b): return worker_q(b, lambda b: cone_hat(b, .21, .15, .058, STRAW, .85), -.22, .66, .32)
 def porter(b): return worker_q(b, side_knot, -.20, .70, .24)
 def smith(b): return worker_q(b, black_cloth, -.26, .62, .18, HIDE)
 

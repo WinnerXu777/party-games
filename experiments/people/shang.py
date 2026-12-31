@@ -48,7 +48,7 @@ def carver(b): return worker_s(b, lambda b: headband(b, C, .30, .12, 5, tail=.10
 
 
 def warrior(b):
-    ps = suit(b, -.34, "round", legs=.20, waist=.09, cuff=.085, sleeve=.105, slit=.14); ps += plates(b, FUR, .125, .165, .090, flaps=.20, pads=0, neck=.09, gap=0) + sash(b, .085, .042, 0, what=B, knot=False)
+    ps = suit(b, -.34, "round", legs=.28, waist=.09, cuff=.085, sleeve=.105, slit=.14); ps += plates(b, FUR, .125, .165, .090, flaps=.20, pads=0, neck=.09, gap=0) + sash(b, .085, .042, 0, what=B, knot=False)
     return ps + shins(b, .085, .32, B, .9) + shoes(b, HIDE) + skin(b, .06, .12) + [cap_of_hair(b, .003)] + helmet(b)
 
 

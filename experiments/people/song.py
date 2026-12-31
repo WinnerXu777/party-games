@@ -17,8 +17,8 @@ def soft_wrap(b, long=.10):
 
 def dongpo(b):
     """a tall straight-sided hat with a lower second wall, open at the corner in front"""
-    c = b.crown; p = [stack(b, [(.012, .098, .111, -.010), (.090, .098, .110, -.010), (.170, .094, .104, -.010), (.172, .088, .098, -.010)], BLACK, 5)]; out = []
-    for s in (-1, 1): e = lambda t: c + np.array([s * .108 * min(1., t * 2.2), .010 - .124 * (1 if t < .4545 else 1 - 2 * (t - .4545) / .5455), 0]); out.append(sheet(np.array([[e(t) + [0, 0, z] for t in np.linspace(.03, 1, 12)] for z in (.012, .060, .118)]), False, BLACK).on(Head=1))
+    c = b.crown; p = [stack(b, [(.014, .100, .120, -.010), (.090, .100, .120, -.010), (.170, .096, .114, -.010), (.172, .088, .104, -.010)], BLACK, 5)]; out = []
+    for s in (-1, 1): e = lambda t: c + np.array([s * .108 * min(1., t * 2.2), .010 - .136 * (1 if t < .4545 else 1 - 2 * (t - .4545) / .5455), 0]); out.append(sheet(np.array([[e(t) + [0, 0, z] for t in np.linspace(.03, 1, 12)] for z in (.012, .060, .118)]), False, BLACK).on(Head=1))
     return p + out
 
 
@@ -31,7 +31,7 @@ def round_robe(b, long=-.80, wide=0, cuff=.10, waist=.10, slit=.38, hem=.42, leg
 
 
 def official(b):
-    ps = round_robe(b, -.86, .22, .14, slit=.03, collar=A); hp = b.J["L Thigh"][2]; ps += [stripe(b, lambda x, y, z, a: z - (hp - .52), .016, A, .007), stripe(b, lambda x, y, z, a: z - (hp - .545), .006, BLACK, .005)] + belt(b, .11, GOLD, BLACK); n = b.J["Neck"][2]; w = [q for s in (-1, 1) for q in ()]; ps += [stack(b, [(-b.crown[2] + n + z, r, r * 1.04, -(b.J["Neck"][1] - b.crown[1])) for z, r in ((-.02, .078), (.012, .068), (.034, .066))], WHITE, cap=False)][:0]
+    ps = round_robe(b, -.86, .22, .14, slit=.03, collar=A); hp = b.J["L Thigh"][2]; ps += [stripe(b, lambda x, y, z, a: z - (hp - .52), .016, A, .007)] + belt(b, .11, GOLD, BLACK); n = b.J["Neck"][2]; w = [q for s in (-1, 1) for q in ()]; ps += [stack(b, [(-b.crown[2] + n + z, r, r * 1.04, -(b.J["Neck"][1] - b.crown[1])) for z, r in ((-.02, .078), (.012, .068), (.034, .066))], WHITE, cap=False)][:0]
     return ps + boots(b) + skin(b, .05, .10) + [cap_of_hair(b, .002), beard(b, .09, .9)] + winged(b)
 
 
@@ -49,7 +49,7 @@ def worker_n(b, head=tied_cloth, long=-.22, arm=.60, legs=.20, apron=None, wraps
     return ps + (shins(b, .085, .33, WHITE, .8) if wraps else []) + shoes(b, STRAW, sole=STRAW) + skin(b, .32, .24) + [cap_of_hair(b, .003)] + head(b)
 
 
-def porter(b): return worker_n(b, labour_knot, -.20, .55, .24, None, True)
+def porter(b): return worker_n(b, labour_knot, -.20, .58, .29, None, True)
 def farmer(b): return worker_n(b, bamboo_hat, -.22, .58, .38)
 def cook(b): return worker_n(b, tied_cloth, -.26, .70, .13, B)
 def boatman(b): return worker_n(b, tied_cloth, -.18, .54, .36)
@@ -57,7 +57,7 @@ def boatman(b): return worker_n(b, tied_cloth, -.18, .54, .36)
 
 def guard(b):
     """city soldier: red-lined short robe, iron scale coat with a plain round breast, a felt hat with a wide turned-up brim and red tassel"""
-    ps = suit(b, -.42, "round", legs=.22, waist=.09, cuff=.085, slit=.10, hem=.37, high=.022); ps += plates(b, SCALE, .10, .165, .095, flaps=.26, pads=.17, neck=.07, gap=5) + belt(b, .09, None, RED); a = stack(b, [(.024, .150, .162, -.008), (.014, .142, .154, -.008), (.024, .100, .114, -.008), (.080, .094, .106, -.004), (.116, .064, .072, -.002), (.126, .030, .034, -.002)], BLACK)
+    ps = suit(b, -.42, "round", legs=.30, waist=.09, cuff=.085, slit=.10, hem=.37, high=.022); ps += plates(b, SCALE, .10, .165, .095, flaps=.26, pads=.17, neck=.07, gap=5) + belt(b, .09, None, RED); a = stack(b, [(.024, .150, .162, -.008), (.014, .142, .154, -.008), (.024, .100, .114, -.008), (.080, .094, .106, -.004), (.116, .064, .072, -.002), (.126, .030, .034, -.002)], BLACK)
     return ps + shins(b, .085, .33, B, .9) + shoes(b, BLACK) + skin(b, .05, .12) + [cap_of_hair(b, .003), a, lump(b, (0, 0, .134), (.020, .020, .014), RED), coil(b, [(0, .01, .136), (0, .05, .130), (0, .085, .095)], .007, RED, 7)]
 
 
@@ -77,7 +77,7 @@ def cloth_bun(b): return hood(b, C, .009, .004, (.34, .22, .28), .002) + [lump(b
 
 def with_coat(b, hair=crowned_bun, coat=-.58, wide=.05, cuff=.11, hem=.0, edge=.034, slit=.42):
     """bodice and long skirt, over them the open coat with straight edges"""
-    hp = b.J["L Thigh"][2]; ps = suit(b, -.02, "vee", vee=.155, collar=.024, skirt=(.19, .52, hem), tuck=hp + .08, cuff=.075, slit=.05, waist=.19, collar_what=B); ps += sash(b, .185, .030, 0, 0, B, knot=False); return ps + overcoat(b, coat, .060, edge, wide, cuff, slit=slit, neck_gap=.0) + shoes(b, C, lip=.0) + skin(b, .06, .21) + [cap_of_hair(b, .012, .012)] + hair(b)
+    hp = b.J["L Thigh"][2]; ps = suit(b, -.02, "vee", vee=.155, collar=.024, skirt=(.19, .52, hem), tuck=hp + .13, cuff=.075, slit=.05, waist=.19, collar_what=B); ps += sash(b, .185, .030, 0, 0, B, knot=False); return ps + overcoat(b, coat, .060, edge, wide, cuff, slit=slit, neck_gap=.0, level=4) + shoes(b, C, lip=.0) + skin(b, .06, .21) + [cap_of_hair(b, .012, .012)] + hair(b)
 
 
 def lady(b): return with_coat(b, crowned_bun, -.74, .14, .13, -.01, .038)
@@ -87,7 +87,7 @@ def workwoman(b):
 
 
 def maid(b):
-    ps = suit(b, -.02, "vee", vee=.14, collar=.028, skirt=(.17, .48, .04), tuck=b.J["L Thigh"][2] + .08, cuff=.085, slit=.05, waist=.17); ps += sash(b, .165, .040, .50, .05, C, .020); return ps + shoes(b, C) + skin(b, .06, .20) + [cap_of_hair(b, .006)] + [q for s in (-1, 1) for q in (lump(b, (s * .060, .020, .076), (.028, .028, .032)), coil(b, ring_way(.022, 12, (s * .054, .02, .058), "z"), .005, C, 6))]
+    ps = suit(b, -.02, "vee", vee=.14, collar=.028, skirt=(.17, .48, .04), tuck=b.J["L Thigh"][2] + .12, cuff=.085, slit=.05, waist=.17); ps += sash(b, .165, .040, .50, .05, C, .020); return ps + shoes(b, C) + skin(b, .06, .20) + [cap_of_hair(b, .006)] + [q for s in (-1, 1) for q in (lump(b, (s * .060, .020, .076), (.028, .028, .032)), coil(b, ring_way(.022, 12, (s * .054, .02, .058), "z"), .005, C, 6))]
 
 
 def granny(b): return with_coat(b, lambda b: [lump(b, (0, .060, .080), (.042, .038, .034)), coil(b, [(-.048, .07, .085), (.048, .07, .085)], .003, WOOD, 6)] + headband(b, C, .30, .12, 6, tail=0), -.40, .04, .11, .05, .026, .20)

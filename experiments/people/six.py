@@ -59,7 +59,7 @@ def worker_x(b, head=scarf_cap, long=-.26, arm=.62, legs=.34, apron=None, vee=.2
 
 
 def farmer(b): return worker_x(b, lambda b: cone_hat(b, .27, .16, .060, STRAW, 1.0), -.24, .58, .36)
-def boatman(b): return worker_x(b, lambda b: [lump(b, (0, .012, .108), (.028, .026, .028)), coil(b, ring_way(.022, 12, (0, .012, .088), "z"), .006, C, 7)], -.20, .46, .40)
+def boatman(b): return worker_x(b, lambda b: [lump(b, (0, .012, .108), (.028, .026, .028)), coil(b, ring_way(.022, 12, (0, .012, .088), "z"), .006, C, 7)], -.20, .56, .40)
 def potter(b): return worker_x(b, scarf_cap, -.28, .60, .16, B)
 
 
@@ -83,7 +83,7 @@ def round_bun(b): return [lump(b, (0, .030, .100), (.044, .040, .034)), coil(b, 
 
 
 def skirted(b, hair=round_bun, wide=.22, arm=1., cuff=.14, hem=.0, half=.62, vee=.15, high=.21, apron=None, straps=0, shoe=None):
-    hp = b.J["L Thigh"][2]; ps = suit(b, -.02, "vee", vee=vee, collar=.036, skirt=(high, half, hem), tuck=hp + .08, arm=arm, cuff=cuff, wide=wide, slit=.05, waist=high); ps += [stripe(b, lambda x, y, z, a, k=k: ((a - k * np.pi / 7 + np.pi) % (2 * np.pi) - np.pi) * .17 + 0 * z, .040 if straps else .0, C, .004, b.dressed[-1], 1) for k in range(14)] if straps else []
+    hp = b.J["L Thigh"][2]; ps = suit(b, -.02, "vee", vee=vee, collar=.036, skirt=(high, half, hem), tuck=hp + .13, arm=arm, cuff=cuff, wide=wide, slit=.05, waist=high); ps += [stripe(b, lambda x, y, z, a, k=k: ((a - k * np.pi / 7 + np.pi) % (2 * np.pi) - np.pi) * .17 + 0 * z, .040 if straps else .0, C, .004, b.dressed[-1], 1) for k in range(14)] if straps else []
     ps += sash(b, high - .008, .050, .62, .02, C, .026)
     if apron: ps = with_apron(b, ps, hp + high + .01, .62, apron, (.13, .20))
     return ps + shoes(b, shoe if shoe is not None else C, lip=.0 if apron else .06) + skin(b, .10, .20) + [cap_of_hair(b, .010, .010)] + hair(b)

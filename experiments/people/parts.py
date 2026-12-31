@@ -31,7 +31,7 @@ def belt(b, h=.10, plates=GOLD, what=BLACK, tail=True):
     z = b.J["L Thigh"][2] + h; r = b.ring(z, .030, .007, what); out = [r]; n = 40
     if plates:
         for j in range(0, n, 3): a = 2 * np.pi * j / n; R = r.R[j] + .003; q = np.array([[((R + e) * np.sin(a + u), r.cy - (R + e) * np.cos(a + u), z + v) for u in (-.07, -.06, .06, .07)] for v, e in ((-.012, -.003), (-.011, .002), (.011, .002), (.012, -.003))]); p = sheet(q, False, plates); p.w = near(r, p.x); p.level[:] = 3; p.soft[:] = 1; out.append(p)
-    b.bands = getattr(b, 'bands', []) + out; return out
+    return out
 
 
 def near(p, x):
@@ -63,7 +63,7 @@ def band(b, vee, x1, z1, width=.045, what=C, tall=None):
                     m_ = np.array(m_); m_ = m_ if m_ @ (np.array(p_) - [0, N[1] + .02, min(N[2] - .08, p_[2])]) > 0 else -m_; G[i, j] += m_ * max(0, lift - (G[i, j] - np.array(p_)) @ m_)
             if turn < 2: G = on(G, 1.0)
         G[0, :, 0] = -s * .004; inn = G[:, -1:] + [0, .010, -.012]; out_ = G[:, :1] + [0, .008, 0]; G = np.concatenate([out_, G, inn], 1); p = sheet(G, False, what); m = np.cross(p.x[p.tri[:, 1]] - p.x[p.tri[:, 0]], p.x[p.tri[:, 2]] - p.x[p.tri[:, 0]]); c = p.x[p.tri].mean(1) - [0, N[1] + .02, N[2] - .1]; p.tri = p.tri if (m * c).sum() > 0 else p.tri[:, ::-1]; p.w = b.cling(p.x, tri=p.tri, rounds=4); p.soft[:] = np.repeat(np.r_[np.zeros(11), smooth(u / .5)], 7); p.level[:] = 1 + (s > 0); out.append(p)
-    return out
+    b.bands = getattr(b, 'bands', []) + out; return out
 
 
 def cut(p, below): t = p.tri[((p.x[p.tri][:, :, 2] > below) | p.isarm[p.tri]).all(1)]; q = Piece(p.x, t, p.uv, p.what, p.w, p.trim, p.tone, p.soft, p.level); return q
@@ -124,13 +124,16 @@ def suit(b, long=-.66, neck="round", vee=.17, collar=.042, collar_to=None, cuff=
     if tuck and lay: lay[0] = cut_plain(lay[0], tuck)
     if skirt and not over: s = b.lower(hp + skirt[0], skirt[2], width=skirt[1], what=B); lay += [cut(t, hp + skirt[0] - .05), s]
     else: lay.append(t); t.level[:] = 1 if skirt else 0
+    if legs is not None and not skirt:
+        b.room_ = round(.037 + max(0, leg - .110) * .9, 4)                             # wide trousers need room under the jacket
+        if long < -.6 and slit < .2: lay[0].tri = lay[0].tri[(lay[0].x[lay[0].tri][:, :, 2] < hp + long + .09).any(1)]      # nobody sees them under a long robe
     out = crowded(lay); b.shown = out[:-1]
     if vee_: x1, z1 = collar_to or ((-.03, hp + skirt[0] - .01) if skirt and not over else (-.115 - .02 * (long < -.4), hp + (waist or .05) + .02)); out += band(b, vee, x1, z1, collar, collar_what)
     b.worn = t; b.hem_ = skirt[2] if skirt else .20 if legs is None else legs; return out
 
 
 def cut_plain(p, below): t = p.tri[(p.x[p.tri][:, :, 2] > below).all(1)]; return Piece(p.x, t, p.uv, p.what, p.w, p.trim, p.tone, p.soft, p.level)
-def skin(b, arms=.05, deep=.20, legs=None): legs = max(legs or 0, getattr(b, 'hem_', .10) + .14); return [b.bare(arms=arms, legs=legs), b.throat(deep)]
+def skin(b, arms=.05, deep=.20, legs=None): legs = max(legs or 0, getattr(b, 'hem_', .10) + .08); return [b.bare(arms=arms, legs=legs), b.throat(deep)]
 
 
 def sash(b, h=.085, high=.05, long=.25, x=.0, what=C, w=.026, out=.010, knot=True):
@@ -190,7 +193,7 @@ def plates(b, what=LEATHER, bottom=.125, hole=.16, shoulder=.092, sides=True, fl
     if flaps: a = np.degrees(np.arctan2(x[:, 0], -(x[:, 1] - b.J["Pelvis"][1]))); q = np.minimum(abs(a) - gap, 176 - abs(a)) * .0035; f = np.minimum.reduce([hp + .075 - z, z - (hp - flaps), q if gap else np.full(len(z), 9.), np.where(t.isarm, -1., 9)]); c = carve(t, f, lift * .8, what, round_=6, level=2); c.uv = np.c_[np.arctan2(c.x[:, 0], y0 - c.x[:, 1]) * .18, c.x[:, 2]]; out.append(c)
     if pads: f = np.minimum.reduce([t.al - .015, pads - t.al, z - (b.J['L UpperArm'][2] - .10 - .62 * t.al), ax - .165]); c = carve(t, f, lift * .95, what, round_=8, level=2); c.uv = np.c_[c.x[:, 1], np.hypot(c.x[:, 0], c.x[:, 2] - N)]; out.append(c)
     for q in getattr(b, 'bands', []):                                                # the collar ends where the armour covers it
-        m = q.x[q.tri].mean(1); q.tri = q.tri[~((m[:, 1] < y0) & (np.hypot(m[:, 0] / shoulder, (m[:, 2] - N - .01) / neck) > 1.12) & (m[:, 2] < N - .03) & (m[:, 2] > hp + bottom))]
+        m = q.x[q.tri].mean(1); q.tri = q.tri[~(((m[:, 1] < y0) | (m[:, 2] < N - .15)) & (np.hypot(m[:, 0] / shoulder, (m[:, 2] - N - .01) / neck) > 1.12) & (m[:, 2] < N - .03) & (m[:, 2] > hp + min(bottom, .08)))]
     for q in out: q.isarm = np.full(len(q.x), bool(pads) and q is out[-1])
     b.laid = getattr(b, 'laid', []) + out; return out
 

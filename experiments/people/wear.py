@@ -61,4 +61,4 @@ def save(name, sex, ps, more, out, B):
 
 if __name__ == "__main__":
     M = importlib.import_module(sys.argv[1]); names = list(M.WEAR) if sys.argv[2] == "all" else sys.argv[2].split(","); os.makedirs(sys.argv[3], exist_ok=True)
-    for n in names: t = time.time(); f, sex, more = M.WEAR[n]; B = D.Body(sex); B.scene(); ps = f(B); save(f"{sys.argv[1]}_{n}", sex, ps, more, sys.argv[3], B); print(n, round(time.time() - t), "s", flush=True)
+    for n in names: t = time.time(); f, sex, more = M.WEAR[n]; B = D.Body(sex); B.scene(); ps = f(B); save(f"{sys.argv[1]}_{n}", sex, ps, ({} if more.get('skirt') or not hasattr(B, 'room_') else dict(room=B.room_)) | more, sys.argv[3], B); print(n, round(time.time() - t), "s", flush=True)

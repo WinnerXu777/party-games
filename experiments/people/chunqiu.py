@@ -38,7 +38,7 @@ def merchant(b):
 
 def swordsman(b):
     """a man of the lowest rank of nobles, who fights: short robe, belt with a bronze hook, wide-legged trousers tied below"""
-    hp = b.J["L Thigh"][2]; ps = suit(b, -.40, "vee", collar=.050, legs=.20, leg=.12, waist=.09, cuff=.085, slit=.12); ps += belt(b, .09, None, BLACK) + buttons(b, [(-.012, hp + .09), (.012, hp + .09)], BRONZE, .011)
+    hp = b.J["L Thigh"][2]; ps = suit(b, -.40, "vee", collar=.050, legs=.25, leg=.12, waist=.09, cuff=.085, slit=.12); ps += belt(b, .09, None, BLACK) + buttons(b, [(-.012, hp + .09), (.012, hp + .09)], BRONZE, .011)
     x = -.0; s = [[.205, -.10, hp + .12], [.215, -.02, hp + .02], [.235, .16, hp - .20], [.255, .34, hp - .42]]; blade = tube(s, [.012, .015, .014, .010], 8, BLACK, .5); grip = tube([[.200, -.20, hp + .23], [.205, -.10, hp + .12]], .010, 8, BRONZE)
     for q in (blade, grip): q.w[:, IX["Pelvis"]] = 1; q.level[:] = 4
     return ps + [blade, grip] + shins(b, .085, .28, C, .9) + shoes(b, HIDE) + skin(b, .05, .22) + [cap_of_hair(b)] + plain_knot(b)
@@ -57,7 +57,7 @@ def potter(b): return worker_c(b, kerchief, -.26, .72, .16, B)
 
 def guard(b):
     """armour of lacquered hide plates laced with red cord, over a short robe; a plain bronze helmet"""
-    ps = suit(b, -.42, "vee", collar=.050, legs=.20, waist=.09, cuff=.08, slit=.16); ps += plates(b, PLATE, .115, .165, .100, flaps=.17, pads=.20, neck=.15, gap=0, lift=.015) + belt(b, .09, None, HIDE); low = lambda a: .38 - .75 * smooth((abs((a + np.pi) % (2 * np.pi) - np.pi) - .85) / .25)
+    ps = suit(b, -.42, "vee", collar=.050, legs=.27, waist=.09, cuff=.08, slit=.16); ps += plates(b, PLATE, .115, .165, .100, flaps=.17, pads=.20, neck=.15, gap=0, lift=.015) + belt(b, .09, None, HIDE); low = lambda a: .38 - .75 * smooth((abs((a + np.pi) % (2 * np.pi) - np.pi) - .85) / .25)
     h = [b.dome(lambda a, e, r, h: max(r, .088) + .015, BRONZE, low).on(Head=1), coil(b, [(0, -.01, .112), (0, .0, .126), (0, .016, .126), (0, .026, .112)], .0045, BRONZE)]; return ps + shins(b, .085, .30, C, .9) + shoes(b, HIDE) + skin(b, .05, .22) + [cap_of_hair(b, .002)] + h
 
 

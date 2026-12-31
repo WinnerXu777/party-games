@@ -60,7 +60,7 @@ def worker_m(b, head=netted, long=-.26, arm=.62, legs=.22, apron=None, wraps=Fal
     return ps + (shins(b, .085, .32, WHITE, .8) if wraps else []) + shoes(b, STRAW if wraps or legs > .2 else BLACK, sole=STRAW) + skin(b, .30, .23) + [cap_of_hair(b, .002)] + head(b)
 
 
-def porter(b): return worker_m(b, cloth_wrap, -.24, .58, .22, None, True)
+def porter(b): return worker_m(b, cloth_wrap, -.24, .58, .29, None, True)
 def farmer(b): return worker_m(b, rain_hat, -.22, .60, .36)
 def craftsman(b): return worker_m(b, netted, -.30, .66, .12, B)
 

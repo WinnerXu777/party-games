@@ -58,7 +58,7 @@ def craftsman(b): return worker_q(b, wound, -.22, .70, .12, C)
 
 def guard(b):
     """policeman: dark short tunic with a standing collar and brass buttons, belt, trousers, puttees, cap with a peak"""
-    ps = suit(b, -.20, "round", legs=.10, leg=.095, waist=.085, tight=.18, cuff=.085, sleeve=.10, slit=.02, chest=.270, hem=.305, high=.036, collar_what=A); N = b.J["Neck"][2]; ps += belt(b, .085, None, HIDE) + buttons(b, [(0, b.J["L Thigh"][2] + .085)], GOLD, .013) + [middle(b, b.J["L Thigh"][2] - .185)] + buttons(b, [(0, N - .045 - .074 * k) for k in range(5)], GOLD, .0085)
+    ps = suit(b, -.20, "round", legs=.33, leg=.110, waist=.085, tight=.18, cuff=.085, sleeve=.10, slit=.02, chest=.270, hem=.305, high=.036, collar_what=A); N = b.J["Neck"][2]; ps += belt(b, .085, None, HIDE) + buttons(b, [(0, b.J["L Thigh"][2] + .085)], GOLD, .013) + [middle(b, b.J["L Thigh"][2] - .185)] + buttons(b, [(0, N - .045 - .074 * k) for k in range(5)], GOLD, .0085)
     return ps + shins(b, .085, .36, C, .9, .004) + shoes(b, BLACK) + skin(b, .04, .08) + [cap_of_hair(b, .001)] + visor_cap(b)
 
 

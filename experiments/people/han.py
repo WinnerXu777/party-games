@@ -14,7 +14,7 @@ def jinxian(b, ridges=3):
 
 def flat_ze(b, what=BLACK):
     """the common man's cap: a band with a flat top"""
-    return [stack(b, [(.016, .097, .111, -.011), (.050, .099, .112, -.010), (.088, .097, .108, -.008), (.098, .086, .096, -.006)], what, 2.5), sheet(np.array([[b.crown + [x, .098 + .010 * np.sin(u * 3), .020 + .070 * u] for x in np.linspace(-.05, .05, 5)] for u in np.linspace(0, 1, 5)]), False, what).on(Head=1)]
+    return [stack(b, [(.016, .097, .111, -.011), (.050, .099, .112, -.010), (.094, .098, .109, -.008), (.116, .086, .096, -.004)], what, 2.5), sheet(np.array([[b.crown + [x, .098 + .010 * np.sin(u * 3), .020 + .070 * u] for x in np.linspace(-.05, .05, 5)] for u in np.linspace(0, 1, 5)]), False, what).on(Head=1)]
 
 
 def brow_cloth(b, what=WHITE): return headband(b, what, .40, .12, 7, tail=0) + [lump(b, (.012, -.112, .062), (.017, .013, .011), what), lump(b, (-.014, -.112, .066), (.015, .012, .010), what)] + topknot(b, (0, .018, .108), (.030, .030, .030), what, None)
@@ -44,12 +44,12 @@ def worker_h(b, head=brow_cloth, long=-.24, arm=.72, legs=.26, apron=None, half=
 
 
 def farmer(b): return worker_h(b, lambda b: cone_hat(b, .23, .11, .058, STRAW, 1.1), -.22, .60, .36)
-def porter(b): return worker_h(b, brow_cloth, -.20, .50, .30)
+def porter(b): return worker_h(b, brow_cloth, -.20, .58, .30)
 def cook(b): return worker_h(b, lambda b: hood(b, BLACK, .009, .020, (.44, .34, .22), .002, ((0, .02, .118), (.030, .030, .024))), -.34, .66, .14, WHITE, (.17, .21))
 
 
 def guard(b):
-    ps = suit(b, -.40, "vee", vee=.12, collar=.050, legs=.22, waist=.09, cuff=.085, slit=.05, hem=.37); ps += plates(b, PLATE, .10, .165, .095, flaps=.12, pads=.14, neck=.10, gap=0, lift=.014) + belt(b, .09, None, HIDE); return ps + shins(b, .085, .32, WHITE, .9) + shoes(b, BLACK) + skin(b, .05, .14) + [cap_of_hair(b, .003)] + war_cap(b)
+    ps = suit(b, -.40, "vee", vee=.12, collar=.050, legs=.30, waist=.09, cuff=.085, slit=.05, hem=.37); ps += plates(b, PLATE, .10, .165, .095, flaps=.12, pads=.14, neck=.10, gap=0, lift=.014) + belt(b, .09, None, HIDE); return ps + shins(b, .085, .32, WHITE, .9) + shoes(b, BLACK) + skin(b, .05, .14) + [cap_of_hair(b, .003)] + war_cap(b)
 
 
 # ---------------------------------------------------------------- women
@@ -74,7 +74,7 @@ def lady(b):
 
 
 def woman(b, long=-.10, arm=1., apron=None, head=low_knot, hem=.03, wide=.10, cuff=.10):
-    ps = suit(b, long, "vee", vee=.14, collar=.036, skirt=(.15, .52, hem), tuck=b.J["L Thigh"][2] + .02, arm=arm, cuff=cuff, wide=wide, slit=.06, waist=.15); ps += sash(b, .150, .044, .46, -.03, C, .022)
+    ps = suit(b, long, "vee", vee=.14, collar=.036, skirt=(.15, .52, hem), tuck=b.J["L Thigh"][2] + .10, arm=arm, cuff=cuff, wide=wide, slit=.06, waist=.15); ps += sash(b, .150, .044, .46, -.03, C, .022)
     if apron: ps = with_apron(b, ps, b.J["L Thigh"][2] + .16, .56, apron, (.14, .20))
     return ps + shoes(b, C if not apron else STRAW, sole=STRAW) + skin(b, .12, .20) + [cap_of_hair(b, .008)] + head(b)
 
