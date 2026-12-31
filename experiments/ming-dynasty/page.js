@@ -1,10 +1,12 @@
 // The visit: builds the city, walks through it, and answers the buttons.
 import * as THREE from 'three';
-import { collect, forget } from './kit.js';
-import { PARTS, PLACES } from './places.js';
+import { collect, forget, folk } from './kit.js';
+import routes from './routes.js';
+import { PARTS, PLACES, CREW, HERD } from './places.js';
 import * as look from './look.js';
 import * as walk from './walk.js';
 import { sound, hear } from './audio.js';
+import * as people from './people.js';
 const $ = id => document.getElementById(id), { camera, still, phone } = look, EYE = 1.62;
 let feet = [0, 0, 0], yaw = 0, pitch = 0, height = 0, fly = false, place = 0, up = false, bob = 0, told = 0;
 const wait0 = () => new Promise(r => setTimeout(r));
@@ -28,21 +30,22 @@ function move(dt) {
   let f = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - vec[1], s = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + vec[0]; const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
   const v = (on('ShiftLeft', 'ShiftRight') ? 8.5 : 3.7) * (fly ? 5 : 1) * dt, dx = (Math.sin(yaw) * f + Math.cos(yaw) * s) * v, dy = (Math.cos(yaw) * f - Math.sin(yaw) * s) * v;
   if (fly) { feet[0] = Math.max(-150, Math.min(150, feet[0] + dx)); feet[1] = Math.max(-120, Math.min(200, feet[1] + dy)); feet[2] = Math.max(14, Math.min(90, feet[2] + Math.sin(pitch) * f * v)); height = feet[2] + EYE; }
-  else { if (l > 0.02) { const w = walk.step(...feet, dx, dy), d = Math.hypot(w[0] - feet[0], w[1] - feet[1]); feet = w; bob += d * 3.6; } height += (feet[2] + EYE - height) * Math.min(1, dt * 11); }
+  else { if (l > 0.02) { const w = walk.step(...feet, dx, dy); if (people.inTheWay(feet, w)) { const a = walk.step(...feet, dx * 0.5 - dy * 0.7, dy * 0.5 + dx * 0.7), b = walk.step(...feet, dx * 0.5 + dy * 0.7, dy * 0.5 - dx * 0.7), c = !people.inTheWay(feet, a) ? a : !people.inTheWay(feet, b) ? b : feet; w[0] = c[0]; w[1] = c[1]; w[2] = c[2]; } const d = Math.hypot(w[0] - feet[0], w[1] - feet[1]); feet = w; bob += d * 3.6; } height += (feet[2] + EYE - height) * Math.min(1, dt * 11); }
   aim();
 }
 addEventListener('resize', () => { look.size(); if (still && up) look.draw(); });
 let ms = 16, slow = 0, k = 1;
 // the picture gets a little coarser when the machine cannot keep up, and finer again when it can
 function tune(dt) { ms += (dt * 1000 - ms) * 0.04; slow += dt; if (slow < 2.5) return; slow = 0; const n = ms > 27 && k > 0.55 ? k * 0.88 : ms < 17.8 && k < 1 ? Math.min(1, k * 1.07) : k; if (n !== k) { k = n; look.size(k); } }
-window.trial = { THREE, look, walk, PLACES, ready: () => up, go, mood, pose: (...a) => { fly = false; pose(...a); aim(); look.draw(); }, eye: (...a) => { pose(...a); aim(); look.draw(); }, step: move, draw: () => look.draw(), info: () => ({ mood: look.current, place: PLACES[place].name, feet, yaw, pitch, ms, k, ...look.facts() }) };
+window.trial = { THREE, people, look, walk, PLACES, live: dt => people.live(dt, feet, walk.ground, look.boats(), look.inside, open), ready: () => up, go, mood, pose: (...a) => { fly = false; pose(...a); aim(); look.draw(); }, eye: (...a) => { pose(...a); aim(); look.draw(); }, step: move, draw: () => look.draw(), info: () => ({ mood: look.current, place: PLACES[place].name, feet, yaw, pitch, ms, k, ...look.facts() }) };
+const open = (x, y, z) => { const g = walk.ground(x, y, z + 0.1); return g !== null && Math.abs(g - z) < 0.3 && !walk.blocked(x, y, g, 0.12); };
 async function start() {
   const say = t => { $('say').textContent = t; }; try {
     look.size(); await wait0(); forget(); const made = {}, names = Object.keys(PARTS), said = { river: 'Digging the river', cityWall: 'Laying the brick city wall', avenue: 'Paving the avenue', westShops: 'Opening the shops', eastShops: 'Opening more shops', wallStreet: 'Building the homes', southBank: 'Building across the river', templeFront: 'Raising the Great Hall', pagoda: 'Stacking nine floors of porcelain', garden: 'Setting the garden stones', school: 'Sweeping the school', around: 'Roofs as far as one can see' };
     for (const [i, n] of names.entries()) { say(said[n] || n); await wait0(); made[n] = collect(100 + i, PARTS[n]); }
     look.live(); for (const n of names) { say('Letting the light in'); await wait0(); look.show(n, made[n]); delete made[n]; }
-    say('Planting trees'); await wait0(); look.plant(); say('Lighting lanterns'); await wait0(); look.lightLamps(); look.halos(); walk.lay(); await look.ready(f => say(`Painting the walls ${Math.round(f * 100)}%`)); go(0); await look.mood('day'); say('Almost there'); await wait0(); look.draw(); up = true; $('wait').hidden = true; if (still) return;
-    let t0 = performance.now(); const loop = t => { requestAnimationFrame(loop); const dt = Math.min(0.06, (t - t0) / 1000); t0 = t; if (document.hidden) return; move(dt); hear(feet, look.current); look.draw(dt); tune(dt); }; requestAnimationFrame(loop);
+    say('Planting trees'); await wait0(); look.plant(); say('Lighting lanterns'); await wait0(); look.lightLamps(); look.halos(); walk.lay(); say('Waking the townspeople'); await wait0(); people.settle([...folk, ...CREW.map(([who, b, x, y, z, turn, pose, seat = null]) => ({ who, at: [0, 0, 0], turn, pose, seat, ride: [b, x, y, z, turn] }))], routes); people.bring(HERD); look.dress(); await look.ready(f => say(`Painting the walls ${Math.round(f * 100)}%`)); go(0); await look.mood('day'); say('Almost there'); await wait0(); look.draw(); up = true; $('wait').hidden = true; if (still) return;
+    let t0 = performance.now(); const loop = t => { requestAnimationFrame(loop); const dt = Math.min(0.06, (t - t0) / 1000); t0 = t; if (document.hidden) return; move(dt); people.live(dt, feet, walk.ground, look.boats(), look.inside, open); hear(feet, look.current, people.crowd, yaw, bob / 3.6); look.draw(dt); tune(dt); }; requestAnimationFrame(loop);
   } catch (e) { console.error(e); say('This device could not open the city.'); $('why').hidden = false; $('why').textContent = String(e?.message || e); }
 }
 start();

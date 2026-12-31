@@ -56,8 +56,12 @@ export function collect(n, make) { const was = [out, layer]; out = {}; layer = '
 
 // ---- what the city notes down while it is made: how high things stand (for the light of the sky), lamps, smoke, and where one cannot walk
 export const FIELD = { n: 640, step: 0.5, x0: -160, y0: -100, h: null };
-export const lamps = [], smokes = [], walls = [], flags = [], floors = [], voids = [], rooms = [];
-export const forget = () => { FIELD.h = new Float32Array(FIELD.n * FIELD.n).fill(-2); for (const l of [lamps, smokes, walls, flags, floors, voids, rooms]) l.length = 0; };
+export const lamps = [], smokes = [], walls = [], flags = [], floors = [], voids = [], rooms = [], folk = [];
+export const forget = () => { FIELD.h = new Float32Array(FIELD.n * FIELD.n).fill(-2); for (const l of [lamps, smokes, walls, flags, floors, voids, rooms, folk]) l.length = 0; };
+/** somebody stands, sits or works here. turn: which way they look, to the left from -y; more: { seat: height of a seat, tall, back: true for one behind a counter }. Uses no random numbers, so the city stays as it is */
+export function person(who, x, y, z = 0, turn = 0, pose = 'stand', more = {}) { const a = at(x, y, z), b = at(x + Math.sin(turn), y - Math.cos(turn), z); folk.push({ who, at: a, turn: Math.atan2(b[0] - a[0], a[1] - b[1]), pose, inside, unit: unitName, ...more }); }
+/** yes or no for this very place, always the same: p: how often yes */
+export function here(p, k = 0) { const a = at(k * 0.37, k * 0.61, 0); return Math.abs(Math.sin(a[0] * 12.9898 + a[1] * 78.233 + a[2] * 37.719) * 43758.5453) % 1 < p; }
 /** a body that holds back the light of the sky. stop: nobody walks through it either */
 export function solid(x0, x1, y0, y1, z, stop = true) {
   const c = [at(x0, y0, z), at(x1, y0, z), at(x1, y1, z), at(x0, y1, z)], top = c[0][2], b = [Math.min(...c.map(p => p[0])), Math.min(...c.map(p => p[1])), Math.max(...c.map(p => p[0])), Math.max(...c.map(p => p[1]))], s = FIELD.step, n = FIELD.n;
@@ -116,8 +120,12 @@ export function sheet(mat, P, na, nb, { uv = null, tint = 1, ao = null, both = f
     const n = unit(cross(da, db)), t = uv ? uv(i / na, j / nb, p) : [p[0], p[2]]; m.add(p[0], p[1], p[2], n[0] * s, n[1] * s, n[2] * s, t[0], t[1], fixed || three(tint(i / na, j / nb, p)), ao ? ao(i / na, j / nb, p) : 1);
   } for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) { const k = first + i * (nb + 1) + j; s > 0 ? m.quad(k, k + nb + 1, k + nb + 2, k + 1) : m.quad(k, k + 1, k + nb + 2, k + nb + 1); } }
 }
+/** a line of [radius, height] with soft bends; corners sharper than about 65 degrees stay corners */
+const soften = (line, n) => { const d = line.slice(1).map((p, i) => { const l = Math.hypot(p[0] - line[i][0], p[1] - line[i][1]) || 1e-6; return [(p[0] - line[i][0]) / l, (p[1] - line[i][1]) / l, l]; }), out = []; for (let i = 0; i < line.length - 1; i++) { const [a, b] = [line[i], line[i + 1]], e = d[i], at = (p, q) => p && q && p[0] * q[0] + p[1] * q[1] > 0.4 ? [p[0] + q[0], p[1] + q[1]] : null, unit2 = v => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l]; }, s = at(d[i - 1], e), t = at(e, d[i + 1]), A = s ? unit2(s) : e, B = t ? unit2(t) : e; for (let k = 0; k < n; k++) { const f = k / n, h = f * f * (3 - 2 * f), u = f * (1 - f) * (1 - f) * e[2], v = f * f * (f - 1) * e[2]; out.push([Math.max(0, a[0] + (b[0] - a[0]) * h + u * A[0] + v * B[0]), a[1] + (b[1] - a[1]) * h + u * A[1] + v * B[1]]); } } out.push(line.at(-1)); return out; };
+const ROUND = { porcelain: [2.4, 3], glazeware: [2.2, 3], bronze: [1.8, 3], gold: [1.6, 2], lantern: [1.8, 3], weave: [1.8, 2], marble: [1.7, 2], lacquer: [1.6, 2], silk: [1.6, 2] };
 /** anything turned on a wheel round a standing axis: line = [[radius, height], ...] from below upwards. sides < 9 gives flat sides when flat is set */
 export function turned(mat, x, y, z, line, { sides = 12, tint = 1, flat = false, scale = 1, ao = 1, twist = 0 } = {}) {
+  if (!flat && ROUND[mat] && line.length > 2 && sides > 4) { const [a, b] = ROUND[mat]; sides = Math.round(sides * a); line = soften(line, b); }
   const m = shape(mat), k = 1 + U(-0.05, 0.05), c = three(tint).map(v => v * k), step = 6.28318 / sides; let len = 0;
   for (let i = 0; i < line.length - 1; i++) {
     const [r0, z0] = line[i], [r1, z1] = line[i + 1], d = Math.hypot(r1 - r0, z1 - z0); if (d < 1e-6) continue; const nr = (z1 - z0) / d, nz = (r0 - r1) / d, a0 = i ? line[i - 1] : null, b1 = line[i + 2];
