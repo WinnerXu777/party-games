@@ -6,7 +6,8 @@ Winner's people (`../daily-life`, 3d97e90, unchanged) with purses, stores, shops
 | --- | --- |
 | `book.js` | Who owns which coins and goods. Nothing moves except through here, and `check()` adds everything up |
 | `prices.js` | The price rules of world-sim, with one change that is explained at the top |
-| `goods.js`, `trades.js` | What there is to buy, and what each job makes and earns. Small lists of our own until Antigravity's are taken over |
+| `goods.js`, `trades.js` | What there is to buy, and what each job makes and earns. 51 goods, 7 dishes and drinks, 8 services. Names and recipes after Antigravity's lists, values our own |
+| `newjobs.js` | 31 of Antigravity's occupations, added to the tables of the daily life while the program runs |
 | `economy.js` | Families, businesses, orders, porters, wages, rent, tax and the end of each day |
 | `living.js` | `LivingTown`: steps into `Town` where a person eats, shops, works or carries |
 | `run.mjs` | `node run.mjs 10 1 460`: ten days, seed 1, 460 people, one line for each day |
@@ -53,6 +54,15 @@ Tests: `node --test test/*.mjs` (about half a minute).
 - Cooked food is made when somebody orders it, from what the kitchen has.
 - The streets of the town are a small part of a city. `outside` stands for the rest: it pays salaries and buys crafts, sells what the town lacks, and takes rent and tax. It is the only account that may be below zero.
 - Rich families pay a land tax on what they have above 400 coins a head. Without it money piles up in a few purses.
+
+## Goods and occupations from Antigravity's lists
+
+- Taken over: 28 more goods and 31 of the 48 new occupations that Antigravity marks for the Song, those with a place of work in our town. Left out: trades that need loans, law or a new building (pawnbroker, moneychanger, accountant, courier, martial instructor), and trades whose goods nobody here would use yet.
+- Chains now run through several hands: hides, charcoal, ink, book; oilseed, oil, candle; cloth, robe; timber, charcoal, tile.
+- Scribes, tinkers, matchmakers, sedan carriers, acupuncturists, painters, geomancers and latrine men are paid for a service. The family that has waited longest pays; nobody is seen walking to them.
+- Finished goods also come by boat at 0.85 of their value, a little dearer than from our own makers, so a small town without a candle maker still has light.
+- 60 days in a town of 460 and one of 230 people: every coin and good added up; ten waking hours without a meal happened 51 and 28 times; half the people had 397 and 259 coins a head or more at the end.
+- A world made before 31 December, 11:40 Toronto time, keeps its old occupations but gets the new kitchens and prices.
 
 ## Not there yet
 

@@ -1,5 +1,5 @@
 // Winner's town with goods and money. Nothing of the daily life is changed: this class steps in where a person eats, shops, works or carries.
-import { Town } from '../daily-life/town.js'; import { Memory } from '../daily-life/memory.js'; import { Economy } from './economy.js'; import { wake, remember } from './save.js'; import { Players } from './players.js';
+import { Town } from '../daily-life/town.js'; import { Memory } from '../daily-life/memory.js'; import './newjobs.js'; import { Economy } from './economy.js'; import { wake, remember } from './save.js'; import { Players } from './players.js';
 const { floor, hypot } = Math;
 export class LivingTown extends Town {
   constructor(city, era, o = {}) {

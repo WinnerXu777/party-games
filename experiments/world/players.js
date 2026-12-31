@@ -93,8 +93,8 @@ export class Players {
     if (o.from === 'outside') { const pl = this.at(st, o.place); if (!this.arrivals(pl).includes(g)) no('Nobody brings that here.'); const c = landed(GOODS[g], n); if (!E.pay(h.id, OUTSIDE, c, 'bought in')) no('You have too few coins.'); B.make(h.id, g, n, 'came in'); return; }
     const b = this.shop(st, o.shop); if (!b.sells.includes(g)) no('They do not sell that.'); if (B.has(b.id, g) < n) no('They have not that many left.'); const c = E.price(g, n); if (!E.pay(h.id, b.id, c, 'shopping')) no('You have too few coins.'); B.move(b.id, h.id, g, n); b.sold[g] = (b.sold[g] || 0) + n; b.taxed += c; T.memory.deed('served', E.keeper(b, p.id).id, p.id, b.place, T.t);
   }
-  /** what boats and carts have for sale here in the daytime */
-  arrivals(pl) { const k = pl.kind === 'quay' ? 'quay' : pl.kind === 'gate' ? 'edge' : null, h = this.T.hour; return k && h >= 5 && h < 19 ? Object.values(GOODS).filter(g => g.from === k).map(g => g.id) : []; }
+  /** what boats and carts have for sale here in the daytime: food, and what nobody in town makes */
+  arrivals(pl) { const k = pl.kind === 'quay' ? 'quay' : pl.kind === 'gate' ? 'edge' : null, h = this.T.hour; return k && h >= 5 && h < 19 ? Object.values(GOODS).filter(g => (g.food || !this.E.makers[g.id].length) && g.from === k).map(g => g.id) : []; }
   /** how many pieces a business would take, and what it pays for them */
   takes(b, g) { const E = this.E; if (!E.needs(b).has(g)) return 0; const G = GOODS[g], target = ceil((b.turn[g] || 0) * (G.spoils ? 1.4 : 3)) + (G.value < 20 ? 4 : 1); return max(0, target - E.book.has(b.id, g)); }
   offer(g, n) { return floor(GOODS[g].value * this.E.f(g) * LIFE.sellAt * n + 1e-9); }

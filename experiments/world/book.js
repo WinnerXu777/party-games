@@ -13,12 +13,12 @@ export class Book {
     if (!Number.isInteger(coins) || coins < 0) throw new Error(`${why}: ${coins} is no sum of coins`); const a = this.acc[from], b = this.acc[to]; if (!a || !b) throw new Error(`${why}: no account ${a ? to : from}`);
     if (from !== OUTSIDE && a.cash < coins) return false; a.cash -= coins; b.cash += coins; this.flows[why] = (this.flows[why] || 0) + coins; return true;
   }
-  move(from, to, good, n) { whole(n, good); if (this.has(from, good) < n) return false; this.acc[from].goods[good] -= n; this.acc[to].goods[good] = this.has(to, good) + n; return true; }
+  move(from, to, good, n) { whole(n, good); if (this.has(from, good) < n) return false; if (!n) return true; this.acc[from].goods[good] -= n; this.acc[to].goods[good] = this.has(to, good) + n; return true; }
   make(to, good, n, why) { whole(n, good); this.acc[to].goods[good] = this.has(to, good) + n; tally(this.made, good, why, n); }
-  use(from, good, n, why) { whole(n, good); if (this.has(from, good) < n) return false; this.acc[from].goods[good] -= n; tally(this.used, good, why, n); return true; }
+  use(from, good, n, why) { whole(n, good); if (this.has(from, good) < n) return false; if (!n) return true; this.acc[from].goods[good] -= n; tally(this.used, good, why, n); return true; }
   /** what does not add up; nothing when all is well */
   check() {
-    const bad = [], sum = {}; let coins = 0; for (const [id, a] of Object.entries(this.acc)) { coins += a.cash; if (a.cash < 0 && id !== OUTSIDE) bad.push(`${id} has ${a.cash} coins`); if (!Number.isInteger(a.cash)) bad.push(`${id} has a broken coin`); for (const g in a.goods) { if (a.goods[g] < 0) bad.push(`${id} has ${a.goods[g]} ${g}`); sum[g] = (sum[g] || 0) + a.goods[g]; } }
+    const bad = [], sum = {}; let coins = 0; for (const [id, a] of Object.entries(this.acc)) { coins += a.cash; if (a.cash < 0 && id !== OUTSIDE) bad.push(`${id} has ${a.cash} coins`); if (!Number.isInteger(a.cash)) bad.push(`${id} has a broken coin`); for (const g in a.goods) { if (!Number.isInteger(a.goods[g]) || a.goods[g] < 0) bad.push(`${id} has ${a.goods[g]} ${g}`); sum[g] = (sum[g] || 0) + a.goods[g]; } }
     if (coins !== 0) bad.push(`${coins} coins from nowhere`); const all = o => Object.values(o || {}).reduce((s, v) => s + v, 0); for (const g of new Set([...Object.keys(sum), ...Object.keys(this.made)])) { const want = all(this.made[g]) - all(this.used[g]); if ((sum[g] || 0) !== want) bad.push(`${g}: ${sum[g] || 0} there, ${want} by the book`); } return bad;
   }
 }
