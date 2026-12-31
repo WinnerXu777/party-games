@@ -1,95 +1,17 @@
-// Zero-download spatial Web Audio ambience for Six Dynasties River Town (六朝古城 · ~450 CE).
-// Strictly muted by default; starts only on user click; mixes river water, wind in bamboo/reeds,
-// and occasional distant resonant wooden monastery bell / wind-chime pings near the pagoda.
-let ctx = null, master = null, riverGain = null, windGain = null, bellTimer = null;
-let enabled = false, currentPos = [0, -30, 2];
-
-function makeNoiseBuffer(c, seconds = 2.5) {
-  const n = Math.floor(c.sampleRate * seconds);
-  const buf = c.createBuffer(1, n, c.sampleRate);
-  const d = buf.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < n; i++) {
-    const w = Math.random() * 2 - 1;
-    last = (last + 0.04 * w) / 1.04;
-    d[i] = last * 3.2;
-  }
-  return buf;
-}
-
-function ringTempleBell() {
-  if (!ctx || !enabled || ctx.state !== 'running') return;
-  const dx = currentPos[0] - 28.0, dy = currentPos[1] - 4.5;
-  const dist = Math.hypot(dx, dy);
-  const amp = Math.max(0.015, Math.min(0.14, 2.2 / (dist + 14)));
-  const now = ctx.currentTime;
-  for (const [freq, ratio, dec] of [[196, 1.0, 5.2], [394, 0.35, 3.6], [587, 0.14, 2.2]]) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(amp * ratio, now + 0.04);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + dec);
-    o.connect(g).connect(master);
-    o.start(now);
-    o.stop(now + dec + 0.08);
-  }
-}
-
-export function toggleSound() {
-  if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    ctx = new AC();
-    master = ctx.createGain();
-    master.gain.value = 0.0;
-    master.connect(ctx.destination);
-
-    const buf = makeNoiseBuffer(ctx, 3.0);
-    // River water lapping channel
-    const rSrc = ctx.createBufferSource();
-    rSrc.buffer = buf; rSrc.loop = true;
-    const rFilt = ctx.createBiquadFilter();
-    rFilt.type = 'bandpass'; rFilt.frequency.value = 340; rFilt.Q.value = 0.8;
-    riverGain = ctx.createGain(); riverGain.gain.value = 0.08;
-    rSrc.connect(rFilt).connect(riverGain).connect(master);
-    rSrc.start();
-
-    // Soft Jiangnan wind through bamboo & reeds
-    const wSrc = ctx.createBufferSource();
-    wSrc.buffer = buf; wSrc.loop = true;
-    const wFilt = ctx.createBiquadFilter();
-    wFilt.type = 'bandpass'; wFilt.frequency.value = 680; wFilt.Q.value = 1.6;
-    windGain = ctx.createGain(); windGain.gain.value = 0.05;
-    wSrc.connect(wFilt).connect(windGain).connect(master);
-    wSrc.start();
-
-    document.addEventListener('visibilitychange', () => {
-      if (!ctx) return;
-      if (document.hidden) ctx.suspend();
-      else if (enabled) ctx.resume();
-    });
-  }
-  enabled = !enabled;
-  if (enabled) {
-    ctx.resume();
-    master.gain.setTargetAtTime(0.55, ctx.currentTime, 0.25);
-    ringTempleBell();
-    bellTimer = setInterval(ringTempleBell, 14000);
-  } else {
-    master.gain.setTargetAtTime(0.0, ctx.currentTime, 0.20);
-    if (bellTimer) { clearInterval(bellTimer); bellTimer = null; }
-  }
-  return enabled;
-}
-
-export function updateAudio(x, y, z) {
-  currentPos = [x, y, z];
-  if (!ctx || !enabled) return;
-  const riverDist = Math.abs(y - -34.0);
-  const villaPondDist = Math.hypot(x - -36.0, y - 5.0);
-  const waterProximity = Math.max(Math.max(0, 1 - riverDist / 26), Math.max(0, 1 - villaPondDist / 20) * 0.7);
-  const bambooProximity = Math.max(0, 1 - Math.hypot(x - -40, y - 6) / 24);
-  riverGain.gain.setTargetAtTime(0.03 + waterProximity * 0.14, ctx.currentTime, 0.25);
-  windGain.gain.setTargetAtTime(0.035 + bambooProximity * 0.08, ctx.currentTime, 0.25);
+// The sounds of the city, all made in the browser: water, wind in the bamboo, the market, bells on the pagoda, and a zither at the villa. Silent until one asks for it.
+export function sounds() {
+  let c = null, out, on = false, g = {}, next = { bell: 0, qin: 0, bird: 0, word: 0 };
+  const noise = s => { const n = c.sampleRate * s, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = (l + .04 * (Math.random() * 2 - 1)) / 1.04; d[i] = l * 3; } return b; };
+  function start() { c = new (window.AudioContext || window.webkitAudioContext)(); out = c.createGain(); out.gain.value = 0; out.connect(c.destination); const b = noise(4); for (const [k, f, q] of [['river', 340, .7], ['bamboo', 1500, .8], ['market', 620, 1.6], ['wind', 240, .5]]) { const s = c.createBufferSource(), e = c.createBiquadFilter(); s.buffer = b; s.loop = true; s.playbackRate.value = k === 'bamboo' ? 1.4 : 1; e.type = 'bandpass'; e.frequency.value = f; e.Q.value = q; g[k] = c.createGain(); g[k].gain.value = 0; s.connect(e).connect(g[k]).connect(out); s.start(0, Math.random() * 3); } }
+  /** one sound of strings or bronze: parts are [times the ground tone, loudness, seconds] */
+  function ring(f, v, parts, bend = 0) { const t = c.currentTime + .02; for (const [m, a, d] of parts) { const o = c.createOscillator(), e = c.createGain(); o.frequency.setValueAtTime(f * m * (1 + bend), t); o.frequency.exponentialRampToValueAtTime(f * m, t + .12); e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(Math.max(.0002, v * a), t + .008); e.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(e).connect(out); o.start(t); o.stop(t + d + .05); } }
+  const TUNE = [0, 2, 4, 7, 9, 12, 14, 16];
+  return { next: 0,
+    toggle() { if (!c) start(); on = !on; if (on) c.resume(); out.gain.setTargetAtTime(on ? .6 : 0, c.currentTime, .3); return on; },
+    step(wood) { if (!on) return; const s = c.createBufferSource(), e = c.createBiquadFilter(), v = c.createGain(), t = c.currentTime; s.buffer = noise(.12); e.type = 'bandpass'; e.frequency.value = wood ? 420 : 900; e.Q.value = wood ? 3 : .8; v.gain.setValueAtTime(wood ? .5 : .22, t); v.gain.exponentialRampToValueAtTime(.001, t + .11); s.connect(e).connect(v).connect(out); s.start(); },
+    tick(mood, w, inside) { if (!on) return; const t = c.currentTime, k = inside ? .35 : 1, night = mood === 'night'; for (const [n, v] of [['river', .03 + .4 * w.river], ['bamboo', .22 * w.bamboo * (.6 + .4 * Math.sin(t * .4))], ['market', night ? 0 : .16 * w.market * (.7 + .3 * Math.sin(t * 1.7) * Math.sin(t * .6))], ['wind', .1 + .05 * Math.sin(t * .23)]]) g[n].gain.setTargetAtTime(v * k, t, .4);
+      if (t > next.bell) { next.bell = t + 1.2 + Math.random() * 5; if (w.temple > .05) ring(1700 * (1 + Math.random() * .5), .035 * w.temple * k, [[1, 1, 1.6], [2.76, .5, .9], [5.4, .2, .4]]); if (w.temple > .02 && Math.random() < .08) ring(98, .3 * w.temple, [[1, 1, 7], [2.01, .5, 5], [2.9, .3, 3], [4.2, .2, 2]]); }
+      if (t > next.qin && w.music > .05) { next.qin = t + (Math.random() < .3 ? 1.6 : .45 + Math.random() * .5); ring(98 * 2 ** (TUNE[Math.floor(Math.random() * 8)] / 12), .16 * w.music, [[1, 1, 2.6], [2, .5, 1.6], [3, .22, .9], [4, .12, .5]], Math.random() < .35 ? .06 : 0); }
+      if (!night && t > next.bird) { next.bird = t + 2 + Math.random() * 6; const f = 2600 + Math.random() * 1800; for (let i = 0; i < 3; i++) setTimeout(() => on && ring(f * (1 + Math.random() * .15), .012 * k, [[1, 1, .09]], .2), i * 110); } }
+  };
 }
