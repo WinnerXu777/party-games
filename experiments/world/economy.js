@@ -5,7 +5,7 @@ import { Book, OUTSIDE } from './book.js'; import { ask, wholesale, landed, ship
 import { GOODS, DISHES, WEAR, SERVICES, LUXURY } from './goods.js'; import { payOf } from './trades.js';
 const { min, max, ceil, floor, round, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v)), sum = l => l.reduce((a, b) => a + b, 0);
 export const RULES = {
-  meals: 3, larder: 3, stock: 3, usual: 2.2, porterage: 14, tax: 0.03, rent: 4, comfort: 400, land: 0.06, visitors: 6, remittance: 28, opening: 6, full: 240, giveUp: 2880, alms: true
+  meals: 3, larder: 3, stock: 3, usual: 2.2, porterage: 14, least: 6, tax: 0.03, rent: 4, comfort: 400, land: 0.06, relief: 0.6, need: 60, dole: 14, visitors: 6, remittance: 28, opening: 6, full: 240, giveUp: 2880, alms: true
 };
 export class Economy {
   constructor(town, saved) { this.T = town; this.s = saved ? { ...saved, book: new Book(saved.book) } : { book: new Book(), houses: {}, shops: {}, orders: [], n: 0, r: (town.r ^ 0x5bd1e995) >>> 0, factor: {}, demand: {}, homeOf: [], shopOf: [], minutes: [], part: [], load: {}, hungry: [], today: null, history: [], news: [] }; this.book = this.s.book; this.pays = town.people.map(p => payOf(p.job)); if (!saved) this.settle(); this.index();  }
@@ -44,14 +44,14 @@ export class Economy {
   }
   crafts(b) { const out = []; for (const i of [b.owner, ...b.staff]) for (const e of Object.entries(this.pays[i].makes || {})) if (!out.some(([, m]) => m === e[1])) out.push(e); return out; }
   blank() { this.s.today = { hungry: [], alms: 0, empty: {}, poor: {}, loads: 0, idle: 0, late: 0, lost: 0 }; }
-  /** somebody of the business is there to serve */
-  keeper(b, not) { const pl = this.T.places[b.place]; for (const i of [b.owner, ...b.staff]) { const q = this.T.people[i]; if (i !== not && q.where === pl && !q.way && !q.trail && q.act !== 'sleep_side') return q; } return null; }
+  /** somebody of the business is there to serve; a player who helps there counts too */
+  keeper(b, not) { const pl = this.T.places[b.place], l = [b.owner, ...b.staff]; for (const m in this.s.players) if (this.s.players[m].shop === b.id) l.push(this.s.players[m].p); for (const i of l) { const q = this.T.people[i]; if (i !== not && q.where === pl && !q.way && !q.trail && q.act !== 'sleep_side') return q; } return null; }
 
   // ---- eating
   food(h) { let n = 0; for (const g of ['rice', 'vegetable', 'fish', 'meat', 'tofu']) n += this.book.has(h.id, g); return n; }
-  /** a meal from the family's own store */
-  eatHome(h) {
-    const B = this.book; if (B.has(h.id, 'rice')) { B.use(h.id, 'rice', 1, 'eaten'); for (const g of ['vegetable', ['fish', 'meat', 'tofu'].find(g => B.has(h.id, g)) || 'tofu']) if (B.has(h.id, g)) B.use(h.id, g, 1, 'eaten'); if (B.has(h.id, 'charcoal')) B.use(h.id, 'charcoal', 1, 'burnt'); return true; }
+  /** a meal from the family's own store. Children eat less: every second time only what is left in the pot */
+  eatHome(h, p = null) {
+    const B = this.book; if (p?.group === 'child' && p.age < 13 && this.rnd() < 0.5) return !!this.food(h); if (B.has(h.id, 'rice')) { B.use(h.id, 'rice', 1, 'eaten'); for (const g of ['vegetable', ['fish', 'meat', 'tofu'].find(g => B.has(h.id, g)) || 'tofu']) if (B.has(h.id, g)) B.use(h.id, g, 1, 'eaten'); if (B.has(h.id, 'charcoal')) B.use(h.id, 'charcoal', 1, 'burnt'); return true; }
     for (const g of ['fish', 'meat', 'tofu', 'vegetable']) { const n = min(2, B.has(h.id, g)); if (n) return B.use(h.id, g, n, 'eaten'); } return false;
   }
   /** the best dish this kitchen can cook now and this family can pay */
@@ -83,7 +83,7 @@ export class Economy {
   // ---- work. mins: how long this piece of work took
   worked(p, act, mins) {
     const J = this.pays[p.id], b = this.shop(p), s = this.s, h = this.house(p); s.minutes[p.id] = (s.minutes[p.id] || 0) + mins; const m = J.makes?.[act]; if (m && b) this.craft(p, b, m, mins);
-    if (J.acts?.includes(act)) { let n = 0; const crowd = this.T.near(p.x, p.y, 11).filter(q => q !== p && !q.inside && !q.way && !q.player && this.house(q) !== h && q.group !== 'child' && hypot(q.x - p.x, q.y - p.y) < 11); for (const q of crowd) { if (n >= 30 || this.rnd() > (J.pay === 'alms' ? 0.25 + 0.5 * q.traits[5] : 0.75)) continue; const g = this.house(q); if (this.book.cash(g.id) < g.who.length * 24) continue; if (this.pay(g.id, h.id, J.coin, J.pay === 'alms' ? 'alms' : 'shows')) n++; } if (J.pay === 'show') this.pay(OUTSIDE, h.id, J.coin * floor(this.rnd() * 6), 'visitors'); }
+    if (J.acts?.includes(act)) { let n = 0; const gave = new Set(), crowd = this.T.near(p.x, p.y, 11).filter(q => q !== p && !q.inside && !q.way && !q.player && this.house(q) !== h && q.group !== 'child' && hypot(q.x - p.x, q.y - p.y) < 11); for (const q of crowd) { if (n >= 14 || gave.has(this.s.homeOf[q.id]) || this.rnd() > (J.pay === 'alms' ? 0.25 + 0.5 * q.traits[5] : 0.75)) continue; const g = this.house(q); if (this.book.cash(g.id) < g.who.length * 24) continue; if (this.pay(g.id, h.id, J.coin, J.pay === 'alms' ? 'alms' : 'shows')) { n++; gave.add(g.id); } } if (J.pay === 'show') this.pay(OUTSIDE, h.id, J.coin * floor(this.rnd() * 6), 'visitors'); }
     if (J.fee && p.travel?.startsWith('carry') && p.where) { const to = this.payer(p.where, p); if (to && this.book.cash(to) >= 60) this.pay(to, h.id, J.fee, 'carrying'); }
     if (J.pay === 'service') this.serveFamilies(p, h, J.does, mins); if (J.ship && b) this.buyUp(b);
   }
@@ -102,28 +102,33 @@ export class Economy {
   /** a merchant buys what the workshops have left over */
   buyUp(b) { if (this.s.orders.filter(o => o.payer === b.id).length > 2) return; let best = null, bv = 0; for (const g in GOODS) if (GOODS[g].ship) for (const m of this.makers[g]) { const left = this.book.has(m.id, g) - (this.promised[m.id + g] || 0) - (m.sells.includes(g) ? max(3, ceil((m.turn[g] || 0) * RULES.stock)) : 0), n = min(GOODS[g].lot, left), v = n * GOODS[g].value; if (n >= GOODS[g].lot / 2 && v > bv) { bv = v; best = [g, m, n]; } } if (best) { const [g, m, n] = best; if (this.free(b) > round(GOODS[g].value * 0.75 * n) + RULES.porterage) this.order(g, n, m.id, OUTSIDE, b.id, round(GOODS[g].value * 0.75 * n)); } }
 
+  /** what a porter gets: a full load pays most */
+  fee(g, n) { return round(RULES.least + (RULES.porterage - RULES.least) * min(1, n / GOODS[g].lot)); }
+  /** what boats and carts ask here. When the town is short of something they know it, so nobody gets rich by reselling rice */
+  landed(G, n) { return landed(G, n * max(1, this.f(G.id)) ** 0.9); }
+
   // ---- orders
-  free(b) { let c = this.book.cash(b.id); for (const o of this.s.orders) if (o.payer === b.id && !o.carried) c -= o.cost + RULES.porterage; return c; }
-  order(good, n, from, to, payer, cost) { this.s.orders.push({ id: ++this.s.n, good, n, from, to, payer, cost, by: -1, carried: false, t: this.T.t }); if (from !== OUTSIDE) this.promised[from + good] = (this.promised[from + good] || 0) + n; }
+  free(b) { let c = this.book.cash(b.id); for (const o of this.s.orders) if (o.payer === b.id && !o.carried) c -= o.cost + (o.fee ?? RULES.porterage); return c; }
+  order(good, n, from, to, payer, cost) { this.s.orders.push({ id: ++this.s.n, good, n, from, to, payer, cost, fee: this.fee(good, n), by: -1, carried: false, t: this.T.t }); if (from !== OUTSIDE) this.promised[from + good] = (this.promised[from + good] || 0) + n; }
   drop(o) { const i = this.s.orders.indexOf(o); if (i >= 0) this.s.orders.splice(i, 1); if (!o.carried && o.from !== OUTSIDE) this.promised[o.from + o.good] -= o.n; }
   needs(b) { const own = new Set(this.crafts(b).flatMap(([, m]) => Object.keys(m.gives))); const l = new Set(b.sells.filter(g => !own.has(g))); for (const d of b.serves) for (const g in DISHES[d].of) if (!own.has(g)) l.add(g); for (const [, m] of this.crafts(b)) for (const g in m.uses) l.add(g); return l; }
   /** what a workshop or farmer gets: never much more than the same from outside */
-  local(G, n) { const c = wholesale(G, this.f(G.id), n); return G.from ? min(c, landed(G, n)) : c; }
+  local(G, n) { const c = wholesale(G, this.f(G.id), n); return G.from ? min(c, this.landed(G, n)) : c; }
   /** every hour: people from the rest of the city come by. The streets one can walk in are a small part of it */
   visitors() {
-    for (const b of this.all) { const l = b.sells.filter(g => !['rice', 'vegetable', 'charcoal', 'fish', 'tofu', 'flour', 'salt'].includes(g)), p = this.T.people[b.owner]; if (!l.length || !(this.pays[b.owner].rounds ? this.T.onDuty(p) : this.keeper(b))) continue; const g = l[floor(this.rnd() * l.length)], v = GOODS[g].value, n = max(1, round(24 / v)); if (this.rnd() > RULES.visitors * (this.pays[b.owner].front || 1) / (b.ask || 1) ** 3 / (v * n)) continue; if (!this.book.has(b.id, g)) { b.unmet[g] = (b.unmet[g] || 0) + n; continue; } const k = min(n, this.book.has(b.id, g)), c = this.price(g, k, b); if (b.member) b.took += c; this.pay(OUTSIDE, b.id, c, 'visitors'); this.book.use(b.id, g, k, 'taken home by visitors'); b.sold[g] = (b.sold[g] || 0) + k; b.taxed += c; }
+    for (const b of this.all) { const l = b.sells.filter(g => !['rice', 'vegetable', 'charcoal', 'fish', 'tofu', 'flour', 'salt'].includes(g)), p = this.T.people[b.owner]; if (!l.length || !(this.pays[b.owner].rounds ? this.T.onDuty(p) : this.keeper(b))) continue; const g = l[floor(this.rnd() * l.length)], v = GOODS[g].value, n = max(1, round(24 / v)); if (this.rnd() > RULES.visitors * (b.front || this.pays[b.owner].front || 1) / (b.ask || 1) ** 3 / (v * n)) continue; if (!this.book.has(b.id, g)) { b.unmet[g] = (b.unmet[g] || 0) + n; continue; } const k = min(n, this.book.has(b.id, g)), c = this.price(g, k, b); if (b.member) b.took += c; this.pay(OUTSIDE, b.id, c, 'visitors'); this.book.use(b.id, g, k, 'taken home by visitors'); b.sold[g] = (b.sold[g] || 0) + k; b.taxed += c; }
   }
   /** every hour: each business looks at its shelves */
-  restock() {
+  restock(only = this.all) {
     const { T, s } = this; for (const o of [...s.orders]) if (!o.carried && T.t - o.t > RULES.giveUp && o.by < 0) { this.drop(o); s.today.late++; }
     const coming = {}; for (const o of s.orders) coming[o.to + o.good] = (coming[o.to + o.good] || 0) + o.n;
-    for (const b of this.all) { if (b.auto === false) continue; let left = this.free(b); if (this.book.cash(b.house) < s.houses[b.house].who.length * 40) left -= 60; for (const g of this.needs(b)) {
+    for (const b of only) { if (b.auto === false) continue; let left = this.free(b); if (!b.member && this.book.cash(b.house) < s.houses[b.house].who.length * 40) left -= 60; for (const g of this.needs(b)) {
       const G = GOODS[g], turn = b.turn[g] || 0, target = ceil(turn * (G.spoils ? 1.4 : RULES.stock)) + (G.value < 20 ? 4 : 1); let pos = this.book.has(b.id, g) + (coming[b.id + g] || 0); if (pos > target * 0.7) continue;
       for (let k = 0; k < 3 && pos < target; k++) {
         let n = min(G.lot, target - pos), from = null, cost = 0; let m = null, stock = 0; for (const q of this.makers[g]) { if (q === b) continue; const v = this.book.has(q.id, g) - (this.promised[q.id + g] || 0); if (v > stock) { stock = v; m = q; } }
-        if (m && stock >= min(n, 3)) { from = m.id; n = min(n, stock); cost = this.local(G, n); } if (!from) { if (!G.from) { b.unmet[g] = b.unmet[g] || 0; break; } from = OUTSIDE; cost = landed(G, n); }
-        if (cost + RULES.porterage > left) { n = floor(n * max(0, left - RULES.porterage) / cost); if (n < min(6, target - pos) && n < target * 0.2 || n < 1) { s.today.poor[b.id] = 1; b.poor++; break; } cost = from === OUTSIDE ? landed(G, n) : this.local(G, n); if (cost + RULES.porterage > left) break; }
-        this.order(g, n, from, b.id, b.id, cost); left -= cost + RULES.porterage; pos += n;
+        if (m && stock >= min(n, 3)) { from = m.id; n = min(n, stock); cost = this.local(G, n); } if (!from) { if (!G.from) { b.unmet[g] = b.unmet[g] || 0; break; } from = OUTSIDE; cost = this.landed(G, n); } let fee = this.fee(g, n);
+        if (cost + fee > left) { n = floor(n * max(0, left - fee) / cost); if (b.member ? n * G.value * 0.25 < RULES.least : n < min(6, target - pos) && n < target * 0.2 || n < 1) { s.today.poor[b.id] = 1; b.poor++; break; } cost = from === OUTSIDE ? this.landed(G, n) : this.local(G, n); fee = this.fee(g, n); if (cost + fee > left) break; }
+        this.order(g, n, from, b.id, b.id, cost); left -= cost + fee; pos += n;
       }
     } }
   }
@@ -140,12 +145,12 @@ export class Economy {
   /** at the seller's: the money goes there, the goods onto the pole */
   pick(p, o) {
     const B = this.book, acc = 'l' + p.id; if (o.carried) return true; if (!B.acc[acc]) B.open(acc); if (o.from !== OUTSIDE && B.has(o.from, o.good) < o.n || !this.pay(o.payer, o.from, o.cost, o.from === OUTSIDE ? 'bought in' : 'between trades')) { this.drop(o); delete this.s.load[p.id]; this.s.today.lost++; return false; }
-    if (o.from === OUTSIDE) B.make(acc, o.good, o.n, 'came in'); else { B.move(o.from, acc, o.good, o.n); const m = this.s.shops[o.from]; if (m.sells.includes(o.good) && o.to !== OUTSIDE) m.sold[o.good] = (m.sold[o.good] || 0) + o.n; this.promised[o.from + o.good] -= o.n; } if (o.payer && this.s.shops[o.payer]?.member) this.s.shops[o.payer].spent += o.cost + RULES.porterage; o.carried = true; return true;
+    if (o.from === OUTSIDE) B.make(acc, o.good, o.n, 'came in'); else { B.move(o.from, acc, o.good, o.n); const m = this.s.shops[o.from]; if (m.sells.includes(o.good) && o.to !== OUTSIDE) m.sold[o.good] = (m.sold[o.good] || 0) + o.n; this.promised[o.from + o.good] -= o.n; } if (o.payer && this.s.shops[o.payer]?.member) this.s.shops[o.payer].spent += o.cost + (o.fee ?? RULES.porterage); o.carried = true; return true;
   }
   /** at the buyer's: the goods onto the shelf, the porter is paid */
   deliver(p, o) {
     const acc = 'l' + p.id, h = this.house(p); if (o.to === OUTSIDE) { this.book.use(acc, o.good, o.n, 'sent out'); this.pay(OUTSIDE, o.payer, shipped(GOODS[o.good], o.n), 'sold outside'); } else this.book.move(acc, o.to, o.good, o.n);
-    if (this.pays[p.id].orders || this.pays[p.id].helps) { const fee = min(RULES.porterage, this.book.cash(o.payer)); this.pay(o.payer, h.id, fee, 'carrying'); } this.drop(o); delete this.s.load[p.id]; this.s.today.loads++;
+    if (this.pays[p.id].orders || this.pays[p.id].helps) { const fee = min(o.fee ?? RULES.porterage, this.book.cash(o.payer)); this.pay(o.payer, h.id, fee, 'carrying'); } this.drop(o); delete this.s.load[p.id]; this.s.today.loads++;
   }
 
   // ---- the end of a day
@@ -158,11 +163,13 @@ export class Economy {
       this.pay(b.id, OUTSIDE, min(B.cash(b.id), floor(b.taxed * RULES.tax)), 'tax'); b.taxed = 0; for (const g of new Set([...Object.keys(b.turn), ...Object.keys(b.sold), ...Object.keys(b.unmet)])) b.turn[g] = smooth(b.turn[g] || 0, (b.sold[g] || 0) + (b.unmet[g] || 0) * 0.7);
       if (b.member) continue; let keep = 60; for (const g of this.needs(b)) keep += b.turn[g] * GOODS[g].value * 2.2; keep = ceil(keep) + sum(Object.values(b.owes)) + (J.ship ? 1500 : 0) + b.staff.length * 90; const c = this.free(b), purse = B.cash(b.house), n = s.houses[b.house].who.length; if (c > keep) this.pay(b.id, b.house, c - keep, 'profit'); else { const give = min(keep - c, max(0, floor((purse - n * 60) * 0.6))); if (give > 0) this.pay(b.house, b.id, give, 'put into the business'); else if (purse < n * 60 && c > 30) this.pay(b.id, b.house, min(n * 40, floor(c * 0.3)), 'profit'); }
     }
-    for (const h of H) {
-      const n = h.who.length, L = this.plenty(h), purse = B.cash(h.id), due = (h.edge ? 0 : n * RULES.rent) + floor(max(0, purse - n * RULES.comfort) * RULES.land); this.pay(h.id, OUTSIDE, min(due, max(0, purse - n * 60)), 'rent'); for (const g in WEAR) { h.wear[g] = (h.wear[g] || 0) + WEAR[g] * n * L ** 1.3 * (0.6 + 0.8 * this.rnd()); if (h.wear[g] >= 1) { h.wear[g] = min(1, h.wear[g] - 1); if (B.has(h.id, g)) B.use(h.id, g, 1, 'worn out'); } }
+    let granary = 0; for (const h of H) {
+      const n = h.who.length, L = this.plenty(h), purse = B.cash(h.id), due = (h.edge ? 0 : n * RULES.rent) + floor(max(0, purse - n * RULES.comfort) * RULES.land); this.pay(h.id, OUTSIDE, min(due, max(0, purse - n * 60)), 'rent'); if (!h.player) granary += floor(max(0, purse - n * RULES.comfort) * RULES.land * RULES.relief); for (const g in WEAR) { h.wear[g] = (h.wear[g] || 0) + WEAR[g] * n * L ** 1.3 * (0.6 + 0.8 * this.rnd()); if (h.wear[g] >= 1) { h.wear[g] = min(1, h.wear[g] - 1); if (B.has(h.id, g)) B.use(h.id, g, 1, 'worn out'); } }
       for (const k in SERVICES) h.wear[k] = min(2, (h.wear[k] || 0) + SERVICES[k].each * n * L);
       if (RULES.alms && !this.food(h) && B.cash(h.id) < n * 12) { B.make(h.id, 'rice', ceil(n * RULES.meals), 'temple kitchen'); s.today.alms += n; }
     }
+    // part of what the rich pay goes to the poorest, as the granaries of the Song did
+    const poor = H.filter(h => !h.player && B.cash(h.id) < h.who.length * RULES.need).sort((a, b) => B.cash(a.id) / a.who.length - B.cash(b.id) / b.who.length); s.today.dole = 0; for (const h of poor) { const c = min(granary, h.who.length * RULES.dole, h.who.length * RULES.need - B.cash(h.id)); if (c < 1) continue; this.pay(OUTSIDE, h.id, c, 'granary'); granary -= c; s.today.dole++; }
     for (const a of [...H, ...this.all]) for (const g in GOODS) if (GOODS[g].spoils && B.has(a.id, g)) B.use(a.id, g, floor(B.has(a.id, g) * GOODS[g].spoils), 'gone bad');
     const want = {}, have = {}; for (const b of this.all) for (const g of [...b.sells, ...this.needs(b)].filter((g, i, l) => l.indexOf(g) === i)) { want[g] = (want[g] || 0) + (b.sold[g] || 0) + (b.unmet[g] || 0); have[g] = (have[g] || 0) + B.has(b.id, g) / (GOODS[g].spoils ? 1.1 : RULES.usual); }
     for (const g in GOODS) { s.demand[g] = smooth(s.demand[g] ?? want[g] ?? 0, want[g] || 0); s.factor[g] = round(100 * smooth(this.f(g), scarcity(s.demand[g], have[g] || 0))) / 100; } this.write(day); for (const b of this.all) { b.sold = {}; b.unmet = {}; b.idle = 0; } for (const h of H) { h.week = [...(h.week || []), { in: h.in, out: h.out }].slice(-7); h.in = {}; h.out = {}; } this.blank();
@@ -174,7 +181,7 @@ export class Economy {
   write(day) {
     const s = this.s, B = this.book, cash = l => sum(l.map(x => B.cash(x.id))), H = Object.values(s.houses), heads = H.map(h => round(B.cash(h.id) / h.who.length)).sort((a, b) => a - b), last = s.last || { flows: {}, made: {}, used: {} }, less = (a, b) => { const o = {}; for (const k in a) { const v = a[k] - (b[k] || 0); if (v) o[k] = v; } return o; }, flat = o => { const r = {}; for (const g in o) for (const w in o[g]) r[g + '|' + w] = o[g][w]; return r; }, made = flat(B.made), used = flat(B.used), flows = { ...B.flows };
     const stock = {}; for (const b of this.all) for (const g in B.acc[b.id].goods) stock[g] = (stock[g] || 0) + B.acc[b.id].goods[g]; const bare = this.all.flatMap(b => b.sells.filter(g => !B.has(b.id, g)).map(g => [b.id, g]));
-    s.history.push({ day, price: { ...s.factor }, houses: cash(H), shops: cash(this.all), heads: [0.1, 0.25, 0.5, 0.75, 0.9].map(q => heads[floor(q * (heads.length - 1))]), flows: less(flows, last.flows), made: less(made, last.made), used: less(used, last.used), stock, bare, hungry: s.today.hungry, alms: s.today.alms, loads: s.today.loads, idle: s.today.idle, late: s.today.late, lost: s.today.lost, poor: Object.keys(s.today.poor), open: s.orders.length }); s.last = { flows, made, used };
+    s.history.push({ day, price: { ...s.factor }, houses: cash(H), shops: cash(this.all), heads: [0.1, 0.25, 0.5, 0.75, 0.9].map(q => heads[floor(q * (heads.length - 1))]), flows: less(flows, last.flows), made: less(made, last.made), used: less(used, last.used), stock, bare, hungry: s.today.hungry, alms: s.today.alms, dole: s.today.dole, loads: s.today.loads, idle: s.today.idle, late: s.today.late, lost: s.today.lost, poor: Object.keys(s.today.poor), open: s.orders.length }); s.last = { flows, made, used };
     if (this.record) this.record(day);
   }
   check() { const bad = this.book.check(); for (const o of this.s.orders) if (o.carried && this.book.has('l' + o.by, o.good) < o.n) bad.push(`order ${o.id}: ${o.n} ${o.good} are not with their porter`); return bad; }

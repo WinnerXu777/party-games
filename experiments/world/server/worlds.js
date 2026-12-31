@@ -1,6 +1,6 @@
 // The rules of owned worlds, without any web in them. A world has an owner, up to eight members, one invite code, and runs only while somebody is in it.
 import { createHash, randomBytes, randomInt } from 'node:crypto'; import { pack, unpack } from '../save.js'; import { No } from '../players.js';
-export const RULES = { members: 8, devices: 6, awake: 4, worlds: 200, grace: 120e3, blink: 15e3, dayAway: 864e5, missed: 3, dawn: 210, save: 180e3, linger: 5000, still: 20e3, together: 4, idle: 15, step: 0.2, slice: 50 };
+export const RULES = { members: 8, devices: 6, awake: 4, worlds: 200, grace: 120e3, blink: 15e3, dayAway: 864e5, missed: 3, dawn: 210, save: 180e3, linger: 5000, still: 20e3, together: 4, idle: 30, step: 0.2, slice: 50 };
 const COLORS = ['#c4321e', '#0080a0', '#8a5a00', '#6a3fa0', '#2c7a3f', '#b0307a', '#3556b8', '#5b6470'];
 export class Refused extends Error { constructor(status, why, say) { super(say); this.status = status; this.why = why; } }
 const no = (status, why, say) => { throw new Refused(status, why, say); }, hash = s => createHash('sha256').update(String(s)).digest('hex'), LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', word = n => Array.from({ length: n }, () => LETTERS[randomInt(LETTERS.length)]).join(''), tidy = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -66,8 +66,8 @@ export class Worlds {
   bodies(l) { const P = l.T.players; for (const id of l.here.keys()) { const st = P.all[id] || P.add(id, l.w.members.find(m => m.id === id)?.name || 'Player'); if (P.p(st).away) P.back(st); l.gone.delete(id); } for (const id in P.all) if (!l.here.has(id) && !P.p(P.all[id]).away) { if (!l.gone.has(id)) l.gone.set(id, this.now()); else if (this.now() - l.gone.get(id) > this.R.blink) { P.out(P.all[id]); l.gone.delete(id); } } }
   /** the clock runs faster while people here only wait: asleep, at work or at table. The slowest of them decides. Whoever is up and about holds it back, but not to a crawl; whoever has done nothing for a while only keeps the night from flying by */
   pace(l) {
-    const P = l.T.players, now = this.now(), wait = [], busy = []; let idle = false; l.held = []; for (const id of l.here.keys()) { const st = P.all[id]; if (!st) continue; if (P.waits(st)) wait.push(P.hurry(st)); else { const v = P.hurry(st); if (v || P.p(st).with >= 0 || now - (l.did.get(id) ?? 0) < this.R.still) { busy.push(Math.max(1, v)); l.held.push(id); } else idle = true; } }
-    if (!wait.length) { l.held = []; return busy.length ? Math.min(...busy) : 1; } return busy.length ? Math.min(...wait, this.R.together) : Math.min(...wait, idle ? this.R.idle : 99);
+    const P = l.T.players, now = this.now(), wait = [], busy = []; let idle = false, near = false; l.held = []; for (const id of l.here.keys()) { const st = P.all[id]; if (!st) continue; if (P.waits(st)) wait.push(P.hurry(st)); else { const v = P.hurry(st), fresh = now - (l.did.get(id) ?? 0) < this.R.still; if (v) busy.push(v); if (fresh || v && P.p(st).with < 0) { l.held.push(id); near = true; } else idle = true; } }
+    if (!wait.length) { l.held = []; return busy.length ? Math.min(...busy) : 1; } return near ? Math.min(...wait, this.R.together) : Math.min(...wait, idle ? this.R.idle : 99);
   }
 
   // ---- time. Called many times a second with the seconds since the last call

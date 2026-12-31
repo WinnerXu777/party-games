@@ -6,7 +6,7 @@
 // lot: what one porter carries. from: where it arrives when nobody in town makes it ('quay' by boat, 'edge' by road). ship: outside traders buy it.
 const g = (id, name, zh, value, lot, o = {}) => [id, { id, name, zh, value, lot, from: null, ship: false, markup: 1.25, landed: 0.7, spoils: 0, ...o }];
 export const GOODS = Object.fromEntries([
-  g('rice', 'rice', '米', 6, 60, { from: 'quay', food: true, markup: 1.05, landed: 0.88 }), g('vegetable', 'vegetables', '菜', 2, 50, { from: 'edge', food: true, spoils: 0.12 }), g('fish', 'fish', '魚', 6, 20, { from: 'quay', food: true, landed: 0.85, spoils: 0.2 }), g('meat', 'pork', '豬肉', 9, 16, { from: 'edge', food: true, spoils: 0.15 }),
+  g('rice', 'rice', '米', 6, 60, { from: 'quay', food: true, markup: 1.05, landed: 0.9 }), g('vegetable', 'vegetables', '菜', 2, 50, { from: 'edge', food: true, spoils: 0.12 }), g('fish', 'fish', '魚', 6, 20, { from: 'quay', food: true, landed: 0.85, spoils: 0.2 }), g('meat', 'pork', '豬肉', 9, 16, { from: 'edge', food: true, spoils: 0.15 }),
   g('charcoal', 'charcoal', '炭', 1, 120, { from: 'edge' }), g('tea', 'tea leaves', '茶', 2, 80, { from: 'quay' }), g('wine', 'wine', '酒', 8, 30, { ship: true }),
   g('hemp', 'hemp', '麻', 8, 24, { from: 'edge' }), g('dye', 'dye', '染料', 6, 24, { from: 'quay' }), g('cloth', 'cloth', '布', 60, 8, { from: 'quay', landed: 0.85, ship: true }), g('fine_cloth', 'dyed cloth', '彩帛', 95, 8, { ship: true }),
   g('iron', 'iron', '鐵', 15, 16, { from: 'quay' }), g('tool', 'iron tools', '鐵器', 60, 8, { ship: true }), g('timber', 'timber', '木料', 15, 12, { from: 'quay' }), g('furniture', 'furniture', '家具', 90, 3, { ship: true }), g('pot', 'pots', '陶器', 10, 24, { ship: true }),
