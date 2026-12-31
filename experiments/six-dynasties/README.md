@@ -1,18 +1,62 @@
-# Six Dynasties River Town (`六朝古城 · 建康水驿`, ~450 CE)
+# Jiankang, about 450 (建康 · 南朝)
 
-The same Jiangnan river town **1,500 years before our 1910 town** — set in the **Six Dynasties / Southern Dynasties** era (Eastern Jin / Liu Song / Liang, ~410–550 CE).
+A walk through the river town of the Southern Dynasties: bridge, Vermilion Bird Gate with its twin towers, the Grand Avenue between two walled wards, the temple with its wooden pagoda, the bamboo villa on its pond, the walled market, the north lanes and the south bank. The places stand where the first version by Antigravity put them; everything that is drawn there is new.
 
-## Historical & Architectural Highlights
-- **Zero Ming/Qing horse-head firewalls (`马头墙`) or brick gate arches.**
-- **Battered Rammed-Earth City Wall (`夯土城墙`)**, post-and-lintel timber River Gate (`朱雀门`), and **Twin Mother-and-Child Watch-Piers (`双阙`)** with iron fire-braziers (`庭燎`).
-- **Multi-Span Timber Beam Bridge (`木构平桥`)**, driven cedar wharf pilings, thatched boatmen's sheds, shoreline reeds, and **4 animated flat-bottomed wooden plank barges (`六朝木舟`)**.
-- **Enclosed Ward-and-Market Grid (`里坊制`)**: compacted ochre Grand Avenue (`朱雀土道`) with stone-curbed drainage ditches, avenue willows, rammed-earth ward walls, and **Black-Capped Curfew Ward Gates (`乌头门`: `青龙坊` & `白虎坊`)**.
-- **Southern Dynasties Buddhist Monastery & 3-Storey Square Timber Pagoda (`景明木塔`)**: deep cantilevered straight-slope eaves (`深挑檐`), inverted-V truss brackets (`人字拱`), straight-arm brackets (`一斗三升`), owl-tail ridge finials (`鸱尾`), bronze spire (`九重相轮塔刹`), golden Buddha sanctum, fluttering silk temple banners (`长幡`), bronze tripod censer, and carved tortoise-base stele (`龟趺碑`).
-- **Walled Official River Market & Market Drum Tower (`古市 · 市楼`)** with Yue-ware celadon, silk bolts, lacquerware, and bamboo-slip scroll stalls.
-- **Aristocratic Bamboo-Grove River Villa (`竹林别院 · 曲水流觞`)** — the 1,500-year-old ancestor of **Midnight Manor**, staged with authentic floor-mat living (`席地而坐`: low lacquer couch `榻`, low wine table `漆案`, celadon ear-cups `羽觞`, bamboo slips `竹简`, and a 4-panel Gu Kaizhi–style mineral-pigment folding screen `竹林清叙`).
+A page of its own for computers. A phone gets smaller pictures by itself (`?quality=light` forces that).
 
-## Build
+## What is in it
+
+- 48 buildings with 53 furnished rooms. Every building can be entered; the gate, both gate towers, the pagoda and the market tower can be climbed.
+- People of the time at their work, and animals, out of doors and in the rooms.
+- Day, evening and night, with light that was worked out beforehand for every corner of the geometry, two shadow maps and a mirror for the water.
+- Sound made in the page: water, bamboo, market, temple bells, a zither.
+
+## The period
+
+Kept in: rammed earth walls faced with brick at the gate, posts that swell in the middle on lotus stones, forked brackets (人字栱) and one-block-three-cup brackets, straight eaves, owl-tail ridges (鴟尾), black-capped ward gates (烏頭門), green Yue ware, ink slabs on many feet, hand scrolls and paper, low couches and mats (nobody sits on a chair), the painted lacquer screen, the hand scroll of the nymph, the Seven Sages, slender Buddhas in wide robes, a south-pointing cart, a water clock, the alchemist's furnace.
+Left out because they came later: chairs and high tables, horse-head gables, printed books, porcelain in blue and white, curved-up eaves.
+The robes, hats and hair follow the Seven Sages bricks of Xishanqiao, the brick pictures of Dengxian, the Nymph of the Luo scroll and the screen of Sima Jinlong.
+
+## How it is put together
+
+| File | What it does |
+| --- | --- |
+| `kit.js` | the smallest tools (box, rod, sheet, leaf ...), and lists of rooms, floors and walls for the walker |
+| `parts.js` | parts of a house: posts, brackets, doors, windows, blinds, rails, roofs |
+| `house.js` | a house or tower from those parts, by a short plan |
+| `furnish.js`, `sculpt.js`, `trees.js` | furniture, vessels, statues, plants |
+| `buildings.js` | each building, with its furniture and the people in it |
+| `city.js` | the land, the river, and where everything stands |
+| `folk.js` | the sorts of people, who stands and works where, who walks which way |
+| `ways.js` | the ways of the walkers, found by `tools/ways.js` round everything that stands |
+| `people.js` | how people and animals are drawn |
+| `look.js`, `walk.js`, `audio.js`, `page.js` | picture, walking, sound, page |
+
+The parts belong to this city only and are not shared with the other dynasties. The way of drawing (baked light, texture layers, shadows) was learnt from the Han city.
+
+### Putting in other people
+
+`folk.js` and the `someone(who, x, y, z, a, { act })` lines in `buildings.js` only say who is where and does what. `people.js` turns that list into figures: `crowd(look, world, walks, walker, light)` returns `{ tick(t, dt, me) }`. Replace that one file to draw them another way.
+
+## Building it
+
 ```sh
-./build.sh <stage>/six-dynasties <path/to/node_modules>
+npm install --no-save three@0.187.0 esbuild
+sh build.sh                 # page.bundle.js
+sh tools/bake.sh            # the light, after any change of geometry (RAYS=110: about four minutes on 4 cores), then build.sh again
 ```
-Shares `code/`, `fine/`, and `sky/` CC0 scans from `../canal-street/` via `<meta name="asset-base">`.
+
+Checks, each put into one file with `esbuild tools/NAME.js --bundle --platform=node --format=esm --outfile=/tmp/NAME.mjs`:
+
+```sh
+node /tmp/ways.mjs ways.js  # finds the ways of the walkers again after something was moved
+node /tmp/walktest.mjs      # walks from the bridge through the whole city; names every room it cannot reach and everyone who walks into something
+```
+
+The other tools (`surfaces`, `paint`, `leaves`, `skies`, `unpack`, `move`, `dress`, `beasts`, `skins`, `face`) made the pictures and the people. Each says at its top how it is run.
+
+## Sources
+
+- Surfaces, leaves and skies from Poly Haven scans (CC0); roof tile, brick, rammed earth, cloth, bamboo and lamellar are drawn by `tools/surfaces.py`.
+- Bodies, faces, animals and recorded movements: Microsoft Rocketbox (MIT, `LICENSE-Rocketbox.md`). Clothes, hair, hats and what people hold are our own.
+- Paintings and writing are drawn by `tools/paint.py`; the letters are Yuji Boku, LXGW WenKai TC and Long Cang (all SIL Open Font License).
