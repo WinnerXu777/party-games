@@ -1,6 +1,6 @@
 # The living world: work, money and a shared town
 
-**Decided by Caleb, 31 December 2026; part 1 is being built on `round-eleven-living-world`.** Caleb wants the city to have a backend like [world-sim](https://github.com/WinnerXu777/world-sim), with occupations that matter.
+**Decided by Caleb, 31 December 2026; parts 1 and 2 are built on `round-eleven-living-world`, part 3 is next.** Caleb wants the city to have a backend like [world-sim](https://github.com/WinnerXu777/world-sim), with occupations that matter.
 
 ## The idea
 
@@ -49,7 +49,7 @@ New here: goods used up and made by each job, other kinds of pay, learning a tra
 ## Steps
 
 1. Goods and money for the Song jobs in the plain test town, with a ledger page. **Built, dcc4975.** In 60 days with 460 people, somebody went ten waking hours without a meal 87 times in 27,600 days lived, and coins and goods added up every night. Known weak points: one rice shop for the whole test town gets very rich, about a quarter of the families live from hand to mouth, sellers of fans, pots, incense and meat hardly live from their shops, and below about 200 people there are too few porters. Next for it: Antigravity's 122 goods and the occupations.
-2. The world server: worlds with an owner, invites and saves.
+2. The world server: worlds with an owner, invites and saves, and a page with a map from above. **Built, ec0b8ea.** Tried with the real server and three browsers: a friend joined by link and both saw the same town; the server was stopped and started and the town went on at the same minute; the recovery code opened the world as its owner on another device. Four worlds of 460 people with eight pages: 8 % of one processor, 220 MB. Not on any public address yet, and not tried on a small rented server, where catching up on missed days may take minutes. How it works: `experiments/world/README.md`
 3. Players lodge, get hired, work, get paid, buy, sell and order, on a simple map.
 4. The Song city page shows the server's town. Needs small additions in `town.js`, so it waits for Winner's handover.
 5. Loans, theft and law, stalls of one's own, new occupations, then the other dynasties.
