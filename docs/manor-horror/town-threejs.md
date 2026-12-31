@@ -1,6 +1,6 @@
 # The town made with three.js code
 
-**Status, 30 December 2026.** Winner's decision: houses, streets and scenes are made by three.js code in the browser, people are still made in Blender. This changes how the pieces of [town.md](town.md) are made, not which quarters there are.
+**Status, 31 December 2026.** Winner's decision: houses, streets and scenes are made by three.js code in the browser, people are still made in Blender. This changes how the pieces of [town.md](town.md) are made, not which quarters there are.
 
 ## Why
 
@@ -43,14 +43,15 @@ A computer gets a richer picture of the same street. A phone still gets the vers
 
 ## Cities of other times
 
-### Tang, about 750 (2ba5087, first version 7f741b2, 30 December)
+### Tang, about 750 (ccd4467, 31 December; first version 7f741b2)
 
 - **What:** river and stone bridge, town gate and wall, great hall, a seven-storey pagoda to climb, West Market and rows of furnished houses, by day, in the evening and at night. Every building can be entered; a walking test reached all 92 rooms.
 - **Code:** `experiments/tang-dynasty`, `claude/project-thread-m2u7ct`. It has its own small parts: Winner decided that dynasties do not share them.
+- **People and animals:** ladies, traders, monks, guards, porters and children, with horses, camel caravans, oxen, dogs, cats and birds, made by code like the houses. Who stands where is kept apart from how they look, so better figures can replace them later (`folk.js`, `figures.js`, `animals.js`). There are street sounds, off until the button is pressed, and daylight comes in through the real doors and windows.
 - **Made for computers:** Winner decided on computer quality, not phone level. A computer gets 2K surfaces (`assets/fine/`), twelve lantern lights, three of them with shadows, and fine detail up to 52 m away. If it runs slowly the page lowers this step by step; `?full` keeps everything on. A phone gets lighter pictures and fewer lights.
 - **Download:** about 14 MB on a computer, 5 MB on a phone, plus scans of Canal Street. It reads some scans of the Canal Street page, so the two must stand side by side.
 - **Drive:** [tang-dynasty](https://drive.google.com/drive/folders/1zRp9Iyg7s5t6ltoGeKMgjO0WRPeOemSX).
-- **Open:** speed on a real computer or phone is not measured. No people in the streets yet.
+- **Open:** speed on a real computer or phone is not measured. Winner has not judged the people yet.
 
 ### Made by Antigravity
 
