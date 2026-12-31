@@ -22,6 +22,7 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `cities/ming/` | the Ming city: `city.mjs` lets the houses note their chairs, beds, desks and looms; the people sit on chairs, take the lantern light and haze of the city, and throw shadows |
 | `kit-pack.mjs` | what the builds share: reading a city's folder with small changes, and packing the clothes of one dynasty |
 | `cities/plain.js` | a plain town for tests, with every kind of place |
+| `offline.mjs` | a built city as a folder that opens with a double click: `node offline.mjs SITE OUT` |
 | `panel.js` | clock, feast days, the Street sliders, and a card for the person one clicks on |
 | `feel.js` | **the feel of the street in one place**: how full, how fast the day goes, talk, going out, feasts, lanterns. Also `?feel=people:0.6,talk:2` |
 | `times.js` | which recorded movement belongs to which dynasty, and which games need two |

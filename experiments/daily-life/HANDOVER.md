@@ -1,4 +1,26 @@
-# Handover: living people in the cities (31 December 2026)
+# Handover: living people in the cities
+
+## Taken over by Caleb's side (31 December 2026), branch `round-eleven-cities`
+The branch starts from d0c69c8. Nothing of Winner's branches is changed, and no pull request is merged.
+
+**Step 1, a living Song city: done.** Built from song-dynasty 364450f, people 4d5baf9 and moves 469fdd2, with the finished people, movements and linen from Google Drive (the three zips joined to exactly the SHA-256 in their HOW_TO_JOIN.txt). `check.mjs` says all well in all nine periods. In a browser the page opened without errors by day, in the evening and at night, also by walking with the keys. The "Street" slider and a person's card work.
+
+New here:
+- `offline.mjs SITE OUT` turns any built city into a folder that opens with a double click on `index.html`: no server, no network. Song is 75 MB that way and 53 MB as a zip; the built site is 55 MB.
+- `?mood=evening` and `?mood=night` in the address now stay. Before, the town's own clock, which starts at ten in the morning, put the light back to day after a second (`panel.js`).
+
+Seen in the pictures and not repaired yet:
+- A monk's grey under-robe comes through the orange robe at the hip.
+- A lantern carried at night is half inside the body of whoever carries it, when the arms gesture.
+- People can stand right in front of the visitor's eyes at a place button.
+
+Not tried: a real graphics card, and any browser but Chromium. Pictures were drawn without a graphics card. One picture is 10 to 16 million triangles in 660 to 1,370 calls. On the shop avenue, going from all people to 20 in 100 takes only 2 of 13 million triangles away, so most of the cost is the city itself.
+
+**Next, after Caleb's yes:** step 2, the speed on a real computer (60 pictures a second). Then step 3, the animals, the seven quarters of 1910 and the four rebuilds.
+
+---
+
+# From Winner's side, 31 December 2026
 
 ## Which cities have living people
 Shang, Chunqiu, Qin, Han, 450 (Six Dynasties), Tang, Song, Ming, and 1910. For 1910 the market square, the harbour and the old town were seen in a browser. The other seven quarters build from the same code and passed only a check without a browser (`cities/late/`).
