@@ -54,3 +54,52 @@ Multi-storey timber-and-brick townhouses face directly onto busy lanes; shopkeep
 3. **Do not have characters quote *Water Margin*, *Dongjing Menghua Lu* (1147), or *Along the River During Qingming Festival* as known works** — all are later than 1100 (**read**, [Tandfonline / Meng Yuanlao](https://www.tandfonline.com/doi/full/10.1080/13467581.2024.2421239)).
 4. **Do not put New World crops (chilli peppers, maize, sweet potatoes, peanuts, tobacco) in stalls or kitchens** — none reach China before the late Ming/Qing centuries (**usual**).
 5. **Do not give ordinary theatre actors vernacular Yuan-style opera scripts** — Song stage drama spoke Classical Chinese, while vernacular storytelling lived in the *huaben* storyteller booths (**read**, [Society of the Song dynasty](https://en.wikipedia.org/wiki/Society_of_the_Song_dynasty)).
+
+---
+
+## Shang, Great City Shang (`shang`, 1200 BCE)
+
+### The City This Year
+Around 1200 BCE, Great City Shang (`大邑商`, modern Yinxu beside the Huan River near Anyang) is the ritual and craft heart of the Late Shang world under King Wu Ding (`武丁`, **read**, [Late Shang](https://en.wikipedia.org/wiki/Late_Shang); [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)). It is not a market-square empire like later dynasties, nor does it even have a single ring wall around all its suburbs (though rammed-earth palace foundations and lineage compounds cluster along artificial water channels feeding the Huan, **read**, [Late Shang](https://en.wikipedia.org/wiki/Late_Shang); `SOURCES.md`). Bronze foundries, bone-carving yards, pottery kilns, and jade benches form whole craft lineages around the palace-temple core.
+
+### What People Worry About and Hope For
+- **Worries:** Drought and locusts ruining the yellow millet harvest, sudden toothache or fever sent by a displeased royal ancestor, border raids from the western Qiang (`羌`) and northern Tufang (`土方`) peoples, and—among low-ranking retainers and war captives—being selected for ritual or funerary human sacrifice (**read**, [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao); [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)). Artisans fear cracking a royal bronze mould or splitting a precious tribute tortoise plastron (**usual**).
+- **Hopes:** A clean "no misfortune" (`旬亡禍`) crack at the ten-day divination (`貞旬`), soaking fifth-month rain after the feather rain dance (`舞雨`), royal favour of strung Indian Ocean cowrie shells (`朋`) or bronze weapons, and a full millet granary before winter (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone); [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao)).
+
+### What People Eat and Drink
+People eat **two meals a day** (`meals: [[8, 9.5], [15.5, 17]]` in `eras.js`), kneeling on woven rush mats beside low earthen hearths (`floor: true`). The staple grain is steamed or boiled **millet** (`黍` and `粟`), alongside wheat, soybeans, wild leeks, squash, Huan River fish, pork, mutton, and hunted deer (**usual**). There is **no tea, no soy sauce, no stir-frying in iron woks, and no chairs**. Drink is well water or fermented **millet ale** (`鬯` / `酒`), heated in bronze or clay tripod vessels (`爵` / `鬲`) for both living feasts and ancestor libations (**usual**).
+
+### What People Fear and Believe
+The living share the world with two relentless powers: the supreme high god **Di (`帝`)**, who commands rain, wind, harvest, and drought, and the graded ranks of **royal and lineage ancestors**, who intercede with Di and punish neglect with sickness or defeat (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)). Every ten-day week (`旬`, counted on the sixty-day Gan-Zhi cycle), diviners drill oval hollows into southern turtle plastrons or ox scapulae, touch them with a glowing bronze rod, read the `卜`-shaped cracks, and carve the charge and king's prognostication into the bone (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)). Blood sacrifice of oxen, sheep, pigs, dogs, and war captives binds heaven, earth, and court (**read**, [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao)).
+
+### Who Has Power
+Power is strictly **kinship- and lineage-based (`族`)**: the royal Zi (`子`) lineage and King Wu Ding at the top, followed by princely branches, military-priestly royal consorts such as Lady Fu Hao (`婦好`, who commanded up to 13,000 troops and led state sacrifices, **read**, [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao)), royal diviners (`貞人`), and hereditary heads of bronze-casting and craft clans (**read**, [Late Shang](https://en.wikipedia.org/wiki/Late_Shang)).
+
+### How Families Live
+Nobles occupy raised rammed-earth halls with timber pillars and ancestral shrines; common artisans and farmers dwell in thatched-roof huts with pounded-earth floors and semi-subterranean storage pits grouped by craft lineage (**usual**; **read**, [Late Shang](https://en.wikipedia.org/wiki/Late_Shang)). Lineages eat, work, worship, and are buried in shared clan cemeteries. Women of royal and noble lineages hold land, command troops, lead rituals, and gather tribute in their own right (**read**, [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao)).
+
+### What a Stranger Must Not Do
+1. **Never offer metal coins at a barter mat** — coins do not exist yet; people barter grain, cloth, pots, and livestock, while Indian Ocean cowrie shells (`貝`) serve as high-value prestige gifts (**read**, [History of Chinese currency](https://en.wikipedia.org/wiki/History_of_Chinese_currency)).
+2. **Never touch a prepared tortoise plastron or step across an altar ash-pit** — oracle shells are royal ritual objects anointed with blood (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)).
+3. **Never walk into a lineage compound after dusk curfew** (`curfew: [20, 5]`) without a clan escort — night-prowlers risk being seized as border spies (**guess**).
+4. **Never bump a sun-drying clay bronze-casting mould** — a hairline crack can make molten bronze explode when poured (**usual**).
+5. **Never speak lightly of a royal ancestor's stem-day taboo** — sickness and drought are blamed straight on ritual offence (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)).
+
+### What Is on Everyone's Lips in 1200 BCE
+- **Lady Fu Hao's victories and frail health:** After leading great campaigns against the Tufang, Yi, Qiang, and Ba, the celebrated queen-general has grown unwell — diviners crack shell after shell asking whether an ancestor is troubling her (**read**, [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao)).
+- **The dry wind over the millet fields:** Will the fifth-month rain dance (`舞雨`) bring clouds, or will the palace demand ten dappled oxen for a sun-harvest offering (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone))?
+- **Strange steppe bronze knives from the northwest:** Riders trading horses from the Ordos and western plains bring deer-headed knives unlike Yin's own blades (**read**, [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao); [Late Shang](https://en.wikipedia.org/wiki/Late_Shang)).
+
+### Five Things That Exist Only in This Era (Among Our Nine Cities)
+1. **Pyromancy on drilled turtle plastrons and ox scapulae (`甲骨卜`)** with ten-day `貞旬` divinations carved in oracle-bone script (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)).
+2. **Pure barter plus strung Indian Ocean cowrie shells (`朋`)** with zero metal coinage anywhere in the city (**read**, [History of Chinese currency](https://en.wikipedia.org/wiki/History_of_Chinese_currency)).
+3. **Royal queen-generals and priestesses** like Fu Hao commanding armies and presiding over ancestral sacrifices (**read**, [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao)).
+4. **Piece-mould casting of massive square bronze cauldrons (`方鼎`)** alongside stone sickles and massive ox-bone hairpin workshops (**read**, [Late Shang](https://en.wikipedia.org/wiki/Late_Shang)).
+5. **Ten-day weeks (`旬`) and ancestor names tied to the ten Heavenly Stems** (`甲乙丙丁...`, **read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)).
+
+### Five Mistakes to Avoid When Writing Shang
+1. **No coins, cash strings, or silver taels** — not even spade or knife coins exist yet (**read**, [History of Chinese currency](https://en.wikipedia.org/wiki/History_of_Chinese_currency)).
+2. **No iron tools, iron woks, or blacksmiths (`smith: 0` in `eras.js`)** — tools are bronze, stone, bone, and wood (**usual**).
+3. **No tea, paper, inksticks, or board games (`never: ['board_game']` in `eras.js`)** (**usual**).
+4. **No chairs or tall tables** — everyone kneels or sits on woven mats on the floor (**usual**).
+5. **No Confucian or Buddhist terms, temples, or surnames in the later Han style** — people belong to lineages (`子`, `婦`, `雀`, `畢`) and revere `帝` and ancestors (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)).

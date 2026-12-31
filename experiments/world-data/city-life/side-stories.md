@@ -98,3 +98,97 @@
 - **Reward:** A hand-copied songbook of Liu Yong's tunes (opening special dialogue with singers and boatmen) and a reserved front bench at `the Lotus playhouse`.
 - **What changes in the city afterwards:** On warm evenings, porters and boatmen around `the quay` and `the night market` hum lines of *Song of Boiling Sea-Water* alongside *Yu Lin Ling*, and Wu Xiaoyi buys out her troupe indenture to lead the Lotus company.
 - **Thread to another city or story:** The salt-boiling melody survives in the south — in `late` (1910), a *pingtan* lute storyteller in the tea house still opens an afternoon session with an old Zhejiang brine-boiler's tune descended from the Song lyric.
+
+---
+
+## Shang, Great City Shang (`shang`, 1200 BCE)
+
+### shang-01: The Uncracked Plastron of Que (雀貢龜甲)
+- **Kind:** Mystery / Ritual
+- **Source / Origin:** Grounded in authentic Late Shang oracle-bone bridge notations recording southern tributary tortoise shipments such as *"Que sent 250 tortoise shells"* (`雀入二百五十`) during King Wu Ding's reign (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)).
+- **Who asks:** Diviner Zi Zheng (`shang_zi_zheng`, 子爭) at `the hall of the oracle bones`.
+- **How the player comes across it naturally:** Before the ten-day `貞旬` divination, Zi Zheng holds a turtle plastron up to the sunlight in `the shed of the shells`, frowns at its thinness, and accuses bone-carver Wang Yu (`shang_wang_yu`) and Que caster Que Ding (`shang_que_ding`) of letting three prized southern female tortoise shells vanish.
+- **Step by step:**
+  1. Compare the suspect plastrons with Wang Yu's genuine bench pieces: the fakes were trimmed with a rough flint blade rather than Wang Yu's clean bronze saw, and their underside carries fresh Huan River mud.
+  2. Follow Que Ding down to `the landing`, where the Que tributary boat unloaded; ask the boat-hands who lingered after sunset holding a woven basket.
+  3. Find the trail of river mud leading to `a store house`, where a greedy lineage tally-keeper swapped three royal tribute plastrons for common river turtles to barter the prized shells secretly to a northern trader for five pairs of cowrie shells.
+  4. Recover the three true Que plastrons before the dawn ten-day omen.
+- **Choice & outcomes:**
+  - **Outcome A (Expose the tally-keeper before Zi Zheng and Lady Fu Jing):** The thief is stripped of his tally rod and sent to ram earth at `where the city wall is being mended`; Wang Yu and Que Ding are cleared publicly, and Zi Zheng carves the player's witness mark on the back margin.
+  - **Outcome B (Force the tally-keeper to return the shells and pay three cowrie strings to Que Ren's drought-hit village):** You return the shells quietly before the royal hour so no blood punishment falls, while the cowries buy winter millet for the Que herders.
+- **Twist:** The tally-keeper did not plan to sell the shells for witchcraft — he wanted Indian Ocean cowries to pay a bride-gift for a noblewoman's retainer, never realizing that thin river shells crack false under the hot bronze rod.
+- **Reward:** A polished ox-bone tally charm carved with the Shang glyph `吉` ("auspicious") and access to `the hall of the oracle bones`.
+- **What changes in the city afterwards:** Watchmen inspect every tribute basket at `the landing`, and Wang Yu's bronze-saw bench earns royal seals from Zi Zheng.
+- **Thread to another city or story:** The ancient inscribed tortoise shell resurfaces three thousand years later in `late` (1910), when a medicine shop sells "dragon bones" (`龍骨`) with mysterious archaic carvings — echoing the real 1899 rediscovery of Yinxu oracle bones (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)).
+
+### shang-02: The Dappled Oxen for the Sun (十牛禱日)
+- **Kind:** Clever / Trade
+- **Source / Origin:** Grounded directly in the Wu Ding oracle-bone inscription *Heji 10116* by diviner Zheng: *"In praying for harvest to the sun, cleave ten dappled cows, and pledge one hundred dappled cows"* (**read**, [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone)).
+- **Who asks:** Elder Que Ren (`shang_que_ren`, 雀壬) at `the bank of the Huan`.
+- **How the player comes across it naturally:** In `the millet fields` south of `the bridge over the Huan`, young Que Bin (`shang_que_bin`) stands with an elm staff blocking warrior Zi Gui (`shang_zi_gui`) and a royal steward who have come to levy ten dappled oxen for a drought sun-offering — the village's entire ploughing herd.
+- **Step by step:**
+  1. Calm the standoff with Zi Gui, who quietly admits he hates ruining river farmers and gives you until dusk to win a new omen before the steward takes the herd.
+  2. Speak with Elder Que Ren and potter Wang Hao (`shang_wang_hao`): gather three jars of fragrant black-millet ale (`鬯`) and a finely cast bronze wine vessel from Que Ding (`shang_que_ding`) as an alternative ancestral offering.
+  3. Bring the proposal to Diviner Zi Zheng (`shang_zi_zheng`) at `the hall of the oracle bones` and persuade him to pose a paired positive/negative charge to the ancestors: will the Sun accept one dappled ox plus bronze vessels and a harvest pledge of a hundred head after the millet is reaped?
+  4. Witness the cracking of the ox scapula at `the altar fire of the shrine` and deliver the carved bone tally back across `the bridge over the Huan`.
+- **Choice & outcomes:**
+  - **Outcome A (Present the bronze-and-ale pledge to Zi Zheng):** The crack runs auspicious; the steward takes only one older bull and three jars of millet ale, leaving nine dappled oxen alive to plough the autumn harvest.
+  - **Outcome B (Help Que Ren hide half the herd past the hidden riverbed springs):** Five oxen are hidden before the steward counts; the village keeps its core breeding stock, though Zi Gui receives a stern reprimand for returning short-handed.
+- **Twist:** The royal steward himself was desperate because a rival noble lineage had short-delivered its cattle tribute — once offered Que Ding's gleaming bronze goblet, he gladly accepts the face-saving ritual substitute.
+- **Reward:** A clay wine jug of Shang black-millet ale and a carved ox-horn drinking cup from Elder Que Ren.
+- **What changes in the city afterwards:** The dappled cattle continue grazing peacefully along `the bank of the Huan`, and farmers greet Zi Gui warmly whenever his patrol crosses `the bridge over the Huan`.
+- **Thread to another city or story:** Begins the long thread of cattle and law across China — echoed in `qin`'s `課牛` ox-measuring law (215 BCE) and `song-04`'s draft-ox slaughter ban (1100 CE).
+
+### shang-03: The Steppe-Pommel Knife (北疆鹿首刀)
+- **Kind:** Frightening / Mystery
+- **Source / Origin:** Grounded in the real Eurasian Steppe / Seima-Turbino-style ibex- and deer-headed bronze knives unearthed in Lady Fu Hao's tomb at Yinxu and oracle-bone mentions of northern horse-trading polities such as `馬方` (**read**, [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao); [Late Shang](https://en.wikipedia.org/wiki/Late_Shang)).
+- **Who asks:** Warrior Zi Gui (`shang_zi_gui`, 子癸) at `the house of arms`.
+- **How the player comes across it naturally:** At dusk near `the place of the chariots`, a bleeding frontier scout collapses clutching a curved bronze knife topped with a sculpted deer head — a blade shape never cast in Yin's foundries — whispering that someone inside Great City Shang has been signalling border horse-raiders.
+- **Step by step:**
+  1. Show the deer-headed bronze knife to casters Bi Geng (`shang_bi_geng`) and Que Ding (`shang_que_ding`) at `the great furnaces of the bronze casters`: Bi Geng notes the strange arsenic-rich shine of steppe bronze, while Que Ding hesitates and admits he saw a matching knife inside a northern horse-broker's pack at `the city gate`.
+  2. Ask Lady Fu Jing (`shang_fu_jing`) at `the house of a noble`, who keeps a similar steppe gift-knife from her own border kin and recognizes the horse-clan notch on the handle as belonging to a *Mafang* (`馬方`) horse trader camped along `the south road`.
+  3. Investigate the chariot horse stalls at `the place of the chariots` at dawn and find fresh hemp bags of Yin bronze arrowheads hidden inside a fodder basket ready to be smuggled north.
+  4. Confront the border trader and his inside accomplice (a bitter stable groom) before they slip over `the bridge over the Huan`.
+- **Choice & outcomes:**
+  - **Outcome A (Capture the smuggler and turn the bronze arrowheads over to Zi Gui):** Zi Gui wins royal praise and ten strings of cowries from King Wu Ding; border patrols tighten, though horse prices double for a season.
+  - **Outcome B (Let Lady Fu Jing settle the border trader through diplomatic hostage-exchange):** Fu Jing uses her own steppe ties to turn the trader into a double-informant warning Yin of Qiang ambushes, avoiding a costly raid while leaving Zi Gui wary of noble intrigue.
+- **Twist:** The deer-headed knife did not belong to an enemy spy — the wounded scout had grabbed it from Lady Fu Jing's own friendly *Mafang* horse-envoy after a Qiang ambush, while the real traitor was a local stable groom stealing bronze arrowheads from `the house of arms`.
+- **Reward:** A miniature bronze deer-head belt toggle and open entry to `the place of the chariots`.
+- **What changes in the city afterwards:** Northern bay horses stand freshly shod and guarded at `the place of the chariots`, and casters begin experimenting with slim curved bronze knives alongside traditional dagger-axes.
+- **Thread to another city or story:** Connects forward to `han` Luoyang's western border traders and `tang` Chang'an's Sogdian caravans — showing that long-distance steppe trade reached China's capitals as early as 1200 BCE.
+
+### shang-04: The Clay Core That Cracked (范裂鑄鼎)
+- **Kind:** Contest / Craft
+- **Source / Origin:** Grounded in Late Shang piece-mould bronze casting (`陶範法`) excavated at Yinxu's Miaopubeidi and Xiaomintun foundries (**read**, [Late Shang](https://en.wikipedia.org/wiki/Late_Shang)).
+- **Who asks:** Master caster Bi Geng (`shang_bi_geng`, 畢庚) at `the casting pit`.
+- **How the player comes across it naturally:** Lady Fu Jing (`shang_fu_jing`) arrives in fury at `the casting pit` because coarse river sand has ruined the relief face of her ceremonial square cauldron (`方鼎`) mould just hours before the furnace pour, and Bi Geng immediately glares at his younger rival Que Ding (`shang_que_ding`).
+- **Step by step:**
+  1. Inspect the ruined mould fragments with potter Wang Hao (`shang_wang_hao`): the coarse sand matches the yellow hearth-sand used in the palace kitchen yard, not the fine grey silt of Que Ding's bench.
+  2. Interview Que Ding at `the shed of the mould makers`: proud as he is, he swears he wants to beat Bi Geng in fair casting, and points out that a junior apprentice was caught taking two cowries from a rival lineage foundry wanting Fu Jing's patronage.
+  3. Help Wang Hao wash a fresh batch of river clay at `the bank of the Huan` and assist Bi Geng and Que Ding in repairing the beast-mask mould together before the charcoal dies.
+  4. Work the twin bellows and guide the steady molten bronze pour into `the casting pit`.
+- **Choice & outcomes:**
+  - **Outcome A (Invite Que Ding to sign the inner rim beside Bi Geng):** The two rivals cast the finest four-legged cauldron of the decade together, earning five cowrie strings from Fu Jing and turning bitter feud into an apprentice-sharing workshop.
+  - **Outcome B (Let Bi Geng pour solo while you expose the bribed apprentice publicly):** Bi Geng saves his sole masterhood and wins full lineage honour, though Que Ding leaves `the great furnaces of the bronze casters` to build his own kiln-bench by the west street.
+- **Twist:** Que Ding had already spotted the bribed apprentice sneaking near the pit the night before and secretly mixed an extra basket of Wang Hao's clay in advance in case Bi Geng's mould failed.
+- **Reward:** A small cast-bronze chime bell (`鈴`) with a crisp taotie eye pattern.
+- **What changes in the city afterwards:** A gleaming new square bronze cauldron stands at `where the finished vessels stand` before moving to `the great square cauldrons` for the First Millet rite.
+- **Thread to another city or story:** The piece-mould bronze tradition evolves directly into `chunqiu` (500 BCE)'s legendary high-tin bronze sword casting (`the sword works`).
+
+### shang-05: The Feather Dancer's Debt of Bone (羽舞祈雨)
+- **Kind:** Sad / Touching
+- **Source / Origin:** Grounded in Late Shang rain-dance rites (`舞雨`) and the historical reality of Qiang war captives sacrificed at royal shrines (**read**, [Religion of the Shang dynasty](https://en.wikipedia.org/wiki/Religion_of_the_Shang_dynasty); [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao)).
+- **Who asks:** Ritual dancer Bi Ji (`shang_bi_ji`, 畢己) at `the trees by the shrine`.
+- **How the player comes across it naturally:** After watching Bi Ji dance with pheasant plumes at `the altar fire of the shrine`, the player hears a haunting five-note bone-flute tune drifting from behind `the place of the chariots` — and catches Bi Ji weeping beside weaver Fu Xin (`shang_fu_xin`) because the shrine warden moved the autumn sacrifice three days earlier, before they finished gathering enough ransom goods to buy the young Qiang flute-carver's life.
+- **Step by step:**
+  1. Speak with Bi Ji and Fu Xin: the lineage captain agreed to spare the boy as a permanent workshop artisan instead of a shrine offering if they bring 300 polished bone hairpins, five pairs of cowries, and one fine carved jade piece before dusk.
+  2. Collect Wang Yu's 300 ox-bone hairpins at `a bone carver’s house` and help Fu Xin barter her last mulberry-silk bolt for two final cowrie pairs at `where things are bartered, inside the gate`.
+  3. Help jade carver Fu Shang (`shang_fu_shang`) fetch clean river water and quartz sand at `the bank of the Huan` so she finishes polishing her secret pale nephrite cicada before sunset.
+  4. Bring the full ransom bundle — or persuade Zi Zheng (`shang_zi_zheng`) to divine an omen declaring that the ancestors prefer a living bone-flute maker to blood — before the lineage captain at `the square before the palace`.
+- **Choice & outcomes:**
+  - **Outcome A (Pay the full artisan ransom of hairpins, cowries, and jade cicada):** The captain accepts the rich craft goods and binds the Qiang youth to Wang Yu's bone-carving workshop; the boy lives and carves bone flutes for the rain dances, though Fu Xin's loom chest is bare for a season.
+  - **Outcome B (Convince Diviner Zi Zheng to crack a fresh oracle bone questioning the early sacrifice):** Zi Zheng reads a cloudy crack warning against hasty blood before the millet harvest; the boy is spared without draining Fu Xin and Fu Shang's savings, though the shrine warden nurses a cold grudge against Bi Ji.
+- **Twist:** The Qiang boy's five-note melody was actually a rain-calling song from the western mountains — when he plays it beside Bi Ji's pheasant-plume dance at dusk, real storm clouds roll over the Huan valley.
+- **Reward:** A carved ox-bone flute (`骨笛`) tuned to five clear notes.
+- **What changes in the city afterwards:** The gentle sound of a bone flute joins the skin drums at `the trees by the shrine` on feast days, and Wang Yu's workshop displays finely incised bone flutes alongside hairpins.
+- **Thread to another city or story:** The five-note bone flute melody survives as an ancient folk air played on bamboo flutes at `chunqiu`'s river-washing rite (`祓禊`) and `han` Luoyang's academy garden.

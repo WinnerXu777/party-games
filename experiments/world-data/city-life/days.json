@@ -6280,5 +6280,5611 @@
         "says": null
       }
     ]
+  },
+  {
+    "person": "shang_zi_zheng",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "robbed",
+    "trouble_note": "Three prime tribute tortoise plastrons from Que vanish from the shell shed before royal divination.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "the house of a noble",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Wash hands in clean water and bow before the lineage ancestral tablets.",
+          "zh": "淨手整衣，先拜先祖神位。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 8.5,
+        "place": "the hall of the oracle bones",
+        "does": "heat_bone",
+        "with": [
+          "shang_wang_yu",
+          "shang_bi_ji"
+        ],
+        "says": {
+          "en": "Hold the glowing bronze point steady—ask Di whether the next ten days bring rain or harm.",
+          "zh": "燒熱銅錐，叩問上帝來旬有無災禍。"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 9.5,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Kneel on the rush mat for steamed millet and roasted venison.",
+          "zh": "跪坐草席，食蒸黍炙鹿肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the hall of the oracle bones",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Inscribe the day-stem, diviner name, and king’s reading into the ox scapula.",
+          "zh": "刻下干支、貞人名號與王之占辭。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the shed of the shells",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Check the tally marks on the newly arrived southern turtle plastrons.",
+          "zh": "核點南方新貢龜腹甲的記號。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal of millet gruel and warm herb-scented millet ale.",
+          "zh": "晡時食黍飯，飲溫熱鬱鬯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the back hall of the ancestors",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Record today’s cracks and store the spent bones in the sacred pit.",
+          "zh": "錄畢卜辭，將舊骨收存窖藏。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "the house of a noble",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Final day of the ten-day xun—prepare the best turtle shells for the evening omen.",
+          "zh": "今日旬末，備齊上等龜甲以貞來旬。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 9,
+        "place": "the hall of the oracle bones",
+        "does": "heat_bone",
+        "with": [
+          "shang_fu_jing",
+          "shang_que_ren"
+        ],
+        "says": {
+          "en": "Crack! The omen reads clear—Lady Fu Jing, Elder Que, no locusts threaten the next ten days.",
+          "zh": "卜兆清朗——婦妌、雀長老，來旬無蝗災。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet and spiced broth after the rite.",
+          "zh": "貞畢回府食晨黍肉羹。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 15.5,
+        "place": "the hall of the oracle bones",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Rub cinnabar pigment into the royal prognostications so every glyph glows red.",
+          "zh": "以朱砂填塗王占之字，字字鮮明。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon supper with kinsmen on low mats.",
+          "zh": "同族親跪席共用晡食。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the trees by the shrine",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Watch the western sky for cloud omens before curfew drums beat.",
+          "zh": "望西天雲氣觀兆，趁暮鼓前回府。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the house of a noble",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Fast lightly before the great rain dance to the river and high god Di.",
+          "zh": "舞雨大典前齋戒淨心。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Simple bowl of steamed millet before walking to the altar fire.",
+          "zh": "略食清黍，赴祭壇火前。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "place": "the altar fire of the shrine",
+        "does": "bow_deep",
+        "with": [
+          "shang_fu_jing",
+          "shang_bi_ji",
+          "shang_zi_gui",
+          "shang_que_ren"
+        ],
+        "says": {
+          "en": "Beat the skin drums! Let Bi Ji’s pheasant feathers call dark clouds over the Huan!",
+          "zh": "擊起皮鼓！願畢己羽舞招來洹上甘霖！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the hall of the oracle bones",
+        "does": "heat_bone",
+        "with": [],
+        "says": {
+          "en": "Divine once more whether rain will fall before the day of Ding.",
+          "zh": "再灼龜甲，卜問丁日前是否降雨。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the palace court",
+        "does": "toast",
+        "with": [],
+        "says": {
+          "en": "Drink millet ale from bronze jue goblets after the sacrifice.",
+          "zh": "祭畢以青銅爵共飲黍酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the house of a noble",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest on woven mats and listen for distant thunder.",
+          "zh": "歸坐草席，靜聽遠雷。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the house of a noble",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "The ancestors heard our cracks—steady rain blesses the millet.",
+          "zh": "先祖垂聽卜辭，甘霖潤黍。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet porridge and salted boar meat while rain sheets off the thatch.",
+          "zh": "茅簷大雨如注，食熱黍粥配醃豬肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "the upper avenue",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Hurry to the shell shed under a woven reed cape.",
+          "zh": "披蓑衣疾行至治甲棚。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "the shed of the shells",
+        "does": "carve",
+        "with": [
+          "shang_wang_yu",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Keep the tortoise plastrons dry, Wang Yu—damp bone dulls the crack!",
+          "zh": "望漁護好龜甲，骨潮則卜兆不清！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the hall of the oracle bones",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Transcribe dry inscriptions while rain cools the hall.",
+          "zh": "趁雨天在廳內靜心契刻舊辭。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal at home before dusk settles early.",
+          "zh": "早歸食晡飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the house of a noble",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Dry my damp sleeves beside the earthen hearth.",
+          "zh": "在土灶旁烘乾衣袖。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the hall of the oracle bones",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Three Que tribute plastrons are missing—and thin river shells sit in their place!",
+          "zh": "三塊雀氏進貢的上等龜甲不見了，換成了薄河龜殼！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 9,
+        "place": "the shed of the shells",
+        "does": "talk",
+        "with": [
+          "shang_wang_yu",
+          "shang_que_ding"
+        ],
+        "says": {
+          "en": "Look at the bridge-edge tally, Wang Yu and Que Ding—someone switched shells after they crossed the Huan!",
+          "zh": "望漁、雀丁快看甲橋記號——有人在渡過洹水後掉包了！"
+        }
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick cold millet—no time to linger before the royal hour.",
+          "zh": "匆匆食冷黍，耽誤不得王占時辰。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 15.5,
+        "place": "the hall of the oracle bones",
+        "does": "heat_bone",
+        "with": [],
+        "says": {
+          "en": "Select three spare ox scapulae so the king’s ten-day divination proceeds without fault.",
+          "zh": "另選三塊上好牛肩胛骨，確保王占無誤。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quiet supper—set guards around the shell shed tonight.",
+          "zh": "用過晡食，今晚起加派人手看守甲棚。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the back hall of the ancestors",
+        "does": "kneel_pray",
+        "with": [],
+        "says": {
+          "en": "Pray the spirits forgive the delay in the shell tally.",
+          "zh": "跪禱先靈寬宥驗甲延誤。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_fu_jing",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "robbed",
+    "trouble_note": "Her commissioned lineage bronze cauldron mould is sabotaged right before the royal inspection.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the house of a noble",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Review millet basket tallies brought up from the southern estates.",
+          "zh": "在席上核點南鄙送來的黍穀竹筐。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 8.5,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes and stewed mutton before stepping out.",
+          "zh": "食晨黍餅與羊肉羹再出門。"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 9.5,
+        "place": "the crossing of the avenue",
+        "does": "talk",
+        "with": [
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "Keep your chariot escort sharp, Zi Gui—scouts report Qiang riders past the western hills.",
+          "zh": "子癸領好車衛——探馬報西山外又有羌人蹤跡。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "a store house",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Check the strung cowrie bundles and silk bolts held for royal tribute.",
+          "zh": "查點充作王貢的串貝與絹帛。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "a jade carver’s house",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Inspect Fu Shang’s nephrite carving—the dragon scales must bite deep.",
+          "zh": "看婦商琢玉——龍鱗紋路須刻得深峻。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon feast of fish, millet, and warm black-millet ale.",
+          "zh": "晡時食鮮魚、蒸黍，飲黑黍酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the house of a noble",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Oversee the household women embroidering banner hems.",
+          "zh": "督看族婦繡制旗緣。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "place": "the house of a noble",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Prepare two strings of Indian Ocean cowries as shrine offerings.",
+          "zh": "備兩朋海貝赴神壇獻祭。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 9,
+        "place": "the hall of the oracle bones",
+        "does": "bow_deep",
+        "with": [
+          "shang_zi_zheng",
+          "shang_que_ren"
+        ],
+        "says": {
+          "en": "Ask the ancestors whether my estate’s autumn millet will fill the granary, Zi Zheng.",
+          "zh": "子爭，請為我邑秋黍問卜豐歉。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Breakfast at home after the ten-day omen.",
+          "zh": "問卜畢回府食早飯。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 15.5,
+        "place": "the palace court",
+        "does": "talk",
+        "with": [],
+        "says": {
+          "en": "Confer with royal kinswomen over offerings for the coming First Millet rite.",
+          "zh": "在宮庭同王族諸婦商議登黍祭禮。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal and distribution of dried meat to retainers.",
+          "zh": "食晡飯，賞賜族眾臘肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the house of a noble",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Admire my collection of antique jades by resin torchlight.",
+          "zh": "松明燈下摩挲古玉。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the house of a noble",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Put on jade hairpins and white linen robes for the rain rite.",
+          "zh": "插好玉笄，換上素麻祭服。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Light bowl of millet before the ceremony.",
+          "zh": "祭前略食清黍。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "place": "the altar fire of the shrine",
+        "does": "offer_incense",
+        "with": [
+          "shang_zi_zheng",
+          "shang_bi_ji",
+          "shang_zi_gui",
+          "shang_que_ren"
+        ],
+        "says": {
+          "en": "Pour fragrant millet wine onto the altar earth—may rain soak every field!",
+          "zh": "傾鬱鬯於祭土——願甘雨透徹四野！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the great square cauldrons",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Stand beside the great bronze cauldrons while drums thunder for clouds.",
+          "zh": "立於大方鼎前，聽雷鼓祈雲。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of a noble",
+        "does": "toast",
+        "with": [],
+        "says": {
+          "en": "Toast my kinsmen with bronze wine cups after the rain rite.",
+          "zh": "禮成回府，以銅觚酬酢族親。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the house of a noble",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest and listen to the evening wind rising from the river.",
+          "zh": "坐席小憩，聽洹河晚風漸起。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the house of a noble",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Check that the granary thatch holds tight against the downpour.",
+          "zh": "命人查驗糧倉茅頂，莫教雨水滲入。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet gruel and stewed goose indoors.",
+          "zh": "屋內食熱黍粥與燉鵝。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the house of a noble",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Sort cowrie strings and bone hairpins for estate gifts.",
+          "zh": "整理賞賜用的串貝與骨笄。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "place": "a weaver’s house",
+        "does": "talk",
+        "with": [
+          "shang_fu_xin",
+          "shang_bi_ji"
+        ],
+        "says": {
+          "en": "Your dyed hemp weave is tighter than any in the quarter, Fu Xin—set aside two bolts for my house.",
+          "zh": "婦辛這靛藍麻布織得比誰都細密，留兩匹給我府上。"
+        }
+      },
+      {
+        "from": 15,
+        "to": 17,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm supper beside the hearth fire.",
+          "zh": "圍灶用晡食。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the house of a noble",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Inspect my hidden steppe knife—oil the bronze blade against damp.",
+          "zh": "取出藏著的北疆銅刀，抹油防潮。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the house of a noble",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "A runner says sand was poured into my ritual cauldron mould right before casting!",
+          "zh": "家僕報稱我的禮鼎陶範臨澆鑄前被人摻了粗沙！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Eat quickly and walk straight to the bronze foundry to see the damage myself.",
+          "zh": "匆匆食早飯，親自去鑄銅坊驗看。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "the west street",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Bring two retainers—no one spoils a royal lineage vessel and walks free.",
+          "zh": "帶兩名隨從——壞我王族禮器者決不輕饒。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "the casting pit",
+        "does": "talk",
+        "with": [
+          "shang_bi_geng",
+          "shang_wang_hao"
+        ],
+        "says": {
+          "en": "Explain this cracked outer mould, Bi Geng! If the bronze bleeds, my ancestors wait another cycle!",
+          "zh": "畢庚，解釋這道裂範！若銅液走漏，我先祖豈非空等一祀！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the shed of the mould makers",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Stand watch while Wang Hao packs fresh washed river clay to mend the seam.",
+          "zh": "親眼盯著望好用淘淨河泥補緊範縫。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of a noble",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Late afternoon meal; promise Bi Geng five extra cowrie strings if the second pour holds.",
+          "zh": "回府食晡飯；許諾畢庚若覆鑄無瑕，加賞五朋海貝。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the back hall of the ancestors",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Ask the ancestors to steady the bronze pour tomorrow.",
+          "zh": "拜請先祖護佑明日開爐順遂。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of a noble",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_bi_geng",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "robbed",
+    "trouble_note": "Coarse sand is sabotaged into his royal cauldron clay mould right before the pour.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the shed of the mould makers",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Carve crisp taotie masks into the damp loess clay sections before the sun bakes them.",
+          "zh": "趁日頭未烈，在濕黃土範上細刻饕餮紋。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed millet and salted fish before firing the big furnace.",
+          "zh": "吃蒸黍配鹹魚，再去點大爐。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the great furnaces of the bronze casters",
+        "does": "bellows",
+        "with": [
+          "shang_que_ding",
+          "shang_wang_hao"
+        ],
+        "says": {
+          "en": "Keep the tin share exact, Que Ding—too little and it bends, too much and the rim snaps!",
+          "zh": "雀丁盯緊錫料配比——少則刃軟，多則口脆！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 14,
+        "place": "the casting pit",
+        "does": "pour_bronze",
+        "with": [],
+        "says": {
+          "en": "Lift the glowing clay crucible steady—pour smooth into the gate, no air bubbles!",
+          "zh": "穩穩抬起紅泥坩堝——順澆口緩注，莫進氣泡！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "where the finished vessels stand",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "File away bronze casting seams with wet sandstone.",
+          "zh": "以濕砂石磨平青銅合範縫。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the old elms by the west street",
+        "does": "eat",
+        "with": [
+          "shang_bi_ji",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "Rest under the elms, little sister—Zi Gui, tell us how the chariot drills went.",
+          "zh": "妹子坐榆蔭下歇息——子癸，今日車陣操練如何？"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Soak my blistered fingers in cool well water before dark.",
+          "zh": "天黑前拿涼井水泡泡起泡的手指。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the shed of the mould makers",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Clear broken baked-clay fragments from the casting floor.",
+          "zh": "掃清地上敲碎的舊陶範片。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet porridge and dried venison.",
+          "zh": "早食黍粥配鹿肉乾。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the great furnaces of the bronze casters",
+        "does": "bellows",
+        "with": [],
+        "says": {
+          "en": "Melt down broken bronze axes and scrap slag into clean ingots.",
+          "zh": "回爐重熔斷戈與銅渣，鑄成整錠。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14.5,
+        "place": "where the finished vessels stand",
+        "does": "talk",
+        "with": [
+          "shang_que_ding",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "Look at the shine on these dagger-axes, Zi Gui—even Que Ding admits the edge rings true!",
+          "zh": "子癸瞧這批新銅戈的寒光——連雀丁也服這刃口清響！"
+        }
+      },
+      {
+        "from": 14.5,
+        "to": 15.5,
+        "place": "where things are bartered, on the west street",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Barter a cast bronze adze for two sacks of oak charcoal.",
+          "zh": "拿一把青銅錛換兩袋硬木炭。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal and millet beer after a hot week.",
+          "zh": "忙碌一旬，食晡飯飲兩杯黍酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Check the clay drying racks against evening dew.",
+          "zh": "收整泥範架，免受夜露。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a home",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Bank the bronze furnaces cold for the rain-dance holiday.",
+          "zh": "逢舞雨節，停爐熄炭。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes before walking up to the palace square.",
+          "zh": "吃早黍餅，上宮前廣場觀舞。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the avenue",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk with the foundry crews to watch my sister lead the rain dancers.",
+          "zh": "同鑄坊工匠一道去看妹子領舞祈雨。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the square before the palace",
+        "does": "clap",
+        "with": [
+          "shang_que_ding",
+          "shang_wang_yu",
+          "shang_fu_xin",
+          "shang_wang_hao",
+          "shang_que_bin",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Look at Bi Ji turn the ox-tail banner—even the dry wind shifts south!",
+          "zh": "看畢己舞動犛牛尾——連乾風都轉南吹了！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the crossing of the avenue",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Listen to the great leather drums boom from the shrine.",
+          "zh": "聽神壇大皮鼓震響。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "toast",
+        "with": [],
+        "says": {
+          "en": "Feast meal of roast pork and millet ale with foundry kin.",
+          "zh": "同工坊族人共食炙豬肉、飲黍酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest on mats as twilight cools the roofs.",
+          "zh": "坐草席乘涼。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the shed of the mould makers",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Quick! Haul the drying cauldron moulds under the deep thatch before rain melts the reliefs!",
+          "zh": "快！把晾著的鼎範全搬進深茅棚，別叫雨水沖花紋路！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the shed of the mould makers",
+        "does": "eat",
+        "with": [
+          "shang_que_ding",
+          "shang_wang_hao"
+        ],
+        "says": {
+          "en": "Eat hot millet cakes here under the roof—Wang Hao, thank the spirits your river clay dries tough!",
+          "zh": "都在棚下吃熱黍餅——望好，虧得你那淘洗河泥夠韌！"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the shed of the mould makers",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Carve fine cloud-scroll backgrounds while the rain keeps the clay supple.",
+          "zh": "趁雨天土潤，細刻雲雷底紋。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet stew and dry linen indoors.",
+          "zh": "回家食熱黍羹，換上乾麻衣。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Repair bamboo bellows tubes beside the hearth.",
+          "zh": "灶邊修補皮囊吹管。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the casting pit",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Someone slipped coarse river grit inside Lady Fu Jing’s cauldron mould! If I pour, the bronze will explode!",
+          "zh": "有人往婦妌的方鼎範裡摻了粗河沙！硬澆必定炸範！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hardly able to swallow—wash the grit out and send for Wang Hao’s fine clay.",
+          "zh": "急得難以下嚥——先洗淨沙粒，快請望好送細泥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "the shed of the mould makers",
+        "does": "carry_arms",
+        "with": [],
+        "says": {
+          "en": "Haul clean clay and bronze scrapers straight to the pit.",
+          "zh": "抱上細泥和銅刮刀趕赴澆鑄坑。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "the casting pit",
+        "does": "mould_clay",
+        "with": [
+          "shang_wang_hao",
+          "shang_fu_jing"
+        ],
+        "says": {
+          "en": "Lady Fu Jing, look at this coarse sand—no caster put it there! Give us one day to pack fresh clay!",
+          "zh": "婦妌請看這把粗沙——絕非鑄工所為！寬限一日重補泥範！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the shed of the mould makers",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Rebuild the damaged beast-mask panel with steady hands until sweat stings my eyes.",
+          "zh": "穩住手重雕破損的獸面範，汗水直滴眼眶。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Late millet meal—my sister will watch the pit door tonight so no sneak comes back.",
+          "zh": "晚食一碗黍飯——今晚守住鑄坑門，防賊再來。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the casting pit",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Check the drying clay by torchlight before curfew.",
+          "zh": "宵禁前打松明查驗新範收乾。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_que_ding",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "robbed",
+    "trouble_note": "Suspected of knowing who stole three Que-lineage tribute tortoise shells from the shrine.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the shed of the mould makers",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Shape crisp clay moulds for bronze bridle cheek-pieces and spearheads.",
+          "zh": "做青銅馬銜與銅矛的泥範。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet and boiled greens before the furnace heats.",
+          "zh": "早食蒸黍煮菜，趁爐旺上工。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the great furnaces of the bronze casters",
+        "does": "pour_bronze",
+        "with": [
+          "shang_bi_geng",
+          "shang_wang_hao"
+        ],
+        "says": {
+          "en": "Watch the copper sheen turn bright white-gold, Bi Geng—that’s when the pour bites sharpest!",
+          "zh": "畢庚看銅液泛出白金光——這火候澆出來最利落！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 15.5,
+        "place": "the casting pit",
+        "does": "bellows",
+        "with": [],
+        "says": {
+          "en": "Pump the twin leather bellows in rhythm until the crucible glows.",
+          "zh": "雙手齊推皮囊鼓風，燒紅坩堝。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon millet and roast pork shoulder.",
+          "zh": "晡食黍飯與炙豬肩肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the yard between the houses",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Sketch a coiled tiger design onto a dry bone plaque before dusk.",
+          "zh": "趁暮色未合，在乾骨片上試畫盤虎紋。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a home",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Clean the foundry soot from my arms and linen wrap.",
+          "zh": "洗淨臂上爐灰，換潔淨麻衣。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet porridge and honeyed jujubes.",
+          "zh": "食早粥配乾棗。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "where things are bartered, on the west street",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Barter a pair of small bronze bells for a fur wrap and sharpened carving knives.",
+          "zh": "拿一對小銅鈴換張獸皮和兩把刻刀。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14.5,
+        "place": "where the finished vessels stand",
+        "does": "talk",
+        "with": [
+          "shang_bi_geng",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "Fair work on the halberd sockets, Bi Geng—next ten-day round, let’s see whose cauldron rings cleaner!",
+          "zh": "銅戈內孔鑄得不差，畢庚——下旬咱們比比誰的鼎聲更清！"
+        }
+      },
+      {
+        "from": 14.5,
+        "to": 15.5,
+        "place": "the place of the chariots",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Study the bronze hubcaps on a newly arrived war chariot.",
+          "zh": "細看新到戰車上的青銅軎頭。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon supper with my uncle’s household.",
+          "zh": "回家同族人食晡飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sort tin lumps from copper scraps by hearth light.",
+          "zh": "灶火邊分揀錫塊與銅屑。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wash soot from my palms for the rain-dance holiday.",
+          "zh": "洗淨手掌爐灰，準備過舞雨節。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet and dried fish.",
+          "zh": "早食黍飯鹹魚。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the crossing of the avenue",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watch the feathered dancers process toward the shrine altar.",
+          "zh": "看執羽舞人列隊赴祭壇。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the square before the palace",
+        "does": "clap",
+        "with": [
+          "shang_bi_geng",
+          "shang_wang_yu",
+          "shang_fu_xin",
+          "shang_wang_hao",
+          "shang_que_bin",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Beat the clay drums harder—let the clouds hear Great City Shang!",
+          "zh": "瓦鼓敲響些——讓天上烏雲聽見大邑商！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the avenue",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk down the avenue laughing with my cousin Que Bin.",
+          "zh": "同堂弟雀賓沿大道說笑。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "toast",
+        "with": [],
+        "says": {
+          "en": "Drink millet beer with our Que elders and pray for rain.",
+          "zh": "同雀氏長老共飲黍酒祈雨。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest on the sleeping mat before dark.",
+          "zh": "天黑前回席歇息。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the shed of the mould makers",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Help cover the charcoal pile with woven reeds so the rain does not soak it.",
+          "zh": "趕緊用蘆蓆蓋緊木炭堆，別叫雨水打濕。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the shed of the mould makers",
+        "does": "eat",
+        "with": [
+          "shang_bi_geng",
+          "shang_wang_hao"
+        ],
+        "says": {
+          "en": "Pass a hot millet cake, Wang Hao—even rivals share shelter when the sky opens!",
+          "zh": "望好遞塊熱黍餅——大雨傾盆，對手也得同簷避雨！"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the shed of the mould makers",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Shape neat bronze arrowhead moulds while rain thunders on the thatch.",
+          "zh": "聽茅棚大雨，做一排銅鏃陶範。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet soup and roast beans at home.",
+          "zh": "歸家喝熱黍湯配炒豆。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sharpen my bone-handled stylus by the fire.",
+          "zh": "火邊磨利骨柄刻錐。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "a home",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Diviner Zi Zheng’s runner summoned me—says three Que tribute turtle shells were swapped!",
+          "zh": "子爭派人急喚——說雀氏進貢的三塊龜甲被人換了！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 9,
+        "place": "the shed of the shells",
+        "does": "talk",
+        "with": [
+          "shang_zi_zheng",
+          "shang_wang_yu"
+        ],
+        "says": {
+          "en": "My clan sent thick southern shells, Zi Zheng! Look at the boat-landing mud on these fake ones—check the landing porters!",
+          "zh": "子爭明鑑，我雀氏送的都是厚南龜！看這假殼沾著河口泥——查碼頭搬運的人！"
+        }
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick bowl of millet before heading down to question the landing crew.",
+          "zh": "匆匆扒口黍飯，下碼頭追查船工。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 15.5,
+        "place": "the landing",
+        "does": "talk",
+        "with": [],
+        "says": {
+          "en": "Question every boat-hand who carried the Que tribute crates up from the Huan.",
+          "zh": "逐個盤問扛運雀氏貢箱的船工。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal—found who took the cowrie bribe, now to report clean to Zi Zheng.",
+          "zh": "食晡飯——查出收貝掉包之人了，明日稟明子爭。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the yard between the houses",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sit quietly by the wall until curfew.",
+          "zh": "在院牆邊靜坐至宵禁。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_wang_yu",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "robbed",
+    "trouble_note": "Accused of losing three tribute tortoise shells entrusted to his polishing bench.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "a bone carver’s house",
+        "does": "saw",
+        "with": [],
+        "says": {
+          "en": "Saw fresh ox leg-bones cleanly into hairpin blanks before the heat rises.",
+          "zh": "趁早涼把牛腿骨鋸成骨笄坯料。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 8.5,
+        "place": "the hall of the oracle bones",
+        "does": "carve",
+        "with": [
+          "shang_zi_zheng",
+          "shang_bi_ji"
+        ],
+        "says": {
+          "en": "Drilled twenty clean oval hollows along the back of this plastron, Diviner—ready for the hot point.",
+          "zh": "貞人，這塊龜腹甲背面鑿好二十處整齊鑽鑿，可灼兆了。"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 9.5,
+        "place": "a bone carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet gruel and salted greens with Fu Xin.",
+          "zh": "同婦辛吃早黍粥配醃菜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "a bone carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Polish ox-bone hairpins and arrowheads smooth on wet sandstone.",
+          "zh": "在濕砂石上磨光骨笄與骨鏃。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a bone carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon millet and boiled river carp.",
+          "zh": "晡時食黍飯煮河鯉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the shed of the shells",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sweep bone shavings and oil my bronze drill bit before dusk.",
+          "zh": "掃淨骨屑，給銅鑽抹油。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a bone carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Bundle fifty polished bone hairpins tied with hemp twine for barter.",
+          "zh": "用麻繩紮好五十支光潤骨笄拿去以物易物。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a bone carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes and clear broth.",
+          "zh": "食晨黍餅與清湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "where things are bartered, on the east street",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Barter bone combs and arrowheads for fresh ox-bone blanks and salt.",
+          "zh": "拿骨梳骨鏃換新鮮牛骨坯和食鹽。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the trees by the shrine",
+        "does": "eat",
+        "with": [
+          "shang_bi_ji",
+          "shang_fu_xin"
+        ],
+        "says": {
+          "en": "Three hundred hairpins ready, Bi Ji—two more ten-day rounds and we can ransom that boy.",
+          "zh": "畢己，三百支骨笄湊齊了——再過兩旬就能贖出那孩子。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a bone carver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wash white bone dust from my hair by the water jar.",
+          "zh": "在水缸邊洗去髮間骨粉。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a bone carver’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Put away the saws for the rain-dance feast.",
+          "zh": "舞雨節停鋸歇工。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a bone carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet with dried jujubes.",
+          "zh": "早食紅棗黍飯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the east street",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk down with Fu Xin toward the palace square drums.",
+          "zh": "同婦辛一道往宮前廣場聽鼓。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the square before the palace",
+        "does": "watch",
+        "with": [
+          "shang_bi_geng",
+          "shang_que_ding",
+          "shang_fu_xin",
+          "shang_wang_hao",
+          "shang_que_bin",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "See how the feathers flash in the sun—may Di send soft rain, not hail!",
+          "zh": "看羽幡在日頭下翻飛——願上帝降和雨，莫降冰雹！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the old elms by the west street",
+        "does": "sit_ground",
+        "with": [],
+        "says": {
+          "en": "Rest in the elm shade listening to bone-flute players.",
+          "zh": "榆蔭下歇息，聽人吹骨笛。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a bone carver’s house",
+        "does": "toast",
+        "with": [],
+        "says": {
+          "en": "Drink sweet millet ale with Fu Xin and pray for a wet fifth month.",
+          "zh": "同婦辛飲甜黍酒祈雨。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a bone carver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Quiet evening indoors.",
+          "zh": "屋內安歇。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a bone carver’s house",
+        "does": "saw",
+        "with": [],
+        "says": {
+          "en": "Rain keeps bone dust from choking my throat—good day to saw blanks.",
+          "zh": "雨天骨粉不嗆嗓子，正好鋸骨坯。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a bone carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet porridge indoors.",
+          "zh": "屋內喝熱黍粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "the east street",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Carry fresh scraped turtle shells over to the shrine shed.",
+          "zh": "抱著刮淨的龜甲赴神壇甲棚。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "the shed of the shells",
+        "does": "carve",
+        "with": [
+          "shang_zi_zheng",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Keep the quartz sand dry, Fu Shang—and Diviner, these ten plastrons are bone-dry under the hides.",
+          "zh": "婦商護好石英砂——貞人，這十塊龜甲蒙著獸皮，一點沒受潮。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "a bone carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Drill bone sewing needles while rain patters on the thatch.",
+          "zh": "聽雨打茅頂，鑽細骨縫衣針。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a bone carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot stewed pork and millet with Fu Xin.",
+          "zh": "同婦辛食熱豬肉蒸黍。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a bone carver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Count the cowries tucked under my saw bench.",
+          "zh": "數數鋸凳底下藏著的串貝。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the shed of the shells",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "The shrine warden blames my bench for three missing Que shells—I never let a shell leave my sight!",
+          "zh": "守壇人怪我桌案丟了三塊雀氏龜甲——我從沒讓龜甲離眼！"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 9,
+        "place": "the shed of the shells",
+        "does": "talk",
+        "with": [
+          "shang_zi_zheng",
+          "shang_que_ding"
+        ],
+        "says": {
+          "en": "Look at the saw marks, Diviner—these thin river shells were cut with a flint blade, not my bronze saw!",
+          "zh": "貞人看鋸痕——這薄河龜是石刀割的，絕非我的青銅鋸！"
+        }
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "place": "a bone carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Swallow cold millet—relief that Zi Zheng believed my saw marks.",
+          "zh": "吞口冷黍，幸虧子爭信了我的銅鋸痕。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 15.5,
+        "place": "a bone carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Work double speed polishing replacement ox scapulae for the royal hall.",
+          "zh": "加緊磨光幾塊牛肩胛骨補交卜廳。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a bone carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal with Fu Xin; lock the workshop shutter with a stout wooden bar.",
+          "zh": "同婦辛食晡飯，插牢作坊木門閂。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a bone carver’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Check every bone tray twice before dark.",
+          "zh": "天黑前把每盤骨料細查兩遍。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a bone carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_fu_xin",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "no_money",
+    "trouble_note": "Rushing to gather enough woven cloth and cowries with Bi Ji to ransom a captive Qiang boy.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a weaver’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Throw the wooden shuttle steady while the morning light hits the warp threads.",
+          "zh": "趁晨光照上經線，穩穩拋梭織麻。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed millet and boiled turnip leaves before taking cloth to barter.",
+          "zh": "早食蒸黍煮蕪菁，再去西街換糧。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "a weaver’s house",
+        "does": "spin",
+        "with": [],
+        "says": {
+          "en": "Spin fresh hemp yarn on the clay spindle whorl.",
+          "zh": "拿陶紡輪搓新麻線。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "where things are bartered, on the west street",
+        "does": "haggle",
+        "with": [
+          "shang_fu_shang",
+          "shang_wang_hao"
+        ],
+        "says": {
+          "en": "Two bolts of indigo hemp for a tripod pot and a sack of clean millet—fair trade, Wang Hao!",
+          "zh": "兩匹靛藍麻布換一口陶鬲、一袋好黍——公道，望好！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "a weaver’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Finish the border stripe on a fine mulberry-silk sash.",
+          "zh": "收完一條桑絲腰帶的邊紋。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon millet soup and dried fish with Wang Yu.",
+          "zh": "同望漁食晡飯鹹魚湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a weaver’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Stitch a sturdy hemp tunic with a bone needle.",
+          "zh": "拿骨針縫一件結實麻衣。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a weaver’s house",
+        "does": "carry_arms",
+        "with": [],
+        "says": {
+          "en": "Roll four clean bolts of hemp and silk for the barter mat inside the gate.",
+          "zh": "捲起四匹麻布桑絹赴城門內換物。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes and warm broth.",
+          "zh": "食晨黍餅與熱湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "a mat with cloth",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Spread the woven cloth neatly on the reed mat inside the gate.",
+          "zh": "在城門內草席上鋪開新布。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "where things are bartered, inside the gate",
+        "does": "haggle",
+        "with": [
+          "shang_wang_hao",
+          "shang_que_bin",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Freshly woven cloth—barter for millet, salted carp, or strung cowries!",
+          "zh": "新織細麻布——換黍米、換鹹鯉、換串貝都行！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "a mat with cloth",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Trade one silk belt to a chariot officer’s wife for three pairs of cowries.",
+          "zh": "換給車衛家婦一條絲帶，得三朋海貝。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the trees by the shrine",
+        "does": "eat",
+        "with": [
+          "shang_wang_yu",
+          "shang_bi_ji"
+        ],
+        "says": {
+          "en": "Here are three more pairs of cowries, Bi Ji—hide them well from the shrine guards.",
+          "zh": "畢己，這三朋海貝收好——莫叫守壇人瞧見。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a weaver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Fold leftover yarn before dark.",
+          "zh": "天黑前收好餘線。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a weaver’s house",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Steam sweet millet cakes wrapped in reed leaves for the rain-dance holiday.",
+          "zh": "蒸蘆葉甜黍糕過舞雨節。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning feast meal before walking to the palace square.",
+          "zh": "吃過早飯上宮前廣場。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the west street",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk under the elms listening to the shrine drums.",
+          "zh": "沿榆蔭西街聽神壇鼓聲。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the square before the palace",
+        "does": "clap",
+        "with": [
+          "shang_bi_geng",
+          "shang_que_ding",
+          "shang_wang_yu",
+          "shang_wang_hao",
+          "shang_que_bin",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Dance high, Bi Ji! Bring dark rain clouds over the millet fields!",
+          "zh": "畢己舞高些！把烏雲甘霖招來黍田！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the crossing of the avenue",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watch the feathered banners wheel around the altar.",
+          "zh": "看羽旗繞壇迴旋。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a weaver’s house",
+        "does": "toast",
+        "with": [],
+        "says": {
+          "en": "Share warm millet beer and steamed cakes with neighbours.",
+          "zh": "同鄰舍共享黍酒黍糕。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a weaver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest quietly before night.",
+          "zh": "安歇待夜。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a weaver’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Shut the rain reed-screen and weave indoors—damp air keeps silk threads from snapping.",
+          "zh": "掩上擋雨葦簾在屋裡織絹——天潤絲不斷。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet gruel and wild leeks.",
+          "zh": "喝熱黍粥配野韭。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "a weaver’s house",
+        "does": "spin",
+        "with": [],
+        "says": {
+          "en": "Spin fine yarn while rain patters on the pounded-earth yard.",
+          "zh": "聽雨打夯土院，紡細線。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "place": "a weaver’s house",
+        "does": "talk",
+        "with": [
+          "shang_bi_ji",
+          "shang_fu_jing"
+        ],
+        "says": {
+          "en": "Sit dry by the hearth, Lady Fu Jing and Bi Ji—I’ll set aside two bolts of tight indigo hemp.",
+          "zh": "婦妌、畢己坐灶邊避雨——這兩匹細密靛藍麻布我替您留著。"
+        }
+      },
+      {
+        "from": 15,
+        "to": 17,
+        "place": "a weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm supper with Wang Yu.",
+          "zh": "同望漁吃熱晚飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a weaver’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Mend Wang Yu’s reed rain-cape.",
+          "zh": "修補望漁的蓑衣。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a weaver’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "The elders set the autumn sacrifice three days early—we are still short two strings of cowries!",
+          "zh": "長老把秋祭提前了三日——贖人的海貝還差兩朋！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Swallow a handful of parched millet and wrap my best dyed silk bolt.",
+          "zh": "抓把炒黍充飢，包起壓箱底的細絹。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "where things are bartered, inside the gate",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Take this whole mulberry-silk bolt for two strings of cowries—no, do not wait till tomorrow!",
+          "zh": "這整匹桑絹只換兩朋海貝——別等明日，今日就要！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the trees by the shrine",
+        "does": "talk",
+        "with": [
+          "shang_bi_ji",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Two cowrie strings in hand, Bi Ji—add Fu Shang’s jade cicada and go to the lineage head right now!",
+          "zh": "兩朋海貝換來了，畢己——加上婦商的玉蟬，立刻去求族長！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Late plain gruel—my loom chest is empty, yet a boy’s life is worth twenty bolts.",
+          "zh": "晚喝清粥——箱子空了，可一條活命抵得上二十匹絹。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_zi_gui",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "someone_missing",
+    "trouble_note": "Summoned to escort a royal steward seizing ten dappled oxen from the river villages.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the gate of the palace",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Stand spear upright at the palace gate as dawn mists rise off the Huan.",
+          "zh": "洹水晨霧初起，執銅戈肅立宮門。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 8.5,
+        "place": "the house of arms",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick bowl of millet and dried beef before escort duty.",
+          "zh": "食黍飯牛肉乾，再去當值。"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 9.5,
+        "place": "the crossing of the avenue",
+        "does": "patrol",
+        "with": [
+          "shang_fu_jing"
+        ],
+        "says": {
+          "en": "All clear down the west road, Lady Fu Jing—our chariot scouts ride out at noon.",
+          "zh": "婦妌安好，西路無警——午時車隊出哨。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the place of the chariots",
+        "does": "practise_arms",
+        "with": [],
+        "says": {
+          "en": "Drill bronze dagger-axe sweeps and check horse harness bronze cheek-plates.",
+          "zh": "演練銅戈劈刺，查驗戰馬銅鑣。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the city gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Inspect tribute carts crossing the Huan bridge into Great City Shang.",
+          "zh": "查驗過洹橋入大邑商的貢車。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the old elms by the west street",
+        "does": "eat",
+        "with": [
+          "shang_bi_geng",
+          "shang_bi_ji"
+        ],
+        "says": {
+          "en": "Good millet cakes, Bi Geng—Bi Ji, keep that bronze arrowhead amulet I gave you.",
+          "zh": "畢庚這黍餅好香——畢己，我送你的銅鏃護符收好。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the gate of the palace",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Evening watch until the curfew drum beats across the avenues.",
+          "zh": "守暮班至暮鼓響徹全城。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the ground before the palace wall",
+        "does": "practise_arms",
+        "with": [],
+        "says": {
+          "en": "Wrestle and drill halberd formations with the palace guard.",
+          "zh": "宮牆前角力操戈。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of arms",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet and roasted hare.",
+          "zh": "早食黍飯炙兔肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "inside the city gate",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Keep order around the ten-day barter mats inside the gate.",
+          "zh": "巡視城門內旬日易物市集。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14.5,
+        "place": "where the finished vessels stand",
+        "does": "talk",
+        "with": [
+          "shang_bi_geng",
+          "shang_que_ding"
+        ],
+        "says": {
+          "en": "Solid bronze sockets on these new halberds—neither Qiang shields nor chariot wheels will bend them.",
+          "zh": "這批新銅戈柲孔厚實，劈羌盾也不彎。"
+        }
+      },
+      {
+        "from": 14.5,
+        "to": 15.5,
+        "place": "the place of the chariots",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Walk the matched bay horses down to drink.",
+          "zh": "牽雙匹騮馬飲水。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of arms",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon rations and millet beer.",
+          "zh": "領食晡餐與黍酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the city gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Close the heavy timber gate bars at dusk.",
+          "zh": "黃昏落鎖城門大栓。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the house of arms",
+        "does": "practise_arms",
+        "with": [],
+        "says": {
+          "en": "Polish my bronze helmet and dagger-axe for the rain-dance escort.",
+          "zh": "擦亮銅冑與銅戈，護衛舞雨祭典。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "place": "the house of arms",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet before taking station at the shrine.",
+          "zh": "食早黍赴神壇警戒。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "place": "the altar fire of the shrine",
+        "does": "guard_stand",
+        "with": [
+          "shang_zi_zheng",
+          "shang_fu_jing",
+          "shang_bi_ji",
+          "shang_que_ren"
+        ],
+        "says": {
+          "en": "Stand clear of the altar fire! Make way for the diviner and feather dancers!",
+          "zh": "退開祭火三步！讓開道給貞人與羽舞人！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the gate of the palace",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Guard the palace steps as royal kinsmen pour wine offerings.",
+          "zh": "守衛宮階，護看王族奠酒。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the old elms by the west street",
+        "does": "toast",
+        "with": [
+          "shang_que_ren",
+          "shang_que_bin",
+          "shang_bi_ji"
+        ],
+        "says": {
+          "en": "A full cup to your dance, Bi Ji—and to rain on Elder Que’s millet!",
+          "zh": "敬畢己一爵好舞——也願雀長老黍田得雨！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the house of arms",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Evening rest off duty while the second watch takes the gate.",
+          "zh": "下值歇息，交由夜班守門。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the house of arms",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Re-wrap my bronze spear shaft with dry rawhide in the dry barracks.",
+          "zh": "趁雨在兵舍重纏乾生牛皮戈柄。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of arms",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet porridge and mutton soup.",
+          "zh": "喝熱黍粥羊肉湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the city gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Shelter beneath the gate eaves watching travellers cross the slick Huan bridge.",
+          "zh": "立城門簷下守望冒雨過洹橋的行人。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "inside the city gate",
+        "does": "eat",
+        "with": [
+          "shang_que_ren",
+          "shang_que_bin"
+        ],
+        "says": {
+          "en": "Step under the gate roof out of the rain, Elder Que and Bin—share my warm millet cakes!",
+          "zh": "雀長老、雀賓快進門洞避雨，分吃我這熱黍餅！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the gate of the palace",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Dusk watch as rain eases to mist.",
+          "zh": "細雨微茫中守暮班。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the palace court",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Ordered to escort the royal steward south of the Huan to levy ten dappled oxen for the sun rite.",
+          "zh": "奉命護衛王室宰人渡洹水，徵十頭花牛祭日。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of arms",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Eat quietly—I hate taking plough oxen from honest river farmers.",
+          "zh": "默默食早飯——真不忍奪農戶耕牛。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the bridge over the Huan",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "March over the timber bridge watching the parched yellow fields.",
+          "zh": "過洹橋南行，望見龜裂黃田。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "place": "the millet fields",
+        "does": "talk",
+        "with": [
+          "shang_que_ren",
+          "shang_que_bin"
+        ],
+        "says": {
+          "en": "Hold your temper, Que Bin! Elder Que, if you send a message to Diviner Zi Zheng with millet ale and bronze, the steward may accept a pledge instead of all ten beasts.",
+          "zh": "雀賓莫衝動！雀長老，若備黍酒禮器請子爭再卜，宰人或肯改收誓約，不奪走全群花牛。"
+        }
+      },
+      {
+        "from": 15,
+        "to": 17.5,
+        "place": "the city gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Return to the city gate with only a pledge tally—pray the steward accepts it.",
+          "zh": "帶回誓約木牌返城門，但願宰人肯納。"
+        }
+      },
+      {
+        "from": 17.5,
+        "to": 19.5,
+        "place": "the house of arms",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Late supper in the barracks.",
+          "zh": "兵舍用晚飯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the house of arms",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_bi_ji",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "no_money",
+    "trouble_note": "Racing to gather bone hairpins, cowries, and a jade cicada to ransom a captive Qiang flute-carver.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "a home",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Comb out my white pheasant plumes and ox-tail wand.",
+          "zh": "理順白雉羽與犛牛尾舞具。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 8.5,
+        "place": "the hall of the oracle bones",
+        "does": "bow_deep",
+        "with": [
+          "shang_zi_zheng",
+          "shang_wang_yu"
+        ],
+        "says": {
+          "en": "Bow low as the bone cracks—Diviner, will the winds bring rain this xun?",
+          "zh": "龜甲裂響俯首而拜——貞人，此旬可有甘雨？"
+        }
+      },
+      {
+        "from": 8.5,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet and wild plum porridge.",
+          "zh": "早食黍粥配野梅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the altar fire of the shrine",
+        "does": "ritual_dance",
+        "with": [],
+        "says": {
+          "en": "Rehearse the four-direction rain steps to the slow skin drum.",
+          "zh": "隨皮鼓緩拍演練四方舞雨步法。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the trees by the shrine",
+        "does": "sing",
+        "with": [],
+        "says": {
+          "en": "Hum the quiet western rain-song under the trees so no warden hears.",
+          "zh": "樹蔭下輕哼西邊傳來的祈雨調，不教守壇人聽見。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the old elms by the west street",
+        "does": "eat",
+        "with": [
+          "shang_bi_geng",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "Rest your burned palms, brother—Zi Gui, you brought venison again!",
+          "zh": "哥哥歇歇燙紅的手掌——子癸又帶鹿肉乾來了！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Bind loose pheasant feathers with red hemp thread.",
+          "zh": "用紅麻線紮牢鬆了的雉羽。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the altar fire of the shrine",
+        "does": "ritual_dance",
+        "with": [],
+        "says": {
+          "en": "Morning invocation to the earth and river spirits.",
+          "zh": "晨起舞祭土神與河神。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes and boiled greens.",
+          "zh": "食晨黍餅與煮菜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "a jade carver’s house",
+        "does": "talk",
+        "with": [],
+        "says": {
+          "en": "Sit quietly watching Fu Shang shape the tiny jade cicada.",
+          "zh": "靜坐看婦商細琢小玉蟬。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the trees by the shrine",
+        "does": "eat",
+        "with": [
+          "shang_wang_yu",
+          "shang_fu_xin"
+        ],
+        "says": {
+          "en": "Bless both of you, Wang Yu and Fu Xin—with these hairpins and cowries, the boy has a chance.",
+          "zh": "多謝望漁與婦辛——有了這些骨笄與海貝，那孩子有救了。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Hide the ransom bundle inside my drum case before dark.",
+          "zh": "天黑前把贖物藏進鼓套裡。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Tie white hemp sashes and lift the feathered rain plumes.",
+          "zh": "束好白麻帶，擎起羽幡。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Light morning millet before dancing for three hours in the sun.",
+          "zh": "烈日下須舞三個時辰，先食點清黍。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "place": "the altar fire of the shrine",
+        "does": "ritual_dance",
+        "with": [
+          "shang_zi_zheng",
+          "shang_fu_jing",
+          "shang_zi_gui",
+          "shang_que_ren"
+        ],
+        "says": {
+          "en": "Turn east, turn south, sweep the plumes low—let the high god Di pour rain upon Yin!",
+          "zh": "東轉南迴，羽幡掃地——願上帝沛降甘霖於大邑商！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the square before the palace",
+        "does": "ritual_dance",
+        "with": [],
+        "says": {
+          "en": "Dance before the crowd until my breath burns and clouds gather on the ridge.",
+          "zh": "宮前起舞不止，直到山脊聚起烏雲。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the old elms by the west street",
+        "does": "toast",
+        "with": [
+          "shang_que_ren",
+          "shang_que_bin",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "Drink to the first cool gust from the hills, Elder Que!",
+          "zh": "雀長老，敬山谷吹來的這陣涼風！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Soak my aching ankles after the long dance.",
+          "zh": "久舞腿痠，溫水浸足。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "a home",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Rain pouring straight down—our dance was heard!",
+          "zh": "大雨傾盆——我們的羽舞應驗了！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet porridge with ginger roots.",
+          "zh": "喝熱薑黍粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "a home",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Dry my damp plumes far from the hearth sparks.",
+          "zh": "把濕羽幡架遠些晾乾，別沾火星。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "place": "a weaver’s house",
+        "does": "talk",
+        "with": [
+          "shang_fu_xin",
+          "shang_fu_jing"
+        ],
+        "says": {
+          "en": "Lady Fu Jing, the rain soaked the south fields deep—no need for harsher sacrifices this moon!",
+          "zh": "婦妌，這場雨透了南田——本月無須再行重祭了！"
+        }
+      },
+      {
+        "from": 15,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet stew indoors.",
+          "zh": "屋內食熱黍羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sing",
+        "with": [],
+        "says": {
+          "en": "Sing softly to the sound of rain dripping from the thatch.",
+          "zh": "伴著茅簷雨滴輕唱。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the altar fire of the shrine",
+        "does": "kneel_pray",
+        "with": [],
+        "says": {
+          "en": "The warden moved the autumn sacrifice three days closer—the Qiang boy has only until tomorrow!",
+          "zh": "守壇人把秋祭提前三日——那羌族吹笛少年只剩明日一天了！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hardly taste the millet—count every bone hairpin in my reed basket.",
+          "zh": "食不知味，清點竹筐裡每一支骨笄。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the place of the chariots",
+        "does": "talk",
+        "with": [],
+        "says": {
+          "en": "Plead with the lineage captain to accept bronze craftwork, bone hairpins, and jade instead of blood.",
+          "zh": "懇求族長改收骨笄、海貝與美玉贖人，莫行血祭。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the trees by the shrine",
+        "does": "talk",
+        "with": [
+          "shang_fu_xin",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Fu Xin’s two cowrie strings and Fu Shang’s jade cicada—that completes the ransom! Come quickly!",
+          "zh": "婦辛的兩朋海貝加上婦商的玉蟬——贖禮湊齊了！快隨我走！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Late supper—my hands tremble, yet the captain took the jade cicada and spared him.",
+          "zh": "晚食一碗粥——手還在抖，可族長收下玉蟬放了人。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_que_ren",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "no_money",
+    "trouble_note": "A royal steward arrives to requisition ten dappled plough oxen for the sun-harvest sacrifice.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the millet fields",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Walk the field ridges checking dew and checking for locust eggs.",
+          "zh": "沿田埂巡看露水，留神有無蝗卵。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet porridge and roasted beans before walking up to the river.",
+          "zh": "早食熱黍粥配烤豆，再去河岸看牛。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the old elms by the west street",
+        "does": "sit_ground",
+        "with": [],
+        "says": {
+          "en": "Rest on a reed mat under the elms swapping drought lore with old farmers.",
+          "zh": "榆蔭草席上同老農閒話旱情。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 14.5,
+        "place": "the bank of the Huan",
+        "does": "lead_animal",
+        "with": [
+          "shang_que_bin"
+        ],
+        "says": {
+          "en": "Keep the dappled calves in the shallow eddy, Bin—the midstream pulls strong.",
+          "zh": "雀賓把花牛犢趕到淺灣飲水，河心水流急。"
+        }
+      },
+      {
+        "from": 14.5,
+        "to": 15.5,
+        "place": "the bridge over the Huan",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk back across the timber bridge before the afternoon sun drops.",
+          "zh": "趁日斜過木橋回城。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon millet and river-clam soup.",
+          "zh": "晡食黍飯與河蚌湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Count the ten-day xun on my knuckles and tell Bin stories of old King Wu Ding.",
+          "zh": "掐指算旬日，給雀賓講武丁大王田獵舊事。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "the avenue",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Walk slowly up to the oracle hall for the ten-day harvest omen.",
+          "zh": "緩步上卜廳聽取來旬豐歉。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 9,
+        "place": "the hall of the oracle bones",
+        "does": "listen",
+        "with": [
+          "shang_zi_zheng",
+          "shang_fu_jing"
+        ],
+        "says": {
+          "en": "Good news, Diviner—no locusts this xun! Our millet heads may fill after all.",
+          "zh": "好兆頭，貞人——此旬無蝗，田裡粟穗有指望了！"
+        }
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes and pickled wild garlic.",
+          "zh": "回家吃黍餅配醃野蒜。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 15.5,
+        "place": "where things are bartered, inside the gate",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watch the young folk barter grain, fish, and earthenware pots.",
+          "zh": "看年輕人以穀易魚、以布易陶。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal and a small earthen cup of millet ale.",
+          "zh": "晡飯配一小陶杯黍酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Repair a frayed hemp ox-halter by the hearth.",
+          "zh": "灶邊編補磨毛的麻牛韁。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a home",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Offer a bowl of first-water gruel to our Que forebears.",
+          "zh": "敬獻一碗清粥於雀氏先祖。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet before joining the rain dance at the shrine.",
+          "zh": "早食蒸黍，赴神壇觀舞祈雨。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "place": "the altar fire of the shrine",
+        "does": "kneel_pray",
+        "with": [
+          "shang_zi_zheng",
+          "shang_fu_jing",
+          "shang_bi_ji",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "Hear us, High God Di and Huan River spirit—save the millet before the leaves curl!",
+          "zh": "上帝與洹河神明垂聽——救救快捲葉的粟苗吧！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the bridge over the Huan",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Stand on the bridge watching clouds creep over the western ridge.",
+          "zh": "立洹橋上看西山起雲。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the old elms by the west street",
+        "does": "toast",
+        "with": [
+          "shang_que_bin",
+          "shang_bi_ji",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "May the rain fall gentle as millet flour, Bi Ji and Zi Gui!",
+          "zh": "畢己、子癸，願甘霖如細黍麵輕落田間！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest my old back on the rush mat.",
+          "zh": "回草席歇息老腰。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the millet fields",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Rain soaking into the cracked soil—every drop is worth a string of cowries!",
+          "zh": "雨水透進乾裂黃土——每一滴都抵得上一朋海貝！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet porridge and dried mutton.",
+          "zh": "喝熱黍粥配乾羊肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the yard between the houses",
+        "does": "sit_ground",
+        "with": [],
+        "says": {
+          "en": "Sit under the deep eaves twisting fresh hemp ox-ropes.",
+          "zh": "深簷下坐著搓新麻牛繩。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "inside the city gate",
+        "does": "eat",
+        "with": [
+          "shang_zi_gui",
+          "shang_que_bin"
+        ],
+        "says": {
+          "en": "Bless your kind heart, Zi Gui—warm millet cakes taste sweet in a cold squall!",
+          "zh": "子癸好心腸——冷雨裡這口熱黍餅真香！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Dry my straw sandals beside the hearth ashes.",
+          "zh": "灶灰旁烤乾草鞋。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the millet fields",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "The royal steward wants ten dappled oxen for the sun sacrifice—that is our whole village’s herd!",
+          "zh": "王室宰人要徵十頭花牛祭日——那是全村活命的牛群啊！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Barely touch my morning gruel—gather the elders to plead.",
+          "zh": "早粥難嚥——去喚村老商議求情。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the bank of the Huan",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Keep the young calves tucked behind the willow bend out of sight.",
+          "zh": "先把小牛犢藏進柳彎後頭。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "place": "the millet fields",
+        "does": "talk",
+        "with": [
+          "shang_que_bin",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "You speak wisely, Zi Gui—we will pledge three jars of millet ale and ask Zi Zheng to crack a second omen for a pledge of bronze instead!",
+          "zh": "子癸說得在理——我們立刻備三罈黍酒，請子爭再卜，改誓獻青銅禮器！"
+        }
+      },
+      {
+        "from": 15,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon millet and wild leeks—send Que Bin to fetch Que Ding’s help.",
+          "zh": "食晡飯野韭，打發雀賓去請雀丁幫忙。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Burn sweet mugwort and pray the herd stays whole.",
+          "zh": "燃艾草禱告保住牛群。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_wang_hao",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "robbed",
+    "trouble_note": "Called to rescue Bi Geng’s sabotaged bronze cauldron mould with her finest washed river clay.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the bank of the Huan",
+        "does": "carry_pole",
+        "with": [],
+        "says": {
+          "en": "Dig fine grey river clay at the bend and carry two baskets back before sunup.",
+          "zh": "趁日出前在洹河彎挖兩筐細灰泥挑回窯坊。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet gruel and salted river fish.",
+          "zh": "早食黍粥配鹹河魚。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the great furnaces of the bronze casters",
+        "does": "load_unload",
+        "with": [
+          "shang_bi_geng",
+          "shang_que_ding"
+        ],
+        "says": {
+          "en": "Fresh washed silt clay for your cauldron cores, Bi Geng—not a pebble inside!",
+          "zh": "畢庚，淘淨的細河泥送來了——半粒石子也沒有！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "where things are bartered, on the west street",
+        "does": "haggle",
+        "with": [
+          "shang_fu_xin",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Swap my cord-marked tripod pot for your blue hemp cloth, Fu Xin—good barter!",
+          "zh": "婦辛，我這口繩紋陶鬲換你靛藍麻布，痛快！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "a potter’s house",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Shape six hollow-legged li cooking pots and beat the walls smooth with a cord paddle.",
+          "zh": "捏六口空足陶鬲，拿繩紋木拍拍實器壁。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon millet and stewed turnips.",
+          "zh": "晡食黍飯燉蕪菁。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a potter’s house",
+        "does": "chop_wood",
+        "with": [],
+        "says": {
+          "en": "Stack dry brushwood beside the kiln mouth for tomorrow’s firing.",
+          "zh": "窯口碼好乾柴，備著明日燒窯。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a potter’s house",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Draw cool grey pots from the kiln and test every rim with a knuckle tap.",
+          "zh": "開窯取冷透的灰陶罐，逐口叩沿驗音。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes before carrying pots to the gate barter mat.",
+          "zh": "食晨黍餅，挑陶罐赴城門內換物。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "a mat with pots",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Line up tripod pots, water jars, and wine goblets on the straw mat.",
+          "zh": "在草席上排開陶鬲、水甕與陶爵。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "where things are bartered, inside the gate",
+        "does": "sell",
+        "with": [
+          "shang_fu_xin",
+          "shang_que_bin",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Strong grey cooking pots! Barter for millet, salted carp, or dry firewood!",
+          "zh": "厚實灰陶鬲！換粟米、換鹹魚、換乾柴都行！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "a mat with pots",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Trade four wine jars for two fat geese and a basket of beans.",
+          "zh": "四口酒甕換兩隻肥鵝和一筐大豆。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Roast one goose wing over the kiln embers for supper.",
+          "zh": "趁窯火餘溫烤鵝翅配黍飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a potter’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sweep ash from the kiln yard before dusk.",
+          "zh": "天黑前掃淨窯院爐灰。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a potter’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Let the kiln rest cold for the rain-dance feast.",
+          "zh": "舞雨節停窯一日。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet with honeyed plums.",
+          "zh": "早食蜜梅黍飯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the avenue",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk to the palace square carrying a small clay drum.",
+          "zh": "抱一面小瓦鼓赴宮前廣場。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the square before the palace",
+        "does": "beat_drum",
+        "with": [
+          "shang_bi_geng",
+          "shang_que_ding",
+          "shang_wang_yu",
+          "shang_fu_xin",
+          "shang_que_bin",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Boom, boom! Hear my clay drum answer the shrine ox-hide drums!",
+          "zh": "咚咚響！聽我這瓦鼓應和神壇大皮鼓！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the old elms by the west street",
+        "does": "sit_ground",
+        "with": [],
+        "says": {
+          "en": "Rest in the shade trading kiln gossip.",
+          "zh": "榆蔭下歇息聊天。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "toast",
+        "with": [],
+        "says": {
+          "en": "Pour fresh millet beer into my own fired clay goblets.",
+          "zh": "用自家燒的陶爵共飲新黍酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a potter’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Quiet evening indoors.",
+          "zh": "屋內乘涼歇息。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a potter’s house",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Drag every drying jar inside—rain turns unfired clay back to river mud!",
+          "zh": "快把泥坯全搬進屋——雨一淋全化回河泥！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the shed of the mould makers",
+        "does": "eat",
+        "with": [
+          "shang_bi_geng",
+          "shang_que_ding"
+        ],
+        "says": {
+          "en": "Brought two baskets of washed clay and hot millet cakes, Bi Geng—stay dry under the thatch!",
+          "zh": "畢庚，送來兩筐細河泥和熱黍餅——茅棚底下躲雨吃！"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "a potter’s house",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Shape small clay spindle whorls and jar lids indoors.",
+          "zh": "屋內捏陶紡輪和罐蓋。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet soup and pickled turnips.",
+          "zh": "喝熱黍湯配醃蕪菁。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a potter’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wrap wet clay lumps in damp hemp cloth for tomorrow.",
+          "zh": "拿濕麻布包好泥團備明日用。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a potter’s house",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Bi Geng’s boy ran up breathless—someone dumped coarse sand in Lady Fu Jing’s cauldron mould!",
+          "zh": "畢庚家小子氣喘吁吁跑來說，婦妌的方鼎範被人撒了粗沙！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Swallow quick millet and pack my finest sifted white clay.",
+          "zh": "匆匆吃口黍，裝上我最細的白河泥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "the west street",
+        "does": "carry_pole",
+        "with": [],
+        "says": {
+          "en": "Hurry down the west street before the foundry loses royal favour.",
+          "zh": "挑泥疾行西街，不能讓鑄坊失寵。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "the casting pit",
+        "does": "mould_clay",
+        "with": [
+          "shang_bi_geng",
+          "shang_fu_jing"
+        ],
+        "says": {
+          "en": "Feel this washed clay between your fingers, Lady Fu Jing—not a single grain of coarse sand!",
+          "zh": "婦妌您捏捏這淘淨細泥——一粒粗沙也沒有，明日準能補好！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "a potter’s house",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Mix an extra batch of fine facing clay for Bi Geng’s second drying.",
+          "zh": "再替畢庚多拌兩盆面層細泥。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal and well-earned rest.",
+          "zh": "食晡飯歇口氣。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a potter’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Check the kiln thatch before dusk.",
+          "zh": "天黑前查檢窯頂茅草。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_que_bin",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "no_money",
+    "trouble_note": "Stands beside his grandfather in the millet fields trying to save their dappled oxen from royal levy.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the millet fields",
+        "does": "hoe",
+        "with": [],
+        "says": {
+          "en": "Weed between the millet rows before the sun climbs high.",
+          "zh": "趁日頭未高，鋤淨粟苗間的雜草。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Big bowl of steamed millet and roasted squash.",
+          "zh": "大碗蒸黍配烤瓜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the millet fields",
+        "does": "hoe",
+        "with": [],
+        "says": {
+          "en": "Cut green fodder with my stone sickle for the herd.",
+          "zh": "拿石鐮割青草餵牛。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 14.5,
+        "place": "the bank of the Huan",
+        "does": "lead_animal",
+        "with": [
+          "shang_que_ren"
+        ],
+        "says": {
+          "en": "Whoa there, speckled calf! Stay out of the deep reed channel!",
+          "zh": "慢些，花牛犢！別往深蘆溝裡跑！"
+        }
+      },
+      {
+        "from": 14.5,
+        "to": 15.5,
+        "place": "the fields in the west",
+        "does": "sow",
+        "with": [],
+        "says": {
+          "en": "Check the irrigation ditches along the western ridge.",
+          "zh": "巡查西坡引水溝。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon millet and boiled river fish.",
+          "zh": "晡食黍飯煮河魚。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the yard between the houses",
+        "does": "feed_hens",
+        "with": [],
+        "says": {
+          "en": "Scatter millet husks for the yard hens and pen the goats.",
+          "zh": "撒粟糠餵雞，把山羊趕進柵欄。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a home",
+        "does": "carry_pole",
+        "with": [],
+        "says": {
+          "en": "Carry two baskets of clean yellow millet across the bridge for barter.",
+          "zh": "挑兩筐新黃米過橋去城門內以物易物。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes before walking in.",
+          "zh": "吃過晨黍餅上路。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "inside the city gate",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Find a shady spot beside the pot and cloth mats.",
+          "zh": "在陶罐布匹席旁尋塊陰涼處。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "where things are bartered, inside the gate",
+        "does": "haggle",
+        "with": [
+          "shang_fu_xin",
+          "shang_wang_hao",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Sweet river-bank millet! Trade one basket for a sturdy hemp shirt, Fu Xin?",
+          "zh": "河岸甜粟米！婦辛，一筐米換件結實麻衣行不行？"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the place of the chariots",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watch the warriors hitch two matched bay horses to a bronze-hub chariot.",
+          "zh": "看武士給青銅軸頭戰車套上雙馬。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal and show Grandfather the new hemp shirt.",
+          "zh": "回家食晡飯，給阿公瞧新換的麻衣。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the yard between the houses",
+        "does": "child_squat_play",
+        "with": [],
+        "says": {
+          "en": "Skip flat stones and polish my secret found jade bead.",
+          "zh": "在院裡摩挲河岸撿來的小玉珠。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the millet fields",
+        "does": "feed_hens",
+        "with": [],
+        "says": {
+          "en": "Feed the herd early so I do not miss the rain dance.",
+          "zh": "早些餵飽牛羊，別誤了舞雨大典。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes with wild honey.",
+          "zh": "早食淋野蜜的黍糕。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the bridge over the Huan",
+        "does": "child_run",
+        "with": [],
+        "says": {
+          "en": "Run over the timber bridge racing the other farm boys to the square.",
+          "zh": "同村裡小子比賽跑過洹橋赴廣場。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the square before the palace",
+        "does": "clap",
+        "with": [
+          "shang_bi_geng",
+          "shang_que_ding",
+          "shang_wang_yu",
+          "shang_fu_xin",
+          "shang_wang_hao",
+          "shang_fu_shang"
+        ],
+        "says": {
+          "en": "Look at the pheasant plumes whirling—rain’s coming, I smell wet clay on the wind!",
+          "zh": "看白雉羽翻飛——要下雨了，風裡有濕泥味！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the avenue",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Follow the drum bearers down the wide avenue.",
+          "zh": "跟著鼓手沿大道走。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the old elms by the west street",
+        "does": "eat",
+        "with": [
+          "shang_que_ren",
+          "shang_bi_ji",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "Roast pork and sweet millet cakes—best day of the whole summer!",
+          "zh": "炙豬肉配甜黍糕——整個夏天數今日最快活！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Tired legs—lie on the rush mat early.",
+          "zh": "跑累了早早躺回草席。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the millet fields",
+        "does": "hoe",
+        "with": [],
+        "says": {
+          "en": "Open the water-runnels so rain fills every terrace evenly.",
+          "zh": "開通田溝，讓雨水勻勻灌進每畦粟田。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet porridge dripping wet in my reed cloak.",
+          "zh": "披著蓑衣喝熱黍粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the bank of the Huan",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Lead the cattle up from the rising river bank to high ground.",
+          "zh": "把牛群從漲水的河灘趕上高坡。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "inside the city gate",
+        "does": "eat",
+        "with": [
+          "shang_zi_gui",
+          "shang_que_ren"
+        ],
+        "says": {
+          "en": "Thanks, Zi Gui! Warm millet cakes beat cold rain any hour!",
+          "zh": "多謝子癸！冷雨天這口熱黍餅真香！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Dry my hemp leggings by the hearth.",
+          "zh": "灶火邊烤乾麻褲腿。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the millet fields",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Chariots coming over the bridge—they want Grandfather’s dappled oxen for the sun sacrifice!",
+          "zh": "橋頭來了車隊——他們要拉走阿公的十頭花牛去祭日！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Wolf down cold millet and run to fetch my sling and ox-goad.",
+          "zh": "狼吞冷黍，抓起牧牛棍跑回田邊。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the millet fields",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Keep the herd bunched tight by the willow ditch.",
+          "zh": "把牛群聚緊在柳溝邊。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "place": "the millet fields",
+        "does": "talk",
+        "with": [
+          "shang_que_ren",
+          "shang_zi_gui"
+        ],
+        "says": {
+          "en": "You can’t take our ploughing beasts, Zi Gui—without them we starve by winter! Wait, a bronze pledge instead?",
+          "zh": "子癸，奪走耕牛我們入冬就得餓死！慢著，能改獻誓約嗎？"
+        }
+      },
+      {
+        "from": 15,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Run home for supper and carry Grandfather’s word to cousin Que Ding at the foundry.",
+          "zh": "趕回吃晚飯，再去鑄坊給堂哥雀丁捎口信。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the yard between the houses",
+        "does": "feed_hens",
+        "with": [],
+        "says": {
+          "en": "Double-bar the ox pen before nightfall.",
+          "zh": "入夜前把牛欄雙重插牢。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "shang_fu_shang",
+    "era": "shang",
+    "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
+    "feast_id": "rain_dance",
+    "feast_name": "Dancing for rain (舞雨)",
+    "trouble_type": "no_money",
+    "trouble_note": "Carving a secret jade cicada against time to complete Bi Ji’s ransom for the captive Qiang flute-carver.",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a jade carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Turn the bamboo drill with wet quartz sand to pierce the dragon’s eye.",
+          "zh": "竹管沾濕石英砂，細細鑽穿龍眼。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a jade carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet gruel and wild pears.",
+          "zh": "早食黍粥配野梨。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "a jade carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Polish the pale nephrite back with leather and fine silt.",
+          "zh": "用熟皮沾細泥把青白玉背拋亮。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "where things are bartered, on the west street",
+        "does": "haggle",
+        "with": [
+          "shang_fu_xin",
+          "shang_wang_hao"
+        ],
+        "says": {
+          "en": "Trade two drilled turquoise beads for fine weaving thread and a clean water bowl, sisters!",
+          "zh": "兩顆鑽孔松石珠換細線與新水碗，兩位姊姊看看！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "a jade carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Cut the coiled tail of Lady Fu Jing’s pendant—one slip ruins three ten-day rounds of work.",
+          "zh": "雕婦妌玉佩的盤尾——一滑手就毀了三旬工夫。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a jade carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon millet and boiled river greens.",
+          "zh": "晡食黍飯與煮河菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a jade carver’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Wash quartz grit from my hands and wrap the jade in soft silk.",
+          "zh": "洗淨手上石英砂，以軟絹包好玉件。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a jade carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Smooth two stone hair-ornament inlays for ten-day barter.",
+          "zh": "磨光兩枚玉簪嵌片待換物。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a jade carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet cakes and dried dates.",
+          "zh": "早食黍餅乾棗。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "the avenue",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Carry my small reed basket to the barter ground inside the gate.",
+          "zh": "提小竹籃赴城門內易物市。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "where things are bartered, inside the gate",
+        "does": "haggle",
+        "with": [
+          "shang_fu_xin",
+          "shang_wang_hao",
+          "shang_que_bin"
+        ],
+        "says": {
+          "en": "Fine polished jade beads—trade for clean river sand, millet, or fresh woven hemp!",
+          "zh": "光潤玉珠——換細石英砂、好粟米或新麻布！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "a jade carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Work quietly on my secret jade cicada for Bi Ji.",
+          "zh": "回屋靜心暗琢送給畢己的小玉蟬。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a jade carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon meal and clear well water.",
+          "zh": "食晡飯飲清井水。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a jade carver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest my cramped fingers before dusk.",
+          "zh": "天黑前揉揉發痠的手指。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a jade carver’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Cover the sand bowls and dress in clean indigo linen for the rain dance.",
+          "zh": "蓋好砂碗，換淨靛藍麻衣過舞雨節。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a jade carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet and roasted chestnuts.",
+          "zh": "早食黍飯烤栗。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the trees by the shrine",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watch the feathered dancers and drum-bearers gather under the elms.",
+          "zh": "在神壇樹下看羽舞人與鼓手齊聚。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the square before the palace",
+        "does": "clap",
+        "with": [
+          "shang_bi_geng",
+          "shang_que_ding",
+          "shang_wang_yu",
+          "shang_fu_xin",
+          "shang_wang_hao",
+          "shang_que_bin"
+        ],
+        "says": {
+          "en": "Look how gracefully Bi Ji moves—may Di send soft rain to cool the valley!",
+          "zh": "看畢己舞姿多美——願上帝降涼雨潤河谷！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the old elms by the west street",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk under the elms admiring the carved jade hairpins on the noble ladies.",
+          "zh": "榆蔭下散步，細看貴婦髮間玉笄。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a jade carver’s house",
+        "does": "toast",
+        "with": [],
+        "says": {
+          "en": "Toast the rain-spirits with warm millet wine.",
+          "zh": "飲溫黍酒敬雨神。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a jade carver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Quiet evening indoors.",
+          "zh": "屋內安歇。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "a jade carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Collect clean rainwater in an earthen jar for grinding jade.",
+          "zh": "收一甕清雨水用來磨玉。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a jade carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet porridge indoors.",
+          "zh": "屋內喝熱黍粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 10,
+        "place": "the east street",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Bring two polished nephrite blanks to show Zi Zheng at the shell shed.",
+          "zh": "帶兩塊磨好的玉料赴甲棚請子爭過目。"
+        }
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "place": "the shed of the shells",
+        "does": "carve",
+        "with": [
+          "shang_zi_zheng",
+          "shang_wang_yu"
+        ],
+        "says": {
+          "en": "Your bronze drills cut cleaner on bone than quartz sand on jade, Wang Yu—yet jade lasts ten thousand cycles.",
+          "zh": "望漁的銅鑽刻骨比我砂磨玉快，可美玉能存萬祀不朽。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "a jade carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Finish drilling the cicada’s wing-lines while rain drums overhead.",
+          "zh": "聽雨雕完玉蟬翅紋。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a jade carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet stew and greens.",
+          "zh": "食熱黍羹青菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a jade carver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wrap tools in oiled leather before bedtime.",
+          "zh": "拿油皮裹好工具再歇。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a jade carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "The sacrifice is moved up—my fingers bleed, yet this jade cicada must shine by afternoon!",
+          "zh": "秋祭提前了——手指磨出血，這枚玉蟬午後也必須完工！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a jade carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick cold millet beside the grinding stone.",
+          "zh": "磨石旁匆匆吃口冷黍。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "a jade carver’s house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Polish the cicada wings with fine leather until the pale green nephrite gleams like river ice.",
+          "zh": "拿細皮反覆拋光蟬翼，直至青玉透亮如冰。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the trees by the shrine",
+        "does": "talk",
+        "with": [
+          "shang_bi_ji",
+          "shang_fu_xin"
+        ],
+        "says": {
+          "en": "Here is the jade cicada, Bi Ji—take it with Fu Xin’s cowries and bring that boy out alive!",
+          "zh": "畢己，玉蟬成了——連婦辛的海貝一起帶去，把那孩子活著帶出來！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a jade carver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Late supper—wrap my sore thumb in clean hemp cloth.",
+          "zh": "晚食一碗粥，拿淨麻布裹住磨破的拇指。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a jade carver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
   }
 ]

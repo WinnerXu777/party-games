@@ -34,3 +34,20 @@ This map shows how named townspeople, rivalries, debts, and side stories connect
 | **Law / Theme** | Protection of plough oxen | `qin` (215 BCE `課牛` cattle inspection) → `song-04` (1100 Kaifeng draft-ox slaughter ban & Bao Zheng's ox-tongue trap). |
 | **Craft** | Movable clay type vs. woodblock printing | `song-02` (1100 Bianjing experiments from Shen Kuo's 1088 book) → `ming` (1430 Nanjing bookshop craft debate). |
 | **Song** | Liu Yong's coastal salt-workers' melody (`煮海歌`) | Sung onstage in `song-05` (1100 Bianjing Lotus playhouse) → echoed by a *pingtan* lute storyteller in `late` (1910 tea house). |
+
+### Shang, Great City Shang (`shang`, 1200 BCE)
+
+| Person | Role | Kin / Close Ties | Debts, Rivalries & Secrets | Connected Stories |
+| --- | --- | --- | --- | --- |
+| Zi Zheng (`shang_zi_zheng`) | Royal diviner (`the house of a noble`) | Kinsman of `shang_fu_jing` | Discovered swapped Que tribute shells; can crack a saving omen for oxen or captives | `shang-01`, `shang-02`, `shang-05` |
+| Fu Jing (`shang_fu_jing`) | Noble matron (`the house of a noble`) | Cousin of `shang_zi_zheng` | Commissions bronze cauldron from `shang_bi_geng`; holds a steppe gift-knife | `shang-01`, `shang-03`, `shang-04` |
+| Bi Geng (`shang_bi_geng`) | Master bronze caster (`a home`) | Brother of `shang_bi_ji` | Craft rivalry with `shang_que_ding`; relies on `shang_wang_hao`'s washed clay | `shang-03`, `shang-04` |
+| Que Ding (`shang_que_ding`) | Rival caster (`a home`) | Nephew of `shang_que_ren`; cousin of `shang_que_bin` | Defends Que lineage honour over missing shells; admired a foreign steppe knife | `shang-01`, `shang-02`, `shang-03`, `shang-04` |
+| Wang Yu (`shang_wang_yu`) | Bone carver (`a bone carver’s house`) | Husband of `shang_fu_xin`; kin to `shang_wang_hao` | Suspect in shell swap until bronze-saw marks clear him; carves 300 ransom hairpins | `shang-01`, `shang-05` |
+| Fu Xin (`shang_fu_xin`) | Weaver (`a weaver’s house`) | Wife of `shang_wang_yu` | Trades her finest silk bolt for cowries to help `shang_bi_ji` ransom the Qiang boy | `shang-05` |
+| Zi Gui (`shang_zi_gui`) | Chariot warrior (`the house of arms`) | Guards `shang_fu_jing`; admires `shang_bi_ji` | Hunts arrowhead smuggler; reluctant escort at `shang_que_ren`'s ox levy | `shang-02`, `shang-03` |
+| Bi Ji (`shang_bi_ji`) | Ritual rain dancer (`a home`) | Sister of `shang_bi_geng`; friend of `shang_fu_shang` | Organizes artisan ransom for the captive Qiang flute-carver | `shang-05` |
+| Que Ren (`shang_que_ren`) | Village elder (`a home`) | Uncle of `shang_que_ding`; grandfather of `shang_que_bin` | Protects ten dappled plough oxen from royal sun-sacrifice levy | `shang-02` |
+| Wang Hao (`shang_wang_hao`) | Potter (`a potter’s house`) | Kinswoman of `shang_wang_yu` | Supplies washed Huan clay to rescue `shang_bi_geng`'s sabotaged cauldron mould | `shang-02`, `shang-04` |
+| Que Bin (`shang_que_bin`) | Young farmer (`a home`) | Grandson of `shang_que_ren` | Guards the dappled calves; found an antique Erligang jade bead by the river | `shang-02` |
+| Fu Shang (`shang_fu_shang`) | Jade carver (`a jade carver’s house`) | Carves nephrite for `shang_fu_jing`; friend of `shang_bi_ji` | Secretly carves a pale green jade cicada to complete the Qiang boy's ransom | `shang-05` |

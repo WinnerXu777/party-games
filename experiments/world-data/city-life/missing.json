@@ -4,7 +4,9 @@
     "kind": "action",
     "wanted": "light_coal_brazier",
     "used_instead": "cook",
-    "where_needed": ["song_zhou_sao"],
+    "where_needed": [
+      "song_zhou_sao"
+    ],
     "why": "Song Bianjing street stalls burned coal balls in clay braziers rather than open wood hearths; nearest ACTS key is cook."
   },
   {
@@ -12,7 +14,9 @@
     "kind": "action",
     "wanted": "hide_face_with_fan",
     "used_instead": "walk",
-    "where_needed": ["song_zheng_gui"],
+    "where_needed": [
+      "song_zheng_gui"
+    ],
     "why": "Officials in 1100 Kaifeng famously raised a fan across their face to avoid greeting disgraced faction members; no dedicated gesture exists in ACTS."
   },
   {
@@ -20,7 +24,9 @@
     "kind": "action",
     "wanted": "set_clay_type",
     "used_instead": "print",
-    "where_needed": ["song_li_sheng"],
+    "where_needed": [
+      "song_li_sheng"
+    ],
     "why": "Setting baked-clay movable type into a pine-resin-and-wax iron tray differs from rubbing a woodblock; nearest ACTS key is print."
   },
   {
@@ -28,7 +34,9 @@
     "kind": "action",
     "wanted": "inspect_paper_note",
     "used_instead": "count",
-    "where_needed": ["song_qian_wulang"],
+    "where_needed": [
+      "song_qian_wulang"
+    ],
     "why": "Checking Sichuan Jiaozi paper notes for forged stamps and seals has no separate ACTS key; count is the closest match."
   },
   {
@@ -36,7 +44,51 @@
     "kind": "place",
     "wanted": "Kaifeng Prefectural Yamen (開封府衙)",
     "used_instead": "the hall over the gate",
-    "where_needed": ["song_zhao_an", "song_zheng_gui"],
+    "where_needed": [
+      "song_zhao_an",
+      "song_zheng_gui"
+    ],
     "why": "cities/song/places.json has no office kind place; the hall over the gate is the nearest civic/official seat for daily schedules."
+  },
+  {
+    "era": "shang",
+    "kind": "action",
+    "wanted": "drill_oracle_pits",
+    "used_instead": "carve",
+    "where_needed": [
+      "shang_wang_yu"
+    ],
+    "why": "Drilling orderly oval hollows on the back of tortoise plastrons before heating has no separate ACTS key; carve is nearest."
+  },
+  {
+    "era": "shang",
+    "kind": "action",
+    "wanted": "rub_cinnabar_in_glyphs",
+    "used_instead": "carve",
+    "where_needed": [
+      "shang_zi_zheng"
+    ],
+    "why": "Shang diviners rubbed red cinnabar into carved oracle-bone inscriptions; nearest ACTS key is carve."
+  },
+  {
+    "era": "shang",
+    "kind": "action",
+    "wanted": "drill_jade_with_sand",
+    "used_instead": "carve",
+    "where_needed": [
+      "shang_fu_shang"
+    ],
+    "why": "Rotating a bamboo tube with wet quartz sand to pierce nephrite jade uses carve as nearest ACTS key."
+  },
+  {
+    "era": "shang",
+    "kind": "place",
+    "wanted": "Qiang captive pen (羌人拘處)",
+    "used_instead": "the place of the chariots",
+    "where_needed": [
+      "shang_bi_ji",
+      "shang_fu_xin"
+    ],
+    "why": "cities/shang/places.js has no captive yard; the place of the chariots (camp kind) stands in for military custody."
   }
 ]

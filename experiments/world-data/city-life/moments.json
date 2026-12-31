@@ -5,8 +5,15 @@
     "title": "Iron Plates Before Dawn",
     "zh": "五更鐵牌報曉",
     "place": "the gate square",
-    "hours": [4.5, 5.5],
-    "who": ["song_brother_fu", "song_zhou_sao", "song_wang_er"],
+    "hours": [
+      4.5,
+      5.5
+    ],
+    "who": [
+      "song_brother_fu",
+      "song_zhou_sao",
+      "song_wang_er"
+    ],
     "what_happens": "Before the sky turns pale, Brother Fu walks out from the temple striking his iron plate to call out the clear dawn and fifth watch. Zhou Sao banks her night-market coal stove, pours steaming wash-water for early porters, and slips a hot mutton bun to Wang Er before his morning news-sheet run.",
     "lines": [
       {
@@ -35,8 +42,15 @@
     "title": "The Gazette at the Tea Counter",
     "zh": "茶肆讀朝報",
     "place": "the tea house",
-    "hours": [6.5, 7.5],
-    "who": ["song_zhao_erniang", "song_zhao_an", "song_wang_er"],
+    "hours": [
+      6.5,
+      7.5
+    ],
+    "who": [
+      "song_zhao_erniang",
+      "song_zhao_an",
+      "song_wang_er"
+    ],
     "what_happens": "Wang Er darts in waving fresh damp morning news sheets (朝報). Zhao Erniang whisks a thick white foam in a black Jian-ware bowl while Old Clerk Zhao An adjusts his sleeves, reads the list of recalled officials aloud, and complains that Kaifeng's clerks have grown soft since Lord Bao's day.",
     "lines": [
       {
@@ -65,8 +79,14 @@
     "title": "Seventy-Five to the Hundred",
     "zh": "省陌短錢之爭",
     "place": "the quay",
-    "hours": [8.5, 9.5],
-    "who": ["song_meng_hu", "song_qian_wulang"],
+    "hours": [
+      8.5,
+      9.5
+    ],
+    "who": [
+      "song_meng_hu",
+      "song_qian_wulang"
+    ],
     "what_happens": "On the stone quay beside unloaded crates of Fujian tea cakes and coal baskets, Meng Hu dumps a copper string onto a plank and counts it coin by coin in front of Qian Wulang, accusing the moneychanger of paying 75 coins instead of the customary 77-coin short string.",
     "lines": [
       {
@@ -90,8 +110,15 @@
     "title": "Scrap Proofs in the Printshop",
     "zh": "書肆廢紙學字",
     "place": "the book printer",
-    "hours": [10.0, 11.0],
-    "who": ["song_li_sheng", "song_shen_qiniang", "song_wu_xiaoyi"],
+    "hours": [
+      10,
+      11
+    ],
+    "who": [
+      "song_li_sheng",
+      "song_shen_qiniang",
+      "song_wu_xiaoyi"
+    ],
     "what_happens": "Li Sheng brushes ink over a pear-wood block while Wu Xiaoyi quietly traces Classical characters from his misprinted waste sheets. Shen Qiniang steps in with a rolled notebook, and the two women trade wry jokes about scholars who quote classics by day and sneak to the playhouse by night.",
     "lines": [
       {
@@ -120,8 +147,14 @@
     "title": "The Fan Across the Face",
     "zh": "舉扇遮面避舊友",
     "place": "the middle of the avenue",
-    "hours": [16.0, 17.0],
-    "who": ["song_zheng_gui", "song_shen_qiniang"],
+    "hours": [
+      16,
+      17
+    ],
+    "who": [
+      "song_zheng_gui",
+      "song_shen_qiniang"
+    ],
     "what_happens": "Walking home from the silk shop, Shen Qiniang comes face to face with Ministry official Zheng Gui. The instant he sees her, Zheng Gui raises his round silk fan across his eyes and hurries past without bowing, pretending not to recognize the daughter of his old banished friend.",
     "lines": [
       {
@@ -145,8 +178,15 @@
     "title": "Silver Cups and a Shaking Tray",
     "zh": "樊樓銀盞與債主",
     "place": "Fan Lou, floor 2",
-    "hours": [14.0, 15.0],
-    "who": ["song_qian_wulang", "song_zheng_gui", "song_sun_sanlang"],
+    "hours": [
+      14,
+      15
+    ],
+    "who": [
+      "song_qian_wulang",
+      "song_zheng_gui",
+      "song_sun_sanlang"
+    ],
     "what_happens": "Qian Wulang pours warm wine into gleaming silver cups for Zheng Gui, boasting of his nephew's dowry. Sun Sanlang climbs the stairs balancing a hot pie-shop tray, freezes when he spots his creditor Qian Wulang, and nearly spills mutton broth onto Zheng Gui's robe.",
     "lines": [
       {
@@ -175,8 +215,16 @@
     "title": "Five-Day Fair at the Temple Cloister",
     "zh": "相國寺萬姓交易",
     "place": "the temple court",
-    "hours": [9.0, 10.5],
-    "who": ["song_brother_fu", "song_zhao_erniang", "song_shen_qiniang", "song_wang_er"],
+    "hours": [
+      9,
+      10.5
+    ],
+    "who": [
+      "song_brother_fu",
+      "song_zhao_erniang",
+      "song_shen_qiniang",
+      "song_wang_er"
+    ],
     "what_happens": "On the five-times-a-month temple fair day, silk bolts, medicine herbs, brushes, and tea stalls pack the temple court. Brother Fu keeps the central aisle clear for incense-bearers while Zhao Erniang sells whisked tea bowls and Wang Er helps carry water jars between stalls.",
     "lines": [
       {
@@ -210,8 +258,15 @@
     "title": "Laughing at the Clerk on Stage",
     "zh": "瓦舍雜劇嘲貪吏",
     "place": "the Lotus playhouse",
-    "hours": [19.5, 21.0],
-    "who": ["song_wu_xiaoyi", "song_zhao_an", "song_li_sheng"],
+    "hours": [
+      19.5,
+      21
+    ],
+    "who": [
+      "song_wu_xiaoyi",
+      "song_zhao_an",
+      "song_li_sheng"
+    ],
     "what_happens": "Under hanging lanterns in the Lotus playhouse, Wu Xiaoyi delivers a crisp Classical-Chinese comic speech parodying a greedy salt inspector, then breaks into a lingering Liu Yong lyric. Old Zhao An thumps his cane in delight while Li Sheng hawks fresh lyric sheets along the benches.",
     "lines": [
       {
@@ -240,8 +295,15 @@
     "title": "Second-Watch Broth After the Barge",
     "zh": "二更夜市羊肉湯",
     "place": "the night market",
-    "hours": [21.5, 22.5],
-    "who": ["song_zhou_sao", "song_meng_hu", "song_sun_sanlang"],
+    "hours": [
+      21.5,
+      22.5
+    ],
+    "who": [
+      "song_zhou_sao",
+      "song_meng_hu",
+      "song_sun_sanlang"
+    ],
     "what_happens": "Long after other dynasties would have locked their gates, the night market glows with coal braziers and paper lanterns. Meng Hu and Sun Sanlang sit on wooden stools slurping Zhou Sao's peppered mutton broth and trading warnings about rising river currents and unpaid debts.",
     "lines": [
       {
@@ -270,8 +332,15 @@
     "title": "Lowering the Mast at Rainbow Bridge",
     "zh": "虹橋落桅驚呼",
     "place": "the Rainbow Bridge",
-    "hours": [11.0, 12.0],
-    "who": ["song_meng_hu", "song_wang_er", "song_zhao_an"],
+    "hours": [
+      11,
+      12
+    ],
+    "who": [
+      "song_meng_hu",
+      "song_wang_er",
+      "song_zhao_an"
+    ],
     "what_happens": "As Meng Hu's heavy canal barge surges toward the wooden arch of Rainbow Bridge, his crew hauls frantically on the mast rope while onlookers lean over the rail shouting advice. Wang Er runs along the bridge tossing a guiding line, and Zhao An yells at careless gawkers to step back.",
     "lines": [
       {
@@ -293,5 +362,369 @@
     "if_player_steps_in": "If the player grabs the tow-rope with Wang Er, the barge clears the arch cleanly and Meng Hu rewards the player with a small Jian-ware cup or a canal secret; if the player hesitates, a coal sack bursts on deck, revealing the corner of a sealed Zhejiang wooden type-box.",
     "sure": "usual",
     "source": null
+  },
+  {
+    "id": "shang_moment_01",
+    "era": "shang",
+    "title": "Cracking the Ten-Day Omen",
+    "zh": "貞旬灼甲",
+    "place": "the hall of the oracle bones",
+    "hours": [
+      7,
+      8.5
+    ],
+    "who": [
+      "shang_zi_zheng",
+      "shang_wang_yu",
+      "shang_bi_ji"
+    ],
+    "what_happens": "At the close of the ten-day xun, Wang Yu lays a smoothly drilled turtle plastron before Zi Zheng. As the glowing bronze point touches the hollow pit, a sharp crack rings out and Bi Ji bows low waiting for the omen.",
+    "lines": [
+      {
+        "speaker": "shang_zi_zheng",
+        "en": "On this Gui-day we divine: will the next ten days be free of harm? Listen—the crack runs clean!",
+        "zh": "癸日貞卜：來旬無禍乎？聽——卜兆裂聲清脆！"
+      },
+      {
+        "speaker": "shang_wang_yu",
+        "en": "Every pit was drilled to half a fingernail’s depth, Diviner—the shell answered true.",
+        "zh": "每個鑽鑿都恰到半甲深，貞人，神龜靈驗。"
+      },
+      {
+        "speaker": "shang_bi_ji",
+        "en": "Then the west wind will not scatter the millet—may the ancestors accept our wine!",
+        "zh": "那西風便吹不散粟花了——願先祖享納鬱鬯！"
+      }
+    ],
+    "if_player_steps_in": "If the player inspects the back of the plastron closely, they spot an odd chipped tally mark hinting that three southern Que shells were switched; if the player bows respectfully, Zi Zheng explains the Shang ten-day week and Gan-Zhi calendar.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+  },
+  {
+    "id": "shang_moment_02",
+    "era": "shang",
+    "title": "Checking the Bronze Tin Ratio",
+    "zh": "鑄鼎辨錫",
+    "place": "the great furnaces of the bronze casters",
+    "hours": [
+      9.5,
+      11
+    ],
+    "who": [
+      "shang_bi_geng",
+      "shang_que_ding",
+      "shang_wang_hao"
+    ],
+    "what_happens": "Heat shimmers over the twin furnaces as Bi Geng and younger rival Que Ding argue over how much tin to add to molten copper for a ritual cauldron, while potter Wang Hao dumps two baskets of fine washed clay beside the mould bench.",
+    "lines": [
+      {
+        "speaker": "shang_bi_geng",
+        "en": "Hold your hand, Que Ding! One part tin to five parts copper for a cauldron—this is no war-axe!",
+        "zh": "住手，雀丁！鑄鼎是五銅一錫，這可不是殺敵的銅戈！"
+      },
+      {
+        "speaker": "shang_que_ding",
+        "en": "A pinch more tin brings out the crisp beast-mask ridges—wait till you hear it ring!",
+        "zh": "多加一撮錫，饕餮紋才起得利落——等開範聽聲！"
+      },
+      {
+        "speaker": "shang_wang_hao",
+        "en": "Argue after you unload my clay baskets—if the outer mould cracks, neither copper nor tin saves you!",
+        "zh": "先卸了我這兩筐細泥再吵——外範要是裂了，銅錫再好也白搭！"
+      }
+    ],
+    "if_player_steps_in": "If the player helps steady the leather bellows, Bi Geng teaches how Shang piece-mould casting works; if the player examines the dry moulds, they notice a small pinch of coarse river grit that does not belong to Wang Hao’s clay.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Late_Shang"
+  },
+  {
+    "id": "shang_moment_03",
+    "era": "shang",
+    "title": "Cloth, Clay, and Jade on West Street",
+    "zh": "西街以物易物",
+    "place": "where things are bartered, on the west street",
+    "hours": [
+      11.5,
+      13
+    ],
+    "who": [
+      "shang_fu_xin",
+      "shang_wang_hao",
+      "shang_fu_shang"
+    ],
+    "what_happens": "On woven reed mats laid in the shade, Fu Xin measures indigo hemp cloth from nose to thumb while Wang Hao taps a grey tripod pot to prove it has no kiln crack and Fu Shang offers two drilled turquoise beads.",
+    "lines": [
+      {
+        "speaker": "shang_fu_xin",
+        "en": "Two arms of tight indigo hemp for your thickest cooking pot—feel the weave, Wang Hao!",
+        "zh": "兩庹細密靛藍麻布換你最厚實的陶鬲——摸摸這布紋，望好！"
+      },
+      {
+        "speaker": "shang_wang_hao",
+        "en": "Hear that clean ring? No kiln crack—throw in one turquoise bead from Fu Shang and take the lid too!",
+        "zh": "聽這聲多清脆？半道窯裂也沒有——添上婦商一顆松石珠，連陶蓋一起拿走！"
+      },
+      {
+        "speaker": "shang_fu_shang",
+        "en": "Take two beads—only save me your smoothest silt bowl for wet quartz sand.",
+        "zh": "拿兩顆去——只要替我留一口最光滑的細泥碗裝磨玉砂。"
+      }
+    ],
+    "if_player_steps_in": "If the player tries to offer stamped metal pieces from a later age, all three women laugh in bewilderment, explaining that Great City Shang trades in grain, cloth, pots, and strung cowries; if the player barters honestly, Fu Shang reveals where nephrite stones come from.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/History_of_Chinese_currency"
+  },
+  {
+    "id": "shang_moment_04",
+    "era": "shang",
+    "title": "Watering the Dappled Oxen",
+    "zh": "洹濱飲花牛",
+    "place": "the bank of the Huan",
+    "hours": [
+      13,
+      14.5
+    ],
+    "who": [
+      "shang_que_ren",
+      "shang_que_bin"
+    ],
+    "what_happens": "Old Que Ren leans on his crooked elm staff watching his grandson Que Bin guide ten dappled plough oxen down to the shallow bend of the Huan, muttering anxiously about the royal sun-sacrifice.",
+    "lines": [
+      {
+        "speaker": "shang_que_ren",
+        "en": "Keep the speckled bull away from the main landing, Bin—royal stewards have sharp eyes for dappled hides.",
+        "zh": "雀賓把花公牛趕離大碼頭遠些——王室宰人眼尖，專挑花牛獻祭。"
+      },
+      {
+        "speaker": "shang_que_bin",
+        "en": "Grandfather, if we hide three calves in the west reeds, will the earth god mind?",
+        "zh": "阿公，咱們把三頭小牛藏進西邊蘆葦蕩，土神會怪罪嗎？"
+      }
+    ],
+    "if_player_steps_in": "If the player helps turn a stray calf back from the bridge road, Que Ren shares the old oracle oath about ten dappled oxen and warns how hard drought hits the south bank.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+  },
+  {
+    "id": "shang_moment_05",
+    "era": "shang",
+    "title": "Chariot News at the Crossing",
+    "zh": "大道口問邊訊",
+    "place": "the crossing of the avenue",
+    "hours": [
+      8.5,
+      9.5
+    ],
+    "who": [
+      "shang_fu_jing",
+      "shang_zi_gui"
+    ],
+    "what_happens": "Noble matron Fu Jing pauses beside her retainers as bronze-armed warrior Zi Gui halts and bows with his dagger-axe butt grounded, reporting fresh hoofprints of Qiang raiders beyond the western hills.",
+    "lines": [
+      {
+        "speaker": "shang_fu_jing",
+        "en": "Are the western outposts holding, Zi Gui? My southern millet carts must cross before the fifth moon.",
+        "zh": "西鄙哨卡可安穩，子癸？我南邑糧車五月前必須過河。"
+      },
+      {
+        "speaker": "shang_zi_gui",
+        "en": "Two chariot teams rode out at dawn, Lady—and Lady Fu Hao’s old banner-men still hold the ford.",
+        "zh": "拂曉已有兩乘戰車出哨，婦妌放心——婦好舊部仍守著渡口。"
+      }
+    ],
+    "if_player_steps_in": "If the player asks about Lady Fu Hao, Zi Gui speaks with fierce pride of the queen-general who led 13,000 warriors against the Tufang and Qiang; if the player mentions a strange deer-headed steppe knife, Fu Jing’s eyes narrow sharply.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Fu_Hao"
+  },
+  {
+    "id": "shang_moment_06",
+    "era": "shang",
+    "title": "Shade and Millet Under the Elms",
+    "zh": "老榆樹下分黍",
+    "place": "the old elms by the west street",
+    "hours": [
+      15.5,
+      17
+    ],
+    "who": [
+      "shang_bi_geng",
+      "shang_bi_ji",
+      "shang_zi_gui"
+    ],
+    "what_happens": "During the late-afternoon meal hour, Bi Geng cools his scorched hands in the elm shade while his sister Bi Ji shares warm millet cakes and warrior Zi Gui brings strips of dried venison from the palace store.",
+    "lines": [
+      {
+        "speaker": "shang_bi_geng",
+        "en": "Eat first, Zi Gui—you stand in bronze plates all afternoon while my sister dances in the dust.",
+        "zh": "子癸先吃——你頂著銅甲站一下午，我妹子在灰裡跳一下午。"
+      },
+      {
+        "speaker": "shang_bi_ji",
+        "en": "At least my feathers are lighter than your crucible tongs, brother! Thank you for the venison, Zi Gui.",
+        "zh": "起碼我這雉羽比哥的坩堝鉗輕巧！謝你的鹿肉乾，子癸。"
+      },
+      {
+        "speaker": "shang_zi_gui",
+        "en": "Save a piece for tomorrow’s dawn drill—and tell me if any shrine warden troubles you again.",
+        "zh": "留一塊明早操練吃——守壇人要再刁難你，只管跟我說。"
+      }
+    ],
+    "if_player_steps_in": "If the player joins the meal, Bi Ji quietly confides her hope of ransoming a captive Qiang flute-carver; if the player admires Zi Gui’s dagger-axe, Bi Geng shows the faint casting seam proving it came from his own furnace.",
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "shang_moment_07",
+    "era": "shang",
+    "title": "Counting Ransom Hairpins by the Shrine",
+    "zh": "壇樹下數骨笄",
+    "place": "the trees by the shrine",
+    "hours": [
+      15.5,
+      17
+    ],
+    "who": [
+      "shang_wang_yu",
+      "shang_fu_xin",
+      "shang_bi_ji"
+    ],
+    "what_happens": "Behind the wide elms near the shrine, Wang Yu and Fu Xin quietly untie a hemp bundle of polished ox-bone hairpins and strung cowries for Bi Ji, keeping a watchful eye on the altar gate.",
+    "lines": [
+      {
+        "speaker": "shang_wang_yu",
+        "en": "Three hundred ox-bone hairpins, every tip smooth as river stone—bundle them tight, Bi Ji.",
+        "zh": "三百支牛骨笄，尖頭全磨得像河石般圓潤——收好，畢己。"
+      },
+      {
+        "speaker": "shang_fu_xin",
+        "en": "And three pairs of cowries from my silk belt trade—only do not breathe a word near the palace stewards.",
+        "zh": "還有我換絲帶得來的三朋海貝——千萬別在宮宰跟前漏半句口風。"
+      },
+      {
+        "speaker": "shang_bi_ji",
+        "en": "If the boy lives to carve bone flutes again, every rain dance I dance will bless your house.",
+        "zh": "只要那孩子活著吹起骨笛，我每跳一場舞雨都為你們祈福。"
+      }
+    ],
+    "if_player_steps_in": "If the player offers to help gather the last ransom piece (Fu Shang’s jade cicada), Bi Ji immediately trusts the player and unlocks the heart of shang-05; if the player startles them, Fu Xin quickly covers the bundle as ordinary temple offerings.",
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "shang_moment_08",
+    "era": "shang",
+    "title": "Ringing the Fresh Halberd Blades",
+    "zh": "驗看新鑄銅戈",
+    "place": "where the finished vessels stand",
+    "hours": [
+      12.5,
+      14
+    ],
+    "who": [
+      "shang_bi_geng",
+      "shang_que_ding",
+      "shang_zi_gui"
+    ],
+    "what_happens": "Beside rows of freshly cooled ritual cauldrons and bronze blades, Zi Gui strikes a new dagger-axe flat with a bone mallet to test its ring while rivals Bi Geng and Que Ding listen critically.",
+    "lines": [
+      {
+        "speaker": "shang_zi_gui",
+        "en": "Hear that clean high ring—not a single hidden air-pocket inside the bronze!",
+        "zh": "聽這清越長音——銅胎裡半個氣孔都沒有！"
+      },
+      {
+        "speaker": "shang_bi_geng",
+        "en": "That comes from drying the clay core seven full days, not rushing the furnace.",
+        "zh": "那是泥芯足足晾夠七天的工夫，急火催不出來。"
+      },
+      {
+        "speaker": "shang_que_ding",
+        "en": "Wait till you test my new spearhead next xun—it will split two layers of ox-hide.",
+        "zh": "下旬試試我的新銅矛——能穿透兩層厚牛皮甲。"
+      }
+    ],
+    "if_player_steps_in": "The player can strike two bronze blades to judge which alloy is truer (learning Shang metallurgy) or spot a chipped steppe-style knife template hidden beside Que Ding’s bench.",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Late_Shang"
+  },
+  {
+    "id": "shang_moment_09",
+    "era": "shang",
+    "title": "Sheltering Under the Thatch in a Squall",
+    "zh": "暴雨同避泥範棚",
+    "place": "the shed of the mould makers",
+    "hours": [
+      8,
+      9.5
+    ],
+    "who": [
+      "shang_bi_geng",
+      "shang_que_ding",
+      "shang_wang_hao"
+    ],
+    "what_happens": "A sudden summer cloudburst sends sheets of rain pouring off the mould-shed thatch. Bi Geng and Que Ding forget their rivalry long enough to haul drying clay panels out of the splashes while Wang Hao passes warm millet cakes.",
+    "lines": [
+      {
+        "speaker": "shang_wang_hao",
+        "en": "Eat before the cakes go cold! Rain ruins drying clay, yet look how glad the millet fields will be.",
+        "zh": "趁熱吃黍餅！雨壞泥範，可南邊粟田正盼著這場雨呢。"
+      },
+      {
+        "speaker": "shang_bi_geng",
+        "en": "Help me shift that cauldron leg-mould back two paces, Que Ding—the drip is hitting it.",
+        "zh": "雀丁幫我把那塊鼎足範往裡挪兩步——簷水滴上去了。"
+      },
+      {
+        "speaker": "shang_que_ding",
+        "en": "Got it! If your cauldron fails, I want to beat it fair, not let rain spoil it.",
+        "zh": "接穩了！要贏你我光明正大比手藝，不靠老天淋壞你的範。"
+      }
+    ],
+    "if_player_steps_in": "If the player helps stack reed mats along the leaky eave, both casters relax their pride and share secrets of how Yin’s foundries supply the entire palace.",
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "shang_moment_10",
+    "era": "shang",
+    "title": "Gate-Day Barter Inside the Wall",
+    "zh": "城門內旬日易市",
+    "place": "where things are bartered, inside the gate",
+    "hours": [
+      10,
+      12
+    ],
+    "who": [
+      "shang_fu_xin",
+      "shang_wang_hao",
+      "shang_que_bin",
+      "shang_fu_shang"
+    ],
+    "what_happens": "Inside the city gate on the ten-day barter morning, Que Bin tips golden millet from a wicker basket onto Fu Xin’s measuring mat while Wang Hao stacks grey pots and Fu Shang trades tiny polished jade beads.",
+    "lines": [
+      {
+        "speaker": "shang_que_bin",
+        "en": "Full to the brim, Fu Xin—no chaff hiding at the bottom of Que lineage grain!",
+        "zh": "滿滿一筐，婦辛——我們雀氏的粟米絕不摻半點糠皮！"
+      },
+      {
+        "speaker": "shang_fu_xin",
+        "en": "Honest lad! Take this sturdy hemp shirt—it won’t tear in the reeds.",
+        "zh": "好實誠的小子！這件厚麻衣拿去，鑽蘆葦蕩也刮不破。"
+      },
+      {
+        "speaker": "shang_wang_hao",
+        "en": "And take a small water jug for your grandfather, Bin—tell him Wang Hao remembers his dappled calves.",
+        "zh": "再拿個小水罐給阿公，雀賓——說望好記掛著他的花牛犢。"
+      },
+      {
+        "speaker": "shang_fu_shang",
+        "en": "Look at that pebble knotted in your belt, Bin—is that river jade? Let me see it in the sun!",
+        "zh": "雀賓，你腰帶上繫的那粒石頭可是河玉？拿來日頭下讓我瞧瞧！"
+      }
+    ],
+    "if_player_steps_in": "If the player inspects Que Bin’s river-washed jade bead with Fu Shang, they recognize an ancient Erligang-era royal bead washed out of the old northern ruins across the Huan — hinting at the burned Middle Shang city of Huanbei!",
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Late_Shang"
   }
 ]

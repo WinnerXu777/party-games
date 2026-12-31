@@ -414,5 +414,414 @@
     ],
     "sure": "read",
     "source": "https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty"
+  },
+  {
+    "id": "shang_zi_zheng",
+    "era": "shang",
+    "name": "Zi Zheng",
+    "zh": "子爭",
+    "age": 48,
+    "sex": "M",
+    "job": "diviner",
+    "family": "Member of the Zi royal branch lineage; elder kinsman to Lady Fu Jing (shang_fu_jing).",
+    "home": "the house of a noble",
+    "wants": "To read the ten-day crack-making cleanly so King Wu Ding trusts his prognostications over rival diviners.",
+    "fears": "A smudged or false turtle plastron crack misinforming the king before a western campaign.",
+    "secret": "He noticed three tribute tortoise shells from Que were swapped for thin river shells before the last divination and has told no one yet.",
+    "habit": "Rubs red cinnabar dust into freshly carved bone strokes with his thumb before kneeling.",
+    "likes": [
+      "thick southern female tortoise plastrons",
+      "fragrant millet ale poured at dusk",
+      "clean bronze burins"
+    ],
+    "dislikes": [
+      "hasty apprentices scorching a pit too deep",
+      "drought winds from the north",
+      "boastful casters"
+    ],
+    "knows": [
+      "shang_fu_jing",
+      "shang_wang_yu",
+      "shang_bi_ji",
+      "shang_zi_gui",
+      "shang_que_ren"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+  },
+  {
+    "id": "shang_fu_jing",
+    "era": "shang",
+    "name": "Fu Jing",
+    "zh": "婦妌",
+    "age": 38,
+    "sex": "F",
+    "job": "lady",
+    "family": "Noble matron of a walled lineage compound; distant cousin of Zi Zheng (shang_zi_zheng).",
+    "home": "the house of a noble",
+    "wants": "To commission a grand square bronze cauldron bearing her lineage emblem for the First Millet rite.",
+    "fears": "An angry royal ancestor sending toothache or poor millet harvest upon her estate.",
+    "secret": "She keeps a northern steppe-style bronze knife gifted by a border envoy locked in her jade chest.",
+    "habit": "Counts strung cowrie shells in pairs (peng) before approving any grain ration.",
+    "likes": [
+      "antique green nephrite pendants",
+      "well-cast ritual wine vessels",
+      "orderly harvest tallies"
+    ],
+    "dislikes": [
+      "tardy bronze casters",
+      "short-measured millet baskets",
+      "uninvited strangers near her ancestral hall"
+    ],
+    "knows": [
+      "shang_zi_zheng",
+      "shang_bi_geng",
+      "shang_fu_shang",
+      "shang_fu_xin",
+      "shang_zi_gui"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Fu_Hao"
+  },
+  {
+    "id": "shang_bi_geng",
+    "era": "shang",
+    "name": "Bi Geng",
+    "zh": "畢庚",
+    "age": 44,
+    "sex": "M",
+    "job": "caster",
+    "family": "Head of the Bi casting household; elder brother of ritual dancer Bi Ji (shang_bi_ji).",
+    "home": "a home",
+    "wants": "To pour a flawless four-legged ritual cauldron without a single bronze blister or seam.",
+    "fears": "Losing royal foundry favour to his younger rival Que Ding (shang_que_ding).",
+    "secret": "His clay outer moulds cracked once during drying last month, and he quietly begged potter Wang Hao for finer river-silt clay.",
+    "habit": "Tests crucible heat by spitting onto a hot bronze ingot and watching the steam hiss.",
+    "likes": [
+      "pure southern copper ingots",
+      "steady bellows rhythm",
+      "rich millet wine after a clean pour"
+    ],
+    "dislikes": [
+      "damp charcoal that cools the furnace",
+      "careless hands bumping dry clay moulds",
+      "Que Ding’s proud smirk"
+    ],
+    "knows": [
+      "shang_bi_ji",
+      "shang_que_ding",
+      "shang_fu_jing",
+      "shang_wang_hao",
+      "shang_zi_gui"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Late_Shang"
+  },
+  {
+    "id": "shang_que_ding",
+    "era": "shang",
+    "name": "Que Ding",
+    "zh": "雀丁",
+    "age": 31,
+    "sex": "M",
+    "job": "caster",
+    "family": "From the Que tributary lineage; nephew of elder Que Ren (shang_que_ren) and cousin to farmer Que Bin (shang_que_bin).",
+    "home": "a home",
+    "wants": "To prove a Que-born caster can carve sharper taotie beast-mask moulds than any old master of Yin.",
+    "fears": "Being blamed for the three missing tribute tortoise shells sent up by his home clan.",
+    "secret": "He secretly traded two bronze arrowheads for a look at a foreign steppe dagger brought through the chariot yard.",
+    "habit": "Sketches monster eyes in damp foundry sand with a sharpened reed before carving clay.",
+    "likes": [
+      "crisp relief patterns in fine loess clay",
+      "hot roast mutton after the pour",
+      "fair trials of craft"
+    ],
+    "dislikes": [
+      "old casters hoarding the best tin",
+      "sneering palace stewards",
+      "dust storms during drying"
+    ],
+    "knows": [
+      "shang_bi_geng",
+      "shang_que_ren",
+      "shang_que_bin",
+      "shang_wang_hao",
+      "shang_wang_yu"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+  },
+  {
+    "id": "shang_wang_yu",
+    "era": "shang",
+    "name": "Wang Yu",
+    "zh": "望漁",
+    "age": 36,
+    "sex": "M",
+    "job": "bone_carver",
+    "family": "Married to weaver Fu Xin (shang_fu_xin); distant kinsman of potter Wang Hao (shang_wang_hao).",
+    "home": "a bone carver’s house",
+    "wants": "To finish five hundred smooth ox-bone hairpins and drill fifty clean tortoise plastrons before the autumn hunt.",
+    "fears": "Splitting a rare tribute plastron while drilling the heat-pits for Diviner Zi Zheng.",
+    "secret": "He hid two extra pairs of cowries under his bone-saw bench to help Bi Ji ransom a young Qiang flute-carver.",
+    "habit": "Wears white bone dust in his eyebrows and tests every hairpin point against his palm.",
+    "likes": [
+      "seasoned ox leg-bones",
+      "sharp bronze saws",
+      "his wife’s woven hemp tunics"
+    ],
+    "dislikes": [
+      "brittle sun-bleached bones",
+      "shrine runners who rush shell polishing",
+      "rats gnawing raw horn"
+    ],
+    "knows": [
+      "shang_fu_xin",
+      "shang_zi_zheng",
+      "shang_wang_hao",
+      "shang_que_ding",
+      "shang_bi_ji"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Fu_Hao"
+  },
+  {
+    "id": "shang_fu_xin",
+    "era": "shang",
+    "name": "Fu Xin",
+    "zh": "婦辛",
+    "age": 33,
+    "sex": "F",
+    "job": "weaver",
+    "family": "Wife of bone carver Wang Yu (shang_wang_yu).",
+    "home": "a weaver’s house",
+    "wants": "To barter enough fine dyed hemp and mulberry silk at the west-street mat to buy a milk goat and winter millet.",
+    "fears": "Lineage levies taking her husband away to haul rammed earth during the autumn harvest.",
+    "secret": "She secretly slips roasted millet cakes to a captive Qiang herdsboy held near the chariot yard.",
+    "habit": "Measures every length of hemp cloth from her nose to her outstretched thumb.",
+    "likes": [
+      "madder-red and indigo-dyed yarn",
+      "quiet mornings at the hand loom",
+      "honest barter without haggling"
+    ],
+    "dislikes": [
+      "moths in the raw silk basket",
+      "rough bronze needles that snag thread",
+      "arrogant noble stewards"
+    ],
+    "knows": [
+      "shang_wang_yu",
+      "shang_fu_jing",
+      "shang_wang_hao",
+      "shang_fu_shang",
+      "shang_bi_ji"
+    ],
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "shang_zi_gui",
+    "era": "shang",
+    "name": "Zi Gui",
+    "zh": "子癸",
+    "age": 29,
+    "sex": "M",
+    "job": "warrior",
+    "family": "Junior warrior of a royal guard lineage; respects Diviner Zi Zheng (shang_zi_zheng) and courts Bi Ji (shang_bi_ji) from afar.",
+    "home": "the house of arms",
+    "wants": "To earn a pair of bronze chariot-axle caps and ten strings of cowries from King Wu Ding on the next hunt.",
+    "fears": "Disgracing his lineage banner if his chariot horses bolt during a western raid.",
+    "secret": "He is uneasy about the brutal sacrifice of war captives, though he dare not speak such a thought aloud in the palace court.",
+    "habit": "Checks the rawhide lashing on his bronze dagger-axe (ge) three times before taking gate watch.",
+    "likes": [
+      "matched bay chariot horses",
+      "hunting deer beyond the Huan",
+      "Bi Ji’s feather dances"
+    ],
+    "dislikes": [
+      "loose bronze spear sockets",
+      "cowardly scouts",
+      "heavy mud on the chariot track"
+    ],
+    "knows": [
+      "shang_zi_zheng",
+      "shang_fu_jing",
+      "shang_bi_geng",
+      "shang_bi_ji",
+      "shang_que_ren"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Late_Shang"
+  },
+  {
+    "id": "shang_bi_ji",
+    "era": "shang",
+    "name": "Bi Ji",
+    "zh": "畢己",
+    "age": 24,
+    "sex": "F",
+    "job": "dancer",
+    "family": "Younger sister of bronze caster Bi Geng (shang_bi_geng).",
+    "home": "a home",
+    "wants": "To gather enough bone hairpins and jade rings to ransom a young Qiang flute-carver before the autumn sacrifice.",
+    "fears": "That the high god Di will withhold rain and the elders will demand bloodier offerings at the shrine.",
+    "secret": "She learned a western rain-calling melody from the Qiang captive and weaves its step into her official feather dance.",
+    "habit": "Twirls a white pheasant feather between her fingers whenever she walks past the elms.",
+    "likes": [
+      "ox-tail plumes and skin drums",
+      "cool river mist before rain",
+      "Fu Shang’s carved jade pendants"
+    ],
+    "dislikes": [
+      "blood-stained altar ditches",
+      "scowling temple wardens",
+      "dry crackling summer wind"
+    ],
+    "knows": [
+      "shang_bi_geng",
+      "shang_zi_zheng",
+      "shang_zi_gui",
+      "shang_fu_shang",
+      "shang_wang_yu",
+      "shang_fu_xin"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Religion_of_the_Shang_dynasty"
+  },
+  {
+    "id": "shang_que_ren",
+    "era": "shang",
+    "name": "Que Ren",
+    "zh": "雀壬",
+    "age": 62,
+    "sex": "M",
+    "job": "elder",
+    "family": "Elder of the Que river-bank household; uncle of Que Ding (shang_que_ding) and grandfather of Que Bin (shang_que_bin).",
+    "home": "a home",
+    "wants": "To keep his lineage’s ten dappled plough oxen alive through the drought instead of losing them to a royal sun-sacrifice.",
+    "fears": "A dry fifth month starving the millet fields and triggering heavy tribute levies.",
+    "secret": "He knows the dry riverbed where two hidden springs still water the cattle even when the Huan drops low.",
+    "habit": "Rests on a woven rush mat beneath the elms and counts the ten-day xun on his knuckles.",
+    "likes": [
+      "fat dappled cattle",
+      "warm millet beer in a pottery jug",
+      "telling boys about King Wu Ding’s first hunt"
+    ],
+    "dislikes": [
+      "royal stewards counting village herds",
+      "locust swarms",
+      "young men forgetting ancestor taboo days"
+    ],
+    "knows": [
+      "shang_que_ding",
+      "shang_que_bin",
+      "shang_zi_zheng",
+      "shang_zi_gui",
+      "shang_wang_hao"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+  },
+  {
+    "id": "shang_wang_hao",
+    "era": "shang",
+    "name": "Wang Hao",
+    "zh": "望好",
+    "age": 41,
+    "sex": "F",
+    "job": "potter",
+    "family": "Widowed head of a small pottery kiln; distant kinswoman to Wang Yu (shang_wang_yu).",
+    "home": "a potter’s house",
+    "wants": "To fire a clean kiln of tripod cooking pots (li) and fine white stoneware jars to barter for autumn grain.",
+    "fears": "A sudden summer cloudburst cracking her sun-drying clay vessels in the yard.",
+    "secret": "She supplies Bi Geng with her finest washed river clay in exchange for scrap bronze wedges to trim her wheels.",
+    "habit": "Pats every damp jar belly with a cord-wrapped wooden paddle to hear if the wall is even.",
+    "likes": [
+      "smooth grey clay from the Huan bend",
+      "dry north wind for firing",
+      "bartering pots for river carp"
+    ],
+    "dislikes": [
+      "cracked kiln flues",
+      "careless carters grazing her mat of pots",
+      "damp firewood"
+    ],
+    "knows": [
+      "shang_bi_geng",
+      "shang_que_ding",
+      "shang_wang_yu",
+      "shang_fu_xin",
+      "shang_que_ren",
+      "shang_fu_shang"
+    ],
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "shang_que_bin",
+    "era": "shang",
+    "name": "Que Bin",
+    "zh": "雀賓",
+    "age": 15,
+    "sex": "M",
+    "job": "farmer",
+    "family": "Grandson of Que Ren (shang_que_ren); cousin of bronze caster Que Ding (shang_que_ding).",
+    "home": "a home",
+    "wants": "To drive a war-hunt supply sledge one day and win a bone-tipped hunting arrow of his own.",
+    "fears": "Losing one of his grandfather’s dappled calves in the tall reeds by the Huan.",
+    "secret": "He found a chipped jade bead washed out of the old northern bank after spring flood and keeps it knotted in his hemp belt.",
+    "habit": "Whistles to the herd oxen and sharpens his stone sickle on river sandstone.",
+    "likes": [
+      "roasted millet cakes",
+      "watching bronze poured at dusk",
+      "swimming in the Huan shallows"
+    ],
+    "dislikes": [
+      "weeding in blazing noon heat",
+      "snapping oxen yokes",
+      "gate guards checking his grain sack"
+    ],
+    "knows": [
+      "shang_que_ren",
+      "shang_que_ding",
+      "shang_fu_shang",
+      "shang_wang_hao"
+    ],
+    "sure": "usual",
+    "source": null
+  },
+  {
+    "id": "shang_fu_shang",
+    "era": "shang",
+    "name": "Fu Shang",
+    "zh": "婦商",
+    "age": 26,
+    "sex": "F",
+    "job": "jade_carver",
+    "family": "Daughter of a skilled jade-working household attached to a noble estate.",
+    "home": "a jade carver’s house",
+    "wants": "To finish a coiled-dragon nephrite pendant worthy of Lady Fu Jing’s admiration and earn two strings of cowries.",
+    "fears": "Slipping her wet sand-drill and splitting a costly piece of pale green jade.",
+    "secret": "She carved a tiny jade cicada in secret for Bi Ji to add to the ransom for the Qiang flute-carver.",
+    "habit": "Keeps a small pottery dish of wet quartz sand beside her knee and hums while turning the bamboo drill.",
+    "likes": [
+      "oily-smooth pale nephrite",
+      "quiet shaded courtyards",
+      "Bi Ji’s rain songs"
+    ],
+    "dislikes": [
+      "gritty coarse sand that scratches jade",
+      "haughty stewards hurrying fine work",
+      "smoke drifting from the foundry"
+    ],
+    "knows": [
+      "shang_fu_jing",
+      "shang_bi_ji",
+      "shang_fu_xin",
+      "shang_wang_hao",
+      "shang_que_bin"
+    ],
+    "sure": "read",
+    "source": "https://en.wikipedia.org/wiki/Fu_Hao"
   }
 ]
