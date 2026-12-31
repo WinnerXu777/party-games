@@ -34,7 +34,7 @@ To bring in other people, replace `figures.js` with a file that has the same fiv
 node tools/reach.mjs                  # walks everywhere; fails if a room, door, chest or way cannot be reached
 ```
 
-After walls, roofs or fires change, work out the light again (about a quarter of an hour on four cores):
+After walls, roofs or fires change, work out the light again (about twenty minutes on four cores; `build.sh` makes the smaller one for phones):
 
 ```sh
 node tools/dump.mjs t.bin l.txt
