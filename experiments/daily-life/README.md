@@ -21,6 +21,7 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `cities/shang/` | the Shang city: homes and workshops from what the houses note, the bronze casters, the shrine of the oracle bones, and the court as posts |
 | `cities/ming/` | the Ming city: `city.mjs` lets the houses note their chairs, beds, desks and looms; the people sit on chairs, take the lantern light and haze of the city, and throw shadows |
 | `kit-pack.mjs` | what the builds share: reading a city's folder with small changes, and packing the clothes of one dynasty |
+| `mend.mjs` | mends every outfit while it is packed: no skin under cloth, forearms where a sleeve ends early, no shirt through a skirt, folds in a fixed order |
 | `cities/plain.js` | a plain town for tests, with every kind of place |
 | `offline.mjs` | a built city as a folder that opens with a double click: `node offline.mjs SITE OUT` |
 | `far-heads.mjs` | the coarse heads of people far away, made again at build time with whole necks |
@@ -31,6 +32,8 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `times.js` | which recorded movement belongs to which dynasty, and which games need two |
 | `moves.js`, `moves-pack.mjs` | the recorded movements of `experiments/moves` in the page, and which one a person makes |
 | `dressed.js` | draws the people of any city that has a wardrobe in `experiments/people`; guards and leaders of animals join with `post()` |
+| `pose.js` | works out the bodies of the people near the visitor: feet stay where they stand, one movement flows into the next, hands keep clear of the clothes |
+| `lab/` | looks at the people up close without a graphics card: `build.mjs` (page `lab.html` in a built city), `shots.mjs` (pictures from several sides), `film.mjs` (strips of a movement), `measure.mjs` (sliding feet, jumps, jerks) |
 | `tools.js` | what people hold and what stands before them, for any city |
 | `rig.js` | puts simple figures on the shared skeleton, so that they can use the recordings |
 
@@ -49,6 +52,7 @@ node cities/late/build.mjs EXPERIMENTS QUARTER NODE_MODULES SITE MOVES ../people
 node cities/shang/build.mjs ../shang-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
 node cities/ming/build.mjs ../ming-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
 node check.mjs                                                 # an ordinary day and a feast in all nine dynasties; or: node check.mjs tang song
+node lab/build.mjs SITE NODE_MODULES PEOPLE song && node lab/measure.mjs SITE 12   # how well people move, in a built city
 node check.mjs memory                                          # does memory change what people do?
 ```
 
