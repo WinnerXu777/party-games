@@ -6,7 +6,7 @@ export function traffic(o) {
   // over the bridge and through the gate, up the avenue, round before the palace and back. The passage of the gate is narrow
   H.narrow(-2.6, -21, 2.6, -4); const N = 1.5, LOOP = [[2.6, -1, 4], [2.9, 21, 3], [2.4, 25.6, 3], [-2.4, 25.6, 3], [-2.9, 21, 3], [-2.6, -1, 4]];
   const up = [[N, -24, 3], [.35, -20, 2], [.35, -5, 3], ...LOOP, [-.35, -5, 3], [-.35, -20, 2], [-N, -24, 3]], fromWest = way([[-107, -59.9], [N, -59.9, 5], ...up, [-N, -57.5, 5], [-107, -57.5]]), fromEast = way([[107, -57.5], [N, -57.5, 5], ...up, [-N, -59.9, 5], [107, -59.9]]);
-  const north = way([[-107, 60.6], [107, 60.6]]), south = way([[107, 63.4], [-107, 63.4]]), back = way([[107, 77.8], [-107, 77.8]]), west = way([[-59.8, 96], [-59.8, 64, 5], [-60.6, 9, 5], [-107, 9.4]]), field = way([[-107, -77], [107, -77]]);
+  const north = way([[-107, 60.6], [107, 60.6]]), south = way([[107, 63.4], [-107, 63.4]]), back = way([[107, 77.8], [-107, 77.8]]), west = way([[-59.8, 96], [-59.8, 64, 5], [-62, 45, 5], [-62, 36, 5], [-60.6, 24, 5], [-60.6, 9, 5], [-107, 9.4]]), field = way([[-107, -77], [107, -77]]);
   const west_ = { group: 'sogdian', age: 41 }, SILK = ['#7a2318', '#27493f', '#8a6420'];
   T.pack(fromWest, 60, 4, { beast: 'camel', wear: ['halter', 'pad', 'pack'], coat: ['sand', 'dark', 'pale'], cloth: SILK, trim: '#b08a3c', first: man(west_), last: { ...man({ group: 'sogdian', age: 29 }), walks: ['walk', []] } });
   T.pack(fromEast, 215, 3, { beast: 'camel', wear: ['halter', 'pad', 'pack'], coat: ['pale', 'sand'], cloth: SILK, trim: '#b08a3c', first: man(west_), last: null });
