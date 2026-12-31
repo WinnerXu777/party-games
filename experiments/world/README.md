@@ -57,7 +57,7 @@ Tests: `node --test test/*.mjs` (about half a minute).
 
 ## Goods and occupations from Antigravity's lists
 
-- Taken over: 28 more goods and 31 of the 48 new occupations that Antigravity marks for the Song, those with a place of work in our town. Left out: trades that need loans, law or a new building (pawnbroker, moneychanger, accountant, courier, martial instructor), and trades whose goods nobody here would use yet.
+- Taken over: 28 more goods and 31 of the 56 new occupations that Antigravity marks for the Song, those with a place of work in our town. Left out: trades that need loans, law or a new building (pawnbroker, moneychanger, accountant, courier, martial instructor), and trades whose goods nobody here would use yet.
 - Chains now run through several hands: hides, charcoal, ink, book; oilseed, oil, candle; cloth, robe; timber, charcoal, tile.
 - Scribes, tinkers, matchmakers, sedan carriers, acupuncturists, painters, geomancers and latrine men are paid for a service. The family that has waited longest pays; nobody is seen walking to them.
 - Finished goods also come by boat at 0.85 of their value, a little dearer than from our own makers, so a small town without a candle maker still has light.
