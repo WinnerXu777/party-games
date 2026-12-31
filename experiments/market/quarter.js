@@ -7,7 +7,7 @@ import { row, ring, lanes } from '../town-1910/rows.js';
 
 const RING = [-34, -30.5, 34, 28.5];
 run({
-  look, title: 'Market Square', audio: { toggle: toggleAudio, update: updateAudio }, land: { inner: [-45, -42, 45, 40], seed: 3 }, hint: 'Look through the stalls, step into the tea house, climb its stair.',
+  look, title: 'Market Square', audio: { toggle: toggleAudio, update: updateAudio }, land: { inner: [-38, -34.5, 38, 32.5], seed: 3 }, hint: 'Look through the stalls, step into the tea house, climb its stair.',
   parts: () => [
     ['ground', [-28, -22, 28, 22], 301, L.squareGroundAndGates], ['stalls', [-22, -13, 14, 8], 302, L.stallsAndStage], ['teaHouse', [-9, 9, 9, 21], 303, L.grandTeaHouse],
     ...row('east', 'west', 17.6, -13.2, 14.4, 3, { deep: 8, bays: [3, 3] }), ...row('westN', 'east', -21.3, 3.6, 17.2, 4, { deep: 6.6, bays: [2, 3] }), ...row('westS', 'east', -21.3, -16.8, -4.2, 5, { deep: 6.6, bays: [2, 3] }), ...ring('town', RING, 30, { mix: 'market', bays: [2, 4] })
