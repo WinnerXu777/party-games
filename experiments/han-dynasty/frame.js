@@ -40,7 +40,8 @@ const OVER = [
   // the quay before the south wall, the towpath, the west suburb
   [-84.6, -29, -77, 112, 'dirt'], [-104, -28, -93.4, 100, 'dirt'], [-178, 38.4, -93.4, 45.8, 'dirt'], [-152, 2, -104, 38.6, 'dirt'], [-141, 45, -127, 60, 'dirt'], [-176, 45, -158, 66, 'dirt'], [-110, 45, -104, 100, 'dirt'],
   // south of the river: the road along it, the roads to the schools, the horse market, the potters
-  [-172, -71, 160, -65.4, 'dirt'], [-26, -58, 26, -51, 'dirt'], [-5, -150, 5, -51, 'dirt'], [12, -140, 82, -78, 'dirt'], [-50, -92, -42, -70, 'dirt'], [-12, -115, 0, -109, 'dirt'], [88, -116, 156, -70, 'dirt'], [-168, -140, -92, -70, 'dirt'], [113, -66, 123, -51, 'dirt'], [-9, -152, 9, -136, 'dirt'], ...GREENS.map(g => [...g, 'grass'])
+  [-172, -71, 160, -65.4, 'dirt'], [-26, -58, 26, -51, 'dirt'], [-5, -150, 5, -51, 'dirt'], [12, -140, 82, -78, 'dirt'], [-50, -92, -42, -70, 'dirt'], [-12, -115, 0, -109, 'dirt'], [88, -116, 156, -70, 'dirt'], [-168, -140, -92, -70, 'dirt'], [113, -66, 123, -51, 'dirt'], [-9, -152, 9, -136, 'dirt'], ...GREENS.map(g => [...g, 'grass']),
+  [20.5, -78, 79.6, -70, 'dirt'] // the students' market
 ];
 export function kindAt(x, y, h, up) {
   if (h < -.35) return 'gravel'; if (up < .93) return 'grass';
