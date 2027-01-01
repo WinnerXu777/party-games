@@ -127,7 +127,7 @@ export function rod(m, a, b, r0, { r1 = r0, prof = null, sides = 10, tint, k = 1
 export function pot(m, x, y, z, prof, { sides = 14, tint, k = 1, s = 1 } = {}) { const H = prof[prof.length - 1][1]; let low = Math.min(...prof.map(p => p[1])), l = H - low; if (l < 1e-6) l = 1e-6; rod(m, [x, y, z + low * s], [x, y, z + H * s], 0.1, { prof: prof.map(([r, h]) => [(h - low) / l, r * s]), sides, tint, k, cap: true }); }
 /** any surface P(a, b), a and b from 0 to 1. both: seen from both sides */
 export function sheet(m, P, na, nb, { tint, k = 1, uv = null, both = false, flip = false, normal = null } = {}) {
-  const [K, id] = kindOf(m), S = shape('all'), c = ink(tint || K[5], k); surface(S, P, na, nb, uv ? (a, b, p) => { const t = uv(a, b, p); return [t[0] / K[1], t[1] / K[1]]; } : (a, b, p) => [(p[0] + p[1]) / K[1], p[2] / K[1]], c, id, both, flip, normal);
+  const [K, id] = kindOf(m), S = shape('all'), c = typeof tint === 'function' ? (a, b) => ink(tint(a, b), k) : ink(tint || K[5], k); surface(S, P, na, nb, uv ? (a, b, p) => { const t = uv(a, b, p); return [t[0] / K[1], t[1] / K[1]]; } : (a, b, p) => [(p[0] + p[1]) / K[1], p[2] / K[1]], c, id, both, flip, normal);
 }
 /** a free net: points, triangles, one stuff; normals [x, y, z] for each point */
 export function net(m, pts, nor, tri, { tint, k = 1, tints = null, wrap = false } = {}) {
