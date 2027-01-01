@@ -32,14 +32,14 @@ export async function speed(page, own) {
   const say = el('p'); inner.replaceChildren(say); box.className = 'small'; resize(innerWidth, innerHeight, 1); let hidden = false, sized = false; const gone = () => { hidden ||= document.hidden; }, grown = () => { sized = true; resize(innerWidth, innerHeight, 1); }; document.addEventListener('visibilitychange', gone); addEventListener('resize', grown);
   say.textContent = 'Getting ready'; await rest(300); const hertz = await screenRate(), rows = [], c = three.domElement;
   for (const [mood, hour] of [['day', 10], ['night', 21]]) {
-    if (quick && quick !== mood) continue;      // for a check without a graphics card: ?quick=day, night or parts
+    if (quick && quick !== mood && (quick !== 'walks' || mood !== 'day')) continue;      // for a check without a graphics card: ?quick=day, night, walks or parts
     skip(hour); await page.time(mood); for (const v of [false, true]) { cut(v); for (const t of quick ? [0] : [0, 3, 6]) { stand(t); choose(true); picture(t, 0.016); } await frame(); }      // everything has been drawn once before the clock runs
-    for (const [street, people] of [['calm', 0.2], ['full', 1]]) for (const after of [false, true]) {
+    if (quick !== 'walks') for (const [street, people] of [['calm', 0.2], ['full', 1]]) for (const after of [false, true]) {
       FEEL.people = people; cut(after); say.textContent = `${rows.length + 1} of 14: ${mood}, ${street} street, ${after ? 'after' : 'before'}`; stand(0); choose(true); for (let i = 0; i < (quick ? 1 : 20); i++) { picture(0, 0.016); await frame(); }
       const r = await onScreen(SECONDS), { triangles, calls } = work(), ms = await flatOut(FLAT); rows.push({ mood, street, after, ...r, ms, triangles, calls, seen: scene.children.filter(o => o.people).reduce((n, o) => n + o.headM.n + o.headF.n + o.farM.n + o.farF.n, 0) });
     }
-    for (const street in quick ? {} : WALKS) {
-      route = WALKS[street]; FEEL.people = 1; cut(true); say.textContent = `${mood}, ${street}`; for (const t of [0, 3, 6]) { stand(t); choose(true); picture(t, 0.016); } stand(0); choose(true); for (let i = 0; i < 20; i++) { picture(0, 0.016); await frame(); }
+    for (const street in quick && quick !== 'walks' ? {} : WALKS) {
+      route = WALKS[street]; FEEL.people = 1; cut(true); say.textContent = `${mood}, ${street}`; for (const t of [0, 3, 6]) { stand(t); choose(true); picture(t, 0.016); } stand(0); choose(true); for (let i = 0; i < (quick ? 1 : 20); i++) { picture(0, 0.016); await frame(); }
       const r = await onScreen(SECONDS), { triangles, calls } = work(), ms = await flatOut(FLAT); rows.push({ mood, street, after: true, ...r, ms, triangles, calls, seen: scene.children.filter(o => o.people).reduce((n, o) => n + o.headM.n + o.headF.n + o.farM.n + o.farF.n, 0) });
     } route = null;
   }
