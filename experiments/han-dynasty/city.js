@@ -143,7 +143,17 @@ export const PLACES = [
   { key: 'mansion', name: 'Liang house', at: [39, 13, 0], to: [40.5, 24, 5], text: 'Gate, hall, bedrooms, weaving room, kitchen and a tower to climb' },
   { key: 'stars', name: 'Observatory', at: [57, -1.2, 6.6], to: [47.5, 10, 6.6], text: 'Zhang Heng and his quake vessel; the sky sphere stands on top' },
   { key: 'palace', name: 'Palace', at: [0, 62.6, 0], to: [0, 84, 10], text: 'Up the steps to the hall of Deyang; covered bridges lead to the side towers' },
-  { key: 'river', name: 'River', at: [-22, -55, 0], to: [6, -25, 6], text: 'The ferry pavilion, the boats and the guest house' }
+  { key: 'river', name: 'River', at: [-22, -55, 0], to: [6, -25, 6], text: 'The ferry pavilion, the boats and the guest house' },
+  { key: 'garden', name: 'Garden of Yonghe', at: [142, 27, 0], to: [138, 56, 3], text: 'A pond, a pavilion and a rock hill made by hands, behind the walls of the rich' },
+  { key: 'founders', name: 'Founders', at: [84, 69, 0], to: [130, 73, 2], text: 'Bronze casters, mirror makers and the furnace yard; the great granary at the end' },
+  { key: 'canal', name: 'Canal', at: [-82.4, 0, 0], to: [-92, 30, 3], text: 'Mills, the dyer’s long cloths, the net maker and the boatmen’s inn' },
+  { key: 'caravans', name: 'Caravans', at: [-109, 30, 0], to: [-138, 19, 2], text: 'Camels, round tents and carpets before the western gate' },
+  { key: 'temple', name: 'White Horse temple', at: [-134, 47, 0], to: [-134, 76, 11], text: 'The first temple of the Buddha in this land: vines, stone horses and a tower with rings' },
+  { key: 'academy', name: 'Academy', at: [52, -83, 0], to: [48, -112, 4], text: 'The great school is being built again: some halls stand, some are scaffolds, one is a bean field' },
+  { key: 'round', name: 'Round hall', at: [-14, -104, 0], to: [-44, -112, 6], text: 'A round roof over a square hall in a round moat, and the altar of Heaven to the south' },
+  { key: 'horses', name: 'Horse market', at: [111, -80, 0], to: [118, -110, 2], text: 'Pens, dealers, the auction stand and the horse doctor' },
+  { key: 'potters', name: 'Potters', at: [-114.6, -76, 0], to: [-122, -92, 2], text: 'Kilns, wheels and walls made of cracked jars' },
+  { key: 'boats', name: 'Boatyard', at: [100, -27, 0], to: [70, -25, 2], text: 'Hulls in four stages under the wall, and the bridge of boats' }
 ];
 
 /** the people who walk about: each a way to and fro [[x, y], ...], a speed, and how they are dressed */
