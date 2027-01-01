@@ -1,4 +1,4 @@
-// The smallest tools of the city of 450: every shape in it is made with these few functions. They are tools, not building parts: all parts are this city's own.
+// The smallest tools of the city of Jiankang: every shape in it is made with these few functions. They are tools, not building parts: all parts are this city's own.
 // Metres; x to the east, y to the north, z up. A piece is made with its front at the south (it looks to -y), then put in its place with at().
 import { PAINT } from './paint.js';
 

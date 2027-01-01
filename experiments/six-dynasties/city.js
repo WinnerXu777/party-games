@@ -99,5 +99,14 @@ export const PLACES = [
   { key: 'ward', name: 'Ward Alley', at: [-9.2, 2.4, 0], to: [-24, 2.6, 1.8], text: 'A weaver, a noodle kitchen, a clog maker, and an old scholar who gave up his post' },
   { key: 'lanes', name: 'North Lanes', at: [-27.6, 44.4, 0], to: [-45, 43.4, 2.2], text: 'Calligrapher, painter, healer and alchemist here; school, House of Reckoning, brocade looms and tavern on the other side' },
   { key: 'bank', name: 'South Bank', at: [3, -50, 0], to: [-20, -45.6, 2.2], text: 'The ferry pavilion; farm, fisherman, boatwright and buffalo byre under thatch' },
+  { key: 'scholars', name: 'Scholars’ Lane', at: [-28, 43.8, 0], to: [-50, 43.8, 1.8], text: 'Moss, stepping stones and big writing hung across the way' },
+  { key: 'dragons', name: 'Tongtai Temple', at: [64, 86.6, 0], to: [90, 88, 6], text: 'Nine storeys behind a moat. In the ninth month of 529 the emperor gave himself to this temple, and his court bought him back' },
+  { key: 'palace', name: 'Palace Gate', at: [-4, 78, 0], to: [6, 96, 6], text: 'A court of grey stone, two carved towers, and two boxes for letters to the emperor' },
+  { key: 'mint', name: 'Iron Mint', at: [-98, 69, 0], to: [-106, 78, 2], text: 'Convicts cast the iron coins of Liang; a wheel in the water works the bellows' },
+  { key: 'canal', name: 'Grain Canal', at: [-82, -4, 0], to: [-86, 30, 1.6], text: 'Long granaries on posts, chaff on the ground, boats one behind another' },
+  { key: 'envoys', name: 'Envoys’ Quay', at: [66, -19.2, 0], to: [96, -16, 3], text: 'Five houses in five ways of building, for guests from five countries' },
+  { key: 'dyers', name: 'Dyers’ Road', at: [66, -50.8, 0], to: [96, -50.8, 3], text: 'Indigo, safflower and gardenia yellow overhead' },
+  { key: 'changgan', name: 'Changgan Hill', at: [-35, -67.6, .9], to: [-35, -95, 9], text: 'Five terraces of field stone up to the brick stupa' },
+  { key: 'wuyi', name: 'Wuyi Lane', at: [25, -89, 0], to: [55, -89, 2], text: 'High white walls of the Wang and the Xie, and bamboo looking over' },
   { key: 'bird', name: "Bird's-Eye", at: [28, -33.7, 0], to: [-10, 14, -8], eye: 27, text: 'The whole city from above. Walk to come down' }
 ];

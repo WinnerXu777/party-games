@@ -1,4 +1,4 @@
-// What stood in the rooms of 450. People still sat on the floor, on mats and low couches; tea was new, paper had won over bamboo strips, and the kilns of Yue made green ware for every table.
+// What stood in the rooms of the Southern Dynasties. People still sat on the floor, on mats and low couches; tea was new, paper had won over bamboo strips, and the kilns of Yue made green ware for every table.
 // Each thing is made at 0, 0 on its floor, with its front to the south.
 import { box, beam, rod, pot, sheet, plate, net, painted, picture, roundel, lying, trim, tiny, at, floor, solid, flame, smoke, cast, U, rnd, pick, mix, clamp, add, sub, unit, leaf } from './kit.js';
 import { RED, DEEP, BLACK, WOOD, WHITE, CREAM, PALE, GREEN, STONE, CANE, curtain, rail } from './parts.js';

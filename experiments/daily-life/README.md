@@ -15,7 +15,7 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `cities/qin/` | the Qin city: `city.mjs` lets the houses note their things; `crowd.js` keeps the clay-army guards, the court, the prisoners and the rounds of the soldiers at their posts |
 | `cities/floorlight.js` | the light of the Han and Qin cities on living people, for every city drawn the same way |
 | `cities/chunqiu/` | the Chunqiu river town, enlarged to 236 rooms: 860 people, ox carts, buffaloes, pigs and ducks (`traffic.js`); doors open for whoever walks through. How to add a street: `../chunqiu/STREETS.md` |
-| `cities/six/` | Jiankang about 450: the landing, the Vermilion Bird Gate, temple, villa with its party of clever talk, market, lanes of the scholars |
+| `cities/six/` | Jiankang in 529: the palace street, Tongtai Temple, mint, canal, envoys and the villages; the landing, the Vermilion Bird Gate, temple, villa with its party of clever talk, market, lanes of the scholars |
 | `cities/late/` | The town of 1910, any of its ten quarters from one build: market square, harbour and old town seen in a browser; the other seven only checked without one |
 | `cities/late/whole/` | all ten quarters of 1910 as one town to walk through: `plan.js` where everything stands, `store.js` which houses are there just now, `lampmap.js` the light of all street lamps |
 | `cities/song/more.js` | the thirteen new places of the Song city, and what sets its old lanes apart |

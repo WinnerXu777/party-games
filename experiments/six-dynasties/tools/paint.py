@@ -87,7 +87,7 @@ def aged(w, h, c='#5a4326', k=60):
 # ---------------------------------------------------------------- name boards and shop cloths
 BOARDS = '朱雀門 淮津 津館 景明塔 佛殿 經藏 禪堂 齋堂 青龍坊 白虎坊 建康大市 市樓 青瓷 錦署 漆器 米行 酒壚 藥肆 書肆 鐵作 魚肆 香藥 屐坊 筆墨 蘭亭別墅 流觴 清談堂 國學 醫館 丹房 算館 畫室 墨池 織室 餅肆 茶寮 船塢 門樓 弓弩'.split()
 for t in BOARDS:
-    with cell('board ' + t, 420, 168, '#20242a') as (w, h): box(9, 9, w - 18, h - 18, GOLD, 5); box(17, 17, w - 34, h - 34, RED, 2); text(t, w / 2, h / 2, min(128, (w - 44) / len(t) / 1.02), '#dcb462')
+    with cell('board ' + t, 420, 168, '#20242a') as (w, h): box(9, 9, w - 18, h - 18, GOLD, 5); box(17, 17, w - 34, h - 34, RED, 2); text(t[::-1], w / 2, h / 2, min(128, (w - 44) / len(t) / 1.02), '#dcb462')  # boards were read from the right
 for t, c in zip('瓷錦漆米酒藥書鐵魚香屐筆茶', (WHITE, '#6d2436', INK, SILK, BLUE, GREEN, PAPER, '#4a4640', '#8fa39a', OCH, SILK, WHITE, GREEN)):
     with cell('cloth ' + t, 150, 460, c) as (w, h): box(8, 8, w - 16, h - 16, WHITE if c in ('#6d2436', INK, BLUE, GREEN, '#4a4640', OCH) else RED, 3); text(t, w / 2, h * .36, 128, WHITE if c in ('#6d2436', INK, BLUE, GREEN, '#4a4640', OCH) else INK); lotus(w / 2, h * .78, 44, 8, w=1.5)
 # ---------------------------------------------------------------- walls of the monastery and the houses
