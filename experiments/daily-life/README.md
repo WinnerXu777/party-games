@@ -11,7 +11,7 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `nav.js` | where one can walk |
 | `cities/song/` | the Song city’s places, its living crowd and a build that reads the city’s folder and changes nothing in it |
 | `cities/tang/` | the Tang city: `places.js` turns what the buildings note into homes, shops, seats, beds, stoves and looms; the people wear the clothes and faces of `experiments/people` |
-| `cities/han/` | the Han city, in its own renderer: `light.js` puts the people in the city's own baked light, shadow and haze; `crowd.js` keeps court, guards, boats and carts at their posts |
+| `cities/han/` | the Han city, in its own renderer: `light.js` puts the people in the city's own baked light, shadow and haze; `crowd.js` keeps court, guards and boats at their posts; `traffic.js` holds the carriages, ox carts, donkey and camel lines, riders, droves and the animals of the yards; `streets.json` lists the 26 streets for `lab/streets.mjs` |
 | `cities/qin/` | the Qin city: `city.mjs` lets the houses note their things; `crowd.js` keeps the clay-army guards, the court, the prisoners and the rounds of the soldiers at their posts |
 | `cities/floorlight.js` | the light of the Han and Qin cities on living people, for every city drawn the same way |
 | `cities/chunqiu/` | the Chunqiu river town, enlarged to 251 rooms: 860 people, ox carts, buffaloes, pigs and ducks (`traffic.js`); doors open for whoever walks through. How to add a street: `../chunqiu/STREETS.md` |
