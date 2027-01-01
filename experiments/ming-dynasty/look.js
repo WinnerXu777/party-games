@@ -108,23 +108,32 @@ function join(list) { const n = list.reduce((s, q) => s + q.n, 0), m = list.redu
 const V3 = new THREE.Vector3();
 /** takes in a part of the city. plain: its version for the distance; alone: a part that only has the plain one */
 export function show(made3, plain = false, alone = false) { for (const [l, shapes] of Object.entries(made3)) { const [kind, unit] = l.split('#'); if (kind === 'main') { for (const [k, s] of Object.entries(shapes)) if (s.h.length) cut(plain ? 'far' : 'near', k, s, alone); continue; } const g = new THREE.Group(); g.name = l; for (const [k, s] of Object.entries(shapes)) { if (!s.f.length) continue; const o = new THREE.Mesh(geometry(s), M(k)); o.receiveShadow = true; o.matrixAutoUpdate = false; o.userData.near = true; g.add(o); } g.visible = false; plan.add(g); let b = units[unit]; if (!b) { const q = new THREE.Box3().setFromObject(g); b = [q.min.x, -q.max.z, q.max.x, -q.min.z]; } layers.push({ box: b, group: g }); } }
+/** does the city wall (y -16 to -8, ten metres high, x -200 to 200) hide the box from an eye at this height? Not through the three arches of the town gate or the water gate. more: how far the eye may still walk before it is asked again */
+const GATES = [[-18, 18], [-119, -100]];
+function walled(ex, ey, ez, [x0, y0, x1, y1, h], more = 0) {
+  const south = ey < -16.5 - more, north = ey > -7.5 + more; if (ez > 8 || !(south ? y0 > -8 : north && y1 < -16)) return false;
+  const near = south ? y0 : y1, back = south ? y1 : y0, w = south ? -8.6 : -15.4, t = (w - ey) / (near - ey), T = (w - ey) / (back - ey); if (Math.max(ez + (h - ez) * t, ez + (h - ez) * T) > 10.5 - more * 0.3) return false;
+  // where the lines of sight cross the wall, on both its faces
+  const face = [-16, -8].flatMap(f => [near, back].flatMap(y => { const k = (f - ey) / (y - ey); return [ex + (x0 - ex) * k, ex + (x1 - ex) * k]; })), a = Math.min(...face) - more, b = Math.max(...face) + more; return a > -199 && b < 199 && !GATES.some(g => a < g[1] && b > g[0]); }
 /** when all parts are in: the meshes of the squares */
 export function finish() {
   const stores = new Map(); for (const [k, q] of squares) { q.box = k < 0 ? null : [((k >> 7) - 64) * TILE, ((k & 127) - 64) * TILE]; for (const kind of ['near', 'far']) { const all = q[kind]; q[kind] = []; for (const [mat, list] of Object.entries(all)) { const cast = kind === 'far' && !hollow(mat) && k >= 0, name = `${kind}:${mat}:${cast}`; if (!stores.has(name)) stores.set(name, { kind, mat, cast, name, list: [] }); stores.get(name).list.push([q, join(list)]); } } }
   // one store for each material: one call draws whatever is in view of it, instead of one call for each square
   const one = new THREE.Matrix4(); for (const { kind, mat, cast, name, list } of stores.values()) {
-    const sum = f => list.reduce((n, [, g]) => n + f(g), 0), o = new THREE.BatchedMesh(list.length, sum(g => g.attributes.position.count), sum(g => g.index.count), M(mat)), far = kind === 'far'; for (const [q, g] of list) { const at = o.addInstance(o.addGeometry(g)); o.setMatrixAt(at, one); o.getBoundingSphereAt(at, new THREE.Sphere()); q[kind].push([o, at]); g.dispose(); }
-    if (!still) for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) a.onUpload(freed);
+    const sum = f => list.reduce((n, [, g]) => n + f(g), 0), boxes = [], o = new THREE.BatchedMesh(list.length, sum(g => g.attributes.position.count), sum(g => g.index.count), M(mat)), far = kind === 'far'; for (const [q, g] of list) { const at = o.addInstance(o.addGeometry(g)); o.setMatrixAt(at, one); o.getBoundingSphereAt(at, new THREE.Sphere()); g.computeBoundingBox(); const { min, max } = g.boundingBox; boxes.push([at, [min.x, min.y, max.x, max.y, max.z]]); q[kind].push([o, at]); g.dispose(); }
+    // once on the card the numbers are not kept twice; of the index the store asks later how wide a number is
+    if (!still) { for (const a of Object.values(o.geometry.attributes)) a.onUpload(freed); o.geometry.index.onUpload(function () { this.array = new this.array.constructor(1); }); }
     Object.assign(o, { name, receiveShadow: true, castShadow: cast, matrixAutoUpdate: false, frustumCulled: false }); o.userData.near = true; o.layers.mask = far ? 7 : 1; plan.add(o);
-    // where the detailed version stands, the visitor does not see the plain one; the mirror and the shadows do
-    if (far) { const draw = o.onBeforeRender; o.onBeforeRender = function (r, sc, cam, ...more) { const off = cam === camera ? [...squares.values()].filter(q => q.on).flatMap(q => q.far.filter(f => f[0] === o)) : []; for (const [, at] of off) o.setVisibleAt(at, false); draw.call(o, r, sc, cam, ...more); for (const [, at] of off) o.setVisibleAt(at, true); }; }
+    // where the detailed version stands, the visitor does not see the plain one; the mirror and the shadows do. What the city wall hides is left out for the eye and the mirror
+    const draw = o.onBeforeRender; o.onBeforeRender = function (r, sc, cam, ...more) { const off = [], hide = at => { if (o.getVisibleAt(at)) { o.setVisibleAt(at, false); off.push(at); } }; if (cam === camera && far) for (const q of squares.values()) if (q.on) for (const f of q.far) if (f[0] === o) hide(f[1]);
+      if (cam === camera || cam === mirrorCam) { const e = cam.matrixWorld.elements; for (const [at, box] of boxes) if (walled(e[12], -e[14], e[13], box)) hide(at); } draw.call(o, r, sc, cam, ...more); for (const at of off) o.setVisibleAt(at, true); };
   }
   for (const q of squares.values()) for (const [o, at] of q.near) o.setVisibleAt(at, false);
 }
 let reach = 1; export const setReach = r => { reach = r; };
 export function choose(x, y, z) { const up = Math.max(0, z - 12); for (const l of layers) { const b = l.box, d = Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]), up), r = (phone ? 7 : 17) * reach; l.group.visible = d < r + (l.group.visible ? 2 : 0); }
   for (const q of squares.values()) { let on = false; if (q.box && q.near.length) { const [a, b] = q.box, d = Math.hypot(Math.max(a - x, 0, x - a - TILE), Math.max(b - y, 0, y - b - TILE), up); on = d < NEAR * reach + (q.on ? 3 : 0); } if (on === q.on) continue; q.on = on; for (const [o, at] of q.near) o.setVisibleAt(at, on); }
-  forest(x, y); }
+  forest(x, y, z); }
 
 // ---- lamps: every lantern shines into two pictures of the ground plan, low and high
 const LN = phone ? 1024 : 2048, lampData = [0, 1].map(() => new Float32Array(LN * LN * 4)), half = d => { const t = new THREE.DataTexture(d, LN, LN, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
@@ -139,9 +148,17 @@ export function halos() { const l = lamps.filter(q => q.halo > 0), g = new THREE
 
 // ---- trees: three of each kind, copied to their places; far off a copy with few large leaves
 const woods = []; let stoodAt = null;
-export function plant() { const V = 3; [...new Set(trees.map(t => t.kind))].forEach((k, ki) => { for (let v = 0; v < V; v++) { const mine = trees.filter((t, i) => t.kind === k && i % V === v).map((t, i) => { const g = 0.86 + 0.28 * ((i * 0.618) % 1); return { x: t.at[0], y: t.at[1], m: new THREE.Matrix4().makeRotationZ(t.turn).scale(new THREE.Vector3(t.s, t.s, t.s)).setPosition(t.at[0], t.at[1], t.at[2]), c: new THREE.Color(g * (0.95 + 0.1 * ((i * 0.37) % 1)), g, g) }; }); if (!mine.length) continue; const set = { mine }; for (const plain of [false, true]) set[plain ? 'far' : 'near'] = Object.entries(collect(4000 + ki * 17 + v * 5, () => tree(k, plain), plain).main).map(([mat, s]) => { const o = new THREE.InstancedMesh(geometry(s, true), M(mat), mine.length); o.setColorAt(0, mine[0].c); o.frustumCulled = false; o.receiveShadow = !plain; o.castShadow = true; o.count = 0; o.userData.near = true; o.layers.mask = plain ? 5 : 3; plan.add(o); return o; }); woods.push(set); } }); }
-/** which trees are near enough for all their leaves */
-function forest(x, y) { if (stoodAt && Math.hypot(x - stoodAt[0], y - stoodAt[1]) < 5) return; if (!woods.length) return; stoodAt = [x, y]; const R = phone ? 26 : 38; for (const w of woods) { let a = 0, b = 0; for (const t of w.mine) { const near = Math.hypot(t.x - x, t.y - y) < R; for (const o of near ? w.near : w.far) { const i = near ? a : b; o.setMatrixAt(i, t.m); o.setColorAt(i, t.c); } near ? a++ : b++; } for (const [l, n] of [[w.near, a], [w.far, b]]) for (const o of l) { o.count = n; o.visible = n > 0; o.instanceMatrix.needsUpdate = true; o.instanceColor.needsUpdate = true; } } }
+export function plant() { const V = 3; [...new Set(trees.map(t => t.kind))].forEach((k, ki) => { for (let v = 0; v < V; v++) { const mine = trees.filter((t, i) => t.kind === k && i % V === v).map((t, i) => { const g = 0.86 + 0.28 * ((i * 0.618) % 1); return { x: t.at[0], y: t.at[1], m: new THREE.Matrix4().makeRotationZ(t.turn).scale(new THREE.Vector3(t.s, t.s, t.s)).setPosition(t.at[0], t.at[1], t.at[2]), c: new THREE.Color(g * (0.95 + 0.1 * ((i * 0.37) % 1)), g, g) }; }); if (!mine.length) continue; const set = { mine }; let tall = 0; for (const plain of [false, true]) set[plain ? 'far' : 'near'] = Object.entries(collect(4000 + ki * 17 + v * 5, () => tree(k, plain), plain).main).map(([mat, s]) => { const o = new THREE.InstancedMesh(geometry(s, true), M(mat), mine.length); o.geometry.computeBoundingBox(); tall = Math.max(tall, o.geometry.boundingBox.max.z); o.setColorAt(0, mine[0].c); o.frustumCulled = false; o.receiveShadow = !plain; o.castShadow = true; o.count = 0; o.userData.near = true; o.layers.mask = plain ? 5 : 3; plan.add(o); return o; }); mine.forEach(t => { t.top = new THREE.Vector3(0, 0, tall).applyMatrix4(t.m).z; }); woods.push(set); } }); }
+/** which trees are near enough for all their leaves, and which stand before the visitor: those come first in every list, and the eye and the mirror draw no more than them. The shadows need all */
+const ahead = new THREE.Vector3(), looked = new THREE.Vector3();
+function forest(x, y, z) {
+  if (!woods.length) return; camera.getWorldDirection(ahead); if (stoodAt && Math.hypot(x - stoodAt[0], y - stoodAt[1], z - stoodAt[2]) < 4 && ahead.dot(looked) > 0.99) return; stoodAt = [x, y, z]; looked.copy(ahead);
+  const R = phone ? 26 : 38, flat = Math.hypot(ahead.x, ahead.z), ax = ahead.x / (flat || 1), ay = -ahead.z / (flat || 1), half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect / Math.max(flat, 0.2)) + 0.2, all = flat < 0.75 || half > 1.5;
+  for (const w of woods) {
+    const near = [[], []], far = [[], []]; for (const t of w.mine) { const dx = t.x - x, dy = t.y - y, d = Math.hypot(dx, dy), front = !walled(x, y, z, [t.x - 7, t.y - 7, t.x + 7, t.y + 7, t.top], 4) && (all || d < 16 || Math.acos(clamp((dx * ax + dy * ay) / d, -1, 1)) < half + Math.asin(Math.min(1, 9 / d))); (d < R ? near : far)[front ? 0 : 1].push(t); }
+    for (const [list, [front, rest]] of [[w.near, near], [w.far, far]]) for (const o of list) { [...front, ...rest].forEach((t, i) => { o.setMatrixAt(i, t.m); o.setColorAt(i, t.c); }); o.count = front.length + rest.length; o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true; o.instanceColor.needsUpdate = true; const n = front.length, whole = o.count; o.onBeforeRender = () => { o.count = n; }; o.onAfterRender = () => { o.count = whole; }; }
+  }
+}
 
 // ---- sun and shadow
 const sun = new THREE.DirectionalLight(0xffffff, 3), aim = new THREE.Object3D(); sun.castShadow = true; sun.target = aim; const SM = phone ? 2048 : 4096; sun.shadow.mapSize.set(SM, SM); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 1.6; scene.add(sun, aim); let sunAt = new THREE.Vector3(1e9, 0, 0), span = 0;

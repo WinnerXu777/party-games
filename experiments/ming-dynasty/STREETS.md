@@ -44,3 +44,5 @@ How high the wine houses were (three storeys here); the hill under the Drum Towe
 ## Lights at night
 
 `wards/lights.js`: every street has lights of its own. Yellow paper lanterns at the weavers', palace lanterns along the walls of the mosque and the marquis, white ones at the dyers' and the quiet houses, red on the pleasure side of the south bank, baskets of burning pine where people work, bamboo poles by the river, stone lanterns on the steps.
+
+Squares and trees that the city wall hides from the visitor are not drawn (`walled` in `look.js`); the three arches of the town gate and the water gate count as open.

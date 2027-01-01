@@ -4,12 +4,12 @@ The first city was the avenue with the great hall, the pagoda garden, one market
 
 | street or place | part of the code | what belongs only to it |
 | --- | --- | --- |
-| Iron and scales street of the East Market | `row*` in `wards-east.js` | covered gutters on both sides, blades and saddles, a tree of lamps in the middle |
+| Iron and scales street of the East Market | `rowsS`, `rowsN` in `wards-east.js` | covered gutters on both sides, blades and saddles, a tree of lamps in the middle |
 | Market office | `office` | the flag tower with the drum that opens the market, a notice board, the cookshops under one striped awning |
-| Live animals | `live*` | pens, felt tents, kneeling camels, sheep |
+| Live animals | `livestock` | pens, felt tents, kneeling camels, sheep |
 | The Persian inn | `persian` | a gallery of two storeys around a yard full of bales |
-| Dyers' canal | `wards-west.js` | vats and blue, red and purple cloth on one bank, looms on the other, stones where cloth is beaten |
-| Sogdian street | `sog*` | green posts, bread ovens, the wine house with a gallery, the fire temple, the vine arbour, the office of the Sogdian headman |
+| Dyers' canal | `dyers*`, `weavers*` in `wards-west.js` | vats and blue, red and purple cloth on one bank, looms on the other, stones where cloth is beaten |
+| Sogdian street | `sogd*`, `fireTemple`, `sabao` | green posts, bread ovens, the wine house with a gallery, the fire temple, the vine arbour, the office of the Sogdian headman |
 | Inn street | `inns*` in `wards-north.js` | paved, lanterns on lines across it, the great hall at its end |
 | Lanes of the singers | `alleys*` | narrow and bent, white walls with blossom over them, courts with peonies |
 | Street of the mansions | `mansion*` | long white walls, old trees, a gate of two black-capped posts, racks of halberds |
