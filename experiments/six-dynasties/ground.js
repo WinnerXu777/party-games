@@ -25,6 +25,7 @@ export const WET = [[70, -79, 91, -69.4], [95, -79, 117, -69.4], [70, -92, 91, -
 const inside = (x, y, a, b, c, d) => x > a && x < c && y > b && y < d, lump = (x, y) => .8 * Math.sin(x * .7 + y * .4) + .6 * Math.sin(y * .9 - x * .5);
 /** what the ground is in the new quarters; the first that fits counts */
 const SOIL = [
+  ['moss', (x, y) => inside(x, y, -58, 41.6, -28.7, 46 + .5 * lump(x, y))], ['brickway', (x, y) => inside(x, y, 28.7, 41.6, 54.6, 46.1)], ['chaff', (x, y) => inside(x, y, -24.2, 48.2, 24.2, 53 + lump(x, y) * .7)],
   ['paved', (x, y) => inside(x, y, -38, 77.3, 31, 112) && !(y > 92 && Math.abs(x) > 20)], ['road', (x, y) => inside(x, y, -84, 64, 117, 71)],
   ['court', (x, y) => inside(x, y, 46, 79.4, 104, 97)], ['moss', (x, y) => inside(x, y, 34, 77.4, 119, 122)],
   ['slag', (x, y) => inside(x, y, -119, 64 + lump(x, y), -92, 122)], ['pulp', (x, y) => inside(x, y, -84, 77.4, -42, 100 + lump(x, y))],

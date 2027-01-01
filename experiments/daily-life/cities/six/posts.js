@@ -18,7 +18,7 @@ export const STAY = [
   // the canal: sacks from the barges to the granaries, a clerk who counts them, somebody at the rope
   [-83.6, 11, 0, 90, 'load_unload', he(W)], [-83.7, 24, 0, 90, 'load_unload', he(W)], [-84.2, 14.6, 0, 90, 'weigh', he(C)], [-84.3, 27.4, 0, 80, 'count', he(R)], [-95.2, 8, 0, 90, 'load_unload', he(W)], [-95.6, 20, 0, 60, 'load_unload', he(W)], [-95.4, 33, 0, 80, 'haul_stone', he(W)], [-95.4, 35, 0, 80, 'haul_stone', he(W)], [-84.5, 36.8, 0, 90, 'sit_ground', he('old')], [-84.4, 4, 0, 90, 'fish_rod', he('old', LIGHT, { age: 70 })],
   // the mint: bellows, moulds, iron
-  [-108, 68, 0, 180, 'bellows', he(W)], [-104, 68, 0, 180, 'bellows', he(W)], [-101.6, 69, 0, 200, 'pour_bronze', he(C)], [-107.6, 94.6, 0, 90, 'mould_clay', he(C)], [-106, 96, 0, 270, 'mould_clay', he(C)], [-103, 100, 0, 180, 'hammer_forge', he(C)], [-101, 94, 0, 0, 'count', he(R)], [-110.4, 103.4, 0, 90, 'guard_stand', watch],
+  [-108, 68, 0, 180, 'bellows', he(W)], [-104, 68, 0, 180, 'bellows', he(W)], [-101.6, 69, 0, 200, 'pour_bronze', he(C)], [-107.6, 94.6, 0, 90, 'carve', he(C)], [-106, 96, 0, 270, 'carve', he(C)], [-103, 100, 0, 180, 'hammer_forge', he(C)], [-101, 94, 0, 0, 'count', he(R)], [-110.4, 103.4, 0, 90, 'guard_stand', watch],
   // the drying field of the paper makers
   [-62, 84, 0, 90, 'sweep', he(C)], [-61.4, 88, 0, 270, 'dye_stir', he(C)], [-62.4, 93, 0, 90, 'carry_arms', she(C), 1], [-60.6, 97, 0, 180, 'make_paper', she(C)],
   // the people of the shells

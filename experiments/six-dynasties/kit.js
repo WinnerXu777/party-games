@@ -96,7 +96,7 @@ const paintUV = name => { const r = PAINT[name]; if (!r) throw Error('no such pi
 /** a box with soft edges. grain: the axis along which wood or cloth runs (0, 1, 2); seg: big sides are cut so fine; skip: sides that nobody sees, like 'z- x+' */
 export function box(m, x0, y0, z0, x1, y1, z1, { tint, k = 1, r = 0.008, grain = null, seg = 1.1, skip = '', uv = null, R = null, o = null } = {}) {
   const [K, id] = kindOf(m), S = shape('all'), c = ink(tint || K[5], k * U(0.93, 1.05)), mid = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], h = [Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, Math.abs(z1 - z0) / 2]; r = Math.min(r, Math.min(...h) * 0.45);
-  if (grain === null) grain = h[2] >= h[0] && h[2] >= h[1] ? 2 : h[0] >= h[1] ? 0 : 1; const off = uv || [rnd(), rnd()];
+  if (grain === null) grain = h[2] >= h[0] && h[2] >= h[1] ? 2 : h[0] >= h[1] ? 0 : 1; if (m === 'brick') grain = 2; /* the courses of a brick wall lie flat, however long the wall is */ const off = uv || [rnd(), rnd()];
   const cut = h.map(v => { const n = Math.max(1, Math.ceil(2 * v / seg)), a = []; for (let i = 0; i <= n; i++) a.push(-(v - r) + 2 * (v - r) * i / n); return a; }), first = {};
   const put = R ? q => add(add(add(o || mid, R[0], q[0]), R[1], q[1]), R[2], q[2]) : q => add(mid, q), look = R ? n => [0, 1, 2].map(i => R[0][i] * n[0] + R[1][i] * n[1] + R[2][i] * n[2]) : n => n;
   for (let d = 0; d < 3; d++) { const a = (d + 1) % 3, b = (d + 2) % 3; for (const s of [-1, 1]) {
@@ -128,9 +128,11 @@ export function sheet(m, P, na, nb, { tint, k = 1, uv = null, both = false, flip
 }
 /** a free net: points, triangles, one stuff; normals [x, y, z] for each point */
 export function net(m, pts, nor, tri, { tint, k = 1, tints = null } = {}) { const [K, id] = kindOf(m), S = shape('all'), c = ink(tint || K[5], k), f = S.k; pts.forEach((p, i) => S.point(p, nor[i], p[0] / K[1], p[1] / K[1], tints ? tints[i] : c, id)); for (let i = 0; i < tri.length; i += 3) S.tri(f + tri[i], f + tri[i + 1], f + tri[i + 2]); }
+/** which way a surface looks; where all points of a row fall together, as at the top of a ball, the row beside it tells */
+function lookOf(P, a, b, e) { const along = a => sub(P(a, Math.min(1, b + e)), P(a, Math.max(0, b - e))), up = b => sub(P(Math.min(1, a + e), b), P(Math.max(0, a - e), b)); let u = along(a), v = up(b); if (len(u) < 1e-8) u = along(a < .5 ? a + .04 : a - .04); if (len(v) < 1e-8) v = up(b < .5 ? b + .04 : b - .04); return unit(cross(u, v)); }
 function surface(S, P, na, nb, uv, c, id, both, flip, normal) {
   for (const side of both ? [1, -1] : [1]) { const first = S.k, sg = side * (flip ? -1 : 1);
-    for (let i = 0; i <= na; i++) for (let j = 0; j <= nb; j++) { const a = i / na, b = j / nb, e = 1e-3, p = P(a, b), n = normal ? normal(a, b) : unit(cross(sub(P(a, Math.min(1, b + e)), P(a, Math.max(0, b - e))), sub(P(Math.min(1, a + e), b), P(Math.max(0, a - e), b)))), t = uv(a, b, p), w = typeof id === 'function' ? id(a, b) : id; S.point(p, [n[0] * sg, n[1] * sg, n[2] * sg], t[0], t[1], typeof c === 'function' ? c(a, b) : c, w); }
+    for (let i = 0; i <= na; i++) for (let j = 0; j <= nb; j++) { const a = i / na, b = j / nb, e = 1e-3, p = P(a, b), n = normal ? normal(a, b) : lookOf(P, a, b, e), t = uv(a, b, p), w = typeof id === 'function' ? id(a, b) : id; S.point(p, [n[0] * sg, n[1] * sg, n[2] * sg], t[0], t[1], typeof c === 'function' ? c(a, b) : c, w); }
     for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) { const v = first + i * (nb + 1) + j; S.quad(v, v + 1, v + nb + 2, v + nb + 1); } }
 }
 /** a flat outline [[x, z], ...] in the plane y = 0 made d thick (from y0 to y0 + d) */

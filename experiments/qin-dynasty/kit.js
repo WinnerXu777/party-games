@@ -132,9 +132,11 @@ export function sheet(m, P, na, nb, { tint, k = 1, uv = null, both = false, flip
 /** a free net: points, triangles, one stuff; normals [x, y, z] for each point */
 export function net(m, pts, nor, tri, { tint, k = 1, tints = null, wrap = false } = {}) {
   const [K, id] = kindOf(m), S = shape('all'), c = ink(tint || K[5], k), f = S.k; pts.forEach((p, i) => S.point(p, nor[i], (wrap ? p[0] + p[1] * .8 : p[0]) / K[1], (wrap ? p[2] + p[1] * .5 : p[1]) / K[1], tints ? tints[i] : c, id)); for (let i = 0; i < tri.length; i += 3) S.tri(f + tri[i], f + tri[i + 1], f + tri[i + 2]); }
+/** which way a surface looks; where all points of a row fall together, as at the top of a ball, the row beside it tells */
+function lookOf(P, a, b, e) { const along = a => sub(P(a, Math.min(1, b + e)), P(a, Math.max(0, b - e))), up = b => sub(P(Math.min(1, a + e), b), P(Math.max(0, a - e), b)); let u = along(a), v = up(b); if (len(u) < 1e-8) u = along(a < .5 ? a + .04 : a - .04); if (len(v) < 1e-8) v = up(b < .5 ? b + .04 : b - .04); return unit(cross(u, v)); }
 function surface(S, P, na, nb, uv, c, id, both, flip, normal) {
   for (const side of both ? [1, -1] : [1]) { const first = S.k, sg = side * (flip ? -1 : 1);
-    for (let i = 0; i <= na; i++) for (let j = 0; j <= nb; j++) { const a = i / na, b = j / nb, e = 1e-3, p = P(a, b), n = normal ? normal(a, b) : unit(cross(sub(P(a, Math.min(1, b + e)), P(a, Math.max(0, b - e))), sub(P(Math.min(1, a + e), b), P(Math.max(0, a - e), b)))), t = uv(a, b, p), w = typeof id === 'function' ? id(a, b) : id; S.point(p, [n[0] * sg, n[1] * sg, n[2] * sg], t[0], t[1], typeof c === 'function' ? c(a, b) : c, w); }
+    for (let i = 0; i <= na; i++) for (let j = 0; j <= nb; j++) { const a = i / na, b = j / nb, e = 1e-3, p = P(a, b), n = normal ? normal(a, b) : lookOf(P, a, b, e), t = uv(a, b, p), w = typeof id === 'function' ? id(a, b) : id; S.point(p, [n[0] * sg, n[1] * sg, n[2] * sg], t[0], t[1], typeof c === 'function' ? c(a, b) : c, w); }
     for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) { const v = first + i * (nb + 1) + j; S.quad(v, v + 1, v + nb + 2, v + nb + 1); } }
 }
 /** a flat outline [[x, z], ...] in the plane y = 0 made d thick (from y0 to y0 + d) */
