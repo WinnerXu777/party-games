@@ -1,7 +1,7 @@
 // The old town once more: what was done so that its six back lanes can be told apart, and the three new streets on the line of the old city wall.
 // Behind the workshops: the smoky lane. By the granaries: the lane of the round barns. The second lane west: dyed cloth overhead. The north lanes: hedges and fences in the west, mulberries and white walls in the east.
-import { at, box, rod, pot, sheet, trim, solid, floor } from '../kit.js';
-import { COL, ground, roof, post } from '../parts.js';
+import { at, box, rod, pot, sheet, trim, tiny, solid, floor } from '../kit.js';
+import { COL, ground, roof, post, banner } from '../parts.js';
 import * as F from '../furnish.js';
 import * as W from '../work.js';
 import { tree, tufts, bush } from '../plants.js';
@@ -32,3 +32,9 @@ piece('street things', () => { F.well(-60.5, 24.6); at(-60.7, 6.4, 0, () => W.lo
   at(-26, 58.7, 0, () => F.trough(2.4, 'water')); F.hay(-44, 58.8, 0, .9, 1.1); at(29, 58.8, 0, () => W.wheelPile(0, 0, 3)); tufts('grass', -52, 57.8, 20, 59.4, 70, { s: .18, free: x => Math.abs(x - 14) > 3 && Math.abs(x + 9.5) > 3 }); });
 for (const [k, n, x, y, w] of [['square', 'the west street', -57, 10, 4], ['square', 'the west street by the ward', -57, 44, 4], ['square', 'the east street', 57, 26, 4], ['square', 'the elms of the east street', 57.4, 46, 4], ['square', 'the street under the raised walkway', -9.5, 55.4, 5], ['square', 'the cross street in the west', -36, 55.4, 4], ['square', 'the cross street in the east', 34, 55.4, 4], ['square', 'the long wall of the ward', -84, 55.8, 4], ['square', 'the street behind the market', 86, 55.8, 4], ['well', 'the well of the west street', -59.3, 25.8, 2.2], ['well', 'the well of the east street', 59.6, 11, 2.2], ['yard', 'the yard by the round barns', 44, 35.8, 3], ['site', 'the smoky yard behind the workshops', -47.4, 25.2, 3], ['edge', 'the west gate', -113, 55.8, 3], ['edge', 'the east gate', 113, 55.8, 3], ['edge', 'the north end of the east street', 58, 107, 3]]) open(k, n, x, y, 0, { wide: w });
 bare(-62, -12, -54, 58); bare(54, -12, 62, 109);
+piece('potters street', () => { // y 10.6 to 15.4 in the west: red clay trodden into the ground, and raw jars that dry on planks along the north side
+  earth(-54, 10.7, -18.6, 15.3, ['#7d5238', '#8f6446'], { z: .013, cell: .6, soft: '#a98f69', spots: [[-30, 13, 3, '#5d3526'], [-43, 12.6, 4, '#6b3d2a']] }); for (const [a, b] of [[-38.6, -34.4], [-31.6, -27.4]]) { for (const x of [a + .4, b - .4]) for (const y of [14.7, 15.15]) box('timber', x - .06, y - .05, 0, x + .06, y + .05, .42, { tint: COL.beam }); box('boards', a, 14.55, .42, b, 15.3, .48, { tint: COL.raw, grain: 0 }); solid(a, 14.55, b, 15.3, 0, .9); tiny(() => { for (let i = 0; i < 16; i++) F.jar(a + .3 + (i % 8) * .5, 14.75 + Math.floor(i / 8) * .36, .48, U(.34, .5), { tint: pick(['#b0785a', '#a56a4c', '#c08a68']) }); }); } });
+piece('courier flags', () => { // y 10.6 to 15.4 in the east: grey gravel for the hooves, a row of black flags
+  earth(18.6, 10.9, 54, 15.2, ['#6f6d66', '#807c72'], { z: .013, cell: .6, soft: '#a98f69' }); for (const x of [22.4, 29.6, 36.8, 44, 51.2]) banner(x, 15.0, 0, 5.4, { w: .7, l: 2.2, h: 2.4 }); });
+piece('husk lane', () => { // y 23.4 to 27.6 in the east: chaff blown from the granaries, grain spread on mats to dry
+  earth(18.8, 23.9, 53, 27.2, ['#a58a48', '#b39c60'], { z: .013, cell: .6, soft: '#a98f69' }); for (const [x, t] of [[26, '#c9a13e'], [34.6, '#b8843a'], [45.4, '#d2b25a']]) { ground('mat', x - 1.5, 24.9, x + 1.5, 26.2, .026, { walk: false }); sheet('dirt', (a, b) => [mix(x - 1.35, x + 1.35, b), mix(25.02, 26.08, a), .03 + .05 * Math.sin(a * P) * Math.sin(b * P) + .012 * Math.sin(b * 40 + a * 9)], 6, 20, { tint: t }); } });
