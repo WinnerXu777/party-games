@@ -1,0 +1,17 @@
+// The sounds of the city, all made in the browser: water, wind in the bamboo, the market, bells on the pagoda, and a zither at the villa. Silent until one asks for it.
+export function sounds() {
+  let c = null, out, on = false, g = {}, next = { bell: 0, qin: 0, bird: 0, word: 0 };
+  const noise = s => { const n = c.sampleRate * s, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = (l + .04 * (Math.random() * 2 - 1)) / 1.04; d[i] = l * 3; } return b; };
+  function start() { c = new (window.AudioContext || window.webkitAudioContext)(); out = c.createGain(); out.gain.value = 0; out.connect(c.destination); const b = noise(4); for (const [k, f, q] of [['river', 340, .7], ['bamboo', 1500, .8], ['market', 620, 1.6], ['wind', 240, .5]]) { const s = c.createBufferSource(), e = c.createBiquadFilter(); s.buffer = b; s.loop = true; s.playbackRate.value = k === 'bamboo' ? 1.4 : 1; e.type = 'bandpass'; e.frequency.value = f; e.Q.value = q; g[k] = c.createGain(); g[k].gain.value = 0; s.connect(e).connect(g[k]).connect(out); s.start(0, Math.random() * 3); } }
+  /** one sound of strings or bronze: parts are [times the ground tone, loudness, seconds] */
+  function ring(f, v, parts, bend = 0) { const t = c.currentTime + .02; for (const [m, a, d] of parts) { const o = c.createOscillator(), e = c.createGain(); o.frequency.setValueAtTime(f * m * (1 + bend), t); o.frequency.exponentialRampToValueAtTime(f * m, t + .12); e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(Math.max(.0002, v * a), t + .008); e.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(e).connect(out); o.start(t); o.stop(t + d + .05); } }
+  const TUNE = [0, 2, 4, 7, 9, 12, 14, 16];
+  return { next: 0,
+    toggle() { if (!c) start(); on = !on; if (on) c.resume(); out.gain.setTargetAtTime(on ? .6 : 0, c.currentTime, .3); return on; },
+    step(wood) { if (!on) return; const s = c.createBufferSource(), e = c.createBiquadFilter(), v = c.createGain(), t = c.currentTime; s.buffer = noise(.12); e.type = 'bandpass'; e.frequency.value = wood ? 420 : 900; e.Q.value = wood ? 3 : .8; v.gain.setValueAtTime(wood ? .5 : .22, t); v.gain.exponentialRampToValueAtTime(.001, t + .11); s.connect(e).connect(v).connect(out); s.start(); },
+    tick(mood, w, inside) { if (!on) return; const t = c.currentTime, k = inside ? .35 : 1, night = mood === 'night'; for (const [n, v] of [['river', .03 + .4 * w.river], ['bamboo', .22 * w.bamboo * (.6 + .4 * Math.sin(t * .4))], ['market', night ? 0 : .16 * w.market * (.7 + .3 * Math.sin(t * 1.7) * Math.sin(t * .6))], ['wind', .1 + .05 * Math.sin(t * .23)]]) g[n].gain.setTargetAtTime(v * k, t, .4);
+      if (t > next.bell) { next.bell = t + 1.2 + Math.random() * 5; if (w.temple > .05) ring(1700 * (1 + Math.random() * .5), .035 * w.temple * k, [[1, 1, 1.6], [2.76, .5, .9], [5.4, .2, .4]]); if (w.temple > .02 && Math.random() < .08) ring(98, .3 * w.temple, [[1, 1, 7], [2.01, .5, 5], [2.9, .3, 3], [4.2, .2, 2]]); }
+      if (t > next.qin && w.music > .05) { next.qin = t + (Math.random() < .3 ? 1.6 : .45 + Math.random() * .5); ring(98 * 2 ** (TUNE[Math.floor(Math.random() * 8)] / 12), .16 * w.music, [[1, 1, 2.6], [2, .5, 1.6], [3, .22, .9], [4, .12, .5]], Math.random() < .35 ? .06 : 0); }
+      if (!night && t > next.bird) { next.bird = t + 2 + Math.random() * 6; const f = 2600 + Math.random() * 1800; for (let i = 0; i < 3; i++) setTimeout(() => on && ring(f * (1 + Math.random() * .15), .012 * k, [[1, 1, .09]], .2), i * 110); } }
+  };
+}

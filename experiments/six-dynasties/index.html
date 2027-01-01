@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jiankang</title>
+<meta name="claude:search" content="Walkable 3D city: Jiankang under the Southern Dynasties, with river, gate, pagoda, villa, market and lanes; every building has an interior">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<style>
+:root { --ink: #101614; --paper: #e8e6d6; --red: #3f6654; --gold: #a9bd8e; --pad: max(14px, env(safe-area-inset-left)); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 500 14px/1.45 "Songti SC", "Noto Serif", Georgia, serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; } canvas:active { cursor: grabbing; }
+button { font: inherit; color: var(--paper); background: rgba(14, 22, 20, .62); border: 1px solid rgba(169, 189, 142, .35); border-radius: 3px; padding: 0 14px; min-height: 44px; cursor: pointer; white-space: nowrap; transition: background .2s, border-color .2s; }
+button:hover { border-color: var(--gold); } button[aria-pressed=true] { background: var(--red); border-color: var(--gold); } button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#top { position: fixed; top: max(12px, env(safe-area-inset-top)); left: var(--pad); right: max(14px, env(safe-area-inset-right)); display: flex; justify-content: space-between; gap: 10px; pointer-events: none; } #top > * { pointer-events: auto; }
+#name { display: flex; align-items: baseline; gap: 10px; text-shadow: 0 1px 6px #000a; padding-top: 8px; } #name b { font-size: 21px; letter-spacing: .12em; } #name a { color: inherit; opacity: .8; } #fps { font-size: 12px; opacity: .65; font-variant-numeric: tabular-nums; }
+#time { display: flex; gap: 6px; } #time button, #sound { padding: 0 12px; }
+#places { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 0; right: 0; padding: 4px var(--pad); display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; } #places::-webkit-scrollbar { display: none; } #places button:first-child { margin-left: auto; } #places button:last-child { margin-right: auto; }
+#hint { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 8px); width: max-content; max-width: min(520px, 90vw); text-align: center; background: rgba(14, 22, 20, .66); border-left: 3px solid var(--red); border-right: 3px solid var(--red); padding: 8px 18px; opacity: 0; transition: opacity .5s, transform .5s; pointer-events: none; text-wrap: balance; } #hint.on { opacity: 1; transform: translate(-50%, 0); } #hint b { display: block; color: var(--gold); font-size: 16px; }
+#stick { position: fixed; width: 104px; height: 104px; margin: -52px; border: 2px solid #e8e6d666; border-radius: 50%; opacity: 0; pointer-events: none; transition: opacity .2s; } #stick.on { opacity: 1; } #stick i { position: absolute; inset: 30px; border-radius: 50%; background: #e8e6d688; }
+#wait { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #24443a, var(--ink) 70%); transition: opacity 1s; text-align: center; padding: 20px; } #wait.gone { opacity: 0; pointer-events: none; } #wait h1 { font-size: 64px; font-weight: 500; letter-spacing: .15em; margin-right: -.15em; color: var(--gold); } #bar { width: 240px; height: 3px; background: #e8e6d622; } #bar i { display: block; height: 100%; width: 0; background: var(--red); } #said { opacity: .75; min-height: 1.5em; } #how { opacity: .75; max-width: 420px; }
+#time, #sound, #places, #name { opacity: 0; transition: opacity .6s; } .ready #time, .ready #sound, .ready #places, .ready #name { opacity: 1; } .bare #top, .bare #places, .bare #hint { display: none; }
+@media (max-width: 640px) { #name b { font-size: 17px; } #fps { display: none; } #time button, #sound { padding: 0 9px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas aria-label="A walk through Jiankang"></canvas>
+<div id="top"><div id="name"><b>建康</b><span id="fps"></span></div><div id="time"><button data-m="day">Day</button><button data-m="evening">Evening</button><button data-m="night">Night</button><button id="sound" aria-pressed="false">Sound</button></div></div>
+<div id="hint" role="status"></div><nav id="places" aria-label="Places"></nav><div id="stick"><i></i></div>
+<div id="wait"><h1>建康</h1><p>Jiankang, capital of the southern courts</p><div id="bar"><i></i></div><p id="said">Loading</p><p id="how">Walk with W A S D or the arrow keys, look with the mouse, hold Shift to run, keys 1 to 9 jump. Double-click to look without holding. On a touch screen: left thumb walks, right thumb looks.</p></div>
+<script type="module" src="page.bundle.js"></script>
+</body>
+</html>
