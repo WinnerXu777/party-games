@@ -39,7 +39,48 @@ Seen and left: some willow branches hang through walls into shops and upstairs r
 
 Checked: `check.mjs` all well in all nine periods; both pages from the disk without errors, without a graphics card. Not tried: a real graphics card, any browser but Chromium, and the other cities with the changed shared files (only `check.mjs`, not built).
 
-**Next:** Caleb's numbers. If a full street stays below 60, the last lines of the test say what to cut. Then step 3, the animals, the seven quarters of 1910 and the four rebuilds.
+**First numbers from Caleb's computer** (RTX 4060, 1920 x 911, 31 December):
+
+| Pictures a second, slowest moments in brackets | Before | After |
+|---|---|---|
+| Day, calm | 71.6 (58.7) | 88.4 (60.0) |
+| Day, full | 63.4 (50.1) | 76.1 (56.4) |
+| Night, calm | 76.2 (59.7) | 88.4 (64.7) |
+| Night, full | 62.1 (50.9) | 73.7 (57.2) |
+
+**Second test, with the animals** (same computer and window, screen 179 Hz; the window was hidden for a while during the run):
+
+| | Pictures a second | Slowest twentieth | ms for one, flat out | Million triangles | Calls | People drawn |
+|---|---|---|---|---|---|---|
+| Day, calm | 104.0 | 72.3 | 14.2 | 4.90 | 664 | 45 |
+| Day, full | 80.5 | 59.8 | 16.9 | 5.42 | 470 | 189 |
+| Night, calm | 107.4 | 80.6 | 13.0 | 3.87 | 365 | 34 |
+| Night, full | 91.0 | 60.0 | 15.1 | 4.56 | 399 | 166 |
+
+Of the 17.5 ms of a full day street, people cost 4.1, shadows 3.3, animals and carts 0.8, half of the points 1.8. Of the savings only `hold` shows clearly there (1.8 ms), `corners` gives 0.7.
+
+**The yardstick for every city:** about 5.4 million triangles in one picture (all passes together), 500 calls and 190 people in view is where a full street on this computer just holds 60 in its slowest moments. A view that needs more has to become lighter. This is measured for the Song city; another renderer may spend more on each point.
+
+In the first test full streets passed 60, their slowest moments did not quite. Since then `hold` (the shadows of what stands still are kept for a few pictures), `spread` (the choice of forms is spread over some pictures) and `plain` (see below) have come in.
+
+## Step 3: animals, 1910, larger cities (1 January 2027, still going on)
+Who has which city: this branch has Song, 1910 and the shared files, and takes in the others when they are finished. `round-eleven-cities-bigger`: Chunqiu (in), Qin, Six Dynasties. `round-eleven-cities-han-shang`: Han (in), Shang. `round-eleven-cities-tang-ming`: Ming (in), Tang. Whoever has a city also puts its animals in. How a street is judged: "No two streets alike" in `experiments/chunqiu/STREETS.md`, with `lab/streets.mjs`.
+
+**Animals.** `herds.js` (animals, riders, teams, droves), `teams.js` (carts) and `herds-build.mjs` are shared; each city says in its own `traffic.js` which animals go where. The horse is "Bay Horse" by vinish.dev, CC BY 4.0, and its line has to stand on every page that shows it.
+
+**Song, about twice as wide** (`cities/song/more.js`, one sentence for every new place at its head). West: the night market, Sweet Water Lane on its canal, the physicians' street, the golden pool with its dragon boat, the willow road with farms. East: the dyers, the Xiangguo temple with market and stupas, Exchange Street, the granaries, the boat builders. 377 places, all reached on foot (`reach.mjs song`), 840 people, 76,000 parts, 699 lamps. Shop names are from Dongjing menghua lu (`signs.py`). 23 streets were looked at without their names (`streets.json`). Five old ones looked too alike and have got something of their own: umbrella makers, noodle makers, a bamboo lane, donkeys for hire, fishing nets. These five trades are guesses for the place, not for the time.
+- Winner's folder is still not changed: `edits.mjs` changes the files while building. After any change of `more.js` run `read-city.sh` first, or the people do not know the new places.
+- `plain`: the water mirrors simple forms, without small things and without people farther than 28 m, and only from where it can be seen. Quarters wider than 40 m are drawn in squares. Million triangles in one picture, with people: Southern lane 9.1, now 4.2; physicians' street 5.4, now 3.3; the pool from the north 7.6, now 6.1; the pool from the west 8.3, now 5.6.
+- The speed test now also walks by the pool, along Sweet Water Lane and through the night market.
+
+**1910, one town** (`cities/late/whole/`). All ten quarters stand in one plan (`plan.js`), with new streets between them (`streets.js`), a wall and gates: 749 houses, 2097 rooms, 840 people. Every room can be reached. Houses are made by a worker while one walks and let go again when one is far away (`store.js`, `pool.js`), so the whole town never lies in memory. 22 streets were compared without their names.
+- Build: `node cities/late/whole/build.mjs EXPERIMENTS NODE_MODULES SITE MOVES PEOPLE KIT LINEN CANAL_STREET`; `ONLY_CODE=1` when only code has changed, `DATA=1` when a house has moved.
+- Light at night: the engine has eight real lamps, so `lampmap.js` works out the light of all street lamps once, as a map from above, and every stuff takes it from there.
+- Canals: the eye of the mirror lay under the bed, so every reflection was black. Now what lies below the water is cut away (`looks.mjs`).
+- `speed-test.html` (`speed-walk.js`, for any city with `window.trial`) walks four streets by day and at night. Not yet tried on a real graphics card.
+- `offline.mjs` now also handles a page with a worker.
+
+Seen and left in 1910: a person who steps to the edge of a bridge can stand a little inside its stone.
 
 ---
 
