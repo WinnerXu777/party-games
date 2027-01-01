@@ -61,6 +61,9 @@ Of the 17.5 ms of a full day street, people cost 4.1, shadows 3.3, animals and c
 
 **The yardstick for every city:** about 5.4 million triangles in one picture (all passes together), 500 calls and 190 people in view is where a full street on this computer just holds 60 in its slowest moments. A view that needs more has to become lighter. This is measured for the Song city; another renderer may spend more on each point.
 
+**Cheap savings, shared:** `corners.js`. The shade in corners (three's `GTAOPass`) by itself draws the whole city a second time for every picture, about a third of all triangles. With `depthFor` and `ownDepth` it takes the depth of the picture just drawn. In 1910 this took 2.7 to 3.7 million triangles away from every view and the pictures look the same by day and night. Shang, Ming and Tang use the same pass and can take it over. 1910 also draws no mirror where houses hide the water (`inner.seen` in `cities/late/whole/page.js`) and leaves out people farther than 24 metres in the mirror. Per picture at 1910 now, in millions: Mat Alley 5.2 (was 10.8), North Canal Bridge 6.8 (was 10.2), Water Lane 5.9 (was 9.1). Qin at a9484b79 is a working state: median 4.1, heaviest 10.5; its thread is making it lighter.
+
+
 In the first test full streets passed 60, their slowest moments did not quite. Since then `hold` (the shadows of what stands still are kept for a few pictures), `spread` (the choice of forms is spread over some pictures) and `plain` (see below) have come in.
 
 ## Step 3: animals, 1910, larger cities (1 January 2027, still going on)
