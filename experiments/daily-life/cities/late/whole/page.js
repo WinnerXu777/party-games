@@ -14,7 +14,7 @@ function menu(places, go) {
   for (const g of groups) top.append(button(g, () => go(places.find(p => group(p) === g)))); return name => { const p = places.find(p => p[0] === name); if (p) open(group(p)); for (const b of rows.children) b.setAttribute('aria-pressed', !!p && b.textContent === short(p)); };
 }
 /** what only some quarters have, and what shines */
-function moods(name) { const v = { day: [0.02, 0.1], evening: [0.9, 1.1], night: [1.4, 1.6] }[name]; for (const M of Object.values(cloths)) { for (const [k, i] of [['oiledPaper', 0], ['whiteLamp', 1]]) if (M[k]?.emissiveIntensity !== undefined) M[k].emissiveIntensity = v[i]; } }
+function moods(name) { const v = { day: [0.02, 0.1], evening: [0.9, 1.1], night: [1.4, 1.6] }[name], mat = look.M.mat; mat.emissiveMap ||= mat.map; mat.emissive.set(0xc8a070); mat.emissiveIntensity = { day: 0.42, evening: 0.06, night: 0 }[name]; mat.needsUpdate ||= !mat.userData.shines; mat.userData.shines = true; for (const M of Object.values(cloths)) { for (const [k, i] of [['oiledPaper', 0], ['whiteLamp', 1]]) if (M[k]?.emissiveIntensity !== undefined) M[k].emissiveIntensity = v[i]; } }
 /** the sounds of the quarter one is in */
 const audio = (() => { let on = false, now = null; const at = (x, y) => P.quarterAt(x, y) || P.quarters.reduce((b, q) => { const d = Math.hypot(q.at[0] - x, q.at[1] - y); return d < b[1] ? [q, d] : b; }, [null, 1e9])[0]; return { toggle() { on = !on; now?.cfg.audio?.toggle(); return on; }, update(x, y, z, mood, t) { const q = at(x, y); if (q !== now) { if (on) { now?.cfg.audio?.toggle(); q.cfg.audio?.toggle(); } now = q; } if (on) now.cfg.audio?.update(...now.back(x, y), z, mood, t); } }; })();
 
