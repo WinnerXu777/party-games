@@ -8,7 +8,7 @@ const at = (map, x, y) => map.get(key(Math.floor(x / CELL), Math.floor(y / CELL)
 const high = (f, x, y) => (f.axis < 0 ? f.a : f.a + (f.b - f.a) * ((f.axis ? y : x) - f.s[f.axis]) / Math.max(0.01, f.s[f.axis + 3] - f.s[f.axis]));
 /** the floor under a point for feet at height z, or null if one cannot stand there */
 export function floorAt(x, y, z) {
-  if (x < BOUNDS[0] || x > BOUNDS[2] || y < BOUNDS[1] || y > BOUNDS[3]) return null; let best = WET.some(w => x > w[0] && x < w[2] && y > w[1] && y < w[3]) ? -99 : 0; if (z < best - UP) best = -99;
+  if (x < BOUNDS[0] || x > BOUNDS[2] || y < BOUNDS[1] || y > BOUNDS[3]) return null; let best = WET.some(w => typeof w === 'function' ? w(x, y) : x > w[0] && x < w[2] && y > w[1] && y < w[3]) ? -99 : 0; if (z < best - UP) best = -99;
   for (const f of at(floors, x, y)) { if (x < f.s[0] || x > f.s[3] || y < f.s[1] || y > f.s[4]) continue; const h = high(f, x, y); if (h <= z + UP) { if (h > best) best = h; } else if (h < z + HEAD || f.full) return null; } return best < z - 1.3 ? null : best;
 }
 export function free(x, y, z) { for (let i = -1; i <= 1; i += 2) for (let j = -1; j <= 1; j += 2) for (const b of at(bars, x + i * R, y + j * R)) if (x > b[0] - R && x < b[3] + R && y > b[1] - R && y < b[4] + R && b[5] > z + UP && b[2] < z + HEAD) return false; return true; }

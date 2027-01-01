@@ -1,7 +1,7 @@
 // Tang city: the page. Walking, looking, places, moods, and a quality that follows the speed of the device.
 import './bin-text.js';
 import * as THREE from 'three';
-import { PLACES, CHUNKS, BOATS, SMOKES, PETALS, RIVER, POND } from './city.js';
+import { PLACES, CHUNKS, BOATS, SMOKES, PETALS, RIVER, POOLS } from './city.js';
 import { three, scene, camera, plan, world, still, phone, ready, size, finer, fineness, mood, step, draw, currentMood, work, shape, M, WATER, pool2, hills, smoke, petals, chooseLamps, shadeRound, adapt, lighten, full } from './look.js';
 import { make, choose, setReach, afloat, facts, parts } from './quarter.js';
 import { WALK } from './kit.js';
@@ -31,7 +31,7 @@ let gone = 0; listen(() => people.filter(p => p.x !== undefined && (p.x - feet[0
 function move(dt) {
   const on = (...k) => k.some(c => keys.has(c)), f = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - push[1], s = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + push[0], n = Math.hypot(f, s); if (n > 0.05) {
     const v = (on('ShiftLeft', 'ShiftRight') ? 8.5 : 3.7) * Math.min(1, n) / n * (flying ? 4 : 1), dx = (Math.sin(yaw) * f + Math.cos(yaw) * s) * v * dt, dy = (Math.cos(yaw) * f - Math.sin(yaw) * s) * v * dt;
-    if (flying) { feet[0] = Math.max(-105, Math.min(105, feet[0] + dx)); feet[1] = Math.max(-93, Math.min(98, feet[1] + dy)); } else { const parts = Math.ceil(Math.hypot(dx, dy) / 0.12); for (let i = 0; i < parts; i++) feet = walk(feet, dx / parts, dy / parts); bob += dt * Math.min(1, n); if (!flying) tread(gone += Math.min(0.3, Math.hypot(dx, dy)), inside(...feet)); } }
+    if (flying) { feet[0] = Math.max(-160, Math.min(160, feet[0] + dx)); feet[1] = Math.max(-126, Math.min(160, feet[1] + dy)); } else { const parts = Math.ceil(Math.hypot(dx, dy) / 0.12); for (let i = 0; i < parts; i++) feet = walk(feet, dx / parts, dy / parts); bob += dt * Math.min(1, n); if (!flying) tread(gone += Math.min(0.3, Math.hypot(dx, dy)), inside(...feet)); } }
   if (!flying) eyeZ += (feet[2] + EYE - eyeZ) * Math.min(1, dt * 9);
 }
 const boats = []; function addBoats() { for (const [i, b] of BOATS.entries()) { const g = afloat(900 + i, () => boat(b.l, b.w, b)); g.position.set(b.x, b.y, WATER - 0.02); g.rotation.z = b.yaw; plan.add(g); boats.push([g, i]); } }
@@ -41,7 +41,7 @@ window.trial = { three, scene, camera, PLACES, parts, M, THREE, ready: () => boo
 
 async function boot() {
   size(innerWidth, innerHeight); const rest = () => new Promise(r => setTimeout(r, 0)); say.textContent = 'Building the Tang city…'; await rest();
-  pool2(-430, RIVER[0], 430, RIVER[1], { ny: 16 }); pool2(POND[0], POND[1], POND[2], POND[3], { nx: 12, ny: 10 }); hills((RIVER[0] + RIVER[1]) / 2);
+  pool2(-430, RIVER[0], 430, RIVER[1], { ny: 16 }); for (const p of POOLS) pool2(...p, { nx: 12, ny: 10 }); hills((RIVER[0] + RIVER[1]) / 2);
   const pics = ready(); await make(CHUNKS, (i, n) => { say.textContent = `Building the Tang city… ${Math.round(i / n * 100)}%`; }, rest); prepare(); settle(); addBoats(); for (const s of SMOKES) smoke(...s); for (const p of PETALS) petals(...p);
   say.textContent = 'Loading surfaces and sky…'; await pics; await mood('day'); go(0); el('wait').hidden = true; booted = true; step(0.05); if (still) { draw(); return; }
   let then = performance.now(), n = 0, since = then, t = 0, slow = 0, quick = 0, cuts = 0; const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - then) / 1000); then = now; t += dt; move(dt); look(); step(dt); float(t); crowd(dt); draw(); n++; if (now - since > 1000) { const fps = n * 1000 / (now - since); count.textContent = `${Math.round(fps)} fps`; n = 0; since = now; if (full) return; if (fps < 27) { slow++; quick = 0; } else if (fps > 52) { quick++; slow = 0; } else slow = quick = 0; if (slow >= 2 && fineness() <= 0.7 && cuts < 2) { if (cuts++) setReach(phone ? 11 : 16); else lighten(); slow = 0; } else if (slow >= 2 && fineness() > 0.55) { finer(Math.max(0.55, fineness() - 0.15)); slow = 0; } if (quick >= 8 && fineness() < 1) { finer(Math.min(1, fineness() + 0.1)); quick = 0; } } }; requestAnimationFrame(loop);

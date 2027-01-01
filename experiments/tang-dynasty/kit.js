@@ -10,7 +10,8 @@ export const BASE = {
   plaster: [0.74, 0.70, 0.62], rammed: [0.50, 0.39, 0.27], paving: [0.40, 0.39, 0.37], brick: [0.30, 0.29, 0.28], earth: [0.36, 0.285, 0.20], grass: [0.13, 0.17, 0.06],
   rock: [0.33, 0.31, 0.28], stone: [0.50, 0.48, 0.44], slab: [0.40, 0.385, 0.36], lacquer: [0.40, 0.065, 0.035], timber: [0.17, 0.10, 0.06], board: [0.24, 0.16, 0.10], bark: [0.16, 0.12, 0.09],
   tile: [0.085, 0.09, 0.10], lane: [0.085, 0.09, 0.10], bronze: [0.30, 0.21, 0.10], gold: [0.95, 0.62, 0.20], iron: [0.05, 0.05, 0.055], cloth: [0.7, 0.66, 0.6], silk: [0.6, 0.1, 0.07], paper: [0.82, 0.74, 0.58],
-  dark: [0.012, 0.011, 0.01], clay: [0.42, 0.2, 0.11], ember: [1, 0.4, 0.1], flame: [1, 0.6, 0.2], glow: [1, 0.72, 0.4], skin: [0.55, 0.36, 0.25], mud: [0.12, 0.11, 0.08], ao: [0, 0, 0], jade: [0.3, 0.42, 0.34]
+  dark: [0.012, 0.011, 0.01], clay: [0.42, 0.2, 0.11], ember: [1, 0.4, 0.1], flame: [1, 0.6, 0.2], glow: [1, 0.72, 0.4], skin: [0.55, 0.36, 0.25], mud: [0.12, 0.11, 0.08], ao: [0, 0, 0], jade: [0.3, 0.42, 0.34],
+  pise: [0.50, 0.39, 0.27], thatch: [0.40, 0.31, 0.17], dyed: [0.5, 0.4, 0.3], felt: [0.45, 0.40, 0.32], fur: [0.4, 0.28, 0.17], leather: [0.26, 0.11, 0.06], grain: [0.6, 0.48, 0.25], bread: [0.58, 0.38, 0.17], fishskin: [0.30, 0.33, 0.34], meat: [0.44, 0.12, 0.09], bone: [0.72, 0.66, 0.52], glass: [0.3, 0.5, 0.5], dyewater: [0.1, 0.15, 0.3]
 };
 const rgb = (t, mat) => (t.length ? t : (BASE[mat] || [0.5, 0.5, 0.5]).map(v => v * t));
 const code = v => clamp(Math.sqrt(Math.max(0, v)) * 200, 0, 255);
@@ -29,7 +30,7 @@ export function within([x, y, z = 0], { quarter = 0, mirrored = false, angle = 0
 let registering = false; export const register = on => { registering = on; }, isRegistering = () => registering;
 let minting = false;
 /** where one can walk: floors (z, or a slope along one axis) and bars that stop you; both as boxes in the world */
-export const WALK = { floors: [], bars: [], rooms: [], lamps: [], folk: [], lights: [] };
+export const WALK = { floors: [], bars: [], rooms: [], lamps: [], folk: [], lights: [], notes: [], spots: [] };
 const span = (a, b) => { const p = place(a), q = place(b); return [0, 1, 2].map(i => Math.min(p[i], q[i])).concat([0, 1, 2].map(i => Math.max(p[i], q[i]))); };
 export function bar(x0, x1, y0, y1, z0, z1) { if (registering && !minting) WALK.bars.push(span([x0, y0, z0], [x1, y1, z1])); }
 /** a level floor, with a hole left out: [x0, x1, y0, y1] */
@@ -83,7 +84,9 @@ class Mesh {
   grid(k, a, b, flip, skip) { for (let i = 0; i < a - 1; i++) for (let j = 0; j < b - 1; j++) { if (skip?.(i, j)) continue; const q = k + i * b + j; if (flip) { this.face(q, q + 1, q + b); this.face(q + 1, q + b + 1, q + b); } else { this.face(q, q + b, q + 1); this.face(q + 1, q + b, q + b + 1); } } }
 }
 let made = null; export { getMade as made }; function getMade() { return made; } export let fine = true;                                          // fine: this is the version for near
-export const mesh = k => made.shapes[k] ||= new Mesh();
+/** goods that look like another stuff share its surface, so that they cost no drawing of their own */
+const SAME = { felt: 'dyed', fur: 'dyed', grain: 'dyed', bread: 'paper', bone: 'paper', fishskin: 'silkroll', meat: 'skinfruit', leather: 'skinfruit', glass: 'glaze', dyewater: 'silkroll', signcloth: 'sign', signwood: 'sign', signboard: 'sign' };
+export const mesh = k => made.shapes[k = SAME[k] || k] ||= new Mesh();
 /** runs make and gives back its shapes and tiles. near = false: the version for far away */
 export function collect(near, seed, make) { const was = [made, fine]; made = { shapes: {}, tiles: { pan: [], cover: [], disc: [], drip: [] }, glazed: { pan: [], cover: [], disc: [], drip: [] }, stamps: [], roofs: [] }; fine = near; reseed(seed); try { make(); return made; } finally { [made, fine] = was; } }
 /** the same piece of chance for near and far, whatever was made before it */
@@ -216,6 +219,10 @@ export function sheet(mat, a, b, c, d, { tint = 1, uv = [0, 0, 1, 1], open = 1, 
 export function ground(x, y, z, rx, ry = rx, k = 0.6) { if (registering) return; const m = mesh('ao'), mid = m.point([x, y, z + 0.012], [0, 0, 1], 0.5, 0.5, [k, k, k]), n = 14, ring = []; for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI; ring.push(m.point([x + Math.cos(a) * rx, y + Math.sin(a) * ry, z + 0.012], [0, 0, 1], 0, 0, [0, 0, 0])); } for (let i = 0; i < n; i++) m.face(mid, ring[i], ring[i + 1]); }
 /** a stamp: a part that is made once, at the origin, and set down many times. size: one number or three */
 const makers = new Map(); export const define = (name, make) => makers.set(name, make);
+/** what stands here and can be used: a bed, a loom, a stove, a seat, a house */
+export function note(kind, x, y, z = 0, angle = 0, more = {}) { if (!registering || minting) return; const d = aim([Math.sin(angle), -Math.cos(angle), 0]); WALK.notes.push({ kind, p: place([x, y, z]), a: Math.atan2(d[0], -d[1]), ...more }); }
+/** a place of the town that says itself what people do there. slots: [x, y, turn, act, is it the keeper, z] */
+export function spot(kind, name, x, y, z = 0, { slots = [], face, ...more } = {}) { if (!registering || minting) return; const turned = t => { const d = aim([Math.sin(t), -Math.cos(t), 0]); return Math.atan2(d[0], -d[1]); }, p = place([x, y, z]); WALK.spots.push({ kind, name, x: p[0], y: p[1], z: p[2], ...more, ...(face !== undefined && { face: turned(face) }), slots: slots.map(([a, b, t, act, host, c]) => { const q = place([a, b, c ?? z]); return { x: q[0], y: q[1], z: q[2], turn: turned(t), act, ...(host && { host: true }) }; }) }); }
 /** somebody stands or sits here: a role of figures.js, looking to -y turned by angle */
 export function folk(role, x, y, z = 0, angle = 0, more = {}) { if (!registering || minting) return; const d = aim([Math.sin(angle), -Math.cos(angle), 0]); WALK.folk.push({ role, p: place([x, y, z]), a: Math.atan2(d[0], -d[1]), ...more }); }
 export function stamp(name, make, [x, y, z = 0] = [0, 0, 0], { angle = 0, size = 1, tint = 1, open = null } = {}) {
