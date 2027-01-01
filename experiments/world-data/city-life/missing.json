@@ -146,5 +146,19 @@
     "wanted": "the abandoned Exam Ground (空貢院)",
     "used_instead": "the hall",
     "why": "late/places.js maps town quarters generically; used the hall for the abandoned 1905-abolished exam compound and the street to the north for the hillside approach to Midnight Manor."
+  },
+  {
+    "era": "han",
+    "kind": "place",
+    "needed": "Ling Tai Imperial Observatory Terrace (靈臺觀星臺)",
+    "used_instead": "the rooms of the astronomers",
+    "why": "Eastern Han Luoyang’s Ling Tai observatory south of the city housed Zhang Heng’s 125 CE water-powered bronze armillary sphere; used the rooms of the astronomers in the city plan."
+  },
+  {
+    "era": "han",
+    "kind": "place",
+    "needed": "Biyong Ring-Moat Hall (辟雍)",
+    "used_instead": "the academy",
+    "why": "The circular moat-ringed ceremonial Biyong hall stood beside the Luoyang Taixue academy; used the academy for classical recitations and scroll-airing."
   }
 ]

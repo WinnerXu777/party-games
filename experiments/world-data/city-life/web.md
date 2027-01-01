@@ -91,3 +91,15 @@ This map shows how named townspeople, rivalries, debts, and side stories connect
 | `late_lu_guisheng`, `late_shen_qiaoyun` & `late_wu_xunjing` | `late_ye_yulan`, `late_fei_jinfeng`, `late_pan_deming`, `late-03` | Shanghai-trained glass-plate photographer, watchtower policeman, and terrified steam-stoker's mother dispelling May 1910's Halley's Comet panic (`late-03`). |
 | `late_qian_afu`, `late_fei_jinfeng` & `late_cai_genbao` | `late_zhou_changgen`, `late_wu_xunjing`, `late_pan_deming`, `Old Storyteller Zhou` (`story.md`), `late-04` | Honest rice merchant, Old Storyteller Zhou's senior *pingtan* pupil and newspaper-reader, and fleet-footed rickshaw puller Cai Genbao breaking the 1910 rubber-share bank-run panic (`late-04`). |
 | `late_jin_xiaomei`, `late_cai_genbao` & `late_cai_afeng` | `late_ye_yulan`, `late_gu_shuren`, `late-05` | *Liaozhai*-reading bookshop clerk unmasking the "blue ghost-lamp" outside Midnight Manor's outer gate as a cracked blue kerosene chimney while rescuing Widow Cai's gray cat (`late-05`). |
+
+---
+
+## Han, Luoyang (`han`, 130 CE)
+
+| Person / Story | Connected To | Relationship / Thread |
+|---|---|---|
+| `han_liang_ji`, `han_cui_ping` & `han_liang_weng` | `han_dou_cong`, `han_zhao_fu`, `han_wei_bo`, `han_xu_daniang`, `han_sun_fei`, `han-04`, `han-05` | Silk-weaver, Zhang Heng's apprentice clock-keeper (shared with `story.md`), and protective uncle; Cui Ping lends his water-clock cadence to Sun Fei's *baixi* rope-walk (`han-05`), while Liang Ji heals her uncle's feud with Old Wei (`han-04`). |
+| `han_ma_lao` & `han_ban_wen` | `han_xu_daniang`, `han_wang_shi`, `han_chen_yuan`, `han-01` | Luo ferryman who spots a "goddess" on wooden stilts in dawn fog and loyal maidservant disguising herself with Auntie Xu's melon basket to reach Deyang Hall (`han-01`); Old Ma also sells torn hemp nets to Wang Shi's paper vat. |
+| `han_wang_shi`, `han_chen_yuan` & `han_wei_bo` | `han_liang_ji`, `han_liang_weng`, `han_xu_daniang`, `han_ma_lao`, `han-02`, `han-04` | Cai Lun-method paper-maker cleared of fraud when poor *Taixue* student Chen Yuan confesses to vinegar-soot ink (`han-02`), winning over bamboo-slip traditionalist Old Wei — whose Qin-era *Shijing* slip heals his feud with Elder Liang (`han-04`). |
+| `han_dou_cong`, `han_sun_fei` & `han_zhao_fu` | `han_cui_ping`, `han_chen_yuan`, `han_xu_daniang`, `han-03`, `han-05` | Observatory clerk, *baixi* cup-juggler, and Iron Office bronze-caster uniting across a fair shell-game and forge pour to restore Zhang Heng's 125 CE bronze armillary sphere (`han-03`) and stage Double Seventh *baixi* (`han-05`). |
+| `han_xu_daniang` (Xu Daniang) | `han_liang_ji`, `han_liang_weng`, `han_ma_lao`, `han_ban_wen`, `han_sun_fei`, `han_zhao_fu`, `han_wei_bo`, `han-01`, `han-04`, `han-05` | Golden Market sesame-cake baker and melon-bed host who quietly feeds Chen Yuan, disguises Ban Wen (`han-01`), and chills sweet melons to reconcile Elder Liang and Old Wei on `休沐` (`han-04`). |

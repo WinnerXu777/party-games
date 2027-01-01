@@ -56,3 +56,16 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 - **What happens there:** Retired scholars sit remembering old exam years, modern teachers sketch library blueprints, and players search Stall 14 for a hidden 1898 cedar candidate plaque.
 - **Did it really exist?** Yes — provincial and county examination compounds across China stood idle or were repurposed into modern schools, libraries, and barracks immediately after the September 1905 abolition edict.
 - **Source:** **read** ([Britannica: Chinese Examination System](https://www.britannica.com/topic/Chinese-examination-system)).
+
+---
+
+## Han, Luoyang (`han`, 130 CE)
+
+### 1. The Ling Tai Observatory Terrace (`靈臺觀星臺`)
+- **City:** `han` (Luoyang, 130 CE)
+- **What it is:** A raised timber-and-rammed-earth astronomical sighting platform above `the rooms of the astronomers` housing Zhang Heng's 125 CE water-powered bronze armillary sphere (`渾天儀`), extra inflow clepsydra tank, and the cluttered work-table holding his 130 CE clay dragon-and-toad seismoscope prototypes.
+- **Which story needs it:** `han-03` (*The Missing Bronze Tooth*).
+- **Rough size:** One square elevated terrace (~16 m × 16 m) with an open sighting parapet facing south toward the Luo River and a sheltered bronze-instrument room below.
+- **What happens there:** Clerks adjust water-clock float-pins, fit freshly cast bronze ratchet-teeth, and glimpse Zhang Heng's experimental earth-tremor vessel two years before its 132 CE completion.
+- **Did it really exist?** Yes — Eastern Han Luoyang's Ling Tai (`靈臺`) stood south of the capital beside the Biyong and Mingtang ritual complex, where Chief Astronomer Zhang Heng operated his armillary sphere.
+- **Source:** **read** ([Encyclopedia.com: Zhang Heng](https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/heng-chang); [ChinaKnowledge.de: Biyong](http://www.chinaknowledge.de/History/Terms/biyong.html)).

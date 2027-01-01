@@ -27064,5 +27064,5546 @@
         "says": null
       }
     ]
+  },
+  {
+    "person": "han_liang_ji",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the weaving room of the Liang house",
+        "does": "spin",
+        "with": [],
+        "says": {
+          "en": "Reeling bright white mulberry silk before the sun climbs.",
+          "zh": "趁日未高，先繅潔白桑絲。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Morning millet porridge and pickled leeks with Uncle.",
+          "zh": "與叔父同吃晨粟粥與醃韭。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the weaving room of the Liang house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Shuttle clicks cleanly across the cloud-and-star silk border.",
+          "zh": "梭聲清脆，織出雲氣星紋絹邊。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14,
+        "place": "the cake baker",
+        "does": "talk",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Auntie Xu, keep two sweet melons cool for our fifth-day rest!",
+          "zh": "許大娘，替我們休沐日冰兩隻甜瓜！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the silk house",
+        "does": "sell",
+        "with": [
+          "han_wang_shi"
+        ],
+        "says": {
+          "en": "Checking silk thread against Wang Shi’s smooth hemp sizing.",
+          "zh": "在絲肆裡比對絲縷，順道看王石的新紙。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Afternoon wheat cakes and mutton broth with Uncle.",
+          "zh": "與叔父吃餔食蒸餅與羊肉羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the court of the Liang house",
+        "does": "sew",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Hemming silk cuffs in the pine shade while waiting for dusk stars.",
+          "zh": "松蔭下縫絹袖，抬眼望暮天星宿。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "the bridge over the Luo",
+        "does": "stroll",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Only half a watch before the curfew drum, Cui Ping — tell me how the sphere turned today.",
+          "zh": "離宵鼓只剩半更，崔平——今日渾天儀轉得可準？"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the well of the east street",
+        "does": "draw_water",
+        "with": [],
+        "says": {
+          "en": "Drawing cold sweet water to wash my hair for xiumu.",
+          "zh": "汲東街甘泉洗沐。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Warm wheat gruel and salted greens on rest day.",
+          "zh": "休沐晨食麥粥配鹹菜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the melon beds",
+        "does": "talk",
+        "with": [
+          "han_xu_daniang",
+          "han_liang_weng",
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Sit down on the rush mat, Uncle and Old Wei — no arguing classics until this cold melon is finished!",
+          "zh": "叔父與衛伯快落席——這隻井水甜瓜吃完前，不許爭今古文經！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the Golden Market",
+        "does": "stroll",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Walking past the lacquer stalls together on our shared xiumu leave.",
+          "zh": "趁同休沐，並肩逛金市漆器攤。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang",
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Sesame wheat cakes and warm millet ale on the low mat.",
+          "zh": "矮席上吃胡餅、飲溫米酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the willows by the river",
+        "does": "stroll",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Listening to the Luo current before the western road calls you away.",
+          "zh": "西行關山在即，且聽洛水晚流。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the court of the Liang house",
+        "does": "sweep",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Spreading woven bolts across bamboo racks in the dry morning sun.",
+          "zh": "在庭中竹架上鋪開錦絹曝曬。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Sweet steamed millet cakes and melons for Double Seventh.",
+          "zh": "七夕晨食甜粟餅與鮮瓜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the open ground of the market",
+        "does": "watch",
+        "with": [
+          "han_xu_daniang",
+          "han_sun_fei",
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Look how steady Sun Fei’s partner walks the rope to Cui Ping’s drumbeat!",
+          "zh": "瞧孫飛的同伴踏著崔平的鼓點走索多穩！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the weaving room of the Liang house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Threading a seven-eyed needle with five-colour silk for the Weaver Star.",
+          "zh": "穿五色絲於七孔針，乞巧織女星。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Feast afternoon meal of braised carp and melon slices.",
+          "zh": "七夕餔食紅燒鯉魚與甜瓜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the court of the Liang house",
+        "does": "kneel_pray",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Setting melons and jujubes on a clean mat beneath the pines.",
+          "zh": "松下淨席陳瓜果棗實乞巧。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 22,
+        "place": "the bridge over the Luo",
+        "does": "look_moon",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Curfew is extended on Double Seventh — look up, Vega and Altair shine clear above the Luo!",
+          "zh": "七夕弛禁——抬頭看，織女牽牛正明照洛水！"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the weaving room of the Liang house",
+        "does": "spin",
+        "with": [],
+        "says": {
+          "en": "Covering raw silk skeins with oiled cloth against damp.",
+          "zh": "以油布護住生絲防潮。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Hot millet soup with ginger slices.",
+          "zh": "熱粟湯加薑片驅寒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the weaving room of the Liang house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Steady rain makes the silk warp supple and smooth.",
+          "zh": "細雨潤絲，經線柔順好織。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Steamed wheat buns and braised leeks.",
+          "zh": "餔食蒸餅配炒韭。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the hall of the Liang house",
+        "does": "sit_floor",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Copying a quiet five-syllable poem by oil lamp.",
+          "zh": "油燈下抄錄五言短詩。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the weaving room of the Liang house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Hands trembling slightly on the shuttle.",
+          "zh": "梭子在指間微顫。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Please, Uncle — come to the melon beds at noon; Auntie Xu saved the sweetest vine for you.",
+          "zh": "叔父，午間去瓜棚歇會兒吧，許大娘留了最甜的瓜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the paper maker",
+        "does": "talk",
+        "with": [
+          "han_wei_bo",
+          "han_wang_shi",
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Wait — Old Wei just cleared Wang Shi’s paper! Now come with me to the melon beds, Old Wei!",
+          "zh": "衛伯方才還了王石紙鋪清白！快隨我去瓜棚見我叔父吧！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the melon beds",
+        "does": "talk",
+        "with": [
+          "han_xu_daniang",
+          "han_liang_weng",
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Both of you laughed over that old Qin bamboo verse at last!",
+          "zh": "兩位老爺子總算對著那枚古詩竹簡笑開了！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Uncle is humming calmly again over his wheat cakes.",
+          "zh": "叔父吃著蒸餅又哼起舊調子。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the court of the Liang house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Tying a neat red silk cord onto Cui Ping’s travel pouch.",
+          "zh": "替崔平的行囊繫好紅絲帶。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_cui_ping",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Checking the extra inflow tank level on Master Zhang Heng’s bronze armillary sphere.",
+          "zh": "校對張衡大人渾天儀副漏水位。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Millet porridge and salted radish before the morning tally.",
+          "zh": "旗亭晨食粟粥配鹹蘿蔔。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the iron office",
+        "does": "talk",
+        "with": [
+          "han_zhao_fu"
+        ],
+        "says": {
+          "en": "Master Zhao, file the bronze float-pin one hair slimmer so it never sticks.",
+          "zh": "趙師傅，銅浮箭再銼細一毫，免得卡滯。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the rooms of the astronomers",
+        "does": "write",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Entering noon gnomon-shadow measurements onto bamboo slips.",
+          "zh": "把正午圭表影長錄入竹簡。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Afternoon boiled wheat noodles and boiled greens.",
+          "zh": "餔食湯餅與煮青菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Sighting the twilight horizon ring before evening watch.",
+          "zh": "黃昏校準地平銅環。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "the bridge over the Luo",
+        "does": "stroll",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "One clean circuit today, Liang Ji — Vega crossed the bronze hair right on the mark.",
+          "zh": "今日運轉分毫不差，梁姬——織女星正壓銅絲。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the rooms of the astronomers",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Washing my hair and dusting my wooden star-table.",
+          "zh": "洗沐並拂淨木星表。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Morning wheat cakes and warm spiced soup on xiumu.",
+          "zh": "休沐晨食蒸餅熱羹。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the open ground of the market",
+        "does": "beat_drum",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Like this, Sun Fei — sixty even beats to one water-drop measure!",
+          "zh": "孫兄看這拍子——一漏滴合六十均鼓，分毫不差！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the Golden Market",
+        "does": "stroll",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Browsing bronze-mirror stalls with Liang Ji.",
+          "zh": "與梁姬同逛金市銅鏡攤。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang",
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Auntie Xu’s sesame cakes taste sweeter on rest day.",
+          "zh": "休沐日吃許大娘的胡餅格外香。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the willows by the river",
+        "does": "stroll",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Even in Dunhuang I will look up at the same northern stars.",
+          "zh": "縱到敦煌，抬頭望的仍是同一片北斗。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Checking the bronze sphere so Master Zhang grants evening leave.",
+          "zh": "仔細校好銅儀，好請張大人准假。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Quick Double Seventh morning bowl.",
+          "zh": "七夕匆匆用過晨食。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the open ground of the market",
+        "does": "beat_drum",
+        "with": [
+          "han_sun_fei",
+          "han_xu_daniang",
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Keeping steady drum tempo for Sun Fei’s hundred-games rope walker!",
+          "zh": "為孫飛的百戲走索穩穩擊鼓！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the rooms of the astronomers",
+        "does": "write",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Finishing the afternoon star-register cleanly.",
+          "zh": "工整寫畢午後星曆。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick noodles and sliced melon before twilight sighting.",
+          "zh": "暮測前急吃湯餅與甜瓜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Locking Vega and Altair cleanly on the meridian ring.",
+          "zh": "將織女牽牛精準鎖於子午銅環。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 22,
+        "place": "the bridge over the Luo",
+        "does": "look_moon",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Two honest hours of Double Seventh leave beneath the Milky Way.",
+          "zh": "得了兩刻清白七夕假，共看銀河。"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Wiping damp dew off the bronze equatorial ring.",
+          "zh": "拭去赤道銅環上的水氣。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Warm millet gruel out of the rain.",
+          "zh": "避雨喝碗熱粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the rooms of the astronomers",
+        "does": "write",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Copying Master Zhang Heng’s Ling Xian star catalogue indoors.",
+          "zh": "雨中在署內謄錄張衡大人《靈憲》星表。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Steamed cakes and hot broth.",
+          "zh": "餔食蒸餅熱湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Testing water-clock drip rate in humid air.",
+          "zh": "濕氣重時重測漏刻滴速。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the rooms of the astronomers",
+        "does": "talk",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Stay calm, Brother Dou — find the broken tooth first so Master Zhao has a pattern.",
+          "zh": "竇兄別慌——先找回斷齒作樣，趙師傅才能重鑄。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Wolfing down porridge before checking the Golden Market.",
+          "zh": "急吞晨粥便趕赴金市。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the open ground of the market",
+        "does": "talk",
+        "with": [
+          "han_dou_cong",
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Sun Fei, you swept our bronze gear-tooth into your trick-cup — play us fair for it!",
+          "zh": "孫飛，你把我們銅儀斷齒掃進戲碗裡了——光明正大比一場眼力！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the iron office",
+        "does": "hammer_forge",
+        "with": [
+          "han_zhao_fu",
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Helping Master Zhao cast and file the replacement bronze tooth.",
+          "zh": "幫趙師傅重鑄並銼平替換銅齒。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Catching our breath over warm noodles.",
+          "zh": "總算鬆口氣吃碗湯餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "The bronze gear clicks home — the armillary sphere turns smooth again!",
+          "zh": "新銅齒咬合如初——渾天儀又穩轉起來！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_liang_weng",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the court of the Liang house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sweeping pine needles off the courtyard bricks.",
+          "zh": "清掃庭中松針。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Millet porridge and pickled leeks with my niece.",
+          "zh": "與侄女同用晨粥醃韭。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the academy",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Listening to students recite the New-Text Book of Documents.",
+          "zh": "到太學聽諸生朗誦今文《尚書》。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the bookseller",
+        "does": "talk",
+        "with": [
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Old Wei, your precious Old-Text slips were found in a wall — who knows who wrote them!",
+          "zh": "衛老兒，你那古文簡從牆壁裡掏出來的，鬼知道誰抄的！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Afternoon wheat cakes and mutton broth.",
+          "zh": "餔食蒸餅羊肉羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the court of the Liang house",
+        "does": "sit_floor",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Keeping an eye on the lane gate as Liang Ji sews.",
+          "zh": "看侄女縫衣，順便盯緊院門。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "the hall of the Liang house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Waiting for Liang Ji to step back inside before the curfew drum.",
+          "zh": "等梁姬宵鼓前歸家。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the court of the Liang house",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Inspecting the courtyard pines.",
+          "zh": "庭中繞松散步。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Morning gruel on xiumu rest day.",
+          "zh": "休沐晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the melon beds",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang",
+          "han_liang_ji",
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Hmph — well-chilled melon and a rare Shijing slip? All right, Old Wei, sit beside me.",
+          "zh": "哼——井水冰瓜配一枚古《詩》竹簡？罷了衛老兒，坐過來吧。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the pines of the east court",
+        "does": "board_game",
+        "with": [
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Playing liubo dice-board with Old Wei under the pines.",
+          "zh": "松下與衛伯對弈六博。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Two warm cups of millet wine and roasted mutton.",
+          "zh": "與衛伯溫兩盞米酒配炙羊。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the hall of the Liang house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Home early in a surprisingly fine mood.",
+          "zh": "早早歸家，心情難得舒暢。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the court of the Liang house",
+        "does": "sweep",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Spreading my family bamboo classics in the sun against bookworms.",
+          "zh": "將家藏竹簡攤曬防蠹。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Double Seventh millet cakes and melon.",
+          "zh": "七夕晨食粟餅甜瓜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the academy",
+        "does": "talk",
+        "with": [
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Inspecting the aired library scrolls beside Old Wei.",
+          "zh": "與衛伯同看太學曬書。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the court of the Liang house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rolling up the sun-warmed bamboo scrolls cleanly.",
+          "zh": "將曬暖的竹簡捲束收好。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Braised carp for the festival.",
+          "zh": "七夕餔食紅燒鯉魚。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the court of the Liang house",
+        "does": "kneel_pray",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Joining my niece for the Double Seventh courtyard offering — and nodding yes to her bridge walk.",
+          "zh": "陪侄女庭中乞巧——點頭許她去洛橋看星。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 22,
+        "place": "the hall of the Liang house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Keeping one oil lamp lit by the gate until Liang Ji returns.",
+          "zh": "門邊留盞油燈等梁姬回來。"
+        }
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the hall of the Liang house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Checking the clay roof jars for leaks.",
+          "zh": "查看屋簷接水陶甕。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Hot ginger-millet soup.",
+          "zh": "熱薑粟湯暖身。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the hall of the Liang house",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Chanting the Book of Rites indoors on a rush mat.",
+          "zh": "雨中跪席朗誦《禮記》。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Warm steamed buns and leeks.",
+          "zh": "餔食蒸餅炒韭。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the hall of the Liang house",
+        "does": "sit_floor",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Watching my niece brush neat characters.",
+          "zh": "看侄女燈下練字。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the court of the Liang house",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Pacing the flagstones muttering classical citations.",
+          "zh": "庭中踱步背經辯駁。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Very well, Ji — I will go to Xu Daniang’s melon patch, provided Wei isn’t gloating.",
+          "zh": "好吧姬兒——我去許大娘瓜棚，只要衛老兒別得意忘形。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the melon beds",
+        "does": "sit_floor",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Waiting in the melon shade with Auntie Xu.",
+          "zh": "在瓜棚蔭下陪許大娘坐等。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the melon beds",
+        "does": "talk",
+        "with": [
+          "han_xu_daniang",
+          "han_liang_ji",
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Wait — that bamboo slip really came out of a Qin grain-measure? Let me read the third line, Old Wei!",
+          "zh": "等等——這竹簡真從秦斗裡藏出來的？衛老兒快借我看第三行！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the kitchen of the Liang house",
+        "does": "eat",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Old Wei isn’t half as stubborn when he has cold melon in his hand.",
+          "zh": "衛老兒手裡捧著冰瓜時倒也沒那麼倔。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the court of the Liang house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Quiet evening under the pines.",
+          "zh": "松下靜度黃昏。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the hall of the Liang house",
+        "does": "sleep_side",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_ma_lao",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the ferry pavilion",
+        "does": "scull_boat",
+        "with": [
+          "han_ban_wen"
+        ],
+        "says": {
+          "en": "Wait — who just walked across the mist-shoal in pale silk? Steady the pole!",
+          "zh": "等等——剛才誰披素絹踏霧過淺灘？穩住竹篙！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Two hot sesame wheat cakes and millet soup, Auntie Xu — my hands are still shaking from the fog!",
+          "zh": "許大娘，兩隻熱胡餅配粟湯——今早河霧裡嚇得我手還抖！"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13.5,
+        "place": "the landing",
+        "does": "scull_boat",
+        "with": [],
+        "says": {
+          "en": "Ferrying firewood carts and grain sacks across the Luo.",
+          "zh": "擺渡柴車與糧袋過洛水。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the river bank",
+        "does": "cast_net",
+        "with": [],
+        "says": {
+          "en": "Casting my old hemp net in the willow eddy — saving torn mesh for Wang Shi’s paper vat.",
+          "zh": "柳灣撒舊麻網——破網留給王石造紙。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the ferry pavilion",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Dry wheat cake and roasted river carp by the landing.",
+          "zh": "碼頭邊吃乾餅與烤洛鯉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the willows by the river",
+        "does": "stroll",
+        "with": [
+          "han_wang_shi"
+        ],
+        "says": {
+          "en": "Here is a bundle of rotted hemp fishnets, Wang Shi — fine pulp for Cai Hou paper!",
+          "zh": "王石，這捆舊麻漁網拿去——最合造蔡侯紙！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the landing",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Caulking a plank seam with pine resin and hemp.",
+          "zh": "用松脂與麻絮捻補船縫。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Morning porridge with Auntie Xu.",
+          "zh": "在餅肆吃晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the Golden Market",
+        "does": "haggle",
+        "with": [
+          "han_wang_shi"
+        ],
+        "says": {
+          "en": "Trading my old fishnets for five-shu coppers and hemp rope.",
+          "zh": "金市裡賣舊漁網換五銖錢與新麻繩。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the open ground of the market",
+        "does": "watch",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Clapping for Sun Fei’s juggling knives!",
+          "zh": "看孫飛耍飛刀喝彩！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Sharing a jug of millet wine and stewed pork.",
+          "zh": "與孫飛共飲米酒吃燉肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the ferry pavilion",
+        "does": "sit_ground",
+        "with": [],
+        "says": {
+          "en": "Watching sunset gold ripple across the Luo.",
+          "zh": "看夕陽灑金在洛水面上。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the ferry pavilion",
+        "does": "scull_boat",
+        "with": [],
+        "says": {
+          "en": "Ferrying melon baskets across from the south bank.",
+          "zh": "從南岸擺渡甜瓜籃進城。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Double Seventh wheat cakes by the oven.",
+          "zh": "七夕在餅爐邊吃熱餅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the landing",
+        "does": "scull_boat",
+        "with": [],
+        "says": {
+          "en": "Busy crossings all afternoon for the festival.",
+          "zh": "整日忙碌擺渡看會的遊人。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the ferry pavilion",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet wine and pickled fish by my oar.",
+          "zh": "船邊喝米酒吃醃魚。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 21.5,
+        "place": "the river bank",
+        "does": "look_moon",
+        "with": [],
+        "says": {
+          "en": "Watching glowing lamps drift under the Luo bridge on extended Double Seventh watch.",
+          "zh": "七夕弛禁，看燈火映照洛橋波心。"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the landing",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Bailing rainwater out of the ferry skiff.",
+          "zh": "舀清渡船裡的雨水。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the ferry pavilion",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet gruel under the tiled eaves.",
+          "zh": "渡亭簷下喝熱粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the ferry pavilion",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Waiting under my straw cloak for rare rainy-day passengers.",
+          "zh": "披蓑衣候雨中渡客。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Hot mutton soup to thaw wet toes.",
+          "zh": "喝碗熱羊湯暖暖濕腳。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "a farm house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Knotting fresh hemp cord onto a spare fishing net.",
+          "zh": "屋內補織備用麻網。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the willows by the river",
+        "does": "stand_wait",
+        "with": [
+          "han_ban_wen"
+        ],
+        "says": {
+          "en": "Hold on, girl — wooden stilts?! You nearly gave every ferryman on the Luo heart-failure!",
+          "zh": "慢著姑娘——踩木蹺過灘？！差點把洛水撐船的全嚇破膽！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang",
+          "han_ban_wen",
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Auntie Xu, lend this brave girl a plain melon basket so the gate guards stop staring at her jade!",
+          "zh": "許大娘，借這位膽大姑娘一隻粗瓜籃，免得平城門衛兵盯上她的玉佩！"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the ferry pavilion",
+        "does": "scull_boat",
+        "with": [],
+        "says": {
+          "en": "Laughing quietly to myself as I pole passengers — no ghost, just courage.",
+          "zh": "一路笑著撐船——哪有神仙，全是膽氣。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the ferry pavilion",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon cakes and dried fish.",
+          "zh": "餔食乾餅魚乾。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the landing",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Tucking Ban Wen’s wet wooden stilts safely under my floorboards.",
+          "zh": "把班文的濕木蹺藏進船板底下。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "a farm house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_ban_wen",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the ferry pavilion",
+        "does": "walk",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Crossing swiftly by the shallow willow bank before the gate patrols change.",
+          "zh": "趁門衛未換班，快步過柳岸淺灘。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the gardener’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Cold millet cake and salted greens indoors.",
+          "zh": "屋內吃冷粟餅配鹹菜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the melon beds",
+        "does": "hoe",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Helping Auntie Xu weed melons while listening for palace-gate news.",
+          "zh": "幫許大娘鋤瓜畦，順便打聽宮門風聲。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the paper maker",
+        "does": "talk",
+        "with": [
+          "han_wang_shi"
+        ],
+        "says": {
+          "en": "Wang Shi, sell me five sheets of your thinnest hemp paper — light enough to fold in a shoe-sole.",
+          "zh": "王石，賣我五張最薄的麻紙——薄得能疊進鞋底。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the gardener’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Boiled barley and leeks.",
+          "zh": "餔食煮麥飯與韭菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the Pingcheng gate",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Watching which honest clerk leaves the palace gate at dusk.",
+          "zh": "黃昏暗看哪位清正郎官出平城門。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the village well",
+        "does": "wash_clothes",
+        "with": [],
+        "says": {
+          "en": "Washing mud off my pale silk hem.",
+          "zh": "村井邊洗淨素絹衣襬上的河泥。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the gardener’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning millet porridge.",
+          "zh": "晨食粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the Golden Market",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Buying ginger and dried jujubes for my mistress.",
+          "zh": "金市替主母買生薑與乾棗。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the guest house",
+        "does": "talk",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Scholar Chen, copy this neat formal greeting onto hemp paper for me — five Wu Zhu coins for your brush.",
+          "zh": "陳生，煩請工整代抄這紙問安帖——五枚五銖錢作潤筆。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the gardener’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Wheat cakes and stewed cabbage.",
+          "zh": "餔食蒸餅燉菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the leek beds",
+        "does": "hoe",
+        "with": [],
+        "says": {
+          "en": "Tending the outer leek rows to blend in with the gardeners.",
+          "zh": "在韭畦間忙活，掩人耳目。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the gardener’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sweeping the threshold cleanly.",
+          "zh": "清掃門階。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the gardener’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Festival millet cakes and sweet melon.",
+          "zh": "七夕晨食粟餅甜瓜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the Golden Market",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Blending into the busy Double Seventh silk-airing crowd.",
+          "zh": "混入七夕曬書曬衣的人群中。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang",
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Warm wheat cakes with Auntie Xu.",
+          "zh": "在許大娘處吃熱胡餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 21,
+        "place": "the square before the palace",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watching the twilight crowd around Deyang Hall before quietly delivering a letter.",
+          "zh": "趁七夕暮色人潮靜靜遞出信函。"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 21,
+        "to": 24,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the gardener’s house",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Boiling hot millet broth.",
+          "zh": "煮一鍋熱粟羹。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the gardener’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm morning bowl.",
+          "zh": "吃碗熱晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the gardener’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Stitching an oiled-silk inner pocket into my plain hemp tunic.",
+          "zh": "在粗麻短衣裡縫油絹暗袋。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the gardener’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon cakes and leeks.",
+          "zh": "餔食蒸餅韭菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the gardener’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Waiting for clear dawn mist.",
+          "zh": "靜候明日晨霧。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the willows by the river",
+        "does": "talk",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Keep your voice down, Uncle Ma — I only wore my mistress’s cloak and stilts to cross the ford unseen!",
+          "zh": "馬伯小聲些——我披主母素衣踩木蹺，只為避開橋頭耳目！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang",
+          "han_ma_lao",
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Thank you, Auntie Xu — trade my clicking jade pendant for this plain melon basket and headscarf!",
+          "zh": "多謝許大娘——這塊會響的玉佩寄在您這兒，換一籃粗瓜和麻巾！"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "inside the Pingcheng gate",
+        "does": "carry_arms",
+        "with": [],
+        "says": {
+          "en": "Walking straight past the palace guards like any ordinary melon girl!",
+          "zh": "抱著瓜籃從平城門衛兵眼皮底下坦然走過！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the foot of the palace steps",
+        "does": "talk",
+        "with": [],
+        "says": {
+          "en": "Passing the honest censor’s petition cleanly to the senior usher outside Deyang Hall.",
+          "zh": "在德陽殿階下把奏疏穩妥交給清正殿吏。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the gardener’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Eating cold wheat cake with shaking, joyful hands.",
+          "zh": "手還微顫卻滿心歡喜地吃著餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the gardener’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Hiding the pale silk cloak away for good.",
+          "zh": "將素絹披風收妥箱底。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the gardener’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_wang_shi",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the market well",
+        "does": "draw_water",
+        "with": [],
+        "says": {
+          "en": "Hauling clean dawn well water for the pulp vat.",
+          "zh": "清早汲金市井水添入紙槽。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the rooms over the paper maker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet porridge and pickled radishes upstairs.",
+          "zh": "樓上吃晨粟粥配醃蘿蔔。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13.5,
+        "place": "the paper maker",
+        "does": "make_paper",
+        "with": [
+          "han_chen_yuan",
+          "han_ban_wen"
+        ],
+        "says": {
+          "en": "Dipping the bamboo screen smooth and lifting wet Cai Hou paper onto the drying wall.",
+          "zh": "抄竹簾入槽，揭起一張平滑蔡侯紙貼牆晾曬。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the silk house",
+        "does": "talk",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Testing my new smooth sizing against Luoyang silk.",
+          "zh": "與梁姬比對新紙與洛陽絹的手感。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the rooms over the paper maker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon wheat cakes and bean broth.",
+          "zh": "餔食蒸餅豆羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the willows by the river",
+        "does": "talk",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Old Ma’s worn hemp fishnets make the strongest paper fiber in Luoyang!",
+          "zh": "馬老的舊麻漁網造出來的紙最韌！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the rooms over the paper maker",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sorting trimmed sheets into neat fifty-sheet bundles.",
+          "zh": "將裁齊的紙五十張一刀束好。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm cakes and broth at the wine house.",
+          "zh": "酒肆吃熱餅熱羹。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the Golden Market",
+        "does": "haggle",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Buying retted hemp scraps and old nets from Old Ma.",
+          "zh": "金市收馬老的舊麻網與麻頭。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the paper maker",
+        "does": "make_paper",
+        "with": [],
+        "says": {
+          "en": "Testing fine mulberry sizing on a quiet rest afternoon.",
+          "zh": "休沐午後靜心試製桑皮膠料。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the rooms over the paper maker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet and boiled greens upstairs.",
+          "zh": "樓上吃粟飯煮菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the avenue",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Evening walk along the wide capital avenue.",
+          "zh": "沿洛陽大道散步。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the paper maker",
+        "does": "make_paper",
+        "with": [],
+        "says": {
+          "en": "Laying out my brightest bleached mulberry sheets in the sun.",
+          "zh": "趁七夕日頭曬出最白的桑皮紙。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the rooms over the paper maker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Sweet millet cakes.",
+          "zh": "七夕晨食甜粟餅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the paper maker",
+        "does": "sell",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Half-price paper bundles for academy students airing their books today!",
+          "zh": "七夕太學生曬書，麻紙一概半價！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Festival carp and millet ale.",
+          "zh": "酒肆吃節日鯉魚米酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 21,
+        "place": "the crossing of the avenue",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Enjoying the open Double Seventh evening.",
+          "zh": "七夕弛禁街頭看熱鬧。"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 21,
+        "to": 24,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the paper maker",
+        "does": "make_paper",
+        "with": [],
+        "says": {
+          "en": "Boiling tree bark and hemp scraps over the clay firebox.",
+          "zh": "土灶上煮樹皮與破布麻頭。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the rooms over the paper maker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot porridge upstairs.",
+          "zh": "樓上喝熱粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the paper maker",
+        "does": "make_paper",
+        "with": [],
+        "says": {
+          "en": "Pounding boiled pulp with a wooden mallet until smooth as cream.",
+          "zh": "以木槌細搗紙漿如糊。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the rooms over the paper maker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed wheat buns and pickles.",
+          "zh": "餔食蒸餅鹹菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the rooms over the paper maker",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Stacking dry sheets away from roof damp.",
+          "zh": "避濕收好乾紙。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the apothecary",
+        "does": "talk",
+        "with": [],
+        "says": {
+          "en": "Testing my starch-sizing glue at the apothecary — clean as dew, zero fault in my vat!",
+          "zh": "在藥肆驗過漿糊——清淨無疵，我的紙槽沒毛病！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the rooms over the paper maker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Too worried to finish half a bowl.",
+          "zh": "憂心得半碗粥也嚥不下。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the paper maker",
+        "does": "talk",
+        "with": [
+          "han_wei_bo",
+          "han_chen_yuan",
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Chen Yuan confessed he mixed lamp-soot with vinegar — here, good glue-ink and ten fresh sheets, on the house!",
+          "zh": "陳遠坦承灶煙混了醋——來，上好松煙膠墨和十張新紙白送你！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the paper maker",
+        "does": "make_paper",
+        "with": [],
+        "says": {
+          "en": "Lifting fresh sheets with my shop’s good name restored!",
+          "zh": "鋪子清白得保，暢快抄起新紙！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the rooms over the paper maker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Eating a full afternoon meal with my shop’s good name cleared.",
+          "zh": "鋪子清白得保，總算吃頓踏實餔食。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the paper maker",
+        "does": "make_paper",
+        "with": [],
+        "says": {
+          "en": "Stacking fresh sheets proudly by the shutter.",
+          "zh": "昂首把新紙疊在窗邊。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms over the paper maker",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_chen_yuan",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the academy",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Reciting the Classic of Songs aloud beneath the academy eaves.",
+          "zh": "太學簷下朗誦《詩經》。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Thin millet gruel and salted turnip on the floor mat.",
+          "zh": "客舍席上吃薄粟粥與鹹蕪菁。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the paper maker",
+        "does": "haggle",
+        "with": [
+          "han_wang_shi"
+        ],
+        "says": {
+          "en": "Wang Shi, ten sheets of hemp paper cost a quarter of silk — you save poor students’ lives!",
+          "zh": "王石，十張麻紙價錢不到絹帛四分之一——救了寒門諸生！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the academy",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Taking lecture notes on Wang Shi’s crisp hemp paper.",
+          "zh": "在王石的麻紙上記經學講義。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Afternoon steamed wheat cake and bean soup.",
+          "zh": "餔食蒸餅豆湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the bookseller",
+        "does": "read_aloud",
+        "with": [
+          "han_wei_bo",
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Old Wei lets me read Xu Shen’s Shuowen Jiezi standing by his counter.",
+          "zh": "衛伯許我站在櫃邊借讀《說文解字》。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the market well",
+        "does": "wash_clothes",
+        "with": [],
+        "says": {
+          "en": "Scrubbing ink off my single hemp robe.",
+          "zh": "市井邊洗去麻衣墨點。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Porridge with Sun Fei.",
+          "zh": "與孫飛同吃晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the academy",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Reviewing Five Classics commentaries.",
+          "zh": "溫習五經章句。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the guest house",
+        "does": "write",
+        "with": [
+          "han_ban_wen"
+        ],
+        "says": {
+          "en": "Copying Ban Wen’s formal note neatly for five Wu Zhu coins.",
+          "zh": "替班文工整抄帖，掙五枚五銖錢。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Auntie Xu slipped an extra hot cake into my sleeve again!",
+          "zh": "許大娘又悄悄塞我一隻熱餅！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the avenue",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Watching carriages roll past the palace square.",
+          "zh": "大道上遠望宮前車馬。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the academy",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Spreading lecture rolls across the academy courtyard benches.",
+          "zh": "在太學庭中攤曬講義。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Millet cakes for the seventh moon.",
+          "zh": "七夕晨食粟餅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the paper maker",
+        "does": "haggle",
+        "with": [
+          "han_wang_shi"
+        ],
+        "says": {
+          "en": "Buying half-price paper bundles for autumn terms.",
+          "zh": "趁半價多買兩刀麻紙備秋學。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the open ground of the market",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watching the Double Seventh hundred-games crowd.",
+          "zh": "看七夕百戲熱鬧。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon cakes and sliced melon.",
+          "zh": "餔食蒸餅甜瓜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 21.5,
+        "place": "the bridge over the Luo",
+        "does": "look_moon",
+        "with": [],
+        "says": {
+          "en": "Gazing at the bright seventh-night moon and murmuring \"How white, how white the bright moon shines...\"",
+          "zh": "望七夕明月低吟：「明月何皎皎……」"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the guest house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Grinding ink slowly by the window.",
+          "zh": "窗前慢研墨汁。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Hot millet soup.",
+          "zh": "熱粟湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the academy",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Sheltering in the academy colonnade reciting the Analects.",
+          "zh": "雨中在太學廊下誦《論語》。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Warm steamed buns.",
+          "zh": "餔食熱蒸餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the bedrooms of the guest house",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Writing a long letter home to Runan.",
+          "zh": "給汝南老母寫家書。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the academy",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Holding my grey-streaked essay unable to face the tutor.",
+          "zh": "捧著化開的灰紙不敢見博士。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Too ashamed to eat.",
+          "zh": "羞慚難嚥晨食。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the paper maker",
+        "does": "talk",
+        "with": [
+          "han_wang_shi",
+          "han_wei_bo",
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Forgive me, Master Wang and Old Wei — I sent my last Wu Zhu strings home to Mother and mixed lamp-soot with vinegar!",
+          "zh": "王師傅、衛伯恕罪——我把最後幾串五銖錢寄回家給老母，才拿灶煙混醋寫字！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the academy",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Rewriting my essay crisp and black with Wang Shi’s gifted pine-glue ink!",
+          "zh": "用王石贈的松煙膠墨重寫文章，字字烏黑清晰！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the academy",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Rewriting my essay crisp and black with Wang Shi’s gifted pine-glue ink!",
+          "zh": "用王石贈的松煙膠墨重寫文章，字字烏黑清晰！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Sun Fei bought me hot noodles to celebrate!",
+          "zh": "孫飛請我吃熱湯餅壓驚！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_dou_cong",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Logging morning clepsydra tanks and brass gear alignment.",
+          "zh": "記下晨間漏壺與銅齒咬合。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Morning porridge with Cui Ping.",
+          "zh": "旗亭與崔平共吃晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the rooms of the astronomers",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Copying Master Zhang Heng’s meridian notes — and admiring his clay dragon-vessel sketches.",
+          "zh": "謄寫張衡大人子午筆記，暗讚他桌上的陶龍候風圖樣。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the rooms of the astronomers",
+        "does": "write",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Filing noon shadow records on bamboo slips.",
+          "zh": "把正午日影錄入竹簡。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Afternoon noodles with Cui Ping.",
+          "zh": "與崔平吃餔食湯餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the bookseller",
+        "does": "talk",
+        "with": [
+          "han_wei_bo",
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Evening chat with landlord Old Wei before walking back for night watch.",
+          "zh": "歸署值夜前與房東衛伯閒談片刻。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 20,
+        "place": "the upper avenue",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Hurrying back to the observatory before curfew drum.",
+          "zh": "宵鼓前快步回星署。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the rooms over the bookshop",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Tidying my rented room above Old Wei’s shop.",
+          "zh": "收拾書肆樓上租屋。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Hot cakes and soup with Cui Ping.",
+          "zh": "與崔平在酒肆吃晨食。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the iron office",
+        "does": "talk",
+        "with": [
+          "han_zhao_fu"
+        ],
+        "says": {
+          "en": "Inspecting brass wire gauges with Master Zhao Fu.",
+          "zh": "在鐵官與趙師傅看銅絲規尺。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the Golden Market",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Browsing bronze-mirror stalls and street jugglers.",
+          "zh": "金市閒逛看銅鏡與百戲。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet and pickled pork upstairs.",
+          "zh": "樓上吃粟飯醃肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the rooms over the bookshop",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Sketching gear-teeth cleanly by daylight.",
+          "zh": "趁暮光細畫齒輪圖樣。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Checking the water-clock before the holiday.",
+          "zh": "節前校漏。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Quick morning bowl.",
+          "zh": "速用晨食。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the rooms of the astronomers",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Holding the bureau watch so Cui Ping can drum for the market show.",
+          "zh": "替崔平看署，好讓他去金市打鼓。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the rooms of the astronomers",
+        "does": "write",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Finishing star-tables together.",
+          "zh": "合錄星表。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Double Seventh millet wine and wheat cakes.",
+          "zh": "七夕米酒蒸餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 22,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Covering evening star-watch happily so Cui Ping gets two hours on the Luo bridge!",
+          "zh": "樂意替崔平頂兩更星班，讓他去洛橋會梁姬！"
+        }
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Wiping brass rings dry.",
+          "zh": "拭乾銅環。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Warm soup with Cui Ping.",
+          "zh": "與崔平喝熱湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the rooms of the astronomers",
+        "does": "write",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Cataloguing western eclipse dates.",
+          "zh": "抄錄西域日食紀年。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Steamed cakes.",
+          "zh": "餔食蒸餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the rooms of the astronomers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Oiling brass pivot pins.",
+          "zh": "給銅軸上油。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the rooms of the astronomers",
+        "does": "talk",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Cui Ping, Master Zhang inspects the globe at dusk — we must get that tooth back to cast a copy!",
+          "zh": "崔平，張大人黃昏要驗儀——務必找回斷齒作樣重鑄！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Barely touching my morning bowl.",
+          "zh": "食不知味。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the open ground of the market",
+        "does": "talk",
+        "with": [
+          "han_cui_ping",
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "There it is under Sun Fei’s middle shell-cup! Keep your eyes sharp!",
+          "zh": "就在孫飛中間那隻戲碗底下！盯緊他的手！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the iron office",
+        "does": "hammer_forge",
+        "with": [
+          "han_zhao_fu",
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Watching Master Zhao cast a crisp new bronze tooth from the recovered pattern.",
+          "zh": "看著趙師傅依舊齒樣鑄出分毫不差的新銅齒。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the Flag Pavilion",
+        "does": "eat",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Hot noodles after saving our necks.",
+          "zh": "總算保住差事，大口吃湯餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the rooms of the astronomers",
+        "does": "count",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Fitting the new tooth — and smiling as Master Zhang explains his clay dragon vessel won’t predict quakes, only tell which western road needs grain!",
+          "zh": "裝上新齒——聽張大人笑道陶龍不是卜災，只為早日知曉哪方地動好發賑糧！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms of the astronomers",
+        "does": "sleep_side",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_sun_fei",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the open ground of the market",
+        "does": "juggle",
+        "with": [],
+        "says": {
+          "en": "Warming up five painted wooden balls before the 7:00 market opening.",
+          "zh": "趁辰時開市前先練五球飛拋。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Morning porridge beside quiet student Chen Yuan.",
+          "zh": "客舍裡陪安靜的陳遠吃晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13.5,
+        "place": "the open ground of the market",
+        "does": "juggle",
+        "with": [],
+        "says": {
+          "en": "Hundred-games juggling, knife-tossing, and three-cup sleight-of-hand for Wu Zhu coppers!",
+          "zh": "金市空場耍百戲、拋刀、三碗猜珠掙五銖錢！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the cake baker",
+        "does": "talk",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Two warm cakes for my troupe, Auntie Xu — business is brisk today!",
+          "zh": "許大娘來兩隻熱餅——今日看客多！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Afternoon noodles and pickled greens.",
+          "zh": "餔食湯餅與醃菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the Flag Pavilion",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Resting my wrists and swapping road yarns with travelling merchants.",
+          "zh": "旗亭歇手腕，與過往客商說笑。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the open ground of the market",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sweeping pebbles off the acrobatic mat.",
+          "zh": "掃淨百戲場上的碎石。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Hearty morning porridge.",
+          "zh": "吃飽晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the open ground of the market",
+        "does": "juggle",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "By Heaven, Cui Ping — your water-clock drumbeat never slips half a breath!",
+          "zh": "好傢伙崔平——你這漏刻鼓點連半口氣都不偏！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the open ground of the market",
+        "does": "juggle",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Five wooden rings spinning high for Old Ma and the xiumu crowd!",
+          "zh": "給馬老和休沐看客高拋五木環！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Treating Old Boatman Ma to a warm wine jug.",
+          "zh": "請馬老喝一壺溫米酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the avenue",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Counting a heavy string of Wu Zhu coppers.",
+          "zh": "拎著沉甸甸五銖錢逛大道。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the open ground of the market",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Testing the taut hemp rope and painted drum-frame.",
+          "zh": "拉緊高索，驗好花鼓架。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Quick Double Seventh meal.",
+          "zh": "速用七夕晨食。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the open ground of the market",
+        "does": "juggle",
+        "with": [
+          "han_cui_ping",
+          "han_xu_daniang",
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Roll the drum, Cui Ping — watch the flying rings and rope dance under the Flag Pavilion!",
+          "zh": "崔平起鼓——看旗亭下百戲飛環與走索！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the open ground of the market",
+        "does": "juggle",
+        "with": [],
+        "says": {
+          "en": "Second packed performance before dusk.",
+          "zh": "午後再演一場滿堂彩。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang",
+          "han_ban_wen"
+        ],
+        "says": {
+          "en": "Roast mutton cakes on Auntie Xu’s mat.",
+          "zh": "許大娘席上吃炙肉餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 21.5,
+        "place": "the Flag Pavilion",
+        "does": "play_music",
+        "with": [],
+        "says": {
+          "en": "Joining street drummers under the Double Seventh stars.",
+          "zh": "七夕弛禁，旗亭下同擊節鼓。"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 21.5,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the guest house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Waxing my juggling balls indoors.",
+          "zh": "屋內給木戲球上蠟。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Hot soup with Chen Yuan.",
+          "zh": "與陳遠喝熱湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the Flag Pavilion",
+        "does": "juggle",
+        "with": [],
+        "says": {
+          "en": "Performing neat three-cup tricks under the Flag Pavilion roof.",
+          "zh": "在旗亭簷下耍三碗猜珠避雨。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Warm wheat buns.",
+          "zh": "餔食熱蒸餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the bedrooms of the guest house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Mending silk ribbons for the troupe.",
+          "zh": "縫補戲班綵帶。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the open ground of the market",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Inspecting this odd notched bronze piece that ended up in my trick-cup yesterday.",
+          "zh": "端詳昨日不知怎地掉進戲碗的奇異銅齒。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang",
+          "han_ma_lao",
+          "han_ban_wen"
+        ],
+        "says": {
+          "en": "Quick cakes before opening the mat.",
+          "zh": "開場前急吃兩隻餅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the open ground of the market",
+        "does": "juggle",
+        "with": [
+          "han_cui_ping",
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Ha! Sharp eyes win fair and square — take your bronze tooth back, clerks, and wait: can you beat a drum like that?",
+          "zh": "哈哈！好眼力贏得痛快——銅齒還二位大人，慢著：你這鼓點打得也太準了吧！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the open ground of the market",
+        "does": "juggle",
+        "with": [],
+        "says": {
+          "en": "Practising the afternoon rope routine with new hope.",
+          "zh": "滿懷盼頭重練走索。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the guest house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hearty stewed pork.",
+          "zh": "吃頓燉肉補氣力。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the guest house",
+        "does": "talk",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Treating poor Chen Yuan to hot wheat noodles after his big day!",
+          "zh": "請老實陳遠吃碗熱湯餅慶祝！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the bedrooms of the guest house",
+        "does": "sleep_side",
+        "with": [
+          "han_chen_yuan"
+        ],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_zhao_fu",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the iron office",
+        "does": "bellows",
+        "with": [],
+        "says": {
+          "en": "Pumping leather bellows to bring the bronze crucible to cherry glow.",
+          "zh": "拉動皮橐，將銅坩堝燒至櫻紅。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the miller’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Thick millet porridge and salted pork.",
+          "zh": "家裡吃稠粟粥配鹹肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the iron office",
+        "does": "hammer_forge",
+        "with": [
+          "han_cui_ping"
+        ],
+        "says": {
+          "en": "Good eye, Cui Ping — one hair off on a float-pin throws the stars off by ten li.",
+          "zh": "好眼力崔平——浮箭偏一毫，天上星宿就偏十里。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the iron office",
+        "does": "hammer_forge",
+        "with": [],
+        "says": {
+          "en": "Casting iron ploughshares and cart-axle rims for the county store.",
+          "zh": "替官庫鑄鐵犁鏵與車軸鐵箍。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the miller’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Wheat cakes, garlic, and mutton soup.",
+          "zh": "餔食蒸餅、蒜與羊湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the wine house",
+        "does": "drink",
+        "with": [],
+        "says": {
+          "en": "One cold jar of millet ale after the forge cools.",
+          "zh": "爐冷後獨飲一盞米酒解乏。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the miller’s yard",
+        "does": "chop_wood",
+        "with": [],
+        "says": {
+          "en": "Splitting dry oak for charcoal.",
+          "zh": "院中劈乾櫟木備炭。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the miller’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning porridge and leeks.",
+          "zh": "晨粥炒韭。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the iron office",
+        "does": "talk",
+        "with": [
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Checking precision brass gauges with Junior Clerk Dou.",
+          "zh": "與竇從核對精銅規尺。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the cake baker",
+        "does": "talk",
+        "with": [
+          "han_xu_daniang"
+        ],
+        "says": {
+          "en": "Swapping a new iron cake-turner for six hot sesame flatbreads!",
+          "zh": "拿新打的鐵餅鏟換許大娘六張熱胡餅！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the miller’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon feast of wheat cakes and ale.",
+          "zh": "家裡吃胡餅飲酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the river bank",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Cooling off beside the Luo breeze.",
+          "zh": "洛河岸邊吹涼風。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the iron office",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sweeping slag clean for the holiday.",
+          "zh": "七夕清淨爐渣。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the miller’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet cakes and melon.",
+          "zh": "七夕晨食粟餅甜瓜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the Golden Market",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Strolling the market stalls with a copper string.",
+          "zh": "拎著五銖錢逛金市。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Roast lamb and ale.",
+          "zh": "酒肆吃炙羊飲酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 21,
+        "place": "the crossing of the avenue",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watching the Double Seventh lanterns.",
+          "zh": "七夕弛禁街頭賞燈。"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 21,
+        "to": 24,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the iron office",
+        "does": "bellows",
+        "with": [],
+        "says": {
+          "en": "Keeping charcoal dry under the awning.",
+          "zh": "簷下護住乾炭。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the miller’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet broth.",
+          "zh": "熱粟羹。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the iron office",
+        "does": "hammer_forge",
+        "with": [],
+        "says": {
+          "en": "Filing small bronze pins indoors while rain falls.",
+          "zh": "雨中屋內細銼銅銷。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the miller’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm buns and broth.",
+          "zh": "餔食熱餅羹湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the wine house",
+        "does": "drink",
+        "with": [
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Warm millet ale with Old Wei while rain beats the tiles.",
+          "zh": "雨打屋瓦，與衛伯溫飲米酒。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the iron office",
+        "does": "bellows",
+        "with": [],
+        "says": {
+          "en": "Heating my secret tin-bronze crucible ahead of time.",
+          "zh": "提前燒熱備用的純錫青銅坩堝。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the miller’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick morning bowl.",
+          "zh": "速吃晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the iron office",
+        "does": "hammer_forge",
+        "with": [],
+        "says": {
+          "en": "Preparing fine clay moulds for a precision tooth.",
+          "zh": "備好細泥範模。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the iron office",
+        "does": "hammer_forge",
+        "with": [
+          "han_cui_ping",
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Steady pour, boys — listen to that ring! True Luoyang celestial bronze!",
+          "zh": "穩住倒銅，年輕人——聽這清響！正宗洛陽渾儀銅！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the miller’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Well-earned afternoon wheat cakes.",
+          "zh": "鑄成良件，痛快吃餔食。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the wine house",
+        "does": "drink",
+        "with": [],
+        "says": {
+          "en": "One proud cup of millet wine.",
+          "zh": "獨飲一盞米酒自賀。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the miller’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_xu_daniang",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the cake baker",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Slapping sesame wheat cakes onto the glowing clay oven wall.",
+          "zh": "把芝麻胡餅貼滿燒紅的陶爐內壁。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Eat while it’s hot, Old Ma — no river goddess rides on an empty stomach!",
+          "zh": "馬老趁熱吃——哪有空腹踏霧的洛神！"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the melon beds",
+        "does": "hoe",
+        "with": [
+          "han_ban_wen"
+        ],
+        "says": {
+          "en": "Weeding sweet melons beside quiet Ban Wen.",
+          "zh": "與安靜的班文一同鋤瓜畦。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 14,
+        "place": "the cake baker",
+        "does": "sell",
+        "with": [
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Two sweet melons already cooling in the well bucket for you, Liang Ji!",
+          "zh": "梁姬，兩隻甜瓜早放井桶裡冰著了！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the cake baker",
+        "does": "sell",
+        "with": [
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Two warm cakes for Sun Fei’s juggling troupe.",
+          "zh": "給孫飛百戲班拿兩隻熱餅。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon noodles and pickled leeks behind the oven.",
+          "zh": "爐後吃餔食湯餅醃韭。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the silk farmer’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Wiping flour boards clean before dusk.",
+          "zh": "黃昏拭淨麵案。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the cake baker",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Baking a quick early batch of sesame flatbreads.",
+          "zh": "先烤一爐早胡餅。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Morning porridge with Old Ma.",
+          "zh": "與馬老吃晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the melon beds",
+        "does": "talk",
+        "with": [
+          "han_liang_ji",
+          "han_liang_weng",
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Cold well-water melon slices for two stubborn greybeards — eat first, quarrel never!",
+          "zh": "井水冰甜瓜敬兩位倔老爺子——先吃瓜，休鬥嘴！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the cake baker",
+        "does": "sell",
+        "with": [
+          "han_zhao_fu"
+        ],
+        "says": {
+          "en": "Fine iron cake-turner, Master Zhao — take six hot sesame cakes for it!",
+          "zh": "趙師傅這鐵餅鏟真趁手——拿六張熱胡餅換！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_liang_ji",
+          "han_cui_ping",
+          "han_chen_yuan"
+        ],
+        "says": {
+          "en": "Sit on the mat, children — plenty of warm wheat cakes and cold melon for all!",
+          "zh": "孩子們快上席——熱胡餅與冰瓜管夠！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the silk farmer’s yard",
+        "does": "feed_hens",
+        "with": [],
+        "says": {
+          "en": "Scattering millet husks for the yard hens.",
+          "zh": "院裡撒粟糠餵雞。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the cake baker",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Baking double batches of honey-sesame wheat cakes.",
+          "zh": "雙倍烤製蜜麻胡餅。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Quick breakfast with Old Ma.",
+          "zh": "與馬老速用晨食。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the open ground of the market",
+        "does": "watch",
+        "with": [
+          "han_liang_ji",
+          "han_cui_ping",
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Cheering Sun Fei’s rope-walker and Cui Ping’s steady drum!",
+          "zh": "為孫飛走索與崔平擊鼓喝彩！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the cake baker",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Selling festival cakes as fast as the oven turns.",
+          "zh": "節日胡餅出爐即空。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_ban_wen",
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Sharing warm mutton cakes with Ban Wen and Sun Fei.",
+          "zh": "與班文、孫飛同吃炙肉餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 21,
+        "place": "the Golden Market",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Enjoying the glowing Double Seventh night stalls.",
+          "zh": "七夕弛禁逛夜市燈火。"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 21,
+        "to": 24,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the cake baker",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Firing the clay oven bright.",
+          "zh": "把陶餅爐燒得紅旺。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet porridge by the oven.",
+          "zh": "爐邊喝熱粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the cake baker",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Handing warm flatbreads under the eaves.",
+          "zh": "簷下遞出熱騰騰胡餅。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_ma_lao"
+        ],
+        "says": {
+          "en": "Ladling hot mutton soup for wet Old Ma.",
+          "zh": "給淋濕的馬老盛碗熱羊湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the silk farmer’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sorting dry sesame seeds indoors.",
+          "zh": "屋內揀乾芝麻。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the cake baker",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Baking early cakes and keeping a spare melon basket by the door.",
+          "zh": "早早烤餅，門邊備好粗瓜籃。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [
+          "han_ma_lao",
+          "han_ban_wen",
+          "han_sun_fei"
+        ],
+        "says": {
+          "en": "Take my old melon basket and headscarf, Ban Wen — no gate guard ever looks twice at a melon woman!",
+          "zh": "班文拿去我的舊瓜籃與麻巾——平城門衛兵絕不多看賣瓜女一眼！"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the melon beds",
+        "does": "talk",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Sit still in the shade, Elder Liang — wait till you see who Liang Ji is bringing!",
+          "zh": "梁翁安心坐蔭下——瞧瞧梁姬把誰請來了！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the melon beds",
+        "does": "talk",
+        "with": [
+          "han_liang_weng",
+          "han_liang_ji",
+          "han_wei_bo"
+        ],
+        "says": {
+          "en": "Ha! One cold melon and an old verse healed a two-year feud!",
+          "zh": "哈哈！一隻冰瓜加幾句古詩，化開兩年老疙瘩！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the cake baker",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Happy afternoon noodles behind the counter.",
+          "zh": "櫃後歡喜吃碗湯餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the silk farmer’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Locking Ban Wen’s jade pendant safely in my flour jar until she returns.",
+          "zh": "把班文的玉佩妥善藏進麵缸等她來取。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the silk farmer’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
+  },
+  {
+    "person": "han_wei_bo",
+    "era": "han",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the bookseller",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sniffing hemp-cord bindings for damp before unbolting the shutters.",
+          "zh": "卸門板前先聞竹簡麻繩有無受潮。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet gruel and pickled radish.",
+          "zh": "樓上吃晨粟粥配醃蘿蔔。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the bookseller",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Selling neat clerical-script bamboo rolls of the Analects and Shuowen Jiezi.",
+          "zh": "賣隸書《論語》與《說文解字》竹簡。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the bookseller",
+        "does": "talk",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Hmph, Elder Liang — your New-Text masters argue over clouds while Old-Text slips keep the true old script!",
+          "zh": "哼，梁翁——今文博士整日空談災異，古文簡才存著先王舊字！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon wheat cakes and greens.",
+          "zh": "餔食蒸餅青菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the bookseller",
+        "does": "talk",
+        "with": [
+          "han_chen_yuan",
+          "han_dou_cong"
+        ],
+        "says": {
+          "en": "Quiet browsing for honest young Chen Yuan and my tenant Clerk Dou.",
+          "zh": "讓誠實的陳遠翻書，順道與房客竇從閒聊。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the rooms over the bookshop",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Checking my treasured southern-verse slip found inside an old Qin grain-measure.",
+          "zh": "檢視珍藏那枚從舊秦斗裡傳出的古詩竹簡。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Morning gruel upstairs.",
+          "zh": "樓上吃晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the melon beds",
+        "does": "eat",
+        "with": [
+          "han_xu_daniang",
+          "han_liang_ji",
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "All right, Elder Liang — one cold melon truce, and look at this Qin-era Shijing slip!",
+          "zh": "罷了梁翁——吃瓜休戰，瞧瞧這枚舊秦斗裡傳下來的《詩經》古簡！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the pines of the east court",
+        "does": "board_game",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Rolling liubo bamboo rods against Elder Liang under the pines.",
+          "zh": "松下與梁翁擲箸博戲。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the wine house",
+        "does": "eat",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Two warm wine cups and mutton — like old times!",
+          "zh": "溫兩盞米酒配羊肉——倒像當年！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the bookseller",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Admiring the sample hemp paper Wang Shi left earlier — neat and light!",
+          "zh": "細看王石送來的麻紙樣張——果真滑順輕便！"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the bookseller",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Laying out my oldest bamboo scrolls on dry mats in the sun.",
+          "zh": "淨席攤曬珍藏古簡。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Double Seventh millet cakes.",
+          "zh": "七夕晨食粟餅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the academy",
+        "does": "talk",
+        "with": [
+          "han_liang_weng"
+        ],
+        "says": {
+          "en": "Comparing aired Classics scrolls beside Elder Liang.",
+          "zh": "與梁翁同看太學曬書。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the bookseller",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Busy Double Seventh book trade.",
+          "zh": "七夕書肆生意興隆。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Afternoon carp and melon.",
+          "zh": "餔食鯉魚甜瓜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 21,
+        "place": "the street of the academy",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walking beneath the clear seventh-night sky.",
+          "zh": "七夕弛禁太學街漫步。"
+        },
+        "curfew_reason": "Double Seventh (七夕) extended evening star-watching until 22:00."
+      },
+      {
+        "from": 21,
+        "to": 24,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 6.5,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6.5,
+        "to": 8,
+        "place": "the bookseller",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Moving scroll-boxes away from the doorway.",
+          "zh": "把書箱挪離門檻防濕。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet porridge.",
+          "zh": "熱粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the bookseller",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Re-lacing broken hemp cords on a Zhou-ritual scroll.",
+          "zh": "雨中重編斷繩的《周禮》竹簡。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed buns and hot soup.",
+          "zh": "餔食蒸餅熱湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the wine house",
+        "does": "drink",
+        "with": [
+          "han_zhao_fu"
+        ],
+        "says": {
+          "en": "Sharing a quiet warm cup with Master Zhao Fu.",
+          "zh": "與趙師傅共飲一盞熱米酒。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "place": "the bookseller",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Unbolting shutters early to inspect the ruined essay.",
+          "zh": "早早開門檢視那張化墨文章。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick porridge upstairs.",
+          "zh": "匆匆吃晨粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the paper maker",
+        "does": "talk",
+        "with": [
+          "han_wang_shi",
+          "han_chen_yuan",
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "My apologies, Wang Shi! Your Cai Hou paper is honest craft — I will stock fifty sheets beside my bamboo slips tomorrow!",
+          "zh": "王石，老夫錯怪你了！蔡侯紙果是良工——明日便擺五十張在竹簡旁賣！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the melon beds",
+        "does": "talk",
+        "with": [
+          "han_xu_daniang",
+          "han_liang_weng",
+          "han_liang_ji"
+        ],
+        "says": {
+          "en": "Cold melon and one Qin-era Shijing bamboo slip — truce, Elder Liang!",
+          "zh": "井水冰瓜配一枚古《詩》竹簡——休戰吧，梁翁！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the rooms over the bookshop",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Eating humbled and cheerful.",
+          "zh": "認錯反倒一身輕鬆，安吃餔食。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the bookseller",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Brushing a neat notice praising both bamboo slips and Cai Hou paper.",
+          "zh": "親筆寫下竹簡與蔡侯紙並售的招貼。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 24,
+        "place": "the rooms over the bookshop",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast_id": "double_seven"
   }
 ]

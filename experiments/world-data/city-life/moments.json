@@ -1734,5 +1734,320 @@
     "if_player_steps_in": "Pull up a stool for early morning tea (早茶); both elders share warm local gossip pointing toward all five 1910 side stories.",
     "sure": "usual",
     "source": "Jiangnan dawn morning-tea (早茶) social ritual in 1910 canal towns."
+  },
+  {
+    "id": "han_moment_01",
+    "era": "han",
+    "place": "the ferry pavilion",
+    "hours": [
+      5.5,
+      7.5
+    ],
+    "who": [
+      "han_ma_lao",
+      "han_ban_wen"
+    ],
+    "what_happens": "Through thick dawn mist rising off the Luo River, Old Boatman Ma freezes with his bamboo pole in mid-air as a slender figure in trailing pale silk glides silently across the ankle-deep gravel ford — pausing only when a jade pendant clicks softly against a hidden wooden stilt.",
+    "lines": [
+      {
+        "speaker": "han_ma_lao",
+        "en": "River Spirit above — three mornings running she walks straight over the mist without a boat!",
+        "zh": "洛神顯靈啊——連著三早不用渡船就踏霧過河！"
+      },
+      {
+        "speaker": "han_ban_wen",
+        "en": "(whispering under her breath) Blast this jade clasp — one click more and the Pingcheng Gate patrol will wake.",
+        "zh": "（低聲自語）偏是這塊玉佩作響——再響一聲平城門衛兵都要驚醒。"
+      }
+    ],
+    "if_player_steps_in": "If the player quietly points out the damp stilt-marks in the willow mud rather than shouting, Ban Wen exhales in relief and introduces herself, kicking off han-01 (The Lady in the Luo Mist).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Han/han-event.html"
+  },
+  {
+    "id": "han_moment_02",
+    "era": "han",
+    "place": "the paper maker",
+    "hours": [
+      10,
+      12
+    ],
+    "who": [
+      "han_wang_shi",
+      "han_chen_yuan",
+      "han_wei_bo"
+    ],
+    "what_happens": "Paper-maker Wang Shi lifts a fresh translucent sheet of hemp-and-mulberry \"Cai Hou paper\" (蔡侯紙) off his bamboo screen while poor academy student Chen Yuan counts out Wu Zhu coins in delight and Old Bookseller Wei grumbles that nothing replaces laced bamboo slips.",
+    "lines": [
+      {
+        "speaker": "han_wang_shi",
+        "en": "Look at that fiber cloud, Master Chen — boiled mulberry bark, hemp waste, and Old Ma’s retted fishnets, light as a feather!",
+        "zh": "陳生看這紙紋——桑皮、麻頭配馬老舊漁網，輕如蟬翼！"
+      },
+      {
+        "speaker": "han_chen_yuan",
+        "en": "Ten sheets fit inside my sleeve without bruising my shoulder like a cartload of bamboo!",
+        "zh": "十張捲進袖裡，再不用像扛竹簡那樣壓腫肩膀！"
+      },
+      {
+        "speaker": "han_wei_bo",
+        "en": "Wait till summer rain hits your sleeve, boy — bamboo survives flood and fire; rag-paper melts like porridge!",
+        "zh": "小子等夏雨淋濕袖子就曉得——竹簡水火難侵，破布紙淋了雨就成糊！"
+      }
+    ],
+    "if_player_steps_in": "The player can hold a sheet up to the skylight to verify even thickness and side with either craft, priming han-02 (The Rain-Dissolved Memorial).",
+    "sure": "read",
+    "source": "https://ctext.org/datawiki.pl?if=en&res=394284"
+  },
+  {
+    "id": "han_moment_03",
+    "era": "han",
+    "place": "the open ground of the market",
+    "hours": [
+      10,
+      12.5
+    ],
+    "who": [
+      "han_sun_fei",
+      "han_dou_cong",
+      "han_cui_ping"
+    ],
+    "what_happens": "Beneath the banners of the Flag Pavilion, baixi juggler Sun Fei flips three lacquered cups at dazzling speed for laughing market-goers while flustered Junior Clerk Dou suddenly realizes a snapped bronze gear-tooth from Zhang Heng’s armillary sphere slid out of his sleeve straight onto Sun Fei’s mat.",
+    "lines": [
+      {
+        "speaker": "han_sun_fei",
+        "en": "Eyes sharp, gentlemen! Five Wu Zhu coins say you cannot point to the red clay bead!",
+        "zh": "諸位看仔細！五枚五銖錢賭您猜不中紅泥珠在哪隻碗底！"
+      },
+      {
+        "speaker": "han_dou_cong",
+        "en": "Stop! Beneath your middle cup — that is no five-shu coin, that is a notched bronze ratchet-tooth from the imperial observatory!",
+        "zh": "住手！你中碗底下那不是五銖錢，是星署渾天儀斷下來的銅齒！"
+      },
+      {
+        "speaker": "han_cui_ping",
+        "en": "Easy, Brother Dou — shout at a market juggler and the crowd will boo us. Play him fair!",
+        "zh": "竇兄沉住氣——在金市朝百戲藝人發火只會惹眾怒。光明正大跟他比一局眼力！"
+      }
+    ],
+    "if_player_steps_in": "Stepping up to track the middle cup opens the fair sleight-of-hand contest in han-03 (The Missing Bronze Tooth).",
+    "sure": "read",
+    "source": "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/heng-chang"
+  },
+  {
+    "id": "han_moment_04",
+    "era": "han",
+    "place": "the iron office",
+    "hours": [
+      10,
+      12
+    ],
+    "who": [
+      "han_zhao_fu",
+      "han_cui_ping"
+    ],
+    "what_happens": "At the roaring charcoal forge of the iron office, Master Zhao Fu taps a freshly filed bronze float-pin against his anvil, listening to the clear high ring while apprentice astronomer Cui Ping measures its diameter with a bone caliper.",
+    "lines": [
+      {
+        "speaker": "han_zhao_fu",
+        "en": "Hear that clean bell-note? No air-bubble inside, no cheap lead mixed in.",
+        "zh": "聽見這聲清響沒？裡頭沒半點氣泡，也沒摻賤鉛。"
+      },
+      {
+        "speaker": "han_cui_ping",
+        "en": "True to a hair, Master Zhao — tonight Zhang Heng’s water-clock will cross Vega without losing a single drop.",
+        "zh": "分毫不差，趙師傅——今晚張大人的漏壺過織女星定不偏一滴。"
+      }
+    ],
+    "if_player_steps_in": "The player can work the twin leather bellows for a round and learn how Eastern Han casters judge alloy purity by sound.",
+    "sure": "read",
+    "source": "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/heng-chang"
+  },
+  {
+    "id": "han_moment_05",
+    "era": "han",
+    "place": "the bookseller",
+    "hours": [
+      13,
+      15
+    ],
+    "who": [
+      "han_wei_bo",
+      "han_liang_weng"
+    ],
+    "what_happens": "Two sixty-something classical scholars — Elder Liang and Old Bookseller Wei — kneel face to face on rush mats outside the bookseller, waving bamboo rolls as they heatedly re-fight the great Han New-Text versus Old-Text controversy while passersby chuckle.",
+    "lines": [
+      {
+        "speaker": "han_liang_weng",
+        "en": "The White Tiger Hall conference settled the Five Classics fifty years ago, Wei — stop hawking wall-dug Old-Text scripts!",
+        "zh": "五十年前白虎觀早就定下五經今文，衛老兒別再誇你那些壁中書了！"
+      },
+      {
+        "speaker": "han_wei_bo",
+        "en": "And Xu Shen’s Shuowen Jiezi proves my ancient characters came straight from Zhou bronze — sit still before your knees lock up!",
+        "zh": "許慎《說文解字》明明白白證我古文合於周鼎——快坐穩，別氣得老膝蓋抽筋！"
+      }
+    ],
+    "if_player_steps_in": "The player can offer to fetch cold melons from Xu Daniang, planting the seed for han-04 (Five-Day Rest at the Melon Beds).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Han/han-literature.html"
+  },
+  {
+    "id": "han_moment_06",
+    "era": "han",
+    "place": "the cake baker",
+    "hours": [
+      8,
+      9.5
+    ],
+    "who": [
+      "han_xu_daniang",
+      "han_ma_lao",
+      "han_chen_yuan"
+    ],
+    "what_happens": "Warm steam and roasted sesame perfume the Golden Market corner as Xu Daniang slaps fresh wheat cakes off her clay oven wall, slipping an extra flatbread into shy academy student Chen Yuan’s sleeve while teasing Old Boatman Ma.",
+    "lines": [
+      {
+        "speaker": "han_xu_daniang",
+        "en": "Keep your five-shu coppers in your belt, Scholar Chen — this cracked cake wouldn’t sell to picky brokers anyway!",
+        "zh": "陳生把五銖錢揣好——這張烤裂邊的胡餅挑剔牙人不要，便宜你了！"
+      },
+      {
+        "speaker": "han_chen_yuan",
+        "en": "Auntie Xu, your cakes always seem to \"crack\" right when I walk past...",
+        "zh": "許大娘，您的胡餅怎總偏偏在我路過時烤裂呢……"
+      },
+      {
+        "speaker": "han_ma_lao",
+        "en": "Hush and chew, young scholar — a full belly recites the Odes twice as loud!",
+        "zh": "少客氣快嚼吧小書生——吃飽了背《詩經》才響亮！"
+      }
+    ],
+    "if_player_steps_in": "Buying a hot sesame cake earns Auntie Xu’s market gossip about both the Luo mist and Elder Liang’s feud.",
+    "sure": "usual",
+    "source": "Eastern Han Luoyang wheat-cake ovens and Wu Zhu coin spending"
+  },
+  {
+    "id": "han_moment_07",
+    "era": "han",
+    "place": "the bridge over the Luo",
+    "hours": [
+      19,
+      20
+    ],
+    "who": [
+      "han_liang_ji",
+      "han_cui_ping"
+    ],
+    "what_happens": "With half a watch left before Luoyang’s 20:00 curfew drum, silk-weaver Liang Ji and astronomer apprentice Cui Ping lean quietly against the timber rail of the Luo bridge watching twilight mist curl over the dark water.",
+    "lines": [
+      {
+        "speaker": "han_cui_ping",
+        "en": "They posted my Dunhuang orders for the morning after Double Seventh, Ji — one clear night on this bridge is all I ask.",
+        "zh": "敦煌調令定在七夕次晨，姬兒——我只求在這橋頭同看一夜明河。"
+      },
+      {
+        "speaker": "han_liang_ji",
+        "en": "Then keep your water-clock running true, and I will keep Uncle’s mind calm until the seventh night.",
+        "zh": "那你穩住漏刻，我安頓好叔父，七夕橋上不見不散。"
+      }
+    ],
+    "if_player_steps_in": "The player can quietly keep watch for approaching curfew lictors, giving the couple five extra peaceful minutes before the drum.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Poetry/gushishijiushou.html"
+  },
+  {
+    "id": "han_moment_08",
+    "era": "han",
+    "place": "the melon beds",
+    "hours": [
+      10,
+      12
+    ],
+    "who": [
+      "han_xu_daniang",
+      "han_liang_ji",
+      "han_liang_weng",
+      "han_wei_bo"
+    ],
+    "what_happens": "On the fifth-day xiumu wash-hair holiday, Xu Daniang hauls two sweating green melons out of a cold well-bucket and cuts thick wedges onto woven mats, forcing feuding scholars Elder Liang and Old Wei to trade grins over an antique bamboo verse.",
+    "lines": [
+      {
+        "speaker": "han_xu_daniang",
+        "en": "No stiff ceremony — kneel right down on the rush mat and let well-water melon cool those fiery classical tongues!",
+        "zh": "休講拘禮——席地坐下，先拿井水冰瓜降降兩位老先生的經學火氣！"
+      },
+      {
+        "speaker": "han_liang_weng",
+        "en": "Sweet as dew... and Wei, if you really found that verse inside a Qin grain-measure, bring it to my courtyard after noon.",
+        "zh": "甘甜如露……衛老兒，那枚秦斗古簡午後真得拿去我庭中細看。"
+      },
+      {
+        "speaker": "han_wei_bo",
+        "en": "Only if your niece cuts the melon and you hold your cough!",
+        "zh": "除非讓你侄女切瓜，你也不許冷哼！"
+      }
+    ],
+    "if_player_steps_in": "The player can sit on the rush mat for a slice of cold melon and hear Old Wei recite the southern folk-song saved in Qin.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Han/han-literature.html"
+  },
+  {
+    "id": "han_moment_09",
+    "era": "han",
+    "place": "the open ground of the market",
+    "hours": [
+      10,
+      12.5
+    ],
+    "who": [
+      "han_sun_fei",
+      "han_cui_ping"
+    ],
+    "what_happens": "During xiumu rehearsal beneath the Flag Pavilion, baixi performer Sun Fei tests whether clock-keeper Cui Ping’s steady water-drop ear can replace his injured drummer, tossing five wooden rings higher with every crisp beat.",
+    "lines": [
+      {
+        "speaker": "han_sun_fei",
+        "en": "Faster on the third stroke, Scholar Cui — feel the rope sway, not just the water-clock!",
+        "zh": "崔郎君第三槌再脆些——聽繩索晃勁，別光數漏滴！"
+      },
+      {
+        "speaker": "han_cui_ping",
+        "en": "Look up, Sun Fei — sixty beats to one breath, steady as the northern pole star!",
+        "zh": "看高處孫兄——一息六十拍，穩如北辰不動！"
+      }
+    ],
+    "if_player_steps_in": "The player can clap the off-beat to help sync the drum and rope-walker, priming han-05 (The Hundred-Games Drum at the Flag Pavilion).",
+    "sure": "read",
+    "source": "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/heng-chang"
+  },
+  {
+    "id": "han_moment_10",
+    "era": "han",
+    "place": "the willows by the river",
+    "hours": [
+      17,
+      19
+    ],
+    "who": [
+      "han_ma_lao",
+      "han_wang_shi"
+    ],
+    "what_happens": "As golden dusk stretches across the Luo bank, Old Boatman Ma drags a tangle of salt-rotted hemp fishing nets onto the grass while young paper-maker Wang Shi weighs them carefully in crisp Wu Zhu coins.",
+    "lines": [
+      {
+        "speaker": "han_ma_lao",
+        "en": "My father threw torn nets into the mud; now a palace eunuch’s recipe turns my rotten rope into scholars’ books!",
+        "zh": "我爹當年破網全扔泥裡；如今蔡侯法子倒把爛網變成諸生的書紙！"
+      },
+      {
+        "speaker": "han_wang_shi",
+        "en": "Wash them twice in the Luo and beat them fine — old retted hemp outlasts raw bark by half a century!",
+        "zh": "洛水淘兩遍細搗——漚透的舊麻網比生樹皮還多耐五十年！"
+      }
+    ],
+    "if_player_steps_in": "Helping rinse the hemp nets earns a free bundle of smooth Cai Hou paper and Wang Shi’s tips on spotting authentic Han rag-paper.",
+    "sure": "read",
+    "source": "https://ctext.org/datawiki.pl?if=en&res=394284"
   }
 ]
