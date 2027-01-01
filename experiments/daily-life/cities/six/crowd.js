@@ -1,14 +1,18 @@
-// The people of Jiankang about 450, living. The city's own page (page.js, changed a little by build.mjs) calls settle() when everything stands, and live() for every picture.
-// The city keeps its animals and its gilt statues. Its people are not drawn; what they did, and where, tells places.js what one can do in each room.
+// The people of Jiankang, living. The city's own page (page.js, changed a little by build.mjs) calls settle() when everything stands, and live() for every picture.
+// The city keeps its deer and its gilt statues; the other animals come from traffic.js. Its people are not drawn; what they did, and where, tells places.js what one can do in each room.
 import * as THREE from 'three';
 import { SIX } from 'six.js';                                                         // the wardrobe, from experiments/people
 import { NOTE } from './kit.js';
 import { places } from './places.js';
+import { USE, OPEN } from './street.js';
+import { land, RIVER } from './ground.js';
+import { stay } from './posts.js';
+import { traffic } from './traffic.js'; import { twin } from '../../herds.js';
 import { FloorLight, painter } from './light.js';
 import { lap, onward } from '../rounds.js';
 import { open, walk, town, everyone, posts, post, meshes, skip, pace, met } from '../../dressed.js';
 export { town, everyone, skip, pace, met };
-export let ready = false; const floor = new FloorLight([-64, -64, 64, 68]), turned = () => { const g = new THREE.Group(); g.rotation.x = Math.PI / 2; g.updateMatrixWorld(); return g; };
+export let ready = false, herds = null, lost = []; const floor = new FloorLight([-122, -116, 122, 124]), turned = () => { const g = new THREE.Group(); g.rotation.x = Math.PI / 2; g.updateMatrixWorld(); return g; };
 /** the light on a floor of the city, before the page forgets it */
 export const ground = (s, b) => floor.add(s, b);
 /** the camera of the page as the crowd wants it, with y up */
@@ -26,13 +30,19 @@ export function keep(folk, WALKS, rooms, put = post) {
     else if (/Brocade/.test(r) && w.up > 1) at({ group: 'craft', clip: KNEEL, low: true, hours: HOURS.work }); }
   for (const [i, w] of WALKS.entries()) if (w.who === 'soldier') { const r = lap(w.way, 1.1); r.go = r.l.at(-1) * ((i * .618) % 1); put({ x: w.way[0][0], y: w.way[0][1], z: w.z || 0, turn: 0, group: 'guard', act: 'patrol', load: 'spear', round: r }); }
 }
+// guests from other countries and the mint's convicts have no clothes of their own yet: travelling dress and plain hemp
+const DRESS = { ...SIX, groups: { ...SIX.groups, foreign: { M: ['traveller'], F: ['woman'] }, convict: { M: ['farmer'], F: ['workwoman'] } } };
 export async function settle({ L, walk: way, W, WALKS, small }) {
-  cam = L.camera; look(); const scene = turned(), shade = turned(); L.scene.add(scene); L.shade.add(shade); L.folk = shade; keep(W.folk, WALKS, W.rooms);
-  const spots = { ground: (x, y, z) => way.under(x, y, z + .1) ?? -9, free: (x, y, z) => !way.hit(x, y, z) };
-  await open({ city: places(NOTE, W.rooms, W.folk, spots), spots, era: 'six', dynasty: 'six', wardrobe: SIX, scene, plan: L.scene, camera: eye, people: small ? 200 : 420, seen: small ? 55 : 130, far: small ? [4, 14] : [9, 28], seatTop: .03, light: 'torch', paint: painter(L.U, floor.done()) });
+  cam = L.camera; look(); const scene = turned(), shade = turned(), low = new THREE.Group(), dark = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide, colorWrite: false }), paint = painter(L.U, floor.done()); L.scene.add(scene); L.shadeFolk.add(shade, low); L.folk = shade; keep(W.folk, WALKS, W.rooms);
+  const spots = { ground: (x, y, z) => way.under(x, y, z + .1) ?? -9, free: (x, y, z) => !way.hit(x, y, z) }; lost = stay(post, spots);
+  const wild = [...W.folk, ...WALKS.map(w => ({ ...w, x: w.way[0][0], y: w.way[0][1], a: 0 }))].filter(w => w.beast && w.who !== 'deer');
+  herds = traffic({ plan: L.scene, camera: eye, post, phone: small, ...spots, paint, wild, land, river: RIVER.z, cast: o => { const d = o.customDepthMaterial; if (d) d.colorWrite = false; low.add(twin(o, d || dark)); } });
+  const C = places(NOTE, W.rooms, W.folk, spots, USE, OPEN), all = C.places.slice();
+  await open({ lane: (x, y) => herds.lane(x, y), city: C, spots, era: 'six', dynasty: 'six', wardrobe: DRESS, scene, plan: L.scene, camera: eye, people: small ? 260 : 900, seen: small ? 55 : 130, far: small ? [4, 14] : [9, 28], seatTop: .03, light: 'torch', paint });
+  lost.push(...all.filter(p => !town.places.some(q => q.name === p.name && q.x === p.x && q.y === p.y)).map(p => p.name)); await herds.load();
   for (const m of meshes()) { const s = new THREE.Mesh(m.geometry, m.customDepthMaterial); m.customDepthMaterial.colorWrite = false; s.frustumCulled = false; shade.add(s); } ready = true;
 }
 export function live(dt, me) {
   if (!ready) return; look(); const h = town.hour; for (const p of posts) { p.away = !!p.hours && (h < p.hours[0] || h >= p.hours[1]); if (p.round) onward(p, dt); }
-  walk(dt, { x: me.x, y: me.y, z: me.z });
+  const at = { x: me.x, y: me.y, z: me.z }, d = Math.min(dt, .1); herds.step(d, town, at); walk(d, at); herds.draw();
 }
