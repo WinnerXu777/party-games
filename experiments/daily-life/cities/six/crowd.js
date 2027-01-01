@@ -10,6 +10,7 @@ import { stay } from './posts.js';
 import { traffic } from './traffic.js'; import { twin } from '../../herds.js';
 import { FloorLight, painter } from './light.js';
 import { lap, onward } from '../rounds.js';
+import { shadows, plain, only } from '../fewer.js';
 import { open, walk, town, everyone, posts, post, meshes, skip, pace, met } from '../../dressed.js';
 export { town, everyone, skip, pace, met };
 export let ready = false, herds = null, lost = []; const floor = new FloorLight([-122, -116, 122, 124]), turned = () => { const g = new THREE.Group(); g.rotation.x = Math.PI / 2; g.updateMatrixWorld(); return g; };
@@ -36,11 +37,11 @@ export async function settle({ L, walk: way, W, WALKS, small }) {
   cam = L.camera; look(); const scene = turned(), shade = turned(), low = new THREE.Group(), dark = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide, colorWrite: false }), paint = painter(L.U, floor.done()); L.scene.add(scene); L.shadeFolk.add(shade, low); L.folk = shade; keep(W.folk, WALKS, W.rooms);
   const spots = { ground: (x, y, z) => way.under(x, y, z + .1) ?? -9, free: (x, y, z) => !way.hit(x, y, z) }; lost = stay(post, spots);
   const wild = [...W.folk, ...WALKS.map(w => ({ ...w, x: w.way[0][0], y: w.way[0][1], a: 0 }))].filter(w => w.beast && w.who !== 'deer');
-  herds = traffic({ plan: L.scene, camera: eye, post, phone: small, ...spots, paint, wild, land, river: RIVER.z, cast: o => { const d = o.customDepthMaterial; if (d) d.colorWrite = false; low.add(twin(o, d || dark)); } });
+  herds = traffic({ plan: L.scene, camera: eye, post, phone: small, ...spots, paint, wild, land, river: RIVER.z, cast: (o, form) => { if (form === 2) return; const d = o.customDepthMaterial; if (d) d.colorWrite = false; low.add(twin(o, d || dark)); } });
   const C = places(NOTE, W.rooms, W.folk, spots, USE, OPEN), all = C.places.slice();
-  await open({ lane: (x, y) => herds.lane(x, y), city: C, spots, era: 'six', dynasty: 'six', wardrobe: DRESS, scene, plan: L.scene, camera: eye, people: small ? 260 : 900, seen: small ? 55 : 130, far: small ? [4, 14] : [9, 28], seatTop: .03, light: 'torch', paint });
+  await open({ lane: (x, y) => herds.lane(x, y), city: C, spots, era: 'six', dynasty: 'six', wardrobe: DRESS, scene, plan: L.scene, camera: eye, people: small ? 240 : 640, seen: small ? 55 : 95, far: small ? [4, 14] : [9, 28], seatTop: .03, light: 'torch', paint });
   lost.push(...all.filter(p => !town.places.some(q => q.name === p.name && q.x === p.x && q.y === p.y)).map(p => p.name)); await herds.load();
-  for (const m of meshes()) { const s = new THREE.Mesh(m.geometry, m.customDepthMaterial); m.customDepthMaterial.colorWrite = false; s.frustumCulled = false; shade.add(s); } ready = true;
+  const crowd = meshes()[0].parent; shadows(crowd, shade); only(crowd, L.behind); L.plain = plain(crowd, [herds.H, herds.swim]); ready = true;
 }
 export function live(dt, me) {
   if (!ready) return; look(); const h = town.hour; for (const p of posts) { p.away = !!p.hours && (h < p.hours[0] || h >= p.hours[1]); if (p.round) onward(p, dt); }

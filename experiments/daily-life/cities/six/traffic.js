@@ -19,7 +19,7 @@ const beamCart = () => { const K = base(); K.body.push(P('wood', [[-.3, .96], [.
 
 export function traffic({ phone, wild, land, river, ...o }) {
   const flat = o.ground; o.ground = (x, y, z) => flat(x, y, z === 1 ? land(x, y) + 1 : z); // the hill of Changgan is higher than one metre
-  const H = new Herds({ ...o, near: phone ? 20 : 45, seen: phone ? 90 : 210 }), day = [5.2, 19], colour = { ...COLOUR, celadon: '#8b9a6c', palm: '#6a5238', curtain: '#3f5a5c', lacquer: '#4a1a14' }, T = teams(H, { hours: day, phone, colour }), way = Object.fromEntries(Object.entries(WAYS).map(([k, p]) => [k, road(p, o.ground, 0)]));
+  const H = new Herds({ ...o, near: phone ? 20 : 45, seen: phone ? 90 : 150 }), day = [5.2, 19], colour = { ...COLOUR, celadon: '#8b9a6c', palm: '#6a5238', curtain: '#3f5a5c', lacquer: '#4a1a14' }, T = teams(H, { hours: day, phone, colour }), way = Object.fromEntries(Object.entries(WAYS).map(([k, p]) => [k, road(p, o.ground, 0)]));
   /** how far along a road the point nearest to x, y lies */
   const at = (w, x, y) => { let b = 0, d = 1e9; for (let s = 0; s < w.long; s += 1) { const q = w.at(s), e = hypot(q.x - x, q.y - y); if (e < d) { d = e; b = s; } } return b; };
   H.narrow(-3, -43.5, 3, -7); H.narrow(-96, 48.6, -79.8, 56); H.narrow(-3.2, 70, 3.2, 80.4); H.narrow(89, -23.4, 98.4, -18.6);
@@ -40,7 +40,7 @@ export function traffic({ phone, wild, land, river, ...o }) {
   buffaloes('dike', 93, -90, 2, [5.5, 18.5]); if (!phone) { buffaloes('home', 30, -56.8, 3, [14, 19]); T.drove(way.home, at(way.home, -20, -56.8), 'ox', 4, { coat: OX, row: 1, hours: [6.5, 13.5] }); T.drove(way.bank, at(way.bank, 20, -59), 'goose', 8, { coat: ['white', 'grey', 'white'], row: 2, hours: [7, 17] }); }
   // ---- the animals the city's own plan puts somewhere: they get the real shapes and a will of their own
   const COATS = ['bay', 'chestnut', 'darkbay', 'black', 'grey'], flock = new Map(), level = (x, y) => hypot((x - POND.x) / 9.4, (y - POND.y) / 10.4) < 1 ? POND.z : river, wet = (x, y) => land(x, y) < level(x, y) - .2;
-  const swim = new Herds({ ...o, free: (x, y, z, r) => wet(x, y) && o.free(x, y, z, r), ground: (x, y) => wet(x, y) ? level(x, y) - .075 : -9, name: 'water birds', seen: phone ? 50 : 140 }); swim.room = () => {};
+  const swim = new Herds({ ...o, free: (x, y, z, r) => wet(x, y) && o.free(x, y, z, r), ground: (x, y) => wet(x, y) ? level(x, y) - .075 : -9, name: 'water birds', seen: phone ? 50 : 90 }); swim.room = () => {};
   for (const [i, { who: k, x, y, a }] of wild.entries()) { const c = k + Math.round(x / 8) + ',' + Math.round(y / 8), n = flock.get(c) || 0; flock.set(c, n + 1); const bird = { goose: ['goose', 'white'], goosegrey: ['goose', 'grey'], duck: ['duck', 'brown'], drake: ['duck', 'green'] }[k], yoked = k === 'ox' && !(x < -60 && y < -44);
     if (k === 'horse') H.stay('horse', x, y, a, { coat: COATS[i % 5], wear: ['bridle', 'saddle'], cloth: ['#5b1d16', '#3f4a42', '#6b4a2a'][i % 3], trim: '#1d1916' });
     else if (k === 'ox') H.stay('ox', x, y, a, { coat: OX[i % 5], wear: yoked ? ['halter', 'yoke'] : ['halter'], lie: !yoked });

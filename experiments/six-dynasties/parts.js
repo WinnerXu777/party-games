@@ -15,14 +15,14 @@ export function wall(x0, x1, z0, z1, t, { holes = [], out = ['plaster', WHITE], 
   face(out, x0, x1, z0, z1, 0, false, holes); face(inn, x0, x1, z0, z1, t, true, holes); const S = (P, n, m = out) => sheet(m[0], P, 1, 1, { tint: m[1], normal: () => n, uv: (u, v, p) => [p[0] + p[1], p[2]] });
   for (const [a, b, c, d] of holes) { S((u, v) => [a, u * t, mix(c, d, v)], [1, 0, 0]); S((u, v) => [b, u * t, mix(c, d, v)], [-1, 0, 0]); if (d < z1) S((u, v) => [mix(a, b, v), u * t, d], [0, 0, -1]); if (c > z0 + .01) S((u, v) => [mix(a, b, v), u * t, c], [0, 0, 1]); }
   if (top) sheet(out[0], (u, v) => [mix(x0, x1, v), u * t, z1], 1, Math.ceil((x1 - x0) / 1.2), { tint: out[1], normal: () => [0, 0, 1], uv: (u, v, p) => [p[0], p[1]] }); if (ends) for (const [x, s] of [[x0, -1], [x1, 1]]) S((u, v) => [x, u * t, mix(z0, z1, v)], [s, 0, 0]);
-  if (block) { let a = x0; for (const h of holes.filter(h => h[2] < z0 + .3).sort((p, q) => p[0] - q[0])) { if (h[0] > a) solid(a, 0, h[0], t, z0, z1); a = Math.max(a, h[1]); } if (a < x1) solid(a, 0, x1, t, z0, z1); }
+  if (block) { let a = x0; for (const h of [...holes].sort((p, q) => p[0] - q[0])) { if (h[0] > a) solid(a, 0, h[0], t, z0, z1); if (h[2] >= z0 + .3) solid(Math.max(a, h[0]), 0, h[1], t, z0, z1, { hide: h[2] }); a = Math.max(a, h[1]); } if (a < x1) solid(a, 0, x1, t, z0, z1); }
 }
 /** pounded earth with leaning sides: foot x0..x1, y0..y1. round: how much the weather has worn it */
 export function mound(x0, y0, x1, y1, z0, z1, lean, { m = 'earth', tint, sides = 'snew', top = 'dirt', wear = .05, block = true, topTint } = {}) {
   const bump = (a, t, o) => wear * (Math.sin(a * 1.9 + t * 3 + o) * .5 + Math.sin(a * .57 + t * 5 + o) * .7 + Math.sin(a * 4.7 - t * 7) * .25) * (1 - .6 * t), X = (a, t) => mix(x0 + lean * t, x1 - lean * t, a), Y = (a, t) => mix(y0 + lean * t, y1 - lean * t, a), n = Math.max(1, Math.ceil((z1 - z0) / 1)), in01 = a => a > 0 && a < 1 ? 1 : 0;
   const P = { s: (a, t) => [X(a, t), y0 + lean * t + bump(X(a, t), t, 0)], n: (a, t) => [X(a, t), y1 - lean * t - bump(X(a, t), t, 5)], w: (a, t) => [x0 + lean * t + in01(a) * bump(Y(a, t), t, 9), Y(a, t)], e: (a, t) => [x1 - lean * t - in01(a) * bump(Y(a, t), t, 2), Y(a, t)] };
   for (const s of sides) { const ew = 'ew'.includes(s), L = ew ? y1 - y0 : x1 - x0; sheet(m, (t, a) => [...P[s](a, t), mix(z0, z1, t)], n, Math.max(1, Math.ceil(L / 1.1)), { tint, flip: s === 'n' || s === 'w', uv: (t, a, p) => [ew ? p[1] : p[0], p[2]] }); }
-  if (top) ground(top, x0 + lean, y0 + lean, x1 - lean, y1 - lean, z1, { tint: topTint ?? (top === m ? tint : undefined), walk: false }); if (block) solid(x0, y0, x1, y1, z0, z1);
+  if (top) ground(top, x0 + lean, y0 + lean, x1 - lean, y1 - lean, z1, { tint: topTint ?? (top === m ? tint : undefined), walk: false }); if (block) solid(x0, y0, x1, y1, z0, z1, { lean });
 }
 export function ground(m, x0, y0, x1, y1, z, { tint, k = 1, cell = 1.2, walk = true } = {}) { sheet(m, (a, b) => [mix(x0, x1, b), mix(y0, y1, a), z], Math.max(1, Math.ceil((y1 - y0) / cell)), Math.max(1, Math.ceil((x1 - x0) / cell)), { tint, k, normal: () => [0, 0, 1], uv: (a, b, p) => [p[0], p[1]] }); if (walk) floor(x0, y0, x1, y1, z); }
 /** what a house stands on: brick sides, a rim of stone, brick or earth on top */

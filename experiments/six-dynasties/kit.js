@@ -77,7 +77,8 @@ export function floor(x0, y0, x1, y1, z, z2 = z, along = 'y') {
   made.floors.push({ x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]), z0: up ? a[2] : b[2], z1: up ? b[2] : a[2], axis });
 }
 /** something one cannot walk through */
-export function solid(x0, y0, x1, y1, z0 = 0, z1 = 2) { const a = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => place([x, y, z0])); made.blocks.push({ x0: Math.min(...a.map(p => p[0])), y0: Math.min(...a.map(p => p[1])), x1: Math.max(...a.map(p => p[0])), y1: Math.max(...a.map(p => p[1])), z0: a[0][2], z1: a[0][2] + z1 - z0 }); }
+/** something one cannot walk through. For sight.js: hide says up to where it is really closed (a window), lean how much narrower it is above */
+export function solid(x0, y0, x1, y1, z0 = 0, z1 = 2, { hide = z1, lean = 0 } = {}) { const a = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => place([x, y, z0])); made.blocks.push({ x0: Math.min(...a.map(p => p[0])), y0: Math.min(...a.map(p => p[1])), x1: Math.max(...a.map(p => p[0])), y1: Math.max(...a.map(p => p[1])), z0: a[0][2], z1: a[0][2] + z1 - z0, lean, hide: a[0][2] + hide - z0 }); }
 /** the inside of a building: its name shows when one goes in, and the eye gets used to the dark */
 export function room(name, note, x0, y0, x1, y1, z0, z1) { const a = place([x0, y0, z0]), b = place([x1, y1, z1]); made.rooms.push({ name, note, x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]), z0: a[2], z1: b[2] }); }
 /** a flame that gives light; power 1 is one good oil lamp. day: how much of it burns by day */
