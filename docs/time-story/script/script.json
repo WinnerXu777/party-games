@@ -131,7 +131,7 @@
       "who": [
         "late_shen_qiaoyun",
         "late_zhou_changgen",
-        "late_xu_genbao",
+        "late_cai_genbao",
         "late_wu_xunjing",
         "player"
       ],
@@ -140,10 +140,10 @@
       ],
       "start_when": "enter_landing_morning",
       "end_when": "collect_parcel_or_leave",
-      "sees": "Coal-steam drifts over wet stone steps as the Shanghai steam launch docks. Shen Qiaoyun watches for her son beside Zhou Changgen, Xu Genbao waits by his rickshaw, Officer Wu stands guard, and four visiting curio-fair boats fly blue banners nearby.",
+      "sees": "Coal-steam drifts over wet stone steps as the Shanghai steam launch docks. Shen Qiaoyun watches for her son beside Zhou Changgen, Cai Genbao waits by his rickshaw, Officer Wu stands guard, and four visiting curio-fair boats fly blue banners nearby.",
       "can_do": [
         "Collect Shanghai newspaper parcel with Anyang dragon-bone clipping",
-        "Talk with Shen Qiaoyun, Zhou Changgen, Xu Genbao, and Officer Wu",
+        "Talk with Shen Qiaoyun, Zhou Changgen, Cai Genbao, and Officer Wu",
         "Look at the four moored curio-fair boats",
         "Walk past into town"
       ],
@@ -159,7 +159,7 @@
           "zh": "火輪船嚇跑了魚。廟會船拉來一船舊銅爛鐵。"
         },
         {
-          "who": "late_xu_genbao",
+          "who": "late_cai_genbao",
           "en": "Newspaper parcel for you, Master Xu! Heavy today.",
           "zh": "徐先生，上海報紙到了！今兒挺沉。"
         },
@@ -203,11 +203,11 @@
         }
       ],
       "walk_away": {
-        "behavior": "After 11:00 the steamer departs and late_xu_genbao leaves the newspaper parcel at the tea house counter so nothing is missed.",
+        "behavior": "After 11:00 the steamer departs and late_cai_genbao leaves the newspaper parcel at the tea house counter so nothing is missed.",
         "return_scene": "open_03_teahouse"
       },
       "solo": "Collects the newspaper parcel and reads the Anyang clipping on the quay bollard.",
-      "friend": "Friend can help late_zhou_changgen lift a freight crate for 2 coppers or take a short rickshaw ride with late_xu_genbao.",
+      "friend": "Friend can help late_zhou_changgen lift a freight crate for 2 coppers or take a short rickshaw ride with late_cai_genbao.",
       "notebook": {
         "en": "Shanghai paper says 'dragon bones' in medicine shops are 3,000-year-old Shang script. Four antique boats just moored for the curio fair.",
         "zh": "上海報說藥鋪「龍骨」是三千年前商朝字。碼頭新靠了四條古玩廟會船。"

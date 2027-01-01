@@ -5,7 +5,7 @@
 - **Cast From `ag/city-life` (`people.json` & `days.json`):**
   - `late_shen_qiaoyun` — Shen Qiaoyun (`沈巧雲`, 58, cook, home `the noodle kitchen`, at `the landing` `09:00–11:00`)
   - `late_zhou_changgen` — Zhou Changgen (`周長根`, 66, boatman, home `a house`, at `the landing` `09:00–11:00`, at `the tea house` `13:00–16:00`)
-  - `late_xu_genbao` — Xu Genbao (`許根寶`, 22, rickshaw, home `a house`, at `the landing` `07:00–11:30`, at `the street` `13:00–15:30`)
+  - `late_cai_genbao` — Cai Genbao (`蔡根寶`, 22, rickshaw, home `a house`, at `the landing` `07:00–11:30`, at `the street` `13:00–15:30`)
   - `late_wu_xunjing` — Officer Wu (`吳巡警`, 34, policeman, home `the watchtower`, at `the landing` `09:00–12:00`, at `the street` `13:30–17:00`)
   - `late_fei_jinfeng` — Fei Jinfeng (`費金鳳`, 36, storyteller, home `the tea house`, plays *pipa* `08:30–10:00`, reads newspaper `10:00–11:00`, tells stories `13:00–16:00`)
   - `late_pan_deming` — Pan Deming (`潘德明`, 53, healer, home `the medicine shop`, at `the medicine shop` `07:30–15:30`)
@@ -65,24 +65,24 @@ A small wooden loft above the canal lane. Sunlight strips across a low desk hold
 
 - **Era:** `late`
 - **Place ID:** `the landing`
-- **Time of Day:** `09:00–09:30` (Matches `ag/city-life` ordinary hours: `late_shen_qiaoyun` `09:00–11:00`, `late_zhou_changgen` `09:00–11:00`, `late_xu_genbao` `07:00–11:30`, `late_wu_xunjing` `09:00–12:00`)
-- **Who Is There:** `late_shen_qiaoyun`, `late_zhou_changgen`, `late_xu_genbao`, `late_wu_xunjing`, `player` (+ optional `friend`)
+- **Time of Day:** `09:00–09:30` (Matches `ag/city-life` ordinary hours: `late_shen_qiaoyun` `09:00–11:00`, `late_zhou_changgen` `09:00–11:00`, `late_cai_genbao` `07:00–11:30`, `late_wu_xunjing` `09:00–12:00`)
+- **Who Is There:** `late_shen_qiaoyun`, `late_zhou_changgen`, `late_cai_genbao`, `late_wu_xunjing`, `player` (+ optional `friend`)
 - **What Starts the Scene:** Player walks onto `the landing` between `09:00` and `11:00`.
 - **What Ends the Scene:** Player collects the Shanghai newspaper parcel, talks or walks past, and exits toward `open_03_teahouse` or `open_04_town_hub`.
 
 ### What the Player Sees
-White coal-steam drifts across wet granite steps. The Shanghai steam launch (`小火輪`) bumps against rope fenders. **Shen Qiaoyun** watches the engine-hatch for her stoker son beside old boatman **Zhou Changgen**. **Xu Genbao** whistles a steamer tune by his rickshaw shafts, cap pulled over his coiled queue. **Officer Wu** pats his leather belt-pouch by the customs post. Tied three boat-lengths south along the quay, four dark wooden cargo boats fly blue cloth banners: **Travelling Curio Fair (`古玩廟會`)**.
+White coal-steam drifts across wet granite steps. The Shanghai steam launch (`小火輪`) bumps against rope fenders. **Shen Qiaoyun** watches the engine-hatch for her stoker son beside old boatman **Zhou Changgen**. **Cai Genbao** whistles a steamer tune by his rickshaw shafts, cap pulled over his coiled queue. **Officer Wu** pats his leather belt-pouch by the customs post. Tied three boat-lengths south along the quay, four dark wooden cargo boats fly blue cloth banners: **Travelling Curio Fair (`古玩廟會`)**.
 
 ### What the Player Can Do
 - Take your Shanghai newspaper parcel off the mail crate (front page: Luo Zhenyu tracing Anyang "dragon bones" to ancient Shang writing, plus Publisher Shao's Winter Solstice deadline slip).
-- Chat with `late_shen_qiaoyun`, `late_zhou_changgen`, `late_xu_genbao`, or `late_wu_xunjing`.
+- Chat with `late_shen_qiaoyun`, `late_zhou_changgen`, `late_cai_genbao`, or `late_wu_xunjing`.
 - Look at the blue curio-fair banners moored alongside the quay.
 - Ignore everyone and walk straight into town.
 
 ### Spoken Lines
 - `late_shen_qiaoyun`: "That boy's face is black with coal again." — 「這小子，滿臉又是煤灰。」
 - `late_zhou_changgen`: "Steam boats scare the fish. Fair boats brought brass junk." — 「火輪船嚇跑了魚。廟會船拉來一船舊銅爛鐵。」
-- `late_xu_genbao`: "Newspaper parcel for you, Master Xu! Heavy today." — 「徐先生，上海報紙到了！今兒挺沉。」
+- `late_cai_genbao`: "Newspaper parcel for you, Master Xu! Heavy today." — 「徐先生，上海報紙到了！今兒挺沉。」
 - `late_wu_xunjing`: "Four curio boats moored since dawn. Watch your purse." — 「天沒亮來了四條古玩船。當心荷包。」
 - `player`: "Four curio boats? Where are they setting up?" — 「四條古玩船？攤子擺在哪兒？」
 - `late_wu_xunjing`: "Along the street stalls. Old junk and tall tales." — 「就在街邊攤子上。全是舊物和玄話。」
@@ -93,12 +93,12 @@ White coal-steam drifts across wet granite steps. The Shanghai steam launch (`�
 3. **Explore Pan Deming's medicine shop or the rest of town** → `open_04_town_hub`
 
 ### Walk Away / Come Back Later
-- If you arrive after `11:00`, the steamer has already left; `late_xu_genbao` drops your newspaper parcel at `the tea house` counter instead so you never miss the Anyang clipping or deadline slip.
+- If you arrive after `11:00`, the steamer has already left; `late_cai_genbao` drops your newspaper parcel at `the tea house` counter instead so you never miss the Anyang clipping or deadline slip.
 - Walking away mid-chat never locks dialogue; `late_wu_xunjing` patrols `the street` from `13:30–17:00` and repeats the curio-fair tip there.
 
 ### Solo vs. With a Friend
 - **Solo:** You pick up the parcel alone and read the front-page Anyang clipping at the quay bollard.
-- **With a Friend:** Your friend can lift the second freight crate with `late_zhou_changgen` for two extra coppers while you collect the paper, or hop into `late_xu_genbao`'s rickshaw for a short ride down the street.
+- **With a Friend:** Your friend can lift the second freight crate with `late_zhou_changgen` for two extra coppers while you collect the paper, or hop into `late_cai_genbao`'s rickshaw for a short ride down the street.
 
 ### 1910 Notebook After This Step
 - **EN:** `Shanghai paper says "dragon bones" in medicine shops are 3,000-year-old Shang script. Four antique boats just moored for the curio fair.`
