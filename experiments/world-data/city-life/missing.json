@@ -160,5 +160,19 @@
     "needed": "Biyong Ring-Moat Hall (辟雍)",
     "used_instead": "the academy",
     "why": "The circular moat-ringed ceremonial Biyong hall stood beside the Luoyang Taixue academy; used the academy for classical recitations and scroll-airing."
+  },
+  {
+    "era": "six",
+    "kind": "place",
+    "wanted": "The upstream northern-refugee reed cove (`蘆洲暗灣`)",
+    "used_instead": "the willows by the river",
+    "reason": "Old Fisherman Gu’s hidden tax-free reed camp lies upstream beyond the south-bank city edge; the river willows serve as the embarkation point."
+  },
+  {
+    "era": "six",
+    "kind": "action",
+    "wanted": "Sculpting ceremonial flour-dough sacrificial beasts (`捏麵牲`)",
+    "used_instead": "cook",
+    "reason": "life.js has cook for kitchen work; Sister Pan’s steamed dough-ox sculpting uses cook with explanatory dialogue."
   }
 ]

@@ -2049,5 +2049,302 @@
     "if_player_steps_in": "Helping rinse the hemp nets earns a free bundle of smooth Cai Hou paper and Wang Shi’s tips on spotting authentic Han rag-paper.",
     "sure": "read",
     "source": "https://ctext.org/datawiki.pl?if=en&res=394284"
+  },
+  {
+    "id": "six_moment_01",
+    "era": "six",
+    "place": "the walk of the monks",
+    "hours": [
+      11,
+      13
+    ],
+    "who": [
+      "six_zhou_ning",
+      "six_hui"
+    ],
+    "what_happens": "Zhou Ning points to a damp blister creeping above an eyeless painted dragon on the corridor wall while Hui holds a bronze basin beneath the dripping eaves.",
+    "lines": [
+      {
+        "speaker": "six_zhou_ning",
+        "en": "Two novices swore the dragons would fly away if Master Zhang dotted their eyes — it is rain-rot, not magic!",
+        "zh": "兩個沙彌竟說點睛龍就會飛——明明是漏雨泡壞灰泥，哪來的神怪！"
+      },
+      {
+        "speaker": "six_hui",
+        "en": "Quiet, Master Zhou — Abbot Fahai will patch the cedar shingles before anyone lifts a brush.",
+        "zh": "周師傅息怒，法海長老必先補好楠木瓦，再請動筆。"
+      }
+    ],
+    "if_player_steps_in": "Inspecting the wet lime mortar opens the craft trail for six-01 (Four Dragons and a Leaky Roof).",
+    "sure": "read",
+    "source": "https://ctext.org/datawiki.pl?if=en&res=3412540"
+  },
+  {
+    "id": "six_moment_02",
+    "era": "six",
+    "place": "the pavilion on the pond",
+    "hours": [
+      14,
+      15.5
+    ],
+    "who": [
+      "six_wang_lang",
+      "six_xie_yun",
+      "six_shen_mu"
+    ],
+    "what_happens": "Shen Mu bows low delivering freshly oiled wooden clogs to rival nobles Wang Lang and Xie Yun, each carefully tapping a folded paper slip hidden inside the lining.",
+    "lines": [
+      {
+        "speaker": "six_shen_mu",
+        "en": "Dry paulownia soles for both noble houses — mind the lining stays smooth!",
+        "zh": "兩府的新油桐木屐送到——留神裡襯平整！"
+      },
+      {
+        "speaker": "six_wang_lang",
+        "en": "A true sage walks lightly above vulgar dust, Lady Xie.",
+        "zh": "謝娘子，至人履塵而不染。"
+      },
+      {
+        "speaker": "six_xie_yun",
+        "en": "Especially when someone else wrote his soles for him, Master Wang.",
+        "zh": "尤其是鞋底妙語請人代寫之時，王郎。"
+      }
+    ],
+    "if_player_steps_in": "Shen Mu winks at the player and invites them to his workshop, kicking off six-03 (The Ghostwriter of Pure Talk).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Novels/shishuoxinyu.html"
+  },
+  {
+    "id": "six_moment_03",
+    "era": "six",
+    "place": "the willows by the river",
+    "hours": [
+      13,
+      14
+    ],
+    "who": [
+      "six_wang_lang",
+      "six_gu_lao"
+    ],
+    "what_happens": "Wang Lang waves thirty strings of cash under Old Fisherman Gu’s nose, pleading to be rowed to a \"no-tax Peach Blossom Creek\" for an autumn poetry picnic.",
+    "lines": [
+      {
+        "speaker": "six_wang_lang",
+        "en": "Name your price, old man — I only wish to behold a creek untouched by taxmen!",
+        "zh": "老丈儘管開價，我只願一睹不納賦稅的桃花溪！"
+      },
+      {
+        "speaker": "six_gu_lao",
+        "en": "Nothing upstream but mud, cold reeds, and mosquitoes big as sparrows, young master.",
+        "zh": "上游只有爛泥、冷蘆葦和大如麻雀的蚊子，公子別去受罪。"
+      }
+    ],
+    "if_player_steps_in": "Old Fisherman Gu pulls the player aside behind the willows to start six-02 (The Map to No-Tax Creek).",
+    "sure": "read",
+    "source": "https://www.britannica.com/art/Chinese-literature/The-Six-Dynasties-and-Sui-dynasty-220-618-ce"
+  },
+  {
+    "id": "six_moment_04",
+    "era": "six",
+    "place": "the landing",
+    "hours": [
+      5,
+      6.5
+    ],
+    "who": [
+      "six_tao_qing",
+      "six_lu_mian"
+    ],
+    "what_happens": "Tao Qing rings the rim of an olive-green Yue celadon tea bowl while Lu Mian groans at the iron-coin sacks stacked beside the gangplank.",
+    "lines": [
+      {
+        "speaker": "six_tao_qing",
+        "en": "Listen to that ring — clear as jade! Yet the palace clerk paid me in three barrows of rusting iron cash.",
+        "zh": "聽這盞聲清越如玉！偏生宮吏付我三車生鏽鐵錢。"
+      },
+      {
+        "speaker": "six_lu_mian",
+        "en": "Load all that iron aboard and my skiff will visit the bottom of the Qinhuai before noon.",
+        "zh": "把這些鐵錢全裝上船，晌午前咱們就得沉到秦淮河底。"
+      }
+    ],
+    "if_player_steps_in": "Offering to help trade the iron cash for light goods opens six-05 (Three Cartloads of Iron Cash).",
+    "sure": "read",
+    "source": "https://www.cambridge.org/core/books/cambridge-economic-history-of-china/monetary-system/1AD0E307C8CA9F31329E1203AF52D5BC"
+  },
+  {
+    "id": "six_moment_05",
+    "era": "six",
+    "place": "the kitchen of the villa",
+    "hours": [
+      9.5,
+      11.5
+    ],
+    "who": [
+      "six_pan_sao",
+      "six_xie_yun"
+    ],
+    "what_happens": "Sister Pan lifts a steaming bamboo lid to reveal a finely sculpted wheat-dough sacrificial ox scented with mugwort and sesame oil.",
+    "lines": [
+      {
+        "speaker": "six_pan_sao",
+        "en": "No live beasts on the ancestral altar by the emperor’s edict — so I gave this flour ox proud horns!",
+        "zh": "聖旨禁宗廟殺牲，我便把這頭麵牛捏得雙角挺拔！"
+      },
+      {
+        "speaker": "six_xie_yun",
+        "en": "Smells so good the ancestors will forgive Emperor Wu before the incense burns halfway.",
+        "zh": "香氣如此撲鼻，香才燒半炷，先祖便原諒梁武帝了。"
+      }
+    ],
+    "if_player_steps_in": "Sister Pan asks for help convincing a stubborn northern elder, starting six-04 (The Dough Ox on the Ancestral Altar).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Division/personsliangwudi.html"
+  },
+  {
+    "id": "six_moment_06",
+    "era": "six",
+    "place": "the silk shop",
+    "hours": [
+      11,
+      13.5
+    ],
+    "who": [
+      "six_widow_lu",
+      "six_tao_qing"
+    ],
+    "what_happens": "Widow Lu unrolls a bolt of cloud-scroll silk in the doorway light while Tao Qing checks the weave for any forbidden bird or beast pattern.",
+    "lines": [
+      {
+        "speaker": "six_widow_lu",
+        "en": "Pure clouds and water-scrolls, Mistress Tao — not a single crane or deer for the shears to cut.",
+        "zh": "陶掌櫃瞧清了，全是素雲水紋，半隻鶴鹿也無，不怕剪刀觸忌。"
+      },
+      {
+        "speaker": "six_tao_qing",
+        "en": "Better than iron coins by tenfold — I will take both bolts for my Kuaiji return cargo.",
+        "zh": "比鐵錢強十倍——這兩匹我全收，帶回會稽最輕便。"
+      }
+    ],
+    "if_player_steps_in": "Widow Lu explains Emperor Wu’s brocade edict, giving a useful clue for both six-04 and six-05.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Division/personsliangwudi.html"
+  },
+  {
+    "id": "six_moment_07",
+    "era": "six",
+    "place": "the room where the sutras are written",
+    "hours": [
+      13,
+      15.5
+    ],
+    "who": [
+      "six_hui",
+      "six_xu_yun"
+    ],
+    "what_happens": "Hui and Xu Yun kneel beside a low lacquer desk collating hand-copied mulberry paper sheets of old poetry and scripture.",
+    "lines": [
+      {
+        "speaker": "six_xu_yun",
+        "en": "Crown Prince Xiao Tong’s anthology clerks argue all afternoon over whether Tao Yuanming belongs beside grand rhapsodies.",
+        "zh": "昭明太子府中諸儒爭了一下午，說陶淵明詩配不配入《文選》。"
+      },
+      {
+        "speaker": "six_hui",
+        "en": "Plain words last longer than gilded carriages, Xu Yun — keep his autumn poems in.",
+        "zh": "徐君，平淡之語比雕車長久，留著他的秋詩吧。"
+      }
+    ],
+    "if_player_steps_in": "Xu Yun shows the player his hand-copied Tao Yuanming fascicle, tying six-02 and six-05 together.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Poetry/wenxuan.html"
+  },
+  {
+    "id": "six_moment_08",
+    "era": "six",
+    "place": "the trees of the temple",
+    "hours": [
+      11,
+      13
+    ],
+    "who": [
+      "six_abbott_fahai",
+      "six_wang_lang"
+    ],
+    "what_happens": "Abbot Fahai sits quietly on a rush mat beneath the temple trees while Wang Lang waves his sambar-tail chowry debating emptiness and imperial ransom cash.",
+    "lines": [
+      {
+        "speaker": "six_wang_lang",
+        "en": "If the emperor gives himself to Tongtai Temple and the ministers buy him back with a hundred million cash, who gains merit?",
+        "zh": "聖上捨身同泰寺，群臣以一億錢贖回，功德歸誰？"
+      },
+      {
+        "speaker": "six_abbott_fahai",
+        "en": "The sweeper who mends a leaking tile without asking for a title, Master Wang.",
+        "zh": "王郎，歸於不求名號、默默補瓦的掃地人。"
+      }
+    ],
+    "if_player_steps_in": "Wang Lang laughs ruefully and invites the player to hear real debate at the bamboo garden later.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Division/personsliangwudi.html"
+  },
+  {
+    "id": "six_moment_09",
+    "era": "six",
+    "place": "the court of the temple",
+    "hours": [
+      9,
+      11
+    ],
+    "who": [
+      "six_abbott_fahai",
+      "six_hui",
+      "six_widow_lu"
+    ],
+    "what_happens": "Widow Lu kneels quietly on the flagstones listening to Abbot Fahai expound a sutra passage while Hui strikes the small brass bell between verses.",
+    "lines": [
+      {
+        "speaker": "six_abbott_fahai",
+        "en": "Guard the tongue from malice and the hands from harm; that is already half the path.",
+        "zh": "口不妄傷，手不害命，便已行道一半。"
+      },
+      {
+        "speaker": "six_widow_lu",
+        "en": "Only keep the river calm for our boatmen, Abbot.",
+        "zh": "只願長老保佑江上船工平安。"
+      }
+    ],
+    "if_player_steps_in": "Joining the morning sermon grants a calm listening beat and reveals Widow Lu’s worry over autumn squalls.",
+    "sure": "read",
+    "source": "https://uhpress.hawaii.edu/title/signs-from-the-unseen-realm-buddhist-miracle-tales-from-early-medieval-china/"
+  },
+  {
+    "id": "six_moment_10",
+    "era": "six",
+    "place": "the winding stream",
+    "hours": [
+      17,
+      19
+    ],
+    "who": [
+      "six_xie_yun",
+      "six_xu_yun"
+    ],
+    "what_happens": "Xie Yun and Xu Yun walk along the shallow stone-edged stream at sunset, testing five-syllable autumn lines against the sound of water.",
+    "lines": [
+      {
+        "speaker": "six_xie_yun",
+        "en": "Half the nobles here quote Shishuo Xinyu without understanding that true ease cannot be bought with clogs or chowries.",
+        "zh": "建康半數名士空背《世說》，卻不知真名士風度豈在木屐麈尾。"
+      },
+      {
+        "speaker": "six_xu_yun",
+        "en": "Then let us keep one honest page in the Wen Xuan for readers a thousand years from now.",
+        "zh": "那便在《文選》裡留一頁真詩，待千年後人來讀。"
+      }
+    ],
+    "if_player_steps_in": "Xie Yun shares a sharp couplet that can also help the player win the pastoral picnic in six-02.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Poetry/wenxuan.html"
   }
 ]

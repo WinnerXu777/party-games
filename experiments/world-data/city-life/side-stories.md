@@ -557,3 +557,92 @@
 - **Reward:** **In Han Luoyang (stays in this era):** a lacquered juggling ball and front-mat seats beneath `the Flag Pavilion` on every festival day. **Cross-era knowledge (travels with you):** *Water-Clock Drum Cadence* (rhythm mastery that helps with festival drums, bellows timing, and *pingtan* clappers across all nine cities).
 - **What changes in the city afterwards:** Academy students and astronomers stop sneering at market players; Sun Fei's troupe weaves a comic "sky-gazer's drumbeat" salute into every afternoon show at `the open ground of the market`.
 - **Thread to another city or story:** The Han `百戲` variety-show tradition evolves straight into the buzzing *washi* theatre quarter of `song` Bianjing (`song-05`, `the Lotus playhouse`) nine hundred seventy years later.
+
+---
+
+## Six Dynasties, Jiankang (`six`, autumn 529 CE)
+
+### six-01: Four Dragons and a Leaky Roof (未點之睛)
+- **Kind:** Craft mystery & gentle comedy
+- **Source:** Liang master painter Zhang Sengyou (`張僧繇`, active c. 490–540 CE, native of Wu Commandery / Suzhou) and his famous Anle Temple dragon murals, later recorded in Tang Zhang Yanyuan's *Lidai Minghua Ji* (`歷代名畫記`, 847 CE; **read**, [CText: Zhang Sengyou](https://ctext.org/datawiki.pl?if=en&res=3412540); Liang temple patronage **read**, [ChinaKnowledge.de: Liang Wudi](http://www.chinaknowledge.de/History/Division/personsliangwudi.html)). *Expanded from `docs/time-story/side-stories.md` (5.1) — uses the real wet-plaster craft behind the legend, not a later book.*
+- **Who asks:** `six_zhou_ning` (Zhou Ning `周寧`, Zhang Sengyou's senior Wu-Commandery apprentice at `the painter’s house`).
+- **How the player comes across it naturally:** Along `the walk of the monks`, Zhou Ning fumes beside a half-finished corridor mural of four coiled dragons whose eyes remain blank while `six_hui` sets bronze basins under dripping eaves and novices whisper that dotting the eyes will send the dragons flying through the roof.
+- **Step by step:**
+  1. Climb the timber trestle along `the walk of the monks` and press your palm gently beside the eastern dragon's brow — discovering damp, blistering lime mortar fed by six cracked roof tiles overhead.
+  2. Visit `the boatwright’s shed` with `six_lu_mian` to obtain seasoned cedar offcut shingles and dry pine pitch, then bring the honest repair tally to `six_abbott_fahai` at `the abbot’s cell` (who gladly pays out of temple upkeep funds once he sees the damp wall).
+  3. Help `six_zhou_ning` grind fresh azurite in pale Yue celadon dishes from `six_tao_qing` (`the shop of green ware`), patch the eaves, and dry the plaster before the wealthy patron arrives to inspect the four dragons.
+- **Choice & outcomes:**
+  - **Outcome A (Delay the patron's viewing one afternoon so all six tiles are patched and the plaster dries clean):** Master Zhang dots all four pairs of eyes cleanly onto dry plaster; the corridor keeps all four luminous boneless-wash dragons intact, and Zhou Ning presses his tiny Suzhou trowel mark proudly behind the skirting board.
+  - **Outcome B (Patch only the two western bays in time for the impatient patron's visit):** Master Zhang dots two eyes cleanly before an autumn squall cracks the damp eastern plaster behind the unpainted mortar — sending two terrified novices sprinting into `the court of the temple` shouting that *"two dragons broke through the wall into the clouds!"*
+- **Twist:** Master Zhang never feared magical flying dragons — wet Jiankang lime simply blisters under roof-drip! Yet in Outcome B, one sudden autumn thunderstorm births the very proverb *"draw the dragon, dot the eyes"* (`畫龍點睛`).
+- **Reward:** **In Six Dynasties Jiankang (stays in this era):** a wolf-hair boneless-wash mural brush and celadon pigment dish from Zhou Ning. **Cross-era knowledge (travels with you):** *Boneless-Wash Eye* (spotting hidden damp plaster, wall cracks, and old craftsman marks across all nine cities).
+- **What changes in the city afterwards:** Novices stop whispering superstitions along `the walk of the monks`, and Abbot Fahai orders roof inspections before any new gilding or painting.
+- **Thread to another city or story:** Zhou Ning's hidden three-dot Wu-Commandery plaster mark reappears centuries later on an old temple beam in `late` (1910), linking Suzhou's craft lineage across fourteen centuries.
+
+### six-02: The Map to No-Tax Creek (桃花溪圖)
+- **Kind:** Comedy & warm human mercy
+- **Source:** Tao Yuanming (`陶淵明`, 365–427), *Peach Blossom Spring* (`桃花源記`, 421 CE — already a cherished southern classic in 529 CE, championed by Crown Prince Xiao Tong's *Wen Xuan* circle; **read**, [Britannica: Six Dynasties Literature](https://www.britannica.com/art/Chinese-literature/The-Six-Dynasties-and-Sui-dynasty-220-618-ce); [ChinaKnowledge.de: Wenxuan](http://www.chinaknowledge.de/Literature/Poetry/wenxuan.html)). *Expanded from `docs/time-story/side-stories.md` (5.2).*
+- **Who asks:** `six_gu_lao` (Old Fisherman Gu `顧老漁`, whispering behind `the fisherman’s hut`).
+- **How the player comes across it naturally:** At `the willows by the river`, fashionable Langya Wang scion `six_wang_lang` waves thirty strings of cash at Old Gu, begging to be rowed to the "no-tax blossom creek" he overheard boatmen joking about so he can host a literary autumn picnic.
+- **Step by step:**
+  1. Speak privately with `six_gu_lao` behind `the fisherman’s hut` and learn the secret: the real upstream cove is no immortal utopia — it is a cold, muddy reed-camp where twelve northern refugee families displaced by Huai River border fighting dry salt and grow taro off the tax rolls.
+  2. Borrow two crisp autumn pastoral couplets from `six_xu_yun` or `six_xie_yun` at `the winding stream`, and steam fresh river perch with `six_pan_sao` at `the kitchen of the villa`.
+  3. Board Old Gu's flat-bottomed skiff with `six_wang_lang` at `the landing` and decide how to handle the aristocratic dreamer.
+- **Choice & outcomes:**
+  - **Outcome A (Row Wang Lang in a scenic golden circle past `the willows by the river` and `the pond of the villa`, reciting Tao Yuanming's chrysanthemum lines and serving hot perch):** Wang Lang goes home ecstatic, convinced he glimpsed a hidden valley — and the twelve refugee families keep their peaceful harvest completely undisturbed.
+  - **Outcome B (Row him to the edge of the real muddy reeds so he sees shivering children hauling salt-reeds instead of painted immortals):** Wang Lang's theatrical chowry drops to his lap in quiet shame; rather than reporting anyone, he strips off his jade belt-pendant and presses two strings of genuine copper *wuzhu* into Old Gu's palm for winter grain — growing up in a single afternoon.
+- **Twist:** The northern refugees' "no-tax paradise" is hard mud and cold wind — yet Wang Lang's heart turns out to be deeper than his wide silk sleeves.
+- **Reward:** **In Six Dynasties Jiankang (stays in this era):** a woven split-bamboo river fish-creel from Old Fisherman Gu. **Cross-era knowledge (travels with you):** *South-Bank Reed-Channel Sense* (reading shallow currents, hidden coves, and driftwood markers across every river era).
+- **What changes in the city afterwards:** `six_gu_lao` greets you warmly along `the bank of the river`, and if you chose Outcome B, `six_wang_lang` stops mocking boatmen and quietly leaves winter blankets at `the ferry pavilion`.
+- **Thread to another city or story:** One of the northern refugee families treasures a chipped green-glazed Han bowl brought south from Luoyang (`han`), and their descendants run a river-fish stall near `the landing on the south bank` in `ming` Nanjing (1430).
+
+### six-03: The Ghostwriter of Pure Talk (清談代筆)
+- **Kind:** Literary satire & wit comedy
+- **Source:** Liu Yiqing (`劉義慶`, 403–444), *A New Account of the Tales of the World* (`世說新語`, annotated in Liang by Liu Xiaobiao `劉孝標`, 462–521; **read**, [ChinaKnowledge.de: Shishuo Xinyu](http://www.chinaknowledge.de/Literature/Novels/shishuoxinyu.html)). *Expanded from `docs/time-story/side-stories.md` (5.3).*
+- **Who asks:** `six_shen_mu` (Shen Mu `沈木`, clog-maker at `the clog maker’s house`) and `six_xu_yun` (Xu Yun `徐雲`, calligrapher at `the calligrapher’s studio`).
+- **How the player comes across it naturally:** Inside `the clog maker’s house`, Shen Mu chuckles while tucking two tiny mulberry-paper slips into two freshly oiled pairs of wooden clogs (`木屐`): rival nobles `six_wang_lang` and `six_xie_yun` are meeting for afternoon *qingtan* (`清談`) at `the pavilion on the pond`, and *both* secretly hired Xu Yun to ghostwrite devastating Daoist epigrams!
+- **Step by step:**
+  1. Collect both folded slips from `six_xu_yun` at `the calligrapher’s studio` — learning that Xu Yun needs the honest copper fees to buy paper for Crown Prince Xiao Tong's *Wen Xuan* copy-work.
+  2. Help `six_shen_mu` fit the hinged wooden pegs on both pairs of Xie-style clogs (`謝公屐`) and carry them across `the court before the hall of pure talk` to `the pavilion on the pond`.
+  3. Choose before handing each pair to the rivals' attendants whether to deliver the barbs straight or swap the slips.
+- **Choice & outcomes:**
+  - **Outcome A (Deliver each rival's sharp epigram faithfully):** Sparks fly across the lotus pond; Xie Yun spots Xu Yun's distinctive parallel cadence on the third line and turns the whole duel into a laughing truce, commissioning Xu Yun openly to copy her grandfather's manuscripts.
+  - **Outcome B (Swap the slips — or tuck in Shen Mu's cheerful verses praising well-oiled paulownia clogs!):** Both rivals deliver deadpan praise of each other's wooden footwear; the bamboo-garden audience gasps in awe at their *"transcendent Zhuangzi stillness beyond partisan words"* and applauds wildly, while Shen Mu laughs until tears run down his cheeks!
+- **Twist:** Neither noble ever really needed hired barbs — Xie Yun already guessed Xu Yun was writing for both sides, and only joined the farce to watch Wang Lang squirm.
+- **Reward:** **In Six Dynasties Jiankang (stays in this era):** a custom pair of oiled hinged Xie-style climbing clogs (`謝公屐`) from Shen Mu. **Cross-era knowledge (travels with you):** *Pure-Talk Repartee* (quick classical wit that disarms pompous scholars and officials across all nine cities).
+- **What changes in the city afterwards:** `six_wang_lang` and `six_xie_yun` trade genuine poems along `the garden of the villa` instead of stiff insults, and Shen Mu's clogs become the talk of `the lane of the scholars`.
+- **Thread to another city or story:** At `the shop of books and brushes` next door, a scholar reading *Soushen Ji* (`搜神記`) aloud repeats the twisted legend of Gan Jiang and Mo Ye — connecting directly back to the real smithy of `chunqiu` (500 BCE).
+
+### six-04: The Dough Ox on the Ancestral Altar (麵牲祭禮)
+- **Kind:** Belief, craft & family reconciliation
+- **Source:** Emperor Wu of Liang's 517 CE prohibition of live animal offerings in ancestral temple rites (substituting flour-dough and vegetable effigies `麵牲`) and his edict forbidding woven bird-and-beast motifs on state brocade (**read**, [ChinaKnowledge.de: Liang Wudi](http://www.chinaknowledge.de/History/Division/personsliangwudi.html); [Britannica: Six Dynasties](https://www.britannica.com/event/Six-Dynasties)).
+- **Who asks:** `six_pan_sao` (Sister Pan `潘嫂`, cook at `the kitchen of the villa` and `the noodle kitchen`) and `six_widow_lu` (Widow Lu `陸寡婦`, weaver at `the weaver’s house`).
+- **How the player comes across it naturally:** Before the Double Ninth (`重陽`) offering at `the court of the temple`, Sister Pan pulls a slumped steamed wheat-dough ox out of her bamboo basket in dismay: a proud northern-exile elder from her husband's guild refuses to bow before a bloodless altar, insisting ancestors without a real lamb or ox head are left hungry, while Emperor Wu's edict forbids slaughter at public shrines.
+- **Step by step:**
+  1. Fetch dry northern wheat flour from `the rice dealer` and clean millet-barley meal from `the granary on posts` (with `six_abbott_fahai`'s blessing) so Sister Pan's dough holds sharp, dignified horns in the steam.
+  2. Help `six_widow_lu` at `the weaver’s house` finish a lawful cloud-and-water-scroll altar cloth — checking the doorway light so no forbidden crane or stag hides in the weave.
+  3. Carry the fragrant, mugwort-and-sesame-scented steamed dough ox and plain silk cloth to `the court of the temple` where the grieving elder waits with crossed arms.
+- **Choice & outcomes:**
+  - **Outcome A (Stand with Abbot Fahai and quote the classical principle that ancestral rites rest on reverence rather than slaughter, inviting the elder to break the warm sesame-filled dough ox afterward to feed poor temple sweepers):** Moved by seeing hungry sweepers smile over the hidden mushroom-and-sesame filling, the elder bows deeply and calls it the finest sacrifice since he left the Yellow River.
+  - **Outcome B (Honour the bloodless temple altar publicly, then invite the elder to Sister Pan's own hearth at `the noodle kitchen` for a quiet private bowl of northern chestnut-and-kelp broth in his father's memory):** He keeps face before his northern kinsmen without breaking the emperor's law, and leaves Sister Pan two strings of old copper cash for her pearwood moulds.
+- **Twist:** Sister Pan secretly stuffs every ceremonial dough ox with minced mushrooms and roasted sesame paste — turning an imperial Buddhist prohibition into a warm autumn meal for Jiankang's poorest sweepers.
+- **Reward:** **In Six Dynasties Jiankang (stays in this era):** a hand-carved pearwood dough-ox pastry mould from Sister Pan. **Cross-era knowledge (travels with you):** *Bloodless Feast Craft* (shaping ceremonial flour offerings and balancing Buddhist vegetarian and Confucian ancestral etiquette across `tang`, `song`, `ming`, and `late`).
+- **What changes in the city afterwards:** Northern mason families stop quarrelling with southern temple clerks on feast days, and Sister Pan's scented dough-oxen sell out every Double Ninth at `the noodle kitchen`.
+- **Thread to another city or story:** The Liang vegetarian temple-feast craft flows straight into the prosperous meatless monastery kitchens and bean-curd stalls of `song` Bianjing (`song_chen_sao`) and `ming` Nanjing (`ming-03`).
+
+### six-05: Three Cartloads of Iron Cash (鐵錢三車)
+- **Kind:** Trade logistics & literary pride
+- **Source:** Liang iron coinage (`鐵錢`, cast from 523 CE — roughly ten times bulkier per value than copper cash, crippling river and bridge transport; **read**, [Cambridge Economic History of China: The Monetary System](https://www.cambridge.org/core/books/cambridge-economic-history-of-china/monetary-system/1AD0E307C8CA9F31329E1203AF52D5BC)) and Crown Prince Xiao Tong's (`昭明太子`, 501–531) 30-juan literary anthology *Wen Xuan* (`文選`, **read**, [ChinaKnowledge.de: Wenxuan](http://www.chinaknowledge.de/Literature/Poetry/wenxuan.html)).
+- **Who asks:** `six_tao_qing` (Tao Qing `陶青`, Kuaiji Yue celadon merchant at `the shop of green ware`).
+- **How the player comes across it naturally:** Outside `the cart shed`, a wooden barrow axle snaps with a loud crack under three heaped loads of rusting Liang iron coins (`鐵錢`) — payment from the Eastern Palace for forty olive-green Yue celadon tea bowls ordered for Crown Prince Xiao Tong's *Wen Xuan* literary banquet. Boatman `six_lu_mian` flatly refuses to sink his skiff hauling iron deadweight back south to Kuaiji.
+- **Step by step:**
+  1. Help `six_tao_qing` and `six_lu_mian` gather the spilled iron strings off `the bridge` before the market clerk fines them for blocking carriages, and inspect the surviving celadon tea bowls at `the shop of green ware`.
+  2. Visit `six_widow_lu` at `the silk shop` and `six_xu_yun` at `the calligrapher’s studio` to find high-value, feather-light Jiankang goods that Kuaiji merchants will gladly accept instead of iron ballast.
+  3. Broker the exchange at `the landing` before the morning southern ebb tide turns.
+- **Choice & outcomes:**
+  - **Outcome A (Convert the iron cash locally into Widow Lu's plain cloud-scroll silk bolts and cakes of Jiankang pine-soot ink):** Lu Mian's skiff rides two inches higher in the Qinhuai, Widow Lu pays off a whole season's mulberry thread in one morning, and the iron strings stay inside Jiankang where they belong.
+  - **Outcome B (Trade half the iron payment to `the shop of books and brushes` for fair-hand mulberry-paper fascicles of Crown Prince Xiao Tong's *Wen Xuan* draft poems — including Tao Yuanming's rustic autumn verses):** Wu–Yue gentry prize capital manuscripts above coin; Xu Yun earns enough copper to feed his brother in Kuaiji, and Tao Qing doubles her profit back home!
+- **Twist:** When the Eastern Palace clerk comes to collect the lotus-petal tea bowls, he quietly thanks Xu Yun for defending Tao Yuanming's "plain" poems — sealing a literary decision that scholars will study under the name *Wenxuanxue* (`文選學`) for over a thousand years.
+- **Reward:** **In Six Dynasties Jiankang (stays in this era):** a pale olive-green Yue celadon lotus tea bowl from Tao Qing. **Cross-era knowledge (travels with you):** *Ballast & Barter Sense* (judging when silk, salt, paper, or manuscripts beat heavy coin on long river and caravan routes across `qin`, `han`, `tang`, `song`, and `ming`).
+- **What changes in the city afterwards:** `six_tao_qing` pairs every celadon shipment with silk or copied scrolls from `the lane of the scholars`, easing the iron-coin crush along `the bridge`.
+- **Thread to another city or story:** The unwieldy bulk of iron coinage recurs five centuries later in Sichuan, prompting the very first paper bills (`交子`) known to `song` Bianjing merchants (`song-02`; **read**, [Cambridge Economic History of China](https://www.cambridge.org/core/books/cambridge-economic-history-of-china/monetary-system/1AD0E307C8CA9F31329E1203AF52D5BC)).

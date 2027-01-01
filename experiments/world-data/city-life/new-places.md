@@ -69,3 +69,16 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 - **What happens there:** Clerks adjust water-clock float-pins, fit freshly cast bronze ratchet-teeth, and glimpse Zhang Heng's experimental earth-tremor vessel two years before its 132 CE completion.
 - **Did it really exist?** Yes — Eastern Han Luoyang's Ling Tai (`靈臺`) stood south of the capital beside the Biyong and Mingtang ritual complex, where Chief Astronomer Zhang Heng operated his armillary sphere.
 - **Source:** **read** ([Encyclopedia.com: Zhang Heng](https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/heng-chang); [ChinaKnowledge.de: Biyong](http://www.chinaknowledge.de/History/Terms/biyong.html)).
+
+---
+
+## Six Dynasties, Jiankang (`six`, autumn 529 CE)
+
+### 1. The Upstream Reed Cove (`蘆洲暗灣`)
+- **City:** `six` (Jiankang, autumn 529 CE)
+- **What it is:** A mist-veiled bend of tall autumn reeds upriver past `the willows by the river`, reached only through bent-willow channel markers known to `six_gu_lao` and `six_lu_mian`, where twelve northern refugee families dry coarse salt and tend raised taro patches off the Liang tax rolls.
+- **Which story needs it:** `six-02` (*The Map to No-Tax Creek*).
+- **Rough size:** A narrow mud-and-reed inlet (~25 m × 18 m) with four low thatch huts, drying salt racks, and shallow skiff moorings.
+- **What happens there:** If the player chooses Outcome B in `six-02`, Wang Lang sees the hard, un-romantic truth behind Jiankang's *Peach Blossom Spring* daydreams and gives genuine copper cash for winter grain.
+- **Did it really exist?** The specific cove is fictional, but unrecorded northern refugee settlements along the lower Yangtze marshes trying to escape tax registers and corvée were a constant reality of the Southern Dynasties.
+- **Source:** **read** ([Britannica: Six Dynasties](https://www.britannica.com/event/Six-Dynasties); [Cambridge History of China, Vol. 2: Society and Realia](https://www.cambridge.org/core/books/cambridge-history-of-china/society-and-realia/982986F0204B218055EF950237DDF87F)).
