@@ -123,8 +123,10 @@ For comparison: Song drew 9.24 million triangles with 964 calls in a full street
 | Ming | Claude | 150 x 230 m of town in fields | not measured | 111 | 500 |
 | 1910, ten quarters | Claude | not measured | not measured | 1,648 | up to 360 in each |
 | **Chunqiu, now** | | **232 x 198 m** | **27,800 m², rooms included** | **236** | **860** |
+| **Qin, now** | | **238 x 224 m** | not measured | **149** | **680** |
+| **Six Dynasties, now** | | **235 x 232 m** | not measured | **159** | **640** |
 
-Claude built the three of Antigravity again on 31 December, on the old plan. So Qin and the Six Dynasties are next, then Han.
+Claude built the three of Antigravity again on 31 December, on the old plan, and made all three bigger on 31 December and 1 January. The ways of adding a street differ a little: in Qin and the Six Dynasties a street is a file in `districts/` made of `piece` and `site`, see the README of each.
 
 ## Sources of this town
 
