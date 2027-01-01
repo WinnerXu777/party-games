@@ -8,8 +8,8 @@ export function paint(m, person) {
     was.call(m, s); for (const k of ['uLamp', 'uLamp2', 'uBounce', 'uFogA', 'uFogB', 'uSunDir', 'uNight', 'uFog']) s.uniforms[k] = S[k]; s.uniforms.uIndoor = S.uRoom; // the clothes have a uRoom of their own
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>', `#include <project_vertex>\nvWP = (modelMatrix * ${person ? '' : 'instanceMatrix * '}vec4(transformed, 1.0)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; uniform sampler2D uLamp, uLamp2; uniform vec3 uBounce, uFogA, uFogB, uSunDir; uniform float uNight, uIndoor, uFog;\n${LAMPS}`)
-      .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n{ vec3 gN = inverseTransformDirection(normal, viewMatrix), L = lampAt(vWP + gN * vec3(0.5, 0.3, 0.5)); float in_ = ${person ? 'step(vOpen, 0.7)' : '0.0'}; L *= mix(uIndoor * in_, 1.0, uNight); reflectedLight.indirectDiffuse += (in_ * uBounce * 0.8 + L * 0.7) * diffuseColor.rgb; }`)
-      .replace('#include <opaque_fragment>', `outgoingLight = min(outgoingLight, vec3(5.0));\n#include <opaque_fragment>\n${FOG}`);
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n{ vec3 gN = inverseTransformDirection(normal, viewMatrix), L = lampAt(vWP + gN * vec3(0.5, 0.3, 0.5)); float in_ = ${person ? 'step(vOpen, 0.7)' : '0.0'}; L *= mix(uIndoor * in_, 1.0, uNight); reflectedLight.indirectDiffuse += (in_ * uBounce * 0.8 + L * 0.7) * diffuseColor.rgb; }`)
+      .replace('#include <tonemapping_fragment>', `gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(5.0));\n${FOG}\n#include <tonemapping_fragment>`); // not in aomap or opaque: the clothes put their own there
   }; m.customProgramCacheKey = () => key.call(m) + 'ming' + person;
 }
 /** the same for an animal or a cart, whose place is in its matrix: it stands on the ground where its own nought is */

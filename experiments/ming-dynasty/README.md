@@ -10,7 +10,9 @@ Built the atomic way, with parts that belong only to this city:
 | `parts.js` | roofs, brackets, lattice, railings, horse-head walls, signs, lanterns, tables, jars |
 | `plants.js`, `furniture.js`, `art.js` | trees and rocks; furniture and room kinds; drawn pictures (lattice, painted beams, signs, scrolls) |
 | `houses.js` | parts put together: houses, shops, halls, pavilions, boats. A building is one short description |
-| `places.js` | buildings put together: the city, its streets and the nine places |
+| `places.js` | buildings put together: the city, its streets and the places with a button |
+| `wards/` | the larger city of round eleven, ward by ward (`west.js`, `east.js`, `south.js`, `old.js`); `tools.js` has lots, roads, water and the lists of who works where. See `STREETS.md` |
+| `kinds.js` | the kinds of houses that the new wards need: sheds, arcade, loom hall, cottage, wine house, river house, stores, and goods of fourteen trades |
 | `people.js` | the crowd: who is where, what they do and how they walk (top half), and how they are drawn (from `dress` on) |
 | `figures.js`, `creatures.js` | the shapes of the people and of the animals |
 | `routes.js` | the ways of those who walk about, written by `tools/routes.mjs` |

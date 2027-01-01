@@ -3,7 +3,7 @@
 import { coarse, whole, steady, person, here, U, rnd, pick, clamp, mix, smooth, noise, fbm, put, at, indoors, fine, furnish, building, chamber, floor, hole, box, bar, sheet, turned, rope, wall, picture, plate, shape, solid, stop, lamp, smoke } from './kit.js';
 import * as P from './parts.js'; import { C } from './parts.js';
 import * as F from './furniture.js'; import * as H from './houses.js'; import * as G from './plants.js';
-import { DIG, WATERS, without, basin, way } from './wards/tools.js'; import { umbrella, dyers, weavers, mosque, drumhill, granary } from './wards/west.js'; import { wallStreet, southBank } from './wards/old.js'; import { archery, marquis, smiths, sanshan, gardens } from './wards/east.js'; import { shipyard, riverside, southmarket } from './wards/south.js';
+import { DIG, WATERS, without, basin, way } from './wards/tools.js'; import { umbrella, dyers, weavers, mosque, drumhill, granary } from './wards/west.js'; import { wallStreet, southBank } from './wards/old.js'; import { lights } from './wards/lights.js'; import { archery, marquis, smiths, sanshan, gardens } from './wards/east.js'; import { shipyard, riverside, southmarket } from './wards/south.js';
 
 export { USE, OPEN, WATERS } from './wards/tools.js';
 export const WATER = { river: -1.75, pond: -0.55, pool: -0.75 };
@@ -17,7 +17,19 @@ export const PLACES = [
   { name: 'School', cn: '文廟', at: [28.5, 28.6, 1.7], look: [58, 32.5, 4.6], hint: 'The temple of Confucius and its school, where students prepared for the exams.' },
   { name: 'Wall Walk', cn: '城牆', at: [15.5, -13.6, TOP + 1.75], look: [-6, 60, 13], hint: 'On top of the city wall, beside the gate tower. A ramp behind the gate leads up here.' },
   { name: 'Tea House', cn: '茶樓', at: [9.3, 13.2, 1.9], look: [15.0, 8.6, 1.4], hint: 'Inside a shop. The stair in the back room leads to the upper floor.' },
-  { name: 'Bird’s-Eye', cn: '俯瞰', at: [-58, -78, 52], look: [4, 46, 4], fly: true, hint: 'The whole city from the south-west.' }
+  { name: 'Umbrella Lane', cn: '傘巷', at: [-78.2, 3, 1.7], look: [-78.3, 23, 2.6], hint: 'Oil-paper umbrellas and lanterns, made in the houses on both sides of a lane that is two arms wide.' },
+  { name: 'Dyers’ Canal', cn: '染坊', at: [-102.6, 3, 1.7], look: [-107, 30, 3], hint: 'Blue cloth dries on high frames beside the water. The dyers rinse it from the steps.' },
+  { name: 'Weavers', cn: '雲錦', at: [-129.6, 29, 1.7], look: [-129.2, 50, 2.3], hint: 'Halls of cloud brocade. Two people work each tall loom: one throws the shuttle, one sits above and pulls the threads.' },
+  { name: 'Mosque', cn: '淨覺寺', at: [-62, 56.4, 1.7], look: [-49, 66, 5], hint: 'The Jinjue Mosque, founded in 1388 and repaired by order of the emperor in 1430.' },
+  { name: 'Drum Tower', cn: '鼓樓', at: [-82.4, 62, 1.7], look: [-82, 108, 12], hint: 'A street made of steps, and the drum tower of 1382 at the top. Climb it to look over the roofs.' },
+  { name: 'Archery', cn: '較場', at: [81, -0.4, 1.7], look: [112, 9, 2], hint: 'Soldiers of the capital practise at straw targets under the ginkgo trees. The bow maker works beside them.' },
+  { name: 'Smiths', cn: '鐵作坊', at: [128, 6, 1.7], look: [126.6, 40, 2.4], hint: 'Ploughs, blades, nails and ships’ anchors. The ground is black with soot.' },
+  { name: 'Book Market', cn: '三山街', at: [84, 56.6, 1.7], look: [122, 62.5, 4], hint: 'Booksellers and printers under one long roof, and the great wine house with three open floors.' },
+  { name: 'Gardens', cn: '菜圃', at: [61, 82, 1.7], look: [84, 100, 1.2], hint: 'Inside the walls there was still room for cabbages, leeks, rice fields and a duck pond.' },
+  { name: 'Shipyard', cn: '龍江船廠', at: [-91, -61, 1.7], look: [-104, -84, 3.4], hint: 'The Longjiang shipyard, where ocean-going ships were built. One stands on its blocks, half planked.' },
+  { name: 'River Houses', cn: '河房', at: [80, -57, 1.7], look: [120, -54, 2.2], hint: 'A plank lane with houses on posts over the river, nets, ropes and a ferry at the end.' },
+  { name: 'South Market', cn: '來賓街市', at: [0.4, -85.6, 1.7], look: [1.4, -118, 2], hint: 'The cattle and timber market outside the gate, with the inn of the travelling merchants.' },
+  { name: 'Bird’s-Eye', cn: '俯瞰', at: [-96, -142, 84], look: [4, 22, 0], fly: true, hint: 'The whole city from the south-west.' }
 ];
 export const trees = [];
 const tree = (kind, x, y, s = 1, z = 0) => { const turn = U(0, 6.28); if (coarse) return; trees.push({ kind, at: at(x, y, z), s, turn }); stop(x - 0.35, x + 0.35, y - 0.35, y + 0.35); };
@@ -48,7 +60,7 @@ export function river() {
     const land = e > 0 ? [-22, 24] : [20, -26]; for (const x of land) { put([x, 0.1, -1.55], {}, () => { box('marble', [0, -1.9, 0.02], [6, 1.6, 0.3], { tint: C.granite }); P.stairs(4.2, 1.5, { tint: C.granite, tread: 0.3, cheeks: true }); }); floor(x - 2.1, x + 2.1, -2.9, 0.1, -1.5, 0); floor(x - 3, x + 3, -2.7, -1.1, -1.38); }
     let x = -76; const segs = []; for (const g of [...land, 0].sort((p, q) => p - q)) { const m = g === 0 ? 5.2 : 2.6; segs.push([x, g - m]); x = g + m; } segs.push([x, 76]); for (const [a, b] of segs) { P.railing([a, 0.3, 0.03], [b, 0.3, 0.03], { step: 2.4, tops: 'lotus', tint: C.granite, h: 0.85 }); stop(a - 0.1, b + 0.1, 0.1, 0.5); }
   });
-  for (const [x, y] of [[-10, -23.3], [-34, -23.6], [-46, -23.2], [12.5, -23.4], [36, -23.3], [50, -23.6], [-60, -23.2], [62, -23.4]]) tree('willow', x, y, U(0.9, 1.2)); for (const [x, y] of [[-20, -53.2], [-33, -53.0], [14, -53.3], [30, -53], [-48, -53.1], [47, -53.2], [60, -53], [-62, -53]]) tree('willow', x, y, U(0.9, 1.2));
+  for (const [x, y] of [[-10, -23.3], [-34, -23.6], [-46, -23.2], [12.5, -23.4], [36, -23.3], [50, -23.6], [-60, -23.2], [62, -23.4]]) tree('willow', x, y, U(0.9, 1.2)); for (const [x, y] of [[-20, -53.2], [-33, -53.0], [14, -53.3], [30, -53], [-48, -53.1], [47, -53.2], [60, -53], [-62, -53]]) tree(x > 14 ? 'plum' : 'willow', x, y, U(0.9, 1.2)); tree('willow', 38.4, -53.1, 1); tree('willow', 68.6, -53, 1.1);
   for (let x = -70; x <= 70; x += 11.7) { if (Math.abs(x) < 6) continue; P.stoneLantern(x, -21.2, 0, 1); }
   ground('pave', -76, 76, -26, -18.6, 0, C.pave, 2.4); ground('pave', -76, 76, -61.6, -50, 0, C.pave, 2.4);
   // things on the quay
@@ -66,7 +78,7 @@ export const CREW = [['worker', 0, 4.35, 0.35, 0.40, 1.2, 'row'], ['scholar', 0,
 export const HERD = { ones: [
   { who: 'horse', follow: 'groom', back: 1.75, coat: 0 }, { who: 'buffalo', follow: 'drover', back: 2.1 }, { who: 'cart', follow: { who: 'buffalo' }, back: 2.15 }, { who: 'dog', follow: 'boy', back: 1.1, coat: 0 },
   { who: 'horse', at: [-9.6, 27.6, 0], turn: 2.6, does: 'eat', coat: 1 }, { who: 'horse', at: [21.6, 28.0, 0], turn: -1.9, coat: 2 }, { who: 'horse', at: [21.9, 26.2, 0], turn: -1.7, does: 'eat', coat: 0 }, { who: 'buffalo', at: [-52.4, -57.0, 0], turn: 1.2, does: 'eat' },
-  { who: 'cat', at: [7.5, 1.6, 0.09], turn: -1.9, coat: 0 }, { who: 'cat', at: [-7.5, 31.2, 0.09], turn: 1.3, coat: 2 }, { who: 'cat', at: [-34.2, 42.3, 0.46], turn: 0.5, coat: 1 }, { who: 'cat', at: [33.2, -61.2, 0.18], turn: 3.0, coat: 0 }, { who: 'cat', at: [-6.2, 81.5, 2.17], turn: 0.4, coat: 2 }, { who: 'dog', at: [-23.6, -56.6, 0], does: 'wander', far: 3 }, { who: 'dog', at: [40.4, -1.0, 0], does: 'wander', far: 3 } ],
+  { who: 'cat', at: [7.5, 1.6, 0.09], turn: -1.9, coat: 0 }, { who: 'cat', at: [-7.5, 31.2, 0.09], turn: 1.3, coat: 2 }, { who: 'cat', at: [-34.2, 42.3, 0.46], turn: 0.5, coat: 1 }, { who: 'cat', at: [33.2, -61.75, 0.18], turn: 3.0, coat: 0 }, { who: 'cat', at: [-6.2, 81.5, 2.17], turn: 0.4, coat: 2 }, { who: 'dog', at: [-23.6, -56.6, 0], does: 'wander', far: 3 }, { who: 'dog', at: [40.4, -1.0, 0], does: 'wander', far: 3 } ],
   flocks: [['hen', 6, -43, -58.6, 0, 1.8, 'wander'], ['hen', 5, 41.5, -58.4, 0, 1.7, 'wander'], ['hen', 5, -33.2, 0.2, 0, 1.5, 'wander'], ['hen', 4, 60.6, 0.2, 0, 1.4, 'wander'], ['pigeon', 12, 8.6, 70.6, 0, 1.7, 'wander'], ['pigeon', 9, -4.5, 104.0, 0, 2.2, 'wander'], ['pigeon', 8, 1.6, 41.6, 0, 1.8, 'wander'], ['duck', 6, -9, -44.8, WATER.river, 3.4, 'swim'], ['duck', 5, 33, -30.2, WATER.river, 3, 'swim'], ['duck', 4, -53.0, 30.0, WATER.pond, 2.0, 'swim'], ['crane', 3, -38.6, 21.4, 0, 1.6, 'wander'], ['crane', 2, 11.6, 104, 0, 1.6, 'wander'], ['carp', 9, -42.6, 32.4, WATER.pond + 0.012, 1.9, 'swim'], ['carp', 7, -41.4, 26.0, WATER.pond + 0.012, 1.0, 'swim'], ['carp', 9, 34.8, 35, WATER.pool + 0.012, 1.3, 'swim']] };
 
 // ======== wall and gate ========
@@ -214,4 +226,4 @@ export function around() {
 /** height of the open ground */
 export const land = (x, y) => x > GW[0] && x < GW[1] && y > GW[2] && y < GW[3] ? gardenHeight(x, y) : 0;
 /** parts of the city, each drawn as one. The order does not matter */
-export const PARTS = { river, cityWall, avenue, westShops, eastShops, wallStreet, southBank, templeFront, pagoda, garden, school, umbrella, dyers, weavers, mosque, drumhill, granary, archery, marquis, smiths, sanshan, gardens, shipyard, riverside, southmarket, around };
+export const PARTS = { river, cityWall, avenue, westShops, eastShops, wallStreet, southBank, templeFront, pagoda, garden, school, umbrella, dyers, weavers, mosque, drumhill, granary, archery, marquis, smiths, sanshan, gardens, shipyard, riverside, southmarket, around, lights };
