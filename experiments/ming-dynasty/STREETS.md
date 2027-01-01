@@ -39,6 +39,10 @@ How high the wine houses were (three storeys here); the hill under the Drum Towe
 - `../daily-life/cities/ming/streets.json` lists the 22 streets for the picture test of `daily-life/lab/streets.mjs`.
 - `../daily-life/tools/roads.js ming`: the six roads of carts and riders are free.
 
+- Drawing: the squares lie in one store for each material (`finish` in `look.js`): the street of the mosque costs 367 calls and 4.0 million triangles (before: 1,686 and 5.7), with the same picture. Water that nobody sees gets no mirror.
+
 ## Lights at night
 
 `wards/lights.js`: every street has lights of its own. Yellow paper lanterns at the weavers', palace lanterns along the walls of the mosque and the marquis, white ones at the dyers' and the quiet houses, red on the pleasure side of the south bank, baskets of burning pine where people work, bamboo poles by the river, stone lanterns on the steps.
+
+Squares and trees that the city wall hides from the visitor are not drawn (`walled` in `look.js`); the three arches of the town gate and the water gate count as open.

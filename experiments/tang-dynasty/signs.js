@@ -1,0 +1,14 @@
+// Tang city: everything that is written. One picture holds all shop signs, hanging cloths and name boards; each text is painted into it once.
+const SERIF = '"Kaiti SC","STKaiti","KaiTi","Songti SC","Noto Serif CJK SC","STSong",serif', W = 2048, H = 2048;
+export const sheetOfSigns = document.createElement('canvas'); sheetOfSigns.width = W; sheetOfSigns.height = H; const g = sheetOfSigns.getContext('2d'); let up = 0, flat = 0; const known = new Map(); export const changed = { now: null };
+const CLOTH = [['#efe3c4', '#1c1713'], ['#26506b', '#f0e4c6'], ['#8c2018', '#f3dfae'], ['#d9a441', '#3a130c'], ['#35584a', '#efe0bb'], ['#e9dfca', '#8c1d14'], ['#3b2f2a', '#e0c68a'], ['#b9683a', '#fbeecb']];
+/** where a text stands in the picture, as [u0, v0, u1, v1]. look: a number for the colour of a cloth, 'wood' for an upright board, 'board' for a name board, 'plain' for white cloth */
+export function glyph(text, look = 0) {
+  const key = `${text}|${look}`; if (known.has(key)) return known.get(key); let x, y, w, h; const wide = look === 'board' || look === 'brown';
+  if (wide) { w = 512; h = 176; x = (flat % 4) * 512; y = 1344 + Math.floor(flat / 4) * 176; flat++; if (y + h > H) { console.warn('no room for a sign', text); return known.values().next().value; } } else { w = 128; h = 336; x = (up % 16) * 128; y = Math.floor(up / 16) * 336; up++; if (y + h > 1344) { console.warn('no room for a sign', text); return known.values().next().value; } }
+  const [ground, ink] = look === 'board' ? ['#16302c', '#e9bd5d'] : look === 'brown' ? ['#3a2213', '#e6cf9a'] : look === 'wood' ? ['#1a100b', '#e4b452'] : look === 'plain' ? ['#e6e2d6', '#20201f'] : CLOTH[((look % CLOTH.length) + CLOTH.length) % CLOTH.length];
+  g.fillStyle = ground; g.fillRect(x, y, w, h); const s = g.createLinearGradient(0, y, 0, y + h); s.addColorStop(0, 'rgba(255,255,255,.07)'); s.addColorStop(1, 'rgba(0,0,0,.16)'); g.fillStyle = s; g.fillRect(x, y, w, h);
+  if (wide || look === 'wood') { g.strokeStyle = '#a57b36'; g.lineWidth = 5; g.strokeRect(x + 9, y + 9, w - 18, h - 18); } else if (look !== 'plain') { g.fillStyle = ink; g.globalAlpha = 0.75; g.fillRect(x, y + h - 26, w, 9); g.fillRect(x, y + 14, w, 5); g.globalAlpha = 1; }
+  g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [...text]; if (wide) { const size = Math.min(122, 430 / L.length); g.font = `700 ${size}px ${SERIF}`; L.forEach((c, i) => g.fillText(c, x + w * (0.07 + 0.86 * (L.length - i - 0.5) / L.length), y + h * 0.53)); } else { const size = Math.min(98, 270 / L.length); g.font = `700 ${size}px ${SERIF}`; L.forEach((c, i) => g.fillText(c, x + w / 2, y + 30 + (h - 66) * (i + 0.5) / L.length)); }
+  const r = [(x + 2) / W, 1 - (y + h - 2) / H, (x + w - 2) / W, 1 - (y + 2) / H]; known.set(key, r); if (changed.now) changed.now(); return r;
+}

@@ -4,6 +4,8 @@ A walkable Tang town in three.js. Everything stands on its own in this folder: n
 
 ![Six views of the town](preview.jpg)
 
+**The city is about four times as large since round eleven; streets, sources and guesses are in [STREETS.md](STREETS.md).**
+
 **Rule of the build: small parts → buildings → streets → city.** Each part is made once and varied when it is reused.
 
 | File | What it holds |

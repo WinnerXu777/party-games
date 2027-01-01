@@ -36,9 +36,11 @@ export async function settle({ L, walk: way, W, walkers, small }) {
   cam = L.camera; look(); const scene = turned(), shade = turned(), low = new THREE.Group(), both = new THREE.Group(); both.add(shade, low); L.scene.add(scene); L.shade.add(both); L.folk = both; keep(NOTE.list, W.rooms, walkers);
   // nobody lives on the edge of the quay or of the landing, nor on the way of the carts at the gate
   const spots = { ground: (x, y, z) => way.under(x, y, z + .1) ?? -9, free: (x, y, z) => !way.hit(x, y, z) };
-  const paint = painter(L.U, floor.done()), dark = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide, colorWrite: false });
-  herds = traffic({ plan: L.scene, camera: eye, post, phone: small, free: (x, y, z, r) => spots.free(x, y, z), ground: spots.ground, paint, cast: o => { const d = o.customDepthMaterial; if (d) d.colorWrite = false; low.add(twin(o, d || dark)); } });
-  await open({ lane: (x, y) => herds.lane(x, y), group: p => p.group === 'foreign' ? 'foreign' : null, city: places(NOTE.list, W.rooms), spots, era: 'han', dynasty: 'han', wardrobe: HAN, scene, plan: L.scene, camera: eye, people: small ? 260 : 860, seen: small ? 55 : 130, far: small ? [4, 14] : [9, 28], seatTop: .05, light: 'torch', paint }); await herds.load();
+  const paint = painter(L.U, floor.done()), dark = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide, colorWrite: false }), far = [];   // far: who is drawn in the simplest form, more than 28 m away
+  herds = traffic({ plan: L.scene, camera: eye, post, phone: small, free: (x, y, z, r) => spots.free(x, y, z), ground: spots.ground, paint, cast: (o, form) => { if (form === 2) far.push(o); const d = o.customDepthMaterial; if (d) d.colorWrite = false; low.add(twin(o, d || dark)); } });
+  const crowd = await open({ lane: (x, y) => herds.lane(x, y), group: p => p.group === 'foreign' ? 'foreign' : null, city: places(NOTE.list, W.rooms), spots, era: 'han', dynasty: 'han', wardrobe: HAN, scene, plan: L.scene, camera: eye, people: small ? 260 : 860, seen: small ? 55 : 100, far: small ? [4, 14] : [9, 28], seatTop: .05, light: 'torch', paint }); await herds.load();
+  // nobody misses them in the water
+  const simple = new Set([crowd.farM, crowd.farF, ...Object.values(crowd.kinds).map(k => k.near[2])]); for (const m of meshes()) if (simple.has(m)) far.push(m); let hid = []; L.mirrored = on => { if (on) { hid = far.filter(o => o.visible); for (const o of hid) o.visible = false; } else for (const o of hid) o.visible = true; };
   for (const m of meshes()) { const s = new THREE.Mesh(m.geometry, m.customDepthMaterial); m.customDepthMaterial.colorWrite = false; s.frustumCulled = false; shade.add(s); } ready = true;
 }
 /** is anybody near enough for the shadows to move? */

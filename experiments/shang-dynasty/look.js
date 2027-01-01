@@ -7,6 +7,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { WATER, height, cover, stream } from './ground.js';
+import { CANAL, EDGE, LINES, POND, soil, toCanal, toPond } from './plan.js';
 
 const ask = new URLSearchParams(location.search);
 export const still = ask.has('still');
@@ -42,7 +43,7 @@ const HAZE = `uniform vec3 uSun, uHaze, uGlow; uniform float uThick, uLow, uBase
   vec3 hazed(vec3 c, vec3 w) { vec3 d = w - cameraPosition; float l = length(d); d /= l; float low = exp(-max(0.0, (w.y + cameraPosition.y) * 0.5) * uLow); float f = 1.0 - exp(-l * (uThick * low + uBase)); return mix(c, mix(uHaze, uGlow, pow(max(dot(d, uSun), 0.0), 5.0)), f); }`;
 const SP = 'uniform sampler2D spots; vec4 sp(vec2 p) { return (texture2D(spots, p) - 0.5) * 3.0; }';
 // how high the highest thing stands over every spot: what lies below it stays dry
-const YARD = [-122, -156, 244, 278], ROOF = `uniform sampler2D tRoof; float roofOver(vec2 p) { vec2 u = vec2(p.x - (${YARD[0]}.0), ${YARD[1] + YARD[3]}.0 - p.y) / vec2(${YARD[2]}.0, ${YARD[3]}.0); return u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ? -50.0 : texture2D(tRoof, u).r; }`;
+const YARD = [-190, -202, 312, 382], ROOF = `uniform sampler2D tRoof; float roofOver(vec2 p) { vec2 u = vec2(p.x - (${YARD[0]}.0), ${YARD[1] + YARD[3]}.0 - p.y) / vec2(${YARD[2]}.0, ${YARD[3]}.0); return u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ? -50.0 : texture2D(tRoof, u).r; }`;
 /** rings of drops on still water: a push on the direction of the surface */
 const RINGS = `vec2 rings(vec2 p, float time) { vec2 o = vec2(0.0); for (int k = 0; k < 3; k++) { vec2 q = p * (2.6 + float(k) * 0.7) + float(k) * 7.31, g = floor(q), f = fract(q) - 0.5; float h = fract(sin(dot(g, vec2(127.1, 311.7))) * 43758.5453), t = fract(time * (0.9 + 0.3 * h) + h * 9.0); vec2 c = f - (vec2(h, fract(h * 57.0)) - 0.5) * 0.4; float r = length(c); o += c / max(r, 0.02) * sin((r - t * 0.45) * 60.0) * smoothstep(0.07, 0.0, abs(r - t * 0.45)) * (1.0 - t); } return o; }`;
 const T = (255 / 160).toFixed(4);
@@ -93,6 +94,7 @@ export const M = {
   stone: scan('lime', 1.6, { bump: 1.5, rough: 0.86 }, { body: `diffuseColor.rgb = vec3(0.36, 0.35, 0.32) * (diffuseColor.r * 1.35) * (1.0 + 0.2 * small.g); ${DAMP}` }),
   smooth: plain({ roughness: 0.5 }), skin: plain({ roughness: 0.72 }),
   cloth: plain({ normalMap: pic('lime_nor', { size: 0.5 }), normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.95, ...both }, { body: 'diffuseColor.rgb *= 1.0 + 0.10 * small.r;' }),
+  little: plain({ ...both }, { body: `if (vAt.y > 0.5) { ${PATINA} } else diffuseColor.rgb *= 1.0 + 0.10 * small.r;`, rough: 'roughnessFactor = vAt.x;', nor: 'metalnessFactor = vAt.y;' }),   // many stuffs in one mesh: uv holds how rough and whether of metal (join)
   flag: plain({ roughness: 0.95, ...both }, { bend: SWAY('0.035') }),
   banner: plain({ map: pic('banner_col', { colour: true }), roughness: 0.9, ...both }, { bend: `{ float k = uv.y; float a = uTime * 1.9 + position.x + uv.y * 4.0; transformed.y += (sin(a) * 0.16 + 0.05 * sin(a * 2.3 + uv.x * 4.0)) * k; transformed.x += 0.10 * sin(a * 0.7) * k; }` }),
   mat: scan('thatch', 0.7, { bump: 0.7, ...both }),
@@ -112,6 +114,27 @@ export function dressed(move, { vhead, bend }) {
     rough: 'float is_ = floor(vStuff + 0.5); roughnessFactor = is_ == 0.0 ? 0.92 : is_ == 1.0 ? 0.56 : is_ == 2.0 ? 0.42 : is_ == 3.0 ? 0.08 : is_ == 4.0 ? 0.70 : is_ == 5.0 ? 0.30 : is_ == 9.0 ? 0.22 : 0.88;', nor: 'metalnessFactor = is_ == 5.0 ? 1.0 : 0.0; if (is_ == 9.0 || is_ > 0.5 && is_ < 5.5) normal = normalize(mix(nonPerturbedNormal, normal, is_ == 1.0 ? 0.10 : 0.0));' });
   const was = m.onBeforeCompile; m.onBeforeCompile = s => { was(s); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal; vec3 moved = position; move(moved, objectNormal, uTime);'); }; return m;
 }
+/** what goes into the one mesh of little things: [colour of the stuff itself, rough, metal]; the pictures on them are too fine to be seen from afar */
+const PLAIN = { smooth: [[1, 1, 1], 0.5, 0], skin: [[1, 1, 1], 0.72, 0], dark: [[0.0033, 0.0024, 0.0018], 1, 0], bronzeP: [[1, 1, 1], 0.3, 1] };
+const AFAR = { ...PLAIN, plank: [[0.208, 0.136, 0.075], 0.84, 0], log: [[0.181, 0.117, 0.062], 0.9, 0], lacquer: [[1, 1, 1], 0.46, 0], stone: [[0.33, 0.32, 0.29], 0.86, 0], pot: [[1, 1, 1], 0.9, 0], cloth: [[1, 1, 1], 0.95, 0], mat: [[0.294, 0.181, 0.088], 0.92, 0], beam: [[0.071, 0.008, 0.006], 0.55, 0], bronze: [[0.7, 0.7, 0.7], 0.45, 1], bronzeL: [[1, 1, 1], 0.34, 1], trod: [[0.33, 0.21, 0.13], 0.95, 0] };
+/** ground that one sees from afar, like the top of the city wall, keeps its picture: is any triangle larger than one square metre? */
+function broad(m) { const P = m.p, I = m.f; for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3; if (Math.abs((P[b] - P[a]) * (P[c + 1] - P[a + 1]) - (P[b + 1] - P[a + 1]) * (P[c] - P[a])) > 2) return true; } return false; }
+/** the shapes of a piece with all its little things in one; fewer calls for the same picture */
+export function join(shapes, near) {
+  const P = near ? PLAIN : AFAR, out = {}, mine = []; let k = 0, f = 0; for (const [n, m] of Object.entries(shapes)) if (P[n] && !(n === 'trod' && broad(m))) { mine.push([m, P[n]]); k += m.k; f += m.f.length; } else out[n] = m; if (!mine.length) return out;
+  const o = { k, p: new Float32Array(k * 3), n: new Int8Array(k * 4), t: new Float32Array(k * 2), c: new Uint8Array(k * 4), f: k > 65535 ? new Uint32Array(f) : new Uint16Array(f) }; let a = 0, b = 0;
+  for (const [m, [tone, rough, metal]] of mine) { o.p.set(m.p.subarray(0, m.k * 3), a * 3); o.n.set(m.n.subarray(0, m.k * 4), a * 4); for (let i = 0; i < m.k; i++) { const q = (a + i) * 4, w = i * 4; for (let j = 0; j < 3; j++) o.c[q + j] = Math.round(m.c[w + j] * tone[j]); o.c[q + 3] = m.c[w + 3]; o.t[(a + i) * 2] = rough; o.t[(a + i) * 2 + 1] = metal; } for (let i = 0; i < m.f.length; i++) o.f[b + i] = m.f[i] + a; a += m.k; b += m.f.length; }
+  out.little = o; return out;
+}
+const TWO = new Set(['thatch', 'cloth', 'mat']), UNSEEN = new Set(['mat', 'dark', 'beam', 'mural', 'flag', 'banner', 'ember', 'molten']), casting = [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })], SHADE = 3;
+/** the same shapes only for the shadow picture: where the points are, nothing else */
+export function caster(shapes) {
+  return [false, true].flatMap(two => { const list = Object.entries(shapes).filter(([n]) => !UNSEEN.has(n) && TWO.has(n) === two).map(e => e[1]); if (!list.length) return []; let k = 0, f = 0; for (const m of list) { k += m.k; f += m.f.length; }
+    const p = new Float32Array(k * 3), I = k > 65535 ? new Uint32Array(f) : new Uint16Array(f); let a = 0, b = 0; for (const m of list) { p.set(m.p.subarray(0, m.k * 3), a * 3); for (let i = 0; i < m.f.length; i++) I[b + i] = m.f[i] + a; a += m.k; b += m.f.length; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); const o = new THREE.Mesh(g, casting[+two]); o.castShadow = true; o.layers.set(SHADE); return [o]; });
+}
+/** the shadow picture has a near half (to 45 m) and a far one: near, far say whether a thing is drawn into it. only: a shape for shadows alone */
+export function shadeOf(o, near, far, only = false) { const was = o.frustumCulled ? o.intersectsFrustum.bind(o) : () => true; o.frustumCulled = true; if (only) o.layers.set(SHADE); o.intersectsFrustum = f => (f === sun.shadow.getFrustum(0) ? near() : f === sun.shadow.getFrustum(1) ? far() : true) && was(f); return o; }
 export function shape(m, turned = false) {
   const g = new THREE.BufferGeometry(), a = (n, d, w, norm) => g.setAttribute(n, new THREE.BufferAttribute(d.slice(0, m.k * w), w, norm));
   a('position', m.p, 3); a('normal', m.n, 4, true); a('uv', m.t, 2); a('tint', m.c, 4, true);
@@ -125,14 +148,14 @@ export function shape(m, turned = false) {
 
 // ---- the ground: fine squares in the city, wider ones farther off, up to the hills
 {
-  const axis = (a, b, far) => { const o = []; for (let v = a; v <= b + 0.01; v += phone ? 2 : 1.4) o.push(v); let s = 2; for (let v = b; v < far;) { s *= 1.13; v += s; o.push(v); } s = 2; for (let v = a; v > -far;) { s *= 1.13; v -= s; o.unshift(v); } return o; };
-  const X = axis(-116, 116, 1900), Y = axis(-104, 156, 1900), n = X.length * Y.length, p = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), f = []; let k = 0;
+  const axis = (a, b, far) => { const o = []; for (let v = a; v <= b + 0.01; v += phone ? 2.4 : 1.9) o.push(v); let s = 2; for (let v = b; v < far;) { s *= 1.13; v += s; o.push(v); } s = 2; for (let v = a; v > -far;) { s *= 1.13; v -= s; o.unshift(v); } return o; };
+  const with_ = (l, more) => { const o = l.concat(more).sort((a, b) => a - b); return o.filter((v, i) => !i || v - o[i - 1] > 0.0005); }, X = with_(axis(EDGE.x0 - 4, 118, 1900), LINES[0]), Y = with_(axis(EDGE.y0 - 2, 200, 1900), LINES[1]), n = X.length * Y.length, p = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), earth = new Uint8Array(n * 4), f = []; let k = 0;
   for (const y of Y) for (const x of X) {
     const h = height(x, y), e = 0.6 + Math.hypot(x, y) * 0.01, c = cover(x, y), N = [height(x - e, y) - height(x + e, y), height(x, y - e) - height(x, y + e), 2 * e], l = Math.hypot(...N);
-    p.set([x, y, h], k * 3); nor.set(N.map(v => v / l), k * 3); uv.set([x, y], k * 2); tint.set(c.map(v => v * 255).concat(255), k * 4); k++;
+    p.set([x, y, h], k * 3); nor.set(N.map(v => v / l), k * 3); uv.set([x, y], k * 2); tint.set(c.map(v => v * 255).concat(255), k * 4); earth.set(soil(x, y).map(v => v * 128), k * 4); k++;
   }
   for (let j = 0; j < Y.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { const q = j * X.length + i; f.push(q, q + 1, q + X.length, q + 1, q + X.length + 1, q + X.length); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('tint', new THREE.BufferAttribute(tint, 4, true)); g.setIndex(f);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('tint', new THREE.BufferAttribute(tint, 4, true)); g.setAttribute('soil', new THREE.BufferAttribute(earth, 4, true)); 
   const grass = { value: pic('grass_col', { colour: true }) };
   M.ground = scan('earth', 3.6, { bump: 1.2, rough: 0.96 }, { pools: true, head: 'uniform sampler2D grass;', more: { grass }, body: `
       vec3 cov = vTint.rgb / ${T}; vec2 w = vW.xz; float far = smoothstep(18.0, 120.0, distance(vW, cameraPosition));
@@ -141,11 +164,13 @@ export function shape(m, turned = false) {
       vec4 mid = sp(w * 0.11); float gm = smoothstep(0.38, 0.62, cov.r + 0.13 * mid.g + 0.10 * small.b);
       diffuseColor.rgb *= 1.0 + 0.10 * big.b + 0.08 * mid.r;
       float r1 = abs(abs(w.x + 0.22 * mid.b * 0.4) - 1.05), rut = cov.b * (1.0 - smoothstep(0.10, 0.24, r1)); diffuseColor.rgb *= 1.0 - 0.30 * rut;
-      diffuseColor.rgb = mix(diffuseColor.rgb, gr, gm * (1.0 - 0.8 * rut));
+      diffuseColor.rgb *= mix(vec3(1.0), vSoil, clamp(0.72 + 0.5 * mid.g + 0.3 * small.r, 0.0, 1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, gr, gm * (1.0 - 0.8 * rut));
       float hills = smoothstep(18.0, 90.0, vW.y); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.050, 0.085, 0.030), vec3(0.15, 0.17, 0.07), smoothstep(-0.7, 1.0, sp(w * 0.0035).r + 0.7 * sp(w * 0.014).g)) * (1.0 + 0.55 * sp(w * 0.045).r + 0.35 * mid.r), hills);
       diffuseColor.rgb *= mix(1.0, 0.46, clamp(cov.g * 1.1, 0.0, 1.0)); vTint_ = vec2(cov.g, gm);`, rough: 'roughnessFactor = mix(roughnessFactor, 0.42, clamp(vTint_.x * 0.9 - 0.15, 0.0, 1.0));' });
-  const was = M.ground.onBeforeCompile; M.ground.onBeforeCompile = s => { was(s); s.fragmentShader = s.fragmentShader.replace('diffuseColor.rgb *= vTint.rgb;', '').replace('void main() {', 'vec2 vTint_;\nvoid main() {'); };
-  const o = new THREE.Mesh(g, M.ground); o.receiveShadow = true; o.name = 'ground'; plan.add(o);
+  const was = M.ground.onBeforeCompile; M.ground.onBeforeCompile = s => { was(s); s.fragmentShader = s.fragmentShader.replace('diffuseColor.rgb *= vTint.rgb;', '').replace('void main() {', 'vec2 vTint_; varying vec3 vSoil;\nvoid main() {'); s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 soil; varying vec3 vSoil;\nvoid main() {\nvSoil = soil.rgb * 1.9922;'); };
+  // in pieces that share their points, so that only what is in view is drawn
+  const S = 52; for (let b = 0; b < Y.length - 1; b += S) for (let a = 0; a < X.length - 1; a += S) { const I = []; for (let j = b; j < Math.min(b + S, Y.length - 1); j++) for (let i = a; i < Math.min(a + S, X.length - 1); i++) { const q = (j * (X.length - 1) + i) * 6; for (let k = 0; k < 6; k++) I.push(f[q + k]); }
+    const t = new THREE.BufferGeometry(); for (const n in g.attributes) t.setAttribute(n, g.attributes[n]); t.setIndex(I); const B = new THREE.Box3(), v = new THREE.Vector3(); for (const i of I) B.expandByPoint(v.fromArray(p, i * 3)); t.boundingBox = B; t.boundingSphere = B.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(t, M.ground); o.receiveShadow = true; o.name = 'ground'; plan.add(o); }
 }
 
 // ---- the sky: photographs by day and in the evening, drawn stars and a moon at night
@@ -169,7 +194,12 @@ const pmrem = new THREE.PMREMGenerator(three), envs = {}, skies = {};
 async function skyPic(n) { if (!skies[n]) { const t = await loader.loadAsync(`tex/sky_${n}${rich && three.capabilities.maxTextureSize >= 8192 ? '' : '_small'}.webp`); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; skies[n] = t; } return skies[n]; }
 
 // ---- light
-export const sun = new SunLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 4096); sun.shadow.camera.near = 0.5; sun.shadow.camera.far = phone ? 90 : 170; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 1.6; sun.shadow.autoUpdate = false; scene.add(sun);
+export const sun = new SunLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 4096); sun.shadow.camera.near = 0.5; sun.shadow.camera.far = phone ? 90 : 170; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 1.6; sun.shadow.autoUpdate = false; scene.add(sun); sun.shadow.camera.layers.enable(SHADE);
+// The far half of the shadow picture is kept for some pictures: it is drawn again when the eye has turned or moved, or after a while. Only the half that is drawn is wiped.
+const half = { far: true, n: 0, look: new THREE.Vector3(), at: new THREE.Vector3() };
+{ const S = sun.shadow, fit = S.updateMatrices.bind(S), keep = [new THREE.Matrix4(), new THREE.Vector4()]; S.updateMatrices = (l, c) => { const k = !half.far && S._cameras[1]; if (k) { keep[0].copy(S._matrices[1]); keep[1].copy(S._cascadeData[1]); } const was = k && S._frustums[1].clone(); fit(l, c); if (k) { S._matrices[1].copy(keep[0]); S._frustums[1].copy(was); } S.map.scissorTest = !!k; if (k) S.map.scissor.set(0, 0, S.mapSize.x, S.mapSize.y); }; S.getViewportCount = () => half.far ? 2 : 1; }
+/** does the far half have to be drawn again? */
+function renew() { const d = camera.getWorldDirection(new THREE.Vector3()); half.far = !sun.shadow.map || half.n++ >= 8 || d.dot(half.look) < 0.9985 || camera.position.distanceTo(half.at) > 0.9; if (half.far) { half.n = 0; half.look.copy(d); half.at.copy(camera.position); } }
 const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.3); scene.add(hemi);
 const LAMPS = [], pool = Array.from({ length: phone ? 3 : 10 }, () => { const l = new THREE.PointLight(0xff9340, 0, 16, 1.7); scene.add(l); return l; });
 /** every fire of the city; only the nearest few really shine */
@@ -192,7 +222,7 @@ export async function setMood(name) {
   envFloor.material.color.setHex(m.floor); scene.environmentIntensity = m.env;
   waterU.uDeep.value.setHex(m.deep); waterU.uSunCol.value.setHex(m.sun).multiplyScalar(m.power * 0.4); M.ember.emissiveIntensity = 2.6 * m.fire; M.molten.emissiveIntensity = 6 * m.fire; fireU.power.value = m.fire;
   { const w = WEATHER[weather], v = VEIL[name][weather === 'rain' ? 0 : 1], c = new THREE.Color(v); skyU.veil.value = w.veil; skyU.veilTone.value.copy(c); all.uHaze.value.lerp(c, w.haze); if (!w.glow) all.uGlow.value.copy(all.uHaze.value); all.uThick.value = weather === 'clear' ? m.thick : w.thick * (name === 'night' ? 0.7 : 1); all.uLow.value = w.low; all.uBase.value = w.base || 0; if (name === 'night' && weather === 'rain') { hemi.intensity *= 1.6; } all.uWet.value = w.wet; sun.intensity *= w.sun; hemi.intensity *= w.hemi; scene.environmentIntensity = m.env * w.env; rainO.visible = splash.visible = weather === 'rain'; birds.visible = weather !== 'rain' && name !== 'night'; motes.visible = weather === 'clear' && name !== 'night'; rainU.tone.value.copy(c).multiplyScalar(name === 'night' ? 4 : 1.5); envs[name + weather] ||= pmrem.fromScene(envScene, 0.02, 0.1, 200).texture; scene.environment = envs[name + weather]; }
-  smokeU.tone.value.setHex(m.haze).multiplyScalar(name === 'night' ? 1.3 : 1.15); bloom.strength = m.bloom; Object.assign(last.uniforms, {}); last.uniforms.uExp.value = m.exp * WEATHER[weather].exp * (name === 'night' && weather === 'rain' ? 1.2 : 1); last.uniforms.uCon.value = m.con; last.uniforms.uSat.value = m.sat * WEATHER[weather].sat; last.uniforms.uVig.value = m.vig; last.uniforms.uWarm.value.set(...m.warm); shadows = 0;
+  smokeU.tone.value.setHex(m.haze).multiplyScalar(name === 'night' ? 1.3 : 1.15); bloom.strength = m.bloom; Object.assign(last.uniforms, {}); last.uniforms.uExp.value = m.exp * WEATHER[weather].exp * (name === 'night' && weather === 'rain' ? 1.2 : 1); last.uniforms.uCon.value = m.con; last.uniforms.uSat.value = m.sat * WEATHER[weather].sat; last.uniforms.uVig.value = m.vig; last.uniforms.uWarm.value.set(...m.warm); shadows = 0; half.n = 99;
 }
 
 // ---- the river: a mirror, ripples, mud that shines through where it is shallow
@@ -211,15 +241,20 @@ const waterMat = new THREE.ShaderMaterial({
 });
 const water = (() => {
   const nx = 220, ny = 26, p = [], deep = [], f = []; for (let i = 0; i <= nx; i++) { const s = i / nx * 2 - 1, x = 900 * Math.sign(s) * Math.abs(s) ** 1.9, c = stream(x); for (let j = 0; j <= ny; j++) { const y = c + (j / ny * 2 - 1) * 27; p.push(x, WATER, -y); deep.push(WATER - height(x, y)); } }
+  const sheet = (n, m, P) => { const o = p.length / 3; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const [x, y] = P(i / n, j / m); p.push(x, WATER, -y); deep.push(WATER - height(x, y)); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = o + i * (m + 1) + j; f.push(q, q + m + 1, q + 1, q + 1, q + m + 1, q + m + 2); } };
+  sheet(10, 90, (u, v) => { const y = -48 + v * (CANAL.to + 54); return [CANAL.x(Math.min(y, CANAL.to)) + (u * 2 - 1) * 6, y]; }); sheet(24, 28, (u, v) => [POND.x + (u * 2 - 1) * (POND.a + 3), POND.y + (v * 2 - 1) * (POND.b + 4)]);   // the canal of the western suburb and the pond of the palace
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = i * (ny + 1) + j; f.push(q, q + ny + 1, q + 1, q + 1, q + ny + 1, q + ny + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('deep', new THREE.Float32BufferAttribute(deep, 1)); g.setIndex(f); const o = new THREE.Mesh(g, waterMat); o.renderOrder = 6; o.frustumCulled = false; scene.add(o); return o;
 })();
 const clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WATER + 0.03);
 /** hidden in the mirror, because nobody misses them there */
 export const unmirrored = [];
+const WATERS = []; for (let x = -900; x < 900; x += 30) WATERS.push([x, x + 30, Math.min(stream(x), stream(x + 30)) - 13.5, Math.max(stream(x), stream(x + 30)) + 13.5, 0]); for (let y = -48; y < CANAL.to; y += 30) WATERS.push([Math.min(CANAL.x(y), CANAL.x(Math.min(y + 30, CANAL.to))) - 6, Math.max(CANAL.x(y), CANAL.x(Math.min(y + 30, CANAL.to))) + 6, y, y + 30, 1]); WATERS.push([POND.x - POND.a, POND.x + POND.a, POND.y - POND.b, POND.y + POND.b, 2]);
+const waterBoxes = WATERS.map(([a, b, c, d]) => new THREE.Box3(new THREE.Vector3(a, WATER - 0.1, -d), new THREE.Vector3(b, WATER + 0.1, -c))), view = new THREE.Frustum(), viewM = new THREE.Matrix4();
+function waterInView() { view.setFromProjectionMatrix(viewM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const ex = camera.position.x, ey = -camera.position.z, high = camera.position.y > 14, can = [high || ey < -24, high || ex < -100, high || toPond(ex, ey) < 22]; return waterBoxes.some((b, i) => can[WATERS[i][4]] && b.distanceToPoint(camera.position) < 260 && view.intersectsBox(b)); }
 let wet = true; export const inMirror = { before: () => {}, after: () => {} };
 function reflect() {
-  wet = camera.position.z > 24 || camera.position.y > 14; water.visible = wet; if (!wet) return;            // from inside the walls nobody sees the river
+  const ex = camera.position.x, ey = -camera.position.z; wet = ey < -24 || camera.position.y > 14 || ex < -108 && toCanal(ex, ey) < 60 || toPond(ex, ey) < 22 && ey > 98; water.visible = wet; if (!wet || !waterInView()) return;            // from inside the walls nobody sees the river
   mirrorCam.copy(camera, false); mirrorCam.position.y = 2 * WATER - camera.position.y; const F = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); F.y *= -1; const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion); up.y *= -1;
   mirrorCam.up.copy(up); mirrorCam.lookAt(mirrorCam.position.clone().add(F)); mirrorCam.updateMatrixWorld(); mirrorCam.projectionMatrix.copy(camera.projectionMatrix); mirrorCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
   mirrorM.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(mirrorCam.projectionMatrix).multiply(mirrorCam.matrixWorldInverse);
@@ -263,17 +298,27 @@ const birds = (() => {
 })();
 
 // ---- from the drawn scene to the screen
-const composer = new EffectComposer(three, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, camera));
-export const noShade = [];                                          // leaves, water and cards take no part in the corner shadows
-const corner = rich ? new GTAOPass(scene, camera, 4, 4) : null;
-if (corner) { corner.updateGtaoMaterial({ radius: 0.7, distanceExponent: 1.4, thickness: 1.0, scale: 1.15, samples: 16 }); corner.blendIntensity = 0.85; corner.gtaoMaterial.fragmentShader = corner.gtaoMaterial.fragmentShader.replace('ao = pow(ao, scale);', 'ao = mix(pow(ao, scale), 1.0, smoothstep(35.0, 110.0, -viewPos.z));'); const was = corner._overrideVisibility.bind(corner); corner._overrideVisibility = () => { was(); for (const o of [water, dome, ...unmirrored, ...noShade]) if (o.visible) { o.visible = false; corner._visibilityCache.push(o); } }; composer.addPass(corner); }
+const canvas = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); if (rich) canvas.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+const composer = new EffectComposer(three, canvas); composer.addPass(new RenderPass(scene, camera));
+// The shade in corners: how far away everything is stands in the picture already drawn, so nothing is drawn a second time. It is worked out for every second point each way and laid on along the edges of things.
+if (rich) {
+  const g = new GTAOPass(scene, camera, 4, 4, { depthTexture: canvas.depthTexture }); g.updateGtaoMaterial({ radius: 0.7, distanceExponent: 1.4, thickness: 1.0, scale: 1.15, samples: 16 }); g.gtaoMaterial.fragmentShader = g.gtaoMaterial.fragmentShader.replace('ao = pow(ao, scale);', 'ao = mix(pow(ao, scale), 1.0, smoothstep(35.0, 110.0, -viewPos.z));');
+  // smoothing it asks each neighbour how far it lies off the surface, not also which way it faces: that would be worked out from nine depths each time
+  g.pdMaterial.fragmentShader = g.pdMaterial.fragmentShader.replace('vec3 sampleNormal = getViewNormal(sampleUv);', '').replace('float normalDiff = dot(viewNormal, sampleNormal);', '').replace('float normalSimilarity = pow(max(normalDiff, 0.), normalPhi);', 'float normalSimilarity = 1.0;');
+  const lay = new ShaderPass({ uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, tShade: { value: null }, uSmall: { value: new THREE.Vector2(1, 1) }, uEye: { value: new THREE.Vector2() } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: `varying vec2 vUv; uniform sampler2D tDiffuse, tShade; uniform highp sampler2D tDepth; uniform vec2 uSmall, uEye;
+    float away(vec2 u) { float d = texture2D(tDepth, u).r; return uEye.x * uEye.y / (uEye.y - d * (uEye.y - uEye.x)); }
+    void main() { float z = away(vUv), s = 0.0, w = 0.0; vec2 q = vUv / uSmall - 0.5, f = fract(q), b = (floor(q) + 0.5) * uSmall; for (int i = 0; i < 4; i++) { vec2 o = vec2(float(i & 1), float(i >> 1)), u = b + o * uSmall, m = mix(1.0 - f, f, o); float k = (m.x * m.y + 0.002) / (0.01 + abs(away(u) - z) / z); s += k * texture2D(tShade, u).r; w += k; } gl_FragColor = vec4(texture2D(tDiffuse, vUv).rgb * mix(1.0, s / w, 0.85), 1.0); }` });
+  const size_ = g.setSize.bind(g), draw_ = lay.render.bind(lay); lay.setSize = (w, h) => { const a = Math.ceil(w / 2), b = Math.ceil(h / 2); size_(a, b); lay.uniforms.uSmall.value.set(1 / a, 1 / b); };
+  lay.render = (r, to, from, ...more) => { const u = g.gtaoMaterial.uniforms, v = g.pdMaterial.uniforms; u.tDepth.value = v.tDepth.value = lay.uniforms.tDepth.value = from.depthTexture; lay.uniforms.tShade.value = g.pdRenderTarget.texture; lay.uniforms.uEye.value.set(camera.near, camera.far); u.cameraNear.value = camera.near; u.cameraFar.value = camera.far; u.cameraProjectionMatrix.value.copy(camera.projectionMatrix); u.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse); u.cameraWorldMatrix.value.copy(camera.matrixWorld); v.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse);
+    g._renderPass(r, g.gtaoMaterial, g.gtaoRenderTarget, 0xffffff, 1); g._renderPass(r, g.pdMaterial, g.pdRenderTarget, 0xffffff, 1); draw_(r, to, from, ...more); };
+  composer.addPass(lay);
+}
 const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.1, 0.6, 1.25); composer.addPass(bloom);
 const last = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uExp: { value: 1 }, uCon: { value: 1 }, uSat: { value: 1 }, uVig: { value: 0.2 }, uWarm: { value: new THREE.Vector3(1, 1, 1) }, uTime: all.uTime }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float uExp, uCon, uSat, uVig, uTime; uniform vec3 uWarm; varying vec2 vUv;
     vec3 film(vec3 x) { x *= uExp * 1.15; const mat3 I = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777), O = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602); x = I * x; vec3 a = x * (x + 0.0245786) - 0.000090537, b = x * (0.983729 * x + 0.4329510) + 0.238081; return clamp(O * (a / b), 0.0, 1.0); }
     void main() { vec3 c = film(max(texture2D(tDiffuse, vUv).rgb, 0.0)); c = pow(c, vec3(1.0 / 2.2)) * uWarm; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat); c = mix(c, c * c * (3.0 - 2.0 * c), clamp((uCon - 1.0) * 2.0, 0.0, 1.0)); c *= 1.0 - uVig * smoothstep(0.35, 0.95, distance(vUv, vec2(0.5)) * 1.15); c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uTime) * 43758.5453) - 0.5) / 160.0; gl_FragColor = vec4(c, 1.0); }` });
 composer.addPass(last);
-export const normalPass = corner?.normalMaterial;
 let W = 1, H = 1; export let sharp = 1;
 export function size(w = W, h = H, k = sharp) { W = w; H = h; sharp = k; const d = Math.min(devicePixelRatio || 1, 2) * k; three.setPixelRatio(d); three.setSize(w, h, false); three.domElement.style.width = '100%'; three.domElement.style.height = '100%'; camera.aspect = w / h; camera.fov = w < h ? 74 : 58; camera.updateProjectionMatrix(); composer.setPixelRatio(d); composer.setSize(w, h); }
 
@@ -288,5 +333,5 @@ const movers = []; export const onStep = f => movers.push(f);
 export function step(dt) {
   const t = all.uTime.value += dt; for (const l of pool) l.intensity = (l.userData.power || 0) * now.lamp * (1 + 0.13 * Math.sin(t * 9 + l.userData.beat) + 0.09 * Math.sin(t * 23 + l.userData.beat * 3)); for (const f of movers) f(dt, t);
 }
-export function draw() { three.info.reset(); scene.updateMatrixWorld(); { const m = camera.matrixWorld.elements, moved = m.some((v, i) => Math.abs(v - seenFrom[i]) > (i > 11 ? 0.04 : 0.004)); if (shadows++ % (moved ? (phone ? 2 : 1) : phone ? 5 : 2) === 0) { sun.shadow.needsUpdate = true; m.forEach((v, i) => { seenFrom[i] = v; }); } } const s = sun.shadow.needsUpdate; sun.shadow.needsUpdate = false; reflect(); sun.shadow.needsUpdate = s; composer.render(); }
+export function draw() { three.info.reset(); scene.updateMatrixWorld(); { const m = camera.matrixWorld.elements, moved = m.some((v, i) => Math.abs(v - seenFrom[i]) > (i > 11 ? 0.04 : 0.004)); if (shadows++ % (moved ? (phone ? 2 : 1) : phone ? 5 : 2) === 0) { sun.shadow.needsUpdate = true; m.forEach((v, i) => { seenFrom[i] = v; }); } } const s = sun.shadow.needsUpdate; sun.shadow.needsUpdate = false; reflect(); sun.shadow.needsUpdate = s; if (s) renew(); composer.render(); }
 export const work = () => ({ calls: three.info.render.calls, tris: three.info.render.triangles });
