@@ -11,7 +11,7 @@ import { country } from './land.js';
 const NAMES = ['old-town', 'harbour', 'market', 'temple-quarter', 'back-lanes', 'courthouse', 'manor-approach', 'exam-ground', 'gate-tower', 'graveyard'];
 /** at: where the middle of a quarter lies; turned: by half a turn; drop: parts that make way; open: ways through its ring, in its own frame */
 const PUT = {
-  'old-town': { at: [0, 0], drop: /^ring(N7|S5|S10|S11)$/ }, harbour: { at: [72.6, -70], drop: /^(northW3|northE0|west4)$/ }, market: { at: [-36, -78], drop: /^town(N0|N7|E7)$/ },
+  'old-town': { at: [0, 0], drop: /^ring(N7|S5|S10|S11|S15)$/ }, harbour: { at: [72.6, -70], drop: /^(northW3|northE0|west4)$/ }, market: { at: [-36, -78], drop: /^town(N0|N7|E7)$/ },
   'temple-quarter': { at: [146, 20], drop: /^(west0|south5|north6|north7)$/ }, 'back-lanes': { at: [146.5, -75], drop: /^town(N5|S4)$/ }, courthouse: { at: [-46, 137], drop: /^townS6$|^townS5$/ }, 'manor-approach': { at: [59, 113], drop: /^laneE/ }, 'exam-ground': { at: [141, 129], drop: /^townS4$/ },
   'gate-tower': { at: [18, -166], turned: true, drop: /^(south7|endW3|endE3)$/ }, graveyard: { at: [213.5, 40], drop: /^(eastWall|eastTower|eastStair|eastWalk|eastPaving|lane\w+)$/ }
 };
