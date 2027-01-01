@@ -64,7 +64,24 @@ node lab/streets.mjs SITE cities/chunqiu/streets.json OUT          # in daily-li
 - Every lane has one large thing that belongs to its work and stands nowhere else: ricks and pens; dye vats under hanging cloth and the king's weaving hall; the casting shed open to the street with the bell pit; bamboo gardens and fences; kilns on one side only; the moat wall with drying clothes.
 - Single houses with open ground between them do more than any new detail. A bank with seven different houses, a smoke shed and overturned boats is not mistaken for the shop street across the water.
 
-The test is quick and it is honest: after the change all 17 streets can be named from the mixed sheets.
+The test is quick and it is honest: after the change all 17 streets could be named from the mixed sheets by the one who built them.
+
+**Then it failed again, next to the other eight cities.** Somebody who had not built them took five of them for one street: a pale road, thatch on one side, a canal on the other. Houses of different height do not help when the ground, the edge and the far end are the same. So `districts/faces.js` gives ten streets a ground, an edge and a landmark of their own, without moving a house:
+
+| street | ground | edge | seen from far |
+|---|---|---|---|
+| the great street by the market | straw and chaff | carts at the rail for oxen, mats of grain | the black pillar with a bird, 11 m |
+| the great street by the shops | river pebbles | a gallery of red posts at the water, awnings | the banner of the wine house, 11 m |
+| the north bank | split logs over wet earth | nets on poles | three lift nets over the canal |
+| the lord's street | white shells | a washed wall with tiles, a red wall with straw, a red rail | the gate with red pillars, the great drum on its post |
+| the potters' quay | broken pots trodden into clay | walls of finished jars | the hill of spoilt pots |
+| the potters' lane | red clay | stakes with pots turned over on them | the kilns |
+| the lane of lacquer and jade | moss and flat stones | frames with red and black boards | mats on bamboo over the lane |
+| the smiths' quay | black cinders | heaps of green ore and charcoal | the hoist, 7 m |
+| the bronze lane | grey ash and broken moulds | a wall of whole logs | the bell over its pit |
+| the lane by the moat | grass with two ruts | the moat | the gate of the small city |
+
+`own('pebble', [x0, y0, x1, y1])` lays such a ground. The kinds are `GROUNDS` in `plan.js`; how each looks is `ownGround` in `look.js`. Stones and stalks are worked out in the shader, so a ground costs no triangle and no picture to download. Between two kinds a strip of plain earth stays free.
 
 Colour alone, or other goods before the same row of houses, is not enough. And it has to be right for the period: a difference that has no source is marked as a guess.
 
@@ -100,7 +117,7 @@ Light is the share of the 42 MB by ground area. Small things (pots, tools, baske
 | ground to walk on, rooms included | 6,600 m² | 27,800 m² |
 | rooms / doors | 76 / 43 | 236 / 134 |
 | people | 380 | 860 |
-| triangles in one picture, all passes: middle / most | not counted this way | 3.5 / 5.3 million |
+| triangles in one picture, all passes: middle / most | not counted this way | 3.5 / 5.4 million |
 | drawing calls, all passes: middle / most | not counted this way | 250 / 368 |
 | work for the people in one picture | 0.9 ms | 3.2 ms |
 | start | 5 s | 14 s |
@@ -135,4 +152,5 @@ Claude built the three of Antigravity again on 31 December, on the old plan, and
 - **The plan.** Yuejue shu, scroll 2 ([text](https://m.gushiwen.cn/guwen/bookv_236d6791b343.aspx)), on the capital of Wu: a small city inside a great one, land gates and water gates, a great road with a waterway beside it, and named places: the king's hen yard (雞陂墟), the ox yard with sheep, pigs and hens (牛宮), the ice house (冰室), the ship palace (船宮). The outer wall is open in the north-west, as told of Fan Li's city for Yue in Wuyue Chunqiu ([quoted here](https://www.aisixiang.com/data/171652.html)). This town is no copy of one place: it puts both together, much smaller.
 - **Walls and moats.** [Yancheng near Changzhou](https://www.chinanews.com.cn/cul/news/2010/04-18/2233006.shtml): three walls with moats, dugout boats up to 11 m. [Shaoxing](https://www.news.cn/politics/20260513/4575ab797ef6464b9745640e530f89f9/c.html): houses on foundations of logs, a wall of stacked logs and beaten earth. [Mudu near Suzhou](https://epaper.gmw.cn/gmrb/html/2011-01/12/nw.D110000gmrb_20110112_5-09.htm?div=-1): water gates, channels and workshops within the walls.
 - **Animals.** `experiments/world-data/animals` on branch `ag/world-animals`: oxen and water buffaloes, black pigs, hens, dogs, goats, ducks and geese; horses only before war chariots; no donkeys, no camels, nobody rides.
+- **The ten streets with their own ground.** Logs laid crosswise under houses on black silt: [Shaoxing](https://www.news.cn/ci/20240725/3bf993868d884ea2a80d66b839d7181d/c.html) and [Baicaoyuan](https://hznews.hangzhou.com.cn/wenti/content/2025-03/17/content_8895271.htm). The pillar with a bird is on the bronze house from a Yue grave in Shaoxing. **From memory, not looked up again:** the path of shells at the palace of Chu at Longwan, the drum on a post of Marquis Yi of Zeng (433 BCE), the waste heaps at the kilns of Fusheng, the high wine banner in Han Feizi, lift nets in Zhuangzi. **Guesses:** that these grounds lay in these streets, the log road, the gallery, the hoist, the mats over the lacquer lane.
 - **Guesses:** which craft stood in which street, how the market was laid out, the drum tower at its gate, the names of the houses. The market told of in Yuejue shu was made later, by Lord Chunshen.

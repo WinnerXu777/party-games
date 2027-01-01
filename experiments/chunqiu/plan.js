@@ -33,9 +33,12 @@ export function high(x, y) {
 }
 /** what covers it: grass and mud, 0..1 */
 export const cover = (x, y) => { const X = x + wob(x, y, .6), Y = y + wob(y, x, .6); let r = 0; for (const [a, b, c, d] of ROADS) if (X > a - 1.2 && X < c + 1.2 && Y > b - 1.2 && Y < d + 1.2) r = max(r, box01(X, Y, a, b, c, d, 1.1)); const z = high(x, y); let g = .86 - r * .95; if (max(abs(x) - 120, y - 129) > 0 || y < -73) g = 1; const m = max(smooth(-.05, -.45, z) * 1.1, r * .20 * smooth(.45, .75, cloud(x * .5, y * .5 + 7, 2))); let d = 0; for (const [a, b, c, e, k] of MUD) if (x > a - 2 && x < c + 2 && y > b - 2 && y < e + 2) d = max(d, k * box01(X, Y, a, b, c, e, 1.6) * smooth(.3, .62, cloud(x * .33 + 5, y * .33, 3))); return [g * (1 - d * .8), max(m, d)]; };
+/** streets with a ground of their own (drawn by GROUND in look.js): own(kind, [x0, y0, x1, y1, how much 0..1], ...). Where two kinds meet a strip of plain earth lies between them */
+export const OWN = [], GROUNDS = { shell: 1, pebble: 2, sherd: 3, cinder: 4, straw: 5, moss: 6, ash: 7, clay: 8, green: 9 }; export const own = (kind, ...l) => OWN.push(...l.map(b => [GROUNDS[kind], ...b]));
+const ownAt = (x, y) => { let a = 0, k = 0, b = 0, near_ = 9; const X = x + wob(x, y, .5), Y = y + wob(y, x, .5); for (const [q, x0, y0, x1, y1, h = 1] of OWN) { const d = max(x0 - X, X - x1, y0 - Y, Y - y1); if (d > 3) continue; const v = h * smooth(.7, -.7, d); if (q === k) a = max(a, v); else if (v > a || (!k && d < near_)) { b = a; a = v; k = q; near_ = d; } else b = max(b, v); } return [max(0, a - b), k / 16]; };
 const LOW = -.55;
 export const feet = (x, y) => { if (x < TOWN[0] || x > TOWN[2] || y < TOWN[1] || y > TOWN[3]) return null; const z = high(x, y); return z < LOW ? null : z; };
-export const land = (x0, y0, x1, y1, s) => { const nx = round((x1 - x0) / s), ny = round((y1 - y0) / s); sheet('ground', (u, v) => { const x = x0 + u * nx * s, y = y0 + v * ny * s; return [x, y, high(x, y)]; }, nx, ny, { uv: (u, v, p) => [p[0], p[1]], mark: p => cover(p[0], p[1]) }); };
+export const land = (x0, y0, x1, y1, s) => { const nx = round((x1 - x0) / s), ny = round((y1 - y0) / s); sheet('ground', (u, v) => { const x = x0 + u * nx * s, y = y0 + v * ny * s; return [x, y, high(x, y)]; }, nx, ny, { uv: (u, v, p) => [p[0], p[1]], mark: p => [...cover(p[0], p[1]), ...ownAt(p[0], p[1])] }); };
 export const clear = (x, y, r = .5) => high(x, y) > -.2 && !ROADS.some(([a, b, c, d]) => x > a - r && x < c + r && y > b - r && y < d + r) && !HOUSES.some(h => abs(x - h[0]) < h[2] + r && abs(y - h[1]) < h[3] + r);
 export const near = (x, y) => WALKS.some(([a, b, c, d]) => x > a - .4 && x < c + .4 && y > b - .4 && y < d + .4) || HOUSES.some(h => abs(x - h[0]) < h[2] + .3 && abs(y - h[1]) < h[3] + .3);
 
