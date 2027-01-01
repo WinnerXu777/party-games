@@ -2,7 +2,7 @@
 // real colours (a tint is the true colour of a surface), boxes that shade their neighbours by themselves, glazed tiles,
 // cheap boxes, swept rails and tubes, and stamps (a part made once and set down many times).
 // Metres; x along the wall, y inwards, z up; a front lies at y = 0 and looks to -y.
-import { reseed, rnd, U, clamp, mix, smooth, add, dot, cross, unit, wob, turn, by, times } from '../threejs-compare/kit.js';
+import { reseed, rnd, U, clamp, mix, smooth, add, dot, cross, unit, wob, turn, by, times } from './base.js';
 export { reseed, rnd, U, clamp, mix, smooth, add, dot, cross, unit, wob, turn, by, times };
 
 /** the plain colour of each material (linear light); a number as tint makes it lighter or darker, three numbers replace it */
@@ -10,7 +10,8 @@ export const BASE = {
   plaster: [0.74, 0.70, 0.62], rammed: [0.50, 0.39, 0.27], paving: [0.40, 0.39, 0.37], brick: [0.30, 0.29, 0.28], earth: [0.36, 0.285, 0.20], grass: [0.13, 0.17, 0.06],
   rock: [0.33, 0.31, 0.28], stone: [0.50, 0.48, 0.44], slab: [0.40, 0.385, 0.36], lacquer: [0.40, 0.065, 0.035], timber: [0.17, 0.10, 0.06], board: [0.24, 0.16, 0.10], bark: [0.16, 0.12, 0.09],
   tile: [0.085, 0.09, 0.10], lane: [0.085, 0.09, 0.10], bronze: [0.30, 0.21, 0.10], gold: [0.95, 0.62, 0.20], iron: [0.05, 0.05, 0.055], cloth: [0.7, 0.66, 0.6], silk: [0.6, 0.1, 0.07], paper: [0.82, 0.74, 0.58],
-  dark: [0.012, 0.011, 0.01], clay: [0.42, 0.2, 0.11], ember: [1, 0.4, 0.1], flame: [1, 0.6, 0.2], glow: [1, 0.72, 0.4], skin: [0.55, 0.36, 0.25], mud: [0.12, 0.11, 0.08], ao: [0, 0, 0], jade: [0.3, 0.42, 0.34]
+  dark: [0.012, 0.011, 0.01], clay: [0.42, 0.2, 0.11], ember: [1, 0.4, 0.1], flame: [1, 0.6, 0.2], glow: [1, 0.72, 0.4], skin: [0.55, 0.36, 0.25], mud: [0.12, 0.11, 0.08], ao: [0, 0, 0], jade: [0.3, 0.42, 0.34],
+  pise: [0.50, 0.39, 0.27], thatch: [0.40, 0.31, 0.17], dyed: [0.5, 0.4, 0.3], felt: [0.45, 0.40, 0.32], fur: [0.4, 0.28, 0.17], leather: [0.26, 0.11, 0.06], grain: [0.6, 0.48, 0.25], bread: [0.58, 0.38, 0.17], fishskin: [0.30, 0.33, 0.34], meat: [0.44, 0.12, 0.09], bone: [0.72, 0.66, 0.52], glass: [0.3, 0.5, 0.5], dyewater: [0.1, 0.15, 0.3]
 };
 const rgb = (t, mat) => (t.length ? t : (BASE[mat] || [0.5, 0.5, 0.5]).map(v => v * t));
 const code = v => clamp(Math.sqrt(Math.max(0, v)) * 200, 0, 255);
@@ -29,7 +30,7 @@ export function within([x, y, z = 0], { quarter = 0, mirrored = false, angle = 0
 let registering = false; export const register = on => { registering = on; }, isRegistering = () => registering;
 let minting = false;
 /** where one can walk: floors (z, or a slope along one axis) and bars that stop you; both as boxes in the world */
-export const WALK = { floors: [], bars: [], rooms: [], lamps: [], folk: [], lights: [] };
+export const WALK = { floors: [], bars: [], rooms: [], lamps: [], folk: [], lights: [], notes: [], spots: [] };
 const span = (a, b) => { const p = place(a), q = place(b); return [0, 1, 2].map(i => Math.min(p[i], q[i])).concat([0, 1, 2].map(i => Math.max(p[i], q[i]))); };
 export function bar(x0, x1, y0, y1, z0, z1) { if (registering && !minting) WALK.bars.push(span([x0, y0, z0], [x1, y1, z1])); }
 /** a level floor, with a hole left out: [x0, x1, y0, y1] */
@@ -83,9 +84,11 @@ class Mesh {
   grid(k, a, b, flip, skip) { for (let i = 0; i < a - 1; i++) for (let j = 0; j < b - 1; j++) { if (skip?.(i, j)) continue; const q = k + i * b + j; if (flip) { this.face(q, q + 1, q + b); this.face(q + 1, q + b + 1, q + b); } else { this.face(q, q + b, q + 1); this.face(q + 1, q + b, q + b + 1); } } }
 }
 let made = null; export { getMade as made }; function getMade() { return made; } export let fine = true;                                          // fine: this is the version for near
-export const mesh = k => made.shapes[k] ||= new Mesh();
+/** goods that look like another stuff share its surface, so that they cost no drawing of their own */
+const SAME = { felt: 'dyed', fur: 'dyed', grain: 'dyed', bread: 'paper', bone: 'paper', fishskin: 'silkroll', meat: 'skinfruit', leather: 'skinfruit', glass: 'glaze', dyewater: 'silkroll', signcloth: 'sign', signwood: 'sign', signboard: 'sign' };
+export const mesh = k => made.shapes[k = SAME[k] || k] ||= new Mesh();
 /** runs make and gives back its shapes and tiles. near = false: the version for far away */
-export function collect(near, seed, make) { const was = [made, fine]; made = { shapes: {}, tiles: { pan: [], cover: [], disc: [], drip: [] }, glazed: { pan: [], cover: [], disc: [], drip: [] }, stamps: [] }; fine = near; reseed(seed); try { make(); return made; } finally { [made, fine] = was; } }
+export function collect(near, seed, make) { const was = [made, fine]; made = { shapes: {}, tiles: { pan: [], cover: [], disc: [], drip: [] }, glazed: { pan: [], cover: [], disc: [], drip: [] }, stamps: [], roofs: [] }; fine = near; reseed(seed); try { make(); return made; } finally { [made, fine] = was; } }
 /** the same piece of chance for near and far, whatever was made before it */
 export const chance = (...n) => reseed(n.reduce((a, b) => Math.imul(a ^ Math.round(b * 1000), 0x5bd1e995) ^ a >>> 13, 7));
 
@@ -141,18 +144,23 @@ export function wall(mat, x0, x1, z0, top, y, { holes = [], tint = 1, shift = 0,
 // ---- tiled roofs. A roof is a surface P(u, s): u along the eave, s up the slope, both in metres. Near: single tiles; far: one bar for each lane
 export const PITCH = 0.22, SHOW = 0.165;
 function tile(kind, at, X, S, N, tint, long = 1, glaze = null) { if (T.flip) X = X.map(v => -v); const q = place(at), g = clamp(0.8 + 0.3 * (rnd() + rnd() - 1), 0.4, 1.15) * tint, w = U(-0.05, 0.07); const b = glaze || BASE.tile; (glaze ? made.glazed : made.tiles)[kind].push({ m: [...aim(X), ...aim(S).map(v => v * long), ...aim(N), ...q], c: [b[0] * g * (1 + w), b[1] * g, b[2] * g * (1 - w)], n: aim(N) }); }
+const marks = () => ({ lane: made.shapes.lane?.f.length || 0, ...Object.fromEntries(['tiles', 'glazed'].map(k => [k, Object.fromEntries(Object.entries(made[k]).map(([n, l]) => [n, l.length]))])) });
 export function tiled(P, u0, u1, len, { keep = null, tint = 0.8, slip = 0.01, under = true, rafters = 0.62, ends = true, moss = 0, glaze = null, edge = 99, soffit = 0.75, rafter = 0.8, down = 0 } = {}) {
   if (registering) return;
   const n = Math.max(1, Math.round((u1 - u0) / PITCH)), pitch = (u1 - u0) / n, rows = Math.floor(len / SHOW), frame = (u, s) => { const S = unit(add(P(u, s + 0.05), P(u, s - 0.05), -1)); let X = unit(add(P(u + 0.05, s), P(u - 0.05, s), -1)), N = cross(X, S); if (N[2] < 0) { N = N.map(v => -v); X = X.map(v => -v); } return [X, S, N]; };
+  // a roof near by is there twice: as single tiles and as plain lanes. quarter.js shows the tiles only from close by, and nothing of a slope that looks away
+  const roof = fine ? { from: marks(), seen: [] } : null; if (roof) for (const q of [0.04, 0.5, 0.96]) for (let j = 0; j <= 4; j++) { const u = mix(u0, u1, j / 4), s = len * q; roof.seen.push([...place(P(u, s)), ...aim(frame(u, clamp(s, 0.05, len - 0.05))[2])]); }
   for (let i = 0; i < n; i++) for (const [kind, u, up] of [['pan', u0 + (i + 0.25) * pitch, 0], ['cover', u0 + (i + 0.75) * pitch, 0.034]]) {
     const lane = U(0.92, 1.06) * tint; if (fine) {
       for (let k = 0; k < rows; k++) { const s = k * SHOW; if (keep && !keep(u, s + SHOW / 2)) continue; let [X, S, N] = frame(u, s + 0.08); const a = U(-0.02, 0.02) - 0.1; const S2 = unit(add(S, N, a)), X2 = unit(add(X, S, U(-0.03, 0.03))); tile(kind, add(add(P(u, s - (rnd() < slip ? U(0.01, 0.05) : 0)), N, 0.055 + up), X, U(-0.004, 0.004)), X2, S2, cross(X2, S2)[2] < 0 ? cross(S2, X2) : cross(X2, S2), lane * (1 - moss * smooth(-0.2, 0.8, wob(u, s, 1, 0.9)) * 0.35), 1, glaze && s < edge ? glaze : null); }
       if (ends && (!keep || keep(u, 0.02))) { const [X, S, N] = frame(u, 0.05); tile(kind === 'cover' ? 'disc' : 'drip', add(P(u, -0.006), N, 0.05 + up), X, S, N, lane, 1, glaze); }
-    } else {
-      let a = 0, b = len; if (keep) { while (a < len && !keep(u, a)) a += 0.1; b = a; while (b < len && keep(u, b)) b += 0.1; } if (b - a < 0.1) continue; const m = mesh('lane'), first = m.k, cuts = 3, w = kind === 'cover' ? [[-0.07, 0, -0.8], [-0.04, 0.045, -0.4], [0.04, 0.045, 0.4], [0.07, 0, 0.8]] : [[-0.09, 0.02, 0.3], [0.09, 0.02, -0.3]];
+    }
+    {
+      let a = 0, b = len; if (keep) { while (a < len && !keep(u, a)) a += 0.1; b = a; while (b < len && keep(u, b)) b += 0.1; } if (b - a < 0.1) continue; const m = mesh('lane'), first = m.k, cuts = fine || glaze && edge < b - a ? 3 : 2, w = kind === 'cover' ? !fine ? [[-0.07, 0, -0.8], [0, 0.05, 0], [0.07, 0, 0.8]] : [[-0.07, 0, -0.8], [-0.04, 0.045, -0.4], [0.04, 0.045, 0.4], [0.07, 0, 0.8]] : [[-0.09, 0.02, 0.3], [0.09, 0.02, -0.3]];
       for (let k = 0; k <= cuts; k++) { const s = glaze && edge < b - a ? [a, a + edge, a + edge + 0.02, b][k] : mix(a, b, k / cuts), lc = (glaze && (s - a < edge + 0.01) ? glaze : BASE.lane).map(v => v * lane), [X, , N] = frame(u, clamp(s, 0.05, len - 0.05)); for (const [x, h, q] of w) m.point(add(add(P(u, s), X, x), N, 0.055 + up + h), unit(add(N, X, q)), u + x, s, lc); } const [X] = frame(u, len / 2); m.grid(first, cuts + 1, w.length, X[0] * (frame(u, len / 2)[1][1]) - X[1] * (frame(u, len / 2)[1][0]) > 0);
     }
   }
+  if (roof) { roof.to = marks(); made.roofs.push(roof); }
   if (under) { const [X, S] = frame((u0 + u1) / 2, len / 2), up = X[0] * S[1] - X[1] * S[0] > 0; for (const [d, s] of [[0.012, 1], [-0.012, -1]]) { const m = mesh('board'), first = m.k, a = fine ? 6 : 3, b = Math.max(2, Math.ceil((u1 - u0) / (fine ? 0.8 : 2))); for (let i = 0; i <= a; i++) for (let j = 0; j <= b; j++) { const u = mix(u0, u1, j / b); let v = len * i / a; if (keep) while (v > 0 && !keep(u, v)) v -= 0.05; const N = frame(u, clamp(v, 0.05, len - 0.05))[2]; m.point(add(P(u, v), N, d), N.map(q => q * s), v / 2, u / 2, rgb(soffit, 'board')); } const e = frame(u0, 0.1); const right = cross(add(P(u1, 0.1), P(u0, 0.1), -1), e[1])[2] > 0; m.grid(first, a + 1, b + 1, right === (s > 0)); } }
   if (fine && rafters) for (let i = 0; i < Math.round((u1 - u0) / 0.24); i++) { const u = u0 + 0.12 + i * 0.24; if (u > u1 - 0.05 || (keep && !keep(u, rafters * 0.7))) continue; const N = frame(u, 0.1)[2]; tube('timber', add(P(u, 0.03), N, -0.05), add(P(u, rafters), N, -0.05), 0.045, { sides: 5, tint: rafter, cap: true }); }
 }
@@ -211,6 +219,10 @@ export function sheet(mat, a, b, c, d, { tint = 1, uv = [0, 0, 1, 1], open = 1, 
 export function ground(x, y, z, rx, ry = rx, k = 0.6) { if (registering) return; const m = mesh('ao'), mid = m.point([x, y, z + 0.012], [0, 0, 1], 0.5, 0.5, [k, k, k]), n = 14, ring = []; for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI; ring.push(m.point([x + Math.cos(a) * rx, y + Math.sin(a) * ry, z + 0.012], [0, 0, 1], 0, 0, [0, 0, 0])); } for (let i = 0; i < n; i++) m.face(mid, ring[i], ring[i + 1]); }
 /** a stamp: a part that is made once, at the origin, and set down many times. size: one number or three */
 const makers = new Map(); export const define = (name, make) => makers.set(name, make);
+/** what stands here and can be used: a bed, a loom, a stove, a seat, a house */
+export function note(kind, x, y, z = 0, angle = 0, more = {}) { if (!registering || minting) return; const d = aim([Math.sin(angle), -Math.cos(angle), 0]); WALK.notes.push({ kind, p: place([x, y, z]), a: Math.atan2(d[0], -d[1]), ...more }); }
+/** a place of the town that says itself what people do there. slots: [x, y, turn, act, is it the keeper, z] */
+export function spot(kind, name, x, y, z = 0, { slots = [], face, ...more } = {}) { if (!registering || minting) return; const turned = t => { const d = aim([Math.sin(t), -Math.cos(t), 0]); return Math.atan2(d[0], -d[1]); }, p = place([x, y, z]); WALK.spots.push({ kind, name, x: p[0], y: p[1], z: p[2], ...more, ...(face !== undefined && { face: turned(face) }), slots: slots.map(([a, b, t, act, host, c]) => { const q = place([a, b, c ?? z]); return { x: q[0], y: q[1], z: q[2], turn: turned(t), act, ...(host && { host: true }) }; }) }); }
 /** somebody stands or sits here: a role of figures.js, looking to -y turned by angle */
 export function folk(role, x, y, z = 0, angle = 0, more = {}) { if (!registering || minting) return; const d = aim([Math.sin(angle), -Math.cos(angle), 0]); WALK.folk.push({ role, p: place([x, y, z]), a: Math.atan2(d[0], -d[1]), ...more }); }
 export function stamp(name, make, [x, y, z = 0] = [0, 0, 0], { angle = 0, size = 1, tint = 1, open = null } = {}) {
