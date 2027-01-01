@@ -48,3 +48,19 @@ The plan follows what is known of Eastern Han Luoyang (Pingcheng gate, que tower
 - `person({ act, o, woman, dress, hat, hold, beard, old, robe, trim, … })` in `people.js` (and `stand`, `guard`, `official`, which only choose clothes) and `beast(kind, x, y, z, angle, { act })` in `beasts.js` draw one figure at the current place, feet at 0, looking to -y.
 - `act` is the name of the task (`hammer`, `weave`, `pour`, `walk`, …) and `o.h` the height of the work above the floor; the list is in `act.js`.
 - `WALKERS` in `folk.js` gives the ways, the speed and what follows what; `page.js` moves a figure along them.
+
+## What one picture costs
+
+Measured on the living page (`../daily-life/cities/han`) on 1 January 2027, counting every pass of a picture. Shadows from near by and the mirror of the river take turns, so the number is for the heavier of the two.
+
+| where | before | now |
+|---|---|---|
+| before the south gate, on the bridge, looking north | 9.8 million triangles, 519 calls; with the mirror in the same picture 14.4 million, 739 calls | 5.0 million, 575 calls |
+| the bridge to the academy, looking north | 9.0 million, 467 calls; with the mirror 13.3 million, 682 calls | 4.2 million, 497 calls |
+| eastern street, looking east | 7.4 million, 524 calls | 3.3 million, 526 calls |
+| the canal by the Yong gate, looking west | 5.7 million, 340 calls; with the mirror 8.1 million, 451 calls | 2.5 million, 373 calls |
+
+- Every shape in `kit.js` keeps a second list of triangles on the same points (`g`, beside `f`): boxes without their soft edges, round things with fewer sides, half the leaves, one triangle for a blade of grass, and nothing for what is smaller than 14 cm. It serves everything more than 22 m away (leaves 46 m), the shadows and the mirror. The points did not change, so the baked light still fits.
+- What is wide (the land, grass and trees along the river) is cut into pieces, so that what is behind one's back is not drawn (`pieces` in `look.js`).
+- The mirror is drawn in every second picture, in turn with the near shadows, or at once when one turns or walks fast. The people farthest away are left out of it.
+
