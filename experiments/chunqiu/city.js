@@ -2,7 +2,7 @@
 // The plan and its tools are in plan.js; every quarter has its own file in districts/. The order here is the order in which they are made. How to add a street: STREETS.md.
 import { C, U, abs, beast, cos, folk, hypot, rnd, sin } from './kit.js'; import * as P from './plants.js';
 import { DISTRICTS, EDGE, FIELDS, HERDS, PATHS, PIECES, PLACES, STANDS, TOWN, WATERS, clear, cover, district, feet, high, land, near, piece } from './plan.js';
-import './districts/king.js'; import './districts/walls.js'; import './districts/market.js'; import './districts/west.js'; import './districts/east.js'; import './districts/north.js'; import './districts/south.js';
+import './districts/king.js'; import './districts/walls.js'; import './districts/market.js'; import './districts/west.js'; import './districts/east.js'; import './districts/north.js'; import './districts/south.js'; import './districts/faces.js';
 export { DISTRICTS, EDGE, OPEN, PATHS, PIECES, PLACES, TOWN, WATERS, feet, high } from './plan.js';
 
 PLACES.push({ name: 'From above', at: [-96, -78, 46], yaw: .62, pitch: -.42, hint: 'The whole town. W, A, S, D to fly' });
