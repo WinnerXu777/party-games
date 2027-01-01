@@ -1,0 +1,38 @@
+# The Great City Shang, about 1200 BCE
+
+A walk through a Shang city: river and timber bridge, a wall of beaten earth with its gate, the avenue, bronze casters, the shrine of the oracle bones, the palace court with its great cauldrons, and the two-roofed hall. Day, evening and night; on a phone and on a computer. **Every building can be entered** and is furnished; a stair leads up to the watch house on the wall.
+
+    ./build.sh SITE NODE_MODULES      # NODE_MODULES holds three 0.187.0 and esbuild; then serve SITE
+
+Walk with W A S D or the arrow keys, or with the left thumb; look around by dragging. `?fps` shows the load, `?phone` forces the light version. The look is made for computers; phones get lighter surfaces, shadows and distances of their own, which take nothing from the computer version. A computer that cannot keep up draws fewer pixels, not fewer things.
+
+## From small to large
+
+| File | What it holds |
+|---|---|
+| `kit.js` | the parts, small to large: posts, beams, beaten earth, thatch, vessels, tools, people, animals; then what stands inside; then whole houses. Used only here, not by the other dynasties |
+| `city.js` | how the parts stand together: yards, lanes, foundry, shrine, palace, quarters, and the places one can jump to |
+| `ground.js`, `plants.js` | the lie of the land; trees, reeds, millet, grass |
+| `look.js` | light, haze, surfaces, river, fire, smoke, birds, the last grading of the picture |
+| `maker.js` | shapes the houses beside the picture (a worker), so that walking stays smooth |
+| `page.js`, `audio.js` | walking, touch, buttons, sound |
+| `figures.js` | people and animals, each in three finenesses, every point marked with its limb and stuff |
+| `folk.js` | who stands, works and walks where, and the motion of their bodies |
+| `walk.js` | where one can go, for the visitor and the townspeople alike |
+| `tools/bake.py` | makes the pictures in `tex/`; run it again with `FINE=2` for the `_2k` ones that computers load |
+
+`furnish(w, d, kind)` in `kit.js` fills a room: `home`, `weaver`, `store`, `bones`, `potter`, `jade`, `arms`, `rich`, `temple`. Each is dealt out a little differently in every house. A house has a near and a far version from the same call; `within` starts the chance afresh, so both are laid out alike.
+
+## What is known and what is guessed
+
+It is a composite, not a plan of one site. The beaten-earth wall follows Zhengzhou and Yanshi, the walled palace courts Yanshi and Huanbei, bronze post shoes, oracle bones, chariots and casting moulds Yinxu near Anyang. No city wall has been found at Yinxu itself. Colours, wall paintings and the flags with the dark bird are guesses in the spirit of the finds.
+
+The dress follows small jade and stone figures from the tomb of Fu Hao and other finds at Anyang: a robe crossed left over right with narrow sleeves, a broad sash, an apron, patterned borders, headbands and bone hairpins, and jade at the belt. The guards' cast helmets with a beast's face follow those found at Anyang; their hide armour and all colours are guesses, since cloth and hide have rotted away.
+
+## Weather
+
+Clear, mist or rain, at any time of day. A picture of all roofs from above, made once at the start, says what stays dry.
+
+## Pictures
+
+Made by `tools/bake.py` from its own drawing and from scans and skies of [Poly Haven](https://polyhaven.com) (CC0). The bronze masks, wall paintings, flags and leaves are drawn by the script.
