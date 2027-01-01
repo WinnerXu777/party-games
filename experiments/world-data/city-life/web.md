@@ -39,17 +39,17 @@ This map shows how named townspeople, rivalries, debts, and side stories connect
 
 | Person | Role | Kin / Close Ties | Debts, Rivalries & Secrets | Connected Stories |
 | --- | --- | --- | --- | --- |
-| Zi Zheng (`shang_zi_zheng`) | Royal diviner (`the house of a noble`) | Kinsman of `shang_fu_jing` | Discovered swapped Que tribute shells; can crack a saving omen for oxen or captives | `shang-01`, `shang-02`, `shang-05` |
-| Fu Jing (`shang_fu_jing`) | Noble matron (`the house of a noble`) | Cousin of `shang_zi_zheng` | Commissions bronze cauldron from `shang_bi_geng`; holds a steppe gift-knife | `shang-01`, `shang-03`, `shang-04` |
-| Bi Geng (`shang_bi_geng`) | Master bronze caster (`a home`) | Brother of `shang_bi_ji` | Craft rivalry with `shang_que_ding`; relies on `shang_wang_hao`'s washed clay | `shang-03`, `shang-04` |
-| Que Ding (`shang_que_ding`) | Rival caster (`a home`) | Nephew of `shang_que_ren`; cousin of `shang_que_bin` | Defends Que lineage honour over missing shells; admired a foreign steppe knife | `shang-01`, `shang-02`, `shang-03`, `shang-04` |
-| Wang Yu (`shang_wang_yu`) | Bone carver (`a bone carver’s house`) | Husband of `shang_fu_xin`; kin to `shang_wang_hao` | Suspect in shell swap until bronze-saw marks clear him; carves 300 ransom hairpins | `shang-01`, `shang-05` |
-| Fu Xin (`shang_fu_xin`) | Weaver (`a weaver’s house`) | Wife of `shang_wang_yu` | Trades her finest silk bolt for cowries to help `shang_bi_ji` ransom the Qiang boy | `shang-05` |
-| Zi Gui (`shang_zi_gui`) | Chariot warrior (`the house of arms`) | Guards `shang_fu_jing`; admires `shang_bi_ji` | Hunts arrowhead smuggler; reluctant escort at `shang_que_ren`'s ox levy | `shang-02`, `shang-03` |
-| Bi Ji (`shang_bi_ji`) | Ritual rain dancer (`a home`) | Sister of `shang_bi_geng`; friend of `shang_fu_shang` | Organizes artisan ransom for the captive Qiang flute-carver | `shang-05` |
-| Que Ren (`shang_que_ren`) | Village elder (`a home`) | Uncle of `shang_que_ding`; grandfather of `shang_que_bin` | Protects ten dappled plough oxen from royal sun-sacrifice levy | `shang-02` |
-| Wang Hao (`shang_wang_hao`) | Potter (`a potter’s house`) | Kinswoman of `shang_wang_yu` | Supplies washed Huan clay to rescue `shang_bi_geng`'s sabotaged cauldron mould | `shang-02`, `shang-04` |
-| Que Bin (`shang_que_bin`) | Young farmer (`a home`) | Grandson of `shang_que_ren` | Guards the dappled calves; found an antique Erligang jade bead by the river | `shang-02` |
+| Zi Zheng (`shang_zi_zheng`) | Royal diviner (`the house of a noble`) | Kinsman of `shang_fu_jing` | Cracks saving omens for oxen or captives; settles ten-day `xun` calendar disputes | `shang-02`, `shang-04`, `shang-05` |
+| Fu Jing (`shang_fu_jing`) | Noble matron (`the house of a noble`) | Cousin of `shang_zi_zheng`; fought alongside Lady Fu Hao | Honours `shang_fu_xin`'s humble clay spindle beside Fu Hao's funeral bronzes; rebukes estate steward over diverted irrigation ditch | `shang-01`, `shang-04` |
+| Bi Geng (`shang_bi_geng`) | Master bronze caster (`a home`) | Brother of `shang_bi_ji` | Recognizes Fu Hao's standard-cord notch on `shang_fu_xin`'s clay spindle (`shang-01`); relies on `shang_wang_hao`'s washed clay | `shang-01`, `shang-03` |
+| Que Ding (`shang_que_ding`) | Young caster (`a home`) | Nephew of `shang_que_ren`; cousin of `shang_que_mu` | Tracks the vixen and three cubs nesting beneath a warm broken furnace flue (`shang-03`); casts bronze goblet for sun pledge (`shang-02`) | `shang-02`, `shang-03` |
+| Wang Yu (`shang_wang_yu`) | Bone carver (`a bone carver’s house`) | Husband of `shang_fu_xin`; kin to `shang_wang_hao`; shares shell-shed bench with young carver Que Bin (`story.md`) | Carves 300 ox-bone ransom hairpins for the captive Qiang flute-carver | `shang-01`, `shang-05` |
+| Fu Xin (`shang_fu_xin`) | Weaver (`a weaver’s house`) | Wife of `shang_wang_yu`; once mended tunics on Fu Hao's western campaign | Places her plain clay spindle whorl beside Fu Hao's bronze mirrors (`shang-01`); barters silk for cowries to ransom the Qiang boy (`shang-05`) | `shang-01`, `shang-05` |
+| Zi Gui (`shang_zi_gui`) | Chariot warrior (`the house of arms`) | Guards `shang_fu_jing`; admires `shang_bi_ji` | Reluctant escort at `shang_que_ren`'s ox levy (`shang-02`); exposes the estate groom's unauthorized mud-weir (`shang-04`) | `shang-02`, `shang-04` |
+| Bi Ji (`shang_bi_ji`) | Ritual rain dancer (`a home`) | Sister of `shang_bi_geng`; friend of `shang_fu_shang` | Organizes artisan ransom for the captive Qiang flute-carver (`shang-05`); leads ten-day `舞雨` sun-disc procession (`shang-04`) | `shang-04`, `shang-05` |
+| Que Ren (`shang_que_ren`) | Village elder (`a home`) | Uncle of `shang_que_ding`; grandfather of `shang_que_mu` | Protects ten dappled plough oxen (`shang-02`) and traces the dry west ditch with `shang_que_mu` (`shang-04`) | `shang-02`, `shang-04` |
+| Wang Hao (`shang_wang_hao`) | Potter (`a potter’s house`) | Kinswoman of `shang_wang_yu` | Supplies washed clay for `shang_bi_geng`, paints clay sun-discs (`shang-04`), and helps coax the vixen safely away from the mould-pit (`shang-03`) | `shang-02`, `shang-03`, `shang-04` |
+| Que Mu (`shang_que_mu`) | Young farmer (`a home`) | Grandson of `shang_que_ren` | Guards the dappled calves (`shang-02`) and discovers the tenth clay sun-disc plugging an illegal pasture weir (`shang-04`) | `shang-02`, `shang-04` |
 | Fu Shang (`shang_fu_shang`) | Jade carver (`a jade carver’s house`) | Carves nephrite for `shang_fu_jing`; friend of `shang_bi_ji` | Secretly carves a pale green jade cicada to complete the Qiang boy's ransom | `shang-05` |
 
 ---
@@ -59,26 +59,26 @@ This map shows how named townspeople, rivalries, debts, and side stories connect
 | Person / Story | Connected To | Relationship / Thread |
 |---|---|---|
 | `tang_cui_yong` (Cui Yong) | `tang_kang_laosan`, `tang_du_niang`, `tang_bai_yu`, `tang_hui_neng`, `tang-01`, `tang-03`, `tang-05` | Saves Li Bai's tavern wall-verse before whitewash (`tang-01`), reads Bai Yu's *xingjuan* scrolls, helps decode the silk-sizing clue on Yang Zhen's lantern riddle (`tang-05`). |
-| `tang_kang_laosan` (Kang Laosan) | `tang_cui_yong`, `tang_an_daniang`, `tang_li_chong`, `tang_hui_neng`, `tang-01`, `tang-02` | Samarkand-descended wine-keeper; hosts An Daniang's *huxuan* dances, keeps the old wall-poem (`tang-01`), and resolves Li Chong's wine tally with Brother Huiyuan (`tang-02`). |
-| `tang_an_daniang` (An Daniang) | `tang_kang_laosan`, `tang_bai_yu`, `tang_lu_mei`, `tang_wang_qing`, `tang-03` | Bukharan whirling dancer; spots Bai Yu's ink-stained fingers at the bridge and partners with Lu Mei to recover his village silver (`tang-03`); models sleeves for Wang Qing's clay figures. |
+| `tang_kang_laosan` (Kang Laosan) | `tang_cui_yong`, `tang_an_daniang`, `tang_li_chong`, `tang_hui_neng`, `tang-01`, `tang-02` | Samarkand-descended wine-keeper; hosts An Daniang's *huxuan* dances, keeps the old wall-poem (`tang-01`), and cures Li Chong's loud boasting with Brother Huiyuan's ant-hill jest (`tang-02`). |
+| `tang_an_daniang` (An Daniang) | `tang_kang_laosan`, `tang_bai_yu`, `tang_lu_mei`, `tang_wang_qing`, `tang-03` | Bukharan whirling dancer; spots Bai Yu's ink-stained fingers at the bridge and partners with Lu Mei to recover his village silk and copper strings (`tang-03`); models sleeves for Wang Qing's clay figures. |
 | `tang_wang_guinian` & `tang_wang_qing` | `tang_pei_tao`, `tang_du_niang`, `tang_yang_zhen`, `tang_hui_neng`, `tang-04` | Father-daughter *sancai* potters whose elder son marched west; fire the cobalt-blue burial horse and miniature frontier camel together (`tang-04`). |
-| `tang_li_chong` (Li Chong) | `tang_kang_laosan`, `tang_hui_neng`, `tang_bai_yu`, `tang_lu_mei`, `tang-02` | Cashiered western-road cavalry officer hiding three silver coins in his boot; humbled and redeemed in the peach-tree ant-hill prank (`tang-02`); steadies Bai Yu on rainy days. |
-| `tang_bai_yu` & `tang_lu_mei` | `tang_an_daniang`, `tang_cui_yong`, `tang_li_chong`, `tang_yang_zhen`, `tang-03` | Robbed Henan exam candidate singing funeral dirges and the crooked lodge-keeper's honest daughter who copies the strongbox key to save him (`tang-03`). |
+| `tang_li_chong` (Li Chong) | `tang_kang_laosan`, `tang_hui_neng`, `tang_bai_yu`, `tang_lu_mei`, `tang-02` | Cashiered western-road cavalry officer hiding folded white silk and Kaiyuan copper cash in his pack for burial; cured of loud boasting in the peach-tree ant-hill prank (`tang-02`); steadies Bai Yu on rainy days. |
+| `tang_bai_yu` & `tang_lu_mei` | `tang_an_daniang`, `tang_cui_yong`, `tang_li_chong`, `tang_yang_zhen`, `tang-03` | Robbed Henan exam candidate singing funeral dirges and the crooked lodge-keeper's honest daughter who copies the strongbox key to return his silk bolts and copper strings (`tang-03`). |
 | `tang_pei_tao` & `tang_yang_zhen` | `tang_cui_yong`, `tang_du_niang`, `tang_wang_guinian`, `tang_wang_qing`, `tang-05` | Sixty-six-year-old deaf lantern-maker and forty-eight-year-old widowed silk-gauze weaver united after seven years of anonymous Upper Yuan lantern riddles (`tang-05`). |
 | `tang_du_niang` (Du Daniang) | `tang_cui_yong`, `tang_wang_qing`, `tang_yang_zhen`, `tang_pei_tao`, `tang-01`, `tang-04` | Sesame-cake and boiled-tea shopkeeper whose brother is on the frontier; hands warm flatbreads to departing conscripts (`tang-01`) and dried ginger for Qing's caravan parcel (`tang-04`). |
 | `tang_hui_neng` (Brother Huiyuan) | `tang_kang_laosan`, `tang_li_chong`, `tang_cui_yong`, `tang_wang_guinian`, `tang_pei_tao`, `tang-02` | Great Goose Pagoda monk who invents the gentle ant-hill cure for Li Chong's bragging (`tang-02`) and shelters neighbours in the gallery. |
 
 ---
 
-## Ming, Nanjing (`ming`, 1430 CE)
+## Ming, Nanjing (`ming`, 1430–1431 CE)
 
 | Person / Story | Connected To | Relationship / Thread |
 |---|---|---|
-| `ming_lu_wen` & `ming_song_guiying` | `ming_tang_lian`, `ming_liu_xiulan`, `ming_xu_fu`, `ming_shen_gu`, `ming-01` | Bookish examinee terrified by *Jiandeng Xinhua* ghost tales and the brisk silk-lantern widow delivering madder-dyed peony lanterns after sunset (`ming-01`). |
-| `ming_xu_fu` & `ming_shen_gu` | `ming_lin_qing`, `ming_zheng_da`, `ming_song_guiying`, `ming_chen_shou`, `ming-02` | Loose-leaf tea broker nearly tricked by a vinegar-aged "Treasure Basin" and the real Suzhou Shen-clan grand-niece who brews tea in Jingdezhen porcelain upstairs (`ming-02`). |
+| `ming_lu_wen` & `ming_song_guiying` | `ming_tang_lian`, `ming_liu_xiulan`, `ming_he_fu`, `ming_shen_gu`, `ming-01` | Bookish examinee terrified by *Jiandeng Xinhua* ghost tales and the brisk silk-lantern widow delivering madder-dyed peony lanterns after sunset (`ming-01`). |
+| `ming_he_fu` & `ming_shen_gu` | `ming_lin_qing`, `ming_zheng_da`, `ming_song_guiying`, `ming_chen_shou`, `ming-02` | Loose-leaf tea broker nearly tricked by a vinegar-aged "Treasure Basin" and the real Suzhou Shen-clan grand-niece who brews tea in Jingdezhen porcelain upstairs (`ming-02`). |
 | `ming_liu_xiulan` & `ming_tang_lian` | `ming_lu_wen`, `ming_lin_qing`, `ming_chang_mei`, `ming_zheng_da`, `ming-03` | Sharp-brushed twin sister covering for her feverish brother and the retired Nanjing examiner who hires her to tutor his granddaughters (`ming-03`). |
-| `ming_zheng_da`, `ming_zhu_xiao` & `ming_lin_qing` | `ming_xu_fu`, `ming_shen_gu`, `ming_chen_shou`, `ming_chang_mei`, `ming-04` | Retired 3rd-voyage galley cook, Jingdezhen porcelain dealer, and young 7th-fleet sailor sealing Nanjing pickles and loose-leaf tea for the Indian Ocean monsoon (`ming-04`). |
-| `ming_chang_niang`, `ming_chang_mei` & `ming_chen_shou` | `ming_zhu_xiao`, `ming_shen_gu`, `ming_zheng_da`, `ming_song_guiying`, `ming-05` | South-bank indigo matriarch and retired Qinhuai ferryman reconciling a twelve-year barge feud over white alum so their grandchildren can walk the Lantern bridge (`ming-05`). |
+| `ming_zheng_da`, `ming_zhu_xiao` & `ming_lin_qing` | `ming_he_fu`, `ming_shen_gu`, `ming_chen_shou`, `ming_chang_mei`, `ming-04` | Retired 3rd-voyage galley cook, Jingdezhen porcelain dealer, and young supply-junk sailor sealing Nanjing pickles and loose-leaf tea to catch up with Zheng He's 7th fleet at Changle in Fujian three days after the Lantern Festival (`ming-04`). |
+| `ming_chang_niang`, `ming_chang_mei` & `ming_chen_shou` | `ming_zhu_xiao`, `ming_shen_gu`, `ming_zheng_da`, `ming_song_guiying`, `ming-05` | South-bank indigo matriarch and retired Qinhuai ferryman reconciling a twelve-year barge feud over white alum so their grandchildren can walk the Lantern bridge before Zhu Xiao sails for Changle (`ming-05`). |
 
 ---
 
@@ -86,8 +86,8 @@ This map shows how named townspeople, rivalries, debts, and side stories connect
 
 | Person / Story | Connected To | Relationship / Thread |
 |---|---|---|
-| `late_pan_deming`, `late_zhou_changgen` & `late_xu_amei` | `late_wu_xunjing`, `late_qian_afu`, `late_shen_qiaoyun`, `late_fei_jinfeng`, `late-01` | Canal apothecary, retiring salt-boatman anonymously settling widows' herb debts at `軋神仙`, and washerwoman Widow Xu who tracks him by sweet pipe-ash (`late-01`). |
+| `late_pan_deming`, `late_zhou_changgen` & `late_cai_afeng` | `late_wu_xunjing`, `late_qian_afu`, `late_shen_qiaoyun`, `late_fei_jinfeng`, `late-01` | Canal apothecary, retiring salt-boatman anonymously settling widows' herb debts at `軋神仙`, and washerwoman Widow Cai Afeng who tracks him by sweet pipe-ash (`late-01`). |
 | `late_gu_shuren` & `late_ye_yulan` | `late_jin_xiaomei`, `late_fei_jinfeng`, `late_lu_guisheng`, `late-02` | Elderly classical tutor searching empty 1905-abolished exam stalls and his former pupil now teaching modern school and saving the stone archway as a public library gate (`late-02`). |
 | `late_lu_guisheng`, `late_shen_qiaoyun` & `late_wu_xunjing` | `late_ye_yulan`, `late_fei_jinfeng`, `late_pan_deming`, `late-03` | Shanghai-trained glass-plate photographer, watchtower policeman, and terrified steam-stoker's mother dispelling May 1910's Halley's Comet panic (`late-03`). |
-| `late_qian_afu`, `late_fei_jinfeng` & `late_xu_genbao` | `late_zhou_changgen`, `late_wu_xunjing`, `late_pan_deming`, `late-04` | Honest rice merchant, *pingtan* newspaper-reader, and fleet-footed rickshaw puller breaking the 1910 rubber-share bank-run panic (`late-04`). |
-| `late_jin_xiaomei`, `late_xu_genbao` & `late_xu_amei` | `late_ye_yulan`, `late_gu_shuren`, `late-05` | *Liaozhai*-reading bookshop clerk unmasking the "blue ghost-lamp" outside Midnight Manor's outer gate as a cracked blue kerosene chimney while rescuing Widow Xu's gray cat (`late-05`). |
+| `late_qian_afu`, `late_fei_jinfeng` & `late_cai_genbao` | `late_zhou_changgen`, `late_wu_xunjing`, `late_pan_deming`, `Old Storyteller Zhou` (`story.md`), `late-04` | Honest rice merchant, Old Storyteller Zhou's senior *pingtan* pupil and newspaper-reader, and fleet-footed rickshaw puller Cai Genbao breaking the 1910 rubber-share bank-run panic (`late-04`). |
+| `late_jin_xiaomei`, `late_cai_genbao` & `late_cai_afeng` | `late_ye_yulan`, `late_gu_shuren`, `late-05` | *Liaozhai*-reading bookshop clerk unmasking the "blue ghost-lamp" outside Midnight Manor's outer gate as a cracked blue kerosene chimney while rescuing Widow Cai's gray cat (`late-05`). |

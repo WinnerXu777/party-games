@@ -447,7 +447,7 @@
       "shang_que_ren"
     ],
     "sure": "read",
-    "source": "https://en.wikipedia.org/wiki/Oracle_bone"
+    "source": "http://www.chinaknowledge.de/History/Myth/shang-religion.html"
   },
   {
     "id": "shang_fu_jing",
@@ -515,7 +515,7 @@
       "shang_zi_gui"
     ],
     "sure": "read",
-    "source": "https://en.wikipedia.org/wiki/Late_Shang"
+    "source": "https://smarthistory.org/tomb-of-fu-hao/ ; http://www.chinaknowledge.de/History/Myth/shang-tech.html"
   },
   {
     "id": "shang_que_ding",
@@ -525,7 +525,7 @@
     "age": 31,
     "sex": "M",
     "job": "caster",
-    "family": "From the Que tributary lineage; nephew of elder Que Ren (shang_que_ren) and cousin to farmer Que Bin (shang_que_bin).",
+    "family": "From the Que tributary lineage; nephew of elder Que Ren (shang_que_ren) and cousin to farmer Que Mu (shang_que_mu).",
     "home": "a home",
     "wants": "To prove a Que-born caster can carve sharper taotie beast-mask moulds than any old master of Yin.",
     "fears": "Being blamed for the three missing tribute tortoise shells sent up by his home clan.",
@@ -544,7 +544,7 @@
     "knows": [
       "shang_bi_geng",
       "shang_que_ren",
-      "shang_que_bin",
+      "shang_que_mu",
       "shang_wang_hao",
       "shang_wang_yu"
     ],
@@ -559,7 +559,7 @@
     "age": 36,
     "sex": "M",
     "job": "bone_carver",
-    "family": "Married to weaver Fu Xin (shang_fu_xin); distant kinsman of potter Wang Hao (shang_wang_hao).",
+    "family": "Father of potter Wang Hao (shang_wang_hao); shares the shell-shed bench with young bone carver Que Bin.",
     "home": "a bone carver’s house",
     "wants": "To finish five hundred smooth ox-bone hairpins and drill fifty clean tortoise plastrons before the autumn hunt.",
     "fears": "Splitting a rare tribute plastron while drilling the heat-pits for Diviner Zi Zheng.",
@@ -583,7 +583,7 @@
       "shang_bi_ji"
     ],
     "sure": "read",
-    "source": "https://en.wikipedia.org/wiki/Fu_Hao"
+    "source": "https://smarthistory.org/tomb-of-fu-hao/ ; http://www.chinaknowledge.de/History/Myth/shang-religion.html"
   },
   {
     "id": "shang_fu_xin",
@@ -595,7 +595,7 @@
     "job": "weaver",
     "family": "Wife of bone carver Wang Yu (shang_wang_yu).",
     "home": "a weaver’s house",
-    "wants": "To barter enough fine dyed hemp and mulberry silk at the west-street mat to buy a milk goat and winter millet.",
+    "wants": "To see her plain clay spindle whorl laid beside the bronze mirrors in Lady Fu Hao’s funeral tray, and to keep the Qiang captive safe.",
     "fears": "Lineage levies taking her husband away to haul rammed earth during the autumn harvest.",
     "secret": "She secretly slips roasted millet cakes to a captive Qiang herdsboy held near the chariot yard.",
     "habit": "Measures every length of hemp cloth from her nose to her outstretched thumb.",
@@ -617,7 +617,7 @@
       "shang_bi_ji"
     ],
     "sure": "usual",
-    "source": null
+    "source": "https://smarthistory.org/tomb-of-fu-hao/"
   },
   {
     "id": "shang_zi_gui",
@@ -696,7 +696,7 @@
     "age": 62,
     "sex": "M",
     "job": "elder",
-    "family": "Elder of the Que river-bank household; uncle of Que Ding (shang_que_ding) and grandfather of Que Bin (shang_que_bin).",
+    "family": "Elder of the Que river-bank household; uncle of Que Ding (shang_que_ding) and grandfather of Que Mu (shang_que_mu).",
     "home": "a home",
     "wants": "To keep his lineage’s ten dappled plough oxen alive through the drought instead of losing them to a royal sun-sacrifice.",
     "fears": "A dry fifth month starving the millet fields and triggering heavy tribute levies.",
@@ -714,7 +714,7 @@
     ],
     "knows": [
       "shang_que_ding",
-      "shang_que_bin",
+      "shang_que_mu",
       "shang_zi_zheng",
       "shang_zi_gui",
       "shang_wang_hao"
@@ -758,16 +758,16 @@
     "source": null
   },
   {
-    "id": "shang_que_bin",
+    "id": "shang_que_mu",
     "era": "shang",
-    "name": "Que Bin",
-    "zh": "雀賓",
+    "name": "Que Mu",
+    "zh": "雀牧",
     "age": 15,
     "sex": "M",
     "job": "farmer",
     "family": "Grandson of Que Ren (shang_que_ren); cousin of bronze caster Que Ding (shang_que_ding).",
     "home": "a home",
-    "wants": "To drive a war-hunt supply sledge one day and win a bone-tipped hunting arrow of his own.",
+    "wants": "To keep his grandfather’s ten dappled plough oxen alive and keep the west irrigation ditch flowing during the ten-day sun rites.",
     "fears": "Losing one of his grandfather’s dappled calves in the tall reeds by the Huan.",
     "secret": "He found a chipped jade bead washed out of the old northern bank after spring flood and keeps it knotted in his hemp belt.",
     "habit": "Whistles to the herd oxen and sharpens his stone sickle on river sandstone.",
@@ -788,7 +788,7 @@
       "shang_wang_hao"
     ],
     "sure": "usual",
-    "source": null
+    "source": "http://www.chinaknowledge.de/History/Myth/shang-religion.html ; http://www.chinaknowledge.de/History/Myth/shang-tech.html"
   },
   {
     "id": "shang_fu_shang",
@@ -819,7 +819,7 @@
       "shang_bi_ji",
       "shang_fu_xin",
       "shang_wang_hao",
-      "shang_que_bin"
+      "shang_que_mu"
     ],
     "sure": "read",
     "source": "https://en.wikipedia.org/wiki/Fu_Hao"
@@ -860,7 +860,7 @@
     "family": "Second-generation Sogdian wine-keeper whose grandfather came from Samarkand (Kang); widowed, helped by two young apprentices.",
     "home": "the wine house",
     "wants": "To collect his overdue wine tallies before the winter tax levy and keep his upstairs rooms packed during the afternoon whirling dance.",
-    "fears": "A drunken brawl breaking out before the 17:30 market gong and bringing market-office inspectors through his casks.",
+    "fears": "Noisy drunks driving sober silk-traders away from his upstairs mats or drawing a West Market inspector’s fine.",
     "secret": "Has deliberately left one faded drunken poem on his upstairs plaster unwashed for six years because it brings literary drinkers back.",
     "habit": "Counts copper Kaiyuan Tongbao coins on a notched wooden board while humming Samarkand camel-driver tunes.",
     "likes": "Clear green grape wine from Gaochang, brisk silk-bolt payments, sharp dancers.",
@@ -959,10 +959,10 @@
     "job": "porter",
     "family": "Unmarried former cavalry troop officer dismissed from the Hexi supply road; sleeps on a mat at the travellers’ lodge.",
     "home": "a house that takes in travellers",
-    "wants": "To clear his two-week wine tally at Kang Laosan’s without admitting why he was stripped of his bronze belt-plaque.",
+    "wants": "To drink away the sting of his dismissal without letting West Market merchants see he has been broken.",
     "fears": "Running into old garrison comrades while carrying grain sacks at the quay.",
-    "secret": "He was never a frontier governor — he was cashiered for refusing an officer’s order to whip frostbitten pack-horses across an icy pass, and still carries his last three silver coins stitched in his boot-lining.",
-    "habit": "Puffs out his chest and shouts mock-military commands whenever he drinks more than three cups.",
+    "secret": "He was never a frontier governor — he was cashiered for refusing an officer’s order to whip frostbitten pack-horses across an icy pass, and still carries two folded strips of fine white silk (絹帛) and three hundred heavy Kaiyuan copper cash stitched inside his saddle-pack for a proper burial.",
+    "habit": "Slaps his empty bronze belt-loop whenever he boasts of western wine cups, though he always pays Kang Laosan in copper cash up front.",
     "likes": "Strong northern millet wine, sleek caravan horses, the shade under the temple peach trees.",
     "dislikes": "Officers who mistreat beasts, the dawn curfew drum waking a sore head.",
     "knows": [
@@ -984,9 +984,9 @@
     "job": "scholar",
     "family": "Only son of a Henan village schoolmaster; three cousins pooled silver for his capital jinshi attempt.",
     "home": "a house that takes in travellers",
-    "wants": "To recover his stolen village travel-silver and present his xingjuan verse scrolls to a patron before the spring lists close.",
+    "wants": "To recover his Henan village’s stolen travel bundle of two fine silk bolts and copper cash strings so he can buy paper and submit his xingjuan scrolls.",
     "fears": "Returning to Henan empty-handed after shaming the whole clan, or starving as a funeral dirge-singer.",
-    "secret": "Since his pouch vanished at the lodge, he has been earning six coppers a day singing mournful funeral dirges by the three-arched bridge under a borrowed hemp hood.",
+    "secret": "Since his silk-and-copper travel bundle vanished at the lodge, he has been earning six coppers a day singing mournful funeral dirges by the three-arched bridge under a borrowed hemp hood.",
     "habit": "Smooths the creases of his paper xingjuan scroll whenever he feels nervous.",
     "likes": "Clear southern ink, Cui Yong’s advice on court meters, quiet mornings by the lotus pond.",
     "dislikes": "Smiling lodge-keepers with heavy iron keys, mocking clerks at the great hall.",
@@ -1113,7 +1113,7 @@
     "home": "a house that takes in travellers",
     "wants": "To break away from her father’s crooked habit of fleecing green provincial exam candidates and earn an honest livelihood.",
     "fears": "Her father realizing she knows where he hides stolen silver pouches behind the firewood stack.",
-    "secret": "Has made a wax copy of her father’s strongbox key so she can return Bai Yu’s stolen village silver before the spring exam rolls shut.",
+    "secret": "Has made a wax copy of her father’s strongbox key so she can return Bai Yu’s stolen travel silk and copper cash before the spring exam rolls shut.",
     "habit": "Taps her brass key-ring softly against the lodge doorframe whenever her father walks down the lane.",
     "likes": "An Daniang’s fearless spirit, clean guest ledgers, Yang Zhen’s quiet kindness.",
     "dislikes": "Watching lonely students sell their boots for a mat, her father’s greasy smile.",
@@ -1146,7 +1146,7 @@
       "ming_song_guiying",
       "ming_tang_lian",
       "ming_liu_xiulan",
-      "ming_xu_fu"
+      "ming_he_fu"
     ],
     "sure": "read",
     "source": "http://www.chinaknowledge.de/Literature/Terms/chuanqi.html"
@@ -1177,10 +1177,10 @@
     "source": "Early Ming Nanjing Qinhuai silk lantern craft and Lantern Festival night markets."
   },
   {
-    "id": "ming_xu_fu",
+    "id": "ming_he_fu",
     "era": "ming",
-    "name": "Xu Fu",
-    "zh": "徐福",
+    "name": "He Fu",
+    "zh": "何福",
     "age": 45,
     "sex": "M",
     "job": "tea_broker",
@@ -1218,7 +1218,7 @@
     "likes": "Clear river-spring water, Jingdezhen white porcelain, sharp wit over a tea table.",
     "dislikes": "Street swindlers selling \"magic treasure basins,\" stale compressed cakes from the old dynasty.",
     "knows": [
-      "ming_xu_fu",
+      "ming_he_fu",
       "ming_song_guiying",
       "ming_lin_qing",
       "ming_chang_niang",
@@ -1287,7 +1287,7 @@
     "job": "merchant",
     "family": "Former galley cook who sailed on Admiral Zheng He’s third treasure voyage (1409–1411); now keeps the spice shop and looks after his young nephew Zhu Xiao.",
     "home": "the bedroom over the spice shop",
-    "wants": "To seal three stoneware jars of Nanjing pickled greens, dried osmanthus, and green tea so they stay crisp across the Indian Ocean monsoon for his nephew’s departure on the seventh fleet.",
+    "wants": "To seal three sea-grade porcelain jars of pickled greens and loose-leaf tea for his nephew Zhu Xiao’s coastal supply junk sailing three days after the Lantern Festival to join Zheng He’s seventh fleet at Changle in Fujian.",
     "fears": "That the seventh voyage ordered this year will be the last, and that his nephew will fall ill far past Malacca.",
     "secret": "Still keeps a small notched ebony star-board (牽星板) and a pinch of Calicut black pepper in a lacquer tin beside his bed.",
     "habit": "Claps his hands once sharply whenever a bargain is settled — the old Calicut dock custom he learned at sea.",
@@ -1296,12 +1296,12 @@
     "knows": [
       "ming_zhu_xiao",
       "ming_lin_qing",
-      "ming_xu_fu",
+      "ming_he_fu",
       "ming_tang_lian",
       "ming_chen_shou"
     ],
     "sure": "read",
-    "source": "https://mingdynastyhistory.com/zheng-he-voyage-map/"
+    "source": "https://www.cambridge.org/core/journals/journal-of-navigation/article/asian-monsoons-and-zheng-hes-voyages-to-the-western-ocean/48751F740571B1F57772AB38BD9E2AA1"
   },
   {
     "id": "ming_zhu_xiao",
@@ -1313,7 +1313,7 @@
     "job": "boatman",
     "family": "Orphaned nephew of spice-keeper Zheng Da; trained on Qinhuai barges under Old Boatman Chen and just signed onto a Longjiang supply ship for the seventh voyage.",
     "home": "a home",
-    "wants": "To walk the stone bridge over the Qinhuai once with Chang Mei during the Lantern holiday before the fleet drops down the Yangtze in winter.",
+    "wants": "To walk three stone bridges on Lantern night with Chang Mei before his coastal supply junk drops downriver three days later to catch up with Zheng He’s main seventh fleet refitting at Changle in Fujian.",
     "fears": "Sailing away for two years while Chang Mei’s grandmother still forbids him from setting foot near the dyers’ corner.",
     "secret": "Carved a tiny bone compass-rose needle box to leave with Chang Mei before he boards.",
     "habit": "Checks the river wind against a wet thumb before every crossing.",
@@ -1326,7 +1326,7 @@
       "ming_chang_niang"
     ],
     "sure": "read",
-    "source": "https://mingdynastyhistory.com/zheng-he-voyage-map/"
+    "source": "https://www.cambridge.org/core/journals/journal-of-navigation/article/asian-monsoons-and-zheng-hes-voyages-to-the-western-ocean/48751F740571B1F57772AB38BD9E2AA1"
   },
   {
     "id": "ming_chang_mei",
@@ -1338,7 +1338,7 @@
     "job": "dyer",
     "family": "Granddaughter and chief helper of indigo dyer Grandmother Chang on the south bank of the Qinhuai.",
     "home": "a home",
-    "wants": "To reconcile her stubborn grandmother with Old Boatman Chen so she can see Zhu Xiao off cleanly before the seventh fleet sails.",
+    "wants": "To heal Grandmother Chang’s twelve-year feud with Old Boatman Chen before Lantern night so she can see Zhu Xiao off before his supply junk leaves for Changle.",
     "fears": "That her grandmother’s pride will keep them apart until Zhu Xiao’s ship is already past the river mouth.",
     "secret": "Dyed a pale blue cotton sailor’s scarf in the quiet night vat and stitched a small bridge motif in the hem for Zhu Xiao.",
     "habit": "Hides her indigo-blue fingernails inside her cuffs whenever elders look her way.",
@@ -1423,7 +1423,7 @@
     "dislikes": "Counterfeit antiquities, wet packing straw, forced Baochao notes.",
     "knows": [
       "ming_zheng_da",
-      "ming_xu_fu",
+      "ming_he_fu",
       "ming_shen_gu",
       "ming_tang_lian"
     ],
@@ -1448,7 +1448,7 @@
     "dislikes": "Fake \"anti-comet pills\" hawked by street quacks in 1910, pickpockets at temple fairs.",
     "knows": [
       "late_zhou_changgen",
-      "late_xu_amei",
+      "late_cai_afeng",
       "late_wu_xunjing",
       "late_qian_afu"
     ],
@@ -1473,7 +1473,7 @@
     "dislikes": "Loud farewell banquets, crooked pickpockets exploiting temple-fair crowds.",
     "knows": [
       "late_pan_deming",
-      "late_xu_amei",
+      "late_cai_afeng",
       "late_shen_qiaoyun",
       "late_fei_jinfeng"
     ],
@@ -1576,7 +1576,7 @@
       "late_lu_guisheng",
       "late_zhou_changgen",
       "late_qian_afu",
-      "late_xu_genbao"
+      "late_cai_genbao"
     ],
     "sure": "read",
     "source": "https://review.gale.com/2022/10/04/state-papers-online-colonial-asia-part-i/"
@@ -1599,7 +1599,7 @@
     "dislikes": "Shanghai speculators gambling on foreign rubber shares, false bank-run rumours.",
     "knows": [
       "late_wu_xunjing",
-      "late_xu_genbao",
+      "late_cai_genbao",
       "late_fei_jinfeng",
       "late_pan_deming",
       "late_shen_qiaoyun"
@@ -1615,13 +1615,13 @@
     "age": 36,
     "sex": "F",
     "job": "storyteller",
-    "family": "Acclaimed Suzhou pingtan pipa-and-sanxian storyteller lodging above the canal tea house; unmarried and fiercely independent.",
+    "family": "Unmarried daughter of a Suzhou boatman; senior pingtan pupil of Old Storyteller Zhou (周老先生) at the Canal Street tea house.",
     "home": "the tea house",
-    "wants": "To keep afternoon pingtan benches packed while reading the morning Shanghai newspapers aloud fairly so townsfolk tell fact from panic.",
+    "wants": "To keep her master Old Storyteller Zhou’s tea-house benches full by pairing honest morning newspaper readings with crisp afternoon pingtan.",
     "fears": "Crowds stampeding over half-heard rumours of Halley’s Comet or failed Shanghai native banks.",
     "secret": "Her signature opening ballad — an old Zhejiang salt-boiler’s lament — was taught to her grandmother from a tattered Song-dynasty songbook passed down through river boatmen.",
-    "habit": "Tests the silk tension on her pipa pegs while sipping pale jasmine tea.",
-    "likes": "Sharp Jiangnan wit, clean newspaper prose, Zhou Changgen’s quiet applause.",
+    "habit": "Tunes Old Storyteller Zhou’s sanxian beside her own pipa before tapping the wooden clapper (醒木) for the afternoon session.",
+    "likes": "Old Storyteller Zhou’s dry wit, clean Suzhou dialect rhymes, crisp Shanghai newspaper columns, and honest working crowds.",
     "dislikes": "Rumor-mongers twisting news columns, drunken hecklers during a soft passage.",
     "knows": [
       "late_qian_afu",
@@ -1634,14 +1634,14 @@
     "source": "Late Qing Suzhou pingtan storytelling and public newspaper reading (讀報) in Jiangnan tea houses."
   },
   {
-    "id": "late_xu_genbao",
+    "id": "late_cai_genbao",
     "era": "late",
-    "name": "Xu Genbao",
-    "zh": "許根寶",
+    "name": "Cai Genbao",
+    "zh": "蔡根寶",
     "age": 22,
     "sex": "M",
     "job": "rickshaw",
-    "family": "Youngest son of Widow Xu Amei; rents an iron-rimmed rickshaw by the day to keep rice in their Back Lane pot.",
+    "family": "Youngest son of Widow Cai Afeng; rents an iron-rimmed rickshaw by the day to keep rice in their Back Lane pot.",
     "home": "a house",
     "wants": "To buy his own rubber-tired rickshaw outright and earn enough copper cents so his mother can stop scrubbing laundry in winter water.",
     "fears": "A broken wheel-spoke on the canal bridge or his mother falling ill again.",
@@ -1650,7 +1650,7 @@
     "likes": "Smooth stone towpaths, hot roasted sweet potatoes, quick tips in ten-cash copper cents (銅元).",
     "dislikes": "Rude foreign-goods brokers who kick the footboard, thick canal fog.",
     "knows": [
-      "late_xu_amei",
+      "late_cai_afeng",
       "late_qian_afu",
       "late_shen_qiaoyun",
       "late_jin_xiaomei",
@@ -1678,8 +1678,8 @@
     "knows": [
       "late_ye_yulan",
       "late_gu_shuren",
-      "late_xu_genbao",
-      "late_xu_amei"
+      "late_cai_genbao",
+      "late_cai_afeng"
     ],
     "sure": "read",
     "source": "http://www.chinaknowledge.de/Literature/Terms/chuanqi.html"
@@ -1704,20 +1704,20 @@
       "late_pan_deming",
       "late_qian_afu",
       "late_lu_guisheng",
-      "late_xu_genbao"
+      "late_cai_genbao"
     ],
     "sure": "usual",
     "source": "Late Qing New Policies urban police (巡警) replacing traditional yamen guards by 1910."
   },
   {
-    "id": "late_xu_amei",
+    "id": "late_cai_afeng",
     "era": "late",
-    "name": "Widow Xu Amei",
-    "zh": "許阿妹",
+    "name": "Widow Cai Afeng",
+    "zh": "蔡阿鳳",
     "age": 51,
     "sex": "F",
     "job": "washer",
-    "family": "Widowed mother of rickshaw puller Xu Genbao; takes in canal-side washing in the lane behind the houses.",
+    "family": "Widowed mother of rickshaw puller Cai Genbao; takes in canal-side washing in the lane behind the houses.",
     "home": "a house",
     "wants": "To clear her winter cough-medicine bill at Apothecary Pan’s and keep her cheeky gray cat out of mischief up the hill road.",
     "fears": "Being a burden on Genbao’s shoulders if her chest cough returns.",
@@ -1726,7 +1726,7 @@
     "likes": "Sunny breezy drying mornings, roasted chestnuts, Genbao’s cheerful whistle.",
     "dislikes": "Chilly rain that never dries laundry, runaway gray cats climbing stone bridges.",
     "knows": [
-      "late_xu_genbao",
+      "late_cai_genbao",
       "late_pan_deming",
       "late_zhou_changgen",
       "late_jin_xiaomei"

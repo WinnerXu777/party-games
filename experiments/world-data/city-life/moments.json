@@ -486,17 +486,17 @@
     ],
     "who": [
       "shang_que_ren",
-      "shang_que_bin"
+      "shang_que_mu"
     ],
-    "what_happens": "Old Que Ren leans on his crooked elm staff watching his grandson Que Bin guide ten dappled plough oxen down to the shallow bend of the Huan, muttering anxiously about the royal sun-sacrifice.",
+    "what_happens": "Old Que Ren leans on his crooked elm staff watching his grandson Que Mu guide ten dappled plough oxen down to the shallow bend of the Huan, muttering anxiously about the royal sun-sacrifice.",
     "lines": [
       {
         "speaker": "shang_que_ren",
         "en": "Keep the speckled bull away from the main landing, Bin—royal stewards have sharp eyes for dappled hides.",
-        "zh": "雀賓把花公牛趕離大碼頭遠些——王室宰人眼尖，專挑花牛獻祭。"
+        "zh": "雀牧把花公牛趕離大碼頭遠些——王室宰人眼尖，專挑花牛獻祭。"
       },
       {
-        "speaker": "shang_que_bin",
+        "speaker": "shang_que_mu",
         "en": "Grandfather, if we hide three calves in the west reeds, will the earth god mind?",
         "zh": "阿公，咱們把三頭小牛藏進西邊蘆葦蕩，土神會怪罪嗎？"
       }
@@ -697,13 +697,13 @@
     "who": [
       "shang_fu_xin",
       "shang_wang_hao",
-      "shang_que_bin",
+      "shang_que_mu",
       "shang_fu_shang"
     ],
-    "what_happens": "Inside the city gate on the ten-day barter morning, Que Bin tips golden millet from a wicker basket onto Fu Xin’s measuring mat while Wang Hao stacks grey pots and Fu Shang trades tiny polished jade beads.",
+    "what_happens": "Inside the city gate on the ten-day barter morning, Que Mu tips golden millet from a wicker basket onto Fu Xin’s measuring mat while Wang Hao stacks grey pots and Fu Shang trades tiny polished jade beads.",
     "lines": [
       {
-        "speaker": "shang_que_bin",
+        "speaker": "shang_que_mu",
         "en": "Full to the brim, Fu Xin—no chaff hiding at the bottom of Que lineage grain!",
         "zh": "滿滿一筐，婦辛——我們雀氏的粟米絕不摻半點糠皮！"
       },
@@ -715,15 +715,15 @@
       {
         "speaker": "shang_wang_hao",
         "en": "And take a small water jug for your grandfather, Bin—tell him Wang Hao remembers his dappled calves.",
-        "zh": "再拿個小水罐給阿公，雀賓——說望好記掛著他的花牛犢。"
+        "zh": "再拿個小水罐給阿公，雀牧——說望好記掛著他的花牛犢。"
       },
       {
         "speaker": "shang_fu_shang",
         "en": "Look at that pebble knotted in your belt, Bin—is that river jade? Let me see it in the sun!",
-        "zh": "雀賓，你腰帶上繫的那粒石頭可是河玉？拿來日頭下讓我瞧瞧！"
+        "zh": "雀牧，你腰帶上繫的那粒石頭可是河玉？拿來日頭下讓我瞧瞧！"
       }
     ],
-    "if_player_steps_in": "If the player inspects Que Bin’s river-washed jade bead with Fu Shang, they recognize an ancient Erligang-era royal bead washed out of the old northern ruins across the Huan — hinting at the burned Middle Shang city of Huanbei!",
+    "if_player_steps_in": "If the player inspects Que Mu’s river-washed jade bead with Fu Shang, they recognize an ancient Erligang-era royal bead washed out of the old northern ruins across the Huan — hinting at the burned Middle Shang city of Huanbei!",
     "sure": "read",
     "source": "https://en.wikipedia.org/wiki/Late_Shang"
   },
@@ -810,7 +810,7 @@
       "tang_kang_laosan",
       "tang_li_chong"
     ],
-    "what_happens": "A Sogdian pipa quickens into a dizzying tempo as An Daniang whirls inside a small woven circle without once stepping past the crimson border. Li Chong bangs his empty cup on the low table, boasting of frontier banquets while Kang Laosan taps his unpaid chalk board.",
+    "what_happens": "A Sogdian pipa quickens into a dizzying tempo as An Daniang whirls inside a small woven circle without once stepping past the crimson border. Ex-officer Li Chong claps loud enough to rattle the cups and boasts wildly of frontier wine banquets until Kang Laosan tells him to save his breath.",
     "lines": [
       {
         "speaker": "tang_an_daniang",
@@ -819,13 +819,13 @@
       },
       {
         "speaker": "tang_li_chong",
-        "en": "Splendid! When I held command west of the pass, we tossed whole silver bowls for a turn like that!",
-        "zh": "好身段！當年我鎮守關西，這般一旋便賞整隻銀碗！"
+        "en": "Splendid! When I held command west of the pass, we poured whole vats of grape wine for a turn like that!",
+        "zh": "好身段！當年我鎮守關西，這般一旋便賞整甕葡萄酒！"
       },
       {
         "speaker": "tang_kang_laosan",
-        "en": "Start by tossing thirty copper cash for last week’s wine, General!",
-        "zh": "將軍先把上旬欠的三十文酒錢賞出來吧！"
+        "en": "You already paid your thirty Kaiyuan coppers for the jar, General — now sit down before you knock over my lanterns!",
+        "zh": "將軍三十文開元酒錢雖已付清，也請坐穩些，別撞翻我的燈籠！"
       }
     ],
     "if_player_steps_in": "Clap in crisp rhythm with the pipa to win a smile from An Daniang, or quietly remind Li Chong that his left boot-lace is untied (hinting at his stitched coins).",
@@ -883,7 +883,7 @@
       "tang_bai_yu",
       "tang_an_daniang"
     ],
-    "what_happens": "Beneath a pulled-low hemp hood, young exam candidate Bai Yu sings a haunting Tang funeral dirge for copper alms until An Daniang recognizes the ink stains on his fingers and stops beside his bowl.",
+    "what_happens": "On the three-arched bridge, young Henan scholar Bai Yu sings a mournful Tang funeral dirge beneath a borrowed hemp hood after losing his village’s travel silk and copper strings, until Sogdian dancer An Daniang notices pine-soot ink on his fingers.",
     "lines": [
       {
         "speaker": "tang_bai_yu",
@@ -977,17 +977,17 @@
       "tang_hui_neng",
       "tang_kang_laosan"
     ],
-    "what_happens": "Li Chong snores loudly with his cap over his nose under the temple peach trees while red ants march in a tidy file across his boots. Brother Huiyuan holds a smiling finger to his lips as Kang Laosan arrives furious.",
+    "what_happens": "In the shade of the temple garden, ex-cavalryman Li Chong snores noisily beneath the peach trees while red ants march across his boots. Kang Laosan grumbles that Chong’s drunken boasting drives off quiet guests, while Brother Huiyuan smiles at the ant-hill and suggests a gentle lesson instead of a scolding.",
     "lines": [
       {
         "speaker": "tang_kang_laosan",
-        "en": "Two weeks of free wine and he sleeps like a prime minister under your blossoms!",
-        "zh": "白喝兩旬酒，倒在你家桃樹底下睡得像宰相！"
+        "en": "He pays his copper cash up front, then boasts for two hours and sleeps like a prime minister under your blossoms!",
+        "zh": "銅錢倒是現付，偏要吹兩個時辰大話，再倒在你家桃樹底下睡得像宰相！"
       },
       {
         "speaker": "tang_hui_neng",
-        "en": "Hush, Old Kang — look at the ant-hill by his boot. Let him wake up Governor of a kingdom an inch wide, and pride will empty his purse for you.",
-        "zh": "噤聲康三叔——看他靴旁那窩螞蟻。教他醒來做一回方寸太守，臉面自然逼他掏錢。"
+        "en": "Hush, Old Kang — look at the ant-hill by his boot. Let him wake up Governor of a kingdom an inch wide, and laughter will cure his bragging better than anger.",
+        "zh": "噤聲康三叔——看他靴旁那窩螞蟻。教他醒來做一回方寸太守，一笑比動氣更治他的虛火。"
       },
       {
         "speaker": "tang_li_chong",
@@ -1084,23 +1084,23 @@
       15
     ],
     "who": [
-      "ming_xu_fu",
+      "ming_he_fu",
       "ming_lin_qing"
     ],
-    "what_happens": "Outside the silver shop, Xu Fu and Lin Qing compare a crisp clipped lump of silver against a worn stack of Great Ming Treasure Notes (大明寶鈔) whose stamped face value buys barely a fraction of its ink.",
+    "what_happens": "Outside the silver shop, He Fu and Lin Qing compare a crisp clipped lump of silver against a worn stack of Great Ming Treasure Notes (大明寶鈔) whose stamped face value buys barely a fraction of its ink.",
     "lines": [
       {
-        "speaker": "ming_xu_fu",
+        "speaker": "ming_he_fu",
         "en": "A boatman just offered me ten strings of Baochao for Huizhou spring tea — I cannot buy two sacks of rice with them!",
         "zh": "船戶拿十貫大明寶鈔來買徽州春茶——如今連兩袋米都換不來！"
       },
       {
         "speaker": "ming_lin_qing",
         "en": "Keep a clean pocket scale for silver taels, Brother Xu; save the paper notes solely for the tax clerk.",
-        "zh": "徐兄還是備把準銀秤吧；寶鈔只留著交官稅。"
+        "zh": "何兄還是備把準銀秤吧；寶鈔只留著交官稅。"
       }
     ],
-    "if_player_steps_in": "Inspect Xu Fu’s small brass balance beam; spotting a slightly worn copper weight earns his gratitude and unlocks a discount on loose-leaf tea.",
+    "if_player_steps_in": "Inspect He Fu’s small brass balance beam; spotting a slightly worn copper weight earns his gratitude and unlocks a discount on loose-leaf tea.",
     "sure": "read",
     "source": "https://www.britannica.com/place/China/Coinage"
   },
@@ -1184,18 +1184,18 @@
     ],
     "who": [
       "ming_zheng_da",
-      "ming_xu_fu",
+      "ming_he_fu",
       "ming_zhu_xiao"
     ],
-    "what_happens": "Old Zheng Da demonstrates to Xu Fu and Zhu Xiao how Indian Ocean merchants at Calicut settle a whole ship’s silk-and-pepper cargo with one firm hand-clasp and a single clap of the assembly.",
+    "what_happens": "Old Zheng Da demonstrates to He Fu and Zhu Xiao how Indian Ocean merchants at Calicut settle a whole ship’s silk-and-pepper cargo with one firm hand-clasp and a single clap of the assembly.",
     "lines": [
       {
         "speaker": "ming_zheng_da",
-        "en": "Hold my palm, Xu Fu — once the broker names the day and everybody claps once, high or low, nobody reopens the price!",
-        "zh": "徐兄握我手——牙人報過日期眾人齊拍一掌，高了低了再無反悔！"
+        "en": "Hold my palm, He Fu — once the broker names the day and everybody claps once, high or low, nobody reopens the price!",
+        "zh": "何兄握我手——牙人報過日期眾人齊拍一掌，高了低了再無反悔！"
       },
       {
-        "speaker": "ming_xu_fu",
+        "speaker": "ming_he_fu",
         "en": "One clap and no haggling afterwards? Half of Nanjing’s brokers would faint dead away!",
         "zh": "一掌定音再不討價？南京城半數牙行都要暈過去！"
       },
@@ -1297,22 +1297,22 @@
       "ming_lin_qing",
       "ming_zhu_xiao"
     ],
-    "what_happens": "Lin Qing and young sailor Zhu Xiao crane their necks beside the scaffolding of Da Bao’en Temple’s Porcelain Pagoda as masons hoist the last glistening white-and-amber glazed eaves up toward the summit.",
+    "what_happens": "Lin Qing and young sailor Zhu Xiao crane their necks beside the scaffolding of Da Bao’en Temple’s Porcelain Pagoda as masons hoist the last glazed eave-tiles, talking about Zheng He’s main fleet already refitting down at Changle in Fujian while Zhu Xiao’s supply junk prepares to follow after the Lantern Festival.",
     "lines": [
       {
         "speaker": "ming_zhu_xiao",
-        "en": "Once our treasure ships drop down past the Yangtze bend, that nine-tier glazed tower will be the last piece of Nanjing we see!",
-        "zh": "等寶船轉出長江灣，這九層琉璃塔便是南京最後一抹影！"
+        "en": "Once my supply junk drops downriver after the Lantern Festival to join the main fleet at Changle, that nine-tier glazed tower will be the last piece of Nanjing I see!",
+        "zh": "等上元後我的補船南下長樂會合大幫寶船，這九層琉璃塔便是南京最後一抹影！"
       },
       {
         "speaker": "ming_lin_qing",
-        "en": "Nineteen years of kiln fire in one tower — when you sail back from Hormuz, look north for its lamps.",
-        "zh": "十九年窯火鑄成一塔——將來從忽魯謨斯歸航，往北望塔燈便到家了。"
+        "en": "Nineteen years of kiln fire in one tower — when the seventh fleet sails back from Hormuz, look north for its lamps.",
+        "zh": "十九年窯火鑄成一塔——將來七下西洋從忽魯謨斯歸航，往北望塔燈便到家了。"
       }
     ],
     "if_player_steps_in": "Examine the spare cobalt-and-amber glaze shards at the scaffolding foot; Lin Qing explains the difference between architectural lead-glaze and high-fired Jingdezhen porcelain.",
     "sure": "read",
-    "source": "https://www.britannica.com/art/pottery/Ming-dynasty-1368-1644"
+    "source": "https://www.cambridge.org/core/journals/journal-of-navigation/article/asian-monsoons-and-zheng-hes-voyages-to-the-western-ocean/48751F740571B1F57772AB38BD9E2AA1"
   },
   {
     "id": "ming_moment_08",
@@ -1325,13 +1325,13 @@
       11
     ],
     "who": [
-      "ming_xu_fu",
+      "ming_he_fu",
       "ming_shen_gu"
     ],
-    "what_happens": "Before the city gate, Xu Fu holds a suspiciously green-tarnished brass bowl up to the morning light while Auntie Shen walks past, catches one whiff of sharp rice vinegar, and snorts loudly.",
+    "what_happens": "Before the city gate, He Fu holds a suspiciously green-tarnished brass bowl up to the morning light while Auntie Shen walks past, catches one whiff of sharp rice vinegar, and snorts loudly.",
     "lines": [
       {
-        "speaker": "ming_xu_fu",
+        "speaker": "ming_he_fu",
         "en": "Look at that patina, Auntie Shen — the broker swore it was dug out beneath the old Treasure Gate!",
         "zh": "沈姑瞧這層銅綠——牙人發誓是從聚寶門底下挖出來的！"
       },
@@ -1363,8 +1363,8 @@
     "lines": [
       {
         "speaker": "ming_zhu_xiao",
-        "en": "Three months till the monsoon turns — if Grandmother Chang still blocks the door, I will wave from the midstream deck.",
-        "zh": "再過三個月季風就起——常婆婆若還攔門，我只好在江心甲板衝你揮手。"
+        "en": "The main fleet waits at Changle until winter winds turn, yet my supply boat leaves Nanjing three days after the Lantern Festival — if Grandmother Chang still blocks the door, I will wave from midstream.",
+        "zh": "大幫寶船在長樂候風到冬月，可我的補船上元後三日就離南京——常婆婆若還攔門，我只好在江心甲板衝你揮手。"
       },
       {
         "speaker": "ming_chang_mei",
@@ -1374,7 +1374,7 @@
     ],
     "if_player_steps_in": "Offer to carry Chang Mei’s heavy wet cloth basket up the bank so she has an extra minute to speak with Zhu Xiao.",
     "sure": "usual",
-    "source": "Qinhuai River washing steps and canal life in Ming Nanjing."
+    "source": "https://www.cambridge.org/core/journals/journal-of-navigation/article/asian-monsoons-and-zheng-hes-voyages-to-the-western-ocean/48751F740571B1F57772AB38BD9E2AA1"
   },
   {
     "id": "ming_moment_10",
@@ -1389,7 +1389,7 @@
     "who": [
       "ming_lin_qing",
       "ming_tang_lian",
-      "ming_xu_fu"
+      "ming_he_fu"
     ],
     "what_happens": "Lin Qing flicks the rim of a freshly unpacked Xuande blue-and-white teapot with his fingernail; a clear bell-note rings across the shop as Master Tang Lian admires the dark \"heaped and piled\" cobalt spots in the lotus petals.",
     "lines": [
@@ -1404,7 +1404,7 @@
         "zh": "比宋瓷更見雄渾生氣——宣德窯五百年後必為世人所重。"
       },
       {
-        "speaker": "ming_xu_fu",
+        "speaker": "ming_he_fu",
         "en": "Wrap two for my Huizhou clients — paid in clean silver taels!",
         "zh": "給我包兩把送徽州老客——現稱好銀！"
       }
@@ -1426,9 +1426,9 @@
     "who": [
       "late_zhou_changgen",
       "late_shen_qiaoyun",
-      "late_xu_genbao"
+      "late_cai_genbao"
     ],
-    "what_happens": "A sharp white plume of steam rises beyond the stone arch as the daily Shanghai steam launch (小火輪) whistles into the landing. Shen Qiaoyun waves to her stoker son while Xu Genbao rings his rickshaw bell for disembarking passengers and bundles of Shen Bao newspapers.",
+    "what_happens": "A sharp white plume of steam rises beyond the stone arch as the daily Shanghai steam launch (小火輪) whistles into the landing. Shen Qiaoyun waves to her stoker son while Cai Genbao rings his rickshaw bell for disembarking passengers and bundles of Shen Bao newspapers.",
     "lines": [
       {
         "speaker": "late_shen_qiaoyun",
@@ -1441,7 +1441,7 @@
         "zh": "從前搖船去上海要三日；現今這鐵茶壺晚飯前就拉到了。"
       },
       {
-        "speaker": "late_xu_genbao",
+        "speaker": "late_cai_genbao",
         "en": "Rickshaw! Eight copper cents to Canal Street — fresh Shanghai papers right behind me!",
         "zh": "洋車！八枚銅元到運河街——新鮮《申報》就在後頭！"
       }
@@ -1561,9 +1561,9 @@
     ],
     "who": [
       "late_pan_deming",
-      "late_xu_amei"
+      "late_cai_afeng"
     ],
-    "what_happens": "Apothecary Pan Deming waves off Widow Xu Amei’s handful of copper cents and points to the neat ink mark beside her name in his ledger, while Xu Amei sniffs a tiny speck of sweet pipe-ash resting beside his brass tiger-bell.",
+    "what_happens": "Apothecary Pan Deming waves off Widow Cai Afeng’s handful of copper cents and points to the neat ink mark beside her name in his ledger, while Cai Afeng sniffs a tiny speck of sweet pipe-ash resting beside his brass tiger-bell.",
     "lines": [
       {
         "speaker": "late_pan_deming",
@@ -1571,7 +1571,7 @@
         "zh": "許大嫂，你一冬藥帳已全清——有位過客拿大洋替三家寡婦全結了！"
       },
       {
-        "speaker": "late_xu_amei",
+        "speaker": "late_cai_afeng",
         "en": "Wait a moment, Master Pan... only one stubborn old salt-boatman in this town smokes sweet leaf that smells like that!",
         "zh": "慢著潘先生……全鎮只有一位嘴硬老鹽船頭抽這種帶甜香的旱菸！"
       }
@@ -1594,17 +1594,17 @@
       "late_fei_jinfeng",
       "late_zhou_changgen"
     ],
-    "what_happens": "During the afternoon pingtan session, Fei Jinfeng strikes a haunting minor cadence on her pipa — an eight-hundred-year-old coastal salt-boiler’s lament — making retired salt-boatman Zhou Changgen tap his pipe stem silently on the table edge.",
+    "what_happens": "During the afternoon pingtan session at the tea house, Fei Jinfeng — senior pupil of Old Storyteller Zhou (周老先生) — steps up beside her master’s sanxian stand and strikes a haunting minor cadence on her pipa: an eight-hundred-year-old coastal salt-boiler’s lament that brings tears to retired boatman Zhou Changgen’s eyes.",
     "lines": [
       {
         "speaker": "late_fei_jinfeng",
-        "en": "Before today’s chapter begins, a short opening air passed down from Song river folk: scraping salt-frost in the winter tide...",
-        "zh": "開書前先唱一支宋代船家傳下來的開篇小調：冬風刮鹽霜……"
+        "en": "My teacher Old Storyteller Zhou likes lively Three Kingdoms, yet he always lets me open with this old salt-boiler’s tune — “In winter wind they scrape the brine sand...”",
+        "zh": "師父周老先生愛說熱鬧《三國》，卻總許我先彈這支老煮海調——「寒風刮滷沙……」"
       },
       {
         "speaker": "late_zhou_changgen",
-        "en": "Keep that tune alive after I leave for Shanghai, Miss Fei — no gramophone horn sings it like live silk strings.",
-        "zh": "費姑娘，我去了上海，你可得把這老調留住——洋留聲機唱不出活絲弦的味兒。"
+        "en": "A Song tune still breathing in 1910! Tell Old Storyteller Zhou his pupil out-sings half of Suzhou, Miss Fei.",
+        "zh": "一支宋朝老曲在宣統二年還活著！費姑娘替我轉告周老先生，他這位高徒唱得勝過半個蘇州。"
       }
     ],
     "if_player_steps_in": "Clap at the turn of the verse and ask Miss Fei where her grandmother learned the tune (linking straight back to song-05!).",
@@ -1623,9 +1623,9 @@
     ],
     "who": [
       "late_jin_xiaomei",
-      "late_xu_genbao"
+      "late_cai_genbao"
     ],
-    "what_happens": "Bookshop clerk Jin Xiaomei clutches a new Shanghai lithograph of Pu Songling’s Liaozhai Zhiyi while rickshaw puller Xu Genbao laughs at her dusk dare to peek past the hillside garden gate up the north road.",
+    "what_happens": "Bookshop clerk Jin Xiaomei clutches a new Shanghai lithograph of Pu Songling’s Liaozhai Zhiyi while rickshaw puller Cai Genbao laughs at her dusk dare to peek past the hillside garden gate up the north road.",
     "lines": [
       {
         "speaker": "late_jin_xiaomei",
@@ -1633,7 +1633,7 @@
         "zh": "根寶儘管笑——同學發誓昨兒黃昏看見山坡牆後飄著藍狐燈！"
       },
       {
-        "speaker": "late_xu_genbao",
+        "speaker": "late_cai_genbao",
         "en": "If Pu Songling’s foxes live anywhere near this canal, they’re probably chasing my mother’s runaway gray cat!",
         "zh": "蒲松齡的狐仙若真住這運河邊，多半是在追我娘跑丟的那隻灰貓！"
       }

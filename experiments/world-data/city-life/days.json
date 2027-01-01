@@ -7475,7 +7475,7 @@
           "shang_wang_yu",
           "shang_fu_xin",
           "shang_wang_hao",
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_fu_shang"
         ],
         "says": {
@@ -7945,7 +7945,7 @@
           "shang_wang_yu",
           "shang_fu_xin",
           "shang_wang_hao",
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_fu_shang"
         ],
         "says": {
@@ -7960,8 +7960,8 @@
         "does": "stroll",
         "with": [],
         "says": {
-          "en": "Walk down the avenue laughing with my cousin Que Bin.",
-          "zh": "同堂弟雀賓沿大道說笑。"
+          "en": "Walk down the avenue laughing with my cousin Que Mu.",
+          "zh": "同堂弟雀牧沿大道說笑。"
         }
       },
       {
@@ -8382,7 +8382,7 @@
           "shang_que_ding",
           "shang_fu_xin",
           "shang_wang_hao",
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_fu_shang"
         ],
         "says": {
@@ -8773,7 +8773,7 @@
         "does": "haggle",
         "with": [
           "shang_wang_hao",
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_fu_shang"
         ],
         "says": {
@@ -8878,7 +8878,7 @@
           "shang_que_ding",
           "shang_wang_yu",
           "shang_wang_hao",
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_fu_shang"
         ],
         "says": {
@@ -9363,7 +9363,7 @@
         "does": "toast",
         "with": [
           "shang_que_ren",
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_bi_ji"
         ],
         "says": {
@@ -9440,11 +9440,11 @@
         "does": "eat",
         "with": [
           "shang_que_ren",
-          "shang_que_bin"
+          "shang_que_mu"
         ],
         "says": {
           "en": "Step under the gate roof out of the rain, Elder Que and Bin—share my warm millet cakes!",
-          "zh": "雀長老、雀賓快進門洞避雨，分吃我這熱黍餅！"
+          "zh": "雀長老、雀牧快進門洞避雨，分吃我這熱黍餅！"
         }
       },
       {
@@ -9516,11 +9516,11 @@
         "does": "talk",
         "with": [
           "shang_que_ren",
-          "shang_que_bin"
+          "shang_que_mu"
         ],
         "says": {
-          "en": "Hold your temper, Que Bin! Elder Que, if you send a message to Diviner Zi Zheng with millet ale and bronze, the steward may accept a pledge instead of all ten beasts.",
-          "zh": "雀賓莫衝動！雀長老，若備黍酒禮器請子爭再卜，宰人或肯改收誓約，不奪走全群花牛。"
+          "en": "Hold your temper, Que Mu! Elder Que, if you send a message to Diviner Zi Zheng with millet ale and bronze, the steward may accept a pledge instead of all ten beasts.",
+          "zh": "雀牧莫衝動！雀長老，若備黍酒禮器請子爭再卜，宰人或肯改收誓約，不奪走全群花牛。"
         }
       },
       {
@@ -9805,7 +9805,7 @@
         "does": "toast",
         "with": [
           "shang_que_ren",
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_zi_gui"
         ],
         "says": {
@@ -10053,11 +10053,11 @@
         "place": "the bank of the Huan",
         "does": "lead_animal",
         "with": [
-          "shang_que_bin"
+          "shang_que_mu"
         ],
         "says": {
           "en": "Keep the dappled calves in the shallow eddy, Bin—the midstream pulls strong.",
-          "zh": "雀賓把花牛犢趕到淺灣飲水，河心水流急。"
+          "zh": "雀牧把花牛犢趕到淺灣飲水，河心水流急。"
         }
       },
       {
@@ -10090,7 +10090,7 @@
         "with": [],
         "says": {
           "en": "Count the ten-day xun on my knuckles and tell Bin stories of old King Wu Ding.",
-          "zh": "掐指算旬日，給雀賓講武丁大王田獵舊事。"
+          "zh": "掐指算旬日，給雀牧講武丁大王田獵舊事。"
         }
       },
       {
@@ -10253,7 +10253,7 @@
         "place": "the old elms by the west street",
         "does": "toast",
         "with": [
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_bi_ji",
           "shang_zi_gui"
         ],
@@ -10331,7 +10331,7 @@
         "does": "eat",
         "with": [
           "shang_zi_gui",
-          "shang_que_bin"
+          "shang_que_mu"
         ],
         "says": {
           "en": "Bless your kind heart, Zi Gui—warm millet cakes taste sweet in a cold squall!",
@@ -10406,7 +10406,7 @@
         "place": "the millet fields",
         "does": "talk",
         "with": [
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_zi_gui"
         ],
         "says": {
@@ -10421,8 +10421,8 @@
         "does": "eat",
         "with": [],
         "says": {
-          "en": "Afternoon millet and wild leeks—send Que Bin to fetch Que Ding’s help.",
-          "zh": "食晡飯野韭，打發雀賓去請雀丁幫忙。"
+          "en": "Afternoon millet and wild leeks—send Que Mu to fetch Que Ding’s help.",
+          "zh": "食晡飯野韭，打發雀牧去請雀丁幫忙。"
         }
       },
       {
@@ -10604,7 +10604,7 @@
         "does": "sell",
         "with": [
           "shang_fu_xin",
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_fu_shang"
         ],
         "says": {
@@ -10706,7 +10706,7 @@
           "shang_que_ding",
           "shang_wang_yu",
           "shang_fu_xin",
-          "shang_que_bin",
+          "shang_que_mu",
           "shang_fu_shang"
         ],
         "says": {
@@ -10932,7 +10932,7 @@
     ]
   },
   {
-    "person": "shang_que_bin",
+    "person": "shang_que_mu",
     "era": "shang",
     "market_or_rest_note": "Ten-day crack-making and barter day (貞旬)",
     "feast_id": "rain_dance",
@@ -11561,7 +11561,7 @@
         "with": [
           "shang_fu_xin",
           "shang_wang_hao",
-          "shang_que_bin"
+          "shang_que_mu"
         ],
         "says": {
           "en": "Fine polished jade beads—trade for clean river sand, millet, or fresh woven hemp!",
@@ -11663,7 +11663,7 @@
           "shang_wang_yu",
           "shang_fu_xin",
           "shang_wang_hao",
-          "shang_que_bin"
+          "shang_que_mu"
         ],
         "says": {
           "en": "Look how gracefully Bi Ji moves—may Di send soft rain to cool the valley!",
@@ -12353,8 +12353,8 @@
         "does": "count",
         "with": [],
         "says": {
-          "en": "Check the grape-wine jars and chalk tallies before noon.",
-          "zh": "午時開市前先點清葡萄酒甕與粉筆欠帳。"
+          "en": "Check the grape-wine jars and count the Kaiyuan copper strings before noon.",
+          "zh": "午時開市前先點清葡萄酒甕與開元銅錢串。"
         }
       },
       {
@@ -12413,8 +12413,8 @@
           "tang_li_chong"
         ],
         "says": {
-          "en": "Step aside for An Daniang’s round carpet — and pay your old tally, Li Chong!",
-          "zh": "讓開地方鋪安大娘的舞毯——李崇，你的舊帳也該清了！"
+          "en": "Step aside for An Daniang’s round carpet — and keep your boasting quiet today, Li Chong!",
+          "zh": "讓開地方鋪安大娘的舞毯——李崇，今日可別喝醉了大聲吹牛！"
         }
       },
       {
@@ -12691,8 +12691,8 @@
         "does": "count",
         "with": [],
         "says": {
-          "en": "Two full weeks unpaid — Li Chong’s chalk column fills the whole board!",
-          "zh": "整整兩旬不給錢，李崇的粉筆帳寫滿整塊板！"
+          "en": "Third afternoon in a row — Li Chong paid for his jar, then passed out snoring beneath the temple peach tree!",
+          "zh": "一連三日了——李崇付清酒錢卻醉倒寺中桃樹下打呼，叫香客怎麼歇腳！"
         }
       },
       {
@@ -12729,8 +12729,8 @@
         "does": "eat",
         "with": [],
         "says": {
-          "en": "He paid his debt and offered to sweep the gallery — fair enough.",
-          "zh": "帳也還了，還肯去掃寺廊，算條漢子。"
+          "en": "He laughed at himself, gifted a strip of white silk for the temple oil-lamps, and offered to sweep the gallery — fair enough.",
+          "zh": "他倒自嘲一笑，捐了一段白絹添寺裡燈油，還肯去掃寺廊，算條漢子。"
         }
       },
       {
@@ -13128,8 +13128,8 @@
           "tang_lu_mei"
         ],
         "says": {
-          "en": "Drop the marked Sogdian silver coin on the counter and watch who grabs it.",
-          "zh": "把這枚有記號的胡銀幣放上櫃，看誰來銷贓。"
+          "en": "Drop this rare notched Bukharan silver drachm from the caravan on the counter and watch who grabs it.",
+          "zh": "把這枚商隊帶來的刻記西域胡銀錢放上櫃，看誰來銷贓。"
         }
       },
       {
@@ -13139,8 +13139,8 @@
         "does": "eat",
         "with": [],
         "says": {
-          "en": "The pouch is back in Bai Yu’s sleeve — pour a cup of sweet grape wine!",
-          "zh": "銀袋物歸原主，斟碗甜葡萄酒慶賀！"
+          "en": "The silk bolts and copper strings are back in Bai Yu’s hands — pour a cup of sweet grape wine!",
+          "zh": "細絹和銅錢物歸原主，斟碗甜葡萄酒慶賀！"
         }
       },
       {
@@ -14093,8 +14093,8 @@
           "tang_an_daniang"
         ],
         "says": {
-          "en": "Pour another cup, Old Kang — when I governed the western march we drank from silver!",
-          "zh": "康老三再滿一碗——當年我鎮守西境時用的可是銀杯！"
+          "en": "Pour another cup, Old Kang — here are thirty Kaiyuan coppers! When I governed the western march we poured wine by the vat!",
+          "zh": "康老三再滿一碗——這三十文開元錢拿去！當年我鎮守西境時都是整甕傾酒！"
         }
       },
       {
@@ -14115,8 +14115,8 @@
         "does": "sit_floor",
         "with": [],
         "says": {
-          "en": "Check the stitch inside my left boot — three silver coins still safe.",
-          "zh": "摸摸左靴夾層——三枚銀幣還在。"
+          "en": "Check the oiled cloth inside my saddle-pack — two folded strips of white silk and three hundred copper cash still safe.",
+          "zh": "摸摸行囊油布夾層——兩段細白絹與三百文開元錢還在。"
         }
       },
       {
@@ -14318,8 +14318,8 @@
           "tang_bai_yu"
         ],
         "says": {
-          "en": "Listen, young scholar — a man can lose his silver and still keep his spine straight.",
-          "zh": "小舉子聽著，銀子沒了，脊樑不能彎。"
+          "en": "Listen, young scholar — a man can lose his travel silk and copper strings and still keep his spine straight.",
+          "zh": "小舉子聽著，錢絹丟了，脊樑不能彎。"
         }
       },
       {
@@ -14340,8 +14340,8 @@
         "does": "eat",
         "with": [],
         "says": {
-          "en": "Hot broth paid in cash today — no chalk mark.",
-          "zh": "今日現錢買碗熱湯，不記粉筆帳。"
+          "en": "Hot broth paid in crisp Kaiyuan coppers today — and not one boast.",
+          "zh": "今日開元現錢買碗熱湯，半句大話不說。"
         }
       },
       {
@@ -14405,8 +14405,8 @@
           "tang_hui_neng"
         ],
         "says": {
-          "en": "All right, stop laughing! Here are the three silver coins from my boot — I was never any governor, only a cashiered horse-officer!",
-          "zh": "別笑了！靴底這三枚銀幣還你——我哪做過太守，不過是護馬被革職的軍漢！"
+          "en": "All right, stop laughing! Take this strip of white silk and copper string for the temple lamps — I was never any governor, only a cashiered horse-officer!",
+          "zh": "別笑了！這段白絹和一串銅錢添作寺裡香油——我哪做過太守，不過是護馬被革職的軍漢！"
         }
       },
       {
@@ -14795,8 +14795,8 @@
         "does": "stand_wait",
         "with": [],
         "says": {
-          "en": "My village’s pooled silver pouch is gone from under my pillow!",
-          "zh": "枕下全村湊的盤纏銀袋不見了！"
+          "en": "My village’s pooled travel bundle of silk and copper strings is gone from under my pillow!",
+          "zh": "枕下全村湊的兩匹細絹與銅錢盤纏不見了！"
         }
       },
       {
@@ -14808,8 +14808,8 @@
           "tang_an_daniang"
         ],
         "says": {
-          "en": "I have no shame left to lose, An Daniang — how can I face my father without that silver?",
-          "zh": "安大娘，銀子丟了，我哪有顏面回見家父？"
+          "en": "I have no shame left to lose, An Daniang — how can I face my father after losing the village’s silk and copper?",
+          "zh": "安大娘，全村湊的絹帛銅錢全丟了，我哪有顏面回見家父？"
         }
       },
       {
@@ -14832,8 +14832,8 @@
           "tang_lu_mei"
         ],
         "says": {
-          "en": "Miss Lu — you risked your father’s wrath to return my village’s silver! I will never forget this.",
-          "zh": "盧娘子冒著觸怒令尊的險還我盤纏——白瑜沒齒難忘！"
+          "en": "Miss Lu — you risked your father’s wrath to return my village’s silk and copper! I will never forget this.",
+          "zh": "盧娘子冒著觸怒令尊的險還我盤纏錢絹——白瑜沒齒難忘！"
         }
       },
       {
@@ -16549,8 +16549,8 @@
           "tang_an_daniang"
         ],
         "says": {
-          "en": "An Daniang, Father has been eyeing young Bai Yu’s silver pouch since Tuesday.",
-          "zh": "安大娘，自前日起我爹就盯上白舉子的銀袋了。"
+          "en": "An Daniang, Father has been eyeing young Bai Yu’s Henan silk bolts and copper strings since the second day.",
+          "zh": "安大娘，自前日起我爹就盯上白舉子那兩匹河南細絹與銅錢了。"
         }
       },
       {
@@ -16635,8 +16635,8 @@
           "tang_bai_yu"
         ],
         "says": {
-          "en": "Keep your silver stitched inside your inner belt, Master Bai — do not leave it under your pillow.",
-          "zh": "白郎君把銀子縫進貼身帶裡，千萬別壓枕下。"
+          "en": "Keep your silk bolts and copper strings locked tight, Master Bai — do not leave them under your pillow.",
+          "zh": "白郎君把細絹和銅錢收緊了，千萬別壓在枕下。"
         }
       },
       {
@@ -16848,8 +16848,8 @@
         "does": "eat",
         "with": [],
         "says": {
-          "en": "Father locked the back woodshed early — I know he took Bai Yu’s pouch!",
-          "zh": "我爹一早鎖緊後柴房——定是他拿了白舉子的銀袋！"
+          "en": "Father locked the back woodshed early — I know he took Bai Yu’s silk-and-copper travel bundle!",
+          "zh": "我爹一早鎖緊後柴房——定是他拿了白舉子的錢絹包袱！"
         }
       },
       {
@@ -16872,8 +16872,8 @@
           "tang_an_daniang"
         ],
         "says": {
-          "en": "Here is the strongbox key, An Daniang — get Bai Yu’s pouch back before Father fences it!",
-          "zh": "安大娘，這是鐵箱鑰匙——趕在我爹銷贓前把白舉子銀袋取回來！"
+          "en": "Here is the strongbox key, An Daniang — get Bai Yu’s silk and copper back before Father fences them!",
+          "zh": "安大娘，這是鐵箱鑰匙——趕在我爹銷贓前把白舉子的錢絹取回來！"
         }
       },
       {
@@ -16953,11 +16953,11 @@
         "place": "the tea house, upstairs",
         "does": "eat",
         "with": [
-          "ming_xu_fu"
+          "ming_he_fu"
         ],
         "says": {
           "en": "Midday noodles and steeped green tea, Brother Xu — my head swims from essays.",
-          "zh": "午飯吃碗陽春麵配清茶，徐兄，八股寫得我頭昏。"
+          "zh": "午飯吃碗陽春麵配清茶，何兄，八股寫得我頭昏。"
         }
       },
       {
@@ -17759,7 +17759,7 @@
     ]
   },
   {
-    "person": "ming_xu_fu",
+    "person": "ming_he_fu",
     "era": "ming",
     "feast_id": "lanterns",
     "ordinary": [
@@ -18324,11 +18324,11 @@
         "place": "the tea house",
         "does": "eat",
         "with": [
-          "ming_xu_fu"
+          "ming_he_fu"
         ],
         "says": {
-          "en": "Remember, Xu Fu: my great-uncle’s real \"treasure basin\" was double-entry tea books and honest scales.",
-          "zh": "徐福記住：我叔祖真正的「聚寶盆」，是公道秤與明白帳。"
+          "en": "Remember, He Fu: my great-uncle’s real \"treasure basin\" was double-entry tea books and honest scales.",
+          "zh": "何福記住：我叔祖真正的「聚寶盆」，是公道秤與明白帳。"
         }
       },
       {
@@ -18445,7 +18445,7 @@
         "place": "the market by the arch",
         "does": "hold_lantern",
         "with": [
-          "ming_xu_fu"
+          "ming_he_fu"
         ],
         "says": {
           "en": "Look at the Porcelain Pagoda shining in the north — Nanjing has not lost its soul!",
@@ -18561,8 +18561,8 @@
         "does": "sell",
         "with": [],
         "says": {
-          "en": "Wait right here — Xu Fu always comes upstairs when he wants advice.",
-          "zh": "先守著茶肆——徐福遇事總會上樓來問。"
+          "en": "Wait right here — He Fu always comes upstairs when he wants advice.",
+          "zh": "先守著茶肆——何福遇事總會上樓來問。"
         }
       },
       {
@@ -18571,11 +18571,11 @@
         "place": "the tea house, upstairs",
         "does": "talk",
         "with": [
-          "ming_xu_fu"
+          "ming_he_fu"
         ],
         "says": {
-          "en": "Put your silver back in your sleeve, Xu Fu! Smell the vinegar on that hammered brass!",
-          "zh": "徐福把銀子揣回袖裡！聞聞這新打銅碗上的醋味！"
+          "en": "Put your silver back in your sleeve, He Fu! Smell the vinegar on that hammered brass!",
+          "zh": "何福把銀子揣回袖裡！聞聞這新打銅碗上的醋味！"
         }
       },
       {
@@ -19530,8 +19530,8 @@
           "ming_chen_shou"
         ],
         "says": {
-          "en": "Old Chen, the Longjiang yards are hammering masts day and night for the January sailing.",
-          "zh": "陳老哥，龍江船廠日夜敲木頭，正月就要起錨下西洋了。"
+          "en": "Old Chen, Zheng He’s main fleet already left Longjiang on 19 January for Changle — now the yards are fitting late supply junks to catch them in Fujian!",
+          "zh": "陳老哥，鄭和大人大幫寶船臘月裡便已開往福建長樂——如今龍江廠正趕裝補船，上元後去會合！"
         }
       },
       {
@@ -19615,11 +19615,11 @@
         "place": "the spice shop",
         "does": "talk",
         "with": [
-          "ming_xu_fu"
+          "ming_he_fu"
         ],
         "says": {
           "en": "Pepper and cloves hold their value better than paper Baochao, Brother Xu.",
-          "zh": "徐兄，胡椒丁香比大明寶鈔保值多了。"
+          "zh": "何兄，胡椒丁香比大明寶鈔保值多了。"
         }
       },
       {
@@ -19702,8 +19702,8 @@
         "does": "watch",
         "with": [],
         "says": {
-          "en": "Admiral Zheng He himself oversaw this glazed tower — what a farewell sight for the fleet!",
-          "zh": "鄭和大人督造的琉璃塔快完工了——出海前好壯觀！"
+          "en": "Admiral Zheng He oversaw this glazed tower before the main fleet sailed down to Changle — what a farewell sight for Xiao’s supply boat!",
+          "zh": "鄭和大人啟程去長樂前督造的琉璃塔快完工了——朱曉補船出發前好壯觀！"
         }
       },
       {
@@ -19829,8 +19829,8 @@
         "does": "eat",
         "with": [],
         "says": {
-          "en": "The first sea-jar cracked in the wax dip — and Xiao’s supply barge leaves in three days!",
-          "zh": "頭一隻出海醬菜罐封蠟裂了——朱曉的補船三日後就開！"
+          "en": "The first sea-jar cracked in the wax dip — and Xiao’s supply junk sails three days after the Lantern Festival to catch the fleet at Changle!",
+          "zh": "頭一隻出海醬菜罐封蠟裂了——朱曉去福建長樂會合寶船的補船，上元後三日就開！"
         }
       },
       {
@@ -19922,8 +19922,8 @@
         "does": "load_unload",
         "with": [],
         "says": {
-          "en": "Stack hemp cables and salt-pork barrels for the Longjiang supply barge.",
-          "zh": "搬麻纜與鹹肉桶上龍江補給船。"
+          "en": "Stack hemp cables and salt-pork barrels for the coastal supply junk bound for Changle.",
+          "zh": "搬麻纜與鹹肉桶上開往長樂會合寶船的補給船。"
         }
       },
       {
@@ -19961,8 +19961,8 @@
           "ming_chang_mei"
         ],
         "says": {
-          "en": "Chang Mei, meet me on the bridge at Lantern Festival — before the fleet sails!",
-          "zh": "常梅，上元夜咱們在橋頭見一面——船隊開前最後一回！"
+          "en": "Chang Mei, meet me on the bridge at Lantern Festival — three days later my supply junk sails downriver to catch the fleet at Changle!",
+          "zh": "常梅，上元夜咱們在橋頭見一面——過三日我的補船就要南下長樂會合大幫寶船！"
         }
       },
       {
@@ -20155,8 +20155,8 @@
           "ming_chang_mei"
         ],
         "says": {
-          "en": "Walk three bridges with me tonight, Chang Mei — and keep this compass box until our fleet turns home!",
-          "zh": "常梅，今夜陪我走完三座橋——這小針匣替我收著，等寶船歸來！"
+          "en": "Walk three bridges with me tonight, Chang Mei — in three days I sail for Changle to join the seventh fleet, so keep this compass box until we turn home!",
+          "zh": "常梅，今夜陪我走完三座橋——過三日我就開船去長樂會合七下西洋寶船，這小針匣替我收著等歸來！"
         }
       },
       {
@@ -21714,12 +21714,12 @@
         "place": "the porcelain shop",
         "does": "talk",
         "with": [
-          "ming_xu_fu",
+          "ming_he_fu",
           "ming_tang_lian"
         ],
         "says": {
           "en": "Try this pear-shaped teapot, Brother Xu — and here is that Song black Jian-ware bowl you asked to see again, Master Tang.",
-          "zh": "徐兄試這把梨形執壺——湯先生，您想再瞧的那隻北宋建盞也取出來了。"
+          "zh": "何兄試這把梨形執壺——湯先生，您想再瞧的那隻北宋建盞也取出來了。"
         }
       },
       {
@@ -22124,10 +22124,10 @@
         "place": "the medicine shop",
         "does": "feel_pulse",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
-          "en": "Your chest sounds clearer this week, Widow Xu — take two more packets and pay when you can.",
+          "en": "Your chest sounds clearer this week, Widow Cai — take two more packets and pay when you can.",
           "zh": "許大嫂這禮拜肺音清多了——再拿兩服，寬裕再算。"
         }
       },
@@ -22462,7 +22462,7 @@
           "late_wu_xunjing"
         ],
         "says": {
-          "en": "Officer Wu, taste that powder — plain chalk and flour! Chase him off before he fleeces Widow Xu!",
+          "en": "Officer Wu, taste that powder — plain chalk and flour! Chase him off before he fleeces Widow Cai!",
           "zh": "吳巡警看這藥粉——純粹白灰摻麵粉！快趕走他莫坑許大嫂！"
         }
       },
@@ -22729,7 +22729,7 @@
           "late_pan_deming"
         ],
         "says": {
-          "en": "Just dropping six silver dollars quietly beside the brass bell — wipe off Widow Xu and her two neighbours’ tabs, Old Pan, and say nothing!",
+          "en": "Just dropping six silver dollars quietly beside the brass bell — wipe off Widow Cai and her two neighbours’ tabs, Old Pan, and say nothing!",
           "zh": "把六塊大洋悄悄放虎撐旁——把許大嫂三家藥帳勾了，莫問我是誰！"
         }
       },
@@ -22739,7 +22739,7 @@
         "place": "the landing",
         "does": "stand_wait",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Haha — you caught me by a pinch of sweet tobacco ash, Sister Xu! No tears now, the Shanghai launch boards at two.",
@@ -22887,7 +22887,7 @@
         "place": "the landing",
         "does": "talk",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "I know every shoal between here and the bend, Genbao — pole my skiff out and we’ll guide Qian Afu’s silver tow straight in!",
@@ -24932,7 +24932,7 @@
         "place": "the landing",
         "does": "load_unload",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "There comes the steam-tow through the mist! Open both chests right on the quay and pay every single note in shining silver!",
@@ -25040,8 +25040,8 @@
           "late_zhou_changgen"
         ],
         "says": {
-          "en": "Tap the wooden clapper! Today’s pingtan opens with the old coastal salt-boiler’s song, then Three Kingdoms!",
-          "zh": "醒木一拍！今日評彈先唱一支老煮海調，再說《三國》！"
+          "en": "Master Zhou’s sanxian is tuned — tap the wooden clapper! Today’s pingtan opens with the old coastal salt-boiler’s song, then Three Kingdoms!",
+          "zh": "師父周老先生的三弦調好了——醒木一拍！今日評彈先唱一支老煮海調，再說《三國》！"
         }
       },
       {
@@ -25073,8 +25073,8 @@
         "does": "write",
         "with": [],
         "says": {
-          "en": "Mark fresh cues in my hand-copied pingtan prompt-book.",
-          "zh": "燈下在評彈腳本上標新腔口。"
+          "en": "Mark fresh cues in the prompt-book Old Storyteller Zhou lent me.",
+          "zh": "燈下在師父周老先生借我的評彈腳本上標新腔口。"
         }
       },
       {
@@ -25210,8 +25210,8 @@
         "does": "tell_story",
         "with": [],
         "says": {
-          "en": "Full house all afternoon — three encores of Suzhou ballads!",
-          "zh": "午後滿堂彩——連加三支蘇州小調！"
+          "en": "Full house all afternoon alongside Old Storyteller Zhou — three encores of Suzhou ballads!",
+          "zh": "與師父周老先生同台滿堂彩——午後連加三支蘇州小調！"
         }
       },
       {
@@ -25384,7 +25384,7 @@
     ]
   },
   {
-    "person": "late_xu_genbao",
+    "person": "late_cai_genbao",
     "era": "late",
     "feast_id": "immortals",
     "ordinary": [
@@ -25402,7 +25402,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Hot porridge, Ma — don’t lift the heavy wet sheets until I get back at noon.",
@@ -25461,7 +25461,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Supper with Ma and count today’s shiny ten-cash copper cents.",
@@ -25503,7 +25503,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Market morning means brisk fares from dawn.",
@@ -25527,7 +25527,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Midday rice with Ma.",
@@ -25551,7 +25551,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Evening meal and rest my legs.",
@@ -25582,7 +25582,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Immortals fair — everyone wants a rickshaw to the temple gate!",
@@ -25628,7 +25628,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Buy roasted chestnuts on the way home for Ma!",
@@ -25659,7 +25659,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Tie down the oiled canvas hood on the rickshaw.",
@@ -25705,7 +25705,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "Dry trousers and hot rice at home.",
@@ -25736,7 +25736,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
           "en": "A panic run broke out at Qian Afu’s rice shop — I can run the towpath faster than any boat!",
@@ -25866,7 +25866,7 @@
         "place": "the books shop",
         "does": "talk",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Don’t tease, Genbao — two classmates swore they saw a blue ghost-lamp up by the hillside manor gate!",
@@ -26184,10 +26184,10 @@
         "place": "the street to the north",
         "does": "talk",
         "with": [
-          "late_xu_amei"
+          "late_cai_afeng"
         ],
         "says": {
-          "en": "Haha — the \"ghostly blue lamp\" up by the manor gate was just the old caretaker’s cracked blue-glass kerosene storm-lantern — and we found Widow Xu’s runaway gray cat on the bridge!",
+          "en": "Haha — the \"ghostly blue lamp\" up by the manor gate was just the old caretaker’s cracked blue-glass kerosene storm-lantern — and we found Widow Cai’s runaway gray cat on the bridge!",
           "zh": "哈哈——大宅門外那盞「藍鬼燈」竟只是老門房裂了藍罩的煤油馬燈——還順手在橋上抱回許大嫂跑丟的灰貓！"
         }
       },
@@ -26637,7 +26637,7 @@
     ]
   },
   {
-    "person": "late_xu_amei",
+    "person": "late_cai_afeng",
     "era": "late",
     "feast_id": "immortals",
     "ordinary": [
@@ -26655,7 +26655,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Watch the wet stones on the bridge, Genbao — and eat your porridge hot.",
@@ -26714,7 +26714,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Supper with my boy — nothing tastes better than hot rice after a day of laundry.",
@@ -26756,7 +26756,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Morning rice porridge with Genbao.",
@@ -26780,7 +26780,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Midday meal with my son.",
@@ -26804,7 +26804,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Supper with Genbao.",
@@ -26835,7 +26835,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Immortals fair — Apothecary Pan just sent word someone paid off my entire winter herb bill!",
@@ -26894,7 +26894,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Share Genbao’s roasted chestnuts at supper.",
@@ -26925,7 +26925,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Take your oiled hat, Genbao.",
@@ -26971,7 +26971,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "Hot supper when Genbao comes home soaked.",
@@ -27002,7 +27002,7 @@
         "place": "a house",
         "does": "eat",
         "with": [
-          "late_xu_genbao"
+          "late_cai_genbao"
         ],
         "says": {
           "en": "My cheeky gray cat slipped out the lane gate chasing a sparrow up the north hill road!",

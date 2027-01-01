@@ -6,8 +6,8 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `song` | **Kaifeng Prefectural Yamen Gate** (開封府衙門前) | Magistrate's gated entrance with the grievance drum, stone railing, and clerk benches outside the courtroom. | `song-04` (The Ox Without a Tongue) | ~18 × 14 m courtyard | Zhao An stages the dawn ox-slaughter accusation trap and presents the living ox before the prefectural guard. | Yes — Kaifeng Prefecture Yamen stood in the heart of Bianjing, where Bao Zheng famously opened direct grievance hearings in 1057–1058. | `read` — [Bao Zheng](https://en.wikipedia.org/wiki/Bao_Zheng) |
 | `song` | **Xiangguo Temple Fair Cloister** (相國寺萬姓交易廊) | Long roofed wooden gallery lining the temple courtyard for the five-times-a-month capital fair. | `song-01` (The White-Foam Wager), `song-04` (The Ox Without a Tongue) | ~30 × 8 m covered gallery | Tea-bowl merchants, book peddlers, and silk dealers set up weatherproof booths; Zhao An holds public restitution in Outcome B of `song-04`. | Yes — Great Xiangguo Temple held the massive *wanxing jiaoyi* fair five times monthly in Northern Song Kaifeng. | `read` — [Economy of the Song dynasty](https://en.wikipedia.org/wiki/Economy_of_the_Song_dynasty) |
-| `shang` | **Oracle-Bone Burial Pit** (甲骨窖穴) | Deep stepped earthen cache behind the shrine where spent, inscribed turtle plastrons and ox scapulae are ritually interred. | `shang-01` (The Uncracked Plastron of Que) | ~6 × 6 m pit under thatch | Zi Zheng archives cracked ten-day omens and compares past Que tribute notations against swapped river shells. | Yes — Pit YH127 at Xiaotun (Yinxu) held over 17,000 inscribed oracle bones. | `read` — [Oracle bone](https://en.wikipedia.org/wiki/Oracle_bone) |
-| `shang` | **Captive Stockade Yard** (俘虜拘棚) | Timber-fenced earthen pen beside the chariot ground holding western border captives awaiting lineage assignment or sacrifice. | `shang-05` (The Feather Dancer's Debt of Bone) | ~12 × 10 m yard | The Qiang flute-carver plays his five-note rain melody through the fence while Bi Ji negotiates his ransom. | Yes — oracle bones and Yinxu excavations document large numbers of Qiang captives held at the capital. | `read` — [Fu Hao](https://en.wikipedia.org/wiki/Fu_Hao) |
+| `shang` | **Huan River Earthen Sluice & Irrigation Ditch** (洹水陶管水渠) | Timber-and-clay diversion channel with fitted earthenware drainage pipes feeding the western millet fields off the Huan River. | `shang-04` (The Missing Tenth Sun) | ~18 × 6 m earthen bank & ditch | Players trace the sudden dry ditch upstream from `the fields in the west` to find the tenth painted clay sun-disc wedged into an estate groom's unauthorized mud-weir. | Yes — Anyang/Yinxu excavations uncovered complex post-stabilized water channels and earthenware drainage tubes across the settlement. | `read` — [ChinaKnowledge.de: Shang Science & Technology](http://www.chinaknowledge.de/History/Myth/shang-tech.html) |
+| `shang` | **Captive Stockade Yard** (俘虜拘棚) | Timber-fenced earthen pen beside the chariot ground holding western border captives awaiting lineage assignment or sacrifice. | `shang-05` (The Feather Dancer's Debt of Bone) | ~12 × 10 m yard | The Qiang flute-carver plays his five-note rain melody through the fence while Bi Ji negotiates his ransom. | Yes — oracle bones and Yinxu excavations document large numbers of Qiang captives held at the capital. | `read` — [Smarthistory: Tomb of Fu Hao](https://smarthistory.org/tomb-of-fu-hao/) |
 
 ---
 
@@ -16,7 +16,7 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 ### 1. The West Market Office (`西市署`)
 - **City:** `tang` (Chang'an, 750 CE)
 - **What it is:** The walled central administrative block of the West Market housing official balance-beams, silk-grade stamps, merchant dispute clerks, and the raised wooden drum-and-gong pavilion that beats 300 drum strokes at noon (`擊鼓開市`) and 300 gong strokes before dusk (`擊鉦散市`).
-- **Which story needs it:** `tang-03` (*The Dirge-Singer's Silver*, public exposure branch) and `tang_moment_01` / `tang_moment_09`.
+- **Which story needs it:** `tang-03` (*The Dirge-Singer's Silk*, public exposure branch) and `tang_moment_01` / `tang_moment_09`.
 - **Rough size:** One walled square courtyard (~18 m × 18 m) with a two-story timber drum-tower at the south wall and a covered open hall for weighing coin strings and stamping silk bolts.
 - **What happens there:** Market clerks arbitrate fraud claims, fine dishonest brokers, inspect Sogdian and Chinese weights, and sound the noon opening drum and closing gong.
 - **Did it really exist?** Yes — Tang Chang'an's West Market was divided into nine blocks with the central block reserved for the Market Office (`市署`) monitoring trade and sounding the opening drum and closing gong.
@@ -33,16 +33,16 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 
 ---
 
-## Ming, Nanjing (`ming`, 1430 CE)
+## Ming, Nanjing (`ming`, 1430–1431 CE)
 
 ### 1. The Longjiang Supply Quay (`龍江補給碼頭`)
-- **City:** `ming` (Nanjing, 1430 CE)
-- **What it is:** A timber river wharf at the northern mouth of the Qinhuai leading out toward the Yangtze where lighters load beeswaxed food jars, hemp cables, compass boxes, and tea chests bound for the Longjiang Treasure Shipyard.
+- **City:** `ming` (Nanjing, 1430–1431 CE)
+- **What it is:** A timber river wharf at the northern mouth of the Qinhuai leading out toward the Yangtze where late coastal supply junks load beeswaxed food jars, hemp cables, compass boxes, and tea chests sailing downriver after the Lantern Festival to catch up with Zheng He's seventh fleet staging at Changle in Fujian.
 - **Which story needs it:** `ming-04` (*The Cinnamon Jar for the Seventh Fleet*).
-- **Rough size:** One wide planked wharf (~22 m × 10 m) with a tiled customs weigh-shed, stacked sea-barrels, and a moored supply lighter flying a Ming naval pennant.
-- **What happens there:** Sailors stow sea stores, quartermasters weigh spices and salt pork, and families wave farewell to young crewmen joining the seventh Western Ocean fleet.
-- **Did it really exist?** Yes — Nanjing's Longjiang Treasure Shipyard (`龍江寶船廠`) built and outfitted Zheng He's treasure fleets between 1405 and 1431.
-- **Source:** **read** ([Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)).
+- **Rough size:** One wide planked wharf (~22 m × 10 m) with a tiled customs weigh-shed, stacked sea-barrels, and a moored coastal supply junk flying a Ming naval pennant.
+- **What happens there:** Sailors stow sea stores, quartermasters weigh spices and salt pork, and families wave farewell to crewmen sailing down to join the main fleet at Changle.
+- **Did it really exist?** Yes — Zheng He's seventh fleet left Nanjing's Longwan/Longjiang shipyard on 19 January 1431 and waited eight months at Changle in Fujian (8 April 1431 – 12 January 1432) for provisions, recruits, and the northeast winter monsoon.
+- **Source:** **read** ([Cambridge Journal of Navigation](https://www.cambridge.org/core/journals/journal-of-navigation/article/asian-monsoons-and-zheng-hes-voyages-to-the-western-ocean/48751F740571B1F57772AB38BD9E2AA1); [Zheng He Voyage Map](https://mingdynastyhistory.com/zheng-he-voyage-map/)).
 
 ---
 
