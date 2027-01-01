@@ -4,15 +4,17 @@ import fs from 'node:fs'; import path from 'node:path'; import { change } from '
 export const edit = (text, list, file) => { for (const l of list) { if (l.length === 2) { text = change(text, [l], file); continue; } const i = text.indexOf(l[0]), j = text.indexOf(l[1], i); if (i < 0 || j < 0 || text.indexOf(l[0], i + 1) >= 0) throw new Error(`${file} has changed, cannot find: ${l[0].slice(0, 60)}`); text = text.slice(0, i) + l[2] + text.slice(j + l[1].length); } return text; };
 
 /** the last shelf at the back stood in front of the foot of the stair, so nobody could walk up */
-const STAIRS = [['  herbs(w, d) {', '  herbs(w, d, o) {'], ["for (let x = -w + 1.2; x < w - 2.2; x += 2.1) thing('drugs'", "for (let x = -w + 1.2; x < w - (o.up ? 5.1 : 2.2); x += 2.1) thing('drugs'"], ['  books(w, d) {', '  books(w, d, o) {'], ["folk('scholar', [1.9, 2.4, 0]); for (let x = -w + 1.4; x < w - 1.5; x += 2.0)", "folk('scholar', [1.9, 2.4, 0]); for (let x = -w + (o.up ? 1.15 : 1.4); x < w - (o.up ? 5.1 : 1.5); x += 2.0)"]];
+const STAIRS = [['const ROOMS = {', 'export const ROOMS = {'], ['  herbs(w, d) {', '  herbs(w, d, o) {'], ["for (let x = -w + 1.2; x < w - 2.2; x += 2.1) thing('drugs'", "for (let x = -w + 1.2; x < w - (o.up ? 5.1 : 2.2); x += 2.1) thing('drugs'"], ['  books(w, d) {', '  books(w, d, o) {'], ["folk('scholar', [1.9, 2.4, 0]); for (let x = -w + 1.4; x < w - 1.5; x += 2.0)", "folk('scholar', [1.9, 2.4, 0]); for (let x = -w + (o.up ? 1.15 : 1.4); x < w - (o.up ? 5.1 : 1.5); x += 2.0)"]];
 
 const LOOK = [
   ['const air = { uTime', 'export const air = { uTime'], ['const HAZE = `', 'export const HAZE = `'], ['// ---- the one surface material.', 'export { bounce };\n// ---- the one surface material.'],
-  ["import { CELLS } from './kit.js';", "import { CELLS } from './kit.js';\nimport { CUT } from './cut.js';"],
+  ["import { CELLS } from './kit.js';", "import { CELLS } from './kit.js';\nimport { CUT } from './cut.js';\nimport { WATERS } from './more.js';"],
+  ['water.position.set(0, WATER, 35); scene.add(water);', 'water.position.set(0, WATER, 35); scene.add(water); for (const [a, b, c, d] of WATERS) { const m = new THREE.Mesh(new THREE.PlaneGeometry(c - a, d - b).rotateX(-Math.PI / 2), waterMat); m.position.set((a + c) / 2, 0, -(b + d) / 2 - 35); water.add(m); }'],
+  ['(camera.position.z > -14 || camera.position.y > 7);', '(camera.position.z > -14 || camera.position.y > 7 || WATERS.some(w => Math.hypot(Math.max(w[0] - camera.position.x, 0, camera.position.x - w[2]), Math.max(w[1] + camera.position.z, 0, -camera.position.z - w[3])) < 26));'],
   // the mirror only when water is in view
   ['if (!near) return; mirrorLevel', 'if (!near || CUT.mirror && !waterInView(inGarden)) return; mirrorLevel'],
   ['function reflect() {', `const sight = new THREE.Frustum(), sightM = new THREE.Matrix4(), bank = new THREE.Box3(), pool = new THREE.Sphere();
-function waterInView(inGarden) { camera.updateMatrixWorld(); sight.setFromProjectionMatrix(sightM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); if (inGarden) { pool.copy(pond.geometry.boundingSphere || (pond.geometry.computeBoundingSphere(), pond.geometry.boundingSphere)); pool.center.add(pond.position); return sight.intersectsSphere(pool); } for (let a = -350; a < 350; a += 20) { bank.min.set(a, WATER - 0.1, 25.3); bank.max.set(a + 20, WATER + 0.1, 44.7); if (sight.intersectsBox(bank)) return true; } return false; }
+function waterInView(inGarden) { camera.updateMatrixWorld(); sight.setFromProjectionMatrix(sightM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); if (inGarden) { pool.copy(pond.geometry.boundingSphere || (pond.geometry.computeBoundingSphere(), pond.geometry.boundingSphere)); pool.center.add(pond.position); return sight.intersectsSphere(pool); } for (let a = -350; a < 350; a += 20) { bank.min.set(a, WATER - 0.1, 25.3); bank.max.set(a + 20, WATER + 0.1, 44.7); if (sight.intersectsBox(bank)) return true; } for (const w of WATERS) { bank.min.set(w[0], WATER - 0.1, -w[3]); bank.max.set(w[2], WATER + 0.1, -w[1]); if (sight.intersectsBox(bank)) return true; } return false; }
 function reflect() {`],
   // the sky last
   ['three.autoClear = true; three.setClearColor(0, 1);', 'three.autoClear = true; three.setClearColor(0, 1); dome.renderOrder = CUT.order ? 100 : -10; skyMat.depthTest = CUT.order; water.renderOrder = pond.renderOrder = CUT.order ? 95 : 0;'],
@@ -34,7 +36,9 @@ function reflect() {`],
 ];
 
 const STAGE = [
-  ["import { mesh, plan, scene, camera, phone, three, water, pond, smoke, clock, world } from './look.js';", "import { mesh, plan, scene, camera, phone, three, water, pond, smoke, clock, world, sun, now } from './look.js';\nimport { CUT } from './cut.js';\nimport { STAND, DEEP, renew } from './hold.js';"],
+  ['export function groundAt(x, y, z) { let h = y > BANK[0] && y < BANK[1] ? -9 : 0;', 'export function groundAt(x, y, z) { let h = y > BANK[0] && y < BANK[1] || WATERS.some(w => x > w[0] && x < w[2] && y > w[1] && y < w[3]) ? -9 : 0;'],
+  ['((p + t * b.drift + 90) % 180 + 180) % 180 - 90', '((p + t * b.drift + 150) % 300 + 300) % 300 - 150'],
+  ["import { mesh, plan, scene, camera, phone, three, water, pond, smoke, clock, world } from './look.js';", "import { mesh, plan, scene, camera, phone, three, water, pond, smoke, clock, world, sun, now } from './look.js';\nimport { CUT } from './cut.js';\nimport { STAND, DEEP, renew } from './hold.js';\nimport { WATERS } from './more.js';"],
   ['const shapes = g =>', `// ---- the shadow picture has two halves: the first 45 metres before the eye, and the rest as far as 170. What is shown casts into the near half, and only the first \`o.close\` of a list; the far half has its own lists, on a layer that is never shown
 const deepEye = sun.shadow.getCamera(1); sun.shadow.camera.layers.enable(1);
 const only = (o, far) => {
@@ -112,6 +116,21 @@ async function go(i) {`],
 
 /** the parked carts and their oxen are drawn by traffic.js; here only the room they take. One stood where carts now drive to the river road */
 const TOWN = [
+  ["import { house, festoonGate,", "import { MORE, MOORED2, BOATS2, SMOKES2, FLOCKS2, PLACES2, EDGE, BROOK, land, taken } from './more.js';\nimport { house, festoonGate,"],
+  // the ground round the new waters, and quays as far as the new quarters
+  ['  earth(-140, N, 140, hy0, 14, 6);', "earth(-140, -120, 140, BANK[0], 14, 5);", '  for (const q of land(HOLE)) earth(...q);'],
+  ["for (const s of [-1, 1]) flat('turf', s < 0 ? -900 : 140,", "flat('turf', -140, -900, 140, -120, 0, '#7a7a52', 3, 6);", "for (const s of [-1, 1]) for (const [y0, y1] of [[N, 900], [-900, BANK[0]]]) flat('turf', s < 0 ? -900 : EDGE, y0, s < 0 ? -EDGE : 900, y1, 0, '#7a7a52', 6, 6); flat('turf', -EDGE, 170, EDGE, 900, 0, '#7a7a52', 3, 6); flat('turf', -EDGE, -900, EDGE, -130, 0, '#7a7a52', 3, 6);"],
+  ["skin('slab', (a, b) => [mix(-300, 300, a),", "{ flip: e > 0, uv: (a, b, p) => [p[0], p[2]], tint: '#8d897b' });", "for (const [u, v] of y === N ? [[-300, BROOK[0]], [BROOK[2], 300]] : [[-300, 300]]) skin('slab', (a, b) => [mix(u, v, a), y + e * (0.35 - 0.35 * b), mix(-3.2, 0, b)], 40, 2, { flip: e > 0, uv: (a, b, p) => [p[0], p[2]], tint: '#8d897b' });"],
+  ["for (let i = 0; i < 100; i++) block('slab', [-99 + i * 2, y - e * 0.32, 0.05]", "for (let i = 0; i < 156; i++) if (y !== N || Math.abs(-155 + i * 2 - (BROOK[0] + BROOK[2]) / 2) > 3.6) block('slab', [-155 + i * 2, y - e * 0.32, 0.05]"],
+  ["let x = -140; for (const [a, b] of [...gaps, [140, 140]])", "let x = -EDGE; for (const [a, b] of [...gaps, [EDGE, EDGE]])"],
+  // the far city keeps away from the new quarters, and the walls that closed the old one have openings
+  ['for (let gx = -132; gx <= 132; gx += 13) for (let gy = 20; gy <= 236; gy += 12) { const inX = abs(gx) < 74, inY = gy < 134; if ((inX && inY) ||', 'for (let gx = -184; gx <= 184; gx += 13) for (let gy = 20; gy <= 236; gy += 12) { if (taken(gx, gy, 7) ||'],
+  ["if (y > -47 && y < -23) continue; put(pick(['scholar1',", "if (y > -47 && y < -23 || taken(x, y, 3)) continue; put(pick(['scholar1',"],
+  ['[s * U(74, 260), i % 4 < 2 ? -23 : -47, 0]', '[s * U(160, 300), i % 4 < 2 ? -23 : -47, 0]'],
+  ['for (let i = 0; i < 12; i++) within([-130 + i * 24 + U(-6, 6), -86 + U(-8, 8), 0]', 'for (let i = 0; i < 14; i++) within([-160 + i * 24 + U(-6, 6), -114 + U(-8, 8), 0]'],
+  ["for (const s of [-1, 1]) within([s * 70, 0, 0], () => yardWall(11, 134, 0, 3), PI / 2); for (const s of [-1, 1]) { stop(s * 70 - 0.2, -72, s * 70 + 0.2, 14, -5, 40); } stop(-72, -69, 72, -68, -5, 5);", "for (const s of [-1, 1]) within([s * 70, 0, 0], () => yardWall(11, 134, 0, 3, s < 0 ? [[32.2, 37.4], [94.9, 102.7]] : [[34.6, 44.2], [53.8, 57.8], [94.6, 103]]), PI / 2); stop(-72, -69, 72, -68, -5, 5);"],
+  ["[45, -40.8, 0, 19, 4.3, 'wares']], plankAt", "[45, -40.8, 0, 19, 4.3, 'wares'], ...MOORED2], plankAt"], ['{ big: true, cabin: 0.6 }, drift: 0.45 }];', '{ big: true, cabin: 0.6 }, drift: 0.45 }, ...BOATS2];'], ['[-43, 118, 6.2, 0.8]];', '[-43, 118, 6.2, 0.8], ...SMOKES2];'],
+  ["one('beyond', null, 58, beyond)];", "one('beyond', null, 58, beyond), ...MORE];"], ["round: [34, 30], z: 40, many: 7, fly: 10 }];", "round: [34, 30], z: 40, many: 7, fly: 10 }, ...FLOCKS2];"], ["  { name: 'From the sky',", "  ...PLACES2,\n  { name: 'From the sky',"],
   ['const ox = (x, y, t) => {', 'export const PARKED = [], parked = (x, y, t) => { if (!PARKED.some(p => p[0] === x && p[1] === y)) PARKED.push([x, y, t]); const c = Math.abs(cos(t)), s = Math.abs(sin(t)), w = 0.95 * c + 1.15 * s, d = 0.95 * s + 1.15 * c; stop(x - w, y - d, x + w, y + d); ox(x, y, t); };\nconst ox = (x, y, t) => {'], [" folk('ox', [a, b, 0], t);", ''],
   ["solid('cart', 13, -17.6, 2, 3, { turn: 1.2 }); ox(13, -17.6, 1.2); solid('cart', -21, -20.2, 2, 3, { turn: -1.75 }); ox(-21, -20.2, -1.75);", 'parked(14.6, -21.7, 1.5); parked(-20.4, -20.9, -1.62);'], ["solid('cart', -3.6, 62.5, 2.1, 3.2, { turn: 0.15 }); ox(-3.6, 62.5, 0.15);", 'parked(-4.3, 62.5, 0.06);'], ["solid('cart', 6.6, -54.4, 2.1, 3.2, { turn: 2.6 }); ox(6.6, -54.4, 2.6);", 'parked(6.6, -54.4, 2.6);'],
   // the willows before the shops, cut back on the side of the houses
@@ -125,7 +144,24 @@ const PARTS = [
   ['return [x0 + out[0] * bow + (u - 0.5) * w * cos(tw), y0 + out[1] * bow + (u - 0.5) * w * sin(tw), z0 + 0.12 * sin(d * PI) - d * L]; }', 'return cut([x0 + out[0] * bow + (u - 0.5) * w * cos(tw), y0 + out[1] * bow + (u - 0.5) * w * sin(tw), z0 + 0.12 * sin(d * PI) - d * L]); }'],
   ["for (const i of [1, 2, 3]) atom('willow' + i, willow(40 + i * 7), { reach: 600, near: 1.3 });", "for (const i of [1, 2, 3]) { atom('willow' + i, willow(40 + i * 7), { reach: 600, near: 1.3 }); atom('streetWillow' + i, willow(40 + i * 7, 1.2), { reach: 600, near: 1.3 }); }"],
 ];
-export const CITY = { 'buildings.js': STAIRS, 'city.js': TOWN, 'parts.js': PARTS, 'look.js': LOOK, 'stage.js': STAGE, 'page.js': PAGE };
+/** the seats, tables and walls of a street that bends: a box that stands askew is cut into small ones */
+const KIT = [
+  ['if (inside) return; const c = corners(x0, y0, x1, y1), z = c[0][2];', 'if (inside) return; if (askew() && Math.max(x1 - x0, y1 - y0) > 0.7) { const n = Math.ceil((x1 - x0) / 0.6), m = Math.ceil((y1 - y0) / 0.6); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if (i === 0 || j === 0 || i === n - 1 || j === m - 1) stop(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / m, x0 + (x1 - x0) * (i + 1) / n, y0 + (y1 - y0) * (j + 1) / m, z0, z1); return; } const c = corners(x0, y0, x1, y1), z = c[0][2];'],
+  ['if (inside) return; const c = corners(x0, y0, x1, y1), a = place([x0, y0, z]),', 'if (inside) return; if (askew() && Math.max(x1 - x0, y1 - y0) > 0.9) { const n = Math.ceil((x1 - x0) / 0.8), m = Math.ceil((y1 - y0) / 0.8), e = 0.06; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const Z = across ? [i / n, (i + 1) / n] : [j / m, (j + 1) / m]; floor(x0 + (x1 - x0) * i / n + e, y0 + (y1 - y0) * j / m + e, x0 + (x1 - x0) * (i + 1) / n - e, y0 + (y1 - y0) * (j + 1) / m - e, z + (z1 - z) * Z[0], z + (z1 - z) * Z[1], across); } return; } const c = corners(x0, y0, x1, y1), a = place([x0, y0, z]),'],
+  ['const corners = (x0, y0, x1, y1)', 'const askew = () => Math.min(Math.abs(T[0]), Math.abs(T[1])) > 0.03 * Math.max(Math.abs(T[0]), Math.abs(T[1]));\nconst corners = (x0, y0, x1, y1)'],
+];
+/** the light of a city twice as wide. Every lamp would be asked at every spot, so the ground is laid out in squares, and each square only asks the lamps that reach it */
+const LIGHT = [
+  ['LOW = new THREE.Vector3(-76, -72, -3), SIZE = new THREE.Vector3(152, 214, 31);', 'LOW = new THREE.Vector3(-158, -100, -3), SIZE = new THREE.Vector3(316, 236, 31);'],
+  ['phone ? [138, 194, 22] : [228, 321, 34], D = phone ? 1536 : 3072;', 'phone ? [210, 157, 22] : [440, 328, 34], D = phone ? 2048 : 5120;'],
+  ['new THREE.OrthographicCamera(-125, 125, 125, -125, 1, 520)', 'new THREE.OrthographicCamera(-200, 200, 200, -200, 1, 520)'],
+  ['.add(new THREE.Vector3(0, 0, -35));', '.add(new THREE.Vector3(0, 0, -18));'], ['eye.lookAt(0, 0, -35);', 'eye.lookAt(0, 0, -18);'],
+  ['const list = new Float32Array(4 * 512 * 2), listed = new THREE.DataTexture(list, 512, 2, THREE.RGBAFormat, THREE.FloatType); throwBack.material.uniforms.list.value = listed;', `const TX = 10, TY = 8, MOST = 128, tiles = []; for (let j = 0; j < TY; j++) for (let i = 0; i < TX; i++) { const d = new Float32Array(4 * MOST * 2), a = i / TX, b = j / TY; tiles.push({ d, t: new THREE.DataTexture(d, MOST, 2, THREE.RGBAFormat, THREE.FloatType), px: [Math.round(a * N[0]), Math.round(b * N[1]), Math.round((i + 1) / TX * N[0]), Math.round((j + 1) / TY * N[1])], x: LOW.x + a * SIZE.x, y: LOW.y + b * SIZE.y, n: 0 }); }
+const patches = (three, box) => { const u = throwBack.material.uniforms; box.scissorTest = true; for (const t of tiles) { u.list.value = t.t; u.count.value = t.n; box.scissor.set(t.px[0], t.px[1], t.px[2] - t.px[0], t.px[3] - t.px[1]); slices(three, box, throwBack); } box.scissorTest = false; };`],
+  ['lamps.slice(0, 512).forEach((l, i) => { list.set([...l.at, l.power], i * 4); list.set([...l.warm, l.far], (512 + i) * 4); }); listed.needsUpdate = true; const u = throwBack.material.uniforms; u.count.value = Math.min(512, lamps.length); u.lampOn.value = on;', 'for (const t of tiles) { t.n = 0; for (const l of lamps) { if (Math.hypot(Math.max(t.x - l.at[0], 0, l.at[0] - t.x - SIZE.x / TX), Math.max(t.y - l.at[1], 0, l.at[1] - t.y - SIZE.y / TY)) > l.far || t.n === MOST) continue; t.d.set([...l.at, l.power], t.n * 4); t.d.set([...l.warm, l.far], (MOST + t.n++) * 4); } t.t.needsUpdate = true; } const u = throwBack.material.uniforms; u.lampOn.value = on;'],
+  ['slices(three, lit, throwBack); u.which.value = 1; slices(three, ways, throwBack);', 'patches(three, lit); u.which.value = 1; patches(three, ways);'],
+];
+export const CITY = { 'kit.js': KIT, 'light.js': LIGHT, 'buildings.js': STAIRS, 'city.js': TOWN, 'parts.js': PARTS, 'look.js': LOOK, 'stage.js': STAGE, 'page.js': PAGE };
 
 /** experiments/people/people.js: of cloth over cloth the outer one is seen, also from far away where the shapes are simple and the few millimetres between them get lost; and in every list the people near enough for the near half of the shadow picture come first */
 export const PEOPLE = [
@@ -139,4 +175,6 @@ export const PEOPLE = [
   update(camera) {`],
 ];
 
-if (process.argv[1]?.endsWith('edits.mjs')) { const [from, to] = process.argv.slice(2); for (const n of fs.readdirSync(from).filter(n => n.endsWith('.js'))) { const t = fs.readFileSync(path.join(from, n), 'utf8'); fs.writeFileSync(path.join(to, n), n === 'buildings.js' ? edit(t, STAIRS, n) : n === 'city.js' ? edit(t, TOWN, n) : n === 'parts.js' ? edit(t, PARTS, n) : t); } fs.cpSync(path.join(from, 'art'), path.join(to, 'art'), { recursive: true }); }
+/** the signs of the new quarters too (art/, made by signs.py) */
+export const signs = (here, to) => { for (const n of ['signs.webp', 'signs.json']) fs.copyFileSync(path.join(here, 'art', n), path.join(to, n)); };
+if (process.argv[1]?.endsWith('edits.mjs')) { const [from, to] = process.argv.slice(2), here = path.dirname(process.argv[1]), DRAWN = ['kit.js', 'buildings.js', 'city.js', 'parts.js']; for (const n of fs.readdirSync(from).filter(n => n.endsWith('.js'))) { const t = fs.readFileSync(path.join(from, n), 'utf8'); fs.writeFileSync(path.join(to, n), DRAWN.includes(n) ? edit(t, CITY[n], n) : t); } fs.copyFileSync(path.join(here, 'more.js'), path.join(to, 'more.js')); fs.cpSync(path.join(from, 'art'), path.join(to, 'art'), { recursive: true }); signs(here, path.join(to, 'art')); }
