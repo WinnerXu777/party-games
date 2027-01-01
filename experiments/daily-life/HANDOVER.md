@@ -39,7 +39,7 @@ Seen and left: some willow branches hang through walls into shops and upstairs r
 
 Checked: `check.mjs` all well in all nine periods; both pages from the disk without errors, without a graphics card. Not tried: a real graphics card, any browser but Chromium, and the other cities with the changed shared files (only `check.mjs`, not built).
 
-**First numbers from Caleb's computer** (RTX 4060, 1920 x 911, 31 December; the second test, with the animals, is still awaited):
+**First numbers from Caleb's computer** (RTX 4060, 1920 x 911, 31 December):
 
 | Pictures a second, slowest moments in brackets | Before | After |
 |---|---|---|
@@ -48,7 +48,20 @@ Checked: `check.mjs` all well in all nine periods; both pages from the disk with
 | Night, calm | 76.2 (59.7) | 88.4 (64.7) |
 | Night, full | 62.1 (50.9) | 73.7 (57.2) |
 
-Full streets passed 60, their slowest moments did not quite. Since then `hold` (the shadows of what stands still are kept for a few pictures), `spread` (the choice of forms is spread over some pictures) and `plain` (see below) have come in.
+**Second test, with the animals** (same computer and window, screen 179 Hz; the window was hidden for a while during the run):
+
+| | Pictures a second | Slowest twentieth | ms for one, flat out | Million triangles | Calls | People drawn |
+|---|---|---|---|---|---|---|
+| Day, calm | 104.0 | 72.3 | 14.2 | 4.90 | 664 | 45 |
+| Day, full | 80.5 | 59.8 | 16.9 | 5.42 | 470 | 189 |
+| Night, calm | 107.4 | 80.6 | 13.0 | 3.87 | 365 | 34 |
+| Night, full | 91.0 | 60.0 | 15.1 | 4.56 | 399 | 166 |
+
+Of the 17.5 ms of a full day street, people cost 4.1, shadows 3.3, animals and carts 0.8, half of the points 1.8. Of the savings only `hold` shows clearly there (1.8 ms), `corners` gives 0.7.
+
+**The yardstick for every city:** about 5.4 million triangles in one picture (all passes together), 500 calls and 190 people in view is where a full street on this computer just holds 60 in its slowest moments. A view that needs more has to become lighter. This is measured for the Song city; another renderer may spend more on each point.
+
+In the first test full streets passed 60, their slowest moments did not quite. Since then `hold` (the shadows of what stands still are kept for a few pictures), `spread` (the choice of forms is spread over some pictures) and `plain` (see below) have come in.
 
 ## Step 3: animals, 1910, larger cities (1 January 2027, still going on)
 Who has which city: this branch has Song, 1910 and the shared files, and takes in the others when they are finished. `round-eleven-cities-bigger`: Chunqiu (in), Qin, Six Dynasties. `round-eleven-cities-han-shang`: Han (in), Shang. `round-eleven-cities-tang-ming`: Ming (in), Tang. Whoever has a city also puts its animals in. How a street is judged: "No two streets alike" in `experiments/chunqiu/STREETS.md`, with `lab/streets.mjs`.
