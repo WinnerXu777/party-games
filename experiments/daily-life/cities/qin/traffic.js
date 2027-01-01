@@ -1,0 +1,61 @@
+// What draws, carries and runs in and round Xianyang about 215 BCE. Ox carts bring what is heavy; the four-horse chariot with its standing driver is that of the bronze chariots from Mount Li; couriers and officers ride on a pad, without stirrups.
+// Pigs are black and live in walled sties, as the slips of Shuihudi count them; horses of the state were measured and branded. No donkey, no mule, no camel worth a picture, nobody grinds with an animal.
+// Where the roads lead stands in ways.js; ../../../qin-dynasty/tools/roads-test.js checks that they go through nothing.
+import { teams, man, VEHICLES, Herds, road, reins, onCart, COLOUR } from '../../teams.js';
+import { V, rod } from 'things.js'; import { all, ball } from 'things_work.js';
+import { POND } from './districts/north.js';
+import { WAYS } from './ways.js';
+const P = (m, ...g) => ({ m, g: all(...g) }), OX = ['yellow', 'red', 'brown', 'yellow', 'black'], { sin, cos, hypot, PI } = Math, odd = n => { const v = sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+// ---- ox carts with what each road carries
+const oxcart = () => ({ half: .95, ...VEHICLES.oxcart() }), base = () => { const K = oxcart(); return { ...K, body: K.body.filter(b => !/sack|rope|grain/.test(b.m)) }; };
+/** two soldiers of burnt clay on a bed of straw, the heads in a basket of their own */
+const clayCart = () => { const K = base(); K.body.push(P('straw', ball(.52, 1.05, 2.1, .22, 0, -.15, .9, 16)), P('brick', [-.24, .24].flatMap(x => [rod(V(x, -1.0, 1.1), V(x, -.1, 1.14), .2, .24, 14), rod(V(x, -.1, 1.14), V(x, .36, 1.1), .25, .3, 14), rod(V(x - .1, .36, 1.08), V(x - .1, .98, 1.06), .1, .08, 10), rod(V(x + .1, .36, 1.08), V(x + .1, .98, 1.06), .1, .08, 10), rod(V(x - .24, -.95, 1.12), V(x - .27, -.2, 1.1), .075, .07, 9), rod(V(x + .24, -.95, 1.12), V(x + .27, -.2, 1.1), .075, .07, 9), rod(V(x, -1.1, 1.12), V(x, -1.0, 1.12), .07, .08, 9)]))); return K; };
+const coalCart = () => { const K = base(); K.body.push(P('straw', [-.95, -.3, .35, .95].flatMap(y => [-.3, .3].map(x => rod(V(x, y, .84), V(x, y, 1.24), .24, .3, 14)))), P('iron', [-.95, -.3, .35, .95].flatMap(y => [-.3, .3].map(x => ball(.28, 1, 1, .5, x, y, 1.24, 12))))); return K; };
+const beamCart = () => { const K = base(); K.body.push(P('wood', [[-.3, .96], [.06, .98], [.36, .95], [-.12, 1.22], [.22, 1.23]].map(([x, z], i) => rod(V(x, -1.2 - .1 * (i % 3), z), V(x, 2.7 + .16 * (i % 2), z), .15, .13, 12))), P('rope', [-.5, .8].flatMap(y => [rod(V(-.55, y, .95), V(0, y, 1.42), .014, .014, 5), rod(V(.55, y, .95), V(0, y, 1.42), .014, .014, 5)]))); return K; };
+const wheelCart = () => { const K = base(), W = (x, tilt) => { const ring = Array.from({ length: 24 }, (_, i) => [i / 24 * 2 * PI, (i + 1) / 24 * 2 * PI]), at = (a, r) => V(x + tilt * (1 + sin(a)) * .3, -.1 + r * cos(a), 1.5 + r * sin(a)); return [...ring.map(([a, b]) => rod(at(a, .62), at(b, .62), .04, .04, 7)), ...Array.from({ length: 16 }, (_, i) => rod(at(i / 16 * 2 * PI, .1), at(i / 16 * 2 * PI, .6), .016, .014, 5)), rod(V(x - .1, -.1, 1.5), V(x + .1, -.1, 1.5), .1, .1, 12)]; }; K.body.push(P('wood', W(-.36, .1), W(-.12, .1), W(.14, .1), W(.38, .1))); return K; };
+const hayCart = () => { const K = base(); K.body.push(P('straw', ball(.7, 1, 1.75, .8, 0, -.05, 1.25, 20), Array.from({ length: 60 }, (_, i) => { const a = i * 2.4, b = Math.acos(1 - 1.6 * (i + .5) / 60), n = [sin(b) * cos(a) * .7, sin(b) * sin(a) * 1.22 - .05, 1.25 + cos(b) * .56]; return rod(V(...n), V(n[0] * 1.14, n[1] * 1.1, n[2] + .02 * sin(i * 3)), .012, .004, 4); }))); return K; };
+
+export function traffic({ phone, wild, sties, land, river, ...o }) {
+  const H = new Herds({ ...o, near: phone ? 20 : 45, seen: phone ? 90 : 210 }), day = [5.2, 19], T = teams(H, { hours: day, phone }), way = Object.fromEntries(Object.entries(WAYS).map(([k, p]) => [k, road(p, o.ground, 0)]));
+  /** how far along a road the point nearest to x, y lies */
+  const at = (w, x, y) => { let b = 0, d = 1e9; for (let s = 0; s < w.long; s += 1) { const q = w.at(s), e = hypot(q.x - x, q.y - y); if (e < d) { d = e; b = s; } } return b; };
+  H.narrow(-3, -21, 3, -9.4); H.narrow(-117.8, 53.6, -112.6, 58); H.narrow(112.6, 53.6, 117.8, 58); H.narrow(-60, -5, -54.8, 3);
+  // ---- ox carts
+  const ox = (k, x, y, name, make, coat, stop, more = {}) => T.cart(way[k], at(way[k], x, y), [name, make], coat, stop ? { stops: [[at(way[k], stop[0], stop[1]), stop[2]]], ...more } : more);
+  ox('west', -40, -59, 'ox cart', oxcart, OX[0], [-30, 12.7, 18]); ox('east', 57, 40, 'hay cart', hayCart, OX[1], [44, 13, 14]); ox('clay', -70, 65, 'clay cart', clayCart, OX[2], [-99.6, 88, 30]); ox('foundry', -90, 54.7, 'charcoal cart', coalCart, OX[4], [-73, .2, 24]); ox('wheels', 70, -.5, 'wheel cart', wheelCart, OX[1], [92, -.5, 20]); ox('eastward', 0, 54.7, 'ox cart', oxcart, OX[2]);
+  if (!phone) { ox('noble', 80, 80.4, 'beam cart', beamCart, OX[3], [98, 80.4, 26]); ox('westward', 90, 56.6, 'hay cart', hayCart, OX[4]); ox('west', -57, 30, 'beam cart', beamCart, OX[1]); ox('east', 75, -52.4, 'ox cart', oxcart, OX[2]); ox('clay', 20, 54.7, 'clay cart', clayCart, OX[0]); ox('eastward', -95, 54.7, 'charcoal cart', coalCart, OX[3]); }
+  // ---- the chariot of a minister: four black horses, the driver stands; behind it two of the guard in chariots with two horses
+  const chariot = (k, x, y, name, coat, who, more = {}) => { const K = VEHICLES[name]; return H.team(way[k], { from: at(way[k], x, y), hours: [6.5, 18], wide: name === 'chariot4' ? 3.5 : 2.6, cart: { name, make: () => ({ half: 1.25, ...K() }), paint: { ...COLOUR, lacquer: '#3a1510', umbrella: '#23201d', dark: '#241c18' } }, animals: K().horses.map((h, i) => ({ kind: 'horse', ahead: -h.y, out: -h.x, coat: Array.isArray(coat) ? coat[i % coat.length] : coat, wear: h.wear })), folk: [{ group: 'guard', age: 32, ...who, seat: [0, -.10, .80], walks: ['drive_chariot', ['reins']], stands: ['drive_chariot', ['reins']] }], tied: [...reins(0, 0), ...reins(0, 1)], ...more }); };
+  chariot('chariot', 2, -60, 'chariot4', 'black', { age: 40 }, { stops: [[at(way.chariot, 5.5, 6), 16]] }); if (!phone) chariot('chariot', 1.9, -78, 'chariot', ['bay', 'darkbay'], { age: 27 });
+  // ---- riders: couriers, an officer with two men, a groom who leads a horse to the noble street
+  const pad = { wear: ['bridle', 'pad'] }, who = (group, age, more = {}) => ({ group, age, pad: true, ...more });
+  T.ride(way.eastward, at(way.eastward, 40, 54.7), [{ ...pad, coat: 'bay', cloth: '#5b1d16', trim: '#1d1916', who: who('guard', 26) }]); T.ride(way.westward, at(way.westward, 30, 56.6), [{ ...pad, coat: 'black', cloth: '#26282c', trim: '#6e2018', who: who('guard', 41) }, { ...pad, coat: 'chestnut', cloth: '#5b1d16', trim: '#1d1916', who: who('guard', 30) }, { ...pad, coat: 'darkbay', cloth: '#5b1d16', trim: '#1d1916', who: who('guard', 24) }]);
+  if (!phone) { T.ride(way.noble, at(way.noble, 62, 80.4), [{ ...pad, coat: 'chestnut', cloth: '#4f5a64', trim: '#8a6a3a', who: who('rank', 44) }], { lead: { age: 19 } }); T.ride(way.east, at(way.east, 30, 12.9), [{ ...pad, coat: 'bay', cloth: '#26282c', trim: '#1d1916', who: who('guard', 22) }]); T.ride(way.west, at(way.west, -95, 56.6), [{ ...pad, coat: 'grey', cloth: '#6b4a2a', trim: '#2a1d14', who: who('home', 36) }]); }
+  // ---- droves: pigs to the market, sheep from the western meadows, oxen in the evening; cattle on the field road
+  if (!phone) { T.drove(way.eastward, at(way.eastward, -40, 54.7), 'pig', 9, { coat: ['black', 'black', 'black', 'pied', 'black'], row: 2, hours: [6, 12] }); T.drove(way.west, at(way.west, -88, -54), 'sheep', 12, { coat: ['white'], row: 3, dogs: 1, hours: [6, 11] }); T.drove(way.wheels, at(way.wheels, 100, 56.6), 'ox', 4, { coat: OX, row: 1, hours: [7, 16] }); }
+  T.cart(way.fields, at(way.fields, -30, -66.6), ['hay cart', hayCart], 'yellow'); T.drove(way.fields, at(way.fields, 40, -66.5), 'goat', 7, { coat: ['white', 'black', 'white', 'brown'], row: 2, hours: [6, 18] });
+  // ---- the animals the city's own plan puts somewhere: they get the real shapes and a will of their own
+  const COATS = ['bay', 'chestnut', 'darkbay', 'black', 'grey'], flock = new Map(), wet = (x, y) => land(x, y) < level(x, y) - .2, inPond = (x, y) => hypot((x - POND.x) / (POND.a + 1), (y - POND.y) / (POND.b + 1)) < 1, level = (x, y) => inPond(x, y) ? POND.z : river;
+  const swim = new Herds({ ...o, free: (x, y, z, r) => wet(x, y) && o.free(x, y, z, r), ground: (x, y) => wet(x, y) ? level(x, y) - .075 : -9, name: 'water birds', seen: phone ? 50 : 140 }); swim.room = () => {};
+  for (const [i, { role, x, y, a, gear, coat = 0, way: gone, act }] of wild.entries()) { const k = role + Math.round(x / 8) + ',' + Math.round(y / 8), n = flock.get(k) || 0; flock.set(k, n + 1);
+    if (role === 'horse') H.stay('horse', x, y, a, { coat: COATS[coat % 5], wear: gear === 'harness' ? ['bridle', 'yoke'] : gear === 'saddle' ? ['bridle', 'pad'] : ['bridle'], ...(gear === 'saddle' ? { cloth: '#5b1d16', trim: '#1d1916' } : {}) });
+    else if (role === 'ox') { if (!gone) H.stay('ox', x, y, a, { coat: OX[i % 5], wear: gear === 'cart' ? ['halter', 'yoke'] : ['halter'], lie: gear !== 'cart' }); }
+    else if (role === 'dog') H.wander('dog', x, y, 4, { coat: ['yellow', 'black', 'pied'][i % 3], quick: 1 });
+    else if (role === 'pig') H.wander('pig', x, y, 1.1, { coat: 'black', size: .8 + .2 * odd(i), lie: true });
+    else if (role === 'sheep') H.wander('sheep', x, y, 1.5, { coat: 'white', lie: true });
+    else if (role === 'hen' || role === 'cock') H.wander(role === 'cock' || !n ? 'rooster' : 'hen', x, y, 2.6, { coat: ['brown', 'yellow', 'black'][i % 3], night: true });
+    else if (act === 'swim') swim.wander(role, x, y, 3.4, {}); else H.wander(role, x, y, 2, {}); }
+  for (const [i, { p, w }] of sties.entries()) for (let j = 0; j < (phone ? 1 : 2); j++) H.wander('pig', p[0] + .4 * (j * 2 - 1), p[1] + .2 * j, w / 2 - .5, { coat: (i + j) % 5 === 4 ? 'pied' : 'black', size: .72 + .24 * odd(i * 3 + j), lie: true });
+  // ---- the market's pens: cattle in one, sheep and goats in the other; one yoke of oxen waits before the gate
+  for (const [x, y, t, c] of [[103.4, 26.6, 2.9, 0], [105, 26.4, 3.3, 1], [103.2, 18, .4, 2], [105, 20.6, 1.9, 4]]) H.stay('ox', x, y, t, { coat: OX[c], lie: y < 22, wear: ['halter'] });
+  T.flock('sheep', 109.2, 24.4, phone ? 3 : 7, 2.2, ['white'], { lie: true }); T.flock('goat', 109, 18.6, 3, 1.6, ['white', 'black', 'brown'], { lie: true });
+  T.parked(64.4, 9.8, 1.57, ['wheel cart', wheelCart], 'yellow'); T.parked(-66, -49.6 + 3.6, 1.57, ['hay cart', hayCart], 'red'); T.parked(-67.4, 78.4, PI, ['clay cart', clayCart], 'brown');
+  // ---- the shepherd's fold, geese on the green, ducks on the pond, hens in the yards
+  T.flock('sheep', -104.4, -62, phone ? 3 : 7, 2, ['white'], { lie: true }); T.flock('goose', -84.4, -47.4, 5, 2.6, ['white', 'grey', 'white']); T.flock('goat', 104.8, -57.6, 4, 2.6, ['white', 'black', 'brown'], { lie: true });
+  for (const [x, y, n, k] of [[-20, 90.6, 5, 'duck'], [-8, 99.6, 4, 'duck'], [-4, 94, 3, 'goose'], [-88, -38, 5, 'duck'], [70, -32, 4, 'duck'], [95, -37, 3, 'goose'], [-50, -30, 4, 'duck']]) for (let i = 0; i < (phone ? 2 : n); i++) { const X = x + cos(i * 2.4) * 1.3, Y = y + sin(i * 2.4) * 1.3; if (wet(X, Y)) swim.wander(k, X, Y, 4, { coat: k === 'duck' ? ['green', 'brown', 'brown', 'white'][i % 4] : ['white', 'grey'][i % 2], home: [x, y, 4.5] }); }
+  T.hens([[-72, 41.6, 4], [-92.4, 25.6, 4], [-103.6, 84.4, 4], [72.8, -54.4, 3], [-79.6, -47.6, 4], [93.4, -51.6, 3], [79.6, 91.8, 3], [-46, 47.6, 3], [52, 21, 3]]); T.dogs([[-78, 34, 7, 'yellow'], [-103.6, -57.8, 6, 'black'], [66, 34, 7, 'yellow'], [96.4, 3.2, 5, 'pied'], [-90.8, 80.4, 6, 'yellow'], [57.8, 72, 7, 'black'], [-58, 10, 7, 'yellow'], [84, -50, 6, 'pied'], [-62, -23.6, 6, 'yellow']]);
+  void man;
+  return { H, swim, load: () => Promise.all([H.load(), swim.load()]), step: (dt, town, me) => { swim.step(dt, town, null); H.step(dt, town, me); }, draw: () => { H.draw(); swim.draw(); }, lane: (x, y) => H.lane(x, y),
+    /** who stands in a chariot goes up and down with it */
+    seated: () => { for (const t of H.teams) if (t.cart && !t.away) for (const p of t.folk) if (p.seat) { const q = onCart(t, ...p.seat); p.x = q.x; p.y = q.y; p.z = q.z; p.turn = t.cart.turn; p.go = 0; } } };
+}

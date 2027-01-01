@@ -10,7 +10,7 @@ export function draw(lamps, houses) {
   const tex = f => { const t = new THREE.DataTexture(Uint16Array.from(f, THREE.DataUtils.toHalfFloat), W, D, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }; U.lampSum.value = tex(S); U.lampWay.value = tex(V); U.lampBox.value.set(x0, y0, W, D); return { W, D };
 }
 /** how much of the way from x, y along dx, dy lies inside the house b (0 to 1) */
-function through(b, x, y, dx, dy) { let a = 0, e = 1; for (const [p, d, lo, hi] of [[x, dx, b[0], b[2]], [y, dy, b[1], b[3]]]) { if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) return 0; continue; } const s = (lo - p) / d, t = (hi - p) / d; a = Math.max(a, Math.min(s, t)); e = Math.min(e, Math.max(s, t)); } return Math.max(0, e - a); }
+export function through(b, x, y, dx, dy) { let a = 0, e = 1; for (const [p, d, lo, hi] of [[x, dx, b[0], b[2]], [y, dy, b[1], b[3]]]) { if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) return 0; continue; } const s = (lo - p) / d, t = (hi - p) / d; a = Math.max(a, Math.min(s, t)); e = Math.min(e, Math.max(s, t)); } return Math.max(0, e - a); }
 export const strength = v => { U.lampOn.value = v; };
 const done = new WeakSet();
 /** a stuff that takes this light */
