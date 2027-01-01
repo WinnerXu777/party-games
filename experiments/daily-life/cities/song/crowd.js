@@ -26,8 +26,8 @@ export function gather(staying, drifting, free, ground) {
   for (const n of new Set(beasts.map(b => b.kind))) kind(n, ANIMALS[n], beasts.filter(b => b.kind === n).length);
   for (const { b, g } of drifting) if (b.drift) crew.push({ g, dx: -b.l * 0.37, dz: b.o.big ? 0.95 : 0.42, p: post({ group: 'worker', act: 'scull_boat', x: 0, y: 0, z: 0, turn: PI / 2 }) });
   herds = traffic({ plan, camera, paint, post, free, ground, phone, parked: PARKED, cast: (o, form) => { o.castShadow = !phone; o.layers.enable(MOVE); if (form === 2) o.layers.enable(DEEP); o.renderOrder = CUT.order ? 4 : 0; const deep = sun.shadow.getCamera(1); o.onBeforeShadow = (r, q, cam, eye) => { o.full = o.count; if (CUT.shade && form < 2 && eye === deep) o.count = 0; }; o.onAfterShadow = () => { o.count = o.full; }; } });
-  open({ lane: (x, y) => herds.lane(x, y), city: places(), spots: { free, ground }, era: 'song', dynasty: 'song', wardrobe: SONG, scene, plan, camera, people: phone ? 260 : 560, seen: phone ? 55 : 150, far: phone ? [4, 14] : [9, 28], chairs: true, seatTop: 0.05, paint }).then(async c => { await herds.load(); folk = c; ready = true; shades(c); dispatchEvent(new Event('people')); }).catch(e => console.error('the people could not come', e));
-  return phone ? 260 : 560;
+  open({ lane: (x, y) => herds.lane(x, y), city: places(), spots: { free, ground }, era: 'song', dynasty: 'song', wardrobe: SONG, scene, plan, camera, people: phone ? 300 : 840, seen: phone ? 55 : 150, far: phone ? [4, 14] : [9, 28], chairs: true, seatTop: 0.05, paint }).then(async c => { await herds.load(); folk = c; ready = true; shades(c); dispatchEvent(new Event('people')); }).catch(e => console.error('the people could not come', e));
+  return phone ? 300 : 840;
 }
 /** who casts a shadow where: into the near half of the shadow picture everybody as far as it reaches, into the far half only those who are far away, from lists of their own */
 function shades(c) {

@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { change } from '
 export const edit = (text, list, file) => { for (const l of list) { if (l.length === 2) { text = change(text, [l], file); continue; } const i = text.indexOf(l[0]), j = text.indexOf(l[1], i); if (i < 0 || j < 0 || text.indexOf(l[0], i + 1) >= 0) throw new Error(`${file} has changed, cannot find: ${l[0].slice(0, 60)}`); text = text.slice(0, i) + l[2] + text.slice(j + l[1].length); } return text; };
 
 /** the last shelf at the back stood in front of the foot of the stair, so nobody could walk up */
-const STAIRS = [['const ROOMS = {', 'export const ROOMS = {'], ['  herbs(w, d) {', '  herbs(w, d, o) {'], ["for (let x = -w + 1.2; x < w - 2.2; x += 2.1) thing('drugs'", "for (let x = -w + 1.2; x < w - (o.up ? 5.1 : 2.2); x += 2.1) thing('drugs'"], ['  books(w, d) {', '  books(w, d, o) {'], ["folk('scholar', [1.9, 2.4, 0]); for (let x = -w + 1.4; x < w - 1.5; x += 2.0)", "folk('scholar', [1.9, 2.4, 0]); for (let x = -w + (o.up ? 1.15 : 1.4); x < w - (o.up ? 5.1 : 1.5); x += 2.0)"]];
+const STAIRS = [['const ROOMS = {', 'export const ROOMS = {'], ['  herbs(w, d) {', '  herbs(w, d, o) {'], ["for (let x = -w + 1.2; x < w - 2.2; x += 2.1) thing('drugs'", "for (let x = -w + 1.2; x < w - (o.up ? 5.7 : 2.2); x += 2.1) thing('drugs'"], ['  books(w, d) {', '  books(w, d, o) {'], ["folk('scholar', [1.9, 2.4, 0]); for (let x = -w + 1.4; x < w - 1.5; x += 2.0)", "folk('scholar', [1.9, 2.4, 0]); for (let x = -w + (o.up ? 1.15 : 1.4); x < w - (o.up ? 5.1 : 1.5); x += 2.0)"]];
 
 const LOOK = [
   ['const air = { uTime', 'export const air = { uTime'], ['const HAZE = `', 'export const HAZE = `'], ['// ---- the one surface material.', 'export { bounce };\n// ---- the one surface material.'],

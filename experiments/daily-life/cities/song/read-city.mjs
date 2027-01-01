@@ -3,6 +3,7 @@
 import { collect, rooms, CELLS } from 'CITY/kit.js';
 import 'CITY/parts.js';
 import { CHUNKS } from 'CITY/city.js';
+import { WATERS } from 'CITY/more.js';
 import fs from 'node:fs';
 Object.assign(CELLS, JSON.parse(fs.readFileSync(process.argv[2] + '/art/signs.json')));
 const PI = Math.PI, r2 = v => Math.round(v * 100) / 100, walls = [], floors = [], places = [];
@@ -10,7 +11,7 @@ const KIND = { lodge: 'lodge', bedroom: 'home', grain: 'grain', wine: 'wine', fe
 const NAME = { lodge: 'the inn', bedroom: 'an upstairs room', grain: 'the grain shop', wine: 'the wine house', feast: 'the wine house, upstairs', tea: 'the tea house', pie: 'the pie shop', smith: 'the smithy', silk: 'the silk shop', store: 'the storehouse', fans: 'the fan shop', herbs: 'the medicine shop', books: 'the book printer', study: 'a study', pots: 'the porcelain shop', incense: 'the incense shop', home: 'a home', hall: 'the hall over the gate', bullion: 'the gold and silver house', eatery: 'the eating house', dyehall: 'the dye house', weave: 'the weavers’ house', clinic: 'the doctor’s house', lacquer: 'the lacquer shop', wheels: 'the wheelwright’s shed', shrine: 'the great hall', sutras: 'the library of the temple', farm: 'the farm house', lanterns: 'the lamp maker’s shop', customs: 'the customs office', granary: 'the granary' };
 /** what is sold in the open, and the spots of more.js that are no rooms */
 const TRADE = { birds: 'the bird seller', saddles: 'the saddler’s stand', mats: 'the mat seller', books: 'the book stand', medicine: 'the medicine seller', fruit: 'the fruit stand', clothes: 'the clothes stand', bows: 'the bow maker’s stand', fans: 'the fan seller', pots: 'the pot seller', flowers: 'the flower seller', nuns: 'the nuns’ embroidery' };
-const SPOT = { 'grain office': ['grain', 'the measuring yard', 4], 'temple gate': ['gate', 'the gate of the great temple', 5], burner: ['altar', 'the incense burner', 2], 'bell tower': ['garden', 'the bell tower', 2], 'dye tower': ['dye', 'the drying tower', 2], 'watch tower': ['square', 'the fire watch', 4], 'boat yard': ['smith', 'the boat yard', 5], 'field shrine': ['altar', 'the shrine of the soil', 2], 'low bridge': ['bridge', 'the low stone bridge', 5], 'water hall': ['garden', 'the halls in the pool', 5], 'pool terrace': ['garden', 'the terrace by the pool', 4], angler: ['water', 'the anglers’ bank', 2], 'gate house': ['gate', 'a gate', 2] };
+const SPOT = { 'grain office': ['grain', 'the measuring yard', 4], 'temple gate': ['square', 'the gate of the great temple', 5], burner: ['altar', 'the incense burner', 2], 'bell tower': ['garden', 'the bell tower', 2], 'dye tower': ['dye', 'the drying tower', 2], 'watch tower': ['square', 'the fire watch', 4], 'boat yard': ['smith', 'the boat yard', 5], 'field shrine': ['altar', 'the shrine of the soil', 2], 'low bridge': ['bridge', 'the low stone bridge', 5], 'water hall': ['garden', 'the halls in the pool', 5], 'pool terrace': ['garden', 'the terrace by the pool', 4], angler: ['water', 'the anglers’ bank', 2], 'gate house': ['square', 'a gate', 2] };
 let homes = 0;
 for (const c of CHUNKS) {
   const r0 = rooms.length, g = collect(2, c.seed, c.make), mine = []; walls.push(...g.walls); floors.push(...g.floors);
@@ -55,5 +56,5 @@ for (const [x, y] of [[-90, -58.6], [-112, -65], [-131, -70], [-142, -80]]) add(
 // people come and go where the roads leave the city, no longer in the middle of it
 for (const p of places) if (p.kind === 'edge') { p.kind = 'square'; delete p.also; } for (const [n, x, y] of [['the river road east', 152, -18], ['the river road west', -153, -22.6], ['the field road west', -152.6, -76], ['the boat builders’ road east', 151, -58.8], ['the exchange street east', 147.6, 103.6], ['the path north of the pool', -148.4, 93], ['the lane east of the dyers', 142, 30]]) add('edge', n, x, y, 0, { also: ['field'] });
 const num = l => l.map(q => q.map(v => v === undefined || v === null || !Number.isFinite(v) ? null : Math.round(v * 1e4) / 1e4));
-fs.writeFileSync(process.argv[3], JSON.stringify({ name: 'Song city', era: 'song', box: [-156, -98, 156, 135], start: [0, -20, 0], river: [-44.7, -25.3], places, walls: num(walls), floors: num(floors) }));
+fs.writeFileSync(process.argv[3], JSON.stringify({ name: 'Song city', era: 'song', box: [-156, -98, 156, 135], start: [0, -20, 0], river: [-44.7, -25.3], waters: WATERS, places, walls: num(walls), floors: num(floors) }));
 const c = {}; for (const p of places) { c[p.kind] = c[p.kind] || [0, 0]; c[p.kind][0]++; c[p.kind][1] += p.slots.length; } console.log(places.length, 'places', JSON.stringify(c));
