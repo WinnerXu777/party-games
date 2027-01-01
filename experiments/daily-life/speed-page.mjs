@@ -1,0 +1,4 @@
+// node speed-page.mjs SITE STREETS.json: writes SITE/speed-test.html, the page of a built city with speed-city.js in it. STREETS.json is the list of ways that lab/streets.mjs uses too.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const [site, list] = process.argv.slice(2), here = path.dirname(fileURLToPath(import.meta.url)), html = fs.readFileSync(path.join(site, 'index.html'), 'utf8'), at = html.match(/<script[^>]*src="page\.bundle\.js/); if (!at) throw new Error('the page has changed: its script was not found');
+const safe = s => s.replaceAll('</', '<\\/'), ways = Object.entries(JSON.parse(fs.readFileSync(list, 'utf8'))); fs.writeFileSync(path.join(site, 'speed-test.html'), html.replace(at[0], () => `<script>window.SPEED_WAYS = ${safe(JSON.stringify(ways))};\n${safe(fs.readFileSync(path.join(here, 'speed-city.js'), 'utf8'))}</script>\n${at[0]}`)); console.log(`speed-test.html: ${ways.length} streets`);

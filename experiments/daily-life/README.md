@@ -28,6 +28,8 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `mend.mjs` | mends every outfit while it is packed: no skin under cloth, forearms where a sleeve ends early, no shirt through a skirt, folds in a fixed order |
 | `cities/plain.js` | a plain town for tests, with every kind of place |
 | `offline.mjs` | a built city as a folder that opens with a double click: `node offline.mjs SITE OUT` |
+| `speed-city.js`, `speed-page.mjs` | the speed test for any built city: `node speed-page.mjs SITE cities/CITY/streets.json` |
+| `cities/all.mjs` | several cities in one folder: a page to choose one, and one speed test for all |
 | `far-heads.mjs` | the coarse heads of people far away, made again at build time with whole necks |
 | `reach.mjs` | can the townspeople walk to every room of a city: `node reach.mjs song` |
 | `cities/song/cut.js`, `edits.mjs`, `speed.js` | what the Song city leaves out because nobody sees it, the changes to its files, and the speed test page |
