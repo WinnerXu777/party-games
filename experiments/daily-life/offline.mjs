@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import path from 'node:path';
 const [site, out] = process.argv.slice(2).map(p => path.resolve(p)), PART = 6e6, files = [];
 if (!site || !out || !fs.existsSync(site + '/index.html')) throw new Error('usage: node offline.mjs SITE OUT, where SITE is a built city');
-const TYPE = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' };
+const TYPE = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.js': 'text/javascript' };
 for (const f of fs.readdirSync(site, { recursive: true }).map(String).sort()) if (fs.statSync(path.join(site, f)).isFile() && !f.endsWith('.html') && f !== 'page.bundle.js') files.push(f);
 fs.mkdirSync(out + '/city', { recursive: true }); const parts = []; let text = '';
 const flush = () => { if (!text) return; const n = `city/part${String(parts.length + 1).padStart(2, '0')}.js`; fs.writeFileSync(path.join(out, n), text); parts.push(n); text = ''; };
@@ -12,6 +12,7 @@ fs.writeFileSync(out + '/city/open.js', `const kept = new Map(), inside = u => {
 window.keep = (name, type, text) => { const b = atob(text), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); kept.set(name, new Blob([a], { type })); };
 const far = window.fetch.bind(window); window.fetch = (u, o) => { const f = inside(u instanceof Request ? u.url : u); return f ? Promise.resolve(new Response(f)) : far(u, o); };
 const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(u) { const f = inside(u); src.set.call(this, f ? URL.createObjectURL(f) : u); } });
+const Helper = window.Worker; window.Worker = class extends Helper { constructor(u, o) { const f = inside(u); super(f ? URL.createObjectURL(f) : u, o); } };
 `);
 // a browser opens no module from the disk, so a page whose script is one (the Han city) gets it written into the page
 const tag = /<script( type="module")? src="page\.bundle\.js[^"]*"><\/script>/, script = (src, module) => module ? `<script type="module">${fs.readFileSync(site + '/page.bundle.js', 'utf8').replace(/<\/script/gi, '<\\/script')}</script>` : `<script src="${src}"></script>`; fs.copyFileSync(site + '/page.bundle.js', out + '/city/page.bundle.js');

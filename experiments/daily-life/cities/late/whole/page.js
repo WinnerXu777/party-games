@@ -3,7 +3,7 @@ import * as look from 'LOOK:old-town';
 import { M as harbour } from 'LOOK:harbour'; import { M as market } from 'LOOK:market'; import { M as temple } from 'LOOK:temple-quarter'; import { M as lanes } from 'LOOK:back-lanes'; import { M as court } from 'LOOK:courthouse'; import { M as manor } from 'LOOK:manor-approach'; import { M as exam } from 'LOOK:exam-ground'; import { M as gate } from 'LOOK:gate-tower'; import { M as graves } from 'LOOK:graveyard';
 import { run } from 'TOWN';
 import * as P from './plan.js';
-import { draw, lit, strength } from './lampmap.js';
+import { draw, lit, strength, wet } from './lampmap.js';
 import { ready, live, herds } from '../crowd.js';
 const $ = id => document.getElementById(id), cloths = { harbour, market, 'temple-quarter': temple, 'back-lanes': lanes, courthouse: court, 'manor-approach': manor, 'exam-ground': exam, 'gate-tower': gate, graveyard: graves }, ask = document.currentScript.src.split('?')[1] || '', get = f => fetch(`${f}?${ask}`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r; });
 const data = Promise.all([get('town.json').then(r => r.json()), get('light.bin').then(r => r.arrayBuffer()).then(b => new Int16Array(b))]);
@@ -16,6 +16,7 @@ function menu(places, go) {
 }
 /** what only some quarters have, and what shines */
 data.then(([d]) => draw(P.lamps, d.jobs.map(j => j.reach))); for (const M of [look.M, ...Object.values(cloths)]) for (const m of Object.values(M)) if (m?.isMeshStandardMaterial && m.transparent !== true) lit(m);
+wet(look.inner.canalWater.material);
 function moods(name) { strength({ day: 0, evening: 7, night: 12 }[name]); const v = { day: [0.02, 0.1], evening: [0.9, 1.1], night: [1.4, 1.6] }[name], mat = look.M.mat; mat.emissiveMap ||= mat.map; mat.emissive.set(0xc8a070); mat.emissiveIntensity = { day: 0.42, evening: 0.06, night: 0 }[name]; mat.needsUpdate ||= !mat.userData.shines; mat.userData.shines = true; for (const M of Object.values(cloths)) { for (const [k, i] of [['oiledPaper', 0], ['whiteLamp', 1]]) if (M[k]?.emissiveIntensity !== undefined) M[k].emissiveIntensity = v[i]; } }
 /** the sounds of the quarter one is in */
 const audio = (() => { let on = false, now = null; const at = (x, y) => P.quarterAt(x, y) || P.quarters.reduce((b, q) => { const d = Math.hypot(q.at[0] - x, q.at[1] - y); return d < b[1] ? [q, d] : b; }, [null, 1e9])[0]; return { toggle() { on = !on; now?.cfg.audio?.toggle(); return on; }, update(x, y, z, mood, t) { const q = at(x, y); if (q !== now) { if (on) { now?.cfg.audio?.toggle(); q.cfg.audio?.toggle(); } now = q; } if (on) now.cfg.audio?.update(...now.back(x, y), z, mood, t); } }; })();
