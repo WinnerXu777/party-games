@@ -93,19 +93,21 @@ Take the light rectangle about 8 m wider than the street, because new roofs also
 
 Light is the share of the 42 MB by ground area. Small things (pots, tools, baskets) are drawn only within 24 m, so a street that is far away costs only its big shapes, and only while it is in view.
 
-**How a far street stays cheap.** The big shapes of all houses are joined into tiles of 32 m, one mesh for each stuff in a tile (`page.js`). The water mirrors only what is within 80 m, and none beyond 55 m. A coarse light of the whole town comes first (0.7 MB), then the fine light in 25 tiles, the nearest first (`look.js`, `loadLight`).
+**How a far street stays cheap.** The big shapes of all houses are joined into tiles of 32 m, and all tiles of one stuff lie in one `BatchedMesh` (`lot()` in `page.js`), so the graphics card gets one call for each stuff, whatever is in view. From 36 m on a tile is drawn with fewer points, from 80 m on with still fewer (`far.js`). Doors are batched too (`hung()`). The water mirrors only what is within 80 m, and none beyond 55 m. A coarse light of the whole town comes first (0.7 MB), then the fine light in 25 tiles, the nearest first (`look.js`, `loadLight`).
 
 | the whole city with people, at 1.6 m above the ground, measured without a graphics card | before | after |
 |---|---|---|
 | ground to walk on, rooms included | 6,600 m² | 27,800 m² |
 | rooms / doors | 76 / 43 | 236 / 134 |
 | people | 380 | 860 |
-| triangles in one picture: middle / most | 0.84 / 1.73 million | 1.59 / 3.10 million |
-| drawing calls: middle / most | 315 / 816 | 409 / 940 |
+| triangles in one picture, all passes: middle / most | not counted this way | 3.5 / 5.3 million |
+| drawing calls, all passes: middle / most | not counted this way | 250 / 368 |
 | work for the people in one picture | 0.9 ms | 3.2 ms |
 | start | 5 s | 14 s |
 | memory of the page | 0.6 GB | 1.0 GB |
 | download, all of it | 77 MB | 124 MB |
+
+The triangles and calls were counted again on 1 January at the door of the graphics card, as `daily-life/speed-city.js` does, from 24 places in four directions. Before tiles and doors were batched it was up to 6.5 million triangles and 2,100 calls.
 
 For comparison: Song drew 9.24 million triangles with 964 calls in a full street by day, and Caleb's RTX 4060 made 76 pictures a second of it. **No real graphics card has shown this town yet**, so the speed here is an estimate.
 
