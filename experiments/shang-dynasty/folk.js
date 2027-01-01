@@ -1,6 +1,6 @@
 // The townspeople and their animals: who stands where, who walks where to, and how a body moves. The shapes come from figures.js.
 import * as THREE from 'three';
-import { plan, dressed, phone, onStep, camera, normalPass } from './look.js';
+import { plan, dressed, phone, onStep, camera } from './look.js';
 import { NET, STEP } from './walk.js';
 const { sin, cos, PI, hypot, atan2, max, min, floor, abs } = Math, TAU = PI * 2, near = phone ? 0 : 8, mid = phone ? 13 : 34, far = phone ? 75 : 190;
 let seed = 5; const rnd = () => { seed = Math.imul(seed ^ seed >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0; return ((seed ^ seed >>> 13) >>> 0) / 4294967296; }, U = (a, b) => a + (b - a) * rnd(), one = a => a[floor(rnd() * a.length)];
@@ -28,7 +28,7 @@ const MOVE = `attribute vec4 aQ; attribute vec2 aJ; attribute vec4 iA; attribute
     p.z -= 0.040 * w * abs(sh) * step(0.6, hip); }`;
 const uTime = { value: 0 }, bend = s => { s.uniforms.uTime = uTime; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\n${MOVE}`).replace('#include <begin_vertex>', `vec3 moved = position, bent = vec3(0.0, 0.0, 1.0); move(moved, bent, uTime); vec3 transformed = moved;`); };
 const mat = dressed(MOVE, { vhead: 'varying float vStuff;', bend: 'transformed = moved; vStuff = aQ.y; vTint.rgb *= mix(vec3(1.0), iDye, aQ.z); if (aQ.y > 0.5 && aQ.y < 1.5) vTint.rgb *= iB.z;' });
-const shade = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); shade.onBeforeCompile = bend; if (normalPass) normalPass.onBeforeCompile = s => { s.uniforms.uTime = uTime; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n#ifdef USE_INSTANCING\nuniform float uTime;\n${MOVE}\n#endif`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n#ifdef USE_INSTANCING\nvec3 moved = position; move(moved, objectNormal, uTime);\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\ntransformed = moved;\n#endif'); };
+const shade = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); shade.onBeforeCompile = bend;
 
 // ---- one shape for all who look alike, in three finenesses that are made when they are first needed
 const kinds = new Map(), MOST = 96; export const everyone = [];

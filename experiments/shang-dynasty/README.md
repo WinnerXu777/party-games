@@ -40,3 +40,20 @@ Clear, mist or rain, at any time of day. A picture of all roofs from above, made
 ## Pictures
 
 Made by `tools/bake.py` from its own drawing and from scans and skies of [Poly Haven](https://polyhaven.com) (CC0). The bronze masks, wall paintings, flags and leaves are drawn by the script.
+
+## What one picture costs
+
+Measured with people and animals, 1 January 2027, million triangles and drawing orders of all passes together. The measure: Caleb's RTX 4060 keeps a full street of the Song city just at 60 in its slowest moments with 5.4 million and 470 (`../daily-life/HANDOVER.md`). Shang itself has not been measured on that card.
+
+| Where | Before | Now |
+| --- | --- | --- |
+| On the avenue | 11.1, 1860 | 5.0, 572 |
+| Before the city gate | 14.2, 2582 | 5.0, 633 |
+| Bone carvers | 9.0, 1561 | 3.6, 516 |
+| South bank, view of the river | 8.5, 1521 | 3.6, 588 |
+
+- The shade in corners reads the depth of the picture that is already there (`look.js`); the whole scene used to be drawn a second time for it. It is worked out for a quarter of the points.
+- The shadow picture has two halves. Each piece throws its shadow with one shape of its own (`caster`), the fine one within 20 m, otherwise the simple one. The far half is drawn again when the eye turns by three degrees or moves by 0.9 m, or every eighth time (`renew`).
+- Far pieces have all their little things in one mesh (`join`); near ones those without a picture on them.
+- The river, the canal and the pond are mirrored only while they are in view, with simple shapes and without people far away.
+- Trees have three finenesses, and only those in view are drawn (`treesSeen`); the far shadows have a list of their own. The ground is cut into pieces.

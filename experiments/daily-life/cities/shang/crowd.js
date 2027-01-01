@@ -1,11 +1,11 @@
 // The people of the Shang city, living. The city's own page (page.js, changed a little by build.mjs) calls settle() when everything stands, and live() for every picture. Animals come from traffic.js.
 import * as THREE from 'three';
 import { SHANG } from 'shang.js';                                                     // the wardrobe, from experiments/people
-import { scene, plan, camera, phone, noShade, ghosts } from './look.js';
+import { scene, plan, camera, phone, shadeOf, inMirror } from './look.js';
 import { places, trades } from './places.js';
-import { traffic } from './traffic.js'; import { twin, surface } from '../../herds.js'; import { JOBS } from '../../life.js'; import { ERAS } from '../../eras.js';
+import { traffic } from './traffic.js'; import { JOBS } from '../../life.js'; import { ERAS } from '../../eras.js';
 import { paint } from './light.js';
-import { open, inShape, walk, town, everyone, posts, post, meshes, skip, pace, met } from '../../dressed.js';
+import { open, walk, town, everyone, posts, post, meshes, skip, pace, met } from '../../dressed.js';
 export { town, everyone, skip, pace, met };
 export let ready = false; let herds = null; export const herd = () => herds;
 /** who pushes a boat along; g: the boat */
@@ -21,11 +21,13 @@ function keep(list) {
 export async function settle(notes, { ground, free }) {
   keep(notes.town); for (const s of notes.spots) { for (const q of s.slots) if (q.fixed) post({ x: q.x, y: q.y, z: q.z, turn: q.turn, group: 'worker', act: q.act, hours: [6, 18] }); s.slots = s.slots.filter(q => !q.fixed); }
   const { jobs, share } = trades(notes.spots); Object.assign(JOBS, jobs); for (const k in share) ERAS.shang.jobs[k] = share[k] * .42; Object.assign(ERAS.shang.jobs, { farmer: 9, smith: 0, carter: 2 });
-  const shapes = new THREE.Group(); shapes.rotation.x = -Math.PI / 2; shapes.updateMatrixWorld(true); ghosts.add(shapes); const near = (x, y, z = 1) => ground(x, y, z), all = [];
-  herds = traffic({ plan, camera, post, phone, paint, notes: notes.town, ground: near, free: (x, y, z) => free(x, y, z), cast: o => { all.push(o); const d = o.customDepthMaterial, t = twin(o, surface(d || null)); Object.defineProperty(t, 'visible', { get: () => o.count > 0, set() {} }); shapes.add(t); noShade.push(o); } });
-  const crowd = await open({ lane: (x, y) => herds.lane(x, y), city: places(notes.town, notes.spots), spots: { ground, free }, era: 'shang', dynasty: 'shang', wardrobe: SHANG, scene, plan, camera, people: phone ? 260 : 860, seen: phone ? 55 : 140, far: phone ? [4, 14] : [9, 28], seatTop: 0.03, light: 'torch', paint });
-  await herds.load(); for (const o of all) o.castShadow = o.receiveShadow = true;
-  for (const m of meshes()) { m.castShadow = m.receiveShadow = true; if (noShade) { const g = new THREE.Mesh(m.geometry, inShape(m.customDepthMaterial)); g.frustumCulled = false; ghosts.add(g); } } noShade.push(crowd); ready = true;
+  const near = (x, y, z = 1) => ground(x, y, z), all = [], yes = () => true, no = () => false, far = [];   // far: who is drawn in the simplest form, more than 28 m away
+  herds = traffic({ plan, camera, post, phone, paint, notes: notes.town, ground: near, free: (x, y, z) => free(x, y, z), cast: (o, form) => { all.push(o); if (form === 2) far.push(o); } });
+  const crowd = await open({ lane: (x, y) => herds.lane(x, y), city: places(notes.town, notes.spots), spots: { ground, free }, era: 'shang', dynasty: 'shang', wardrobe: SHANG, scene, plan, camera, people: phone ? 260 : 860, seen: phone ? 55 : 100, far: phone ? [4, 14] : [9, 28], seatTop: 0.03, light: 'torch', paint });
+  await herds.load(); const simple = new Set([crowd.farM, crowd.farF, ...Object.values(crowd.kinds).map(k => k.near[2])]); for (const m of meshes()) if (simple.has(m)) far.push(m);
+  for (const o of [...all, ...meshes()]) { o.castShadow = o.receiveShadow = true; shadeOf(o, yes, far.includes(o) ? yes : no); }
+  const { before, after } = inMirror; let hid = []; inMirror.before = () => { before(); hid = far.filter(o => o.visible); for (const o of hid) o.visible = false; }; inMirror.after = () => { after(); for (const o of hid) o.visible = true; };   // nobody misses them in the water
+  ready = true;
 }
 export function live(dt, eye, foot) {
   if (!ready) return; const h = town.hour; for (const p of posts) { if (p.hours) p.away = h < p.hours[0] || h >= p.hours[1]; const g = p.on; if (!g?.position) continue; const r = g.rotation.z, c = Math.cos(r), s = Math.sin(r), [a, b, z] = p.off; p.x = g.position.x + c * a - s * b; p.y = g.position.y + s * a + c * b; p.z = g.position.z + z; p.turn = r + Math.PI / 2; }
