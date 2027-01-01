@@ -39,7 +39,35 @@ Seen and left: some willow branches hang through walls into shops and upstairs r
 
 Checked: `check.mjs` all well in all nine periods; both pages from the disk without errors, without a graphics card. Not tried: a real graphics card, any browser but Chromium, and the other cities with the changed shared files (only `check.mjs`, not built).
 
-**Next:** Caleb's numbers. If a full street stays below 60, the last lines of the test say what to cut. Then step 3, the animals, the seven quarters of 1910 and the four rebuilds.
+**First numbers from Caleb's computer** (RTX 4060, 1920 x 911, 31 December; the second test, with the animals, is still awaited):
+
+| Pictures a second, slowest moments in brackets | Before | After |
+|---|---|---|
+| Day, calm | 71.6 (58.7) | 88.4 (60.0) |
+| Day, full | 63.4 (50.1) | 76.1 (56.4) |
+| Night, calm | 76.2 (59.7) | 88.4 (64.7) |
+| Night, full | 62.1 (50.9) | 73.7 (57.2) |
+
+Full streets passed 60, their slowest moments did not quite. Since then `hold` (the shadows of what stands still are kept for a few pictures), `spread` (the choice of forms is spread over some pictures) and `plain` (see below) have come in.
+
+## Step 3: animals, 1910, larger cities (1 January 2027, still going on)
+Who has which city: this branch has Song, 1910 and the shared files, and takes in the others when they are finished. `round-eleven-cities-bigger`: Chunqiu (in), Qin, Six Dynasties. `round-eleven-cities-han-shang`: Han (in), Shang. `round-eleven-cities-tang-ming`: Ming (in), Tang. Whoever has a city also puts its animals in. How a street is judged: "No two streets alike" in `experiments/chunqiu/STREETS.md`, with `lab/streets.mjs`.
+
+**Animals.** `herds.js` (animals, riders, teams, droves), `teams.js` (carts) and `herds-build.mjs` are shared; each city says in its own `traffic.js` which animals go where. The horse is "Bay Horse" by vinish.dev, CC BY 4.0, and its line has to stand on every page that shows it.
+
+**Song, about twice as wide** (`cities/song/more.js`, one sentence for every new place at its head). West: the night market, Sweet Water Lane on its canal, the physicians' street, the golden pool with its dragon boat, the willow road with farms. East: the dyers, the Xiangguo temple with market and stupas, Exchange Street, the granaries, the boat builders. 377 places, all reached on foot (`reach.mjs song`), 840 people, 76,000 parts, 699 lamps. Shop names are from Dongjing menghua lu (`signs.py`). 23 streets were looked at without their names (`streets.json`). Five old ones looked too alike and have got something of their own: umbrella makers, noodle makers, a bamboo lane, donkeys for hire, fishing nets. These five trades are guesses for the place, not for the time.
+- Winner's folder is still not changed: `edits.mjs` changes the files while building. After any change of `more.js` run `read-city.sh` first, or the people do not know the new places.
+- `plain`: the water mirrors simple forms, without small things and without people farther than 28 m, and only from where it can be seen. Quarters wider than 40 m are drawn in squares. Million triangles in one picture, with people: Southern lane 9.1, now 4.2; physicians' street 5.4, now 3.3; the pool from the north 7.6, now 6.1; the pool from the west 8.3, now 5.6.
+- The speed test now also walks by the pool, along Sweet Water Lane and through the night market.
+
+**1910, one town** (`cities/late/whole/`). All ten quarters stand in one plan (`plan.js`), with new streets between them (`streets.js`), a wall and gates: 749 houses, 2097 rooms, 840 people. Every room can be reached. Houses are made by a worker while one walks and let go again when one is far away (`store.js`, `pool.js`), so the whole town never lies in memory. 22 streets were compared without their names.
+- Build: `node cities/late/whole/build.mjs EXPERIMENTS NODE_MODULES SITE MOVES PEOPLE KIT LINEN CANAL_STREET`; `ONLY_CODE=1` when only code has changed, `DATA=1` when a house has moved.
+- Light at night: the engine has eight real lamps, so `lampmap.js` works out the light of all street lamps once, as a map from above, and every stuff takes it from there.
+- Canals: the eye of the mirror lay under the bed, so every reflection was black. Now what lies below the water is cut away (`looks.mjs`).
+- `speed-test.html` (`speed-walk.js`, for any city with `window.trial`) walks four streets by day and at night. Not yet tried on a real graphics card.
+- `offline.mjs` now also handles a page with a worker.
+
+Seen and left in 1910: a person who steps to the edge of a bridge can stand a little inside its stone.
 
 ---
 
