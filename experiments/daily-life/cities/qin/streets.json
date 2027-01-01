@@ -1,0 +1,15 @@
+{
+  "The highway": [[0, -10], [0, 14]],
+  "The street of the craftsmen": [[-19, 13], [-53, 13]],
+  "The street of the couriers": [[19, 13], [53, 13]],
+  "The armoury's yard": [[-20, -9], [-20, 12]],
+  "The courier's yard": [[20, -9], [20, 12]],
+  "The lane behind the workshops": [[-19.5, 25.6], [-52, 25.6]],
+  "The lane by the granaries": [[19.5, 25.6], [52, 25.6]],
+  "The second lane, west": [[-19.5, 35.6], [-52, 35.6]],
+  "The second lane, east": [[19.5, 35.6], [52, 35.6]],
+  "The north lane": [[-52, 44.6], [-12, 44.6]],
+  "The north lane, east": [[12, 44.6], [52, 44.6]],
+  "The quay": [[-30, -23.6], [36, -23.6]],
+  "The village": [[0, -43], [0, -64]]
+}

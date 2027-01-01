@@ -1,0 +1,15 @@
+// Walks the whole city from the bridge on, in steps of 20 cm, as a visitor would, and says which rooms and places cannot be reached.
+// npx esbuild tools/walk-test.js --bundle --platform=node --format=esm --outfile=/tmp/walk.mjs && node /tmp/walk.mjs
+import { collect } from '../kit.js'; import { CITY, PLACES, SITES, EDGE, land } from '../city.js'; import { walker } from '../walk.js'; import { folkList } from '../folk.js'; import { OPEN, FOLK } from '../street.js';
+const W = { floors: [], blocks: [], rooms: [] }; for (const c of CITY) { const g = collect(c.make, c.seed); for (const k in W) W[k].push(...g[k]); }
+const walk = walker({ ...W, land, edge: EDGE }), S = .2, seen = new Map(), key = (i, j, z) => i * 1e7 + j * 1e3 + Math.round(z * 4), todo = [[Math.round(.6 / S), Math.round(-44.5 / S), 0]], got = new Set(), at = [];
+seen.set(key(...todo[0]), 1); while (todo.length) { const [i, j, z] = todo.pop(), x = i * S, y = j * S; at.push([x, y, z]); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a * S, Y = y + b * S; if (walk.hit(X, Y, z)) continue; const h = walk.under(X, Y, z); if (h === null || h < z - .6) continue; const k = key(i + a, j + b, h); if (!seen.has(k)) { seen.set(k, 1); todo.push([i + a, j + b, h]); } } }
+let area = {}; for (const p of at) { const [r] = walk.where(...p); if (r) { got.add(r); const k = W.rooms.indexOf(r); area[k] = (area[k] || 0) + S * S; } }
+const near = (x, y, z, d) => at.some(p => Math.abs(p[0] - x) < d && Math.abs(p[1] - y) < d && Math.abs(p[2] - z) < .7);
+let bad = 0; const say = (...a) => { bad++; console.log(...a); }; W.rooms.forEach((r, k) => { const full = (r.x1 - r.x0) * (r.y1 - r.y0); if (!got.has(r)) say('NOT REACHED', r.name, [r.x0, r.y0, r.z0].map(v => v.toFixed(1)).join(' ')); else if (area[k] < full * .18) say('tight', r.name, area[k].toFixed(1), 'of', full.toFixed(1), 'm2'); });
+for (const p of PLACES) if (!near(...p.at, .5)) say('place not reached', p.key, walk.under(...p.at), walk.hit(...p.at)); for (const [k, s] of Object.entries(SITES)) if (!s.make) say('no house', k);
+for (const [kind, name, x, y, z] of OPEN) if (!near(x, y, z, .5)) say('open place not reached', name, x, y);
+for (const f of FOLK) if (walk.hit(f.x, f.y, walk.under(f.x, f.y, .5) ?? 0)) say('post stands in something', f.role, f.x, f.y);
+// people: feet on a floor, and not in a wall
+for (const f of folkList(walk.under)) { if (f.way) { for (const [x, y] of f.way) if (!near(x, y, f.z || 0, .4)) say('way out of reach', f.role, x, y, 'z', f.z); for (let i = 1; i < f.way.length; i++) { const [a, b] = [f.way[i - 1], f.way[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .25); let z = f.z || 0; for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n; z = walk.under(x, y, z) ?? z; if (walk.hit(x, y, z)) { say('walks through something', f.role, x.toFixed(1), y.toFixed(1), z.toFixed(1)); break; } } } } }
+console.log(W.rooms.length, 'rooms,', got.size, 'reached;', at.length, 'steps;', bad, 'remarks'); process.exitCode = bad ? 1 : 0;
