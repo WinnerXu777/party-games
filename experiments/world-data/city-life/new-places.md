@@ -82,3 +82,16 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 - **What happens there:** If the player chooses Outcome B in `six-02`, Wang Lang sees the hard, un-romantic truth behind Jiankang's *Peach Blossom Spring* daydreams and gives genuine copper cash for winter grain.
 - **Did it really exist?** The specific cove is fictional, but unrecorded northern refugee settlements along the lower Yangtze marshes trying to escape tax registers and corvée were a constant reality of the Southern Dynasties.
 - **Source:** **read** ([Britannica: Six Dynasties](https://www.britannica.com/event/Six-Dynasties); [Cambridge History of China, Vol. 2: Society and Realia](https://www.cambridge.org/core/books/cambridge-history-of-china/society-and-realia/982986F0204B218055EF950237DDF87F)).
+
+---
+
+## A City of the First Emperor (`qin`, 215 BCE)
+
+### 1. The Ten-Li South Relay Post (`十里南郵亭`)
+- **City:** `qin` (215 BCE)
+- **What it is:** A small rammed-earth roadside postal waypoint (`郵亭`) set ten *li* down `the south road` with a whitewashed distance-pillar, water trough, iron lantern-hook, and bamboo receipt-rack where foot-relays (`步傳`) and mounted couriers hand off black-lacquered dispatch tubes.
+- **Which story needs it:** `qin-05` (*The Courier's Lame Bay*).
+- **Rough size:** A compact square relay post (~10 m × 10 m) beside the six-*chi*-gauge imperial highway.
+- **What happens there:** If the player chooses Outcome A in `qin-05`, you and `qin_feng_chi` sprint down the highway to hand off the Xianyang dispatch on time without crippling the injured chestnut bay.
+- **Did it really exist?** Yes — Qin maintained roadside *you* (`郵`) foot-relay stations at regular ten-*li* intervals along its imperial highways, documented directly in the Shuihudi *Xingshu lü* statutes.
+- **Source:** **read** ([ChinaKnowledge.de: Shuihudi Qin Bamboo Texts](http://www.chinaknowledge.de/Literature/Historiography/shuihudiqinmuzhujian.html)).

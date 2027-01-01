@@ -646,3 +646,92 @@
 - **Reward:** **In Six Dynasties Jiankang (stays in this era):** a pale olive-green Yue celadon lotus tea bowl from Tao Qing. **Cross-era knowledge (travels with you):** *Ballast & Barter Sense* (judging when silk, salt, paper, or manuscripts beat heavy coin on long river and caravan routes across `qin`, `han`, `tang`, `song`, and `ming`).
 - **What changes in the city afterwards:** `six_tao_qing` pairs every celadon shipment with silk or copied scrolls from `the lane of the scholars`, easing the iron-coin crush along `the bridge`.
 - **Thread to another city or story:** The unwieldy bulk of iron coinage recurs five centuries later in Sichuan, prompting the very first paper bills (`交子`) known to `song` Bianjing merchants (`song-02`; **read**, [Cambridge Economic History of China](https://www.cambridge.org/core/books/cambridge-economic-history-of-china/monetary-system/1AD0E307C8CA9F31329E1203AF52D5BC)).
+
+---
+
+## A City of the First Emperor (`qin`, 215 BCE)
+
+### qin-01: The Blind Lutist's Belt-Hook (盲樂師的帶鉤)
+- **Kind:** Suspense, misunderstanding & quiet grief
+- **Source:** Jing Ke's 227 BCE assassination attempt on the King of Qin, royal physician Xia Wuju (`夏無且`), and the Yan *zhu*-player Gao Jianli (`高漸離`) in Sima Qian's *Shiji* (`史記·刺客列傳`; **read**, [CText: Biographies of Assassins](https://ctext.org/shiji/ci-ke-lie-zhuan)), paired with Qin's post-221 BCE melting of Six-State bronzes (**read**, [Britannica: The Qin Empire](https://www.britannica.com/place/China/The-Qin-empire-221-207-bce)). *Expanded from `docs/time-story/side-stories.md` (3.1) — 227 BCE is vivid living memory twelve years before 215 BCE.*
+- **Who asks:** `qin_meng_yi` (Physician Meng `蒙醫`, aging former apprentice of Xia Wuju at `the room of the physician`).
+- **How the player comes across it naturally:** At `the wine house`, a blind Yan traveller (`qin_gao_mang`) strikes a soft five-string *zhu* (`筑`) melody while Physician Meng freezes pale behind a timber pillar, convinced an avenger from Gao Jianli's circle has tracked him down twelve years after the Xianyang throne-hall attack.
+- **Step by step:**
+  1. Calm Physician Meng inside `the room of the physician` before he alerts `the guardroom of the hall`, and agree to speak with Blind Master Gao yourself.
+  2. Follow Master Gao cleanly from `the dining room of the couriers` to `the school for clerks` (where `qin_chu_lao` vouches for his gentle bearing) and then to `the mint` before the noon crucible fires.
+  3. Discover what Master Gao actually carries — no concealed lead weapon, only saved *Ban Liang* (`半兩`) coins and scrap copper to redeem his late sister's small bird-head Yan bronze belt-hook before the mint melts down confiscated Six-State bronze!
+- **Choice & outcomes:**
+  - **Outcome A (Bring Inspector Li `qin_li_heng` to `the mint` to weigh Master Gao's scrap copper against the belt-hook grain for grain):** Since the imperial foundry loses not a single *zhu* of bronze mass, Inspector Li legally releases the small belt-hook before the furnace roars, and Master Gao presses his forehead to the stones in gratitude.
+  - **Outcome B (Bring Physician Meng face-to-face with Master Gao over warm millet ale at `the wine house` first):** Meng contributes his own spare scrap copper mortar-lid to make up the weight at `the mint`, and the two aging survivors of 227 BCE share a quiet toast — laying down twelve years of fear together.
+- **Twist:** The feared Yan assassin never cared about kings or throne-hall feuds — he walked a thousand *li* blind solely to keep one thumb-sized bronze keepsake of his younger sister out of the melting pot.
+- **Reward:** **In Qin (stays in this era):** a dried mugwort-and-cinnamon physician's herb pouch from Meng Yi and Master Gao's carved bone *zhu* tuning-key. **Cross-era knowledge (travels with you):** *Yan Lullaby & Steady Pulse* (calms frightened witnesses and unlocks an ancient five-string tune in later wine houses and tea houses).
+- **What changes in the city afterwards:** `qin_meng_yi` sleeps without nightmares for the first time in a decade, and `qin_gao_mang` plays peaceful evening airs at `the wine house` until he sets out for home.
+- **Thread to another city or story:** On the scrap-bronze bench of `the mint` beside the Yan belt-hook lies a confiscated **Chunqiu (500 BCE)** Wu–Yue bronze blade-collar, linking straight back to the river casting-houses of `chunqiu`.
+
+### qin-02: Felt Soles for the North Wall (塞外寒衣)
+- **Kind:** Quiet tenderness & wartime solidarity
+- **Source:** General Meng Tian's real **215 BCE northern campaign** of 300,000 soldiers against the Xiongnu (**read**, [Academy of Chinese Studies: The Great Wall](https://chiculture.org.hk/en/china-five-thousand-years/1929)) and the real Shuihudi M4 wooden-tablet letters of Qin soldiers Heifu and Jing begging home for warm clothes and cash (**read**, [Brill: Shuihudi M4 Letters](https://brill.com/view/journals/bsms/8/1/article-p57_3.xml)), grounding the human truth behind the much later Tang–Song Lady Meng Jiang (`孟姜女`) ballad (not yet told in 215 BCE). *Expanded from `docs/time-story/side-stories.md` (3.2).*
+- **Who asks:** `qin_jiang` (Jiang `姜`, nineteen-year-old newlywed boarding at `a widow’s house` with `qin_yan`).
+- **How the player comes across it naturally:** Outside `the courier office`, Jiang turns away holding a neat oil-cloth bundle with red eyes: her husband was drafted north into Meng Tian's 215 BCE levy, and strict Qin postal statutes (`行書律`) forbid private family parcels on state relay horses.
+- **Step by step:**
+  1. Visit `a farmhouse` with Jiang to gather thick autumn sheep-wool fleece from `qin_xi_sao`, then help Jiang and `qin_yan` wet-felt and stitch dense three-layer wool soles (each marked with Jiang's three-knot mulberry thread) and smooth a tiny pearwood comb.
+  2. Walk to `the armoury` where gruff Quartermaster Bai (`qin_bai_du`) is packing winter leather boots for the northern oxcarts, and earn his respect by helping mend twelve split leather straps and checking bronze halberd tallies.
+  3. Decide at `the yard by the oxcart` before the midday convoy rolls north how to send Jiang's winter warmth safely.
+- **Choice & outcomes:**
+  - **Outcome A (Confess plainly to Quartermaster Bai while tucking Jiang's felt soles and wooden comb inside boot pair seven of the official winter crate):** Bai's stern jaw softens; silently he adds his own pair of coarse wool foot-wraps beside Jiang's soles, muttering *"My own boy marched north last spring too."*
+  - **Outcome B (Ask travelling broker Master Zhao `qin_zhao_shang` at `the wine house` to carry a full wool-felt winter jacket and Jiang's soles aboard his road-pass wagon heading to the northern relay towns):** It costs two bolts of Yan's hemp cloth, yet Master Zhao delivers a whole warm tunic straight to her husband's frontier post with a wooden reply-tablet sent back!
+- **Twist:** Behind Qin's iron garrison discipline, even the gruffest armoury quartermaster is a worried father packing warm wool for boys shivering beyond the Yellow River.
+- **Reward:** **In Qin (stays in this era):** a polished bone stitch-awl and lined felt winter sandals from Jiang. **Cross-era knowledge (travels with you):** *Three-Knot Seam & Winter Kit* (spotting hidden family marks in clothing and preparing cold-weather gear across `han`, `tang`, `ming`, and `late`).
+- **What changes in the city afterwards:** `qin_bai_du` lets wives from `a widow’s house` mend garrison leather straps for honest *Ban Liang* pay, and `qin_jiang` starts stitching spring soles with calm hope.
+- **Thread to another city or story:** Echoes the Shuihudi soldiers' letters behind Qin's main story (*Three Thousand Names*) and explains why centuries later in `tang` Chang'an (`tang-04`) and `late` (1910), autumn songs still remember wives beating winter cloth under the moon.
+
+### qin-03: The Hollow Measure (空斗藏詩)
+- **Kind:** Craft cleverness & quiet cultural courage
+- **Source:** Qin's 221 BCE unification of weights and measures (`平斗甬`, inscribed bronze standard weights; **read**, [NIST: Replica Bronze Weight for 8 Jin](https://www.nist.gov/nist-museum/beautiful-measures-exhibit/replica-bronze-weight-8-jin)) and Shuihudi *Xiaolü* (`效律`) audit statutes (**read**, [ChinaKnowledge.de: Shuihudi Qin Bamboo Texts](http://www.chinaknowledge.de/Literature/Historiography/shuihudiqinmuzhujian.html)), set two years *before* the 213 BCE book-burning edict. *Expanded from `docs/time-story/side-stories.md` (3.3).*
+- **Who asks:** `qin_chu_lao` (Old Scribe Chu `楚老史`, sweeping floors behind `the school for clerks`).
+- **How the player comes across it naturally:** On the eve of `Weights and measures are checked` (`平斗甬`), Old Scribe Chu whispers over a worn silk-and-bamboo bundle of ancient southern folk songs: anxious rumours from Xianyang warn that private Six-State poetry scrolls may soon be seized, and he cannot bear to lose the voices of the old states.
+- **Step by step:**
+  1. Accompany Old Scribe Chu to `the lacquer shop` where widow craftsman `qin_fan_qi` turns a seasoned walnut double-walled wooden grain-measure (`斗`) whose inner basin holds **one exact imperial *dou* of millet** — verified to the last grain against a bronze template so it breaks no weighing law!
+  2. Seal Old Chu's fragile silk-and-bamboo song scroll in dry beeswax inside the hollow walnut floor and cure the black-and-red lacquer mirror-smooth.
+  3. Stand beside Old Chu and Fan Qi at `the pavilion of the measures` when stern Inspector Li (`qin_li_heng`) taps every vessel with his bronze test-rod.
+- **Choice & outcomes:**
+  - **Outcome A (Present the double-walled lacquer measure openly to Inspector Li at `the pavilion of the measures`):** Li taps the walnut base, hears the unmistakable hollow ring, pauses with raised iron brand — then quietly asks Old Chu to recite the opening lines of *Guan Ju* (`關雎`) from memory. When Chu recites them clear and true, Li stamps the measure **"STANDARD" (`準`)** without breaking the seal, whispering *"One weight for the empire; old songs hurt no balance-beam."*
+  - **Outcome B (Keep Fan Qi's workshop completely out of danger under `連坐` by presenting a plain solid measure at the pavilion and sealing Old Chu's waxed silk scroll inside a dry niche behind `the hall of the ancestors` instead):** Fan Qi's workshop passes cleanly without a heartbeat of risk, and Old Chu marks the ancestral niche stone with a tiny osprey scratch so future generations can still recover the songs.
+- **Twist:** The strictest legalist auditor in the county — born in old Wei — secretly knows all three hundred Odes by heart from his grandfather's knee.
+- **Reward:** **In Qin (stays in this era):** a miniature black-and-red lacquered seal-script brush box from Fan Qi and Old Chu. **Cross-era knowledge (travels with you):** *Exact-Dou Eye & Ancient Odes* (testing vessel capacities honestly and quoting pre-Qin verse variants to win over classical scholars in `han` and `six`).
+- **What changes in the city afterwards:** `qin_li_heng` occasionally lingers behind `the school for clerks` at dusk to trade quiet literary comments with `qin_chu_lao`, and `qin_fan_qi`'s stamped measures command top price in `the market before the shops`.
+- **Thread to another city or story:** Three hundred forty-five years later in `han` Luoyang (`han-04`), Old Wei's treasured Qin-era bamboo *Shijing* slip carries the exact southern *Guan Ju* variant preserved in this county!
+
+### qin-04: The Girth of the Plough Ox (課牛量腰)
+- **Kind:** Rural humour, care & legalist statute puzzle
+- **Source:** Real Shuihudi Qin bamboo statutes on state husbandry and quarterly cattle assessments (*Niuyang ke* `牛羊課`, *Jiuyuan lü* `廄苑律`) and the *Yao lü* (`徭律`) rule that **heavy rain cancels corvée (`水雨，除興`)** (**read**, [ChinaKnowledge.de: Shuihudi Qin Bamboo Texts](http://www.chinaknowledge.de/Literature/Historiography/shuihudiqinmuzhujian.html); `eras.js` `cattle_check` `課牛`).
+- **Who asks:** `qin_xi_sao` (Sister Xi `喜嫂`, south-road farmer at `a farmhouse`).
+- **How the player comes across it naturally:** In `a farm yard`, Sister Xi wraps a notched hemp cord around her prized state plough ox and groans: an overzealous bailiff forced her ox to haul mud carts during last week's downpour, straining its shoulder so its waist-girth dropped half a *cun* — and under *Niuyang ke*, an inch lost by inspection day brings ten lashes!
+- **Step by step:**
+  1. Fetch warm mugwort shoulder-salve from `qin_meng_yi` at `the room of the physician` and buy two scoops of roasted soybeans and dry bean-husks at `the market before the shops` and `the granary` to nurse the strained ox properly.
+  2. Visit Clerk Heifu (`qin_heifu`) at `the office of the clerks`, who pulls the exact bamboo slip of *Yao lü* (`徭律`) proving that **heavy rain legally suspends earthwork levies (`水雨，除興`)** — meaning the bailiff had no lawful right to drag a plough ox into rain-soaked mud!
+  3. Lead the glossy brushed ox to `the city gate` / `the yard by the oxcart` when Inspector Li (`qin_li_heng`) arrives with the official county measuring-cord.
+- **Choice & outcomes:**
+  - **Outcome A (Present Heifu's copied *Yao lü* rain-exemption slip squarely to Inspector Li):** Li verifies the rainy-day weather log in `the archive of the hall`, reprimands the overzealous bailiff on the spot, excuses Sister Xi's ox cleanly, and orders extra rest days for every south-road ox pulled out in rain.
+  - **Outcome B (Spend the whole night massaging the ox's shoulder with Meng's warm salve and feeding warm bean mash so its girth rebounds completely without needing an excuse):** The next afternoon the county cord clicks comfortably past the top mark — winning Sister Xi the official Qin *Niuyang ke* prize of a jar of millet ale and two strips of dried meat!
+- **Twist:** In Qin, the fiercest written law code in ancient China also holds the sharpest shield for ordinary farmers — if you know which bamboo slip to pull.
+- **Reward:** **In Qin (stays in this era):** a strip of county-prize dried beef and Sister Xi's notched hemp livestock cord. **Cross-era knowledge (travels with you):** *Statute & Livestock Craft* (spotting lawful exemptions in bureaucratic rules and calming draft animals across `han`, `tang`, `song`, and `ming`).
+- **What changes in the city afterwards:** Township bailiffs stop calling out farm oxen during downpours, and `qin_xi_sao`'s glossy ox becomes the pride of `the south road`.
+- **Thread to another city or story:** The Qin legal habit of checking written weather logs carries straight into `han` Luoyang's astronomical and calendar bureau (`han-03`, `the rooms of the astronomers`).
+
+### qin-05: The Courier's Lame Bay (傳舍護馬)
+- **Kind:** Compassion under strict deadlines
+- **Source:** Shuihudi Qin bamboo statutes on postal relays, horse care, and urgent dispatches (*Xingshu lü* `行書律`, *Chuanshi lü* `傳食律`, *Jiuyuan lü* `廄苑律`; **read**, [ChinaKnowledge.de: Shuihudi Qin Bamboo Texts](http://www.chinaknowledge.de/Literature/Historiography/shuihudiqinmuzhujian.html)).
+- **Who asks:** `qin_feng_chi` (Courier Feng Chi `馮馳`, relay horseman at `the courier office` and `the stable`).
+- **How the player comes across it naturally:** Just as a black-lacquered urgent dispatch from Xianyang slams onto `the courier office` desk, Feng Chi kneels in `the stable` beside his last fresh relay horse — a gentle chestnut bay — holding up a bleeding hoof pierced by a sharp splinter of iron slag. Riding her hard will cripple her permanently under *Jiuyuan lü*, while delaying the dispatch brings flogging under *Xingshu lü*!
+- **Step by step:**
+  1. Fetch Physician Meng (`qin_meng_yi`) from `the room of the physician` with bronze tweezers, boiled salt water, and clean linen to draw the slag splinter cleanly out of the bay's frog without deepening the wound.
+  2. Check the official relay ledger at `the courier office` with `qin_heifu` to confirm both lawful ways out of the trap: borrowing a garrison mount by signed tally from `the armoury`, or dispatching a **two-man legal foot-relay (`步傳`)** down `the south road` to the next post ten *li* away.
+  3. Act immediately before the clay-sealed bamboo dispatch loses a quarter-watch!
+- **Choice & outcomes:**
+  - **Outcome A (Lace hemp running-sandals and run the sealed bamboo dispatch ten *li* down `the south road` alongside Feng Chi as a legal *Xingshu lü* foot-relay):** Both of you arrive breathless with mud to the knees and six minutes to spare; the chestnut bay rests completely untouched in clean straw, and the post grooms cheer you as the fastest legs in the commandery.
+  - **Outcome B (Convince Quartermaster Bai `qin_bai_du` at `the chariot before the armoury` to co-sign an emergency military-mount loan tally for his sturdy spare gelding):** Feng Chi thunders south on schedule, Physician Meng heals the chestnut bay within three days, and the garrison and courier station forge a lasting emergency-horse pact.
+- **Twist:** Everyone fears Qin statutes as a blind trap — yet Feng Chi's stubborn refusal to break an innocent horse forces both soldier and clerk to use the law's own emergency clauses with humanity.
+- **Reward:** **In Qin (stays in this era):** a braided rawhide courier-belt and brass relay-token pass (for daytime post-house meals) from Feng Chi. **Cross-era knowledge (travels with you):** *Post-Horse & Foot-Relay Pacing* (judging hoof soundness and conserving breath on timed runs across every city).
+- **What changes in the city afterwards:** The smithy sweeps iron slag clean off the highway cobbles outside `the stable`, and the chestnut bay nickers cheerfully whenever you pass `the courier office`.
+- **Thread to another city or story:** Qin's timed bamboo-dispatch relay (`傳`) is the direct ancestor of the imperial post-stations that later carry silk decrees and *Dibao* capital gazettes in `tang`, `song`, and `ming`.

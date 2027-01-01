@@ -2346,5 +2346,301 @@
     "if_player_steps_in": "Xie Yun shares a sharp couplet that can also help the player win the pastoral picnic in six-02.",
     "sure": "read",
     "source": "http://www.chinaknowledge.de/Literature/Poetry/wenxuan.html"
+  },
+  {
+    "id": "qin_moment_01",
+    "era": "qin",
+    "place": "the wine house",
+    "hours": [
+      13.5,
+      15.5
+    ],
+    "who": [
+      "qin_gao_mang",
+      "qin_meng_yi"
+    ],
+    "what_happens": "Blind Master Gao strikes a quiet five-string Yan lullaby on his zhu while aging Physician Meng freezes behind a wooden pillar, clutching his herb satchel in dread.",
+    "lines": [
+      {
+        "speaker": "qin_meng_yi",
+        "en": "That Yan accent... that heavy zhu... has Gao Jianli’s circle come twelve years later for Xia Wuju’s pupils?",
+        "zh": "這燕人口音……這重筑……莫非高漸離故友隔了十二年尋夏無且弟子來了？"
+      },
+      {
+        "speaker": "qin_gao_mang",
+        "en": "Sit down, old doctor — my hands carry no lead weights, only a song for a dead sister.",
+        "zh": "老醫官請坐——我這筑裡沒灌鉛，只彈給亡妹聽。"
+      }
+    ],
+    "if_player_steps_in": "Calming Physician Meng and speaking plainly with Blind Master Gao opens qin-01 (The Blind Lutist’s Belt-Hook).",
+    "sure": "read",
+    "source": "https://ctext.org/shiji/ci-ke-lie-zhuan"
+  },
+  {
+    "id": "qin_moment_02",
+    "era": "qin",
+    "place": "the armoury",
+    "hours": [
+      9.5,
+      11.5
+    ],
+    "who": [
+      "qin_jiang",
+      "qin_bai_du"
+    ],
+    "what_happens": "Newlywed Jiang returns twelve tightly stitched leather boot-straps to Quartermaster Bai, silently setting two thick wool-felt winter insoles beside the northern supply crate.",
+    "lines": [
+      {
+        "speaker": "qin_jiang",
+        "en": "The courier office turned away my parcel, Quartermaster — just let these soles ride inside the winter boot-crate.",
+        "zh": "傳舍不收私包，白督——只求讓這雙毛氈底隨北運軍靴箱走。"
+      },
+      {
+        "speaker": "qin_bai_du",
+        "en": "Leave them on the bench and keep your voice down. My own boy marched north last spring.",
+        "zh": "擱案上，別聲張。我兒子今春也北去了。"
+      }
+    ],
+    "if_player_steps_in": "Offering to help stitch the hidden comb and mend straps opens qin-02 (Felt Soles for the North Wall).",
+    "sure": "read",
+    "source": "https://chiculture.org.hk/en/china-five-thousand-years/1929"
+  },
+  {
+    "id": "qin_moment_03",
+    "era": "qin",
+    "place": "the lacquer shop",
+    "hours": [
+      9.5,
+      11
+    ],
+    "who": [
+      "qin_chu_lao",
+      "qin_fan_qi"
+    ],
+    "what_happens": "Old Scribe Chu taps the hollow double base of a gleaming black-lacquered wooden grain-measure while Fan Qi checks its rim against a bronze template.",
+    "lines": [
+      {
+        "speaker": "qin_chu_lao",
+        "en": "If rumours from Xianyang prove true, Mistress Fan, this hollow floor may be the last dry shelter for our southern songs.",
+        "zh": "樊娘子，咸陽風聲若真，這夾底斗便是古風詩最後的乾巢。"
+      },
+      {
+        "speaker": "qin_fan_qi",
+        "en": "One exact imperial dou inside — not a millet grain short. Even Inspector Li’s bronze balance cannot fault it.",
+        "zh": "內盛官斗一斗，一粒粟不虧。連李大人的銅衡也挑不出錯。"
+      }
+    ],
+    "if_player_steps_in": "Helping test the lacquer measure launches qin-03 (The Hollow Measure).",
+    "sure": "read",
+    "source": "https://www.nist.gov/nist-museum/beautiful-measures-exhibit/replica-bronze-weight-8-jin"
+  },
+  {
+    "id": "qin_moment_04",
+    "era": "qin",
+    "place": "the room of the physician",
+    "hours": [
+      11.5,
+      13.5
+    ],
+    "who": [
+      "qin_xi_sao",
+      "qin_meng_yi"
+    ],
+    "what_happens": "Sister Xi holds out a notched hemp girth-cord in dismay while Physician Meng packs a clay jar of warm mugwort shoulder-salve for her state plough ox.",
+    "lines": [
+      {
+        "speaker": "qin_xi_sao",
+        "en": "Half a cun short before cattle inspection! Pulling mud carts in that downpour wore my ox’s shoulder raw.",
+        "zh": "課牛前還短半寸！大雨拉泥把我家官牛肩膀磨傷了。"
+      },
+      {
+        "speaker": "qin_meng_yi",
+        "en": "Rub this warm salve in twice a day and ask Clerk Heifu about the Yao lü rain rule!",
+        "zh": "早晚揉這溫膏，再去問黑夫書吏《徭律》大雨除興的條文！"
+      }
+    ],
+    "if_player_steps_in": "Joining Sister Xi to nurse the ox and check the bamboo statute starts qin-04 (The Girth of the Plough Ox).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Historiography/shuihudiqinmuzhujian.html"
+  },
+  {
+    "id": "qin_moment_05",
+    "era": "qin",
+    "place": "the stable",
+    "hours": [
+      9.5,
+      11.5
+    ],
+    "who": [
+      "qin_feng_chi",
+      "qin_meng_yi"
+    ],
+    "what_happens": "Courier Feng Chi steadies a trembling chestnut relay bay while Physician Meng gently pries a sharp bit of iron slag from its hoof with bronze tweezers.",
+    "lines": [
+      {
+        "speaker": "qin_feng_chi",
+        "en": "If I ride her lame, Jiuyuan lü fines the whole stable; if the Xianyang dispatch runs late, Xingshu lü lashes my back!",
+        "zh": "騎跛馬要受《廄苑律》重罰；誤咸陽急遞要挨《行書律》鞭責！"
+      },
+      {
+        "speaker": "qin_meng_yi",
+        "en": "Do not panic — wash the frog with salt water and speak to Quartermaster Bai or run the post on foot.",
+        "zh": "莫慌——鹽水洗淨蹄傷，去尋白督借馬，或依律步傳。"
+      }
+    ],
+    "if_player_steps_in": "Volunteering to help resolve the courier relay crisis kicks off qin-05 (The Courier’s Lame Bay).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Historiography/shuihudiqinmuzhujian.html"
+  },
+  {
+    "id": "qin_moment_06",
+    "era": "qin",
+    "place": "the city gate",
+    "hours": [
+      7,
+      8
+    ],
+    "who": [
+      "qin_heifu",
+      "qin_bai_du"
+    ],
+    "what_happens": "Heifu unrolls a long bamboo corvée register beneath the gate arch while Quartermaster Bai keeps the crowd of conscripted farmers standing in neat rows of five.",
+    "lines": [
+      {
+        "speaker": "qin_heifu",
+        "en": "Hear the statute: clear weather calls out the levee levy; heavy rain suspends it by law.",
+        "zh": "聽律：晴日興徭築堤；大雨依律除興。"
+      },
+      {
+        "speaker": "qin_bai_du",
+        "en": "Keep your wooden household tallies in your left hand and step forward as your name is called!",
+        "zh": "左手舉戶籍木符，點名出列！"
+      }
+    ],
+    "if_player_steps_in": "Listening to Heifu recite the real Shuihudi Yao lü rule gives the legal key for qin-04.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Historiography/shuihudiqinmuzhujian.html"
+  },
+  {
+    "id": "qin_moment_07",
+    "era": "qin",
+    "place": "the mint",
+    "hours": [
+      11,
+      11.5
+    ],
+    "who": [
+      "qin_li_heng",
+      "qin_gao_mang"
+    ],
+    "what_happens": "Before the roaring bronze-melting furnace, Inspector Li sets Blind Master Gao’s scrap copper opposite a small confiscated Yan belt-hook on a bronze balance-beam.",
+    "lines": [
+      {
+        "speaker": "qin_gao_mang",
+        "en": "Feel the beam, Inspector — not a single zhu short of her bronze weight.",
+        "zh": "大人摸摸衡桿——一銖也不短官銅斤兩。"
+      },
+      {
+        "speaker": "qin_li_heng",
+        "en": "Exact to the hair. Take the belt-hook out of my sight before the furnace master starts shouting.",
+        "zh": "分毫不差。趁爐長未嚷，快把帶鉤收走。"
+      }
+    ],
+    "if_player_steps_in": "Witnessing Inspector Li’s strict fairness reveals why Old Scribe Chu might dare face him in qin-03.",
+    "sure": "read",
+    "source": "https://www.nist.gov/nist-museum/beautiful-measures-exhibit/replica-bronze-weight-8-jin"
+  },
+  {
+    "id": "qin_moment_08",
+    "era": "qin",
+    "place": "the office of the clerks",
+    "hours": [
+      9,
+      11
+    ],
+    "who": [
+      "qin_heifu",
+      "qin_li_heng"
+    ],
+    "what_happens": "Heifu brushes the 221 BCE unification edict in crisp small-seal characters onto pine notice-boards while Inspector Li checks each graph against the 8-jin bronze standard weight.",
+    "lines": [
+      {
+        "speaker": "qin_li_heng",
+        "en": "One script, one axle width, one bronze weight from Yan to Chu — write every stroke straight, Heifu.",
+        "zh": "黑夫，書同文、車同軌、統一度量衡——每一筆小篆皆須端正。"
+      },
+      {
+        "speaker": "qin_heifu",
+        "en": "Not one blot on the pine board, Inspector.",
+        "zh": "松木榜上絕無半點墨污，大人。"
+      }
+    ],
+    "if_player_steps_in": "Inspecting the 8-jin bronze weight teaches the player how real Qin unification edicts read.",
+    "sure": "read",
+    "source": "https://www.nist.gov/nist-museum/beautiful-measures-exhibit/replica-bronze-weight-8-jin"
+  },
+  {
+    "id": "qin_moment_09",
+    "era": "qin",
+    "place": "the dining room of the couriers",
+    "hours": [
+      8,
+      9.5
+    ],
+    "who": [
+      "qin_zhao_shang",
+      "qin_gao_mang"
+    ],
+    "what_happens": "Master Zhao slides a hot wooden bowl of millet broth across the low table to Blind Master Gao, lowering his voice to ask about northern road checkpoints.",
+    "lines": [
+      {
+        "speaker": "qin_zhao_shang",
+        "en": "Drink while it steams, Master Gao — how tight were the road-pass gates south of Handan?",
+        "zh": "高師傅趁熱喝——邯鄲以南關津查過所緊不緊？"
+      },
+      {
+        "speaker": "qin_gao_mang",
+        "en": "Tight as a stretched bowstring, friend; only honest passes and quiet tongues get through.",
+        "zh": "緊似滿弦；唯憑真符與慎言方得過關。"
+      }
+    ],
+    "if_player_steps_in": "Master Zhao notes the player’s keen ears, creating a natural bridge to his trade favours in qin-02.",
+    "sure": "read",
+    "source": "https://www.britannica.com/place/China/The-Qin-empire-221-207-bce"
+  },
+  {
+    "id": "qin_moment_10",
+    "era": "qin",
+    "place": "a widow’s house",
+    "hours": [
+      15.5,
+      17
+    ],
+    "who": [
+      "qin_heifu",
+      "qin_yan",
+      "qin_jiang"
+    ],
+    "what_happens": "Heifu shares hot millet stew on the rush mat with cousin Yan and newlywed Jiang, gently hiding his worry over eastern quotas and northern winter marches.",
+    "lines": [
+      {
+        "speaker": "qin_yan",
+        "en": "You worked past noon without eating again, Cousin Heifu — eat before the stew cools!",
+        "zh": "黑夫哥又過午不食——趁羹熱快吃！"
+      },
+      {
+        "speaker": "qin_jiang",
+        "en": "And if any wooden letter-tablet comes down from Meng Tian’s northern camp, bring it straight here.",
+        "zh": "若蒙恬北營有木牘家書傳來，務必先捎到這兒。"
+      },
+      {
+        "speaker": "qin_heifu",
+        "en": "You have my word — every household on this lane watches out for its own.",
+        "zh": "一言為定——這巷裡家家戶戶彼此照應。"
+      }
+    ],
+    "if_player_steps_in": "Sitting on the rush mat deepens the warmth behind both qin-02 and the county’s main story.",
+    "sure": "read",
+    "source": "https://brill.com/view/journals/bsms/8/1/article-p57_3.xml"
   }
 ]

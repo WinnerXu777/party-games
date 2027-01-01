@@ -174,5 +174,19 @@
     "wanted": "Sculpting ceremonial flour-dough sacrificial beasts (`捏麵牲`)",
     "used_instead": "cook",
     "reason": "life.js has cook for kitchen work; Sister Pan’s steamed dough-ox sculpting uses cook with explanatory dialogue."
+  },
+  {
+    "era": "qin",
+    "kind": "action",
+    "wanted": "Measuring a plough ox’s waist-girth with a notched hemp cord (`量牛腰圍`)",
+    "used_instead": "lead_animal",
+    "reason": "life.js has lead_animal and weigh; Sister Xi’s quarterly cattle-girth check uses lead_animal paired with exact Niuyang ke dialogue."
+  },
+  {
+    "era": "qin",
+    "kind": "action",
+    "wanted": "Foot-relaying an urgent sealed bamboo dispatch along the highway (`步傳急遞`)",
+    "used_instead": "patrol",
+    "reason": "life.js has patrol and carry_back; Courier Feng Chi’s legal foot-relay uses patrol along the south road."
   }
 ]

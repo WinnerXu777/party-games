@@ -38524,5 +38524,5586 @@
         "says": null
       }
     ]
+  },
+  {
+    "person": "qin_heifu",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "the office of the clerks",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Trim fresh bamboo slips and set out the black pine-soot inkstone before roll call.",
+          "zh": "削齊新竹簡，擺好松煙墨硯待點卯。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "place": "the city gate",
+        "does": "read_aloud",
+        "with": [
+          "qin_bai_du"
+        ],
+        "says": {
+          "en": "Read the county labour-service roll aloud — rain cancels the levee call by Yao lü statute.",
+          "zh": "宣讀縣中徭役名籍——按《徭律》，大雨除興。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "place": "the kitchen of the hall",
+        "does": "eat",
+        "with": [
+          "qin_li_heng"
+        ],
+        "says": {
+          "en": "Millet porridge and salted turnip; Inspector Li, every household slip from the south road is tallied.",
+          "zh": "粟粥佐鹹蕪菁；李衡大人，南道戶籍簡皆已核清。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 11,
+        "place": "the office of the clerks",
+        "does": "write",
+        "with": [
+          "qin_li_heng"
+        ],
+        "says": {
+          "en": "Copy the 221 BCE weights edict onto wooden notice-boards in clean small-seal script.",
+          "zh": "以小篆謄寫廿六年統一度量衡詔書於木牘。"
+        }
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "place": "the school for clerks",
+        "does": "talk",
+        "with": [
+          "qin_chu_lao"
+        ],
+        "says": {
+          "en": "Old Scribe Chu, lend me your sharpening stone — my bronze scraping-knife is dull.",
+          "zh": "楚老史，借您磨刀石一用，我這書刀鈍了。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the archive of the hall",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Check hemp-cloth tax bolts against the bamboo household rolls and seal the lacquer box.",
+          "zh": "核對布稅與戶籍竹簡，封妥漆箱。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan",
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Hot millet stew tastes finest at home, Yan — keep your hemp bolts measured true.",
+          "zh": "家裡熱粟羹最香，嫣妹，布匹尺數務必量準。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a clerk’s house",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Review the Shuihudi rain and cattle statutes by oil wick before the 19:00 curfew horn.",
+          "zh": "宵禁號響前，燈下溫習《田律》與《課牛》條文。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a clerk’s house",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Practice small-seal strokes on scrap pine boards while the lane is quiet.",
+          "zh": "趁街巷清靜，在廢松木板上習小篆。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a clerk’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Boiled millet gruel and salted beans.",
+          "zh": "煮粟粥佐鹽豆。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the market before the shops",
+        "does": "haggle",
+        "with": [
+          "qin_xi_sao"
+        ],
+        "says": {
+          "en": "Sister Xi, do not fret over that rainy mud-cart order — Yao lü clearly cancels corvée in heavy rain.",
+          "zh": "喜嫂莫慌，大雨拉泥本違《徭律》，我替你查原條。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 14,
+        "place": "the courier office",
+        "does": "talk",
+        "with": [
+          "qin_feng_chi"
+        ],
+        "says": {
+          "en": "Feng Chi, log your noon relay seal here so the archive clock matches the gate tally.",
+          "zh": "馮馳，把午時傳符登在此處，好與城門 tally 相合。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the wine house",
+        "does": "talk",
+        "with": [
+          "qin_zhao_shang"
+        ],
+        "says": {
+          "en": "Master Zhao, your eastern road-pass stamp is due for renewal before tenth-month snow.",
+          "zh": "趙商，你那東行過所木符入冬前須得換驗。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a clerk’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed millet cake and dried jujubes.",
+          "zh": "蒸粟餅配乾棗。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a clerk’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Bind clean bamboo bundles with hemp cord and latch the wooden door.",
+          "zh": "麻繩編妥竹簡，閂門待宵禁。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the office of the clerks",
+        "does": "carry_arms",
+        "with": [
+          "qin_li_heng"
+        ],
+        "says": {
+          "en": "Carry the inscribed 8-jin bronze weight and standard grain-dou out to the pavilion.",
+          "zh": "抬出刻詔八斤銅權與官斗，送往平斗亭。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the hall",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick millet gruel before the Weights and Measures check opens.",
+          "zh": "平斗甬開驗前匆匆喝碗粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the pavilion of the measures",
+        "does": "write",
+        "with": [
+          "qin_li_heng",
+          "qin_fan_qi",
+          "qin_chu_lao"
+        ],
+        "says": {
+          "en": "Record every tested grain-measure on the county bamboo roll — passed or fined.",
+          "zh": "逐一登錄各家量斗於縣簡——準者印驗，虧者依律罰。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the market before the shops",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watch shopkeepers line up their copper weights and wooden scoops for the official stamp.",
+          "zh": "看市肆商戶排隊候官印銅權木斗。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan",
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Every honest measure passed today — let us share warm millet ale and boiled beans.",
+          "zh": "今日公道量斗全數過驗，共飲溫粟酒食煮豆。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a clerk’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "File the finished audit scroll safely before the evening horn.",
+          "zh": "暮號前收妥核驗竹卷。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the office of the clerks",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Post the Yao lü rain notice on the door: heavy downpour halts earthen wall-levies today!",
+          "zh": "門前懸《徭律》雨示：今日大雨，停徵築牆徭役！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the hall",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet soup with ginger and scallions.",
+          "zh": "熱粟湯加薑蔥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the archive of the hall",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Check that roof leaks do not dampen the clay seal-boxes inside the archive.",
+          "zh": "巡檢庫房，防屋漏浸濕封泥木匣。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the school for clerks",
+        "does": "talk",
+        "with": [
+          "qin_chu_lao"
+        ],
+        "says": {
+          "en": "Dry weather is for measuring fields; rainy days are for mending bamboo binding cords, Old Chu.",
+          "zh": "晴日丈田，雨日修簡繩，楚老史說是不是？"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a clerk’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm bean gruel and salted greens indoors.",
+          "zh": "屋中食熱豆粥鹹菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a clerk’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Dry wet sandals beside the charcoal brazier before curfew.",
+          "zh": "炭盆邊烘乾濕履。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the office of the clerks",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "A junior clerk misread a grain tally by three sheng — catch and correct the slip before audit!",
+          "zh": "小吏抄錯三升糧數——趁大核前速查原簡改正！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the kitchen of the hall",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Swallow two bites of millet cake while double-checking the bamboo columns.",
+          "zh": "嚼兩口粟餅複算竹簡行列。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the granary",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Recount every sealed grain sack with the granary keeper until the tallies match to the cup.",
+          "zh": "同倉吏重數封袋，務求分毫不差。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the office of the clerks",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Record the self-caught correction cleanly on the office ledger for Inspector Li to seal upon return.",
+          "zh": "於書吏署竹簡端正記明自查更正，候李大人歸署印封。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a clerk’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Breathe easy over late cold millet and salted radish.",
+          "zh": "虛驚既定，吃口冷粟鹹菔。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a clerk’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Remind myself twice: under Qin law, ink never forgives haste.",
+          "zh": "再三警醒：秦律之下，落筆不可稍急。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a clerk’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_yan",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "a widow’s house",
+        "does": "spin",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Twist the hemp warp firm before dawn damp fades, Sister Jiang.",
+          "zh": "姜姐，趁晨露未乾把麻經撚緊。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Keep every bolt exactly two chi two cun wide — Qin tax clerks measure with a bronze rule.",
+          "zh": "幅寬務必二尺二寸分毫不差——稅吏拿銅尺量呢。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Warm millet porridge and boiled turnips before market bell.",
+          "zh": "開市鐘前吃熱粟粥煮蕪菁。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "a mat with hemp cloth",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Legal Qin-width hemp cloth — check the loom stamp on the selvage!",
+          "zh": "官尺正幅麻布——請看布邊機印！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the lacquer shop",
+        "does": "talk",
+        "with": [
+          "qin_fan_qi"
+        ],
+        "says": {
+          "en": "Mistress Fan, my mother sent two hemp polishing cloths for your black ear-cups.",
+          "zh": "樊娘子，娘叫我送兩塊細麻布給您拭黑漆耳杯。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "a widow’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Finish half a bolt before afternoon supper.",
+          "zh": "晚飯前再織半匹。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_heifu",
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Cousin Heifu, did any new youth-levy slips arrive from the coast today?",
+          "zh": "黑夫哥，今日海邊可又來了徵童男女的木符？"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Help Sister Jiang wax her hemp boot-thread before the curfew horn blows.",
+          "zh": "宵禁號前幫姜姐給縫鞋麻線上蠟。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Weave quiet morning rows while my mother sorts dried jujubes.",
+          "zh": "晨起靜織，娘在旁揀乾棗。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Millet cakes and hot well water.",
+          "zh": "粟餅配熱井水。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "a mat with jujubes",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Two Ban Liang coins for a pouch of sweet red jujubes — no cracked coins here!",
+          "zh": "兩枚半兩錢買一袋紅棗——都是實沉好錢！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the weaving house",
+        "does": "talk",
+        "with": [],
+        "says": {
+          "en": "Trade shuttle tips with the other county weavers and hear the latest highway news.",
+          "zh": "與坊中織女切磋梭法，聽聽馳道近訊。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "a widow’s house",
+        "does": "spin",
+        "with": [],
+        "says": {
+          "en": "Wind fresh hemp spools for next week’s tax cloth.",
+          "zh": "繞新麻穗備下月稅布。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Bean stew and millet cakes together.",
+          "zh": "同食豆羹粟餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Bolt the wooden gate at dusk.",
+          "zh": "暮落閂門。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sweep the doorway clean on Weights and Measures day.",
+          "zh": "平斗甬日掃淨門庭。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Warm millet porridge with sweet jujubes.",
+          "zh": "紅棗熱粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the market before the shops",
+        "does": "watch",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Watch Inspector Li check every cubit-rod and grain scoop in the square!",
+          "zh": "看李大人在市心逐一檢驗尺斗！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "a widow’s house",
+        "does": "cook",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Simmer soybeans and millet for Cousin Heifu’s return.",
+          "zh": "煮黃豆粟飯待黑夫哥歸來。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_heifu",
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Good news that every cloth-rod passed — pour a cup of warm millet ale!",
+          "zh": "布尺全過驗真是喜事，斟碗溫粟酒！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Listen to evening crickets in the mulberry lane until curfew.",
+          "zh": "聽桑巷暮蟲至宵禁。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Keep the wooden shutter half-closed so rain spray does not slacken the loom warp.",
+          "zh": "半掩木窗防雨絲打鬆經線。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Hot millet soup and pickled turnip.",
+          "zh": "熱粟湯醃蕪菁。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Sit on the rush mat stitching warm wool-felt soles with Sister Jiang while rain pours outside.",
+          "zh": "外頭大雨傾盆，席上與姜姐共納厚毛氈鞋底。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "a widow’s house",
+        "does": "spin",
+        "with": [],
+        "says": {
+          "en": "Twist spare waxed hemp cord for boot seams.",
+          "zh": "搓備用上蠟麻線。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Hot bean broth beside the hearth.",
+          "zh": "灶旁喝熱豆湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Fold finished hemp bolts dry under oiled hide.",
+          "zh": "以油皮覆妥乾麻布。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "A stray spark singed the edge of our tax-cloth bolt — we must weave a fresh half-length before noon!",
+          "zh": "火星燙焦了稅布邊——晌午前得趕織半匹補上！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Bite a cold millet cake without leaving the loom bench.",
+          "zh": "不離織機嚼口冷粟餅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "a widow’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Throw the shuttle steady and fast without a single broken thread.",
+          "zh": "穩疾拋梭，不教斷一線。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the tax office",
+        "does": "pay",
+        "with": [],
+        "says": {
+          "en": "Deliver the fresh hemp bolt and hold breath while the clerk measures the width.",
+          "zh": "交上新麻布，屏息候稅吏量幅寬。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Stamped paid! Sit back and eat warm stew with shaking fingers.",
+          "zh": "印訖收清！手還發軟，總算吃上熱羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Double-check hearth embers before evening curfew.",
+          "zh": "宵禁前再三檢視灶灰。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_zhao_shang",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the guest room of the couriers",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Check brass-bound baggage tallies and count strings of Ban Liang coins before market bell.",
+          "zh": "開市前核對行李木符，點清半兩錢串。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [
+          "qin_gao_mang"
+        ],
+        "says": {
+          "en": "Blind Master Gao, take a seat on the warm mat — millet broth is best hot.",
+          "zh": "盲高師傅請坐暖席，熱粟湯最驅晨寒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the wine house",
+        "does": "drink",
+        "with": [],
+        "says": {
+          "en": "Pour one jug of millet ale — my wagons carry clean northern wool felt, road-pass stamped.",
+          "zh": "斟一壺粟酒——我車上全是過所驗過的北地好毛氈。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the market before the shops",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Buy hemp rope and oiled hides for long highway travel.",
+          "zh": "買長途馳道用的麻繩油皮。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the lacquer shop",
+        "does": "haggle",
+        "with": [
+          "qin_fan_qi"
+        ],
+        "says": {
+          "en": "Mistress Fan, ten red-and-black ear-cups — stamped cleanly under your workshop mark.",
+          "zh": "樊娘子，要十隻紅黑漆耳杯，刻明作坊記號。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Roast mutton slice and boiled millet with fellow highway travellers.",
+          "zh": "與馳道商旅共食烤羊片粟飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Inscribe inventory tallies onto fresh wooden tablets before curfew.",
+          "zh": "宵禁前在木牘上抄明貨帳。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Check boot leather and sharpen bamboo-tally knife.",
+          "zh": "檢視靴皮，磨利削簡小刀。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet gruel and salted pork.",
+          "zh": "粟粥佐鹹豬肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the wine house",
+        "does": "drink",
+        "with": [
+          "qin_bai_du"
+        ],
+        "says": {
+          "en": "Quartermaster Bai, one jug of millet ale — my wool-felt wagons roll straight north to the relay towns.",
+          "zh": "白督共飲一壺粟酒——我這毛氈大車直運北驛。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13,
+        "place": "the silk shop",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Compare eastern raw silk grades — lighter than bronze coin on a thousand-li road.",
+          "zh": "細看東地生絲品色——千里馳道上比銅錢輕便多了。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "place": "the quay by the ferry office",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Check barge freight rates downriver toward the eastern coast.",
+          "zh": "問明東下河船運價。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the wine house",
+        "does": "talk",
+        "with": [
+          "qin_heifu"
+        ],
+        "says": {
+          "en": "Clerk Heifu, I always keep my road-pass stamps fresh — no merchant wants trouble with Qin law.",
+          "zh": "黑夫書吏放心，我趙某過所符從不過期，商賈豈敢觸秦法。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot bean soup and flatbread.",
+          "zh": "熱豆湯佐烙餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Lock coin-boxes before evening horn.",
+          "zh": "暮號前鎖好錢箱。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the guest room of the couriers",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Line up my own steelyard weights to be checked at the pavilion.",
+          "zh": "把自家秤砣排好，送平斗亭候驗。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet cakes and warm ale.",
+          "zh": "粟餅溫酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the market before the shops",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Smart merchants welcome one standard weight — stops local bailiffs squeezing travellers.",
+          "zh": "行商最喜統一度量衡，免得處處遭土吏刁難。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the wine house",
+        "does": "drink",
+        "with": [
+          "qin_gao_mang"
+        ],
+        "says": {
+          "en": "Play one quiet northern tune on your zhu, Master Gao — nothing loud enough to wake the guards.",
+          "zh": "高師傅輕擊一曲北音，莫驚了巡卒便好。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Feast-day roast lamb and millet wine.",
+          "zh": "節日炙羊佐粟酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Turn in early ahead of dawn axle-greasing.",
+          "zh": "早歇待明晨膏車軸。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rain turns the imperial highway into clay soup; stay dry at the courier guest house today.",
+          "zh": "大雨把馳道澆成泥漿，今日安住傳舍。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-millet soup.",
+          "zh": "熱薑粟湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13.5,
+        "place": "the wine house",
+        "does": "board_game",
+        "with": [],
+        "says": {
+          "en": "Play a slow game of liubo with a wool-broker while rain pounds the eaves.",
+          "zh": "聽雨打屋簷，與毛氈客弈一局六博。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the yard by the oxcart",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Check that oiled leather sheets sit tight over my wagon crates.",
+          "zh": "察看貨車油革篷布蓋牢未曾。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm mutton stew and millet.",
+          "zh": "熱羊肉羹配粟飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Count Ban Liang strings by oil lamp.",
+          "zh": "燈下數半兩錢。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the yard by the oxcart",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "One wagon wheel gauge is half a cun wider than the Qin axle rule — shave the rim before the gate guard fines me!",
+          "zh": "車輪距寬了半寸，不合車同軌之令——過門前快修！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick cold cake and hot water.",
+          "zh": "匆匆吃冷餅喝熱水。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the smithy",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Refit this bronze axle-cap to exact six-chi Qin track width — I will pay double Ban Liang!",
+          "zh": "替我把銅軎改合六尺秦軌，我付雙倍半兩錢！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the city gate",
+        "does": "check_pass",
+        "with": [],
+        "says": {
+          "en": "Pass the gate gauge cleanly without a single scratch on the stone ruts.",
+          "zh": "車輪穩合石轍，順利過門。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Late hot stew and a deep sigh.",
+          "zh": "遲飯熱羹，長舒一口氣。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Measure the spare axle twice before sleeping.",
+          "zh": "睡前再量兩遍備用車軸。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_meng_yi",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the room of the physician",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Pound dried mugwort, angelica root, and rhubarb fine in the bronze mortar.",
+          "zh": "銅臼細搗艾葉當歸大黃。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Plain millet gruel and boiled jujube water — keeps an old physician’s hand steady.",
+          "zh": "清粟粥配煮棗水，穩我老手。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the stable",
+        "does": "feel_pulse",
+        "with": [
+          "qin_feng_chi"
+        ],
+        "says": {
+          "en": "Hold the bay’s fetlock still, Feng Chi — there is a bit of iron slag wedged deep in the frog.",
+          "zh": "馮馳按穩棗騮蹄腕——蹄叉裡扎了塊碎鐵渣。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the room of the physician",
+        "does": "talk",
+        "with": [
+          "qin_xi_sao"
+        ],
+        "says": {
+          "en": "Sister Xi, rub this warm mugwort salve into your plough ox’s shoulder morning and night.",
+          "zh": "喜嫂，這盒溫艾膏早晚給耕牛揉肩。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the wine house",
+        "does": "watch",
+        "with": [
+          "qin_gao_mang"
+        ],
+        "says": {
+          "en": "That blind musician has a northern Yan accent and carries a heavy zhu — should I alert the guardroom?",
+          "zh": "那盲樂師口音帶燕音，又抱重筑——可要報知衛卒？"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed millet and salted turnip.",
+          "zh": "蒸粟配鹹蕪菁。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the physician",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Record today’s pulse cases on wooden medical tablets before curfew.",
+          "zh": "宵禁前在木牘上記下今日脈案。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the room of the physician",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Sort dried yellow-bark and cinnamon twigs into labelled hemp pouches.",
+          "zh": "把黃柏桂枝分裝標記麻袋。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet porridge and pickled ginger.",
+          "zh": "熱粟粥佐醃薑。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the healer",
+        "does": "talk",
+        "with": [],
+        "says": {
+          "en": "Trade fresh southern licorice root with the market herbalist.",
+          "zh": "與市上藥鋪換些新到的甘草。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the armoury",
+        "does": "feel_pulse",
+        "with": [
+          "qin_bai_du"
+        ],
+        "says": {
+          "en": "Your recruits’ frostbitten heels need mutton tallow, Quartermaster Bai, not cold water.",
+          "zh": "白督，新卒凍裂的腳跟得敷羊油，切莫沾冷水。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the room of the physician",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Roll honey-bound cough pills for winter guard duty.",
+          "zh": "搓蜜丸備冬防衛卒止咳。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Bean soup and warm millet cakes.",
+          "zh": "豆湯配熱粟餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the physician",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Bolt the shutter and double-check the bronze needle-box.",
+          "zh": "掩窗檢好銅針匣。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the room of the physician",
+        "does": "weigh",
+        "with": [],
+        "says": {
+          "en": "Check my small brass medicine-balance against the county standard before the square fills.",
+          "zh": "趁市心未滿，先校準自家藥秤。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet gruel with jujubes.",
+          "zh": "棗粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the market before the shops",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "An honest half-liang weight matters twice as much when weighing aconite root!",
+          "zh": "附子烏頭性烈，稱藥比稱米更講分毫！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the room of the physician",
+        "does": "feel_pulse",
+        "with": [],
+        "says": {
+          "en": "Treat two market porters who wrenched their backs hauling bronze weights.",
+          "zh": "替兩個抬銅權閃腰的力夫正骨。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm mutton broth and millet wine.",
+          "zh": "熱羊湯配粟酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the physician",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest peacefully before evening horn.",
+          "zh": "暮號前靜歇。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the room of the physician",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Keep dried herb drawers sealed against damp rain air.",
+          "zh": "封緊藥屜防雨濕發霉。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-millet gruel.",
+          "zh": "熱薑粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the room of the physician",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Copy Xia Wuju’s old wound-dressing formulas onto fresh bamboo slips.",
+          "zh": "將夏無且舊傳外傷藥方謄寫於新竹簡。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the room of the physician",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Boil a clay pot of mugwort-and-cinnamon decoction for soaked guards.",
+          "zh": "熬一陶罐艾桂驅寒湯給淋雨衛卒。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm bean stew and steamed millet.",
+          "zh": "熱豆羹蒸粟。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the physician",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Listen to rain drumming on the hall tiles until curfew.",
+          "zh": "聽雨打官署瓦至宵禁。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the room of the physician",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Someone left a Yan-style melody ringing in the lane last night — my hands will not stop shaking!",
+          "zh": "昨夜巷外傳來燕地古調，我這雙老手直發顫！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Sip hot jujube water to calm my racing heart.",
+          "zh": "喝熱棗水定定心神。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the guardroom of the hall",
+        "does": "talk",
+        "with": [
+          "qin_li_heng"
+        ],
+        "says": {
+          "en": "Inspector Li, wait before arresting the blind musician — let us learn why he came first.",
+          "zh": "李大人且慢拿那盲樂師——先問清他所為何來。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the wine house",
+        "does": "talk",
+        "with": [
+          "qin_gao_mang"
+        ],
+        "says": {
+          "en": "You walked a thousand li only for your sister’s bronze belt-hook? Forgive an old man’s fear, Master Gao.",
+          "zh": "你跋涉千里只為贖回亡妹銅帶鉤？高師傅恕我老邁驚疑。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the physician",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Eat a full warm bowl of millet with steady hands at last.",
+          "zh": "手終於穩了，踏實吃碗熱粟飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the physician",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sleep without nightmares of 227 BCE for the first time in years.",
+          "zh": "多年來頭一回不怕夢見咸陽舊事。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the physician",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_gao_mang",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the guest room of the couriers",
+        "does": "play_music",
+        "with": [],
+        "says": {
+          "en": "Tune the five silk strings of the zhu gently with my bone key before dawn bustle.",
+          "zh": "趁街市未鬧，用骨匙輕調五弦筑音。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [
+          "qin_zhao_shang"
+        ],
+        "says": {
+          "en": "Obliged, Master Zhao — a blind traveller knows an honest voice by how evenly it pours soup.",
+          "zh": "多謝趙商——盲客聽倒湯聲穩，便知主人實誠。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the mint",
+        "does": "stand_wait",
+        "with": [
+          "qin_li_heng"
+        ],
+        "says": {
+          "en": "Inspector, I have legal Ban Liang coins and scrap copper — let me redeem one small Yan belt-hook before the furnace.",
+          "zh": "大人，我備足半兩錢與廢銅——容我爐前贖回一枚燕地小帶鉤。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the school for clerks",
+        "does": "talk",
+        "with": [
+          "qin_chu_lao"
+        ],
+        "says": {
+          "en": "Old Scribe Chu, even under one empire, the wind over the Yi River still sounds the same in memory.",
+          "zh": "楚老史，縱使天下一統，夢裡易水風聲依舊。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the wine house",
+        "does": "play_music",
+        "with": [
+          "qin_meng_yi"
+        ],
+        "says": {
+          "en": "No politics in this tune, friend — only a quiet lullaby my sister sang in Yan.",
+          "zh": "這位客官別怕，此曲不涉朝政，只是亡妹舊唱的安眠調。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet porridge and boiled greens.",
+          "zh": "熱粟粥佐熟菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wrap the zhu in oiled linen and rest before the curfew horn.",
+          "zh": "油麻布包妥筑琴，宵禁前歇息。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wax the bamboo striker for the zhu strings.",
+          "zh": "給擊筑竹片打蠟。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet cake and hot water.",
+          "zh": "粟餅熱水。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the market of the craftsmen",
+        "does": "play_music",
+        "with": [],
+        "says": {
+          "en": "Play soft folk airs near the craftsmen’s stalls for a handful of Ban Liang coins.",
+          "zh": "在工匠市邊輕擊民間小調，換幾枚半兩錢。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the wine house",
+        "does": "drink",
+        "with": [],
+        "says": {
+          "en": "Sip one small lacquer ear-cup of millet ale and listen to market chatter.",
+          "zh": "抿一小耳杯粟酒，靜聽市聲。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Bean soup and steamed millet.",
+          "zh": "豆湯蒸粟。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Count saved coins by touch in the dark.",
+          "zh": "暗中摸數攢下的半兩錢。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Listen to bronze bells and wooden carts rolling toward the pavilion.",
+          "zh": "聽銅權木車轆轆往平斗亭去。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet gruel and salted meat.",
+          "zh": "熱粟粥佐乾肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the market before the shops",
+        "does": "listen",
+        "with": [],
+        "says": {
+          "en": "Even a blind man can tell a true bronze weight by the ring when it sets on stone.",
+          "zh": "盲人聽銅權落石清音，也辨得出真偽。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the wine house",
+        "does": "play_music",
+        "with": [
+          "qin_zhao_shang"
+        ],
+        "says": {
+          "en": "An old northern travel air for you, Master Zhao — may your wheels keep true.",
+          "zh": "趙商，贈君一曲北行調，願車輪常安。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Feast-day roast pork and millet.",
+          "zh": "節日烤豬肉配粟飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest peacefully with my staff beside the mat.",
+          "zh": "杖置席畔，安歇。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Damp air loosens silk strings; keep the zhu tucked dry beneath dry felt.",
+          "zh": "濕氣鬆絲弦，把筑收在乾毛氈下。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-millet gruel.",
+          "zh": "熱薑粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the dining room of the couriers",
+        "does": "tell_story",
+        "with": [],
+        "says": {
+          "en": "Tell old travel tales of northern snowfields to waiting couriers.",
+          "zh": "向候雨傳卒講北地雪原見聞。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the guest room of the couriers",
+        "does": "play_music",
+        "with": [],
+        "says": {
+          "en": "Tap gentle rhythms on the wooden box lid.",
+          "zh": "輕叩木匣試拍。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot bean stew.",
+          "zh": "熱豆羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Listen to rain drip from the courier eaves.",
+          "zh": "聽傳舍簷雨。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the guest room of the couriers",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "The mint furnaces fire at noon — if my sister’s belt-hook goes into the crucible, nothing of her remains!",
+          "zh": "鑄錢爐午時開火——亡妹帶鉤若入銅鍋，便再無遺念！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Cannot eat; clutch my pouch of Ban Liang coins tight.",
+          "zh": "難以下嚥，緊攥半兩錢袋。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the mint",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Weigh my scrap bronze coin for coin against that small hook — the state loses not one zhu of metal!",
+          "zh": "我拿廢銅逐銖抵重——官家一銖銅也不虧！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the wine house",
+        "does": "talk",
+        "with": [
+          "qin_meng_yi"
+        ],
+        "says": {
+          "en": "Drink with me, Physician Meng — we are both just old men who survived other people’s wars.",
+          "zh": "蒙醫同飲一盞——咱倆不過是亂世倖存的老頭罷了。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Eat warm millet stew with the redeemed bronze hook safe inside my sleeve.",
+          "zh": "帶鉤妥藏袖中，總算吃下熱粟羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the guest room of the couriers",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Run my thumb along the familiar carved bird-head clasp and sleep.",
+          "zh": "指腹輕摩熟悉的鳥首鉤紋，安睡。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the guest room of the couriers",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_jiang",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Three layers of dense wool felt make a sole that keeps frost off the heel, Yan.",
+          "zh": "嫣妹，三層厚毛氈納的鞋底才能擋北地嚴霜。"
+        }
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Boil morning millet gruel and slice salted turnip.",
+          "zh": "煮早粟粥切鹹蕪菁。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Eat well, Yan; weaving wears out a young girl’s wrists fast.",
+          "zh": "多吃些，嫣妹，織布最費腕力。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the armoury",
+        "does": "sew",
+        "with": [
+          "qin_bai_du"
+        ],
+        "says": {
+          "en": "Quartermaster Bai, I mended twelve split leather boot-straps — will you let my winter soles ride in the northern crate?",
+          "zh": "白督，我補好十二條裂靴帶了——可容我這雙毛氈底隨北運軍箱走？"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the weaving house",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Swap two hemp kerchiefs for coarse northern sheep-wool scraps.",
+          "zh": "兩條麻巾換些北地粗羊毛邊料。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Carve a tiny smooth comb-tooth pattern onto the pearwood comb tucked inside the felt.",
+          "zh": "把藏在氈底裡的梨木小梳磨得滑順。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_heifu",
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Heifu, any word at the clerk’s office on which camp Meng Tian’s third column reached?",
+          "zh": "黑夫哥，官署可有消息，蒙恬大軍第三營到哪裡了？"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Stitch the last triple-knot heel mark by hearth light before curfew.",
+          "zh": "宵禁前趁灶火納完鞋跟三結記。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Patch winter hemp jackets for neighbours to earn wool-felt cash.",
+          "zh": "替鄰里補冬麻衣攢買毛氈的錢。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Millet cakes and hot water.",
+          "zh": "粟餅熱水。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "a mat with straw shoes",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Compare braided straw sandals against dense wool-felt insoles.",
+          "zh": "比比草屨與厚毛氈底哪樣更耐寒。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "a farmhouse",
+        "does": "talk",
+        "with": [
+          "qin_xi_sao"
+        ],
+        "says": {
+          "en": "Sister Xi, thank you for the scrap sheep-wool fleece from your autumn shearing.",
+          "zh": "喜嫂謝您留給我的秋剪碎羊毛。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Wet-felt the wool fibres flat with warm ash-water.",
+          "zh": "用溫灰水把羊毛擀實成氈。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Bean stew and millet cakes.",
+          "zh": "豆羹粟餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Fold finished felt soles neatly in oiled hemp.",
+          "zh": "油麻布包好氈底。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Finish binding the boot edges before walking out to the square.",
+          "zh": "收完靴邊再出門看熱鬧。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Warm millet porridge with red jujubes.",
+          "zh": "紅棗熱粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the market before the shops",
+        "does": "watch",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Every quartermaster’s foot-rule checked to the hair — at least my husband’s boot size is exact.",
+          "zh": "軍需尺碼分毫不差——倒叫我按官尺裁鞋底準得很。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "a widow’s house",
+        "does": "cook",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Cook a pot of bean-and-millet stew for Heifu’s return.",
+          "zh": "煮豆粟羹候黑夫歸來。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_heifu",
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Here is to safe roads north and safe returns home.",
+          "zh": "願北行之路平順，早日平安歸家。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wrap my husband’s wooden comb safely before sleep.",
+          "zh": "收好木梳安歇。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Rainy mornings are quiet for heavy awl-stitching.",
+          "zh": "雨晨清靜，正好用錐納厚底。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Hot millet soup and pickled turnip.",
+          "zh": "熱粟湯醃蕪菁。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "a widow’s house",
+        "does": "sew",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Three hundred stitches per sole — if my fingers ache, his feet will stay warm on the wall.",
+          "zh": "一隻鞋底三百針——我手指酸些，他北邊腳就暖些。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "a widow’s house",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Boil bean broth over dry mulberry twigs.",
+          "zh": "乾桑枝煮豆湯。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Hot bean broth beside the hearth.",
+          "zh": "灶旁喝熱豆湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rub mutton tallow onto sore awl-blisters before curfew.",
+          "zh": "宵禁前給磨破的指尖抹羊油。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a widow’s house",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "The northern winter-boot wagon leaves at midday — and the courier office refused my private bundle!",
+          "zh": "運冬靴的大車晌午便發——傳舍卻不肯收私家包裹！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Swallow a cold cake and bundle the felt soles under my shawl.",
+          "zh": "匆匆咽口冷餅，懷揣氈底出門。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the yard by the oxcart",
+        "does": "talk",
+        "with": [
+          "qin_bai_du"
+        ],
+        "says": {
+          "en": "Quartermaster Bai, forgive me — I stitched them inside boot pair seven, with a wooden comb so he knows I am well.",
+          "zh": "白督恕罪——我縫在第七雙軍靴裡了，還夾了把木梳報平安。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the city gate",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watch the sealed oxcart roll north with Bai’s extra pair of wool foot-wraps tucked beside mine.",
+          "zh": "望著加了白督裹腳布的封箱大車滾滾北去。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a widow’s house",
+        "does": "eat",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Cry a little into warm stew — not from grief, from relief.",
+          "zh": "對著熱羹落兩滴淚——不是傷心，是安心。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a widow’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Begin stitching a second pair for spring.",
+          "zh": "開始為開春納第二雙。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a widow’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_chu_lao",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the school for clerks",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sweep bamboo shavings from the clerk-pupils’ rush mats and fill the bronze water-droppers.",
+          "zh": "掃淨學吏室竹屑，添滿銅水盂。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet gruel and salted greens on a low wooden tray.",
+          "zh": "低木盤盛粟粥鹹菜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11,
+        "place": "the lacquer shop",
+        "does": "talk",
+        "with": [
+          "qin_fan_qi"
+        ],
+        "says": {
+          "en": "Mistress Fan, can the hollow base still measure one exact imperial dou of millet to the very last grain?",
+          "zh": "樊娘子，這夾底斗裝滿粟米，可仍分毫不差合官斗一斗？"
+        }
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "place": "the school for clerks",
+        "does": "talk",
+        "with": [
+          "qin_heifu"
+        ],
+        "says": {
+          "en": "Here is the fine whetstone, Heifu — a dull bronze knife tears bamboo fibres.",
+          "zh": "黑夫拿去這塊細磨石，書刀鈍了會刮毛竹絲。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 13.5,
+        "place": "the school for clerks",
+        "does": "talk",
+        "with": [
+          "qin_gao_mang"
+        ],
+        "says": {
+          "en": "Hold fast to your sister’s memory, Master Gao — songs survive even when walls fall.",
+          "zh": "高師傅守住亡妹舊念——城牆會塌，歌聲長存。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the school for clerks",
+        "does": "teach",
+        "with": [],
+        "says": {
+          "en": "Show the youngest pupil how to hold his rabbit-hair brush upright in Qin seal-script.",
+          "zh": "教年幼學吏直鋒執兔毫寫秦篆。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed millet and boiled bean soup.",
+          "zh": "蒸粟配煮豆湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the servants",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Whisper three stanzas of old southern folk songs from memory before the curfew horn.",
+          "zh": "宵禁前低聲默誦三章古風詩。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the room of the servants",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Check that no beetles touched my silk-and-bamboo song bundle.",
+          "zh": "檢看絲帛竹簡詩卷有無蟲蛀。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Plain millet porridge and pickled radish.",
+          "zh": "清粟粥鹹菔。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the hall of the ancestors",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Burn plain mugwort before the hall of the ancestors for the old southern dead.",
+          "zh": "祖堂前焚艾草祭南方故人。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the school for clerks",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Tie loose legal-statute scrolls neatly onto the pine racks.",
+          "zh": "把散開的律令竹簡重新編排上架。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm bean gruel.",
+          "zh": "熱豆粥。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the servants",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest stiff knees on the rush mat.",
+          "zh": "蒲席上歇息老膝。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the room of the servants",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Carry Mistress Fan’s freshly cured lacquer grain-measure out with steady hands.",
+          "zh": "雙手捧穩樊娘子剛蔭乾的漆木斗出門。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick millet porridge.",
+          "zh": "匆匆食粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the pavilion of the measures",
+        "does": "read_aloud",
+        "with": [
+          "qin_li_heng",
+          "qin_heifu",
+          "qin_fan_qi"
+        ],
+        "says": {
+          "en": "“Guan, guan cry the ospreys on the river islet...” — Inspector Li, my measure holds one exact imperial dou!",
+          "zh": "「關關雎鳩，在河之洲」——李大人，老朽這木斗盛粟一斗分毫不差！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the school for clerks",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Hold the newly stamped lacquer dou in my lap and smile with tears in my eyes.",
+          "zh": "膝上抱著蓋了「準」印的漆斗，含淚而笑。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet ale and salted meat.",
+          "zh": "溫粟酒配鹹肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the servants",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Lock the stamped song-measure cleanly inside my wooden chest.",
+          "zh": "把官印藏詩斗鎖入木箱。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the school for clerks",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Wipe wet footprints off the timber threshold.",
+          "zh": "拭淨學室門檻濕腳印。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-millet gruel.",
+          "zh": "熱薑粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the school for clerks",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Split green bamboo into smooth writing slips while rain patters outside.",
+          "zh": "外頭落雨，屋裡破青竹削新簡。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the school for clerks",
+        "does": "talk",
+        "with": [
+          "qin_heifu"
+        ],
+        "says": {
+          "en": "A good clerk learns every statute, Heifu — and remembers who the statutes are meant to protect.",
+          "zh": "黑夫，好吏須通律條，更須記得律條護的是活人。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot bean soup and millet cake.",
+          "zh": "熱豆湯粟餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the servants",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Dry hemp binding cords over a clay coal-pot.",
+          "zh": "陶炭盆上焙乾麻簡繩。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the room of the servants",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Rumours from Xianyang say private song-scrolls from the Six States may soon be inspected — hide the silk roll today!",
+          "zh": "咸陽傳聞將檢六國私藏詩卷——今日必得藏妥帛卷！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Barely touch my porridge; wrap the silk-and-bamboo song bundle in dry hemp.",
+          "zh": "無心食粥，麻布包緊詩卷。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the lacquer shop",
+        "does": "talk",
+        "with": [
+          "qin_fan_qi"
+        ],
+        "says": {
+          "en": "Mistress Fan, seal the hollow base tight with beeswax and black lacquer so neither damp nor prying eyes find it.",
+          "zh": "樊娘子，用蜂蠟黑漆封實夾底，莫教濕氣與耳目尋見。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the hall of the ancestors",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Pray quietly that the old songs outlive both empire and scribe.",
+          "zh": "默禱古風詩歌長存於世。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the room of the servants",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet gruel.",
+          "zh": "熱粟粥。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the room of the servants",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sit calm and still before the curfew horn.",
+          "zh": "宵禁前定心靜坐。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the room of the servants",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_fan_qi",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the lacquer shop",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Turn thin pine grain-measures smooth on the wooden bow-lathe and stamp my workshop mark.",
+          "zh": "木鏇車旋平松木量斗，底刻作坊記號。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet porridge and boiled beans before shop shutters open.",
+          "zh": "開門前吃粟粥煮豆。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11,
+        "place": "the lacquer shop",
+        "does": "talk",
+        "with": [
+          "qin_chu_lao"
+        ],
+        "says": {
+          "en": "Every grain checked against my brass template, Old Chu — the double wall steals not a single kernel of volume!",
+          "zh": "楚老史放心，我拿銅模校過，夾層絕不虧官斗一粒米！"
+        }
+      },
+      {
+        "from": 11,
+        "to": 11.5,
+        "place": "the lacquer shop",
+        "does": "paint",
+        "with": [],
+        "says": {
+          "en": "Coat three wine ear-cups with glossy cinnabar inside and black lacquer outside.",
+          "zh": "給三隻耳杯內髹朱漆、外髹黑漆。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the lacquer shop",
+        "does": "talk",
+        "with": [
+          "qin_yan"
+        ],
+        "says": {
+          "en": "Fine hemp polishing rags, Yan — tell your mother I will repair her cracked water-ladle free.",
+          "zh": "嫣妹這細麻布正好，替我謝令堂，她那裂水瓢我白修。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the lacquer shop",
+        "does": "sell",
+        "with": [
+          "qin_zhao_shang"
+        ],
+        "says": {
+          "en": "Ten ear-cups cured mirror-hard, Master Zhao — pay in full-weight Ban Liang coins.",
+          "zh": "趙商，十隻蔭乾透亮耳杯——須付足重半兩錢。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed millet and salted turnip.",
+          "zh": "蒸粟鹹蕪菁。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a potter’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wash lacquer-resin off wrists with warm sesame oil before curfew.",
+          "zh": "宵禁前用溫麻油洗淨腕間漆汁。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the lacquer shop",
+        "does": "paint",
+        "with": [],
+        "says": {
+          "en": "Check the damp curing cellar — raw tree lacquer only hardens in moist shade.",
+          "zh": "檢看蔭房濕度——生漆唯於陰濕處方能乾硬。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet cake and salted radish.",
+          "zh": "粟餅鹹菔。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "a mat with pots",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Buy stoneware jars to hold filtered raw lacquer sap.",
+          "zh": "買粗陶罐盛濾淨生漆。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the lacquer shop",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Plane seasoned willow blanks for next month’s grain-scoops.",
+          "zh": "刨平風乾柳木料備下月量斗。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot bean soup and millet.",
+          "zh": "熱豆湯配粟飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a potter’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Count apprentice tallies and lock the lacquer barrels.",
+          "zh": "點清工徒木符，封鎖漆桶。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the lacquer shop",
+        "does": "carry_arms",
+        "with": [],
+        "says": {
+          "en": "Carry six newly turned grain-measures out to the pavilion for the official iron brand.",
+          "zh": "抱六隻新旋木斗往平斗亭候官烙準印。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick millet gruel.",
+          "zh": "匆匆食粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the pavilion of the measures",
+        "does": "stand_wait",
+        "with": [
+          "qin_li_heng",
+          "qin_heifu",
+          "qin_chu_lao"
+        ],
+        "says": {
+          "en": "Test every scoop to the brim, Inspector Li — my workshop mark stands behind every single one.",
+          "zh": "李大人儘管平刮驗米——每隻斗底皆刻我樊家記號。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the lacquer shop",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Freshly stamped imperial-standard dou measures — guaranteed accurate!",
+          "zh": "剛烙官印的平斗——保證分毫不虧！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Roast pork and warm millet ale with my apprentices.",
+          "zh": "與學徒共食炙肉溫酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a potter’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest proud hands after a spotless audit.",
+          "zh": "核驗無瑕，安心歇息。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the lacquer shop",
+        "does": "paint",
+        "with": [],
+        "says": {
+          "en": "Rainy damp is a gift to lacquer-makers — every coat cures glass-smooth today!",
+          "zh": "雨濕最養生漆，今日每道漆都乾得照人！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-millet porridge.",
+          "zh": "熱薑粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the lacquer shop",
+        "does": "paint",
+        "with": [],
+        "says": {
+          "en": "Brush red cloud-scrolls inside twenty banquet bowls while the cellar hums with damp.",
+          "zh": "趁蔭房潮氣足，給二十隻食碗描朱雲紋。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm bean stew.",
+          "zh": "熱豆羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a potter’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Oil iron turning chisels against rust before curfew.",
+          "zh": "宵禁前給鐵旋刀抹油防鏽。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the lacquer shop",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "A cheap green-wood scoop shrank in storage by a thumb’s width — smash it before any audit sees my mark on it!",
+          "zh": "一隻生木料量斗縮了半指——檢驗前立時劈毀，免累全坊受《工律》罰！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Bite a cold cake while sorting dry seasoned pine.",
+          "zh": "嚼口冷餅揀老松木。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the lacquer shop",
+        "does": "talk",
+        "with": [
+          "qin_chu_lao"
+        ],
+        "says": {
+          "en": "Do not worry, Old Chu — your double-bottomed measure is seasoned walnut and will never shrink a hair.",
+          "zh": "楚老史別慌——您那隻夾底斗是老胡桃木，分毫不會縮。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the lacquer shop",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Turn a replacement standard measure from three-year-dry timber.",
+          "zh": "用三年乾木另旋一隻新官斗。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a potter’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm millet soup once the new measure passes my bronze check.",
+          "zh": "新斗合銅模，安心吃碗熱粟湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a potter’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Burn the warped scrap wood in the hearth.",
+          "zh": "將變形廢料投入灶火。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a potter’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_bai_du",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7,
+        "place": "the drill ground of the garrison",
+        "does": "practise_arms",
+        "with": [],
+        "says": {
+          "en": "Lift those bronze halberds level! Five paces forward, lock shields tight!",
+          "zh": "舉平銅戈！前進五步，鎖緊盾陣！"
+        }
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "place": "the city gate",
+        "does": "guard_stand",
+        "with": [
+          "qin_heifu"
+        ],
+        "says": {
+          "en": "Stand tall while Clerk Heifu calls the county labour roll.",
+          "zh": "黑夫書吏點徭籍時，列隊站直！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Coarse millet porridge, salted beans, and dried meat rations.",
+          "zh": "軍廚粗粟粥、鹽豆配乾肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the armoury",
+        "does": "talk",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Good strong stitching on those leather straps, young wife — set your boot-soles on my bench and say nothing.",
+          "zh": "小媳婦這皮靴帶縫得結實——把毛氈底擱我案上，莫聲張。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the chariot before the armoury",
+        "does": "talk",
+        "with": [
+          "qin_feng_chi"
+        ],
+        "says": {
+          "en": "My spare cavalry gelding is sound if your courier bay goes lame, Feng Chi — just sign the loan tally.",
+          "zh": "馮馳，你那傳馬若跛了，我這備用戰馬借你——按律簽木符便行。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the armoury",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Inspect engraved commandery marks on fifty bronze dagger-axes (戈) per Qin arsenal code.",
+          "zh": "依軍器律核驗五十柄銅戈刻銘。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet and mutton broth with the watch sergeants.",
+          "zh": "與屯長共食熱粟羊肉湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the barracks",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Post evening curfew sentries along the rampart before the 19:00 horn.",
+          "zh": "暮號前佈好宵禁巡哨。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the barracks",
+        "does": "polish_blade",
+        "with": [],
+        "says": {
+          "en": "Oil bronze halberd blades and check lacquered leather armour scales.",
+          "zh": "拭油銅戈刃，檢視漆皮甲片。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet porridge and dried venison.",
+          "zh": "粟粥配鹿脯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the wine house",
+        "does": "drink",
+        "with": [
+          "qin_zhao_shang"
+        ],
+        "says": {
+          "en": "Keep your felt wagons moving straight north, Master Zhao — winter comes sharp beyond the Yellow River.",
+          "zh": "趙商，毛氈車直往北送——黃河外頭入冬冷得割人。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 12,
+        "place": "the armoury",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Return to the armoury yard before the noon guard change.",
+          "zh": "午時換哨前回武庫。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the armoury",
+        "does": "talk",
+        "with": [
+          "qin_meng_yi"
+        ],
+        "says": {
+          "en": "Much obliged for the mutton tallow, Physician Meng — sore heels ruin a march faster than arrows.",
+          "zh": "蒙醫謝這罐羊油——凍腳比流矢更誤行軍。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the drill ground of the garrison",
+        "does": "practise_arms",
+        "with": [],
+        "says": {
+          "en": "Drill crossbow trigger locks with the new recruits.",
+          "zh": "教新卒操練銅弩機。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm bean stew and flatbread.",
+          "zh": "熱豆羹配烙餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the barracks",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Log curfew watch tallies and turn in.",
+          "zh": "記妥夜巡符。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the drill ground of the garrison",
+        "does": "practise_arms",
+        "with": [],
+        "says": {
+          "en": "Half-morning drill only on Weights and Measures day.",
+          "zh": "平斗甬日只操半晨。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet gruel and extra salted pork.",
+          "zh": "粟粥添鹹肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the city gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Keep traffic orderly while merchants bring weights to the central square.",
+          "zh": "維持城門秩序，候商戶送權衡入市。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the armoury",
+        "does": "weigh",
+        "with": [],
+        "says": {
+          "en": "Check garrison grain-ration scoops against Inspector Li’s bronze standard.",
+          "zh": "以官銅標準校對軍糧勺。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Feast-day roast lamb and millet ale.",
+          "zh": "節日炙羊粟酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the barracks",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Write a short wooden tablet to my son on the frontier and tuck it in my chest.",
+          "zh": "給塞外兒子寫片木牘收進箱中。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the armoury",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Keep bowstrings and leather shields dry indoors out of the downpour.",
+          "zh": "雨大，收弓弦皮盾入庫防潮。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger soup and millet.",
+          "zh": "熱薑湯粟飯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the armoury",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Re-tie loose leather armour laces and sharpen bronze arrowheads indoors.",
+          "zh": "室內重綴皮甲繩、磨利銅箭鏃。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm mutton broth.",
+          "zh": "熱羊湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the barracks",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Check rain cloaks on the gate sentries before curfew.",
+          "zh": "宵禁前檢視門卒蓑衣。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the armoury",
+        "does": "count",
+        "with": [],
+        "says": {
+          "en": "Pack the final northern winter-boot shipment before the oxcarts roll at noon.",
+          "zh": "趁晌午大車起行前封清北運冬靴箱。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick cold cake and hot broth.",
+          "zh": "冷餅熱湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the yard by the oxcart",
+        "does": "talk",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Quit trembling, girl — put my own spare wool foot-wraps beside your felt soles. My boy marched north last spring too.",
+          "zh": "別抖了丫頭——把我這雙粗毛裹腳布也塞進你氈底旁。我兒子今春也北去了。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the drill ground of the garrison",
+        "does": "practise_arms",
+        "with": [],
+        "says": {
+          "en": "Work off a heavy chest running recruits through spear drills.",
+          "zh": "帶新卒操戈散散心頭鬱氣。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the garrison kitchen",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet and salted meat.",
+          "zh": "粟飯鹹肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the barracks",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Check the watch fire and rest.",
+          "zh": "檢視更火歇息。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the barracks",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_feng_chi",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 7.5,
+        "place": "the stable",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Brush the relay bays down and measure exact bean rations by the Jiuyuan lü stable rule.",
+          "zh": "刷淨驛馬，按《廄苑律》量足豆料。"
+        }
+      },
+      {
+        "from": 7.5,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot millet porridge and dried beef before the morning Xianyang dispatch arrives.",
+          "zh": "咸陽早信到前，先吃熱粟粥乾牛肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the stable",
+        "does": "talk",
+        "with": [
+          "qin_meng_yi"
+        ],
+        "says": {
+          "en": "Easy, girl — Physician Meng’s bronze tweezers will pull that iron splinter clean in one heartbeat.",
+          "zh": "乖馬別動——蒙醫拿銅鑷一下就夾出鐵渣。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the chariot before the armoury",
+        "does": "talk",
+        "with": [
+          "qin_bai_du"
+        ],
+        "says": {
+          "en": "Obliged, Quartermaster Bai — if the evening relay runs hot, I will sign your loan tally for the spare bay.",
+          "zh": "白督多謝——若暮間急遞到，我就按符借你備馬。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the courier office",
+        "does": "carry_back",
+        "with": [],
+        "says": {
+          "en": "Log incoming sealed bamboo dispatch tubes and stamp relay departure times.",
+          "zh": "登錄黑漆封筒竹簡，蓋記發遞時刻。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Bean stew and millet cakes with the stable grooms.",
+          "zh": "與馬夫共食豆羹粟餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the stable",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Check hoof poultices and fill water troughs for night relay arrivals.",
+          "zh": "檢視蹄藥，添滿夜驛馬槽清水。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the stable",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Muck out the stalls and spread fresh dry straw.",
+          "zh": "清淨馬廄鋪乾草。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet porridge and salted turnip.",
+          "zh": "粟粥鹹蕪菁。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the south road",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Ride a slow check ten li down the south highway to mark rain washouts.",
+          "zh": "慢騎查驗南馳道十里路基。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 14,
+        "place": "the courier office",
+        "does": "talk",
+        "with": [
+          "qin_heifu"
+        ],
+        "says": {
+          "en": "Here is the noon seal, Heifu — every horse on this post stayed sound all month.",
+          "zh": "黑夫看印——這個月本驛無一匹傷馬。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the stable",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Rub salt-blocks and check leather girths.",
+          "zh": "遞鹽塊，檢皮肚帶。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm mutton broth and flatbread.",
+          "zh": "熱羊湯烙餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the grooms’ house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Oil riding boots and rest.",
+          "zh": "給馬靴抹油歇息。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the stable",
+        "does": "weigh",
+        "with": [],
+        "says": {
+          "en": "Check our bronze horse-fodder measure — underfeeding a state horse is a fine under Qin law.",
+          "zh": "校準官馬料斗——按律虧減馬料須受罰。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet gruel and roast pork.",
+          "zh": "粟粥烤肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the courier office",
+        "does": "carry_back",
+        "with": [],
+        "says": {
+          "en": "Keep the relay desk manned while the rest of town watches the pavilion audit.",
+          "zh": "全城看平斗時，傳舍仍須人值守。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the stable",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Give the lame bay extra oats and a warm salt-water hoof soak.",
+          "zh": "給傷蹄棗騮加燕麥，溫鹽水浸蹄。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Feast-day meat stew and warm millet ale.",
+          "zh": "節日肉羹溫酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the grooms’ house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest early with boots ready by the mat.",
+          "zh": "靴置席邊早歇。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the stable",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Rub wet relay horses dry with straw wisps so they do not catch a chill.",
+          "zh": "用乾草把淋雨驛馬擦乾防寒。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-millet broth.",
+          "zh": "熱薑粟湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the courier office",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Keep oilcloth pouches ready so Xianyang bamboo dispatches stay bone-dry in downpours.",
+          "zh": "備妥油布囊，保咸陽急遞竹簡滴水不沾。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot bean soup and millet cakes.",
+          "zh": "熱豆湯粟餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the grooms’ house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Mend wet bridle straps beside the brazier.",
+          "zh": "炭盆邊修補濕韁繩。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the stable",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "An urgent black-lacquered dispatch came in at dawn and our best bay is limping — cannot cripple her!",
+          "zh": "拂曉來了黑漆急遞，好棗騮卻跛了——絕不可跑廢牠！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Gulp two mouthfuls of cold gruel and tie my hemp running-sandals tight.",
+          "zh": "灌兩口冷粥，繫緊麻屨。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the south road",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Run the sealed bamboo tube ten li south on foot as a legal foot-relay (步傳) to spare the bay!",
+          "zh": "依《行書律》步傳急遞十里，保住棗騮一雙好蹄！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the courier office",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Log the on-time relay receipt without a single mark against the stable.",
+          "zh": "登訖按時送達回符，驛廄毫無過失。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the dining room of the couriers",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Stretch aching calves over a huge bowl of hot mutton stew.",
+          "zh": "伸展酸腿，大口吃熱羊肉羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the grooms’ house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Pat the bay’s soft muzzle goodnight.",
+          "zh": "輕拍棗騮鼻頭安歇。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the grooms’ house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_xi_sao",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the millet fields in the east",
+        "does": "hoe",
+        "with": [],
+        "says": {
+          "en": "Check the autumn millet stubble and gather sweet green stalks for the state plough ox.",
+          "zh": "察看東田粟茬，割嫩青稈餵官耕牛。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet porridge and pickled beans before walking inside the city gate.",
+          "zh": "入城前吃粟粥醃豆。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the market before the shops",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Buy two measures of roasted soybeans — nothing fills out an ox’s waist-girth faster!",
+          "zh": "買兩升炒黃豆——最能給耕牛長腰圍！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the room of the physician",
+        "does": "talk",
+        "with": [
+          "qin_meng_yi"
+        ],
+        "says": {
+          "en": "Physician Meng, my plough ox strained a shoulder pulling mud carts — give me your strongest warm salve!",
+          "zh": "蒙醫，我家官牛拉泥扭了肩——給我最管用的溫膏！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "a farm yard",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Measure the ox’s waist with my notched hemp cord — half a cun short, we will feed it well tonight!",
+          "zh": "拿記號麻繩量牛腰——短了半寸，今晚好好加料！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed millet and turnip soup.",
+          "zh": "蒸粟配蕪菁湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a farmhouse",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Mix warm bean mash for the barn trough before evening curfew.",
+          "zh": "宵禁前拌溫豆糊入牛槽。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a farm yard",
+        "does": "feed_hens",
+        "with": [],
+        "says": {
+          "en": "Feed the hens and rub the plough ox’s glossy flank.",
+          "zh": "餵雞，替官耕牛刷毛。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet cakes and boiled water.",
+          "zh": "粟餅熱水。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the market before the shops",
+        "does": "talk",
+        "with": [
+          "qin_heifu"
+        ],
+        "says": {
+          "en": "Bless you, Clerk Heifu — if Yao lü says rain cancels mud-carting, Inspector Li cannot lash me for that half-cun!",
+          "zh": "多謝黑夫書吏——既按《徭律》雨天停徵，李大人便不會為那半寸責罰！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 12,
+        "place": "a farm yard",
+        "does": "walk",
+        "with": [],
+        "says": {
+          "en": "Walk home past the bridge with a basket of roasted beans.",
+          "zh": "挎著炒豆筐過橋回家。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "a farmhouse",
+        "does": "talk",
+        "with": [
+          "qin_jiang"
+        ],
+        "says": {
+          "en": "Take this whole bundle of autumn fleece, Jiang — stitch your husband warm soles for the north.",
+          "zh": "姜丫頭，這捆秋剪羊毛全拿去，給你丈夫納厚暖底。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the millet fields in the west",
+        "does": "hoe",
+        "with": [],
+        "says": {
+          "en": "Clear drainage furrows along the west millet plot.",
+          "zh": "疏通西邊粟田排水溝。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Bean stew and millet cakes.",
+          "zh": "豆羹粟餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a farmhouse",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Check the barn latch before dusk.",
+          "zh": "暮落栓牢牛欄。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a farm yard",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Brush the plough ox clean until its hide shines like wet chestnut.",
+          "zh": "把耕牛刷得油亮如新栗。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet gruel with sweet jujubes.",
+          "zh": "紅棗粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the market before the shops",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Watch the county grain-measures branded true — good for honest farmers too.",
+          "zh": "看官府平斗烙印——斗準了，農戶交稅也不吃虧。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the yard by the oxcart",
+        "does": "talk",
+        "with": [
+          "qin_li_heng"
+        ],
+        "says": {
+          "en": "Look at this ox’s girth, Inspector Li — plump and strong as a spring calf!",
+          "zh": "李大人瞧我這頭官牛的腰身——壯得像開春牛犢！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Share county-prize dried meat and warm millet ale with my nephew!",
+          "zh": "與侄兒分食官賞乾肉溫粟酒！"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a farmhouse",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Hang the notched girth-cord proudly on the beam.",
+          "zh": "把量牛麻繩得意地掛回樑上。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a farm yard",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Pull the plough ox under the thatch roof — no mud-carting in heavy rain by Yao lü!",
+          "zh": "牽牛進茅棚——按《徭律》大雨不出車！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-millet soup.",
+          "zh": "熱薑粟湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "a farmhouse",
+        "does": "spin",
+        "with": [],
+        "says": {
+          "en": "Twist sturdy hemp plough-traces indoors while rain pours across the bean field.",
+          "zh": "雨落豆田，屋裡搓結實麻牛索。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm bean porridge.",
+          "zh": "熱豆粥。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a farmhouse",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Bank the hearth and dry damp straw sandals.",
+          "zh": "封灶火烘乾濕屨。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "a farm yard",
+        "does": "lead_animal",
+        "with": [],
+        "says": {
+          "en": "Inspection morning and the girth-cord still sits a finger tight — warm bean-mash and shoulder rub right now!",
+          "zh": "今晨課牛，麻繩還緊了一指——快餵溫豆糊揉牛肩！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Chew cold millet standing beside the ox stall.",
+          "zh": "立在牛欄旁嚼冷粟餅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the granary",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Buy two extra scoops of dry soybean husks before the bailiff calls cattle to the gate.",
+          "zh": "趁嗇夫點牛前再買兩勺乾豆麩。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the city gate",
+        "does": "stand_wait",
+        "with": [
+          "qin_li_heng"
+        ],
+        "says": {
+          "en": "Inspector Li, check both the ox and Heifu’s Yao lü rain slip — we cared for this beast like kin!",
+          "zh": "李大人請看牛腰，再看黑夫查的《徭律》雨條——俺侍候官牛如親人！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a farmhouse",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Cleared with zero lashes! Laugh over hot millet stew.",
+          "zh": "免罰過關！笑著喝大碗熱粟羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "a farmhouse",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Give the ox an extra handful of dried jujubes before sleep.",
+          "zh": "睡前再賞耕牛一把乾棗。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "a farmhouse",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "qin_li_heng",
+    "era": "qin",
+    "feast_id": "measure_check",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the commander’s house",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Review the Xiaolü weight tolerances on bamboo slips while wiping the 8-jin bronze weight clean.",
+          "zh": "拭淨八斤銅權，覆誦《效律》權衡容差條文。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "place": "the kitchen of the hall",
+        "does": "eat",
+        "with": [
+          "qin_heifu"
+        ],
+        "says": {
+          "en": "Good diligence, Heifu — meet me at the clerks’ office right after breakfast.",
+          "zh": "黑夫勤勉——飯後便至書吏署共核公文。"
+        }
+      },
+      {
+        "from": 9,
+        "to": 11,
+        "place": "the office of the clerks",
+        "does": "write",
+        "with": [
+          "qin_heifu"
+        ],
+        "says": {
+          "en": "Check every county grain-dou stamp against the Xianyang bronze standard.",
+          "zh": "以咸陽銅權標準核對全縣斗印。"
+        }
+      },
+      {
+        "from": 11,
+        "to": 11.5,
+        "place": "the mint",
+        "does": "weigh",
+        "with": [
+          "qin_gao_mang"
+        ],
+        "says": {
+          "en": "Hold the crucible a moment — if this blind Yan man pays full copper weight plus Ban Liang fee, the state loses nothing.",
+          "zh": "且停銅爐——這盲樂師若足重抵銅兼付半兩，官家不虧一銖。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the pavilion of the measures",
+        "does": "weigh",
+        "with": [],
+        "says": {
+          "en": "Spot-check three market grain-sellers’ wooden scoops without warning.",
+          "zh": "突檢市上三家糧商木斗。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the office of the clerks",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Seal county inspection reports with clay and official bronze signet.",
+          "zh": "以封泥銅印緘封縣驗文書。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the commander’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Plain steamed millet, boiled turnip, and dried meat.",
+          "zh": "清蒸粟飯、煮蕪菁佐乾肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the commander’s house",
+        "does": "read_aloud",
+        "with": [],
+        "says": {
+          "en": "Behind closed shutters, recite Guan Ju softly in memory of my grandfather in Wei.",
+          "zh": "閉窗低吟《關雎》，以念魏地先祖父。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the commander’s house",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Inspect county balance-beam pivots for rust or uneven pegs.",
+          "zh": "檢視官秤銅紐有無鏽蝕偏斜。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the commander’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Millet gruel and salted radish.",
+          "zh": "粟粥鹹菔。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the market before the shops",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk the market quietly in plain robes to watch how Ban Liang coins circulate.",
+          "zh": "微服巡市，察看半兩錢通行實情。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the archive of the hall",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Compare last year’s autumn grain-measure tallies with spring receipts.",
+          "zh": "比對去秋與今春倉斗帳簡。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the commander’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm bean soup and millet cakes.",
+          "zh": "熱豆湯粟餅。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the commander’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Polish my bronze seal-ring before evening horn.",
+          "zh": "暮號前拭淨銅印。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the office of the clerks",
+        "does": "carry_arms",
+        "with": [
+          "qin_heifu"
+        ],
+        "says": {
+          "en": "Bring out the inscribed 221 BCE bronze weights — today the whole county tests its measures.",
+          "zh": "請出廿六年刻詔銅權——今日全縣平斗甬。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the commander’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick millet porridge and boiled water.",
+          "zh": "匆匆食粟粥熱水。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the pavilion of the measures",
+        "does": "weigh",
+        "with": [
+          "qin_heifu",
+          "qin_fan_qi",
+          "qin_chu_lao"
+        ],
+        "says": {
+          "en": "This lacquer dou holds exact imperial volume — and Old Chu knows his Guan Ju well. Stamp it STANDARD!",
+          "zh": "此漆斗容量分毫不差——楚老史《關雎》亦背得清朗。烙印「準」！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the yard by the oxcart",
+        "does": "talk",
+        "with": [
+          "qin_xi_sao"
+        ],
+        "says": {
+          "en": "Fine glossy plough ox, Sister Xi — mark her down for the county wine-and-meat prize!",
+          "zh": "喜嫂這頭官牛油亮壯實——記賞官酒乾肉！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the commander’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Roast lamb and one cup of millet wine.",
+          "zh": "炙羊佐一盞粟酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the commander’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Smile quietly at how strict law and human kindness met cleanly today.",
+          "zh": "靜笑今日嚴法與人心竟得兩全。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the commander’s house",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Oil the bronze weights against damp rust while rain beats the eaves.",
+          "zh": "雨天給銅權抹油防鏽。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the commander’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-millet gruel.",
+          "zh": "熱薑粟粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the office of the clerks",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Draft clear weight-audit instructions for outlying township bailiffs.",
+          "zh": "擬寫鄉嗇夫平斗細則竹簡。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the commander’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm mutton stew.",
+          "zh": "熱羊羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the commander’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Read old bronze-inscription rubbings by oil lamp.",
+          "zh": "燈下看銅詔銘文。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5.5,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5.5,
+        "to": 8,
+        "place": "the commander’s house",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "A visiting bailiff accused both a blind Yan musician and a south-road ox-keeper in the same morning — check the facts myself!",
+          "zh": "外鄉嗇夫一早連告盲樂師與養牛農婦——我須親查實情！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the commander’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Swallow two millet cakes quickly.",
+          "zh": "匆匆食兩塊粟餅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the guardroom of the hall",
+        "does": "talk",
+        "with": [
+          "qin_meng_yi"
+        ],
+        "says": {
+          "en": "No blade, no poison, only grief for a dead sister — Physician Meng, you did right to speak up before arrests.",
+          "zh": "無刃無毒，只為亡妹遺物——蒙醫事前開口甚是。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the city gate",
+        "does": "talk",
+        "with": [
+          "qin_xi_sao"
+        ],
+        "says": {
+          "en": "The Yao lü rain statute is plain black ink, Sister Xi — your ox is excused, take her home dry.",
+          "zh": "《徭律》雨條白字黑墨寫得明白，喜嫂免罰，牽牛歸棚吧。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the commander’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Plain millet and turnip soup after a hard fair day.",
+          "zh": "公斷一日，食清粟蕪菁湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the commander’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Lock the bronze weights in their cedar case before curfew.",
+          "zh": "宵禁前鎖妥銅權入箱。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "the commander’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
   }
 ]
