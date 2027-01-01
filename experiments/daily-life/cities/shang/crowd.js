@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { SHANG } from 'shang.js';                                                     // the wardrobe, from experiments/people
 import { scene, plan, camera, phone, noShade, ghosts } from './look.js';
 import { places, trades } from './places.js';
-import { traffic } from './traffic.js'; import { twin } from '../../herds.js'; import { JOBS } from '../../life.js'; import { ERAS } from '../../eras.js';
+import { traffic } from './traffic.js'; import { twin, surface } from '../../herds.js'; import { JOBS } from '../../life.js'; import { ERAS } from '../../eras.js';
 import { paint } from './light.js';
 import { open, inShape, walk, town, everyone, posts, post, meshes, skip, pace, met } from '../../dressed.js';
 export { town, everyone, skip, pace, met };
@@ -21,8 +21,8 @@ function keep(list) {
 export async function settle(notes, { ground, free }) {
   keep(notes.town); for (const s of notes.spots) { for (const q of s.slots) if (q.fixed) post({ x: q.x, y: q.y, z: q.z, turn: q.turn, group: 'worker', act: q.act, hours: [6, 18] }); s.slots = s.slots.filter(q => !q.fixed); }
   const { jobs, share } = trades(notes.spots); Object.assign(JOBS, jobs); for (const k in share) ERAS.shang.jobs[k] = share[k] * .42; Object.assign(ERAS.shang.jobs, { farmer: 9, smith: 0, carter: 2 });
-  const near = (x, y, z = 1) => ground(x, y, z), all = [];
-  herds = traffic({ plan, camera, post, phone, paint, notes: notes.town, ground: near, free: (x, y, z) => free(x, y, z), cast: o => { all.push(o); } });
+  const shapes = new THREE.Group(); shapes.rotation.x = -Math.PI / 2; shapes.updateMatrixWorld(true); ghosts.add(shapes); const near = (x, y, z = 1) => ground(x, y, z), all = [];
+  herds = traffic({ plan, camera, post, phone, paint, notes: notes.town, ground: near, free: (x, y, z) => free(x, y, z), cast: o => { all.push(o); const d = o.customDepthMaterial, t = twin(o, surface(d || null)); Object.defineProperty(t, 'visible', { get: () => o.count > 0, set() {} }); shapes.add(t); noShade.push(o); } });
   const crowd = await open({ lane: (x, y) => herds.lane(x, y), city: places(notes.town, notes.spots), spots: { ground, free }, era: 'shang', dynasty: 'shang', wardrobe: SHANG, scene, plan, camera, people: phone ? 260 : 860, seen: phone ? 55 : 140, far: phone ? [4, 14] : [9, 28], seatTop: 0.03, light: 'torch', paint });
   await herds.load(); for (const o of all) o.castShadow = o.receiveShadow = true;
   for (const m of meshes()) { m.castShadow = m.receiveShadow = true; if (noShade) { const g = new THREE.Mesh(m.geometry, inShape(m.customDepthMaterial)); g.frustumCulled = false; ghosts.add(g); } } noShade.push(crowd); ready = true;

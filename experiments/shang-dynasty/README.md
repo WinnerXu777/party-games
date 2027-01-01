@@ -1,6 +1,6 @@
 # The Great City Shang, about 1200 BCE
 
-A walk through a Shang city: river and timber bridge, a wall of beaten earth with its gate, the avenue, bronze casters, the shrine of the oracle bones, the palace court with its great cauldrons, and the two-roofed hall. Day, evening and night; on a phone and on a computer. **Every building can be entered** and is furnished; a stair leads up to the watch house on the wall.
+A walk through a Shang city: river and timber bridge, a wall of beaten earth with its gate, the avenue, bronze casters, the shrine of the oracle bones, the palace court with its great cauldrons, and the two-roofed hall; round these the streets of the bone carvers, brewers, jade carvers, weavers, carpenters and drovers, a western suburb with a canal, and fields, a royal tomb and the altar of the rain south of the river. 305 by 377 metres, 149 rooms. `STREETS.md` says what is found in which street and nowhere else, and what is known and what is guessed about it. Day, evening and night; on a phone and on a computer. **Every building can be entered** and is furnished; a stair leads up to the watch house on the wall.
 
     ./build.sh SITE NODE_MODULES      # NODE_MODULES holds three 0.187.0 and esbuild; then serve SITE
 
@@ -11,7 +11,10 @@ Walk with W A S D or the arrow keys, or with the left thumb; look around by drag
 | File | What it holds |
 |---|---|
 | `kit.js` | the parts, small to large: posts, beams, beaten earth, thatch, vessels, tools, people, animals; then what stands inside; then whole houses. Used only here, not by the other dynasties |
-| `city.js` | how the parts stand together: yards, lanes, foundry, shrine, palace, quarters, and the places one can jump to |
+| `props.js` | what belongs to one trade only: racks, vats, kilns, pens, boxing of a wall, tents, nets |
+| `city.js` | how the parts stand together: yards, lanes, foundry, shrine, palace, and the places one can jump to |
+| `districts/` | the streets that came later: `west`, `east` and `north` inside the wall, `suburb` beyond the western gate, `south` over the river |
+| `plan.js` | where the roads run, the colour of the soil, pits, canal, pond, the edge of the world |
 | `ground.js`, `plants.js` | the lie of the land; trees, reeds, millet, grass |
 | `look.js` | light, haze, surfaces, river, fire, smoke, birds, the last grading of the picture |
 | `maker.js` | shapes the houses beside the picture (a worker), so that walking stays smooth |
@@ -19,9 +22,10 @@ Walk with W A S D or the arrow keys, or with the left thumb; look around by drag
 | `figures.js` | people and animals, each in three finenesses, every point marked with its limb and stuff |
 | `folk.js` | who stands, works and walks where, and the motion of their bodies |
 | `walk.js` | where one can go, for the visitor and the townspeople alike |
+| `tools/reach.mjs` | the walking test: which rooms and working places can be reached |
 | `tools/bake.py` | makes the pictures in `tex/`; run it again with `FINE=2` for the `_2k` ones that computers load |
 
-`furnish(w, d, kind)` in `kit.js` fills a room: `home`, `weaver`, `store`, `bones`, `potter`, `jade`, `arms`, `rich`, `temple`. Each is dealt out a little differently in every house. A house has a near and a far version from the same call; `within` starts the chance afresh, so both are laid out alike.
+`furnish(w, d, kind)` in `kit.js` fills a room: `home`, `weaver`, `store`, `bones`, `potter`, `jade`, `arms`, `rich`, `temple`. Each is dealt out a little differently in every house. `spot(kind, name, x, y)` writes down a place and `job(act, x, y, angle)` a working place in it; the living city (`../daily-life/cities/shang`) finds people for them. A house has a near and a far version from the same call; `within` starts the chance afresh, so both are laid out alike.
 
 ## What is known and what is guessed
 

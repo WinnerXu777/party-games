@@ -18,7 +18,7 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `cities/six/` | Jiankang about 450: the landing, the Vermilion Bird Gate, temple, villa with its party of clever talk, market, lanes of the scholars |
 | `cities/late/` | The town of 1910, any of its ten quarters from one build: market square, harbour and old town seen in a browser; the other seven only checked without one |
 | `cities/rounds.js` | soldiers who march to and fro |
-| `cities/shang/` | the Shang city: homes and workshops from what the houses note, the bronze casters, the shrine of the oracle bones, and the court as posts |
+| `cities/shang/` | the Shang city: homes and workshops from what the houses note, the bronze casters, the shrine of the oracle bones, and the court as posts; the working places that the districts write down, each with people who live by that work; ox carts, chariots and herds (`traffic.js`); `streets.json` for the comparison of the streets |
 | `cities/ming/` | the Ming city: `city.mjs` lets the houses note their chairs, beds, desks and looms; the people sit on chairs, take the lantern light and haze of the city, and throw shadows |
 | `kit-pack.mjs` | what the builds share: reading a city's folder with small changes, and packing the clothes of one dynasty |
 | `mend.mjs` | mends every outfit while it is packed: no skin under cloth, forearms where a sleeve ends early, no shirt through a skirt, folds in a fixed order |
