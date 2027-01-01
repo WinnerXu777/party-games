@@ -11,7 +11,7 @@
   "Weavers' lane": [[-134, 1], [-134, 18], [-129.6, 28], [-129.6, 53]],
   "Upper weavers' lane": [[-136, 64], [-136, 88]],
   "The street of the mosque": [[-100, 57], [-36, 57]],
-  "The steps to the Drum Tower": [[-82, 60], [-82, 97]],
+  "The steps to the Drum Tower": [[-82, 60, 0], [-82, 78, 1.2], [-82, 97, 3.9]],
   "The archery ground": [[84, 4], [122, 4]],
   "The marquis' lane": [[75, 3], [75, 53]],
   "The smiths' street": [[128, 4], [128, 50]],

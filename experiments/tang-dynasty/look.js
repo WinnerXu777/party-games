@@ -31,20 +31,23 @@ const envScene = new THREE.Scene(), envDome = new THREE.Mesh(dome.geometry, skyM
 
 // ---- light
 const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); Object.assign(sun.shadow.camera, { near: 10, far: 300, left: -78, right: 78, top: 70, bottom: -70 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2.2; sun.shadow.autoUpdate = false; sun.target.position.copy(world(0, 8, 0)); scene.add(sun, sun.target);
+/** shadows that wait to be drawn again. One in a picture, or the visitor feels a jerk: first the sun, then the lanterns one by one. A lantern that lights up is still dark then */
+const due = { sun: false, lamps: new Set() }; export const LAMPLIT = 5;
+function renew() { if (still) { sun.shadow.needsUpdate ||= due.sun; for (const l of due.lamps) l.shadow.needsUpdate = true; due.lamps.clear(); } else if (due.sun) sun.shadow.needsUpdate = true; else for (const l of due.lamps) { l.shadow.needsUpdate = true; due.lamps.delete(l); break; } due.sun = false; three.shadowMap.needsUpdate = sun.shadow.needsUpdate || pool.some(l => l.castShadow && l.shadow.needsUpdate); }
 /** the picture of the shadows goes along with the visitor: fine round somebody in a street, wide for somebody in the air */
 let shadeAt = [0, 8, 78]; export function shadeRound(x, y, z, yaw) {
   const r = z > 14 ? 128 : 70, far = z > 14 ? Math.min(90, z * 1.6) : 22, a = x + Math.sin(yaw) * far, b = y + Math.cos(yaw) * far; if (r === shadeAt[2] && Math.hypot(a - shadeAt[0], b - shadeAt[1]) < (z > 14 ? 24 : 14)) return; shadeAt = [a, b, r]; const c = sun.shadow.camera;
-  if (c.right !== r) { Object.assign(c, { left: -r, right: r, top: r * 0.9, bottom: -r * 0.9 }); c.updateProjectionMatrix(); } sun.target.position.copy(world(a, b, 0)); sun.target.updateMatrixWorld(); sun.position.copy(sun.target.position).addScaledVector(sunDir.value, 150); shade();
+  if (c.right !== r) { Object.assign(c, { left: -r, right: r, top: r * 0.9, bottom: -r * 0.9 }); c.updateProjectionMatrix(); } sun.target.position.copy(world(a, b, 0)); sun.target.updateMatrixWorld(); sun.position.copy(sun.target.position).addScaledVector(sunDir.value, 150); due.sun = true;
 }
 const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.3); scene.add(hemi);
 /** every lantern of the city could shine; only the nearest few are lit as real lights */
-const POOL = phone ? 4 : rich ? 12 : 8, CAST = rich ? 3 : 0, pool = Array.from({ length: POOL }, (_, i) => { const l = new THREE.PointLight(0xffa050, 0, 15, 1.7); if (i < CAST) { l.castShadow = true; l.shadow.mapSize.setScalar(1024); l.shadow.bias = -0.002; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.autoUpdate = false; Object.assign(l.shadow.camera, { near: 0.42, far: 30 }); } l.userData = { want: 0, have: 0, key: -1 }; scene.add(l); return l; }), KINDS = { 'lamp-red': [0xff7f42, 11], 'lamp-warm': [0xffa858, 7], 'lamp-big': [0xff8246, 22], 'lamp-small': [0xffa050, 3.4], 'lamp-oil': [0xffa050, 8], stonelamp: [0xffa050, 9] }; let lamps = [];
+const POOL = phone ? 4 : rich ? 12 : 8, CAST = rich ? 3 : 0, pool = Array.from({ length: POOL }, (_, i) => { const l = new THREE.PointLight(0xffa050, 0, 15, 1.7); if (i < CAST) { l.castShadow = true; l.shadow.mapSize.setScalar(1024); l.shadow.bias = -0.002; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.autoUpdate = false; Object.assign(l.shadow.camera, { near: 0.42, far: 30 }); l.shadow.camera.layers.set(LAMPLIT); } l.userData = { want: 0, have: 0, key: -1 }; scene.add(l); return l; }), KINDS = { 'lamp-red': [0xff7f42, 11], 'lamp-warm': [0xffa858, 7], 'lamp-big': [0xff8246, 22], 'lamp-small': [0xffa050, 3.4], 'lamp-oil': [0xffa050, 8], stonelamp: [0xffa050, 9] }; let lamps = [];
 export function setLamps(stamps) { lamps = []; for (const s of stamps) { const k = KINDS[s.name]; if (!k) continue; const p = [s.p[0], s.p[1], s.p[2] + (s.name === 'stonelamp' ? 2 : -0.1)], near = lamps.find(l => Math.hypot(l.p[0] - p[0], l.p[1] - p[1], l.p[2] - p[2]) < 3.2); if (near) near.w = Math.min(near.w + k[1] * 0.45, 44); else lamps.push({ p, c: k[0], w: k[1] }); }
   // a tree of lamps or a hung stage has dozens close together: they share what light is pleasant there
   const all = lamps.map(l => lamps.reduce((n, q) => n + (Math.hypot(l.p[0] - q.p[0], l.p[1] - q.p[1], l.p[2] - q.p[2]) < 7 ? q.w : 0), 0)); lamps.forEach((l, i) => { l.w *= Math.min(1, 34 / all[i]); }); }
 export function chooseLamps(x, y, z, yaw) { const fx = Math.sin(yaw), fy = Math.cos(yaw), best = lamps.map((l, i) => { const dx = l.p[0] - x, dy = l.p[1] - y, d = Math.hypot(dx, dy, l.p[2] - z), ahead = (dx * fx + dy * fy) / Math.max(d, 0.1); return [d * (ahead > 0 ? 1 : 2.2) / Math.sqrt(l.w), i]; }).sort((a, b) => a[0] - b[0]).slice(0, POOL).map(v => v[1]); share(pool.slice(0, CAST), best.slice(0, CAST)); share(pool.slice(CAST), best.slice(CAST)); }
 /** gives lamps to lights: a light keeps its lamp while that is wanted; a free one fades in at a new place. The first lights throw shadows, so they get the nearest lamps */
-function share(lights, best) { for (const l of lights) if (!best.includes(l.userData.key)) l.userData.want = 0; else best.splice(best.indexOf(l.userData.key), 1); for (const l of lights) if (l.userData.want === 0 && best.length && l.userData.have < 0.02) { const i = best.shift(), q = lamps[i]; l.userData.key = i; l.userData.want = q.w; l.position.copy(world(...q.p)); l.color.setHex(q.c); l.distance = 9 + q.w * 0.5; if (l.castShadow) { l.shadow.needsUpdate = true; three.shadowMap.needsUpdate = true; } } }
+function share(lights, best) { for (const l of lights) if (!best.includes(l.userData.key)) l.userData.want = 0; else best.splice(best.indexOf(l.userData.key), 1); for (const l of lights) if (l.userData.want === 0 && best.length && l.userData.have < 0.02) { const i = best.shift(), q = lamps[i]; l.userData.key = i; l.userData.want = q.w; l.position.copy(world(...q.p)); l.color.setHex(q.c); l.distance = 9 + q.w * 0.5; if (l.castShadow) due.lamps.add(l); } }
 
 // ---- moods
 const MOODS = {
@@ -61,7 +64,7 @@ export async function mood(name) {
   sun.position.copy(sun.target.position).addScaledVector(sunDir.value, 150); sun.color.setHex(m.col); sun.intensity = m.int; hemi.color.setHex(m.hemi[0]); hemi.groundColor.setHex(m.hemi[1]); hemi.intensity = m.hemi[2]; three.toneMappingExposure = m.exp; water.uniforms.uDeep.value.setHex(m.deep); water.uniforms.uSun.value.setHex(m.col).multiplyScalar(m.int);
   bloom.strength = m.bloom[0]; bloom.threshold = m.bloom[1]; grade.uniforms.uCon.value = m.grade[0]; grade.uniforms.uSat.value = m.grade[1]; grade.uniforms.uVig.value = m.grade[2]; grade.uniforms.uWarm.value.set(...m.warm); shade();
 }
-export const shade = () => { sun.shadow.needsUpdate = true; for (const l of pool) if (l.castShadow) l.shadow.needsUpdate = true; three.shadowMap.needsUpdate = true; };
+export const shade = () => { due.sun = true; for (const l of pool) if (l.castShadow) due.lamps.add(l); };
 
 // ---- water: the river and the pond lie at one height, so one mirror picture serves both
 const mirror = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: phone ? 0 : 2 }), eye = new THREE.PerspectiveCamera(), toMirror = new THREE.Matrix4();
@@ -125,7 +128,7 @@ export function size(w, h, k = scaleNow) { wide = w; high = h; scaleNow = k; con
 export const finer = k => size(wide, high, k);
 let eyeOpen = 1, eyeWant = 1; export const adapt = dark => { eyeWant = dark ? (now === MOODS.day ? 2.0 : now === MOODS.night ? 0.72 : 1.0) : 1; };
 export function step(dt) { time.value += dt; eyeOpen += (eyeWant - eyeOpen) * (still ? 1 : Math.min(1, dt * 2.2)); three.toneMappingExposure = now.exp * eyeOpen; for (const l of pool) { const u = l.userData; u.have += (u.want - u.have) * Math.min(1, still ? 1 : dt * 5); l.intensity = u.have * now.lamp * 2.4 * (1 + 0.05 * Math.sin(time.value * 9 + l.id) + 0.04 * Math.sin(time.value * 23 + l.id * 2)); } }
-export function draw() { three.info.reset(); reflect(); composer.render(); }
+export function draw() { three.info.reset(); reflect(); renew(); composer.render(); }
 export const ready = () => pictures().then(neutralise);
 export const work = () => ({ calls: three.info.render.calls, tris: three.info.render.triangles });
 export function shape(m) { const g = new THREE.BufferGeometry(), a = (n, d, w, norm) => g.setAttribute(n, new THREE.BufferAttribute(d.slice(0, m.k * w), w, norm)); a('position', m.p, 3); a('normal', m.n, 4, true); a('uv', m.t, 2); a('tint', m.c, 4, true); g.setIndex(new THREE.BufferAttribute(m.k > 65535 ? new Uint32Array(m.f) : new Uint16Array(m.f), 1)); g.computeBoundingSphere(); return g; }

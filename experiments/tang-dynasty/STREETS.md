@@ -47,3 +47,5 @@ All shop names that are not in the sources, which trade had which house, every n
 - Reach and roads: every one of the 307 places can be reached on foot, and the 16 roads are free for carts and droves.
 - `../daily-life/cities/tang/streets.json` lists the streets for the picture test of `daily-life/lab/streets.mjs`. All were compared by eye without their names, both ends and the middle.
 - Drawing: the plain forms of all pieces lie in one store for each material (`together` in `quarter.js`), so a view costs 300 to 600 calls instead of up to 3,200. Heaviest view (before the south gate): 5.2 million triangles.
+
+Shadows are renewed one light in a picture (`renew` in `look.js`), and the lanterns only ask walls, posts and things of stone and wood for shadows (`LIT` in `quarter.js`). Before, a walk along the avenue had pictures of up to 37 million triangles; now the heaviest has 7.4.
