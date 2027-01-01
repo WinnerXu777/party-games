@@ -15,7 +15,7 @@ export function note(kind, more = {}, [x, y, z] = [0, 0, 0]) { if (coarse) retur
     ["p.route && p.walk > 0.2 ||", "!p.beast && p.who !== 'guardian' || p.route && p.walk > 0.2 ||"]],
   'look.js': [['const HEAD = `', 'export const HEAD = `'], ['const FOG = `', 'export const FOG = `']],
   'kit_people.js': CLOTHES
-}, MINE = new Set(['crowd.js', 'main.js', 'town-places.js', 'light.js']);
+}, MINE = new Set(['crowd.js', 'main.js', 'town-places.js', 'light.js', 'traffic.js']);
 export const reader = ({ ming, people, code }) => ({ name: 'living', setup(b) {
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^ming\.js$/ }, a => ({ path: path.join(people, a.path) }));
   b.onResolve({ filter: /^people\.js$/ }, a => ({ path: path.join(people, a.path) }));
