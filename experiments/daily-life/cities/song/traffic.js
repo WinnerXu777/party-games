@@ -53,5 +53,7 @@ export function traffic({ plan, camera, paint, cast, post, free, ground, phone, 
   T.dogs([[-28, 34.6, 9, 'yellow'], [46, 34.8, 8, 'black'], [-9, -9, 5, 'pied'], [-49, 114.8, 7, 'yellow'], [-12, -53, 6, 'black'], [-96, 26.6, 5, 'yellow'], [-136, 27, 5, 'pied'], [112, 23.6, 8, 'black'], [122, 70, 7, 'yellow'], [-106, -65.6, 6, 'yellow'], [-88, -58.8, 5, 'black'], [112, -59.6, 7, 'pied'], [-100, -12.6, 4, 'yellow']]);
   T.hens([[-24, -57, 6], [38, -56.5, 5], [-46, 34.5, 4], [30, 35.6, 4], [-45, 115, 4], [-83, -58.6, 6], [-104, -66.4, 7], [-134, -79, 5], [84, 25.6, 4], [-146, 26.6, 5]]);
   for (const [x, y] of [[-39, -65], [-36, -64.6], [18, -65.2], [-95, -74], [-92, -73], [-124, -84], [-146, 60], [-145, 64]]) H.wander('goat', x, y, 3.5, { coat: x < 0 ? 'white' : 'black', lie: true });
+  // the donkeys for hire opposite the temple of the pagoda
+  for (const [i, [x, y]] of [[31.4, 89], [34, 91.4], [37, 89], [42, 91.8], [45.2, 89.4], [58.8, 90.2]].entries()) H.wander('donkey', x, y, 0.8, { coat: ['grey', 'brown', 'dark'][i % 3] });
   return H;
 }

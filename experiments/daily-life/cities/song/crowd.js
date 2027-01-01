@@ -9,7 +9,7 @@ import { traffic } from './traffic.js';
 import { figures, scene, plan, camera, phone, three } from './look.js';
 import { open, walk as live, town, everyone, post, skip, pace, met, meshes } from '../../dressed.js';
 import { paint } from './light.js';
-import { sun } from './look.js';
+import { sun, plainer } from './look.js';
 import { CUT } from './cut.js';
 import { hold, MOVE, DEEP } from './hold.js';
 import CITY from './places.json';
@@ -32,6 +32,8 @@ export function gather(staying, drifting, free, ground) {
 /** who casts a shadow where: into the near half of the shadow picture everybody as far as it reaches, into the far half only those who are far away, from lists of their own */
 function shades(c) {
   const deep = sun.shadow.getCamera(1), own = meshes(), cast = (m, far) => { m.castShadow = !phone; m.layers.enable(far ? DEEP : MOVE); m.renderOrder = CUT.order ? 3 : 0; m.onBeforeShadow = (r, o, cam, eye) => { m.full = m.geometry.instanceCount; if ((eye === deep) !== far) { if (CUT.shade || far) m.geometry.instanceCount = 0; } else if (!CUT.shade) { if (far) m.geometry.instanceCount = 0; } else if (!far) m.geometry.instanceCount = m.close ?? m.full; }; m.onAfterShadow = () => { m.geometry.instanceCount = m.full; }; };
+  // the mirror does without those farther than 28 metres
+  plainer.push(() => { const off = [c.farM, c.farF, ...Object.values(c.kinds).map(k => k.near[2]), ...[...herds.kinds?.values() || []].flatMap(k => [k.lod[1].o, k.lod[2].o])].filter(m => m?.visible); off.forEach(m => { m.visible = false; }); return () => off.forEach(m => { m.visible = true; }); });
   for (const m of own) cast(m, false); if (!phone) { for (const m of c.farShade()) cast(m, true); hold(three, sun, scene); }
 }
 export const herd = () => herds;
