@@ -2,7 +2,7 @@
 // real colours (a tint is the true colour of a surface), boxes that shade their neighbours by themselves, glazed tiles,
 // cheap boxes, swept rails and tubes, and stamps (a part made once and set down many times).
 // Metres; x along the wall, y inwards, z up; a front lies at y = 0 and looks to -y.
-import { reseed, rnd, U, clamp, mix, smooth, add, dot, cross, unit, wob, turn, by, times } from '../threejs-compare/kit.js';
+import { reseed, rnd, U, clamp, mix, smooth, add, dot, cross, unit, wob, turn, by, times } from './base.js';
 export { reseed, rnd, U, clamp, mix, smooth, add, dot, cross, unit, wob, turn, by, times };
 
 /** the plain colour of each material (linear light); a number as tint makes it lighter or darker, three numbers replace it */
@@ -85,7 +85,7 @@ class Mesh {
 let made = null; export { getMade as made }; function getMade() { return made; } export let fine = true;                                          // fine: this is the version for near
 export const mesh = k => made.shapes[k] ||= new Mesh();
 /** runs make and gives back its shapes and tiles. near = false: the version for far away */
-export function collect(near, seed, make) { const was = [made, fine]; made = { shapes: {}, tiles: { pan: [], cover: [], disc: [], drip: [] }, glazed: { pan: [], cover: [], disc: [], drip: [] }, stamps: [] }; fine = near; reseed(seed); try { make(); return made; } finally { [made, fine] = was; } }
+export function collect(near, seed, make) { const was = [made, fine]; made = { shapes: {}, tiles: { pan: [], cover: [], disc: [], drip: [] }, glazed: { pan: [], cover: [], disc: [], drip: [] }, stamps: [], roofs: [] }; fine = near; reseed(seed); try { make(); return made; } finally { [made, fine] = was; } }
 /** the same piece of chance for near and far, whatever was made before it */
 export const chance = (...n) => reseed(n.reduce((a, b) => Math.imul(a ^ Math.round(b * 1000), 0x5bd1e995) ^ a >>> 13, 7));
 
@@ -141,18 +141,23 @@ export function wall(mat, x0, x1, z0, top, y, { holes = [], tint = 1, shift = 0,
 // ---- tiled roofs. A roof is a surface P(u, s): u along the eave, s up the slope, both in metres. Near: single tiles; far: one bar for each lane
 export const PITCH = 0.22, SHOW = 0.165;
 function tile(kind, at, X, S, N, tint, long = 1, glaze = null) { if (T.flip) X = X.map(v => -v); const q = place(at), g = clamp(0.8 + 0.3 * (rnd() + rnd() - 1), 0.4, 1.15) * tint, w = U(-0.05, 0.07); const b = glaze || BASE.tile; (glaze ? made.glazed : made.tiles)[kind].push({ m: [...aim(X), ...aim(S).map(v => v * long), ...aim(N), ...q], c: [b[0] * g * (1 + w), b[1] * g, b[2] * g * (1 - w)], n: aim(N) }); }
+const marks = () => ({ lane: made.shapes.lane?.f.length || 0, ...Object.fromEntries(['tiles', 'glazed'].map(k => [k, Object.fromEntries(Object.entries(made[k]).map(([n, l]) => [n, l.length]))])) });
 export function tiled(P, u0, u1, len, { keep = null, tint = 0.8, slip = 0.01, under = true, rafters = 0.62, ends = true, moss = 0, glaze = null, edge = 99, soffit = 0.75, rafter = 0.8, down = 0 } = {}) {
   if (registering) return;
   const n = Math.max(1, Math.round((u1 - u0) / PITCH)), pitch = (u1 - u0) / n, rows = Math.floor(len / SHOW), frame = (u, s) => { const S = unit(add(P(u, s + 0.05), P(u, s - 0.05), -1)); let X = unit(add(P(u + 0.05, s), P(u - 0.05, s), -1)), N = cross(X, S); if (N[2] < 0) { N = N.map(v => -v); X = X.map(v => -v); } return [X, S, N]; };
+  // a roof near by is there twice: as single tiles and as plain lanes. quarter.js shows the tiles only from close by, and nothing of a slope that looks away
+  const roof = fine ? { from: marks(), seen: [] } : null; if (roof) for (const q of [0.04, 0.5, 0.96]) for (let j = 0; j <= 4; j++) { const u = mix(u0, u1, j / 4), s = len * q; roof.seen.push([...place(P(u, s)), ...aim(frame(u, clamp(s, 0.05, len - 0.05))[2])]); }
   for (let i = 0; i < n; i++) for (const [kind, u, up] of [['pan', u0 + (i + 0.25) * pitch, 0], ['cover', u0 + (i + 0.75) * pitch, 0.034]]) {
     const lane = U(0.92, 1.06) * tint; if (fine) {
       for (let k = 0; k < rows; k++) { const s = k * SHOW; if (keep && !keep(u, s + SHOW / 2)) continue; let [X, S, N] = frame(u, s + 0.08); const a = U(-0.02, 0.02) - 0.1; const S2 = unit(add(S, N, a)), X2 = unit(add(X, S, U(-0.03, 0.03))); tile(kind, add(add(P(u, s - (rnd() < slip ? U(0.01, 0.05) : 0)), N, 0.055 + up), X, U(-0.004, 0.004)), X2, S2, cross(X2, S2)[2] < 0 ? cross(S2, X2) : cross(X2, S2), lane * (1 - moss * smooth(-0.2, 0.8, wob(u, s, 1, 0.9)) * 0.35), 1, glaze && s < edge ? glaze : null); }
       if (ends && (!keep || keep(u, 0.02))) { const [X, S, N] = frame(u, 0.05); tile(kind === 'cover' ? 'disc' : 'drip', add(P(u, -0.006), N, 0.05 + up), X, S, N, lane, 1, glaze); }
-    } else {
+    }
+    {
       let a = 0, b = len; if (keep) { while (a < len && !keep(u, a)) a += 0.1; b = a; while (b < len && keep(u, b)) b += 0.1; } if (b - a < 0.1) continue; const m = mesh('lane'), first = m.k, cuts = 3, w = kind === 'cover' ? [[-0.07, 0, -0.8], [-0.04, 0.045, -0.4], [0.04, 0.045, 0.4], [0.07, 0, 0.8]] : [[-0.09, 0.02, 0.3], [0.09, 0.02, -0.3]];
       for (let k = 0; k <= cuts; k++) { const s = glaze && edge < b - a ? [a, a + edge, a + edge + 0.02, b][k] : mix(a, b, k / cuts), lc = (glaze && (s - a < edge + 0.01) ? glaze : BASE.lane).map(v => v * lane), [X, , N] = frame(u, clamp(s, 0.05, len - 0.05)); for (const [x, h, q] of w) m.point(add(add(P(u, s), X, x), N, 0.055 + up + h), unit(add(N, X, q)), u + x, s, lc); } const [X] = frame(u, len / 2); m.grid(first, cuts + 1, w.length, X[0] * (frame(u, len / 2)[1][1]) - X[1] * (frame(u, len / 2)[1][0]) > 0);
     }
   }
+  if (roof) { roof.to = marks(); made.roofs.push(roof); }
   if (under) { const [X, S] = frame((u0 + u1) / 2, len / 2), up = X[0] * S[1] - X[1] * S[0] > 0; for (const [d, s] of [[0.012, 1], [-0.012, -1]]) { const m = mesh('board'), first = m.k, a = fine ? 6 : 3, b = Math.max(2, Math.ceil((u1 - u0) / (fine ? 0.8 : 2))); for (let i = 0; i <= a; i++) for (let j = 0; j <= b; j++) { const u = mix(u0, u1, j / b); let v = len * i / a; if (keep) while (v > 0 && !keep(u, v)) v -= 0.05; const N = frame(u, clamp(v, 0.05, len - 0.05))[2]; m.point(add(P(u, v), N, d), N.map(q => q * s), v / 2, u / 2, rgb(soffit, 'board')); } const e = frame(u0, 0.1); const right = cross(add(P(u1, 0.1), P(u0, 0.1), -1), e[1])[2] > 0; m.grid(first, a + 1, b + 1, right === (s > 0)); } }
   if (fine && rafters) for (let i = 0; i < Math.round((u1 - u0) / 0.24); i++) { const u = u0 + 0.12 + i * 0.24; if (u > u1 - 0.05 || (keep && !keep(u, rafters * 0.7))) continue; const N = frame(u, 0.1)[2]; tube('timber', add(P(u, 0.03), N, -0.05), add(P(u, rafters), N, -0.05), 0.045, { sides: 5, tint: rafter, cap: true }); }
 }

@@ -1,5 +1,5 @@
 // node build.mjs TANG_FOLDER NODE_MODULES SITE MOVES PEOPLE KIT LINEN CANAL: the Tang city with living people. The Tang folder is only read, never changed.
-// TANG_FOLDER is experiments/tang-dynasty with ../canal-street and ../threejs-compare beside it; MOVES holds clips.json of experiments/moves; PEOPLE is experiments/people, KIT its finished
+// TANG_FOLDER is experiments/tang-dynasty with ../canal-street beside it; MOVES holds clips.json of experiments/moves; PEOPLE is experiments/people, KIT its finished
 // clothes and heads; LINEN a folder with rough_linen_diff.jpg and rough_linen_nor.jpg (Poly Haven, CC0); CANAL a built canal-street page, for its code/ pictures. MOVES_CODE names experiments/moves while it is on a branch of its own.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 import { pack } from '../../moves-pack.mjs'; import { CLOTHES, all, change, clothes } from '../../kit-pack.mjs'; import { beastFiles, beasts } from '../../herds-build.mjs';
