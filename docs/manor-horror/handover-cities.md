@@ -9,8 +9,8 @@ Taken over on 31 December 2026, branch `round-eleven-cities` (from d0c69c8). Fou
 | Step | State |
 | --- | --- |
 | 1. A living Song city | Done. Built with the commits below and the folders from Google Drive, `check.mjs` says all well, opened in a browser without a graphics card. `offline.mjs` makes a folder that opens with a double click. Faults seen: top of `experiments/daily-life/HANDOVER.md` on the branch |
-| 2. Speed on Caleb's computer, 60 pictures a second | First numbers, RTX 4060: 74 to 88 pictures a second on the shop avenue, slowest moments 56 to 65, before the savings 62 to 76. More was saved since; a second test is out. Details: `experiments/daily-life/HANDOVER.md` on `round-eleven-cities` |
-| 3. Animals, 1910, and every city larger (Caleb, 31 December) | In progress. Song and 1910 (one town now) are built; Chunqiu, Ming and Han are taken in; Qin, Six Dynasties, Shang and Tang are being worked on in `round-eleven-cities-bigger`, `-han-shang` and `-tang-ming` |
+| 2. Speed on Caleb's computer, 60 pictures a second | First numbers, RTX 4060: 74 to 88 pictures a second on the shop avenue, slowest moments 56 to 65, before the savings 62 to 76. Second test: 80 to 107, slowest moments 60 to 81. Details: `experiments/daily-life/HANDOVER.md` on `round-eleven-cities` |
+| 3. Animals, 1910, and every city larger (Caleb, 31 December) | All nine are built and in `round-eleven-cities` (1 January); the last repairs of Ming and Tang come from `-tang-ming`. Waits for Caleb's look and a speed test of all nine |
 | 4. A test site, and a plan for work, money and a shared world | not started. Not on Winner's site without Winner's yes |
 
 ## Start here
