@@ -1,5 +1,5 @@
 // The Tang city as a town sees it: homes, shops, seats, beds, stoves and looms, taken from what the buildings noted while they were made (build.mjs adds `note`),
-// and the open places, written down by hand from the plan in city.js.
+// the places that the wards of the larger city name themselves (`spot` in kit.js, wards-*.js), and the open places of the old middle, written down by hand from the plan in city.js.
 import { WALK } from './kit.js';
 const PI = Math.PI, { sin, cos, hypot, atan2 } = Math, r2 = v => Math.round(v * 100) / 100;
 /** a spot (a, b) beside a thing that stands turned */
@@ -15,7 +15,17 @@ export function places() {
       if (q.kind === 'seat') { const act = { study: 'write', pots: 'mould_clay', shrine: 'pray', music: 'music' }[room.of] || 'sit'; let turn = room.a + (room.of === 'shrine' ? PI : 0);
         if (act === 'sit' && seats.length > 1) { const o = room.of === 'dine' && seats.length > 2 ? mid : seats.filter(s => s !== q).map(s => [hypot(s.p[0] - q.p[0], s.p[1] - q.p[1]), s.p]).sort((a, b) => a[0] - b[0])[0][1]; turn = atan2(o[0] - q.p[0], -(o[1] - q.p[1])); } L.push(slot(q.p, turn, act)); }
     } return L; };
-  let home = null, room = null; const houses = [], loose = []; for (const q of N) { if (q.kind === 'house') { home = { ...q, rooms: [] }; room = null; houses.push(home); } else if (q.kind === 'shop' || q.kind === 'stall') { home = { ...q, rooms: [], trade: q.kind }; room = { ...q, of: 'wine', has: [] }; home.rooms.push(room); loose.push(home); } else if (q.kind === 'room') { room = { ...q, has: [] }; if (home && hypot(home.p[0] - q.p[0], home.p[1] - q.p[1]) < 9) home.rooms.push(room); else room = null; } else if (room && hypot(room.p[0] - q.p[0], room.p[1] - q.p[1]) < 7) room.has.push(q); }
+  // ---- the wards: every place they name, with the beds, looms, stoves and seats that stand in the same room
+  const mine = new Set(), ofRoom = q => N.filter(r => r.kind === 'room' && Math.abs(r.p[2] - q.p[2]) < 1).map(r => [hypot(r.p[0] - q.p[0], r.p[1] - q.p[1]), r]).sort((a, b) => a[0] - b[0])[0];
+  for (const s of WALK.spots) {
+    const slots = s.slots.map(q => slot([q.x, q.y, q.z], q.turn, q.act, q.host ? { host: true } : {}));
+    if (s.rooms) { const box = WALK.rooms.filter(r => s.x > r[0] && s.x < r[3] && s.y > r[1] && s.y < r[4] && s.z > r[2] - 0.5 && s.z < r[5]).sort((a, b) => (a[3] - a[0]) * (a[4] - a[1]) - (b[3] - b[0]) * (b[4] - b[1]))[0], r = box || [s.x - 4, s.y - 4, s.z - 0.5, s.x + 4, s.y + 4, s.z + 2], has = N.filter(q => !mine.has(q) && q.kind !== 'shop' && q.kind !== 'stall' && q.p[0] > r[0] && q.p[0] < r[3] && q.p[1] > r[1] && q.p[1] < r[4] && q.p[2] > s.z - 0.8 && q.p[2] < s.z + 1.6);
+      for (const q of has) mine.add(q); const seats = has.filter(q => q.kind === 'seat'), by_ = new Map(); for (const q of has) if (q.kind !== 'room') { const o = q.kind === 'seat' && ofRoom(q), k = o && o[0] < 2.6 ? o[1] : null; if (!by_.has(k)) by_.set(k, []); by_.get(k).push(q); }
+      for (const [k, l] of by_) for (const t of furnish({ a: k ? k.a : (l[0] || s).a || 0, of: k ? k.of : seats.length > 2 ? 'dine' : '', has: l })) if (!slots.some(q => hypot(q.x - t.x, q.y - t.y) < 0.5 && Math.abs(q.z - t.z) < 1)) slots.push(t);
+      if (slots.some(q => q.act === 'weave') && s.kind !== 'loom') s.also = [...new Set([...(s.also || []), 'loom'])]; }
+    add(s.kind, s.name, r2(s.x), r2(s.y), r2(s.z), { slots, ...(s.rooms && { rooms: true }), ...(s.wide && { wide: s.wide }), ...(s.face !== undefined && { face: s.face }), ...(s.also && { also: s.also }) });
+  }
+  let home = null, room = null; const houses = [], loose = []; for (const q of N) { if (mine.has(q)) continue; if (q.kind === 'house') { home = { ...q, rooms: [] }; room = null; houses.push(home); } else if (q.kind === 'shop' || q.kind === 'stall') { home = { ...q, rooms: [], trade: q.kind }; room = { ...q, of: 'wine', has: [] }; home.rooms.push(room); loose.push(home); } else if (q.kind === 'room') { room = { ...q, has: [] }; if (home && hypot(home.p[0] - q.p[0], home.p[1] - q.p[1]) < 9) home.rooms.push(room); else room = null; } else if (room && hypot(room.p[0] - q.p[0], room.p[1] - q.p[1]) < 7) room.has.push(q); }
   let schools = 0, inns = 0; for (const [i, h] of houses.entries()) {
     const of = h.rooms.map(r => r.of), slots = h.rooms.flatMap(furnish), [x, y, z] = by(h, 0, -0.5), at = { slots, rooms: true }; let kind = 'home', name = 'a home', more = {};
     if (of.includes('wine')) { kind = 'wine'; name = 'a small wine house'; const c = slots.find(s => s.act === 'cook'); slots.push(slot(by(h, 0, 0.6), h.a, 'sell', { host: true })); if (c) c.host = true; }
@@ -28,12 +38,13 @@ export function places() {
   // ---- open places
   for (const x of [-20, 16, 34]) add('quay', 'the quay', x, -23.2, 0, { wide: 6 }); for (const [x, y, f] of [[-40, -25.4, 0], [-9, -25.2, 0], [47, -25.2, 0], [-14, -44.6, PI], [22, -44.6, PI], [48, -44.8, PI]]) add('water', 'the river bank', x, y, 0, { wide: 5, face: f, also: ['well'] });
   add('water', 'the lotus pond', -26, 6, 0, { wide: 4, face: 0, also: ['garden'] }); add('bridge', 'the three-arched bridge', 0, -35, 1.8, { wide: 7 }); add('gate', 'the town gate', 0, -20, 0, { wide: 6 }); add('gate', 'inside the town gate', 0, -5.6, 0, { wide: 6 }); add('gate', 'the steps of the great hall', 0, 28.5, 0, { wide: 7 });
-  add('square', 'the avenue', 0, 8, 0, { wide: 9 }); add('square', 'the square before the great hall', 0, 25, 0, { wide: 9 }); add('square', 'the south bank', 0, -48, 0, { wide: 7 }); add('square', 'the crossing of the north lanes', 0, 61.8, 0, { wide: 7 }); add('square', 'the crossing of the south lanes', 0, -60.8, 0, { wide: 7 });
+  add('square', 'the avenue', 0, 8, 0, { wide: 9 }); add('square', 'the square before the great hall', 0, 25, 0, { wide: 9 }); add('square', 'the south bank', 0, -48, 0, { wide: 7 }); add('square', 'the crossing before the street of inns', 0, 62.4, 0, { wide: 7 }); add('square', 'the crossing on the south bank', 2, -62, 0, { wide: 5 });
   add('market', 'the West Market', 27, 4, 0, { wide: 9 }); add('market', 'the lamp tree of the West Market', 34, 3.4, 0, { wide: 7 }); add('stage', 'the open ground of the market', 33, 10.6, 0, { wide: 6, also: ['square'], slots: [slot([32.2, 11.4, 0], 0, 'show', { host: true }), slot([33.8, 11.6, 0], 0, 'show', { host: true })] });
   add('garden', 'the temple garden', -22, 9.4, 0, { wide: 6 }); add('garden', 'the peach trees by the pond', -39.6, 8, 0, { wide: 5 }); add('garden', 'the pavilion by the pond', -41.8, -1.5, 0.5, { wide: 3 }); add('garden', 'the gallery of the temple', -45, 18, 0.5, { wide: 5 });
   add('temple', 'the Great Goose Pagoda', -32, 14.6, 1.43, { wide: 4, slots: [[-0.9, 0], [0.9, 0], [0, -0.8], [-1.9, -0.7], [1.9, -0.7]].map(([a, b]) => slot([-32 + a, 15 + b, 1.43], PI, 'pray')) }); add('temple', 'before the pagoda', -32, 7.2, 0, { wide: 5 }); add('pagoda', 'high up in the pagoda', -32, 17, 6.9, { wide: 4 });
   add('hall', 'the great hall', 0, 44, 4.33, { wide: 6, also: ['office'], slots: [-4.5, -3, 3, 4.5].flatMap(x => [slot([x, 43.6, 4.33], x < 0 ? PI / 2 : -PI / 2, 'write'), slot([x, 45.6, 4.33], x < 0 ? PI / 2 : -PI / 2, 'write')]) });
-  for (const [x, y, w] of [[-45, 61.8, 7], [45, 61.8, 7], [-45, 79.8, 7], [45, 79.8, 7], [-45, -60.8, 7], [45, -60.8, 7], [-81.5, 25, 6], [81.5, 25, 6]]) add('yard', 'the lane', x, y, 0, { wide: w });
-  for (const [n, x, y] of [['the south road', 0, -93], ['the west road', -104, 61.8], ['the east road', 104, 61.8], ['the south-west fields', -104, -60.8], ['the south-east fields', 104, -60.8]]) add('edge', n, x, y, 0, { also: ['field'] });
-  return { name: 'Tang city', box: [-107, -95, 107, 100], start: [0, -4, 0], places: out };
+  for (const [x, y, w] of [[-45, 62.4, 7], [45, 62.4, 7], [-76, 62.4, 5], [110, 62.4, 7], [-45, -61.6, 7], [45, -61.6, 7], [76, 12, 5], [-122, 31, 6], [-30, 116, 6], [-124, 116, 6], [98, 116, 6], [44, 116, 6], [-62, 137, 4], [-31, 96, 4], [-22, -86, 5], [90, 30, 4]]) add('yard', 'the lane', x, y, 0, { wide: w });
+  for (const [x, y] of [[-60, 62.4], [60, 62.4], [-140, 62.4], [140, 62.4], [0, 116], [-56, 116], [76, 116], [0, 134], [100, -61.6], [-90, -61.6], [0, -90], [76, 30], [-122, 20]]) add('square', 'the street', x, y, 0, { wide: 6 });
+  for (const [n, x, y] of [['the south road', 0, -127], ['outside the west gate', -156.6, 62.4], ['outside the east gate', 156.6, 62.4], ['the north gate', 0, 155], ['the west end of the river lane', -155, -61.4], ['the east end of the river lane', 155, -61.4]]) add('edge', n, x, y, 0, { also: ['gate'] });
+  return { name: 'Tang city', box: [-165, -129, 165, 165], start: [0, -4, 0], places: out };
 }
