@@ -188,5 +188,19 @@
     "wanted": "Foot-relaying an urgent sealed bamboo dispatch along the highway (`步傳急遞`)",
     "used_instead": "patrol",
     "reason": "life.js has patrol and carry_back; Courier Feng Chi’s legal foot-relay uses patrol along the south road."
+  },
+  {
+    "era": "chunqiu",
+    "kind": "action",
+    "wanted": "Steam-bending a warped camphor hull-plank over hot kiln embers (`火烤彎船板`)",
+    "used_instead": "carve",
+    "reason": "life.js uses carve for shipyard woodworking; Gan Li’s camphor strake bending uses carve paired with dialogue."
+  },
+  {
+    "era": "chunqiu",
+    "kind": "action",
+    "wanted": "Filing the inner strike-lip of a bronze chime-bell to tune twin pitches (`挫鐘調律`)",
+    "used_instead": "carve",
+    "reason": "life.js has play_bells and carve; Ye’s sandstone tuning of Zheng Zhong’s bronze bell uses carve."
   }
 ]

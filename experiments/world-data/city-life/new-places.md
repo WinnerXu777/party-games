@@ -95,3 +95,16 @@ All daily schedules (`days.json`) and street moments (`moments.json`) use **only
 - **What happens there:** If the player chooses Outcome A in `qin-05`, you and `qin_feng_chi` sprint down the highway to hand off the Xianyang dispatch on time without crippling the injured chestnut bay.
 - **Did it really exist?** Yes — Qin maintained roadside *you* (`郵`) foot-relay stations at regular ten-*li* intervals along its imperial highways, documented directly in the Shuihudi *Xingshu lü* statutes.
 - **Source:** **read** ([ChinaKnowledge.de: Shuihudi Qin Bamboo Texts](http://www.chinaknowledge.de/Literature/Historiography/shuihudiqinmuzhujian.html)).
+
+---
+
+## Chunqiu, Wu and Yue (`chunqiu`, 500 BCE)
+
+### 1. The Boat-Race Starting Drum Platform (`競舟鼓臺`)
+- **City:** `chunqiu` (Wu and Yue, 500 BCE)
+- **What it is:** A temporary lashed-bamboo and camphor-plank river platform built out over the reeds beside `the landing of the village`, holding a painted ox-hide war-drum, five-colour silk finish streamers, and clay cauldrons of calamus-and-gall marsh tonic during `War boats on the river` (`競舟`).
+- **Which story needs it:** `chunqiu-02` (*Bitter Gall Before the Race*) and `chunqiu-05` (*The Camphor Keel at Dawn*).
+- **Rough size:** A timber riverside deck (~12 m × 6 m) perched on driven cedar pilings above the fifth-month water line.
+- **What happens there:** Wu and Yue crews line up bow-to-bow, drink Ou Ning's bitter marsh-ague draught, and launch at the first strike of the ox-hide drum while spectators roar from `the bridge of logs`.
+- **Did it really exist?** Seasonal riverside viewing decks and war-drum platforms for fifth-month Wu–Yue water-spirit and naval boat races are grounded in early southern wetland river customs.
+- **Source:** **read** ([Britannica: Dragon Boat Festival](https://www.britannica.com/topic/Dragon-Boat-Festival); [ChinaKnowledge.de: The Regional State of Wu](http://www.chinaknowledge.de/History/Zhou/rulers-wu.html)).

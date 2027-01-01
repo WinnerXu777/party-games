@@ -44105,5 +44105,5510 @@
         "says": null
       }
     ]
+  },
+  {
+    "person": "chunqiu_jiang",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the sword works",
+        "does": "bellows",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Pump the leather bellows steady, Ye — watch the copper flame turn pale bright!",
+          "zh": "冶，拉穩皮橐——看銅火轉白亮了！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Steamed lowland rice and salted river bream before the noon trial.",
+          "zh": "早飯蒸稻米配鹹江鯿，待午時試劍。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the sword works",
+        "does": "pour_bronze",
+        "with": [
+          "chunqiu_ye",
+          "chunqiu_zheng_zhong"
+        ],
+        "says": {
+          "en": "Set the flat third chime-bell on my stone bench, Master Zheng — Ye and I will file its inner lip true.",
+          "zh": "鄭樂師把偏音第三鐘放石案上——我與冶替您細挫內壁調音。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the sword works",
+        "does": "practise_arms",
+        "with": [
+          "chunqiu_zhuan_yi"
+        ],
+        "says": {
+          "en": "Try this composite bronze edge on green bamboo, Zhuan Yi — tough spine, pale high-tin cutting lip!",
+          "zh": "專夷拿這柄複合青銅劍試劈青竹——軟銅脊配白錫利刃！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the yard of the boat builders",
+        "does": "talk",
+        "with": [
+          "chunqiu_gan_li"
+        ],
+        "says": {
+          "en": "Ten bronze keel-pins fresh from my mould, Gan Li — they will never rust in river water.",
+          "zh": "干蠡，十枚新鑄青銅船釘——浸江水百年不鏽。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Warm rice wine and steamed taro after a hot day over the pit.",
+          "zh": "爐邊忙了一日，喝溫米酒食蒸芋。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the sword works",
+        "does": "polish_blade",
+        "with": [],
+        "says": {
+          "en": "Grind the bevel mirror-smooth with fine river-sand and sandstone.",
+          "zh": "細江砂配青石磨亮劍刃。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Bank the charcoal embers dry under clay lids before curfew.",
+          "zh": "宵禁前用陶蓋封好炭火。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the sword works",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Trim dry clay piece-mould vents clean with a bone scraper.",
+          "zh": "用骨刀修淨陶範氣孔。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Rice gruel and dried fish.",
+          "zh": "稻粥佐魚乾。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the market by the water gate",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Trade two bronze sickles for dry hill pine-charcoal and tin ingots.",
+          "zh": "兩把銅鐮換乾山松炭與錫錠。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the long kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_ou"
+        ],
+        "says": {
+          "en": "Your hill charcoal burns cleaner than anything in Wu, Ou — do not let that swell your Yue head!",
+          "zh": "歐師傅，你這山炭比吳地燒得淨——別因此得意！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the sword works",
+        "does": "polish_blade",
+        "with": [],
+        "says": {
+          "en": "Hone bronze hilt-collars smooth.",
+          "zh": "磨平銅劍格。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Steamed rice and boiled lotus root.",
+          "zh": "稻飯煮藕。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sort tin and copper alloy pieces by colour before nightfall.",
+          "zh": "入夜前按色分揀銅錫料。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Hang fresh wild calamus over the foundry door for the fifth-month race day.",
+          "zh": "競舟日門上掛鮮菖蒲驅疫。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Leaf-wrapped sticky rice and sweet rice wine.",
+          "zh": "蘆葉粽配甜米酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the bridge of logs",
+        "does": "watch",
+        "with": [
+          "chunqiu_ye",
+          "chunqiu_zheng_zhong"
+        ],
+        "says": {
+          "en": "Look at Gan Li’s camphor bow cutting the river clean — cheer, everybody!",
+          "zh": "看干蠡那樟木新船破浪如箭——眾人喝彩！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the house of rice wine",
+        "does": "toast",
+        "with": [
+          "chunqiu_zheng_niang"
+        ],
+        "says": {
+          "en": "One bowl of green Wu rice wine for the winning oars, Auntie Zheng!",
+          "zh": "鄭娘來碗吳地青米酒賀競舟！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Steamed river fish and sticky rice.",
+          "zh": "蒸江魚配糯米飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest cooled hands before the evening drum.",
+          "zh": "暮鼓前歇息雙手。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the sword works",
+        "does": "sweep",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Cover the charcoal pit tight with reed mats — wet charcoal ruins every bronze pour!",
+          "zh": "快用蘆席蓋緊炭坑——濕炭必毀銅汁！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Hot ginger-rice soup against the plum-rain damp.",
+          "zh": "熱薑米湯驅梅雨寒濕。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the master’s casting house",
+        "does": "carve",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Incise fine bird-script marks onto dry clay sword-moulds indoors.",
+          "zh": "屋中在乾陶範上細刻鳥篆銘文。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Warm rice and salted pork.",
+          "zh": "熱飯鹹肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Listen to plum-rain drumming on the stilt-house thatch.",
+          "zh": "聽梅雨打茅簷。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the sword works",
+        "does": "bellows",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "The first high-tin bronze pour chilled too fast — fire the crucible hotter and check the clay vent!",
+          "zh": "頭一爐高錫刃冷太快——加旺爐火通範孔！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Swallow cold rice balls beside the cooling pit.",
+          "zh": "爐旁嚼冷飯糰。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the long kiln",
+        "does": "haggle",
+        "with": [
+          "chunqiu_ou"
+        ],
+        "says": {
+          "en": "Swallow pride for one hour, Ou — sell me three baskets of your driest hill charcoal right now!",
+          "zh": "歐師傅少說風涼話——勻我三筐最乾山松炭！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the sword works",
+        "does": "pour_bronze",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Bright blue-white metal flowing smooth — this composite blade will sing!",
+          "zh": "青白銅汁流得順暢——這柄複合劍必成！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Wash soot off our faces and laugh over hot rice broth.",
+          "zh": "洗淨臉上炭灰，笑喝熱米湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wrap the cooling clay mould in dry straw.",
+          "zh": "乾草裹妥冷卻陶範。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_ye",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the sword works",
+        "does": "bellows",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Watch the flame tip turn pale blue, Jiang — two more breaths before we pull the clay plug!",
+          "zh": "將，看火尖轉青白了——再拉兩息才拔泥塞！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Eat slowly, Jiang; hot metal punishes shaky hands.",
+          "zh": "慢點吃，滾銅汁最忌手抖。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the sword works",
+        "does": "carve",
+        "with": [
+          "chunqiu_jiang",
+          "chunqiu_zheng_zhong"
+        ],
+        "says": {
+          "en": "Listen closely, Master Zheng — shave one hairline off the inner strike-lip and both bell tones will match.",
+          "zh": "鄭樂師細聽——內壁鼓部薄挫一絲，正側雙音便全準了。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the canal bank",
+        "does": "talk",
+        "with": [
+          "chunqiu_shi_dan"
+        ],
+        "says": {
+          "en": "Fine white silk, Shi Dan — if Zhuan Yi bothers you over the long kiln, tell me.",
+          "zh": "施旦這白絲洗得真亮——專夷若為龍窯刁難你，來尋我。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the long kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_ou"
+        ],
+        "says": {
+          "en": "Trade two measures of pure river-sand clay for our bronze-tin flux notes, Master Ou.",
+          "zh": "歐師傅，細江砂泥換咱們銅錫熔劑分寸。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Steamed taro and warm rice wine together.",
+          "zh": "共食蒸芋溫米酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the master’s casting house",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Knead fine grey silt and rice-husk ash for tomorrow’s twin blade-moulds.",
+          "zh": "揉細灰泥拌稻殼灰備明日劍範。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Check the hearth and rest before curfew.",
+          "zh": "宵禁前封火歇息。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the master’s casting house",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Shape smooth clay vents for small bronze pommel-caps.",
+          "zh": "捏細銅劍首陶範。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Rice gruel and dried fish.",
+          "zh": "稻粥魚乾。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "a stall with greens",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Pick tender water-cress and wild scallions from the market mat.",
+          "zh": "市席挑嫩水芹野蔥。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the house of rice wine",
+        "does": "drink",
+        "with": [
+          "chunqiu_zheng_niang"
+        ],
+        "says": {
+          "en": "Auntie Zheng, your Wu green-rice wine warms the chest after charcoal smoke.",
+          "zh": "鄭娘的吳地青米酒最解炭煙燥氣。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the master’s casting house",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Dry fresh clay moulds on the boardwalk shelf.",
+          "zh": "木廊架上晾乾新陶範。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Steamed rice and boiled lotus root.",
+          "zh": "稻飯煮藕。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Bind torn leather bellows-flaps with hemp twine.",
+          "zh": "麻繩補牢皮橐風瓣。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the master’s casting house",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Wrap glutinous rice in fresh reed leaves for fifth-month race morning.",
+          "zh": "競舟晨起包蘆葉粽。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Sticky rice cakes and sweet Wu wine.",
+          "zh": "糯米粽配甜米酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the bridge of logs",
+        "does": "watch",
+        "with": [
+          "chunqiu_jiang",
+          "chunqiu_zheng_zhong"
+        ],
+        "says": {
+          "en": "Hear the war-boat drums echoing across both banks — Wu and Yue side by side!",
+          "zh": "聽兩岸戰船鼓聲震天——吳越並駕齊驅！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the willows by the river",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk under the cool river willows while the crowd cheers the winners.",
+          "zh": "趁眾人喝彩，柳堤散步乘涼。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Steamed river bream and reed-leaf rice.",
+          "zh": "蒸江鯿配蘆葉飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest quietly until evening curfew.",
+          "zh": "靜歇至宵禁。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the sword works",
+        "does": "sweep",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Weight down the charcoal-pit mats with river stones before the wind lifts them!",
+          "zh": "拿河石壓緊炭坑蘆席，別被風掀了！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Hot ginger-rice broth.",
+          "zh": "熱薑米湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the master’s casting house",
+        "does": "carve",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Carve fine geometric spiral bands onto drying bronze-casting moulds.",
+          "zh": "室內細刻陶範雲雷紋。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Warm rice and salted pork.",
+          "zh": "熱飯鹹肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Dry damp leather aprons beside the brazier.",
+          "zh": "炭盆邊烤乾濕皮裙。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the sword works",
+        "does": "bellows",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Do not curse the furnace, Jiang — wet wood stole our heat; let us get dry hill charcoal from Ou!",
+          "zh": "將別罵爐子——濕柴虧了火候，去歐師傅那兒換乾炭！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Quick cold rice ball while raking out clinkered ash.",
+          "zh": "扒淨爐渣，嚼口冷飯糰。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the sword works",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Patch a hairline crack in the spare clay mould with fine kaolin slip.",
+          "zh": "用細白陶泥漿修好備範裂紋。"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the sword works",
+        "does": "pour_bronze",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Steady pour — watch the tin-rich edge fuse clean onto the copper core!",
+          "zh": "穩穩傾倒——看高錫刃與紅銅脊熔合無瑕！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the master’s casting house",
+        "does": "eat",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Warm rice soup with soot-streaked smiles.",
+          "zh": "滿臉炭灰笑喝熱米湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the master’s casting house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Soak hot wrists in cool well water.",
+          "zh": "清井水浸涼滾燙手腕。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the master’s casting house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_ou",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the long kiln",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Throw pale southern kaolin stoneware jars on the wheel — thin walls, high firing heat!",
+          "zh": "用南方細高嶺土拉坯——薄胎高溫燒原始青瓷！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and pickled bamboo shoots.",
+          "zh": "稻飯配醃筍。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the yard by the kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_shi_dan"
+        ],
+        "says": {
+          "en": "Keep your voice low, Shi Dan — the ash-glazed wedding wine-jars are cooling right inside the rear chamber!",
+          "zh": "施旦小聲——給他倆燒的青釉合巹酒壺正在後窯降溫呢！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "a stall with pots",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "High-fired Yue green-glazed stoneware — rings clear as bronze and holds wine without seeping!",
+          "zh": "高溫越窯青釉硬陶——叩之如銅，盛酒不滲！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the long kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Good clay for your moulds, Ye — tell Jiang to stop scowling every time he crosses our bridge.",
+          "zh": "冶，這細江泥給你做範——叫將過橋時別老沉著臉。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice, salted duck-egg, and river fish.",
+          "zh": "稻飯鹹蛋江魚。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the long kiln",
+        "does": "chop_wood",
+        "with": [],
+        "says": {
+          "en": "Split dry hill pine billets for tomorrow’s wood-ash glaze firing.",
+          "zh": "劈乾山松柴備明日草木灰釉燒窯。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Check kiln spy-holes and turn in before curfew.",
+          "zh": "看清窯火孔，宵禁前歇息。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the long kiln",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Brush wood-ash glaze evenly onto ten ceremonial wine-jars.",
+          "zh": "給十隻禮酒罐勻刷草木灰釉。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice gruel and salted greens.",
+          "zh": "稻粥鹹菜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the house of herbs and signs",
+        "does": "talk",
+        "with": [
+          "chunqiu_ou_ning"
+        ],
+        "says": {
+          "en": "Niece Ning, keep a double jar of bitter gall tonic ready — our Yue rowers are already shivering.",
+          "zh": "寧侄女多備兩罐苦膽湯——越國舟手已有發冷的了。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the long kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Two baskets of bone-dry pine charcoal for your bellows, Jiang — pay me in bronze rivets!",
+          "zh": "將，兩筐乾山炭給你拉風箱——拿青銅鉚釘抵帳！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the yard by the kiln",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Stack firewood neat and dry under the reed thatch.",
+          "zh": "蘆棚下碼齊乾柴。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed taro and river shrimp.",
+          "zh": "蒸芋河蝦。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sketch cloud-spiral bands on unfired clay cups.",
+          "zh": "在生坯酒杯上劃雲雷紋。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the long kiln",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Bank the long kiln cool so my apprentices can watch War Boats on the River.",
+          "zh": "封冷龍窯，放學徒看競舟。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Reed-leaf sticky rice and warm wine.",
+          "zh": "蘆葉粽溫米酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the landing of the village",
+        "does": "clap",
+        "with": [
+          "chunqiu_ou_ning"
+        ],
+        "says": {
+          "en": "Pull straight, Yue oars! Show Wu what Guiji watermen can do!",
+          "zh": "越船齊划！叫吳人見識會稽水手本事！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the yard by the kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_gan_li"
+        ],
+        "says": {
+          "en": "Need hot kiln-embers to steam-bend a camphor hull plank, Gan Li? Bring it over — good craft knows no border.",
+          "zh": "干蠡要用窯炭火烤彎樟木船板？抬過來——好手藝不分吳越。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Feast rice and steamed bream with my apprentices.",
+          "zh": "與學徒共食蒸鯿糯飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Polish the finished wedding wine-jars by oil wick.",
+          "zh": "燈下拭亮燒成的青釉合巹壺。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the long kiln",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Clear rainwater ditches around the climbing kiln tunnel so damp cannot chill the bricks.",
+          "zh": "清通龍窯四周排水溝，防雨水涼窯。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-rice gruel.",
+          "zh": "熱薑稻粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the long kiln",
+        "does": "mould_clay",
+        "with": [],
+        "says": {
+          "en": "Wedge wet kaolin clay indoors until every air pocket disappears.",
+          "zh": "屋中細揉高嶺瓷泥至毫無氣泡。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm fish soup and rice.",
+          "zh": "熱魚湯稻飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Check that straw covers stay tight over the drying jars.",
+          "zh": "檢看草席覆穩陰乾陶坯。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the long kiln",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Garrison soldiers are eyeing my kiln smoke — keep the wedding jars tucked inside the rear flue!",
+          "zh": "吳軍巡卒盯上我窯煙了——快把合巹酒壺藏穩在後膛！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick cold rice cake.",
+          "zh": "匆匆吃冷飯餅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the long kiln",
+        "does": "haggle",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Three baskets of bone-dry charcoal for you, Jiang — and tell your Wu guards I fire wine-jars, not weapons!",
+          "zh": "將拿去這三筐乾炭——順便告訴你吳國衛卒，我燒的是酒壺不是兵器！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the yard by the kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_zhuan_yi"
+        ],
+        "says": {
+          "en": "Look inside the rear chamber with your own eyes, Zhuan Yi — two glazed wedding jars for your own sister!",
+          "zh": "專夷你親眼看後窯——給你自家妹妹燒的兩隻青釉嫁妝酒壺！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Share a relieved bowl of rice wine once Zhuan Yi lowers his halberd.",
+          "zh": "見專夷放下銅戈，安心喝碗米酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Smile at how clay outlasts quarrels.",
+          "zh": "笑嘆瓷土終比爭戈長久。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_wen_lao",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the fishers’ landing",
+        "does": "scull_boat",
+        "with": [],
+        "says": {
+          "en": "Pole the reed ferry quietly before the water-gate drum wakes the garrison.",
+          "zh": "趁水關鼓未響，靜靜撐渡蘆葦船。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice porridge and salted minnows.",
+          "zh": "熱稻粥配鹹小魚。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the watch house over the gate",
+        "does": "check_pass",
+        "with": [
+          "chunqiu_wu_guang"
+        ],
+        "says": {
+          "en": "Here is my wooden ferry tally, Inspector — forgive an old boatman’s rough western tongue.",
+          "zh": "水關大人，這是木船符——恕老舟子口音粗重。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the house of rice wine",
+        "does": "drink",
+        "with": [
+          "chunqiu_zheng_niang",
+          "chunqiu_wu_guang"
+        ],
+        "says": {
+          "en": "Wait — Inspector Wu Guang drank sweet Chu rice wine and asked after my old river village?!",
+          "zh": "咦——伍大人竟喝甜楚酒，還問起我老家江村？！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the canal bank",
+        "does": "scull_boat",
+        "with": [],
+        "says": {
+          "en": "Ferry baskets of silk and river greens across the inner canal.",
+          "zh": "擺渡生絲青菜過內河。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and boiled water-chestnuts.",
+          "zh": "稻飯配煮菱角。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the fishers’ landing",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Coil the bamboo punting pole and bail rainwater from the skiff.",
+          "zh": "收好竹篙，舀淨船底積水。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Hum one quiet Chu boat-song softly before curfew.",
+          "zh": "宵禁前輕哼一曲楚地漁歌。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the fishers’ landing",
+        "does": "fish_rod",
+        "with": [],
+        "says": {
+          "en": "Drop a bamboo fishing line by the south reeds on my quiet morning.",
+          "zh": "清早蘆葦邊垂竹竿釣魚。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice gruel and pan-fried perch.",
+          "zh": "稻粥煎江魚。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the yard of the boat builders",
+        "does": "talk",
+        "with": [
+          "chunqiu_gan_li"
+        ],
+        "says": {
+          "en": "Gan Li, sew two sand-filled hemp ballast bags beneath the port thwarts — old Chu river trick for a twisted strake!",
+          "zh": "干蠡，左舷座下壓兩袋江沙——楚江老船工治偏舵的法子！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the bank of the river",
+        "does": "scull_boat",
+        "with": [],
+        "says": {
+          "en": "Ferry farmers returning from the south rice fields.",
+          "zh": "擺渡南岸稻田歸農。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice and salted greens.",
+          "zh": "熱飯鹹菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Patch wicker ferry-fenders before nightfall.",
+          "zh": "入夜前補好船舷柳條護墊。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the fishers’ landing",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Wash the ferry planks clean for fifth-month spectators.",
+          "zh": "洗淨渡船木板迎競舟看客。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Leaf-wrapped sticky rice and sweet Chu wine.",
+          "zh": "蘆葉粽配甜楚酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the fishers’ landing",
+        "does": "watch",
+        "with": [
+          "chunqiu_wu_guang"
+        ],
+        "says": {
+          "en": "Sit on the landing log, Inspector Guang — look how those young crews fly across the water!",
+          "zh": "伍大人同坐渡口木樁——看那幫少年船飛水快！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the house of rice wine",
+        "does": "drink",
+        "with": [],
+        "says": {
+          "en": "Toast old friends far west on the Han River.",
+          "zh": "舉盞遙敬漢水故人。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed river fish and sticky rice.",
+          "zh": "蒸江魚糯飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest peaceful before curfew.",
+          "zh": "安歇至宵禁。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the fishers’ landing",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Tie double reed ropes on the skiff so rain-swollen currents cannot wrench it free.",
+          "zh": "雙道蘆繩拴緊渡船防漲水沖走。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-rice soup.",
+          "zh": "熱薑米湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "a home",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Weave a new rain-cape of dry palm fibre indoors.",
+          "zh": "屋裡編新棕蓑衣。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm taro and salt fish.",
+          "zh": "熱芋鹹魚。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Mend bamboo pole ferrules by hearth glow.",
+          "zh": "灶火邊修竹篙銅頭。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the fishers’ landing",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Word spread that water-gate guards are checking every western accent — hide my boat under the willows!",
+          "zh": "聽說水關嚴查西邊口音——先把小船藏柳陰下！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Barely swallow half a bowl of rice gruel.",
+          "zh": "心驚難嚥，只喝半碗粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the house of rice wine",
+        "does": "talk",
+        "with": [
+          "chunqiu_zheng_niang"
+        ],
+        "says": {
+          "en": "Auntie Zheng, pack one sealed jug of sweet Chu rice wine — if the inspector stops me, maybe a taste of home softens him.",
+          "zh": "鄭娘封一壺甜楚酒——若水關攔船，或能憑鄉味化干戈。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the watch house over the gate",
+        "does": "check_pass",
+        "with": [
+          "chunqiu_wu_guang"
+        ],
+        "says": {
+          "en": "You followed Wu Zixu out of Chu yourself, Inspector? Bless Heaven — we are two leaves off the same western tree!",
+          "zh": "大人竟也是隨伍相出楚的同鄉？蒼天有眼——咱們原是一樹葉！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Eat a full warm supper with a stamped permanent canal pass on my mat.",
+          "zh": "席上擺著官印長行木符，踏實吃飽晚飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sleep without jumping at every watch-drum.",
+          "zh": "頭一回聽更鼓不再心驚。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_wu_guang",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the winch room over the water gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Crank the timber water-gate bar clear at dawn so market boats enter in single file.",
+          "zh": "天明絞起水關木閘，放市船魚貫入城。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice, salted bream, and boiled water.",
+          "zh": "蒸稻米鹹鯿配開水。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the watch house over the gate",
+        "does": "check_pass",
+        "with": [
+          "chunqiu_wen_lao"
+        ],
+        "says": {
+          "en": "Hold your pole, old ferryman — that tongue is straight off the Han River. Meet me at Auntie Zheng’s at noon.",
+          "zh": "老舟子且住——你這口音分明來自漢水。午時鄭娘酒家見。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the house of rice wine",
+        "does": "drink",
+        "with": [
+          "chunqiu_zheng_niang",
+          "chunqiu_wen_lao"
+        ],
+        "says": {
+          "en": "Quiet, Old Wen — I followed Minister Wu Zixu out of Chu years ago. Drink one bowl of sweet Chu wine and pole safe.",
+          "zh": "文老小聲——我當年隨伍相出楚。同飲這碗甜楚酒，安心行船。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the land gate",
+        "does": "guard_stand",
+        "with": [
+          "chunqiu_zhuan_yi"
+        ],
+        "says": {
+          "en": "Steady, Zhuan Yi — watch for real smugglers, not terrified silk-washers and old ferrymen.",
+          "zh": "專夷穩重些——防的是真細作，別嚇唬浣紗女和老船夫。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice and pickled bamboo shoots.",
+          "zh": "熱飯醃筍。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19.5,
+        "place": "the winch room over the water gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Lower the heavy water-gate beam as dusk turns the canal dark.",
+          "zh": "暮色沉江，放下水關重閘。"
+        }
+      },
+      {
+        "from": 19.5,
+        "to": 20,
+        "place": "the watch house over the gate",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Log the evening boat count on bamboo slips.",
+          "zh": "記妥入城船數竹簡。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the watch house over the gate",
+        "does": "polish_blade",
+        "with": [],
+        "says": {
+          "en": "Oil my bronze dagger-axe and check the winch hemp ropes.",
+          "zh": "擦油銅戈，檢看絞盤麻纜。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice gruel and dried meat.",
+          "zh": "稻粥乾肉。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the market by the water gate",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Walk the market by the water gate keeping Wu and Yue boatmen civil.",
+          "zh": "巡視水關市，保吳越船戶相安無事。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the watch house over the gate",
+        "does": "write",
+        "with": [],
+        "says": {
+          "en": "Inscribe water-gate toll tallies onto fresh wooden strips.",
+          "zh": "在木符上書寫水關稅目。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and salted fish.",
+          "zh": "稻飯鹹魚。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the watch house over the gate",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Watch canal lanterns flicker out before curfew.",
+          "zh": "望內河燈熄至宵禁。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the winch room over the water gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Raise the water gate high and clear every barge so racing war-boats have a clean lane!",
+          "zh": "高絞水關清航道，讓競舟戰船暢行！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Leaf-wrapped sticky rice and rice wine.",
+          "zh": "蘆葉粽米酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the fishers’ landing",
+        "does": "watch",
+        "with": [
+          "chunqiu_wen_lao"
+        ],
+        "says": {
+          "en": "Reminds me of summer races back on the Han River, Old Wen — cheer them on!",
+          "zh": "文老，這光景正似當年漢水夏競——喝彩！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the watch house over the gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Keep rowdy race bettors from crowding the timber bridge.",
+          "zh": "看住醉酒賭客，莫擠塌木橋。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Feast-day roast pork and rice.",
+          "zh": "節日烤肉稻飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the watch house over the gate",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Bolt the water-gate winch at nightfall.",
+          "zh": "入夜鎖牢水關絞盤。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the winch room over the water gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Keep the timber gate half-raised so floodwater clears the canal cleanly.",
+          "zh": "半啟水閘宣洩暴雨漲水。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-rice soup.",
+          "zh": "熱薑米湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the watch house over the gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Check passing rain-cloaked skiffs from under the watch-house eaves.",
+          "zh": "關樓簷下查驗冒雨過關小舟。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice and salted bream.",
+          "zh": "熱飯鹹鯿。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the watch house over the gate",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Dry wet leather boots beside the charcoal pot.",
+          "zh": "炭盆邊烤乾濕皮靴。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the winch room over the water gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "A flooded log jammed the portcullis beam at dawn — haul it free before market boats pile up!",
+          "zh": "黎明浮木卡住了水閘樑——趁市船擁堵前快撬開！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick cold rice ball.",
+          "zh": "匆匆食冷飯糰。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the winch room over the water gate",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Wedge a fresh oak pin into the strained winch-wheel.",
+          "zh": "給受力過重的絞輪換上新橡木銷。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the watch house over the gate",
+        "does": "check_pass",
+        "with": [
+          "chunqiu_wen_lao"
+        ],
+        "says": {
+          "en": "Put down that Chu wine jug and take this permanent canal pass, Old Wen — two exiles ought not fear each other.",
+          "zh": "放下楚酒壺，收好這枚長行木符，文老——同是天涯流落人何必相懼。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the watch house over the gate",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice and sweet Chu wine poured sparingly.",
+          "zh": "溫飯佐少許甜楚酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the watch house over the gate",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Listen to calm canal water flowing under the gate.",
+          "zh": "聽靜水過關而眠。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the watch house over the gate",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_ou_ning",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the house of herbs and signs",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Grind dried snake-gall, wild calamus, and bitter mugwort for marsh-ague draughts.",
+          "zh": "細研乾蛇膽、菖蒲與苦艾，備治水鄉瘴瘧。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and pickled lotus stems.",
+          "zh": "稻飯醃藕帶。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the landing of the village",
+        "does": "feel_pulse",
+        "with": [
+          "chunqiu_fan_zhu"
+        ],
+        "says": {
+          "en": "Stop bragging about your Yue muscles and swallow this bitter gall, Fan Zhu — your pulse is racing with marsh-ague!",
+          "zh": "范諸別誇越國膀子，快喝這碗苦膽湯——你脈象已帶瘴熱！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the market by the water gate",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Buy fresh river-mint and dried ginger from the herb gatherers.",
+          "zh": "市上買鮮水薄荷與乾薑。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the house of herbs and signs",
+        "does": "sell",
+        "with": [
+          "chunqiu_shi_dan"
+        ],
+        "says": {
+          "en": "Here is warm calamus salve for your chapped silk-washing knuckles, Shi Dan.",
+          "zh": "施旦拿去這盒菖蒲膏，抹你浣紗凍裂的指節。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice, greens, and boiled river clam soup.",
+          "zh": "稻飯青菜河蜆湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the house of herbs and signs",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Tie dry herb bundles tight and label them with small notched bamboo tags.",
+          "zh": "紮緊乾藥束，掛上刻記小竹牌。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "the house of herbs and signs",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wash bitter gall mortar clean before curfew.",
+          "zh": "宵禁前洗淨苦膽藥臼。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the willows by the river",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Gather fresh dewy calamus blades and wild wormwood along the marsh bank.",
+          "zh": "清晨河柳堤採鮮露菖蒲與野艾。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice gruel and salted plums.",
+          "zh": "稻粥鹽梅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the house of herbs and signs",
+        "does": "talk",
+        "with": [
+          "chunqiu_ou"
+        ],
+        "says": {
+          "en": "Uncle Ou, three of the Yue crew caught marsh-chills already — keep a dry fire ready if I need hot water.",
+          "zh": "歐叔，越船已有三人發水瘴——留好熱火備我煎藥。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the house of herbs and signs",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Pack bitter fever powders in small stoneware jars from Uncle Ou’s kiln.",
+          "zh": "把苦膽退熱散裝進歐叔燒的青釉小陶罐。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed taro and greens.",
+          "zh": "蒸芋青菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the house of herbs and signs",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sort dried roots by scent in the dim light.",
+          "zh": "暮光下憑香分揀藥根。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the house of herbs and signs",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Boil a huge earthen cauldron of bitter gall-and-calamus tonic before the race drum sounds!",
+          "zh": "競舟鼓響前熬好一大陶鍋苦膽菖蒲湯！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Leaf-wrapped sticky rice and calamus-scented wine.",
+          "zh": "蘆葉粽配菖蒲酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the landing of the village",
+        "does": "clap",
+        "with": [
+          "chunqiu_ou"
+        ],
+        "says": {
+          "en": "Drink first, then row! Ha — hear Fan Zhu swear that anyone drinking my gall every morning could conquer Wu!",
+          "zh": "先喝苦湯再划船！哈哈——聽范諸笑說日日嘗此膽定能滅吳！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the bridge of logs",
+        "does": "watch",
+        "with": [],
+        "says": {
+          "en": "Cheer both healthy crews across the finish mark.",
+          "zh": "橋上喝彩兩隊無病完賽。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed river fish and sticky rice.",
+          "zh": "蒸江魚糯飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the house of herbs and signs",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Hang fresh mugwort at the threshold and rest.",
+          "zh": "門掛鮮艾安歇。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the house of herbs and signs",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Move drying herb racks back from the rain-splashed window.",
+          "zh": "把曬藥架移離濺雨木窗。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-rice porridge.",
+          "zh": "熱薑稻粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the house of herbs and signs",
+        "does": "grind_medicine",
+        "with": [],
+        "says": {
+          "en": "Roast damp herbs gently over clay charcoal pans so they never mould.",
+          "zh": "陶炭盤上微焙潮藥防霉。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm clam soup and rice.",
+          "zh": "熱蜆湯稻飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the house of herbs and signs",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Carve new herb-jar tags on bamboo splints.",
+          "zh": "削新竹牌記藥名。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the house of herbs and signs",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Someone stole my entire pouch of dried snake-gall right before race day — bettors trying to keep Yue sick!",
+          "zh": "競舟前夜有人偷走我整袋乾蛇膽——定是賭徒想叫越船病倒！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Swallow cold rice standing up while checking the doorway mud tracks.",
+          "zh": "立在門邊嚼冷飯察看泥腳印。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the yard by the wood pile",
+        "does": "stand_wait",
+        "with": [
+          "chunqiu_fan_zhu"
+        ],
+        "says": {
+          "en": "Found it wedged behind the stacked pine logs! Quick, Fan Zhu, help me haul it back to boil!",
+          "zh": "在松柴堆後尋著了！范諸快幫我抱回去熬湯！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the house of herbs and signs",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Boil double-strength bitter gall tonic — taste a drop myself first so the paddlers drink without fear.",
+          "zh": "熬濃雙倍苦膽湯——我先嘗一滴叫舟手放心喝。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of herbs and signs",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice and greens once every paddler’s fever breaks.",
+          "zh": "諸舟手退熱，安心食晚飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the house of herbs and signs",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Bolt the herb-chest lid with a heavy bronze pin.",
+          "zh": "重銅銷鎖緊藥箱。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of herbs and signs",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_shi_dan",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the canal bank",
+        "does": "wash_clothes",
+        "with": [],
+        "says": {
+          "en": "Rinse raw silk skeins in cool dawn water until they gleam like willow fluff.",
+          "zh": "趁晨水清涼浣淨生絲，亮如柳絮。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and pickled bamboo shoots with my mother and younger brother.",
+          "zh": "與娘及小弟同食稻飯醃筍。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the yard by the kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_ou"
+        ],
+        "says": {
+          "en": "Master Ou, Zhuan Yi is asking questions about your smoke — hide his sister’s bridal wine-jars deep!",
+          "zh": "歐師傅，專夷正打聽窯煙——快把給他妹妹燒的嫁妝酒壺藏深些！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the canal bank",
+        "does": "wash_clothes",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Thank you, Mistress Ye — if Zhuan Yi comes snooping, I will bury him in silk-dye numbers!",
+          "zh": "多謝冶娘子——專夷若再查問，我拿三卷染絲帳繞暈他！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the house of herbs and signs",
+        "does": "haggle",
+        "with": [
+          "chunqiu_ou_ning"
+        ],
+        "says": {
+          "en": "Bless you for the calamus salve, Ning — cold canal water splits my knuckles every spring.",
+          "zh": "寧姐謝這盒菖蒲膏——春水冷得年年凍裂指節。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice and steamed bream.",
+          "zh": "熱稻飯蒸江鯿。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the weaver’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "Weave fine silk waist-cords while my brother winds bamboo shuttles.",
+          "zh": "織細絲腰帶，小弟在旁繞竹梭。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "the weaver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Fold clean white skeins dry before curfew.",
+          "zh": "宵禁前收齊潔白絲束。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the weaver’s house",
+        "does": "spin",
+        "with": [],
+        "says": {
+          "en": "Reel bright silk from warm cocoon basins.",
+          "zh": "溫盆繅亮絲。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice gruel and salted greens.",
+          "zh": "稻粥鹹菜。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "a stall with cloth",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Freshly washed Wu canal silk — soft as river mist!",
+          "zh": "吳溪新浣白絲——柔似江霧！"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the lane of the soldiers",
+        "does": "talk",
+        "with": [
+          "chunqiu_zhuan_yi"
+        ],
+        "says": {
+          "en": "Listen well, Clerk Zhuan: four parts madder root, three parts alum, two dips at dawn — not a single sword-mould in sight!",
+          "zh": "專夷聽清了：茜草四分、明礬三分、晨浸兩回——哪有什麼劍範！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the weaver’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Embroider an indigo wave border on a bridal sash for Zhuan Yi’s sister.",
+          "zh": "給專夷妹妹繡青波紋嫁妝腰帶。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice and river clam soup.",
+          "zh": "稻飯河蜆湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the weaver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Laugh softly at Zhuan Yi’s bewildered face.",
+          "zh": "掩口笑思專夷聽暈的神情。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the weaver’s house",
+        "does": "sew",
+        "with": [],
+        "says": {
+          "en": "Tie five-colour silk wrist-cords for my brother on fifth-month race day.",
+          "zh": "競舟日給小弟繫五彩絲腕繩。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Reed-leaf sticky rice and sweet rice wine.",
+          "zh": "蘆葉粽甜米酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the canal bank",
+        "does": "clap",
+        "with": [
+          "chunqiu_zheng_niang"
+        ],
+        "says": {
+          "en": "Wave from the canal steps, Auntie Zheng — the racing prows are rounding the bend!",
+          "zh": "鄭娘看這邊——競舟船頭轉過彎來了！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the market in the court",
+        "does": "stroll",
+        "with": [],
+        "says": {
+          "en": "Walk the bright festival court with my younger brother.",
+          "zh": "帶小弟逛節日市庭。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed fish and sticky rice.",
+          "zh": "蒸魚糯飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the weaver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest happy before evening drum.",
+          "zh": "暮鼓前歡喜歇息。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the weaver’s house",
+        "does": "weave",
+        "with": [],
+        "says": {
+          "en": "No canal washing in pelting plum-rain; weave dry silk indoors.",
+          "zh": "梅雨滂沱不去河邊，屋裡織乾絲。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-rice gruel.",
+          "zh": "熱薑稻粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the weaver’s house",
+        "does": "spin",
+        "with": [],
+        "says": {
+          "en": "Twist fine embroidery thread beside the wooden loom.",
+          "zh": "織機旁搓細繡線。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm taro broth.",
+          "zh": "熱芋湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the weaver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rub calamus salve onto cold knuckles before sleep.",
+          "zh": "睡前抹菖蒲膏護手。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the weaver’s house",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "Zhuan Yi’s patrol captain demanded a report on the long kiln by noon or my brother goes on the draft tally!",
+          "zh": "專夷屯長限晌午前報上龍窯動靜，否則要把小弟徵入兵籍！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick cold rice cake while planning my silk-dye report.",
+          "zh": "嚼口冷飯餅盤算雙語回報。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the lane of the soldiers",
+        "does": "talk",
+        "with": [
+          "chunqiu_zhuan_yi"
+        ],
+        "says": {
+          "en": "Wait before you march on Master Ou’s kiln, Zhuan Yi — ask your own sister whose wedding jars are cooling inside!",
+          "zh": "專夷且慢帶兵查龍窯——先問問你自家妹妹，裡頭燒的是誰的合巹壺！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the canal bank",
+        "does": "wash_clothes",
+        "with": [],
+        "says": {
+          "en": "Rinse silk calmly once Zhuan Yi crosses my brother’s name off the draft board.",
+          "zh": "見專夷把小弟名字從兵籍抹去，安心臨溪浣紗。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the weaver’s house",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Celebrate with steamed bream and hot rice.",
+          "zh": "蒸鯿熱飯慶平安。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the weaver’s house",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Finish the indigo bridal waist-cord smiling.",
+          "zh": "笑著繡完青嫁妝帶。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the weaver’s house",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_fan_zhu",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the landing of the village",
+        "does": "paddle",
+        "with": [],
+        "says": {
+          "en": "Pull fifty hard unison strokes down the south reach before the morning mist lifts!",
+          "zh": "趁晨霧未散，齊力拉滿五十槳！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Heaped bowl of steamed rice and salted river fish.",
+          "zh": "大碗稻飯配鹹江魚。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the landing of the village",
+        "does": "talk",
+        "with": [
+          "chunqiu_ou_ning"
+        ],
+        "says": {
+          "en": "Taste it yourself first, Ou Ning! Pah — bitter enough to wake the dead! Give me the whole bowl!",
+          "zh": "歐寧你自己先喝一口！呸——苦得能喚醒死人！整碗給我！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the new boat",
+        "does": "talk",
+        "with": [
+          "chunqiu_gan_li"
+        ],
+        "says": {
+          "en": "Your camphor bow is fine, Gan Li, yet your starboard stern-plank has a hair of wet twist — steam-bend it straight!",
+          "zh": "干蠡你這樟木船頭好，右艉板卻略帶潮扭——火烤壓直便飛快！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the bank of the river",
+        "does": "paddle",
+        "with": [],
+        "says": {
+          "en": "Time our Yue turning-stroke cleanly around the willow bend.",
+          "zh": "柳灣處練熟越船急轉槳。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed taro, boiled clams, and rice.",
+          "zh": "蒸芋煮蜆稻飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the landing of the village",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Sand willow oar-blades thin and oil the leather thole-straps.",
+          "zh": "打薄柳木槳葉，給皮槳帶抹油。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Stretch sore shoulders on the rush mat before curfew.",
+          "zh": "宵禁前席上舒展酸肩。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the landing of the village",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Sponge water out of our narrow Yue race-hull.",
+          "zh": "抹淨越國細長競舟積水。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice gruel and dried shrimp.",
+          "zh": "稻粥蝦乾。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the market under the wall",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Buy hemp tow-line and beeswax for oar grips.",
+          "zh": "市上買麻纜與護槳蜂蠟。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the house of rice wine",
+        "does": "drink",
+        "with": [],
+        "says": {
+          "en": "Trade boatman boasts peacefully over green Wu rice wine.",
+          "zh": "飲吳地米酒，平和比劃舟藝。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice and salted pork.",
+          "zh": "稻飯鹹肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest tattooed arms ahead of the race.",
+          "zh": "歇息文身雙臂待競舟。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the landing of the village",
+        "does": "paddle",
+        "with": [],
+        "says": {
+          "en": "Tie crimson streamers to the dragon bow and warm up our stroke-drum!",
+          "zh": "龍首繫赤幡，擊鼓暖槳！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Reed-leaf sticky rice and one last bitter drop of Ou Ning’s gall tonic.",
+          "zh": "蘆葉粽配最後一滴歐寧苦膽湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the bank of the river",
+        "does": "paddle",
+        "with": [
+          "chunqiu_gan_li"
+        ],
+        "says": {
+          "en": "Blade in, heave clean, Yue boys! Side by side with Gan Li’s camphor bow all the way to the bridge!",
+          "zh": "越兒齊心下槳！與干蠡新樟木船並頭衝向木橋！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the landing of the war ship",
+        "does": "clap",
+        "with": [],
+        "says": {
+          "en": "Clasp Gan Li’s wet hand on the quay — a true race needs a worthy rival!",
+          "zh": "渡口緊握干蠡濕手——好競舟須有好對手！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Roast river fish and celebratory rice wine with the whole Yue crew.",
+          "zh": "全隊共食炙江魚慶功米酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Laugh hoarse until curfew.",
+          "zh": "笑聲嘶啞至宵禁。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the landing of the village",
+        "does": "load_unload",
+        "with": [],
+        "says": {
+          "en": "Haul the race skiff upside down on logs so rain does not waterlog the strakes.",
+          "zh": "把競舟倒扣圓木上防雨泡船板。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-rice soup.",
+          "zh": "熱薑米湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "a home",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Whittle spare willow oar-pins indoors while storm gusts sweep the canal.",
+          "zh": "屋裡削備用柳木槳銷。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm fish stew and rice.",
+          "zh": "熱魚羹稻飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Keep warm dry blankets over feverish crewmates.",
+          "zh": "給發冷隊友蓋緊乾毯。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the landing of the village",
+        "does": "stand_wait",
+        "with": [],
+        "says": {
+          "en": "Half my crew is shivering with marsh-ague and Ou Ning’s gall herbs vanished overnight!",
+          "zh": "半船弟兄發冷打擺子，歐寧的蛇膽藥包偏又失竊！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Chew cold rice ball while questioning market watchers.",
+          "zh": "嚼冷飯糰盤問市邊看客。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the yard by the wood pile",
+        "does": "carry_arms",
+        "with": [
+          "chunqiu_ou_ning"
+        ],
+        "says": {
+          "en": "Got the herb pouch back from behind the wood pile — run, Ning, get the cauldron boiling!",
+          "zh": "在柴堆後找回藥袋了——寧妹快回灶熬湯！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the landing of the village",
+        "does": "drink",
+        "with": [],
+        "says": {
+          "en": "Pour bitter gall tonic for every Yue rower — and save two cups for Wu’s sick paddlers too!",
+          "zh": "越船人手一碗苦膽湯——也留兩碗給病倒的吳船水手！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot rice and clam soup as colour returns to my crew’s cheeks.",
+          "zh": "見弟兄臉色回暖，大口吃熱飯蜆湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sleep ready for a fair dawn race.",
+          "zh": "安眠待明晨公平競舟。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_zhuan_yi",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the drill ground",
+        "does": "practise_arms",
+        "with": [],
+        "says": {
+          "en": "Spear-thrust, shield-lock! King Helü’s Wu footmen yield not a single pace!",
+          "zh": "刺戈、鎖盾！闔閭大王的吳卒寸步不退！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice cakes and salted fish cooked by my younger sister.",
+          "zh": "吃妹妹蒸的米餅鹹魚。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the lane of the soldiers",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Check garrison tally-boards along the soldiers’ lane.",
+          "zh": "巡檢兵巷戍籍木牌。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the sword works",
+        "does": "practise_arms",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Clean cut through green bamboo in one stroke, Master Jiang — finest bronze edge in Wu!",
+          "zh": "將師傅一揮斷青竹——真乃吳國第一青銅刃！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the land gate",
+        "does": "guard_stand",
+        "with": [
+          "chunqiu_wu_guang"
+        ],
+        "says": {
+          "en": "Inspector Wu Guang, I swear the long kiln burned white-hot past midnight — what are those Yue potters firing?",
+          "zh": "伍大人，龍窯昨夜燒得通白——那些越國陶匠在燒什麼？"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice and boiled greens.",
+          "zh": "熱飯熟菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the drill ground",
+        "does": "polish_blade",
+        "with": [],
+        "says": {
+          "en": "Wipe my bronze dagger-axe dry and oil my leather shield-rim.",
+          "zh": "拭乾銅戈，給皮盾邊抹油。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Check the courtyard bar before curfew.",
+          "zh": "宵禁前檢門閂。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "a home",
+        "does": "polish_blade",
+        "with": [],
+        "says": {
+          "en": "Tighten lacquered rawhide straps on my breastplate.",
+          "zh": "繫緊漆皮甲帶。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice gruel and salted bream.",
+          "zh": "稻粥鹹鯿。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the hall on the terrace",
+        "does": "listen",
+        "with": [
+          "chunqiu_zheng_zhong"
+        ],
+        "says": {
+          "en": "Listen to Master Zheng’s bronze chime-bells ringing clear across the terrace — steadies a soldier’s heart.",
+          "zh": "聽鄭樂師高臺編鐘清鳴——最定武士心神。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the lane of the soldiers",
+        "does": "talk",
+        "with": [
+          "chunqiu_shi_dan"
+        ],
+        "says": {
+          "en": "Stop, Shi Dan — madder root and alum? My head spins! Just swear there are no bronze swords in that kiln!",
+          "zh": "施旦住口——什麼茜草明礬繞得我頭暈！只管起誓窯裡沒鑄劍！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the market in the court",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Buy sweet river-pears for my younger sister.",
+          "zh": "市庭給妹妹買甜梨。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and roast pork.",
+          "zh": "稻飯烤肉。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest quiet at home.",
+          "zh": "家中靜歇。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the drill ground",
+        "does": "practise_arms",
+        "with": [],
+        "says": {
+          "en": "Short morning salute before the river races begin.",
+          "zh": "競舟前短操致禮。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Reed-leaf sticky rice and Wu rice wine.",
+          "zh": "蘆葉粽配吳地米酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the land gate",
+        "does": "guard_stand",
+        "with": [],
+        "says": {
+          "en": "Keep the festival crowd flowing smoothly toward the river banks.",
+          "zh": "引導看競舟的百姓順行至河岸。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the house of rice wine",
+        "does": "drink",
+        "with": [],
+        "says": {
+          "en": "One cup of green rice wine after the finishing drum sounds.",
+          "zh": "終鼓既響，飲一盞青米酒。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Feast supper with my sister.",
+          "zh": "與妹妹同吃節飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest before evening curfew.",
+          "zh": "宵禁前早歇。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the yard behind the store of arms",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Check that rain tarps cover the chariot shafts dry.",
+          "zh": "檢看雨篷遮穩戰車轅木。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-rice gruel.",
+          "zh": "熱薑稻粥。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the lane of the soldiers",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "Walk a wet watch in palm-fibre rain cape.",
+          "zh": "披棕蓑冒雨巡兵巷。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm fish broth and rice.",
+          "zh": "熱魚湯稻飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Dry wet bronze spearhead beside the hearth.",
+          "zh": "灶火邊烤乾銅戈。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the lane of the soldiers",
+        "does": "patrol",
+        "with": [],
+        "says": {
+          "en": "My captain ordered an inspection of the Yue long kiln today — march down and check it myself.",
+          "zh": "屯長今日令查越人龍窯——親自走一趟。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick cold rice ball.",
+          "zh": "冷飯糰。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the lane of the soldiers",
+        "does": "talk",
+        "with": [
+          "chunqiu_shi_dan"
+        ],
+        "says": {
+          "en": "My own sister?! Wait — Shi Dan, stay right here and tell me who at that kiln is firing bridal jars!",
+          "zh": "竟是我自家妹妹？！施旦站住——快說窯裡是誰燒合巹壺！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the yard by the kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_ou"
+        ],
+        "says": {
+          "en": "Well... those green-glazed wine-jars really are fine work, Master Ou. Cross Shi Dan’s brother off the draft roll — and tell your boy to come bow to me properly!",
+          "zh": "嗯……歐師傅這青釉酒壺燒得倒真好。施旦小弟免徵——叫你徒弟正經來拜見大舅哥！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Grumble good-naturedly over my sister’s blushing supper.",
+          "zh": "笑嗔著吃妹妹臉紅煮好的晚飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Put the bronze dagger-axe away and shake my head smiling.",
+          "zh": "收起銅戈搖頭而笑。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_zheng_zhong",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the hall on the terrace",
+        "does": "play_bells",
+        "with": [],
+        "says": {
+          "en": "Strike all three Zhou-rank bronze bell racks at dawn — ah, the third bell on the middle frame rings a hair flat!",
+          "zh": "晨敲諸侯三肆編鐘——哎呀，中架第三鐘略低半絲！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Plain rice gruel and steamed lotus root.",
+          "zh": "清稻粥蒸藕。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the sword works",
+        "does": "listen",
+        "with": [
+          "chunqiu_jiang",
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Strike both centre lip and side lip now, Ye — ah! Pure, bright twin tones without a tremor!",
+          "zh": "冶，再敲正鼓與側鼓——妙哉！雙音清越毫無雜顫！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the hall on the terrace",
+        "does": "play_bells",
+        "with": [],
+        "says": {
+          "en": "Re-hang the freshly tuned bronze bell on its lacquered timber rack and test the full scale.",
+          "zh": "將調準的銅鐘重懸漆木架，試全套音階。"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the crown of the high terrace",
+        "does": "teach",
+        "with": [],
+        "says": {
+          "en": "Instruct young nobles on stately wooden-mallet striking before the envoy feast.",
+          "zh": "高臺教貴族子弟持木槌雅擊之禮。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and river bream.",
+          "zh": "稻飯江鯿。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the house of rice wine",
+        "does": "talk",
+        "with": [
+          "chunqiu_zheng_niang"
+        ],
+        "says": {
+          "en": "Cousin Zheng, the third bell rings sweet as spring jade now — no envoy will whisper evil omens!",
+          "zh": "鄭嫂，第三鐘今已清如春玉——列國使臣挑不出凶兆了！"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Wrap my bamboo pitch-pipe in silk before curfew.",
+          "zh": "宵禁前絹包竹律管。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Check the leather bindings on my lacquered wooden bell-mallets.",
+          "zh": "檢視漆木鐘槌皮纏。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice gruel and salted plum.",
+          "zh": "稻粥鹽梅。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the hall on the terrace",
+        "does": "play_bells",
+        "with": [
+          "chunqiu_zhuan_yi"
+        ],
+        "says": {
+          "en": "Listen to the ancient Zhou court air, Zhuan Yi — music holds a state steadier than spears.",
+          "zh": "專夷聽這古周雅樂——禮樂定邦更勝干戈。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the great cauldrons",
+        "does": "bow_deep",
+        "with": [],
+        "says": {
+          "en": "Offer incense-free millet wine before the bronze tripod cauldrons on the terrace steps.",
+          "zh": "高臺鼎前奠酒行禮。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed taro and greens.",
+          "zh": "蒸芋青菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Hum old Odes scales softly by oil wick.",
+          "zh": "燈下輕哼古雅音律。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the hall on the terrace",
+        "does": "play_bells",
+        "with": [],
+        "says": {
+          "en": "Sound the morning bronze chime-bells to open War Boats on the River.",
+          "zh": "晨鳴編鐘啟競舟盛會。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Leaf-wrapped sticky rice and rice wine.",
+          "zh": "蘆葉粽米酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the bridge of logs",
+        "does": "watch",
+        "with": [
+          "chunqiu_jiang",
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Hear how the boat-drums keep time with our terrace bells, Jiang and Ye!",
+          "zh": "將與冶聽聽，船鼓節拍竟與高臺鐘聲暗合！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the hall on the terrace",
+        "does": "play_bells",
+        "with": [],
+        "says": {
+          "en": "Ring the victory chime across the canal.",
+          "zh": "高臺敲賀勝鐘聲傳遍內河。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Feast rice and steamed fish.",
+          "zh": "節飯蒸魚。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Cover the bronze bells with dry hemp cloths before sleep.",
+          "zh": "麻布覆鐘安歇。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the hall on the terrace",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Wipe condensation off the bronze bells so damp does not dull their ring.",
+          "zh": "拭淨銅鐘水氣，免濁鐘音。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-rice broth.",
+          "zh": "熱薑米湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the hall on the terrace",
+        "does": "play_bells",
+        "with": [],
+        "says": {
+          "en": "Practice quiet five-tone harmonies while rain veils the high terrace.",
+          "zh": "雨籠高臺，靜演五音和鳴。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice and salted bream.",
+          "zh": "熱飯鹹鯿。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Oil the wooden bell-racks before curfew.",
+          "zh": "宵禁前拭油木鐘架。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the hall on the terrace",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "The Chu envoy arrives tomorrow and our third chime-bell still rings flat — remember what Prince Jizha said of sour bells in Jin!",
+          "zh": "使臣明日便到，第三鐘仍低音——豈忘吳季札在晉聞失律之嘆！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Swallow two mouthfuls of rice and summon two porters to carry the heavy bronze bell.",
+          "zh": "匆匆咽兩口飯，叫力夫抬鐘下臺。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the sword works",
+        "does": "listen",
+        "with": [],
+        "says": {
+          "en": "Test every sandstone stroke on the inner wall until the bamboo pitch-pipe sings in pure unison!",
+          "zh": "每挫一刀便吹竹律管合音，直至純和無差！"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the hall on the terrace",
+        "does": "play_bells",
+        "with": [],
+        "says": {
+          "en": "Ring all three racks together — pure, solemn, auspicious!",
+          "zh": "三肆合鳴——清莊吉祥！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Eat warm rice wine and fish with relieved pride.",
+          "zh": "安心喝溫酒食魚。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Lay the wooden mallets neatly in their cedar box.",
+          "zh": "木槌收歸楠箱。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_gan_li",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the new boat",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Adze the camphor-wood stempost razor-fine — a sleek Wu bow parts Lake Tai chop without drag.",
+          "zh": "精削樟木船首——利艏破太湖浪最省力。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and salted river fish.",
+          "zh": "稻飯鹹魚。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the yard of the boat builders",
+        "does": "plane",
+        "with": [],
+        "says": {
+          "en": "Plane cedar thwarts smooth so paddlers’ thighs never chafe.",
+          "zh": "刨平柏木划座，免磨傷水手腿。"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the new boat",
+        "does": "talk",
+        "with": [
+          "chunqiu_fan_zhu"
+        ],
+        "says": {
+          "en": "Sharp eyes for a Yue oarsman, Fan Zhu — I felt that starboard pull myself on yesterday’s trial!",
+          "zh": "范諸這越國水手眼真毒——昨日試水我也覺出右艉略偏！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the yard of the boat builders",
+        "does": "talk",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Good strong bronze keel-pins, Jiang — drive them home and this hull will outlast both kings.",
+          "zh": "將這青銅船釘真結實——釘牢了，船身比二王還長壽。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice, boiled clams, and Wu rice wine.",
+          "zh": "熱飯煮蜆配米酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the new boat",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Caulk plank seams tight with tung-oil putty and hemp fibre.",
+          "zh": "桐油麻絲艌緊船板縫。"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Brush fragrant camphor shavings off my tunic before curfew.",
+          "zh": "宵禁前拍淨身上樟木刨花。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the yard of the boat builders",
+        "does": "saw",
+        "with": [],
+        "says": {
+          "en": "Saw seasoned camphor knees for spare war-boat ribs.",
+          "zh": "鋸乾樟木彎料備戰船肋骨。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice gruel and pickled bamboo shoots.",
+          "zh": "稻粥醃筍。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "the yard of the boat builders",
+        "does": "talk",
+        "with": [
+          "chunqiu_wen_lao"
+        ],
+        "says": {
+          "en": "Sewn gravel ballast bags under the port thwarts? Old Wen, you Chu river-folk know water down to the bone.",
+          "zh": "左舷下壓麻袋江沙？文老，你們楚江水手真通水性。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 15.5,
+        "place": "the market by the water gate",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Buy clear tung oil and braided hemp mooring cables.",
+          "zh": "水關市買清桐油與麻纜。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed taro and river shrimp.",
+          "zh": "蒸芋河蝦。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Sharpen bronze adze blades on oiled stone.",
+          "zh": "油石磨利青銅錛刃。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the new boat",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Launch the freshly trimmed camphor hull onto the bright morning river!",
+          "zh": "把修直的新樟木戰船推下晨江！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Reed-leaf sticky rice and Wu wine.",
+          "zh": "蘆葉粽米酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the bank of the river",
+        "does": "paddle",
+        "with": [
+          "chunqiu_fan_zhu"
+        ],
+        "says": {
+          "en": "Straight as an arrow, Fan Zhu! Give it everything you have — Wu will not yield an inch!",
+          "zh": "直如箭矢，范諸！全力來追——吳船寸尺不讓！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the yard by the kiln",
+        "does": "talk",
+        "with": [
+          "chunqiu_ou"
+        ],
+        "says": {
+          "en": "Your kiln-embers bent that stubborn camphor plank clean, Master Ou — take this jar of Wu wine in thanks!",
+          "zh": "歐師傅，您窯炭火烤直了那塊拗樟板——這壇吳酒敬您！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed river bream and celebratory rice wine.",
+          "zh": "蒸江鯿慶功酒。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rest proud hands before evening curfew.",
+          "zh": "宵禁前安歇。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the yard of the boat builders",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Stack seasoned camphor planks high off the wet mud.",
+          "zh": "把乾樟板架高離濕泥。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot ginger-rice soup.",
+          "zh": "熱薑米湯。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the yard of the boat builders",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Carve dragon-head prow finials under the shipyard roof.",
+          "zh": "船棚裡精雕龍首船頭飾。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm fish stew and rice.",
+          "zh": "熱魚羹稻飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Rub oil onto bronze saw-teeth against rust.",
+          "zh": "銅鋸抹油防鏽。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the new boat",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "The new war-skiff still slews starboard two days before the race — King Helü’s steward inspects at noon!",
+          "zh": "離競舟只剩兩日，新船仍偏右——闔閭大王水關官晌午便驗！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Chew cold rice ball while eyeing the stern strake.",
+          "zh": "嚼冷飯糰盯看右艉板。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 13,
+        "place": "the long kiln",
+        "does": "carve",
+        "with": [],
+        "says": {
+          "en": "Steam the warped camphor strake over hot kiln-embers and clamp it arrow-true with oak wedges!",
+          "zh": "借龍窯餘炭蒸軟扭曲樟板，橡木楔夾得筆直！"
+        }
+      },
+      {
+        "from": 13,
+        "to": 15.5,
+        "place": "the canal bank",
+        "does": "paddle",
+        "with": [],
+        "says": {
+          "en": "Test-run down the canal — straight as a plumb-line from bridge to water gate!",
+          "zh": "內河試划——從木橋到水關直如準繩！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "a home",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Laugh with relief over hot rice and salted bream.",
+          "zh": "大笑鬆口氣，食熱飯鹹鯿。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "a home",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Pat the dry camphor gunwale goodnight.",
+          "zh": "輕拍乾樟船舷安眠。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "a home",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
+  },
+  {
+    "person": "chunqiu_zheng_niang",
+    "era": "chunqiu",
+    "feast_id": "boat_race",
+    "ordinary": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the house of rice wine",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Skim fresh rice-wine crocks and steam river bream with ginger for morning customers.",
+          "zh": "撇清米酒缸沫，薑蒸江鯿備早客。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm rice gruel and salted bamboo shoots behind the wine counter.",
+          "zh": "酒案後食熱稻粥醃筍。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 11.5,
+        "place": "the house of rice wine",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Fresh green Wu rice wine — poured warm into clay bowls, no watered dregs!",
+          "zh": "新鮮吳地青米酒——溫入陶碗，絕不摻水！"
+        }
+      },
+      {
+        "from": 11.5,
+        "to": 13.5,
+        "place": "the house of rice wine",
+        "does": "sell",
+        "with": [
+          "chunqiu_wen_lao",
+          "chunqiu_wu_guang"
+        ],
+        "says": {
+          "en": "Two bowls of my secret sweet Chu rice wine from under the floor — drink to old rivers, both of you!",
+          "zh": "地窖私藏的兩碗甜楚米酒——二位同敬故鄉江水！"
+        }
+      },
+      {
+        "from": 13.5,
+        "to": 15.5,
+        "place": "the house of rice wine",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Stew river clams and taro for afternoon boatmen.",
+          "zh": "煮河蜆芋頭待午後舟子。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and boiled greens on the back mat.",
+          "zh": "後席食稻飯熟菜。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "place": "the house of rice wine",
+        "does": "talk",
+        "with": [
+          "chunqiu_zheng_zhong"
+        ],
+        "says": {
+          "en": "Glad the third bronze bell sings true again, Cousin — pour yourself one warm bowl on the house!",
+          "zh": "堂兄第三編鐘重回正音太好了——這碗溫酒算我的！"
+        }
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "place": "the house of rice wine",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Wipe low lacquer trays clean and bar the plank door before curfew.",
+          "zh": "宵禁前拭淨低漆盤，閂緊木板門。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "market_or_rest": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the house of rice wine",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Steam glutinous rice and mix sweet yeast starter for a new batch of Chu-style wine.",
+          "zh": "蒸糯米拌甜酒麴，新釀一缸楚式米酒。"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Rice porridge and dried fish.",
+          "zh": "稻粥魚乾。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12,
+        "place": "a stall with fish",
+        "does": "haggle",
+        "with": [],
+        "says": {
+          "en": "Pick six bright-eyed river bream and a basket of clams.",
+          "zh": "市上挑六條鮮江鯿與一筐河蜆。"
+        }
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "the house of rice wine",
+        "does": "sell",
+        "with": [
+          "chunqiu_ye"
+        ],
+        "says": {
+          "en": "Pour warm green wine for Ye — you and Jiang work harder than ten courtiers.",
+          "zh": "給冶斟溫青米酒——你與將比十個貴人還辛勞。"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the house of rice wine",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Afternoon wine bowls for canal porters and potters.",
+          "zh": "午後招待內河力夫與陶匠。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Steamed rice and clam broth.",
+          "zh": "稻飯蜆湯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the house of rice wine",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Seal freshly brewed crocks with damp river clay.",
+          "zh": "河泥封妥新釀酒缸。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "feast": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the house of rice wine",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Warm ten huge crocks of sweet and green rice wine for War Boats on the River!",
+          "zh": "溫好十缸甜酒青酒迎競舟盛日！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Leaf-wrapped sticky rice and calamus wine.",
+          "zh": "蘆葉粽菖蒲酒。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 14,
+        "place": "the canal bank",
+        "does": "clap",
+        "with": [
+          "chunqiu_shi_dan"
+        ],
+        "says": {
+          "en": "Cheer loud, Shi Dan — Wu and Yue both drink at my mats when the race ends!",
+          "zh": "施旦大聲喝彩——賽完吳越兩家都來我席上喝酒！"
+        }
+      },
+      {
+        "from": 14,
+        "to": 15.5,
+        "place": "the house of rice wine",
+        "does": "sell",
+        "with": [
+          "chunqiu_jiang"
+        ],
+        "says": {
+          "en": "Pour high, Master Jiang — winning crews and brave rivals drink together today!",
+          "zh": "將師傅滿飲——今日勝者與好敵手同醉！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Feast rice and steamed river bream.",
+          "zh": "節飯蒸江鯿。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the house of rice wine",
+        "does": "sweep",
+        "with": [],
+        "says": {
+          "en": "Clear happy bowls before evening curfew.",
+          "zh": "宵禁前收淨歡宴酒碗。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "rainy": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the house of rice wine",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Boil spiced ginger rice wine — rainy days pack every rush mat in the wine house!",
+          "zh": "煮溫薑米酒——落雨天酒家席無虛位！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Hot rice gruel and salted bream.",
+          "zh": "熱稻粥鹹鯿。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 15.5,
+        "place": "the house of rice wine",
+        "does": "sell",
+        "with": [],
+        "says": {
+          "en": "Step in out of the plum-rain — warm Wu wine and hot clam soup!",
+          "zh": "快進來避梅雨——溫吳酒配熱蜆湯！"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Warm taro stew.",
+          "zh": "熱芋羹。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the house of rice wine",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Count bronze tally pieces and bolts of cloth earned today.",
+          "zh": "點算今日收的銅幣與布匹。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ],
+    "trouble": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "place": "the house of rice wine",
+        "does": "stand",
+        "with": [],
+        "says": {
+          "en": "A drunken race bettor threatened a Yue rower on my threshold — out you go before bronze knives come out!",
+          "zh": "醉賭客在門檻前尋越船水手晦氣——給我滾出去，別動刀！"
+        }
+      },
+      {
+        "from": 8,
+        "to": 9.5,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quick cold rice ball while setting overturned mats right.",
+          "zh": "扶正坐席，匆匆吃冷飯糰。"
+        }
+      },
+      {
+        "from": 9.5,
+        "to": 12.5,
+        "place": "the house of rice wine",
+        "does": "talk",
+        "with": [
+          "chunqiu_wen_lao"
+        ],
+        "says": {
+          "en": "Take this sealed jug of my best sweet Chu wine, Old Wen — let it speak for you at the water gate.",
+          "zh": "文老帶走這壺最醇的甜楚酒——讓它替你在水關說話。"
+        }
+      },
+      {
+        "from": 12.5,
+        "to": 15.5,
+        "place": "the house of rice wine",
+        "does": "cook",
+        "with": [],
+        "says": {
+          "en": "Brew a soothing pot of warm sweet rice wine to cool tempers before race eve.",
+          "zh": "溫一鍋甜米酒平息競舟前夕火氣。"
+        }
+      },
+      {
+        "from": 15.5,
+        "to": 17,
+        "place": "the house of rice wine",
+        "does": "eat",
+        "with": [],
+        "says": {
+          "en": "Quiet supper once peace holds along the canal.",
+          "zh": "內河平靜，安食晚飯。"
+        }
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "the house of rice wine",
+        "does": "sit_floor",
+        "with": [],
+        "says": {
+          "en": "Bar the door firm and smile at Old Wen’s good news.",
+          "zh": "閂門而笑，欣聞文老過關平安。"
+        }
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "the house of rice wine",
+        "does": "sleep_side",
+        "with": [],
+        "says": null
+      }
+    ]
   }
 ]

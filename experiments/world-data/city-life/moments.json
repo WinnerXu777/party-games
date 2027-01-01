@@ -2642,5 +2642,302 @@
     "if_player_steps_in": "Sitting on the rush mat deepens the warmth behind both qin-02 and the county’s main story.",
     "sure": "read",
     "source": "https://brill.com/view/journals/bsms/8/1/article-p57_3.xml"
+  },
+  {
+    "id": "chunqiu_moment_01",
+    "era": "chunqiu",
+    "place": "the house of rice wine",
+    "hours": [
+      11.5,
+      13.5
+    ],
+    "who": [
+      "chunqiu_wen_lao",
+      "chunqiu_wu_guang",
+      "chunqiu_zheng_niang"
+    ],
+    "what_happens": "Water-gate inspector Wu Guang slides a clay bowl of sweet Chu rice wine across the low rush mat to terrified Chu-born ferryman Old Wen, revealing in a whisper that he too followed Wu Zixu out of Chu.",
+    "lines": [
+      {
+        "speaker": "chunqiu_wu_guang",
+        "en": "Drop your trembling hands, old man — I drank from the Han River before I ever guarded King Helü’s gate.",
+        "zh": "老丈別抖——我守闔閭大王水關前，也是喝漢江水長大的。"
+      },
+      {
+        "speaker": "chunqiu_wen_lao",
+        "en": "You are from Chu too?! Auntie Zheng, pour the inspector a full bowl!",
+        "zh": "大人也是楚人？！鄭娘快給大人滿上一碗！"
+      },
+      {
+        "speaker": "chunqiu_zheng_niang",
+        "en": "My cellar sweet wine heals more river quarrels than ten halberds.",
+        "zh": "我地窖這甜米酒，比十柄銅戈還解江上怨氣。"
+      }
+    ],
+    "if_player_steps_in": "Meeting Old Wen at the fishers’ landing or Auntie Zheng here opens chunqiu-01 (White Hair at the Water Gate).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Zhou/rulers-wu.html"
+  },
+  {
+    "id": "chunqiu_moment_02",
+    "era": "chunqiu",
+    "place": "the landing of the village",
+    "hours": [
+      9.5,
+      11.5
+    ],
+    "who": [
+      "chunqiu_ou_ning",
+      "chunqiu_fan_zhu"
+    ],
+    "what_happens": "Yue stroke-oar Fan Zhu makes a fierce grimace after swallowing Ou Ning’s bitter dried snake-gall fever draught, spitting out a joking boast that rings four years before King Goujian’s reign.",
+    "lines": [
+      {
+        "speaker": "chunqiu_ou_ning",
+        "en": "Swallow the last drop, Fan Zhu — marsh-ague cares nothing for tattooed arms!",
+        "zh": "范諸一口喝乾——水鄉瘴瘧可不怕文身壯漢！"
+      },
+      {
+        "speaker": "chunqiu_fan_zhu",
+        "en": "Pah! Any man who tastes gall this bitter every morning could conquer Wu itself!",
+        "zh": "呸！誰若日日清晨嘗這般苦膽，連吳國都滅得了！"
+      }
+    ],
+    "if_player_steps_in": "Helping Ning recover her hidden herb bundle kicks off chunqiu-02 (Bitter Gall Before the Race).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Zhou/rulers-yue.html"
+  },
+  {
+    "id": "chunqiu_moment_03",
+    "era": "chunqiu",
+    "place": "the yard by the kiln",
+    "hours": [
+      9.5,
+      11.5
+    ],
+    "who": [
+      "chunqiu_shi_dan",
+      "chunqiu_ou"
+    ],
+    "what_happens": "Young silk-washer Shi Dan whispers urgently beside the long kiln while Master Ou opens a straw basket showing two pale green-glazed stoneware wedding wine-jars instead of weapons.",
+    "lines": [
+      {
+        "speaker": "chunqiu_shi_dan",
+        "en": "Zhuan Yi’s captain thinks your night smoke is bronze-casting — hide those bridal jars deeper!",
+        "zh": "專夷屯長疑心你夜裡燒煙是在鑄劍——把合巹壺藏深些！"
+      },
+      {
+        "speaker": "chunqiu_ou",
+        "en": "Poor soldier has no idea he is about to raid his own sister’s wedding gift!",
+        "zh": "這憨武士還不知，他差點抄了自家妹妹的嫁妝！"
+      }
+    ],
+    "if_player_steps_in": "Helping Shi Dan protect both her brother and the secret lovers launches chunqiu-03 (The Silk-Washer’s Double Report).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Zhou/zhou-art.html"
+  },
+  {
+    "id": "chunqiu_moment_04",
+    "era": "chunqiu",
+    "place": "the sword works",
+    "hours": [
+      9.5,
+      11.5
+    ],
+    "who": [
+      "chunqiu_zheng_zhong",
+      "chunqiu_jiang",
+      "chunqiu_ye"
+    ],
+    "what_happens": "Master bell-player Zheng Zhong strikes a heavy almond-shaped bronze chime-bell with a wooden mallet while Ye listens two inches from the rim to locate a flat overtone.",
+    "lines": [
+      {
+        "speaker": "chunqiu_zheng_zhong",
+        "en": "Hear that slight droop on the side tone? At a Zhou envoy banquet, a flat bell reads as an ill omen!",
+        "zh": "聽出側鼓略低半絲麼？列國使臣宴上，編鐘失律必被視作凶兆！"
+      },
+      {
+        "speaker": "chunqiu_ye",
+        "en": "Hold the sandstone steady, Jiang — one hairline off the inner strike-lip will lift it true.",
+        "zh": "將穩住青石——內壁鼓部薄挫一絲便正。"
+      }
+    ],
+    "if_player_steps_in": "Helping tune the bronze chime-bell by ear launches chunqiu-04 (The Third Bell on the High Terrace).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Zhou/zhou-art.html"
+  },
+  {
+    "id": "chunqiu_moment_05",
+    "era": "chunqiu",
+    "place": "the new boat",
+    "hours": [
+      11.5,
+      13.5
+    ],
+    "who": [
+      "chunqiu_gan_li",
+      "chunqiu_fan_zhu"
+    ],
+    "what_happens": "Rival Yue stroke-oar Fan Zhu runs an expert hand along the sleek camphor-wood hull of Gan Li’s new Wu war-boat, pointing out a subtle wet-seasoning twist in the starboard stern plank.",
+    "lines": [
+      {
+        "speaker": "chunqiu_fan_zhu",
+        "en": "I want to beat Wu on honest oars, Gan Li — not because your stern strake pulls crooked!",
+        "zh": "干蠡，我越船要憑真槳贏吳——不趁你艉板扭歪佔便宜！"
+      },
+      {
+        "speaker": "chunqiu_gan_li",
+        "en": "Fair words from a rival. Help me steam-bend it straight and see if you still catch my bow!",
+        "zh": "好對手！幫我烤直這塊樟板，看競舟日你還追不追得上！"
+      }
+    ],
+    "if_player_steps_in": "Joining Gan Li to steam-bend or ballast the war-boat kicks off chunqiu-05 (The Camphor Keel at Dawn).",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Zhou/rulers-wu.html"
+  },
+  {
+    "id": "chunqiu_moment_06",
+    "era": "chunqiu",
+    "place": "the sword works",
+    "hours": [
+      11.5,
+      13.5
+    ],
+    "who": [
+      "chunqiu_jiang",
+      "chunqiu_zhuan_yi"
+    ],
+    "what_happens": "Warrior Zhuan Yi swings a freshly polished composite bronze sword through a thick green bamboo stalk in one whistling arc as Jiang checks the pale high-tin cutting edge.",
+    "lines": [
+      {
+        "speaker": "chunqiu_zhuan_yi",
+        "en": "Clean through without a single nick — why do Wu blades out-cut every northern bronze?",
+        "zh": "一劍斷竹毫無崩口——吳國青銅劍何以勝過中原列國？"
+      },
+      {
+        "speaker": "chunqiu_jiang",
+        "en": "Two alloys in one blade: tough copper in the spine, bright high-tin bronze along the edge!",
+        "zh": "一劍雙銅：軟紅銅鑄脊不易折，高錫白銅鑄刃最鋒利！"
+      }
+    ],
+    "if_player_steps_in": "Inspecting the composite blade teaches the exact metallurgy behind Chunqiu’s main story.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Zhou/rulers-wu.html"
+  },
+  {
+    "id": "chunqiu_moment_07",
+    "era": "chunqiu",
+    "place": "the land gate",
+    "hours": [
+      13.5,
+      15.5
+    ],
+    "who": [
+      "chunqiu_wu_guang",
+      "chunqiu_zhuan_yi"
+    ],
+    "what_happens": "Inspector Wu Guang cools down impatient garrison clerk Zhuan Yi beneath the land gate arch as cartloads of silk and stoneware roll past.",
+    "lines": [
+      {
+        "speaker": "chunqiu_zhuan_yi",
+        "en": "Yue smoke rises every night from that long kiln, Inspector — should I double the canal watch?",
+        "zh": "伍大人，那龍窯夜夜冒煙——可要加倍巡河？"
+      },
+      {
+        "speaker": "chunqiu_wu_guang",
+        "en": "Check facts before shouting war, lad; half the jars in Wu kitchens come out of Master Ou’s kiln.",
+        "zh": "先查實情莫嚷刀兵，小子；吳城半數好陶罐皆出歐師傅窯口。"
+      }
+    ],
+    "if_player_steps_in": "Overhearing Guang’s calm advice hints at the peaceful resolution in chunqiu-03.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Zhou/zhou-art.html"
+  },
+  {
+    "id": "chunqiu_moment_08",
+    "era": "chunqiu",
+    "place": "the long kiln",
+    "hours": [
+      13.5,
+      15.5
+    ],
+    "who": [
+      "chunqiu_ou",
+      "chunqiu_ye"
+    ],
+    "what_happens": "Ye trades two small bronze-alloy tablets for two baskets of silky southern river-sand clay from Master Ou behind the climbing kiln.",
+    "lines": [
+      {
+        "speaker": "chunqiu_ye",
+        "en": "Jiang still acts prickly at the bridge, Master Ou, yet he admits your hill charcoal beats all Wu.",
+        "zh": "歐師傅，將過橋嘴硬，私下也認你山松炭勝過吳地。"
+      },
+      {
+        "speaker": "chunqiu_ou",
+        "en": "Craft folk understand each other far better than kings do, Mistress Ye.",
+        "zh": "冶娘子，匠人彼此相知，比諸侯國君明白多了。"
+      }
+    ],
+    "if_player_steps_in": "Seeing Ye and Ou’s quiet craft respect foreshadows their alliance across the river.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Zhou/zhou-art.html"
+  },
+  {
+    "id": "chunqiu_moment_09",
+    "era": "chunqiu",
+    "place": "the canal bank",
+    "hours": [
+      11.5,
+      13.5
+    ],
+    "who": [
+      "chunqiu_shi_dan",
+      "chunqiu_ye"
+    ],
+    "what_happens": "Shi Dan rinses gleaming white silk skeins on the wet canal steps while Ye pauses with a clay mould basket to share a laugh over Wu–Yue river gossip.",
+    "lines": [
+      {
+        "speaker": "chunqiu_shi_dan",
+        "en": "Every man in town argues over swords and boats, yet who weaves the banners and washes the silk?",
+        "zh": "全城男子只爭劍與船，可旗幡是誰織的、白絲是誰浣的？"
+      },
+      {
+        "speaker": "chunqiu_ye",
+        "en": "And who tells the swordsmith when the furnace flame turns blue, eh?",
+        "zh": "還有是誰盯著爐火轉青白、叫劍匠下銅汁的，是不是？"
+      }
+    ],
+    "if_player_steps_in": "Chatting at the canal steps gives helpful context on both chunqiu-03 and the local cast.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/Literature/Historiography/wuyuechunqiu.html"
+  },
+  {
+    "id": "chunqiu_moment_10",
+    "era": "chunqiu",
+    "place": "the house of rice wine",
+    "hours": [
+      17,
+      19
+    ],
+    "who": [
+      "chunqiu_zheng_zhong",
+      "chunqiu_zheng_niang"
+    ],
+    "what_happens": "Bell-player Zheng Zhong taps an empty stoneware wine cup with a bamboo chopstick to demonstrate twin bell harmonics while Auntie Zheng pours warm green Wu wine.",
+    "lines": [
+      {
+        "speaker": "chunqiu_zheng_zhong",
+        "en": "Strike the flat cheek — one pitch; strike the narrow corner — a third higher! That is the secret of Zhou chime-bells.",
+        "zh": "敲正腹一音，敲側角高三度！這便是周禮編鐘一鐘雙音之妙。"
+      },
+      {
+        "speaker": "chunqiu_zheng_niang",
+        "en": "Drink before your wine cools, Cousin, or your voice will ring flatter than that third bell!",
+        "zh": "堂兄趁熱喝，再說下去酒涼了，嗓子比那第三鐘還啞！"
+      }
+    ],
+    "if_player_steps_in": "Learning the twin-tone secret helps the player tune the bronze bell faster in chunqiu-04.",
+    "sure": "read",
+    "source": "http://www.chinaknowledge.de/History/Zhou/zhou-art.html"
   }
 ]

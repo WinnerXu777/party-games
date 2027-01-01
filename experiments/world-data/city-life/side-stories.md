@@ -735,3 +735,92 @@
 - **Reward:** **In Qin (stays in this era):** a braided rawhide courier-belt and brass relay-token pass (for daytime post-house meals) from Feng Chi. **Cross-era knowledge (travels with you):** *Post-Horse & Foot-Relay Pacing* (judging hoof soundness and conserving breath on timed runs across every city).
 - **What changes in the city afterwards:** The smithy sweeps iron slag clean off the highway cobbles outside `the stable`, and the chestnut bay nickers cheerfully whenever you pass `the courier office`.
 - **Thread to another city or story:** Qin's timed bamboo-dispatch relay (`傳`) is the direct ancestor of the imperial post-stations that later carry silk decrees and *Dibao* capital gazettes in `tang`, `song`, and `ming`.
+
+---
+
+## Chunqiu, Wu and Yue (`chunqiu`, 500 BCE)
+
+### chunqiu-01: White Hair at the Water Gate (水關白髮客)
+- **Kind:** Suspense, exile & quiet homesickness
+- **Source:** Minister Wu Zixu (`伍子胥`, alive and powerful in 500 BCE) and fellow Chu exiles serving King Helü of Wu six years after Wu's 506 BCE capture of Chu's capital Ying (**read**, [ChinaKnowledge.de: The Regional State of Wu](http://www.chinaknowledge.de/History/Zhou/rulers-wu.html)). *Expanded from `docs/time-story/side-stories.md` (2.1) — uses a notched wooden boat-tally and sweet Chu rice wine rather than pretending an outsider speaks native Wu dialect.*
+- **Who asks:** `chunqiu_wen_lao` (Old Boatman Wen `文老舟`, Chu-born ferryman hiding near `the fishers’ landing`).
+- **How the player comes across it naturally:** Beneath the weeping willows at `the fishers’ landing`, Old Boatman Wen hides his bamboo-poled ferry behind reed mats: stern water-gate inspector `chunqiu_wu_guang` has tightened checks at `the watch house over the gate`, and Wen is terrified his heavy Han River Chu accent will get his boat seized as a western spy.
+- **Step by step:**
+  1. Walk across `the bridge over the canal` to `the house of rice wine`, where `chunqiu_zheng_niang` quietly unearths a sealed clay jug of her cellar **sweet Chu-style glutinous rice wine** and confirms Wen's wooden canal-tally is lawfully notched.
+  2. Accompany Wen up to `the watch house over the gate` before the noon timber bar drops, presenting Wen's notched wooden ferry-tally honestly while Wen grips his bamboo pole with white knuckles.
+  3. Watch Inspector Wu Guang freeze the moment Wen clears his throat and speaks a single syllable of western Chu — then choose how to bridge the tense silence.
+- **Choice & outcomes:**
+  - **Outcome A (Invite both men to share a warm clay bowl of Auntie Zheng's sweet Chu rice wine at `the house of rice wine`):** Guang lifts the bowl, smells the sweet glutinous yeast of his boyhood home, and whispers that he himself followed Wu Zixu out of Chu years ago — stamping Wen a permanent Wu canal-pass on the spot!
+  - **Outcome B (Encourage Old Wen to speak plainly in his own Chu tongue about the flooded mulberry groves west of Ying):** Guang's stern gaze softens immediately; the two exiles trade village names in hushed voices and toast their distant homeland without hiding who they are.
+- **Twist:** The feared Wu water-gate inspector never hated Chu folk — he is a homesick Chu exile himself, longing for one taste of western sweet rice wine!
+- **Reward:** **In Chunqiu Wu–Yue (stays in this era):** a carved bamboo canal-pole ferrule and permanent wooden water-gate pass from Old Wen and Inspector Guang. **Cross-era knowledge (travels with you):** *Canal Punting & Exile Empathy* (smooth river-skiff handling and disarming suspicious gatekeepers across `six`, `ming`, and `late`).
+- **What changes in the city afterwards:** `chunqiu_wen_lao` poles openly through `the watch house over the gate` with his head high, and on fifth-month race day he and `chunqiu_wu_guang` sit side by side cheering from `the fishers’ landing`.
+- **Thread to another city or story:** Wu Zixu helped wall the Great City of Helü (Suzhou) — the regional ancestor of our `late` (1910) Jiangnan canal town, where locals still honour him at Double Fifth (**read**, [Britannica: Dragon Boat Festival](https://www.britannica.com/topic/Dragon-Boat-Festival)).
+
+### chunqiu-02: Bitter Gall Before the Race (競舟嘗膽)
+- **Kind:** Race-day mystery & wry foreshadowing
+- **Source:** Ancient southern fifth-month water-boat races (`競舟`, `eras.js`; **read**, [Britannica: Dragon Boat Festival](https://www.britannica.com/topic/Dragon-Boat-Festival)) and the famous Yue bitter-gall motif later attached to King Goujian (*Shiji* & *Wu–Yue Chunqiu*; **read**, [ChinaKnowledge.de: The Regional State of Yue](http://www.chinaknowledge.de/History/Zhou/rulers-yue.html); [Wu-Yue Chunqiu](http://www.chinaknowledge.de/Literature/Historiography/wuyuechunqiu.html) — planted here as a wry boatman's joke four years *before* Goujian even takes the throne in 496 BCE!). *Expanded from `docs/time-story/side-stories.md` (2.2).*
+- **Who asks:** `chunqiu_ou_ning` (Ou Ning `歐寧`, apothecary's daughter at `the house of herbs and signs`).
+- **How the player comes across it naturally:** On the eve of `War boats on the river` (`競舟`), Ou Ning kneels angrily beside an emptied hemp rack outside `the house of herbs and signs`: half the visiting Yue crew (`chunqiu_fan_zhu`) at `the landing of the village` came down with shivering marsh-ague, and a local Wu wager-broker crept in at dawn to steal and hide Ning's entire supply of dried snake-gall and wild calamus tonic!
+- **Step by step:**
+  1. Question three cheering spectators along `the market by the water gate` and follow a trail of crushed calamus leaves and muddy clog-marks straight to `the yard by the wood pile`.
+  2. Recover Ning's sealed herb pouch from behind the stacked pine logs with `chunqiu_fan_zhu`, then help Ning boil a steaming earthen cauldron of double-strength bitter gall-and-calamus draught back at `the house of herbs and signs`.
+  3. Carry the hot clay jars down to `the landing of the village` before the starting bronze drum sounds — and decide how to share the bitter cure.
+- **Choice & outcomes:**
+  - **Outcome A (Serve the full bitter draught to the Yue crew after Ning tastes the first drop on her own tongue):** Fan Zhu spits, laughs, and booms *"A man who drinks gall this bitter every morning could conquer Wu itself!"* — then rows Yue's narrow hull into a roaring neck-and-neck photo finish against Gan Li's Wu boat!
+  - **Outcome B (Split the cauldron fairly, carrying two hot clay cups across the canal to two feverish Wu paddlers at `the landing of the war ship` as well):** Both rival boats launch at full strength without a single sick oar, winning thunderous applause from Wu and Yue onlookers lining `the bridge of logs`.
+- **Twist:** Four years before Prince Goujian even inherits Yue's throne, the bitterest river-marsh tonic in the wetlands sparks an offhand boatman's joke that history will remember for two thousand five hundred years.
+- **Reward:** **In Chunqiu Wu–Yue (stays in this era):** a dried calamus-and-gall marsh-herb pouch from Ou Ning. **Cross-era knowledge (travels with you):** *Wetland Fever Lore & Race Breath* (spotting marsh-ague symptoms and steadying endurance during timed races across `song`, `ming`, and `late`).
+- **What changes in the city afterwards:** Race-day gamblers stop tampering with `the house of herbs and signs`, and both Wu and Yue boatmen line up cheerfully for Ning's bitter spring tonic.
+- **Thread to another city or story:** Two and a half millennia later in `late` (1910), Pan Deming's medicine shop (`late_pan_deming`) still sells bitter summer-fever pills nicknamed "Goujian gall" — remembering a king, not the apothecary's daughter who brewed it first.
+
+### chunqiu-03: The Silk-Washer's Double Report (浣紗雙語)
+- **Kind:** Comedy, craft & forbidden romance
+- **Source:** Southern high-fired ash-glazed stoneware kilns (`原始青瓷`; **read**, [ChinaKnowledge.de: Art of the Zhou Period](http://www.chinaknowledge.de/History/Zhou/zhou-art.html)) and the Wu–Yue border-spy and silk-washing motifs later dramatized in Han Zhao Ye's *Wu–Yue Chunqiu* (**read**, [ChinaKnowledge.de: Wu-Yue Chunqiu](http://www.chinaknowledge.de/Literature/Historiography/wuyuechunqiu.html), played here twenty years before Xi Shi's own decade!). *Expanded from `docs/time-story/side-stories.md` (2.3).*
+- **Who asks:** `chunqiu_shi_dan` (Shi Dan `施旦`, young silk-washer kneeling on `the canal bank`).
+- **How the player comes across it naturally:** Beating bright white silk skeins on `the canal bank`, Shi Dan whispers rapidly while glancing toward `the lane of the soldiers`: garrison clerk `chunqiu_zhuan_yi` noticed Yue kiln-master `chunqiu_ou`'s `long kiln` burning white-hot past midnight and threatened to put Dan's younger brother on the Wu levy roll unless she spies on what Ou is firing.
+- **Step by step:**
+  1. Slip over to `the yard by the kiln` and `the long kiln` with Dan to inspect the rear chamber — discovering no bronze sword-moulds at all, only two exquisite pale olive-green ash-glazed **wedding wine-jars** cooling inside!
+  2. Learn Master Ou's astonishing secret: the bridal wine-jars are for his young Yue kiln apprentice and **Zhuan Yi's own spirited younger sister**, who have been exchanging silk sashes through Dan right under her brother's nose!
+  3. Walk back to `the lane of the soldiers` with Dan and choose how to handle the suspicious garrison halberdier.
+- **Choice & outcomes:**
+  - **Outcome A (Help Dan bury Zhuan Yi under three bamboo strips of dizzying silk-washing and dye-vat measurements — madder root, alum dips, ash-lye counts — until his eyes glaze over):** Exhausted by dye jargon, Zhuan Yi waves Dan away, strikes her brother's name off the levy board, and never peeks inside the rear kiln chamber, letting the lovers wed quietly at autumn moon.
+  - **Outcome B (Bring Zhuan Yi quietly to `the yard by the kiln` himself so he sees his sister's gleaming green-glazed wedding jars and the embroidered bridal waist-cord with his own eyes):** His jaw drops; after one grumpy groan, his soldierly stiffness melts into protective pride — he strikes Dan's brother off the draft roll and demands the Yue apprentice come bow properly to his future brother-in-law!
+- **Twist:** The feared "secret Yue military firing" is a pair of fragile ash-glazed wedding jars for the Wu inspector's own sister.
+- **Reward:** **In Chunqiu Wu–Yue (stays in this era):** a gleaming bleached-silk bolt and indigo-bordered waist-cord from Shi Dan. **Cross-era knowledge (travels with you):** *Kiln Smoke & Silk-Dye Eye* (distinguishing high-fired stoneware glaze kilns from bronze foundries and spotting fine southern silk across `han`, `six`, `song`, and `ming`).
+- **What changes in the city afterwards:** `chunqiu_zhuan_yi` stops harassing Yue potters along `the yard by the kiln`, and Master Ou's green-glazed wine-jars become the prized wedding gift of both banks.
+- **Thread to another city or story:** The southern kaolin ash-glazed stoneware fired in Master Ou's `long kiln` evolves directly into the luminous olive-green **Yue celadon (`越窯青瓷`)** sold by `six_tao_qing` at `the shop of green ware` in `six` Jiankang (529 CE) a thousand years later!
+
+### chunqiu-04: The Third Bell on the High Terrace (高臺調鐘)
+- **Kind:** Ritual acoustics & bronze craft
+- **Source:** Zhou bronze chime-bell carillons (`編鐘`), ritual rank rules (3 bell racks for a regional lord such as King Helü of Wu), and Prince Jizha's famous diplomatic reading of out-of-tune bells as political omens (**read**, [ChinaKnowledge.de: Art of the Zhou Period](http://www.chinaknowledge.de/History/Zhou/zhou-art.html); [The Regional State of Wu](http://www.chinaknowledge.de/History/Zhou/rulers-wu.html)).
+- **Who asks:** `chunqiu_zheng_zhong` (Zheng Zhong `鄭種`, master bell-player at `the hall on the terrace`).
+- **How the player comes across it naturally:** High atop `the hall on the terrace`, Zheng Zhong strikes his middle rack of almond-shaped bronze chime-bells with a lacquered wooden mallet and winces: on the eve of a delicate diplomatic banquet for visiting envoys, the third bell rings a hair flat on its side-tone — and in Zhou court ritual, an off-pitch bell is whispered about as a dread omen of dynastic doom!
+- **Step by step:**
+  1. Test the almond-shaped bell's twin pitches (centre strike-lip and side corner) using Zheng Zhong's hidden bamboo pitch-pipe, then help carry the heavy bronze bell down the steps to `the sword works`.
+  2. Work beside `chunqiu_ye` and `chunqiu_jiang`, who inspect the casting seams and explain how Zhou bell-masters raise a flat tone by delicately shaving bronze dust from the inner rim with fine sandstone — where one rough stroke ruins the bell forever!
+  3. Strike, listen, and file in calm patient rounds before returning the bell to its lacquered timber rack on `the hall on the terrace`.
+- **Choice & outcomes:**
+  - **Outcome A (Take the slow, patient path: file thin hairlines from the inner strike-lip by ear with Ye until both centre tone and side tone lock into pure harmony with Zheng Zhong's bamboo pipe):** The ancestral bronze bell rings out clear as mountain jade at the envoy feast; visiting diplomats praise Wu's ritual mastery instead of muttering of omens.
+  - **Outcome B (Ask Jiang to fit a tiny bronze tuning-shim inside the suspension loop when dusk threatens to cut filing short):** The bell holds clean pitch right through the banquet without losing ancient metal, though Zheng Zhong winks afterward and asks you to come back after the feast to finish the true sandstone tuning.
+- **Twist:** Behind lofty aristocratic speeches about "Heaven's omens in ritual music," the fate of a royal banquet hangs on a quarter-ounce of bronze dust shaved cleanly by a woman caster's sandstone.
+- **Reward:** **In Chunqiu Wu–Yue (stays in this era):** a silk-wrapped bamboo tuning pitch-pipe from Zheng Zhong. **Cross-era knowledge (travels with you):** *Twin-Tone Bronze Ear* (hearing hollow cavities, alloy flaws, and true chime pitch across `qin`, `han`, `tang`, and `song`).
+- **What changes in the city afterwards:** `chunqiu_zheng_zhong` brings young court bell-pupils down to `the sword works` to learn respect for bronze casters, and `Bells in the high hall` (`鐘鳴`) rings brighter across the canal.
+- **Thread to another city or story:** The ancient Zhou bronze-bell acoustics echo directly in `shang` ceremonial bronze casting (`shang-02`) and forward into `qin` Inspector Li's tapping of hollow lacquer grain-measures (`qin-03`)!
+
+### chunqiu-05: The Camphor Keel at Dawn (新舟試水)
+- **Kind:** Shipwright craft & rival sportsmanship
+- **Source:** Wu and Yue river-navy warfare, war-boats (`戈船`), and wetland boat-building traditions (`eras.js` `boat_race`; **read**, [ChinaKnowledge.de: The Regional State of Wu](http://www.chinaknowledge.de/History/Zhou/rulers-wu.html); [Art of the Zhou Period](http://www.chinaknowledge.de/History/Zhou/zhou-art.html)).
+- **Who asks:** `chunqiu_gan_li` (Gan Li `干蠡`, master boat-builder at `the yard of the boat builders` / `the new boat`).
+- **How the player comes across it naturally:** Two days before `War boats on the river` (`競舟`), Gan Li stares grimly at his newly launched camphor-wood war-skiff moored beside `the new boat`: every trial pull drags stubbornly to starboard, and King Helü's water-gate steward will inspect the hull at noon.
+- **Step by step:**
+  1. Sight down the camphor ribs with `chunqiu_gan_li` and fetch fresh bronze keel-pins from `chunqiu_jiang` at `the sword works` — yet even tight pins cannot fix the subtle wet-seasoning twist in the starboard stern plank.
+  2. Walk the canal bank gathering honest craft counsel from two unexpected quarters: visiting Yue stroke-oar `chunqiu_fan_zhu` (who spots the stern-plank twist at a glance!) and Chu-born `chunqiu_wen_lao` (who knows an old Han River gravel-ballast trick!).
+  3. Decide how to straighten Gan Li's proud Wu war-boat before the steward's inspection bell rings.
+- **Choice & outcomes:**
+  - **Outcome A (Swallow Wu guild pride: carry the warped plank to Yue master `chunqiu_ou`'s `long kiln` to steam-bend it straight over hot kiln embers, then invite Yue rival Fan Zhu aboard `the new boat` to test-stroke the corrected trim together):** The hull flies arrow-straight from `the bridge over the canal` to the water gate; Wu and Yue oarsmen clasp wet hands in genuine respect before competing fiercely on race day!
+  - **Outcome B (Use Old Boatman Wen's Chu river-trick — stitching balanced river-gravel ballast sacks tightly beneath the port thwarts inside Gan Li's own yard):** The boat runs dead-true past the steward's eye without asking any Yue favour, and Gan Li slips Old Wen a full bolt of Wu hemp cloth in quiet gratitude.
+- **Twist:** In a border town where kings preach hatred between Wu, Yue, and Chu, the straightest Wu war-boat on the river owes its true keel to Yue kiln-heat or Chu river-craft.
+- **Reward:** **In Chunqiu Wu–Yue (stays in this era):** a miniature carved camphor-wood war-boat prow charm from Gan Li. **Cross-era knowledge (travels with you):** *Hull-Trim & Ballast Eye* (spotting twisted timber, unbalanced cargo, and clean steering across `six`, `song`, `ming`, and `late`).
+- **What changes in the city afterwards:** `chunqiu_gan_li` displays a gift jar of wine from `chunqiu_ou` right inside `the yard of the boat builders`, and `the new boat` becomes the pride of the fifth-month races.
+- **Thread to another city or story:** The camphor-wood river-hull craft of Lake Tai grows over nineteen centuries into the towering cedar timber barges of `six` Jiankang (`six_lu_mian`), the Rainbow Bridge freighters of `song` Bianjing (`song-01`), and Nanjing's treasure-ship yards in `ming` (`ming-04`).
