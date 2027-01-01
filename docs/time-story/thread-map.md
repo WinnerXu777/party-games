@@ -79,46 +79,46 @@ All seven links below connect one older city to a later older city and pay off c
 
 ### Link 7: **Tang Chang'an (750 CE) → Song Bianjing (1100 CE)** — *The Bitter Line on the Lotus Stage*
 - **What bridges the 350 years:** By 1100 CE, Shen Jiji's *The World Inside a Pillow* (`枕中記`, written ~781; `read`: https://en.wikipedia.org/wiki/Chuanqi_(short_story_and_novella)) is a crowd-favourite play performed on `the stage of the Lotus playhouse` (`瓦舍`, where `ag/city-life`'s **`song_wu_xiaoyi` Wu Xiaoyi** performs!). Stopping to watch the show — or reading the prompt-sheet at `the book printer` (`song_li_sheng`) — you hear the actor playing "Scholar Lu" speak one jagged line absent from printed editions: ***"A crooked ladder is still the only ladder in Chang'an."***
-- **If you visit Tang first → then Song:** Hearing a Song actor deliver the *exact* cold line Lu Shi spoke to you atop `the Great Goose Pagoda` in 750 — now greeted with cheers while the audience laughs over a prop pot of yellow millet — sends a chill down your spine.
+- **If you visit Tang first → then Song:** Hearing a Song actor deliver the *exact* cold line Lu Shi spoke to you in `the temple garden` at the foot of `the Great Goose Pagoda` in 750 — now greeted with cheers while the audience laughs over a prop pot of yellow millet — sends a chill down your spine.
 - **If you visit Song first → then Tang:** You watch a lively *Pillow* play in Bianjing and think that line is just a playwright's sharp flourish. Then, in 750 Chang'an, Lu Shi looks straight into Pei Qing's bronze mirror and speaks those exact nine words — and you realize the play wasn't fiction!
 
 ---
 
 ## 3. Complete Cross-Reference Matrix (All 8 Main Stories + 27 Side Stories)
 
-*(Note: `side-stories.md` was intentionally kept frozen from Version 2 per owner direction; the 8 main stories below reflect all Version 3 updates.)*
+*(Note: `side-stories.md` was intentionally kept frozen from Version 2 per owner direction; the 8 main stories below reflect all Version 3 + Part A updates.)*
 
 | Era | Story ID & Title | Heart / Type | 1910 Anchor / Trigger | Touches Other City |
 |---|---|---|---|---|
-| **Shang (1200 BCE)** | **Main:** *The Unspoken Name* | Sibling Grief & Rite *(No crook)* | Market herb shop (`herbs`) dragon bone *(local)* | **Han (130)** [Link 1] + **1910** (Liu E 1903 / Luo Zhenyu 1908) |
+| **Shang (1200 BCE)** | **Main:** *The Unspoken Name* | Sibling Grief & Rite *(No crook)* | Pan Deming's `the medicine shop` dragon bone *(local)* | **Han (130)** [Link 1] + **1910** (Liu E 1903 / Luo Zhenyu 1908) |
 | Shang | Side 1.1: *The Spindle Among the Bronzes* | Craft / Offering | — | **Tang (750)** (early bronze mirrors in Fu Hao's tomb) |
 | Shang | Side 1.2: *The Fox in the Mould-Pit* | Night Watch / Mystery | — | **1910** (*Liaozhai* & Ming *Fengshen* fox-omen roots) |
 | Shang | Side 1.3: *The Missing Tenth Sun* | Water Dispute | — | **Han (130)** (10-day sky-stem tally on Zhang Heng's ring) |
-| **Chunqiu (500 BCE)** | **Main:** *The Second Pour* **[Unhappy #1]** | Monsoon Nature, Craft & Pride *(No crook)* | Canal Street smithy (`smith`) bronze pommel *(local)* | **Qin (215)** [Link 2] + **Six Dynasties (529)** [Link 3] |
+| **Chunqiu (500 BCE)** | **Main:** *The Second Pour* **[Unhappy #1]** | Monsoon Nature, Craft & Pride *(No crook)* | Canal Street `the iron shop` bronze pommel *(local)* | **Qin (215)** [Link 2] + **Six Dynasties (529)** [Link 3] |
 | Chunqiu | Side 2.1: *White Hair at the Water Gate* | Border Escort | — | **1910** (Wu Zixu / Helü City = Suzhou heritage) |
 | Chunqiu | Side 2.2: *Bitter Gall Before the Race* | Race Sabotage | — | **1910** ("Goujian pills" in herb shop) + **Song (1100)** (Su Shi added `臥薪`) |
 | Chunqiu | Side 2.3: *The Silk-Washer's Double Report* | Social Wit | — | **Six Dynasties (529)** (Yue long-kiln glaze → `shop of green ware`) |
-| **Qin (215 BCE)** | **Main:** *Three Thousand Names* **[Unhappy #2]** | Tally & Weight Escape Con *(Sole fraud plot)* | Travelling curio fair (`harbour`/`market`): notched Qin bronze weight | **Ming (1430)** [Link 4] + **Qin 3.2** (wall levy) |
+| **Qin (215 BCE)** | **Main:** *Three Thousand Names* **[Unhappy #2]** | Tally & Weight Escape Con *(Sole fraud plot; 215 levy `guess`)* | Travelling curio fair (`the landing`/`a stall in the street`): notched Qin bronze weight | **Ming (1430)** [Link 4] + **Qin 3.2** (wall levy) |
 | Qin | Side 3.1: *The Blind Lutist's Belt-Hook* | Stealth / Empathy | — | **Chunqiu (500 BCE)** [Link 2] (confiscated Six-State bronze at `the mint`) |
 | Qin | Side 3.2: *Felt Soles for the North Wall* | Craft / Smuggling | — | **Tang (750)** & **1910** (origin of northern-wall winter-clothes ballads) |
 | Qin | Side 3.3: *The Hollow Measure* | Inspection Puzzle | — | **Han (130)** (southern song-verse rediscovered at `the bookseller`) |
-| **Han (130 CE)** | **Main:** *One Night on the Luo* | Love, Astronomy & Duty *(No crook)* | Travelling curio fair (`harbour`/`market`): Han **bronze** sighting-ring | **Tang (750)** [Link 5] + **Shang (1200 BCE)** [Link 1] |
+| **Han (130 CE)** | **Main:** *One Night on the Luo* | Love, Astronomy & Duty *(No crook)* | Travelling curio fair (`the landing`/`a stall in the street`): Han **bronze** sighting-ring | **Tang (750)** [Link 5] + **Shang (1200 BCE)** [Link 1] |
 | Han | Side 4.1: *The Lady in the Luo Mist* | Dawn Mystery | — | **Six Dynasties (529)** (Gu Kaizhi *Luoshen* scroll sketch at `painter’s house`) |
 | Han | Side 4.2: *The Rain-Dissolved Memorial* | Craft Forensics | — | **Six Dynasties (529)** (*Nineteen Old Poems* anthologized in Liang *Wen Xuan*) |
 | Han | Side 4.3: *The Missing Bronze Tooth* | Sleight-of-Hand / Forge | — | **Tang (750)** [Link 5] ("old Luoyang celestial bronze") |
-| **Six Dynasties (529 CE)** | **Main:** *The Hundred-Million Cash Miracle* | Belief & Vow vs. Mercy *(No crook)* | Temple Quarter (`temple-quarter`) Guanyin cedarwood sutra-board *(local)* | **Ming (1430)** [Link 6] + **1910** (Side 9.1 anonymous kindness) |
-| Six Dynasties | Side 5.1: *Four Dragons and a Leaky Roof* | Rooftop Repair / Comedy | — | **1910** (Zhang Sengyou Wu-Commandery beam mark in `temple-quarter`) |
+| **Six Dynasties (529 CE)** | **Main:** *The Hundred-Million Cash Miracle* | Belief & Vow vs. Mercy *(No crook)* | `the temple` Guanyin cedarwood sutra-board *(local)* | **Ming (1430)** [Link 6] + **1910** (Side 9.1 anonymous kindness) |
+| Six Dynasties | Side 5.1: *Four Dragons and a Leaky Roof* | Rooftop Repair / Comedy | — | **1910** (Zhang Sengyou Wu-Commandery beam mark in `the temple`) |
 | Six Dynasties | Side 5.2: *The Map to No-Tax Creek* | Boat Decoy / Satire | — | **Han (130)** (northern refugees) & **Ming (1430)** (descendants on south bank) |
 | Six Dynasties | Side 5.3: *The Ghostwriter of Pure Talk* | Social Comedy | — | **Chunqiu (500 BCE)** [Link 3] (*Soushen Ji* reading next door) |
-| **Tang (750 CE)** | **Main:** *The Yellow Millet Mirror* **[Unhappy #3]** | Pride, Love & Clear Sight *(No crook)* | Travelling curio fair (`market`/`harbour`): Tang high-tin bronze mirror | **Song (1100)** [Link 7] + **Han (130)** [Link 5] |
+| **Tang (750 CE)** | **Main:** *The Yellow Millet Mirror* **[Unhappy #3]** | Pride, Love & Clear Sight *(No crook)* | Travelling curio fair (`a stall in the street`): Tang high-tin bronze mirror | **Song (1100)** [Link 7] + **Han (130)** [Link 5] |
 | Tang | Side 6.1: *The Whitewashed Wall Poem* | Preservation / Poetics | — | **Song (1100)** (tavern-tab poem printed at `the book printer`) |
 | Tang | Side 6.2: *The Ant-Hill Governor* | Prank / Debt Recovery | — | **Song (1100)** (*Nanke* puppet play at `the Lotus playhouse`) |
 | Tang | Side 6.3: *The Dirge-Singer's Silver* | Sting Operation | — | **1910** (Sogdian grapevine motif matching the Tang mirror) |
-| **Song (1100 CE)** | **Main:** *The Arch Above the Current* (`虹橋聽水`) | River Nature, Craft & Friendship *(No crook; `ag/city-life` cast)* | Travelling curio fair (`harbour`/`market`): Song **bronze river plumb-bob** | **Tang (750)** [Link 7] + **1910** (1126–1127 refugee arrival in Jiangnan) |
+| **Song (1100 CE)** | **Main:** *The Arch Above the Current* (`虹橋聽水`) | River Nature, Craft & Friendship *(No crook; `ag/city-life` cast)* | Travelling curio fair (`a stall in the street`): Song **bronze river plumb-bob** | **Tang (750)** [Link 7] + **1910** (1126–1127 refugee arrival in Jiangnan) |
 | Song | Side 7.1: *The Taste-Map of the Eastern Capital* | Night-Market Tour | — | **Ming (1430)** & **1910** (northern refugee snacks carried south) |
 | Song | Side 7.2: *The Sword at the Temple Fair* | Public Arbitration | — | **Chunqiu (500 BCE)** (Wu–Yue blade proverb) + **1910** (*pingtan* *Water Margin*) |
 | Song | Side 7.3: *The Exile's Herb-Wrapped Essays* | Censor Outwit | — | **Chunqiu (500 BCE)** (Su Shi's text adding `臥薪` to Goujian!) |
-| **Ming (1430 CE)** | **Main:** *The Hundred-and-Fortieth Lamp* | Brothers' Farewell & Winter Solstice / Laba Contest *(No crook)* | Gate Tower / Harbour (`gate-tower`) glazed Nanjing pagoda eave-tile *(local)* | **Qin (215 BCE)** [Link 4] + **Six Dynasties (529)** [Link 6] |
+| **Ming (1430 CE)** | **Main:** *The Hundred-and-Fortieth Lamp* | Brothers' Farewell & Laba Contest *(No crook)* | `the street gate` glazed Nanjing pagoda eave-tile *(local)* | **Qin (215 BCE)** [Link 4] + **Six Dynasties (529)** [Link 6] |
 | Ming | Side 8.1: *The Peony Lantern After Curfew* | Night Investigation | — | **1910** (Ming woodblock *Jiandeng Xinhua* on Old Town bookshop shelf) |
 | Ming | Side 8.2: *The Fake Treasure Basin* | Fraud Bust | — | **1910** (Shen family descendants in Suzhou/Jiangnan town) |
 | Ming | Side 8.3: *The Twin's Ink-Box* | Exam Smuggle / Wit | — | **1910** (Side 9.2 shuttered `exam-ground` & modern girls' school) |

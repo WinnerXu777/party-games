@@ -1,0 +1,1539 @@
+{
+  "version": "1.0",
+  "title": "The Skeptic's Ledger — Opening & Song Bianjing Scripts",
+  "title_zh": "八件說謊的物事——開篇與汴京虹橋劇本",
+  "entry_scenes": [
+    "open_01_loft",
+    "song_01_quay"
+  ],
+  "new_people": [
+    {
+      "id": "late_old_zhou",
+      "era": "late",
+      "name": "Old Storyteller Zhou",
+      "zh": "周老先生",
+      "role": "retired_storyteller",
+      "home": "the tea house",
+      "note": "Retired pingtan master and teacher of late_fei_jinfeng."
+    },
+    {
+      "id": "late_hangzhou_dealer",
+      "era": "late",
+      "name": "Hangzhou Boat-Dealer",
+      "zh": "杭州古玩船主",
+      "role": "curio_dealer",
+      "home": "a stall in the street",
+      "note": "Visiting curio-fair dealer carrying the Song bronze river plumb-bob."
+    },
+    {
+      "id": "late_peddler_jin",
+      "era": "late",
+      "name": "Peddler Jin",
+      "zh": "金貨郎",
+      "role": "curio_dealer",
+      "home": "a stall in the street",
+      "note": "Visiting curio-fair dealer carrying the Tang high-tin bronze mirror."
+    },
+    {
+      "id": "tang_pei_qing",
+      "era": "tang",
+      "name": "Pei Qing",
+      "zh": "裴青",
+      "role": "mirror_polisher",
+      "home": "a musician’s home",
+      "note": "Mirror-polisher's daughter at the West Market in 750 CE Chang'an."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "open_01_loft",
+      "arc": "opening",
+      "era": "late",
+      "title": "Morning in the Loft",
+      "title_zh": "樓上書閣 · 晨",
+      "place": "a house",
+      "time": "08:45-09:00",
+      "day_type": "ordinary",
+      "who": [
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "new_game_start",
+      "end_when": "player_exits_loft",
+      "sees": "A small wooden loft above the canal lane: a dusty 1904 exam basket, a half-copied pingtan prompt-book, and Publisher Shao's Shanghai letter on the desk while the morning steamer whistles outside.",
+      "can_do": [
+        "Read Publisher Shao's letter",
+        "Inspect the empty 1904 exam basket",
+        "Pick up the copied pingtan prompt-book",
+        "Step downstairs immediately"
+      ],
+      "lines": [
+        {
+          "who": "player",
+          "en": "Two hundred dollars. Eight lies, no ghosts.",
+          "zh": "兩百塊銀圓。八件假事，不許寫鬼。"
+        },
+        {
+          "who": "player",
+          "en": "Five years since the exams died.",
+          "zh": "科舉廢了五年了。"
+        },
+        {
+          "who": "player",
+          "en": "The Shanghai launch is docking.",
+          "zh": "上海的小火輪靠岸了。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_landing",
+          "en": "Head straight to the steamer landing",
+          "zh": "直接去小火輪碼頭",
+          "next": "open_02_landing",
+          "sets_flag": "read_shao_letter"
+        },
+        {
+          "id": "go_teahouse",
+          "en": "Bring the prompt-book straight to the tea house",
+          "zh": "先把書本送去茶館",
+          "next": "open_03_teahouse",
+          "sets_flag": "carrying_prompt_book"
+        },
+        {
+          "id": "wander_town",
+          "en": "Skip both and wander the town freely",
+          "zh": "都不管，先在鎮上逛逛",
+          "next": "open_04_town_hub"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Letter and prompt-book remain on the desk in a house; player may return anytime or ignore Shao's contract forever.",
+        "return_scene": "open_04_town_hub"
+      },
+      "solo": "Standard wake-up; notebook opens with Page 1 blank.",
+      "friend": "Friend waits outside on the landing with sesame cakes, can inspect the exam basket, and taps the stair rail.",
+      "notebook": {
+        "en": "Day 1. Publisher Shao wants 'Eight Things That Lied' for 200 dollars. The Shanghai steamer is at the landing.",
+        "zh": "初一。上海邵書局出兩百圓，要我寫《八件說謊的物事》。小火輪靠碼頭了。"
+      }
+    },
+    {
+      "id": "open_02_landing",
+      "arc": "opening",
+      "era": "late",
+      "title": "The Morning Steamer & Curio Boats",
+      "title_zh": "碼頭小火輪",
+      "place": "the landing",
+      "time": "09:00-09:30",
+      "day_type": "ordinary",
+      "who": [
+        "late_shen_qiaoyun",
+        "late_zhou_changgen",
+        "late_xu_genbao",
+        "late_wu_xunjing",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "enter_landing_morning",
+      "end_when": "collect_parcel_or_leave",
+      "sees": "Coal-steam drifts over wet stone steps as the Shanghai steam launch docks. Shen Qiaoyun watches for her son beside Zhou Changgen, Xu Genbao waits by his rickshaw, Officer Wu stands guard, and four visiting curio-fair boats fly blue banners nearby.",
+      "can_do": [
+        "Collect Shanghai newspaper parcel with Anyang dragon-bone clipping",
+        "Talk with Shen Qiaoyun, Zhou Changgen, Xu Genbao, and Officer Wu",
+        "Look at the four moored curio-fair boats",
+        "Walk past into town"
+      ],
+      "lines": [
+        {
+          "who": "late_shen_qiaoyun",
+          "en": "That boy's face is black with coal again.",
+          "zh": "這小子，滿臉又是煤灰。"
+        },
+        {
+          "who": "late_zhou_changgen",
+          "en": "Steam boats scare the fish. Fair boats brought brass junk.",
+          "zh": "火輪船嚇跑了魚。廟會船拉來一船舊銅爛鐵。"
+        },
+        {
+          "who": "late_xu_genbao",
+          "en": "Newspaper parcel for you, Master Xu! Heavy today.",
+          "zh": "徐先生，上海報紙到了！今兒挺沉。"
+        },
+        {
+          "who": "late_wu_xunjing",
+          "en": "Four curio boats moored since dawn. Watch your purse.",
+          "zh": "天沒亮來了四條古玩船。當心荷包。"
+        },
+        {
+          "who": "player",
+          "en": "Four curio boats? Where are they setting up?",
+          "zh": "四條古玩船？攤子擺在哪兒？"
+        },
+        {
+          "who": "late_wu_xunjing",
+          "en": "Along the street stalls. Old junk and tall tales.",
+          "zh": "就在街邊攤子上。全是舊物和玄話。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "to_teahouse",
+          "en": "Carry the paper to the tea house",
+          "zh": "帶著報紙去茶館",
+          "next": "open_03_teahouse",
+          "sets_flag": "has_anyang_clipping"
+        },
+        {
+          "id": "to_curio_fair",
+          "en": "Walk straight to the curio-fair stalls",
+          "zh": "直接去街邊古玩攤",
+          "next": "open_05_curio_fair",
+          "sets_flag": "has_anyang_clipping"
+        },
+        {
+          "id": "to_town_hub",
+          "en": "Check Pan Deming's medicine shop and the town",
+          "zh": "先去潘德明藥鋪和鎮上逛逛",
+          "next": "open_04_town_hub",
+          "sets_flag": "has_anyang_clipping"
+        }
+      ],
+      "walk_away": {
+        "behavior": "After 11:00 the steamer departs and late_xu_genbao leaves the newspaper parcel at the tea house counter so nothing is missed.",
+        "return_scene": "open_03_teahouse"
+      },
+      "solo": "Collects the newspaper parcel and reads the Anyang clipping on the quay bollard.",
+      "friend": "Friend can help late_zhou_changgen lift a freight crate for 2 coppers or take a short rickshaw ride with late_xu_genbao.",
+      "notebook": {
+        "en": "Shanghai paper says 'dragon bones' in medicine shops are 3,000-year-old Shang script. Four antique boats just moored for the curio fair.",
+        "zh": "上海報說藥鋪「龍骨」是三千年前商朝字。碼頭新靠了四條古玩廟會船。"
+      }
+    },
+    {
+      "id": "open_03_teahouse",
+      "arc": "opening",
+      "era": "late",
+      "title": "The Tea House & the Quiet Wound",
+      "title_zh": "茶館評彈與舊傷",
+      "place": "the tea house",
+      "time": "09:30-10:15",
+      "day_type": "ordinary",
+      "who": [
+        "late_fei_jinfeng",
+        "late_old_zhou",
+        "player"
+      ],
+      "optional_who": [
+        "friend",
+        "late_zhou_changgen"
+      ],
+      "start_when": "enter_teahouse",
+      "end_when": "xu_mei_slate_resolved_or_leave",
+      "sees": "Fei Jinfeng tests her pipa silk pegs while sipping jasmine tea on the pingtan step. Her retired teacher Old Storyteller Zhou sits at the side table beside a wooden slate reading 'The Flood-Girl of East Quay'.",
+      "can_do": [
+        "Hand over the copied prompt-book for 30 coppers",
+        "Read tonight's pingtan story-slate",
+        "Speak up about your sister Xu Mei, thank Fei Jinfeng, or walk out silently"
+      ],
+      "lines": [
+        {
+          "who": "late_old_zhou",
+          "en": "Good handwriting! Here's thirty coppers.",
+          "zh": "字寫得周正！這三十文歸你。"
+        },
+        {
+          "who": "late_old_zhou",
+          "en": "Jinfeng, put 'Flood-Girl of East Quay' on tonight's board.",
+          "zh": "金鳳，今晚牌子上加一段《東碼頭水鬼姑娘》。"
+        },
+        {
+          "who": "late_old_zhou",
+          "en": "Folks love a weeping river ghost warning greedy boatmen.",
+          "zh": "客官最愛聽水鬼姑娘哭著警醒黑心船主。"
+        },
+        {
+          "who": "player",
+          "en": "Her name was Xu Mei. She wasn't a ghost.",
+          "zh": "她叫徐梅。她不是水鬼。"
+        },
+        {
+          "who": "late_old_zhou",
+          "en": "Ah... was she yours? A plain death won't fill seats, lad.",
+          "zh": "啊……是你家妹子？平平白白淹死，留不住茶客呀。"
+        },
+        {
+          "who": "late_fei_jinfeng",
+          "en": "Take the tea. I won't sing that piece tonight.",
+          "zh": "喝口茶。這段我今晚不唱。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "vow_skeptic",
+          "en": "Legends eat real people. I will prove them all false.",
+          "zh": "傳說吃掉了活人。我要把這些假話全拆穿。",
+          "next": "open_04_town_hub",
+          "sets_flag": "stance_skeptic"
+        },
+        {
+          "id": "thank_fei",
+          "en": "Thank you, Sister Fei. Keep her name out of it.",
+          "zh": "謝謝費姐。別把她寫進鬼故事裡。",
+          "next": "open_04_town_hub",
+          "sets_flag": "stance_warm"
+        },
+        {
+          "id": "walk_out_quiet",
+          "en": "Say nothing and step straight into the street",
+          "zh": "不說話，直接走出茶館",
+          "next": "open_04_town_hub"
+        }
+      ],
+      "walk_away": {
+        "behavior": "If the player leaves mid-scene, late_fei_jinfeng still removes the piece from tonight's board and leaves the 30 coppers under an inverted teacup.",
+        "return_scene": "open_04_town_hub"
+      },
+      "solo": "Quiet intimate tea-table scene revealing the player's secret.",
+      "friend": "Friend sits beside late_fei_jinfeng, pours tea from the brass kettle, and plays one soft sanxian note to ease the silence.",
+      "notebook": {
+        "en": "Old Zhou forgot Xu Mei's name and made her a river ghost. Eight old things in town, eight legends. Start anywhere.",
+        "zh": "周老忘了徐梅的名字，把她編成水鬼。鎮上八件舊物，八段傳說。從哪件查起都行。"
+      }
+    },
+    {
+      "id": "open_04_town_hub",
+      "arc": "opening",
+      "era": "late",
+      "title": "The Open Town & Local Relics",
+      "title_zh": "開放小鎮與本地舊物",
+      "place": "the medicine shop",
+      "extra_places": [
+        "the books shop",
+        "the temple",
+        "the iron shop",
+        "the street gate"
+      ],
+      "time": "10:15-11:30",
+      "day_type": "ordinary",
+      "who": [
+        "late_pan_deming",
+        "late_jin_xiaomei",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "enter_town_open_world",
+      "end_when": "player_picks_relic_or_curio_fair",
+      "sees": "Pan Deming rattles his wooden herb-drawer handles twice beside his brass hucheng ring, a copy of Travels of Lao Can, and an unground Anyang dragon bone with a bird-like corner cut. Next door at the books shop, Jin Xiaomei points toward the curio-fair awnings.",
+      "can_do": [
+        "Inspect Pan Deming's unground Shang dragon bone",
+        "Talk with Jin Xiaomei at the books shop",
+        "Walk to the travelling curio-fair stalls",
+        "Inspect local relics at the temple, the iron shop, or the street gate",
+        "Ignore all relics and live freely in 1910"
+      ],
+      "lines": [
+        {
+          "who": "late_pan_deming",
+          "en": "Damp air ruins licorice. Don't grind that bone.",
+          "zh": "天潮甘草要壞。那塊骨頭別搗。"
+        },
+        {
+          "who": "player",
+          "en": "Anyang dragon bone? The Shanghai paper wrote about them.",
+          "zh": "安陽龍骨？上海報紙剛登了。"
+        },
+        {
+          "who": "late_pan_deming",
+          "en": "Liu E wrote Lao Can, then printed those bone scratches. Odd.",
+          "zh": "劉鶚寫完《老殘》，又印這些骨頭字。奇得很。"
+        },
+        {
+          "who": "late_pan_deming",
+          "en": "See the little bird-cut in the corner? Kept it out of the mortar.",
+          "zh": "瞧見角落那筆像小鳥的刻痕沒？我沒捨得入藥。"
+        },
+        {
+          "who": "late_jin_xiaomei",
+          "en": "Curio dealers brought Song river-bronze and a Tang mirror. Go look!",
+          "zh": "古玩船帶來了宋朝測水銅錘，還有唐鏡。快去瞧！"
+        }
+      ],
+      "choices": [
+        {
+          "id": "visit_curio_fair",
+          "en": "Walk to the travelling curio-fair stalls",
+          "zh": "去街邊古玩廟會攤",
+          "next": "open_05_curio_fair"
+        },
+        {
+          "id": "revisit_teahouse",
+          "en": "Drop back by the tea house",
+          "zh": "回茶館坐坐",
+          "next": "open_03_teahouse"
+        },
+        {
+          "id": "revisit_landing",
+          "en": "Walk back down to the landing",
+          "zh": "再去碼頭走走",
+          "next": "open_02_landing"
+        }
+      ],
+      "walk_away": {
+        "behavior": "When late_pan_deming visits the rice shop (15:30-17:30), the unground dragon bone remains safely in its labeled tray on the counter.",
+        "return_scene": "open_05_curio_fair"
+      },
+      "solo": "Browse any local shop or relic in any order; every inspection sketches a note into the ledger.",
+      "friend": "Players can split up between the medicine shop, the books shop, and a stall in the street, sharing clues when within earshot.",
+      "notebook": {
+        "en": "Pan Deming saved an Anyang dragon bone with a strange bird-cut. Jin Xiaomei says the curio fair has a Tang mirror and a Song river plumb-bob.",
+        "zh": "潘德明留下一塊帶鳥形刻痕的安陽龍骨。金小妹說古玩攤上有唐鏡，也有宋朝測水銅錘。"
+      }
+    },
+    {
+      "id": "open_05_curio_fair",
+      "arc": "opening",
+      "era": "late",
+      "title": "First Touch at the Curio Fair",
+      "title_zh": "古玩攤 · 初觸舊物",
+      "place": "a stall in the street",
+      "time": "10:30-11:00",
+      "day_type": "ordinary",
+      "who": [
+        "late_hangzhou_dealer",
+        "late_peddler_jin",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "approach_curio_stalls",
+      "end_when": "touch_relic_or_walk_away",
+      "sees": "Blue cotton awnings shade folding trestle mats. On the left, the Hangzhou boat-dealer swings a cast Song bronze river plumb-bob with a crisp horizontal notch on its shoulder. On the right, Peddler Jin buffs a heavy Tang high-tin bronze mirror with a sharp crescent cut beside its boss.",
+      "can_do": [
+        "Inspect and touch the Song bronze river plumb-bob (enter 1100 CE Song Bianjing)",
+        "Inspect and touch the Tang bronze mirror (enter 750 CE Tang Chang'an preview)",
+        "Put both down and walk away"
+      ],
+      "lines": [
+        {
+          "who": "late_hangzhou_dealer",
+          "en": "Song river-wizard's bell! Kept barges safe under the Rainbow Bridge.",
+          "zh": "宋朝河神法鈴！過虹橋鎮水鬼的。"
+        },
+        {
+          "who": "player",
+          "en": "That's a boatman's plumb-bob. Why is there a notch on the shoulder?",
+          "zh": "這是船夫測水錘。肩上怎麼有個鑿口？"
+        },
+        {
+          "who": "late_hangzhou_dealer",
+          "en": "Demon bite! Touch it — cold as spring snow-melt.",
+          "zh": "水鬼咬的！摸摸看，冷得像春汛冰水。"
+        },
+        {
+          "who": "late_peddler_jin",
+          "en": "Don't mind him! Look at this Tang bronze mirror — unmasks foxes!",
+          "zh": "別聽他吹！看這面唐朝銅鏡，能照妖狐！"
+        },
+        {
+          "who": "player",
+          "en": "Nice grapevine casting. Pity someone nicked a crescent by the knob.",
+          "zh": "葡萄瑞獸鑄得真好。可惜鏡鈕旁刻了道月牙。"
+        },
+        {
+          "who": "late_peddler_jin",
+          "en": "Hold it up to the sun. Still bright as water.",
+          "zh": "舉起來迎著太陽瞧，亮得像水一樣。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "touch_song_plumb_bob",
+          "en": "Touch the punch-notch on the Song bronze plumb-bob",
+          "zh": "拇指按上宋朝測水銅錘的鑿口",
+          "next": "song_01_quay",
+          "sets_flag": "entered_song"
+        },
+        {
+          "id": "touch_tang_mirror",
+          "en": "Touch the crescent cut on the Tang bronze mirror",
+          "zh": "拇指按上唐鏡鏡鈕旁的月牙刻痕",
+          "next": "open_06_tang_arrival",
+          "sets_flag": "previewed_tang"
+        },
+        {
+          "id": "leave_curio_fair",
+          "en": "Set both down and walk back into town",
+          "zh": "都放下，回鎮上逛逛",
+          "next": "open_04_town_hub"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Dealers wave you off cheerfully; after 17:00 they move beside their moored boats at the landing / where the goods come in, still letting you touch any relic.",
+        "return_scene": "open_04_town_hub"
+      },
+      "solo": "Touching either mark crossfades 1910 canal noise into Song river roar or 300 Tang market drums.",
+      "friend": "A 'Join your friend?' prompt lets both players travel empty-handed together, or join later from the same mat.",
+      "notebook": {
+        "en": "The plumb-bob has a neat smithy notch, not a demon bite. The Tang mirror has a clean crescent cut. When my thumb found the groove, the canal vanished.",
+        "zh": "銅錘肩上是整齊鑿口，不是鬼咬。唐鏡鈕旁有道利落月牙。拇指一按上去，眼前運河就散了。"
+      }
+    },
+    {
+      "id": "open_06_tang_arrival",
+      "arc": "opening",
+      "era": "tang",
+      "title": "Empty-Handed Arrival Preview: Tang Chang'an",
+      "title_zh": "初入長安西市 · 空手而來",
+      "place": "the West Market",
+      "time": "12:00-12:30",
+      "day_type": "ordinary",
+      "who": [
+        "tang_pei_qing",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "touched_tang_mirror_in_1910",
+      "end_when": "return_to_1910_via_basin",
+      "sees": "Three hundred deep opening drums boom across sunlit Chang'an. You stand empty-handed in coarse hemp clothes three paces from Pei Qing's polishing bench, where the exact same grapevine bronze mirror gleams with NO crescent cut yet. A clear bronze wash-basin beside the bench reflects 1910.",
+      "can_do": [
+        "Check empty hands",
+        "Inspect the unmarked bronze mirror",
+        "Speak briefly with Pei Qing",
+        "Look into the clear wash-basin to return to 1910"
+      ],
+      "lines": [
+        {
+          "who": "tang_pei_qing",
+          "en": "Don't block the sun, friend. Pass me the white cloth.",
+          "zh": "別擋住太陽，朋友。遞我那塊白布。"
+        },
+        {
+          "who": "player",
+          "en": "Where's the crescent cut? It isn't there yet.",
+          "zh": "那道月牙刻痕呢？還沒刻上去。"
+        },
+        {
+          "who": "tang_pei_qing",
+          "en": "Cut? Why would I scratch my own mirror before sunset?",
+          "zh": "刻痕？天沒黑，我幹嘛劃壞自己的鏡子？"
+        }
+      ],
+      "choices": [
+        {
+          "id": "return_1910_from_tang",
+          "en": "Pause over the water basin and step back to 1910",
+          "zh": "凝視水盆倒影，先回一九一〇年",
+          "next": "open_05_curio_fair"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Player may walk away into the West Market freely; any quiet water basin or pond returns them to 1910.",
+        "return_scene": "open_05_curio_fair"
+      },
+      "solo": "Establishes empty-handed arrival and the closed-loop mark rule in two minutes.",
+      "friend": "Both arrive empty-handed in Tang tunics; one can watch the camel train while the other checks the unmarked mirror.",
+      "notebook": {
+        "en": "Chang'an, 750. I arrived empty-handed. The mirror on Pei Qing's bench has NO crescent cut yet — yet the cut is already on Peddler Jin's mat in 1910.",
+        "zh": "長安，七五〇年。我空手而至。裴青案上的銅鏡還沒刻月牙——可一九一〇年金貨郎攤上早已有了。"
+      }
+    },
+    {
+      "id": "song_00_return_bank",
+      "arc": "song",
+      "era": "song",
+      "title": "Quiet Water Threshold",
+      "title_zh": "汴河水畔 · 歸途",
+      "place": "the river bank",
+      "time": "00:00-24:00",
+      "day_type": "ordinary",
+      "who": [
+        "player"
+      ],
+      "optional_who": [
+        "friend",
+        "song_meng_hu"
+      ],
+      "start_when": "player_pauses_at_willow_eddy",
+      "end_when": "step_back_to_1910_or_stay",
+      "sees": "Smooth eddy beneath a willow root on the river bank, shimmering with faint 1910 steam and blue fair canvas.",
+      "can_do": [
+        "Step back to 1910 mid-story (keeping all learned notes)",
+        "Step back to 1910 after finishing the smithy notch",
+        "Stand back up and stay in 1100 Bianjing"
+      ],
+      "lines": [
+        {
+          "who": "player",
+          "en": "Home is right under the water. Not yet — or now.",
+          "zh": "家就在水面下。再等等——或者現在回去。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "return_mid_story",
+          "en": "Return to 1910 for now (keep clues for later)",
+          "zh": "先回一九一〇年（線索留在筆記裡）",
+          "next": "open_05_curio_fair",
+          "requires_not_flag": "song_notch_marked"
+        },
+        {
+          "id": "return_after_notch",
+          "en": "Return to 1910 and inspect the notched bronze plumb-bob",
+          "zh": "回一九一〇年，再看那枚鑿了口的銅錘",
+          "next": "song_09_return_1910",
+          "requires_flag": "song_notch_marked"
+        },
+        {
+          "id": "stay_in_song",
+          "en": "Stay in 1100 Bianjing",
+          "zh": "留在汴京繼續走走",
+          "next": "song_01_quay"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Available at any hour; returning mid-story keeps every clue in the 1910 notebook so the player can come back later via the plumb-bob.",
+        "return_scene": "song_01_quay"
+      },
+      "solo": "Calm instant return to a stall in the street in 1910.",
+      "friend": "Either player may step back independently without pulling the other out of Bianjing.",
+      "notebook": {
+        "en": "Stepped back from Bianjing. The bronze plumb-bob waits on the mat whenever I'm ready to go back.",
+        "zh": "先從汴京回來了。那枚測水銅錘還在攤上，隨時能回去。"
+      }
+    },
+    {
+      "id": "song_01_quay",
+      "arc": "song",
+      "era": "song",
+      "title": "Empty-Handed Arrival on the Bian",
+      "title_zh": "初抵汴河碼頭",
+      "place": "the quay",
+      "time": "08:30-11:30",
+      "day_type": "ordinary",
+      "who": [
+        "song_meng_hu",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "touched_song_plumb_bob_in_1910",
+      "end_when": "talk_with_meng_hu_or_wander",
+      "sees": "Swollen spring water laps the third stone step of the quay. You stand empty-handed in Song hemp clothes beside the big boat. Meng Hu spits into his palms, tosses a wood chip off the bow, and hangs his UNNOTCHED bronze river plumb-bob on a mooring peg. Downstream arches the pierless wooden Rainbow Bridge.",
+      "can_do": [
+        "Check empty hands and inspect Meng Hu's unnotched bronze plumb-bob",
+        "Help Meng Hu steady the bow hawser",
+        "Talk about Wang Er's father and tomorrow's bridge run",
+        "Walk freely into Bianjing"
+      ],
+      "lines": [
+        {
+          "who": "song_meng_hu",
+          "en": "Fast water. Third quay step is under.",
+          "zh": "水急了。第三級石階淹了。"
+        },
+        {
+          "who": "player",
+          "en": "Your bronze weight has no notch on its shoulder.",
+          "zh": "你這測水銅錘，肩上還沒鑿口。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Why would I nick good bronze? Give me a hand with this rope.",
+          "zh": "好銅鑿它幹嘛？搭把手拉住纜繩。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "My cargo goes under Rainbow Bridge tomorrow afternoon.",
+          "zh": "我這船貨，明兒下午得過虹橋。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Three springs back, Wang Er's father sank right under that arch.",
+          "zh": "三年前春汛，王二他爹就翻在橋洞下。"
+        },
+        {
+          "who": "player",
+          "en": "People in my time blame a water-ghost.",
+          "zh": "後來人說是水鬼作祟。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "No ghost. And no piers in the river either. Something grabbed his keel.",
+          "zh": "哪來的鬼。河裡又沒橋墩。是水底下有東西掛了船底。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "I swore to the boy I'd find what took him. Help me read this river?",
+          "zh": "我答應過那孩子，查清他爹怎麼沒的。幫我看看這河？"
+        }
+      ],
+      "choices": [
+        {
+          "id": "track_dawn_gate",
+          "en": "Meet Brother Fu, Zhou Sao, and Wang Er at fifth watch",
+          "zh": "五更去城門廣場找釋福、周嫂和王二",
+          "next": "song_02_dawn_gate"
+        },
+        {
+          "id": "track_sound_river",
+          "en": "Meet Meng Hu aboard the big boat this afternoon to sound the current",
+          "zh": "午後上大船陪孟虎測水深",
+          "next": "song_04_big_boat"
+        },
+        {
+          "id": "track_night_market",
+          "en": "Visit Zhou Sao at the night market tonight",
+          "zh": "夜裡去夜市找周嫂",
+          "next": "song_05_night_market"
+        },
+        {
+          "id": "track_playhouse",
+          "en": "Drop by the Lotus playhouse tonight (optional)",
+          "zh": "順路去蓮花戲樓聽一段戲（可選）",
+          "next": "song_05b_playhouse"
+        },
+        {
+          "id": "return_bank_from_quay",
+          "en": "Step down to the river bank reflection to return to 1910",
+          "zh": "去河畔倒影處回一九一〇年",
+          "next": "song_00_return_bank"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Walking away leaves Meng Hu loading grain sacks; player can return to the quay (08:00-12:00) or the big boat (13:30-17:00) any day.",
+        "return_scene": "song_00_return_bank"
+      },
+      "solo": "Braces the bow hawser with Meng Hu and gets open pointers to the pagoda, big boat, and night market.",
+      "friend": "Friend tosses a second wood chip from the stern while host holds the bow line, giving an early drift-speed comparison.",
+      "notebook": {
+        "en": "Bianjing, 1100. Meng Hu's bronze plumb-bob has NO notch yet. Three years ago, Wang Er's father sank under pierless Rainbow Bridge at the third flood step.",
+        "zh": "汴京，一一〇〇年。孟虎的測水銅錘還沒有鑿口。三年前春汛漲到第三級石階，王二父親在無墩虹橋下翻了船。"
+      }
+    },
+    {
+      "id": "song_02_dawn_gate",
+      "arc": "song",
+      "era": "song",
+      "title": "Fifth Watch Iron Plate",
+      "title_zh": "五更鐵牌與河石",
+      "place": "the gate square",
+      "extra_places": [
+        "the market by the playhouse"
+      ],
+      "time": "04:30-05:30",
+      "day_type": "ordinary",
+      "who": [
+        "song_brother_fu",
+        "song_zhou_sao",
+        "song_wang_er",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "enter_gate_square_fifth_watch",
+      "end_when": "read_wang_er_stone_or_leave",
+      "sees": "Blue fifth-watch mist fills the gate square. Brother Fu strikes his iron dawn plate in three steady beats. Zhou Sao answers with three ladle taps and slips an extra pork rib into Wang Er's bowl while Wang Er shows a flat river stone marked in charcoal.",
+      "can_do": [
+        "Listen to Brother Fu's fifth-watch river-wind call",
+        "Eat hot broth from Zhou Sao",
+        "Inspect Wang Er's charcoal-copied river stone",
+        "Agree to meet Brother Fu at the pagoda after noon"
+      ],
+      "lines": [
+        {
+          "who": "song_brother_fu",
+          "en": "Fifth watch! East wind rising! High water on the Bian!",
+          "zh": "五更了！東風起！汴河漲大水！"
+        },
+        {
+          "who": "song_zhou_sao",
+          "en": "Eat up, Wang Er. School starts soon.",
+          "zh": "快吃，王二。學堂快點卯了。"
+        },
+        {
+          "who": "song_wang_er",
+          "en": "My dad wasn't drunk. Look what he drew on the plank.",
+          "zh": "我爹沒喝醉。你看他在船板上畫的。"
+        },
+        {
+          "who": "player",
+          "en": "'Third step under — keep east of the white seam.'",
+          "zh": "「三階沒水，靠白浪東側行。」"
+        },
+        {
+          "who": "song_wang_er",
+          "en": "Nobody listens to a kid. Uncle Meng tries, though.",
+          "zh": "沒人聽小孩的。只有孟叔信。"
+        },
+        {
+          "who": "song_brother_fu",
+          "en": "I see a white seam from the pagoda top every high spring.",
+          "zh": "每逢春漲，我在塔頂總看見一道白浪線。"
+        },
+        {
+          "who": "song_brother_fu",
+          "en": "Come to the pagoda after noon. Look with your own eyes.",
+          "zh": "午後來塔上。你自己瞧瞧。"
+        },
+        {
+          "who": "song_zhou_sao",
+          "en": "And come to the night market tonight. I'll save red bowl-lanterns.",
+          "zh": "晚上來夜市。我留幾盞紅紙河燈給你們。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_pagoda",
+          "en": "Meet Brother Fu at the pagoda after noon",
+          "zh": "午後去塔上找釋福師父",
+          "next": "song_03_pagoda",
+          "sets_flag": "clue_wang_er_stone"
+        },
+        {
+          "id": "go_big_boat_from_gate",
+          "en": "Take Wang Er's note straight to Meng Hu on the big boat",
+          "zh": "先拿王二河石上的話去大船找孟虎",
+          "next": "song_04_big_boat",
+          "sets_flag": "clue_wang_er_stone"
+        },
+        {
+          "id": "go_night_market_from_gate",
+          "en": "Wait for night and visit Zhou Sao at the night market",
+          "zh": "等天黑去夜市找周嫂",
+          "next": "song_05_night_market",
+          "sets_flag": "clue_wang_er_stone"
+        },
+        {
+          "id": "return_bank_from_gate",
+          "en": "Step down to the river bank to return to 1910",
+          "zh": "去河畔回一九一〇年",
+          "next": "song_00_return_bank"
+        }
+      ],
+      "walk_away": {
+        "behavior": "If the player misses 04:30-05:30, song_wang_er shows the exact same river stone at the market by the playhouse (15:30-18:00), and song_brother_fu is at the pagoda (13:00-16:30).",
+        "return_scene": "song_03_pagoda"
+      },
+      "solo": "Eats hot broth, copies Wang Er's stone note, and unlocks both pagoda and lantern leads.",
+      "friend": "Friend taps a three-beat answer on a soup spoon to earn a laugh from Zhou Sao and an extra rib.",
+      "notebook": {
+        "en": "Wang Er copied his father's note onto river stone: 'Third step under — keep east of the white seam.' Brother Fu sees that seam from the pagoda.",
+        "zh": "王二把父親遺言抄在河石上：「三階沒水，靠白浪東側行。」釋福師父說塔頂能望見那道白浪。"
+      }
+    },
+    {
+      "id": "song_03_pagoda",
+      "arc": "song",
+      "era": "song",
+      "title": "Reading the Standing V-Ripple",
+      "title_zh": "高塔望水紋",
+      "place": "high up in the pagoda",
+      "extra_places": [
+        "the pagoda"
+      ],
+      "time": "13:30-16:00",
+      "day_type": "ordinary",
+      "who": [
+        "song_brother_fu",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "climb_pagoda_with_brother_fu",
+      "end_when": "align_v_ripple_or_descend",
+      "sees": "Wind snaps prayer ribbons high up in the pagoda. Below stretches pierless Rainbow Bridge — and just left of center under the arch, brown floodwater splits in a motionless white V-ripple.",
+      "can_do": [
+        "Walk the timber gallery rail to align the V-ripple against riverbank landmarks",
+        "Talk with Brother Fu",
+        "Climb back down anytime"
+      ],
+      "lines": [
+        {
+          "who": "song_brother_fu",
+          "en": "Wind's stiff up here. Hold the rail.",
+          "zh": "高處風硬。扶穩欄杆。"
+        },
+        {
+          "who": "song_brother_fu",
+          "en": "Look left of center. The water splits, then stays still.",
+          "zh": "看橋洞偏左。水裂開了，白浪卻不動。"
+        },
+        {
+          "who": "player",
+          "en": "No bridge pier sits there. That ripple only forms over submerged rock or timber.",
+          "zh": "那裡沒橋墩。只有水底藏了石頭或大木，才起定浪。"
+        },
+        {
+          "who": "song_brother_fu",
+          "en": "Only shows when the third quay step goes under.",
+          "zh": "只有水漫過第三級石階才顯出來。"
+        },
+        {
+          "who": "song_brother_fu",
+          "en": "Tell Meng Hu. Two boat-lengths east of that white V is clear.",
+          "zh": "去告訴孟虎。白浪往東兩船寬，水路是清的。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_big_boat_from_pagoda",
+          "en": "Go to Meng Hu on the big boat to sound the depth",
+          "zh": "下塔去大船找孟虎測水深",
+          "next": "song_04_big_boat",
+          "sets_flag": "clue_pagoda_ripple"
+        },
+        {
+          "id": "go_night_market_from_pagoda",
+          "en": "Meet Zhou Sao at the night market for red bowl-lanterns",
+          "zh": "天黑去夜市找周嫂借紅紙河燈",
+          "next": "song_05_night_market",
+          "sets_flag": "clue_pagoda_ripple"
+        },
+        {
+          "id": "go_bridge_from_pagoda",
+          "en": "Head straight to Rainbow Bridge for the high-water run",
+          "zh": "直接去虹橋等大船過橋",
+          "next": "song_06_bridge_rescue",
+          "sets_flag": "clue_pagoda_ripple"
+        },
+        {
+          "id": "return_bank_from_pagoda",
+          "en": "Step down to the river bank to return to 1910",
+          "zh": "去河畔回一九一〇年",
+          "next": "song_00_return_bank"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Descending before lining up the sightline causes no loss; the white V-ripple stays visible from high up in the pagoda any daylight hour.",
+        "return_scene": "song_01_quay"
+      },
+      "solo": "Walks the upper rail to mark the left-of-center bearing in the 1910 notebook.",
+      "friend": "One player waves a scarf from high up in the pagoda while the other paces off the exact bank alignment below on the river bank.",
+      "notebook": {
+        "en": "From high up in the pagoda, a fixed white V-ripple sits left of center under Rainbow Bridge. No pier — something solid is hidden underwater.",
+        "zh": "從塔頂望見虹橋偏左有一道不動的白浪。河裡沒橋墩——水底下藏了硬物。"
+      }
+    },
+    {
+      "id": "song_04_big_boat",
+      "arc": "song",
+      "era": "song",
+      "title": "Sounding the Hidden Snag",
+      "title_zh": "大船測水深",
+      "place": "the big boat",
+      "extra_places": [
+        "the river bank"
+      ],
+      "time": "14:00-16:30",
+      "day_type": "ordinary",
+      "who": [
+        "song_meng_hu",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "board_big_boat_for_sounding",
+      "end_when": "strike_weir_block_at_four_chi",
+      "sees": "Timber ribs creak aboard the big boat. Meng Hu hands over his knotted hemp sounding-line weighted with the unnotched bronze river plumb-bob as you drift near the shadow of Rainbow Bridge.",
+      "can_do": [
+        "Toss a wood chip to judge current speed",
+        "Drop the knotted sounding-line across east (10 chi), center (9 chi), and left-of-center (4 chi — solid stone!)",
+        "Inspect the fresh oak splinter and river-moss on the bronze base"
+      ],
+      "lines": [
+        {
+          "who": "song_meng_hu",
+          "en": "Drop it slow. Count the knots as they slip.",
+          "zh": "慢點放。數著繩結走。"
+        },
+        {
+          "who": "player",
+          "en": "Ten knots. Soft mud.",
+          "zh": "十個結。軟泥底。"
+        },
+        {
+          "who": "player",
+          "en": "Four knots! It hit solid stone!",
+          "zh": "才四個結！砸到硬石頭了！"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Dressed weir-stone and old sluice oak. Washed down from upriver!",
+          "zh": "條石配舊水閘木。從上游沖下來的！"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "At low water boats pass beside it. At the third step, the fast current shoves keels straight onto its lip!",
+          "zh": "水淺時船繞得開。漲到第三階，急流直接把船底推上去！"
+        },
+        {
+          "who": "player",
+          "en": "Wang Er's father wasn't careless. Nobody could see it under brown water.",
+          "zh": "王二他爹沒大意。渾水底下誰也瞧不見。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Now we know. Tomorrow's surge, we need something bright on the water to mark that edge.",
+          "zh": "這下明白了。明兒過橋，水面上得有亮東西標出那道邊。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_night_market_from_boat",
+          "en": "Meet Zhou Sao at the night market for red bowl-lanterns",
+          "zh": "去夜市找周嫂借紅紙油燈",
+          "next": "song_05_night_market",
+          "sets_flag": "clue_weir_block"
+        },
+        {
+          "id": "go_pagoda_from_boat",
+          "en": "Climb high up in the pagoda with Brother Fu",
+          "zh": "上塔找釋福師父核對水紋",
+          "next": "song_03_pagoda",
+          "sets_flag": "clue_weir_block"
+        },
+        {
+          "id": "go_playhouse_from_boat",
+          "en": "Stop by the Lotus playhouse tonight (optional)",
+          "zh": "晚上順路去蓮花戲樓（可選）",
+          "next": "song_05b_playhouse",
+          "sets_flag": "clue_weir_block"
+        },
+        {
+          "id": "go_bridge_from_boat",
+          "en": "Head straight to Rainbow Bridge for the high-water run",
+          "zh": "直接去虹橋準備過橋",
+          "next": "song_06_bridge_rescue",
+          "sets_flag": "clue_weir_block"
+        },
+        {
+          "id": "return_bank_from_boat",
+          "en": "Step down to the river bank to return to 1910",
+          "zh": "去河畔回一九一〇年",
+          "next": "song_00_return_bank"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Leaving after a partial cast saves completed casts; Meng Hu waits on the big boat (13:30-17:00) or the river bank (17:00-19:30).",
+        "return_scene": "song_01_quay"
+      },
+      "solo": "Meng Hu holds the steering oar while the player casts and counts sounding knots.",
+      "friend": "Friend balances the bow oar inside the eddy so the player can hook an extra sliver of iron sluice-bolt as proof.",
+      "notebook": {
+        "en": "Found it. Four chi deep, left of center under Rainbow Bridge: a washed-down stone-and-oak weir-block. Not a ghost — a blind snag that only grabs deep hulls at the third flood step.",
+        "zh": "查清了。虹橋偏左水下四尺，卡著一塊上游沖來的石木閘墩。不是水鬼——水漲三階，急流才把深底船推上去。"
+      }
+    },
+    {
+      "id": "song_05_night_market",
+      "arc": "song",
+      "era": "song",
+      "title": "Rib Broth & Red Paper Lanterns",
+      "title_zh": "夜市紅燈",
+      "place": "the night market",
+      "time": "21:30-23:00",
+      "day_type": "ordinary",
+      "who": [
+        "song_zhou_sao",
+        "song_meng_hu",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "enter_night_market_evening",
+      "end_when": "borrow_red_lanterns_or_leave",
+      "sees": "Curfew-free Bianjing glows past ten at night. Steam rises from Zhou Sao's pork-rib cauldron while Meng Hu rests on a low stool. Six red oil-paper bowl-lanterns sit dry in a wicker basket beside the stove.",
+      "can_do": [
+        "Share hot pork-rib broth with Zhou Sao and Meng Hu",
+        "Tell Zhou Sao about the sunken weir-block",
+        "Borrow the six floating red oil-paper bowl-lanterns",
+        "Walk over to the Lotus playhouse nearby"
+      ],
+      "lines": [
+        {
+          "who": "song_zhou_sao",
+          "en": "Sit! Curfew's for other dynasties. Broth is still hot.",
+          "zh": "坐！宵禁那是別朝的事。湯還滾著。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "A sunken weir-block, Sister Zhou. Four chi down. That's what took Old Wang.",
+          "zh": "周嫂，水底下卡了塊舊閘墩，深才四尺。老王就是撞上它。"
+        },
+        {
+          "who": "song_zhou_sao",
+          "en": "Good. Let the dock gossips shut their mouths.",
+          "zh": "好。叫碼頭上那些碎嘴閉上嘴。"
+        },
+        {
+          "who": "song_zhou_sao",
+          "en": "Take these six red bowl-lanterns. Oil-paper won't sink fast.",
+          "zh": "這六盞紅紙油燈拿去。油紙托著，沉得慢。"
+        },
+        {
+          "who": "player",
+          "en": "Toss them off the bridge rail right ahead of the boat — they'll trace the snag line.",
+          "zh": "船到前從橋欄扔下水，燈光一漂就能標出暗礁邊。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Tomorrow at four, the flood peaks. Meet us on Rainbow Bridge.",
+          "zh": "明兒申時水勢最頂。虹橋上見。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_bridge_rescue",
+          "en": "Meet on Rainbow Bridge tomorrow at 16:00",
+          "zh": "明兒下午四點在虹橋會合",
+          "next": "song_06_bridge_rescue",
+          "sets_flag": "has_red_lanterns"
+        },
+        {
+          "id": "go_playhouse_from_market",
+          "en": "Catch Wu Xiaoyi's show at the Lotus playhouse first (optional)",
+          "zh": "先去蓮花戲樓看吳小乙唱戲（可選）",
+          "next": "song_05b_playhouse",
+          "sets_flag": "has_red_lanterns"
+        },
+        {
+          "id": "go_pagoda_from_market",
+          "en": "Finish checking the pagoda sightline first",
+          "zh": "先補上塔頂看水紋",
+          "next": "song_03_pagoda",
+          "sets_flag": "has_red_lanterns"
+        },
+        {
+          "id": "return_bank_from_market",
+          "en": "Step down to the river bank to return to 1910",
+          "zh": "去河畔回一九一〇年",
+          "next": "song_00_return_bank"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Between 16:30 and 21:30 Zhou Sao is there alone and still lends the lanterns; leaving leaves the basket waiting for pickup anytime.",
+        "return_scene": "song_01_quay"
+      },
+      "solo": "Zhou Sao and Brother Fu commit to tossing the red lanterns from the Rainbow Bridge rail while the player jumps onto the boat.",
+      "friend": "Visiting friend takes the wicker lantern basket directly from Zhou Sao, claiming the bridge-rail station for tomorrow's rescue.",
+      "notebook": {
+        "en": "Zhou Sao lent six floating red oil-paper bowl-lanterns. Tomorrow at 16:00, Meng Hu shoots Rainbow Bridge at peak spring flood.",
+        "zh": "周嫂借了六盞紅紙油燈。明兒下午四點春汛最高，孟虎的大船要闖虹橋。"
+      }
+    },
+    {
+      "id": "song_05b_playhouse",
+      "arc": "song",
+      "era": "song",
+      "title": "The Bitter Line on the Lotus Stage",
+      "title_zh": "瓦舍聽戲 · 唐宋呼應",
+      "place": "the Lotus playhouse",
+      "time": "19:30-21:30",
+      "day_type": "ordinary",
+      "who": [
+        "song_wu_xiaoyi",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "enter_lotus_playhouse_optional",
+      "end_when": "finish_playhouse_chat_or_leave",
+      "sees": "Warm oil lamps light packed benches at the Lotus playhouse. Wu Xiaoyi taps a ci rhythm on her collarbone beside a prop pot of yellow millet for tonight's 'World Inside a Pillow' show.",
+      "can_do": [
+        "Listen to Wu Xiaoyi's Tang-linked line",
+        "Ask where the extra line came from",
+        "Leave anytime"
+      ],
+      "lines": [
+        {
+          "who": "song_wu_xiaoyi",
+          "en": "'A crooked ladder is still the only ladder in Chang'an.'",
+          "zh": "「歪梯子也是長安城裡唯一的梯子。」"
+        },
+        {
+          "who": "player",
+          "en": "Sharp line. Did the playwright write that?",
+          "zh": "這句真狠。是戲班新寫的？"
+        },
+        {
+          "who": "song_wu_xiaoyi",
+          "en": "Old troupe prompt-book from Chang'an. Folks laugh when the millet boils.",
+          "zh": "長安傳下來的老戲本。黃粱一滾，台下就笑翻了。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "back_to_night_market",
+          "en": "Step out to the night market",
+          "zh": "出門去夜市",
+          "next": "song_05_night_market",
+          "sets_flag": "heard_lu_shi_line"
+        },
+        {
+          "id": "go_bridge_from_playhouse",
+          "en": "Head toward Rainbow Bridge for the afternoon flood run",
+          "zh": "準備去虹橋迎春汛",
+          "next": "song_06_bridge_rescue",
+          "sets_flag": "heard_lu_shi_line"
+        },
+        {
+          "id": "return_bank_from_playhouse",
+          "en": "Step down to the river bank to return to 1910",
+          "zh": "去河畔回一九一〇年",
+          "next": "song_00_return_bank"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Completely optional Tang-Song cross-city cameo; skipping never blocks the Song main story.",
+        "return_scene": "song_05_night_market"
+      },
+      "solo": "Order-independent cross-era note linking 750 Tang and 1100 Song.",
+      "friend": "Friend can toss three copper cash onto the stage tray for an extra ci stanza from Wu Xiaoyi.",
+      "notebook": {
+        "en": "At the Lotus playhouse, Wu Xiaoyi spoke a line from an old Chang'an prompt-book: 'A crooked ladder is still the only ladder in Chang'an.'",
+        "zh": "在瓦舍蓮花戲樓，吳小乙唸了句長安老戲詞：「歪梯子也是長安城裡唯一的梯子。」"
+      }
+    },
+    {
+      "id": "song_06_bridge_rescue",
+      "arc": "song",
+      "era": "song",
+      "title": "Hands & Feet Climax: The Arch Above the Current",
+      "title_zh": "虹橋搶桅",
+      "place": "the Rainbow Bridge",
+      "extra_places": [
+        "the big boat"
+      ],
+      "time": "16:00-17:15",
+      "day_type": "trouble",
+      "who": [
+        "song_meng_hu",
+        "song_zhou_sao",
+        "song_brother_fu",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "step_onto_rainbow_bridge_high_water",
+      "end_when": "big_boat_clears_arch",
+      "sees": "Swollen brown water roars under pierless Rainbow Bridge. Fifty paces upstream, the big boat surges forward with its rain-swollen oak mast-pin jammed halfway down while the fast current drags its keel toward the blind weir-block.",
+      "can_do": [
+        "Toss floating red bowl-lanterns off the south rail to trace the snag edge",
+        "Drop the weighted hemp bow-line and leap onto the pitching foredeck of the big boat",
+        "Land three timed wooden mallet strikes to free the jammed oak mast-pin",
+        "Heave the giant stern sweep east with Meng Hu to shoot clean beneath the arch"
+      ],
+      "lines": [
+        {
+          "who": "song_brother_fu",
+          "en": "The mast pin's jammed! Clear the rail!",
+          "zh": "桅梢卡死了！橋欄讓開！"
+        },
+        {
+          "who": "song_zhou_sao",
+          "en": "Watch the red lights! Stay east!",
+          "zh": "看紅燈！往東靠！"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Throw the bow line! Jump now!",
+          "zh": "扔纜繩！跳下來！"
+        },
+        {
+          "who": "player",
+          "en": "One — two — loose!",
+          "zh": "一——二——鬆了！"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Hard east! Past the red lights — pull!",
+          "zh": "死往東扳！繞過紅燈——拉！"
+        },
+        {
+          "who": "song_zhou_sao",
+          "en": "Clear! Clean through!",
+          "zh": "過了！平平安安過去了！"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rescue_clean_pass",
+          "en": "Free the mast-pin and steer clean east of the red lanterns",
+          "zh": "敲鬆桅梢，沿紅燈東側平穩穿橋",
+          "next": "song_07_quay_aftermath",
+          "sets_flag": "bridge_rescue_clean"
+        },
+        {
+          "id": "rescue_rough_pass",
+          "en": "Scrape past on a missed beat and heave through upright",
+          "zh": "擦邊險過，合力把大船穩住拉出橋洞",
+          "next": "song_07_quay_aftermath",
+          "sets_flag": "bridge_rescue_rough"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Stepping off before the horn holds the barge at the upper bollard; missing all timing backs the hull safely into the quay eddy so you can retry or gather skipped clues.",
+        "return_scene": "song_01_quay"
+      },
+      "solo": "Zhou Sao and Brother Fu toss the red lanterns and haul the bow line from the bridge rail while the player leaps onto the big boat to free the mast-pin and heave the sweep.",
+      "friend": "Split-station co-op: visiting friend stays on the Rainbow Bridge rail timing the red lantern tosses and hauling the bow rope taut while host leaps onto the big boat to hammer the mast-pin and steer.",
+      "notebook": {
+        "en": "We brought the big boat clean under Rainbow Bridge — mast dropped, keel two lengths east of the red lanterns. The whole bridge cheered.",
+        "zh": "大船平平安安過了虹橋——放倒大桅，船底繞在紅燈東側兩船外。滿橋都在叫好。"
+      }
+    },
+    {
+      "id": "song_07_quay_aftermath",
+      "arc": "song",
+      "era": "song",
+      "title": "Clearing a Father's Name",
+      "title_zh": "碼頭聚首 · 洗清舊名",
+      "place": "the quay",
+      "time": "17:30-18:30",
+      "day_type": "trouble",
+      "who": [
+        "song_meng_hu",
+        "song_wang_er",
+        "song_zhou_sao",
+        "song_brother_fu",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "big_boat_ties_up_after_rescue",
+      "end_when": "walk_to_smithy_or_wander",
+      "sees": "Golden late-afternoon light hits the wet stones of the quay. All four — Meng Hu, Wang Er, Zhou Sao, and Brother Fu — gather at the top of the third step while dock porters listen.",
+      "can_do": [
+        "Hear Meng Hu clear Wang Er's father before the whole dock",
+        "Speak with Wang Er",
+        "Walk with Meng Hu and Wang Er to the smithy"
+      ],
+      "lines": [
+        {
+          "who": "song_meng_hu",
+          "en": "Hear me, everyone! Old Wang didn't drink. A sunken weir-block sits four chi down.",
+          "zh": "大夥聽著！老王沒喝酒。橋下四尺卡了塊舊閘墩！"
+        },
+        {
+          "who": "song_brother_fu",
+          "en": "Every boatman will hear it on my fifth-watch rounds.",
+          "zh": "明兒五更敲牌，我把這話喊給全城船家聽。"
+        },
+        {
+          "who": "song_zhou_sao",
+          "en": "Now no mother's boy has to run blind.",
+          "zh": "往後誰家孩子行船，也不用摸黑了。"
+        },
+        {
+          "who": "song_wang_er",
+          "en": "My dad knew the river.",
+          "zh": "我爹懂水路。"
+        },
+        {
+          "who": "player",
+          "en": "He did. And your stone saved the boat today.",
+          "zh": "他懂。今天救船的，是你抄的石頭。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Come to the smithy. Let's mark this bronze so nobody forgets the third step.",
+          "zh": "去鐵匠鋪。咱們在銅錘上打個記號，叫誰也忘不了第三階。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "walk_to_smithy",
+          "en": "Walk to the smithy with Meng Hu and Wang Er",
+          "zh": "跟孟虎和王二去鐵匠鋪",
+          "next": "song_08_smithy_mark"
+        },
+        {
+          "id": "linger_in_bianjing",
+          "en": "Explore Bianjing first and visit the smithy later",
+          "zh": "先在汴京轉轉，待會兒再去鐵匠鋪",
+          "next": "song_00_return_bank"
+        }
+      ],
+      "walk_away": {
+        "behavior": "If the player wanders off first, Meng Hu waits at the smithy (15:00-18:30 on his market_or_rest shift) ready to punch the notch.",
+        "return_scene": "song_08_smithy_mark"
+      },
+      "solo": "Warm gathering of all four city-life characters on the quay.",
+      "friend": "Zhou Sao hands both players hot sesame cakes and Brother Fu thanks the visiting friend for the bridge-rail lanterns.",
+      "notebook": {
+        "en": "At the quay, Meng Hu cleared Wang Er's father before the whole dock. Next: the smithy to mark the third-step flood line on the bronze plumb-bob.",
+        "zh": "在碼頭上，孟虎當眾替王二父親洗清了冤名。下一步：去鐵匠鋪，在測水銅錘上鑿下三階水線記號。"
+      }
+    },
+    {
+      "id": "song_08_smithy_mark",
+      "arc": "song",
+      "era": "song",
+      "title": "The Notch on the Shoulder",
+      "title_zh": "鐵匠鋪鑿記",
+      "place": "the smithy",
+      "time": "18:30-19:00",
+      "day_type": "market_or_rest",
+      "who": [
+        "song_meng_hu",
+        "song_wang_er",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "enter_smithy_after_rescue",
+      "end_when": "punch_third_step_notch",
+      "sees": "Orange embers glow inside the smithy. Meng Hu's smooth, unmarked bronze river plumb-bob rests on the cold iron anvil beside a steel cold-chisel and light hammer.",
+      "can_do": [
+        "Hold the bronze plumb-bob steady with leather tongs while Meng Hu aligns the steel chisel",
+        "Strike one crisp horizontal third-step notch into the bronze shoulder",
+        "Watch Meng Hu hand the notched plumb-bob to Wang Er"
+      ],
+      "lines": [
+        {
+          "who": "song_meng_hu",
+          "en": "Hold the tongs steady. One clean strike.",
+          "zh": "夾穩了。一下就成。"
+        },
+        {
+          "who": "player",
+          "en": "There. The exact notch.",
+          "zh": "成了。就是這道鑿口。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Yours now, boy. Keep it dry. Pass it on.",
+          "zh": "歸你了，小子。收好。往後傳下去。"
+        },
+        {
+          "who": "song_wang_er",
+          "en": "Third step under — keep east. I won't forget.",
+          "zh": "三階沒水，靠東走。我忘不了。"
+        },
+        {
+          "who": "song_meng_hu",
+          "en": "Where are you off to next, stranger?",
+          "zh": "外鄉人，你下一程去哪兒？"
+        }
+      ],
+      "choices": [
+        {
+          "id": "answer_home_downriver",
+          "en": "Home — a long way downriver.",
+          "zh": "回家——很遠很遠的下游。",
+          "next": "song_00_return_bank",
+          "sets_flag": "song_notch_marked"
+        },
+        {
+          "id": "answer_stay_awhile",
+          "en": "Staying a while. Bianjing's broth is too good.",
+          "zh": "再待陣子。汴京的湯太香了。",
+          "next": "song_00_return_bank",
+          "sets_flag": "song_notch_marked"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Once struck, song_notch_marked is permanent; player may linger in open-world Bianjing forever or return to 1910 via the river bank.",
+        "return_scene": "song_00_return_bank"
+      },
+      "solo": "Player holds the tongs steady while Meng Hu strikes the chisel.",
+      "friend": "One player holds the tongs while the visiting friend swings the hammer on Meng Hu's count.",
+      "notebook": {
+        "en": "One crisp punch-notch on the plumb-bob shoulder. Meng Hu gave it to Wang Er. Eight hundred years later, his family's refugee road south brought it to my town.",
+        "zh": "銅錘肩上鑿下一道齊整凹痕。孟虎把它交給了王二。八百年後，南渡的路把它帶到了我家小鎮。"
+      }
+    },
+    {
+      "id": "song_09_return_1910",
+      "arc": "song",
+      "era": "late",
+      "title": "Recognizing the Mark in 1910",
+      "title_zh": "重返一九一〇 · 認出鑿口",
+      "place": "a stall in the street",
+      "time": "10:30-17:00",
+      "day_type": "ordinary",
+      "terminal": true,
+      "who": [
+        "late_hangzhou_dealer",
+        "player"
+      ],
+      "optional_who": [
+        "friend"
+      ],
+      "start_when": "return_to_1910_with_song_notch_marked",
+      "end_when": "song_chapter_logged_in_1910",
+      "sees": "Bian River roar fades back to the quiet 1910 canal. The Song bronze river plumb-bob rests in your palm on the blue cloth mat — nothing changed, yet your thumb now recognizes the crisp horizontal smithy punch-notch that was already there.",
+      "can_do": [
+        "Answer the Hangzhou boat-dealer",
+        "Close Page 7 of the 1910 notebook (Song complete)",
+        "Inspect another curio-fair relic or walk back into town"
+      ],
+      "lines": [
+        {
+          "who": "late_hangzhou_dealer",
+          "en": "Well? Feel the water-ghost's bite on the shoulder?",
+          "zh": "怎麼樣？摸著肩上那道水鬼牙印了吧？"
+        },
+        {
+          "who": "player",
+          "en": "Not a ghost. Just a boatman keeping a promise to a boy.",
+          "zh": "不是水鬼。是一個船夫，守了對孩子的約定。"
+        },
+        {
+          "who": "late_hangzhou_dealer",
+          "en": "Heh. Plain stories don't fetch silver, young master.",
+          "zh": "嘿。平平常常的事，可賣不出銀子呀，小先生。"
+        },
+        {
+          "who": "player",
+          "en": "Maybe they're worth more than two hundred dollars.",
+          "zh": "說不定，比兩百塊銀圓更值錢。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "inspect_next_fair_relic",
+          "en": "Inspect another curio-fair relic",
+          "zh": "再看看古玩攤上別的舊物",
+          "next": "open_05_curio_fair",
+          "sets_flag": "song_chapter_complete"
+        },
+        {
+          "id": "back_to_1910_town",
+          "en": "Walk back into 1910 town",
+          "zh": "回一九一〇年小鎮上走走",
+          "next": "open_04_town_hub",
+          "sets_flag": "song_chapter_complete"
+        }
+      ],
+      "walk_away": {
+        "behavior": "Song is marked complete in the 1910 ledger; touching the plumb-bob again still revisits 1100 Bianjing freely.",
+        "return_scene": "open_04_town_hub"
+      },
+      "solo": "Closes Page 7 of The Skeptic's Ledger quietly.",
+      "friend": "Dealer laughs at 'two river-rats staring at one lump of bronze' and both players' ledgers mark Song complete.",
+      "notebook": {
+        "en": "[Song — Complete] Legend: Rainbow Bridge water-ghost. Truth: a washed-down weir-block, four chi deep. Names kept: Meng Hu, Wang Er, Zhou Sao, Brother Fu.",
+        "zh": "【宋·已記】傳說：虹橋水鬼。實事：水下四尺沖來的舊閘墩。留名：孟虎、王二、周嫂、釋福。"
+      }
+    }
+  ]
+}

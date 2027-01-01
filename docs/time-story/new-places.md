@@ -58,7 +58,7 @@ Most of our stories are designed to run inside the places already built in `citi
 
 ### 6. The Longjiang Treasure-Ship Fitting Quay (`龍江寶船裝泊碼頭`)
 - **City:** Ming Nanjing (`1430 CE`, extending `the landing by the gate` / `the landing on the south bank` down the Qinhuai toward the Yangtze)
-- **What it is:** A wintry, bustling timber slipway and provisioning wharf where supply barges and the stern of Zheng He's 7th treasure fleet load export porcelain, silk bales, fresh water casks, and magnetic water-compass boxes during **Winter Solstice / Laba (late December 1430)** ahead of the **19 January 1431** embarkation.
+- **What it is:** A wintry, bustling timber slipway and provisioning wharf where supply barges and the stern of Zheng He's 7th treasure fleet load export porcelain, silk bales, fresh water casks, and magnetic water-compass boxes during **Laba (`臘八`, ~22–23 December 1430, Julian)** ahead of the **19 January 1431 (Julian)** embarkation.
 - **Which story needs it:** Ming Main Story (*The Hundred-and-Fortieth Lamp*) and the Qin → Ming coastal-rutter cross-city thread (`thread-map.md`).
 - **What it looks like:** Massive cedar bollards white with December frost, smell of tung-oil caulking, Laba bean-porridge steam, and black pepper, stacks of blue-and-white export jars, red-lacquered signal lanterns, and sailors checking paper sea-charts beside towering wooden rudders and folded battened sails.
 - **Rough size:** ~28 m × 14 m wharf edge + moored ship prow/deck backdrop.
