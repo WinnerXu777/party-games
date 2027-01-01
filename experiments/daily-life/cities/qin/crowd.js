@@ -1,4 +1,5 @@
 // The people of the Qin city, living. Stands in the place of the city's own figures.js; the animals come from traffic.js. What the city's people did, and where, tells places.js what one can do in each room.
+import { shadows, plain, only } from '../fewer.js';
 import * as THREE from 'three';
 import { QIN } from 'qin.js';                                                         // the wardrobe, from experiments/people
 import { NOTE } from './kit.js';
@@ -40,11 +41,11 @@ export async function company({ L, walk: way, W, small }, list, probes, under, r
   const wild = list.filter(w => BEASTS.includes(w.role)), room = w => { const r = roomAt(w.x, w.y, w.z + .1); return r && !r.open ? r.name : ''; };
   cam = L.camera; look(); const scene = turned(), shade = turned(), low = new THREE.Group(), dark = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide, colorWrite: false }), paint = painter(L.U, floor.done()); L.scene.add(scene); L.shadeFolk.add(shade, low); L.folk = shade; const folk = keep(list.filter(w => !BEASTS.includes(w.role)), room);
   const spots = { ground: (x, y, z) => way.under(x, y, z + .1) ?? -9, free: (x, y, z) => !way.hit(x, y, z) };
-  herds = traffic({ plan: L.scene, camera: eye, post, phone: small, ...spots, paint, wild, sties: NOTE.filter(n => n.kind === 'sty'), land, river: RIVER.z, cast: o => { const d = o.customDepthMaterial; if (d) d.colorWrite = false; low.add(twin(o, d || dark)); } });
+  herds = traffic({ plan: L.scene, camera: eye, post, phone: small, ...spots, paint, wild, sties: NOTE.filter(n => n.kind === 'sty'), land, river: RIVER.z, cast: (o, form) => { if (form === 2) return; const d = o.customDepthMaterial; if (d) d.colorWrite = false; low.add(twin(o, d || dark)); } });
   const C = places(NOTE, W.rooms, folk, OPEN), all = C.places.slice();
-  await open({ lane: (x, y) => herds.lane(x, y), city: C, spots, era: 'qin', dynasty: 'qin', wardrobe: QIN, scene, plan: L.scene, camera: eye, people: small ? 260 : 900, seen: small ? 55 : 130, far: small ? [4, 14] : [9, 28], seatTop: .025, light: 'torch', paint });
+  await open({ lane: (x, y) => herds.lane(x, y), city: C, spots, era: 'qin', dynasty: 'qin', wardrobe: QIN, scene, plan: L.scene, camera: eye, people: small ? 260 : 680, seen: small ? 55 : 95, far: small ? [4, 14] : [9, 28], seatTop: .025, light: 'torch', paint });
   lost = all.filter(p => !town.places.some(q => q.name === p.name && q.x === p.x && q.y === p.y)).map(p => p.name); await herds.load();
-  for (const m of meshes()) { const s = new THREE.Mesh(m.geometry, m.customDepthMaterial); m.customDepthMaterial.colorWrite = false; s.frustumCulled = false; shade.add(s); } ready = true;
+  const crowd = meshes()[0].parent; shadows(crowd, shade); only(crowd, L.behind); L.plain = plain(crowd, [herds.H, herds.swim].filter(Boolean)); ready = true;
   return { all: [], step(t, dt, me) { live(dt > .5 ? .0001 : dt, me); } };
 }
 export function live(dt, me) {

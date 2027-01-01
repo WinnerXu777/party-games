@@ -16,7 +16,7 @@ const wheelCart = () => { const K = base(), W = (x, tilt) => { const ring = Arra
 const hayCart = () => { const K = base(); K.body.push(P('straw', ball(.7, 1, 1.75, .8, 0, -.05, 1.25, 20), Array.from({ length: 60 }, (_, i) => { const a = i * 2.4, b = Math.acos(1 - 1.6 * (i + .5) / 60), n = [sin(b) * cos(a) * .7, sin(b) * sin(a) * 1.22 - .05, 1.25 + cos(b) * .56]; return rod(V(...n), V(n[0] * 1.14, n[1] * 1.1, n[2] + .02 * sin(i * 3)), .012, .004, 4); }))); return K; };
 
 export function traffic({ phone, wild, sties, land, river, ...o }) {
-  const H = new Herds({ ...o, near: phone ? 20 : 45, seen: phone ? 90 : 210 }), day = [5.2, 19], T = teams(H, { hours: day, phone }), way = Object.fromEntries(Object.entries(WAYS).map(([k, p]) => [k, road(p, o.ground, 0)]));
+  const H = new Herds({ ...o, near: phone ? 20 : 45, seen: phone ? 90 : 150 }), day = [5.2, 19], T = teams(H, { hours: day, phone }), way = Object.fromEntries(Object.entries(WAYS).map(([k, p]) => [k, road(p, o.ground, 0)]));
   /** how far along a road the point nearest to x, y lies */
   const at = (w, x, y) => { let b = 0, d = 1e9; for (let s = 0; s < w.long; s += 1) { const q = w.at(s), e = hypot(q.x - x, q.y - y); if (e < d) { d = e; b = s; } } return b; };
   H.narrow(-3, -21, 3, -9.4); H.narrow(-117.8, 53.6, -112.6, 58); H.narrow(112.6, 53.6, 117.8, 58); H.narrow(-60, -5, -54.8, 3);
@@ -36,7 +36,7 @@ export function traffic({ phone, wild, sties, land, river, ...o }) {
   T.cart(way.fields, at(way.fields, -30, -66.6), ['hay cart', hayCart], 'yellow'); T.drove(way.fields, at(way.fields, 40, -66.5), 'goat', 7, { coat: ['white', 'black', 'white', 'brown'], row: 2, hours: [6, 18] });
   // ---- the animals the city's own plan puts somewhere: they get the real shapes and a will of their own
   const COATS = ['bay', 'chestnut', 'darkbay', 'black', 'grey'], flock = new Map(), wet = (x, y) => land(x, y) < level(x, y) - .2, inPond = (x, y) => hypot((x - POND.x) / (POND.a + 1), (y - POND.y) / (POND.b + 1)) < 1, level = (x, y) => inPond(x, y) ? POND.z : river;
-  const swim = new Herds({ ...o, free: (x, y, z, r) => wet(x, y) && o.free(x, y, z, r), ground: (x, y) => wet(x, y) ? level(x, y) - .075 : -9, name: 'water birds', seen: phone ? 50 : 140 }); swim.room = () => {};
+  const swim = new Herds({ ...o, free: (x, y, z, r) => wet(x, y) && o.free(x, y, z, r), ground: (x, y) => wet(x, y) ? level(x, y) - .075 : -9, name: 'water birds', seen: phone ? 50 : 110 }); swim.room = () => {};
   for (const [i, { role, x, y, a, gear, coat = 0, way: gone, act }] of wild.entries()) { const k = role + Math.round(x / 8) + ',' + Math.round(y / 8), n = flock.get(k) || 0; flock.set(k, n + 1);
     if (role === 'horse') H.stay('horse', x, y, a, { coat: COATS[coat % 5], wear: gear === 'harness' ? ['bridle', 'yoke'] : gear === 'saddle' ? ['bridle', 'pad'] : ['bridle'], ...(gear === 'saddle' ? { cloth: '#5b1d16', trim: '#1d1916' } : {}) });
     else if (role === 'ox') { if (!gone) H.stay('ox', x, y, a, { coat: OX[i % 5], wear: gear === 'cart' ? ['halter', 'yoke'] : ['halter'], lie: gear !== 'cart' }); }
