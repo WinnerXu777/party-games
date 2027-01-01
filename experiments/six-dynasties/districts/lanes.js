@@ -15,7 +15,7 @@ const rick = (x, y, s = 1) => { pot('thatch', x, y, 0, [[1.05, 0], [1.25, .5], [
 piece('lane of the scholars', () => {
   N(23, i => { const x = -29.4 - i * 1.16, y = 43.75 + .34 * Math.sin(i * 1.9); if (Math.abs(x + 40.4) < 1.5) return; sheet('slab', (a, b) => { const g = b * 6.283, r = a * (1 + .14 * Math.sin(g * 3 + i) + .1 * Math.sin(g * 2 + i * 2)); return [x + Math.cos(g) * r * .46, y + Math.sin(g) * r * .38, a > .9 ? .0 : .045]; }, 4, 13, { tint: pick(['#8f9188', '#7c7f78', '#9b9a8e']), normal: () => [0, 0, 1], uv: (a, b, p) => [p[0], p[1]] }); });
   // two stands of bamboo between the houses, a stone of the kind collectors like, and a carved text of which a rubbing is taken
-  bamboo(-42.1, 35.6, -38.2, 39.6, 26, 6.4); bamboo(-42, 49.6, -38, 52.2, 20, 5.8); rock(-41.5, 40.7, -.05, .8, 2.3); rock(-38.4, 47.9, -.05, .55, 1.5); rock(-41.9, 47.6, -.05, .45, .9);
+  bamboo(-41.8, 35.6, -38.8, 39.6, 24, 6.4); bamboo(-42, 49.6, -38, 52.2, 20, 5.8); rock(-41.5, 40.7, -.05, .8, 2.3); rock(-38.4, 47.9, -.05, .55, 1.5); rock(-41.9, 47.6, -.05, .45, .9);
   at(-40.2, 48.6, 0, () => F.stele(2.2), { turn: 0 }); person('scholar', 'work', -40.2, 46.7, PI); at(-39, 47, 0, () => { V.bowl(1.5, '#2c2a28'); });
   // the trough in which brushes are washed
   at(-38.7, 46.1, 0, () => { box('stone', -.55, -.3, 0, .55, .3, .5, { tint: '#77796f', r: .03 }); box('glaze', -.45, -.2, .44, .45, .2, .512, { tint: '#121416', grain: 0, skip: 'z-' }); solid(-.55, -.3, .55, .3, 0, .6); trim(() => N(5, i => { rod('cane', [-.35 + i * .16, .16, .5], [-.4 + i * .16, .32, .82], .009, { sides: 5 }); })); });
@@ -24,7 +24,7 @@ piece('lane of the scholars', () => {
   // the healer's herbs on flat baskets, and his garden at the end of the lane
   for (const [x, y] of [[-51.9, 41.3], [-53.6, 41.3]]) { for (const s of [-.6, .6]) for (const q of [-.35, .35]) rod('cane', [x + s, y + q, 0], [x + s, y + q, .8], .025, { sides: 6 }); for (const s of [-.4, .4]) at(x + s, y, .8, () => { pot('mat', 0, 0, 0, [[.36, 0], [.4, .06], [.37, .05], [.01, .03]], { sides: 18, tint: '#a98e50' }); pot('grass', 0, 0, .03, [[.34, 0], [.2, .04], [.01, .06]], { sides: 12, tint: pick(['#8a4a2c', '#6f7a3a', '#c9a24a', '#7a6a58']) }); }); solid(x - .75, y - .4, x + .75, y + .4, 0, .9); }
   trim(() => { for (let r = 0; r < 4; r++) N(13, i => { const x = -52 - i * .42, y = 46.5 + r * .9; leaf(['grass', 'camphor', 'reeds', 'wutong'][r], [x, y, 0], [0, 0, 1], [Math.cos(i), Math.sin(i), 0], .4, .45 + .1 * r, [0, -.4, .9], { k: U(.8, 1.1) }); leaf(['grass', 'camphor', 'reeds', 'wutong'][r], [x, y, 0], [0, 0, 1], [-Math.sin(i), Math.cos(i), 0], .4, .4 + .1 * r, [0, -.4, .9], { k: U(.8, 1.1) }); }); });
-  at(-57.4, 46.1, 0, () => fence(5.8, .8)); beast('goose', -56.4, 43.2, 1.2); beast('goosegrey', -55, 42.4, 2.9); beast('goose', -55.6, 44.6, 4); tree('cypress', -57.4, 40.4, 0, .8); tree('tallow', -28.9, 39.2, 0, .8); });
+  at(-57.4, 46.1, 0, () => fence(5.8, .8)); beast('goose', -56.4, 43.2, 1.2); beast('goosegrey', -55, 42.4, 2.9); beast('goose', -55.6, 44.6, 4); tree('cypress', -57.4, 40.4, 0, .8); tree('tallow', -27.9, 40, 0, .55); });
 
 piece('lane of the school', () => {
   tree('gold', 40.5, 39.4, 0, 1.25); tree('gold', 41.9, 50.9, 0, 1.15); tree('gold', 56, 41, 0, 1.3); tree('gold', 28.3, 46.9, 0, .85);
