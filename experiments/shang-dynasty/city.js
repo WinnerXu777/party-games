@@ -2,6 +2,12 @@
 // West of the avenue live the bronze casters, east of it stands the shrine of the oracle bones; huts and stores fill the lanes.
 import { height, WATER } from './ground.js';
 import * as K from './kit.js';
+import * as W from './districts/west.js';
+import * as E from './districts/east.js';
+import * as N from './districts/north.js';
+import * as C from './districts/suburb.js';
+import * as S from './districts/south.js';
+import { toCanal, toPond, hole, street } from './plan.js';
 const { within, block, beam, post, pillar, pole, lash, earth, steps, thatch, limewall, fence, between, house, hut, shed, granary, gallery, torch, firebowl, banner, person, chariot, cart, beast, pot, pots, basket, heap, mat, table, vessel, jue, ding, squareDing, bells, drum, chime, furnace, mould, rack, woodpile, well, pipes, boat, weapon, shell, bone, skin, sheet, tube, limb, turned, floor, stop, room, lamp, flame, smoke, solid, U, rnd, mix, clamp } = K, { sin, cos, PI, abs } = Math;
 const put = (x, y, make, angle = 0, z = 0) => within([x, y, z], { angle }, make), WEST = PI / 2, EAST = -PI / 2, NORTH = PI;     // where a front looks: 0 is south
 
@@ -13,7 +19,18 @@ export const PLACES = [
   { name: 'Oracle shrine', at: [40.5, 22.4], yaw: 0.10, pitch: 0.03, hint: 'Ox bones and turtle shells were heated here until they cracked, and the cracks were read as answers' },
   { name: 'Palace court', at: [-6.5, 57.5], yaw: 0.17, pitch: 0.09, hint: 'The great square cauldrons stand before a hall with two roofs, one above the other, on a platform of beaten earth' },
   { name: 'Great hall', at: [-5.6, 96.4], yaw: 0.62, pitch: 0.03, hint: 'Painted walls, lacquered posts on bronze shoes, wine vessels, a crocodile-skin drum and bells for the ancestors' },
-  { name: 'From above', at: [-66, -74, 47], yaw: 0.62, pitch: -0.36, hint: 'The whole city. Walk or fly on from here' }
+  { name: 'Bone carvers', at: [-52, 47.5], yaw: 0, pitch: 0.02, hint: 'Hairpins, arrow points and needles by the thousand were sawn out of ox bones' },
+  { name: 'Brewers', at: [-90.6, 56], yaw: 0.08, pitch: 0.02, hint: 'Millet wine in rows of jars let into the ground' },
+  { name: 'Jade and shells', at: [-91, 99.5], yaw: 0, pitch: 0.02, hint: 'Jade from far in the west and cowries from the southern sea' },
+  { name: 'Chariot ring', at: [53, 48.4], yaw: 0.12, pitch: 0.02, hint: 'Pairs of horses learn to draw a chariot. Nobody in the city rides' },
+  { name: 'Pond garden', at: [53, 101], yaw: 0, pitch: 0.02, hint: 'Willows, lotus and a house over the water, behind the palace' },
+  { name: 'Dyers', at: [91, 52.5], yaw: 0.03, pitch: 0.04, hint: 'Silk and hemp from the vats dry on poles as high as a house' },
+  { name: 'The new wall', at: [-20, 164], yaw: 0, pitch: 0.06, hint: 'A wall grows: earth is poured between boards and beaten hard, a hand high at a time' },
+  { name: 'Sunken houses', at: [-130.4, 15.5], yaw: 0.02, pitch: 0, hint: 'Outside the western gate the helpers of the casters live in houses half in the ground' },
+  { name: 'Potters', at: [-165, 14.5], yaw: -0.25, pitch: 0.01, hint: 'Three kilns, pots for everybody and water pipes of clay for the king' },
+  { name: 'Royal tomb', at: [-58, -122], yaw: Math.PI, pitch: -0.02, hint: 'A pit as deep as a house with a way down on every side, made ready for a king' },
+  { name: 'Altar of the rain', at: [54, -131], yaw: Math.PI, pitch: 0.02, hint: 'Round steps of earth, a great fire and dancers who ask for rain' },
+  { name: 'From above', at: [-96, -104, 62], yaw: 0.66, pitch: -0.40, hint: 'The whole city. Walk or fly on from here' }
 ];
 
 // ==== river, bridge, landing
@@ -86,7 +103,7 @@ export function avenue() {
   for (const [x, y, a, o] of [[-15.6, 5.6, WEST, { w: 9.4, rank: 1, tint: 1 }], [-15.8, 26, WEST, { w: 11, rank: 1, open: true, tint: 0.95, inside: 'none' }], [15.8, 24.6, EAST, { w: 11, rank: 1, tint: 1.02 }], [-15.4, 38, WEST, { w: 7.6, rank: 0, tint: 0.9 }], [15.4, 37, EAST, { w: 8, rank: 0, open: true, tint: 0.95, inside: 'jade' }]]) put(x, y, () => house({ d: 4.4, h: 2.5, base: 0.5, bays: 3, ...o }), a);
   put(-13.4, 26, () => { for (let i = 0; i < 3; i++) { table(-3.4 + i * 3.4, 1.0, 0.5, 1.4, 0.55); for (let k = 0; k < 4; k++) k % 2 ? jue(-3.9 + i * 3.4 + k * 0.33, 1.0, 0.85, 1.1) : vessel(['zun', 'gu', 'gui', 'lei'][(i + k) % 4], -3.9 + i * 3.4 + k * 0.33, 1.0, 0.85, 0.42); } person(-1.6, 1.9, 0.5, { angle: 0.1, pose: 'kneel' }); person(1.8, 1.9, 0.5, { angle: -0.1, pose: "kneel", rank: 1 }); }, WEST);
   put(2.4, 7.5, () => chariot({ horses: 2, flag: true, coat: [0.21, 0.10, 0.045] }), 0.05); person(2.3, 7.7, 0.82, { angle: 0.05, pose: 'bow', rank: 1 }); person(3.0, 7.8, 0.82, { angle: 0.05, pose: 'stand', rank: 1 });
-  for (const [x, y, a, o] of [[-4.6, 3.2, 0.2, { pose: 'carry', holds: 'jar' }], [-5.2, 11.6, 2.6, {}], [-4.3, 12.2, -0.7, { rank: 1 }], [5.4, 18.2, 1.4, { pose: 'carry', holds: 'basket' }], [-3.6, 24, 3.0, { pose: 'carry', holds: 'pole' }], [4.7, 29, 0.1, {}], [-5.6, 31, 2.9, { pose: 'carry', holds: 'zun', rank: 1 }], [11, 13.2, 1.5, { pose: 'carry', holds: 'basket' }], [-12, 14.8, -1.5, {}], [-22, 13.4, 1.6, { pose: 'carry', holds: 'jar' }], [26, 14.5, -1.4, {}], [1.6, -8.4, 3.1, { pose: 'carry', holds: 'pole' }]]) person(x, y, 0, { angle: a, ...o }); put(-4.9, 17.4, () => beast('dog'), 2); put(-31, 14, () => { cart('logs'); within([0, -2.9, 0], {}, () => beast('ox', { tint: [0.16, 0.085, 0.04] })); }, EAST);
+  for (const [x, y, a, o] of [[-4.6, 3.2, 0.2, { pose: 'carry', holds: 'jar' }], [-5.2, 11.6, 2.6, {}], [-4.3, 12.2, -0.7, { rank: 1 }], [5.4, 18.2, 1.4, { pose: 'carry', holds: 'basket' }], [-3.6, 24, 3.0, { pose: 'carry', holds: 'pole' }], [4.7, 29, 0.1, {}], [-5.6, 31, 2.9, { pose: 'carry', holds: 'zun', rank: 1 }], [11, 13.2, 1.5, { pose: 'carry', holds: 'basket' }], [-12, 14.8, -1.5, {}], [-22, 13.4, 1.6, { pose: 'carry', holds: 'jar' }], [26, 14.5, -1.4, {}], [1.6, -8.4, 3.1, { pose: 'carry', holds: 'pole' }]]) person(x, y, 0, { angle: a, ...o }); put(-4.9, 17.4, () => beast('dog'), 2);
 }
 
 // ==== the bronze casters
@@ -143,34 +160,27 @@ export function greatHall() {
   });
 }
 
-// ==== the rest of the city, seen from afar: the same parts, coarser
-const free = (x, y) => (abs(x) < 38 && y > 40 && y < 116) || abs(x) < 12 || (y > 8.5 && y < 46 && abs(x) < 68) || (y < 12 && abs(x) < 70) || abs(y - 14) < 5;
-export function quarters(x0, x1, y0, y1) { return () => { for (let y = y0; y < y1; y += 15) for (let x = x0; x < x1; x += 14) { const px = x + U(-1.5, 1.5), py = y + U(-1.5, 1.5); if (free(px, py) || rnd() < 0.10) continue; put(px, py, () => { const k = rnd(); k < 0.3 ? YARD[0]() : k < 0.6 ? YARD[1]() : house({ w: U(6.5, 11), d: U(3.8, 4.8), h: 2.3, base: 0.35, bays: 3, tint: U(0.82, 1.05), wall: rnd() < 0.4 ? 'rammed' : 'lime', inside: 'any' }); if (rnd() < 0.5) between([-6, -5.5], [5, -5.5], l => fence(l, { kind: 2 })); }, U(-0.12, 0.12) + (rnd() < 0.25 ? PI / 2 : 0)); } }; }
+// ==== behind the great hall, and the way out to the fields (the new streets stand in districts/)
 export function backHall() { put(0, 128, () => house({ w: 26, d: 7, h: 3.6, base: 1.1, bays: 7, rank: 2, over: 1.4, inside: 'temple' })); for (const s of [-1, 1]) put(s * 24, 126, () => house({ w: 12, d: 5, h: 2.8, base: 0.7, bays: 3, rank: 1 })); }
-export function fields() { for (const [x, y, k] of [[-26, -96, 0], [30, -97.5, 1], [44, -95, 0], [-48, -97, 1]]) put(x, y, YARD[k], NORTH); put(-5.4, -90, () => { cart('grain'); within([0, -2.9, 0], {}, () => beast('ox')); }, NORTH); person(3.2, -91, 0, { angle: 0.2, pose: 'carry', holds: 'pole' }); person(-3.4, -87.6, 0, { angle: 1.9 }); for (let i = 0; i < 6; i++) person(-40 + i * 13, -104 + (i % 3) * 2, 0, { pose: 'work' }); }
+export function fields() { put(-5.4, -90, () => { cart('grain'); within([0, -2.9, 0], {}, () => beast('ox')); }, NORTH); person(3.2, -91, 0, { angle: 0.2, pose: 'carry', holds: 'pole' }); person(-3.4, -87.6, 0, { angle: 1.9 }); for (const s of [-1, 1]) { banner(s * 4.6, -87.6, 0, 6.2); torch(s * 3.6, -101.4); } put(9.4, -104.4, () => { shed({ w: 5.4, d: 3.4, bays: 2, h: 2.3 }); K.spot('food', 'the resting place on the south road', 0, -2.6, { wide: 3, also: ['square'] }); K.job('cook', 0.8, -0.4, 0); K.hearth(0.8, -1.2, 0); mat(-1.3, 0.4, 0, 2, 1.6); }, EAST); }
+/** the walls: the south side with its gate stands already; west (with a gate of its own), east and north */
+export function farWalls() { put(-112, -20, () => sideWall(18), PI / 2); put(-112, 30, () => sideWall(162), PI / 2); put(112, 192, () => sideWall(212), -PI / 2); put(112, 192, () => sideWall(74), PI); put(-38, 192, () => sideWall(74), PI); rampart(-118, -60); rampart(60, 118); }
 
 const PART = (name, x0, y0, x1, y1, seed, make, more) => ({ name, box: [x0, y0, x1, y1], seed, make, ...more });
 export const CHUNKS = [
   PART('bridge', -4, -86, 4, -38, 1, bridge), PART('landing', -30, -50, 34, -30, 2, landing), PART('gate', -16, -33, 24, -11, 3, gate),
-  PART('wall west', -60, -31, -16, -13, 4, () => rampart(-60, -16)), PART('wall east', 16, -31, 60, -13, 5, () => rampart(16, 60)), PART('wall far', -118, -31, 118, 156, 6, () => { rampart(-118, -60); rampart(60, 118); put(-112, -20, () => sideWall(170), PI / 2); put(112, 150, () => sideWall(170), -PI / 2); put(112, 150, () => sideWall(224), PI); }, { back: true }),
+  PART('wall west', -60, -31, -16, -13, 4, () => rampart(-60, -16)), PART('wall east', 16, -31, 60, -13, 5, () => rampart(16, 60)), PART('wall far', -120, -31, 120, 200, 6, farWalls, { back: true }),
   PART('avenue', -22, -12, 22, 44, 7, avenue), PART('west lanes', -68, -13, -10, 11, 8, westLanes), PART('east lanes', 10, -13, 68, 11, 9, eastLanes), PART('foundry', -66, 17, -26, 46, 10, foundry), PART('shrine', 25, 18, 61, 47, 11, shrine),
   PART('palace gate', -31, 38, 31, 51, 12, palaceGate), PART('wing west', -34, 48, -28, 98, 13, wing(-1)), PART('wing east', 28, 48, 34, 98, 14, wing(1)), PART('court', -28, 56, 28, 82, 15, court), PART('great hall', -28, 86, 28, 112, 16, greatHall),
-  PART('quarter 00', -108, 44, -68, 86, 31, quarters(-100, -72, 52, 82)),
-  PART('quarter 01', -108, 74, -68, 116, 32, quarters(-100, -72, 82, 112)),
-  PART('quarter 02', -108, 104, -68, 146, 33, quarters(-100, -72, 112, 142)),
-  PART('quarter 10', -80, 44, -38, 86, 34, quarters(-72, -44, 52, 82)),
-  PART('quarter 11', -80, 74, -38, 116, 35, quarters(-72, -44, 82, 112)),
-  PART('quarter 12', -80, 104, -38, 146, 36, quarters(-72, -44, 112, 142)),
-  PART('quarter 20', 36, 44, 78, 86, 37, quarters(44, 72, 52, 82)),
-  PART('quarter 21', 36, 74, 78, 116, 38, quarters(44, 72, 82, 112)),
-  PART('quarter 22', 36, 104, 78, 146, 39, quarters(44, 72, 112, 142)),
-  PART('quarter 30', 66, 44, 106, 86, 40, quarters(74, 102, 52, 82)),
-  PART('quarter 31', 66, 74, 106, 116, 41, quarters(74, 102, 82, 112)),
-  PART('quarter 32', 66, 104, 106, 146, 42, quarters(74, 102, 112, 142)),
-  PART('west', -108, -12, -70, 48, 23, quarters(-100, -72, -4, 46)),
-  PART('east', 70, -12, 106, 48, 24, quarters(74, 102, -4, 46)),
+  PART('bones west', -68, 48, -56, 96, 31, W.boneWest), PART('bones east', -58, 48, -36, 100, 32, W.boneEast), PART('courts south', -69, 99, -38, 123, 33, W.courtsSouth), PART('courts north', -69, 120, -37, 146, 34, W.courtsNorth),
+  PART('brewers', -106, 49, -76, 97, 35, W.brewers), PART('jade', -106, 102, -77, 147, 36, W.jade), PART('granaries north', -106, 19, -74, 46, 37, W.granaryNorth), PART('granaries south', -106, -11, -72, 10, 38, W.granarySouth),
+  PART('chariot ring', 38, 48, 68, 76, 39, E.chariotRing), PART('chariot sheds', 37, 73, 69, 97, 40, E.chariotSheds), PART('garden', 37, 98, 69, 146, 41, E.garden), PART('weavers west', 76, 56, 90, 95, 42, E.weaversWest), PART('weavers east', 84, 50, 106, 96, 43, E.weaversEast),
+  PART('carpenters south', 76, 98, 106, 122, 44, E.carpentersSouth), PART('carpenters north', 75, 118, 106, 147, 45, E.carpentersNorth), PART('cattle north', 75, 19, 106, 47, 46, E.cattleNorth), PART('cattle south', 73, -11, 106, 10, 47, E.cattleSouth),
+  PART('road west', -104, 145, -38, 162, 48, N.roadWest), PART('road middle', -38, 144, 40, 161, 49, N.roadMiddle), PART('road east', 40, 145, 104, 162, 50, N.roadEast), PART('ingots', -104, 161, -44, 186, 51, N.ingotYard), PART('wall works', -40, 162, 40, 200, 52, N.wallWorks), PART('captives', 45, 161, 105, 186, 53, N.captives),
+  PART('west gate', -122, -3, -102, 31, 54, C.westGate), PART('sunken south', -144, 22, -118, 56, 55, C.sunkenSouth), PART('sunken north', -144, 56, -117, 92, 56, C.sunkenNorth), PART('canal', -158, -24, -142, 76, 57, C.canal), PART('potters north', -184, 16, -154, 54, 58, C.pottersNorth), PART('potters south', -183, -16, -155, 11, 59, C.pottersSouth), PART('camp', -145, -26, -116, 7, 60, C.camp),
+  PART('fishers east', -46, -102, -13, -80, 61, S.fishersEast), PART('fishers west', -96, -103, -42, -66, 62, S.fishersWest), PART('threshing', 12, -100, 72, -84, 63, S.threshing), PART('millet', 14, -136, 92, -97, 64, S.millet), PART('tomb pit', -80, -166, -42, -118, 65, S.tombPit), PART('tomb yard', -98, -174, -28, -117, 66, S.tombYard), PART('altar ground', 36, -170, 80, -128, 67, S.altarGround),
   PART('back hall', -34, 118, 34, 136, 25, backHall),
-  PART('fields', -52, -110, 48, -84, 26, fields)
+  PART('fields', -8, -108, 13, -85, 26, fields)
 ];
 export const BOATS = [{ x: -15.5, y: -50.2, yaw: 0.04, l: 7, load: 5 }, { x: -9.6, y: -52.6, yaw: 0.3, l: 5.4, load: 0 }, { x: 12.5, y: -58.5, yaw: 2.9, l: 6.2, load: 3, drift: 1, man: 1 }, { x: 21, y: -47.6, yaw: -0.2, l: 5, load: 0 }, { x: -30, y: -65, yaw: 0.1, l: 6, load: 4, drift: -1, man: 1 }];
 
@@ -178,7 +188,14 @@ export const BOATS = [{ x: -15.5, y: -50.2, yaw: 0.04, l: 7, load: 5 }, { x: -9.
 export const TREES = (() => {
   const o = [[-11.4, 33, 2, 1], [11.6, 31, 0, 1.05], [11.8, 0.6, 1, 1.1], [-11.6, -2.2, 0, 0.9], [-24.6, 6.5, 1, 1], [-39.6, 6, 0, 0.95], [26, 7.4, 1, 1], [40.2, 6, 0, 1], [-54, 5.8, 1, 1], [54, 6, 1, 1.05], [-24.6, 34, 0, 1], [24, 40, 2, 0.9], [-23.6, 45 - 5, 1, 1], [30, 24.6, 1, 0.95], [57, 40.6, 2, 1], [29.4, 41.5, 2, 0.95], [55.4, 24.4, 1, 1], [-25.4, 84, 2, 0.95], [25.4, 84, 2, 1], [-36, 100, 2, 1], [36, 100, 2, 1.05], [-33, 112, 0, 1.1], [33, 112, 0, 1], [-14, 117, 2, 1], [14, 118, 2, 1], [-30, -30.8 - 6, 0, 0.9], [21.6, -34, 1, 1.1], [38, -36, 0, 1.1]], h = (i, k) => { const v = Math.sin(i * 91.7 + k * 47.3) * 43758.5453; return v - Math.floor(v); };
   for (const [x, y] of [[-34, -42.6], [-44, -41], [33, -42.4], [47, -41.6], [62, -42], [-62, -41], [-9.5, -84.6], [8.4, -85.4], [-22, -83.6], [24, -84], [40, -83], [-40, -83.4], [-58, -84], [60, -84]]) o.push([x, y, 3, 0.85 + 0.35 * h(x, y)]);
-  for (let i = 0; i < 64; i++) { const x = (h(i, 1) * 2 - 1) * 100, y = 44 + h(i, 2) * 98; if (abs(x) < 38 && y < 122) continue; o.push([x, y, Math.floor(h(i, 3) * 3), 0.8 + 0.4 * h(i, 4)]); } for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, x = s * (70 + 32 * h(i, 5)), y = -8 + 54 * h(i, 6); if (abs(y - 14) > 5) o.push([x, y, Math.floor(h(i, 3) * 3), 0.8 + 0.4 * h(i, 4)]); }
-  for (let i = 0; i < 230; i++) { const a = h(i, 7) * 6.283, r = 150 + 330 * h(i, 8) ** 1.4, x = r * cos(a) * 1.15, y = 20 + r * sin(a); if (abs(y + 62) < 46 && abs(x) < 330) continue; o.push([x, y, h(i, 9) < 0.5 ? 2 : 0, 1.0 + 0.7 * h(i, 10)]); } for (let i = 0; i < 90; i++) { const x = (h(i, 11) * 2 - 1) * 150, y = -126 - 90 * h(i, 12); if (abs(x) > 12) o.push([x, y, Math.floor(h(i, 3) * 3), 0.9 + 0.5 * h(i, 4)]); }
-  for (let i = 0; i < 60; i++) { const s = i % 2 ? 1 : -1, x = s * (12 + 90 * h(i, 13)); o.push([x, i % 4 < 2 ? -32.4 + h(i, 14) : -85 - 6 * h(i, 14), 4, 0.6 + 0.7 * h(i, 15)]); } for (const s of [-1, 1]) for (let i = 0; i < 9; i++) o.push([s * 25.6, 52 + i * 3.4, 4, 0.7 + 0.3 * h(i, s + 3)]); return o;
+  // trees of the new streets, each where it belongs: mulberries for the weavers, willows by the water, old elms where people meet
+  o.push([-49.6, 84, 0, 0.9], [-40.6, 92, 0, 1.0], [-68, 72.6, 1, 0.9], [-59.6, 127.4, 2, 1.15], [-66, 139, 1, 0.9], [-43.2, 134.8, 0, 0.85], [-50.4, 107, 1, 0.8], [-82.4, 57.4, 1, 1.25], [-104, 87.4, 0, 1], [-80.4, 90.6, 2, 0.9], [-87.4, 116, 4, 1.1], [-96.6, 112.6, 1, 0.85], [-104, 146, 0, 1.1], [-104.2, 44.6, 2, 0.95], [-75.6, 45, 0, 0.9], [-104.4, 9, 0, 0.9],
+    [68.4, 56.2, 0, 1], [38.4, 69.2, 2, 1.0], [39, 96, 0, 0.9], [68.6, 98.4, 1, 0.9], [43.4, 124.2, 3, 1.0], [63.8, 120.6, 3, 1.1], [62.6, 133, 3, 0.85], [46, 110, 3, 0.9], [44.6, 139.4, 2, 1.1], [57, 138.8, 4, 1.3], [60, 107, 4, 1.2], [41.6, 133.6, 4, 1.1],
+    [88.4, 57.6, 1, 0.85], [88.2, 62.4, 1, 0.95], [88, 67, 1, 0.8], [98.6, 59.6, 1, 0.9], [98.8, 69.6, 1, 0.85], [98, 76.4, 1, 0.95], [104.6, 85.6, 1, 0.9], [78, 94.6, 1, 0.95], [78.6, 73.2, 1, 0.85], [105, 101.6, 2, 0.9], [78, 124.6, 0, 1.0], [104.4, 127, 0, 0.9], [75.8, 18.8 + 20, 0, 0.9], [105, 44.4, 2, 1.0], [75.4, -10, 0, 0.9],
+    [-103.6, 148.6, 0, 0.9], [-66.4, 147.6, 2, 1.1], [-24, 148, 0, 1.0], [26, 147.8, 2, 0.95], [58, 148.2, 0, 1.0], [-94.6, 173.6, 0, 0.9], [-36.6, 161.8, 1, 0.9], [42.6, 163.6, 2, 1.1], [103, 167.6, 0, 0.8], [57, 181, 0, 0.9],
+    [-121, 22, 1, 0.9], [-134.4, 36.6, 0, 1.05], [-119.6, 53, 2, 1.0], [-133.8, 77.4, 1, 1], [-135.6, 91, 0, 1.1], [-126.4, 95.6, 2, 1.0], [-157.6, 22.4, 0, 0.9], [-181.6, 11, 2, 1.1], [-157.4, 51.8, 1, 1.0], [-182.6, 50, 0, 1.0], [-134.8, -24, 2, 1.0], [-119.4, -2.6, 0, 0.9], [-158.6, -11.4, 4, 1.3], [-181, -14.4, 0, 1.1]);
+  for (let i = 0; i < 15; i++) { const y = -20 + i * 8.6 + 3 * h(i, 21), s = i % 2 ? 1 : -1; if (abs(y - 14) > 7 && abs(y - 56) > 3) o.push([-150 + 3.4 * Math.sin(y / 31) + s * (7.4 + h(i, 22)), y, i % 5 === 3 ? 0 : 3, 0.75 + 0.35 * h(i, 23)]); }   // willows along the canal
+  o.push([-31, -84.8, 3, 1.1], [-46.6, -85.6, 3, 1.0], [-74, -84.6, 3, 1.15], [-92, -86, 3, 1.0], [-56, -102.6, 0, 1.0], [-98, -104, 2, 1.1], [-13, -101.6, 1, 1.0], [12.6, -86.8, 3, 0.95], [44.4, -99, 1, 1.0], [75, -96, 0, 1.1], [92, -104, 2, 1.1], [17, -109, 4, 1.2], [-25, -122, 2, 1.1], [-28, -140, 0, 1.0], [-98.6, -126, 2, 1.0], [-98, -152, 0, 1.1], [-83, -166, 2, 1.1], [-30, -172, 0, 1.0], [36, -130, 0, 1.0], [72.6, -161, 2, 1.1], [33, -154, 2, 1.15], [78.6, -137, 0, 1.0], [48, -171, 2, 1.1]);
+  for (let i = 0; i < 230; i++) { const a = h(i, 7) * 6.283, r = 150 + 330 * h(i, 8) ** 1.4, x = -30 + r * cos(a) * 1.15, y = 10 + r * sin(a); if (abs(y + 62) < 46 && abs(x) < 330 || x > -190 && x < 122 && y > -182 && y < 204) continue; o.push([x, y, h(i, 9) < 0.5 ? 2 : 0, 1.0 + 0.7 * h(i, 10)]); } for (let i = 0; i < 90; i++) { const x = (h(i, 11) * 2 - 1) * 170 - 30, y = -184 - 60 * h(i, 12); o.push([x, y, Math.floor(h(i, 3) * 3), 0.9 + 0.5 * h(i, 4)]); }
+  for (let i = 0; i < 60; i++) { const s = i % 2 ? 1 : -1, x = s * (12 + 90 * h(i, 13)); o.push([x, i % 4 < 2 ? -32.4 + h(i, 14) : -85 - 6 * h(i, 14), 4, 0.6 + 0.7 * h(i, 15)]); } for (const s of [-1, 1]) for (let i = 0; i < 9; i++) o.push([s * 25.6, 52 + i * 3.4, 4, 0.7 + 0.3 * h(i, s + 3)]); return o.filter(([x, y, k]) => toCanal(x, y) > 4.6 + (y < -66 ? 99 : 0) * 0 && hole(x, y) === null && (k !== 4 || street(x, y)[0] < 0.4));
 })();

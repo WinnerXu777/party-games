@@ -7,6 +7,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { WATER, height, cover, stream } from './ground.js';
+import { CANAL, EDGE, LINES, POND, soil, toCanal, toPond } from './plan.js';
 
 const ask = new URLSearchParams(location.search);
 export const still = ask.has('still');
@@ -42,7 +43,7 @@ const HAZE = `uniform vec3 uSun, uHaze, uGlow; uniform float uThick, uLow, uBase
   vec3 hazed(vec3 c, vec3 w) { vec3 d = w - cameraPosition; float l = length(d); d /= l; float low = exp(-max(0.0, (w.y + cameraPosition.y) * 0.5) * uLow); float f = 1.0 - exp(-l * (uThick * low + uBase)); return mix(c, mix(uHaze, uGlow, pow(max(dot(d, uSun), 0.0), 5.0)), f); }`;
 const SP = 'uniform sampler2D spots; vec4 sp(vec2 p) { return (texture2D(spots, p) - 0.5) * 3.0; }';
 // how high the highest thing stands over every spot: what lies below it stays dry
-const YARD = [-122, -156, 244, 278], ROOF = `uniform sampler2D tRoof; float roofOver(vec2 p) { vec2 u = vec2(p.x - (${YARD[0]}.0), ${YARD[1] + YARD[3]}.0 - p.y) / vec2(${YARD[2]}.0, ${YARD[3]}.0); return u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ? -50.0 : texture2D(tRoof, u).r; }`;
+const YARD = [-190, -202, 312, 382], ROOF = `uniform sampler2D tRoof; float roofOver(vec2 p) { vec2 u = vec2(p.x - (${YARD[0]}.0), ${YARD[1] + YARD[3]}.0 - p.y) / vec2(${YARD[2]}.0, ${YARD[3]}.0); return u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ? -50.0 : texture2D(tRoof, u).r; }`;
 /** rings of drops on still water: a push on the direction of the surface */
 const RINGS = `vec2 rings(vec2 p, float time) { vec2 o = vec2(0.0); for (int k = 0; k < 3; k++) { vec2 q = p * (2.6 + float(k) * 0.7) + float(k) * 7.31, g = floor(q), f = fract(q) - 0.5; float h = fract(sin(dot(g, vec2(127.1, 311.7))) * 43758.5453), t = fract(time * (0.9 + 0.3 * h) + h * 9.0); vec2 c = f - (vec2(h, fract(h * 57.0)) - 0.5) * 0.4; float r = length(c); o += c / max(r, 0.02) * sin((r - t * 0.45) * 60.0) * smoothstep(0.07, 0.0, abs(r - t * 0.45)) * (1.0 - t); } return o; }`;
 const T = (255 / 160).toFixed(4);
@@ -125,14 +126,14 @@ export function shape(m, turned = false) {
 
 // ---- the ground: fine squares in the city, wider ones farther off, up to the hills
 {
-  const axis = (a, b, far) => { const o = []; for (let v = a; v <= b + 0.01; v += phone ? 2 : 1.4) o.push(v); let s = 2; for (let v = b; v < far;) { s *= 1.13; v += s; o.push(v); } s = 2; for (let v = a; v > -far;) { s *= 1.13; v -= s; o.unshift(v); } return o; };
-  const X = axis(-116, 116, 1900), Y = axis(-104, 156, 1900), n = X.length * Y.length, p = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), f = []; let k = 0;
+  const axis = (a, b, far) => { const o = []; for (let v = a; v <= b + 0.01; v += phone ? 2.4 : 1.9) o.push(v); let s = 2; for (let v = b; v < far;) { s *= 1.13; v += s; o.push(v); } s = 2; for (let v = a; v > -far;) { s *= 1.13; v -= s; o.unshift(v); } return o; };
+  const with_ = (l, more) => { const o = l.concat(more).sort((a, b) => a - b); return o.filter((v, i) => !i || v - o[i - 1] > 0.0005); }, X = with_(axis(EDGE.x0 - 4, 118, 1900), LINES[0]), Y = with_(axis(EDGE.y0 - 2, 200, 1900), LINES[1]), n = X.length * Y.length, p = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), tint = new Uint8Array(n * 4), earth = new Uint8Array(n * 4), f = []; let k = 0;
   for (const y of Y) for (const x of X) {
     const h = height(x, y), e = 0.6 + Math.hypot(x, y) * 0.01, c = cover(x, y), N = [height(x - e, y) - height(x + e, y), height(x, y - e) - height(x, y + e), 2 * e], l = Math.hypot(...N);
-    p.set([x, y, h], k * 3); nor.set(N.map(v => v / l), k * 3); uv.set([x, y], k * 2); tint.set(c.map(v => v * 255).concat(255), k * 4); k++;
+    p.set([x, y, h], k * 3); nor.set(N.map(v => v / l), k * 3); uv.set([x, y], k * 2); tint.set(c.map(v => v * 255).concat(255), k * 4); earth.set(soil(x, y).map(v => v * 128), k * 4); k++;
   }
   for (let j = 0; j < Y.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { const q = j * X.length + i; f.push(q, q + 1, q + X.length, q + 1, q + X.length + 1, q + X.length); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('tint', new THREE.BufferAttribute(tint, 4, true)); g.setIndex(f);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('tint', new THREE.BufferAttribute(tint, 4, true)); g.setAttribute('soil', new THREE.BufferAttribute(earth, 4, true)); g.setIndex(f);
   const grass = { value: pic('grass_col', { colour: true }) };
   M.ground = scan('earth', 3.6, { bump: 1.2, rough: 0.96 }, { pools: true, head: 'uniform sampler2D grass;', more: { grass }, body: `
       vec3 cov = vTint.rgb / ${T}; vec2 w = vW.xz; float far = smoothstep(18.0, 120.0, distance(vW, cameraPosition));
@@ -141,10 +142,10 @@ export function shape(m, turned = false) {
       vec4 mid = sp(w * 0.11); float gm = smoothstep(0.38, 0.62, cov.r + 0.13 * mid.g + 0.10 * small.b);
       diffuseColor.rgb *= 1.0 + 0.10 * big.b + 0.08 * mid.r;
       float r1 = abs(abs(w.x + 0.22 * mid.b * 0.4) - 1.05), rut = cov.b * (1.0 - smoothstep(0.10, 0.24, r1)); diffuseColor.rgb *= 1.0 - 0.30 * rut;
-      diffuseColor.rgb = mix(diffuseColor.rgb, gr, gm * (1.0 - 0.8 * rut));
+      diffuseColor.rgb *= mix(vec3(1.0), vSoil, clamp(0.72 + 0.5 * mid.g + 0.3 * small.r, 0.0, 1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, gr, gm * (1.0 - 0.8 * rut));
       float hills = smoothstep(18.0, 90.0, vW.y); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.050, 0.085, 0.030), vec3(0.15, 0.17, 0.07), smoothstep(-0.7, 1.0, sp(w * 0.0035).r + 0.7 * sp(w * 0.014).g)) * (1.0 + 0.55 * sp(w * 0.045).r + 0.35 * mid.r), hills);
       diffuseColor.rgb *= mix(1.0, 0.46, clamp(cov.g * 1.1, 0.0, 1.0)); vTint_ = vec2(cov.g, gm);`, rough: 'roughnessFactor = mix(roughnessFactor, 0.42, clamp(vTint_.x * 0.9 - 0.15, 0.0, 1.0));' });
-  const was = M.ground.onBeforeCompile; M.ground.onBeforeCompile = s => { was(s); s.fragmentShader = s.fragmentShader.replace('diffuseColor.rgb *= vTint.rgb;', '').replace('void main() {', 'vec2 vTint_;\nvoid main() {'); };
+  const was = M.ground.onBeforeCompile; M.ground.onBeforeCompile = s => { was(s); s.fragmentShader = s.fragmentShader.replace('diffuseColor.rgb *= vTint.rgb;', '').replace('void main() {', 'vec2 vTint_; varying vec3 vSoil;\nvoid main() {'); s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 soil; varying vec3 vSoil;\nvoid main() {\nvSoil = soil.rgb * 1.9922;'); };
   const o = new THREE.Mesh(g, M.ground); o.receiveShadow = true; o.name = 'ground'; plan.add(o);
 }
 
@@ -211,6 +212,8 @@ const waterMat = new THREE.ShaderMaterial({
 });
 const water = (() => {
   const nx = 220, ny = 26, p = [], deep = [], f = []; for (let i = 0; i <= nx; i++) { const s = i / nx * 2 - 1, x = 900 * Math.sign(s) * Math.abs(s) ** 1.9, c = stream(x); for (let j = 0; j <= ny; j++) { const y = c + (j / ny * 2 - 1) * 27; p.push(x, WATER, -y); deep.push(WATER - height(x, y)); } }
+  const sheet = (n, m, P) => { const o = p.length / 3; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const [x, y] = P(i / n, j / m); p.push(x, WATER, -y); deep.push(WATER - height(x, y)); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = o + i * (m + 1) + j; f.push(q, q + m + 1, q + 1, q + 1, q + m + 1, q + m + 2); } };
+  sheet(10, 90, (u, v) => { const y = -48 + v * (CANAL.to + 54); return [CANAL.x(Math.min(y, CANAL.to)) + (u * 2 - 1) * 6, y]; }); sheet(24, 28, (u, v) => [POND.x + (u * 2 - 1) * (POND.a + 3), POND.y + (v * 2 - 1) * (POND.b + 4)]);   // the canal of the western suburb and the pond of the palace
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = i * (ny + 1) + j; f.push(q, q + ny + 1, q + 1, q + 1, q + ny + 1, q + ny + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('deep', new THREE.Float32BufferAttribute(deep, 1)); g.setIndex(f); const o = new THREE.Mesh(g, waterMat); o.renderOrder = 6; o.frustumCulled = false; scene.add(o); return o;
 })();
@@ -219,7 +222,7 @@ const clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WATER + 0.03);
 export const unmirrored = [];
 let wet = true; export const inMirror = { before: () => {}, after: () => {} };
 function reflect() {
-  wet = camera.position.z > 24 || camera.position.y > 14; water.visible = wet; if (!wet) return;            // from inside the walls nobody sees the river
+  const ex = camera.position.x, ey = -camera.position.z; wet = ey < -24 || camera.position.y > 14 || ex < -108 && toCanal(ex, ey) < 60 || toPond(ex, ey) < 22 && ey > 98; water.visible = wet; if (!wet) return;            // from inside the walls nobody sees the river
   mirrorCam.copy(camera, false); mirrorCam.position.y = 2 * WATER - camera.position.y; const F = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); F.y *= -1; const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion); up.y *= -1;
   mirrorCam.up.copy(up); mirrorCam.lookAt(mirrorCam.position.clone().add(F)); mirrorCam.updateMatrixWorld(); mirrorCam.projectionMatrix.copy(camera.projectionMatrix); mirrorCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
   mirrorM.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(mirrorCam.projectionMatrix).multiply(mirrorCam.matrixWorldInverse);
