@@ -46,5 +46,5 @@ export function places() {
   for (const [x, y, w] of [[-45, 62.4, 7], [45, 62.4, 7], [-76, 62.4, 5], [110, 62.4, 7], [-45, -61.6, 7], [45, -61.6, 7], [76, 12, 5], [-122, 31, 6], [-30, 116, 6], [-124, 116, 6], [98, 116, 6], [44, 116, 6], [-62, 137, 4], [-31, 96, 4], [-22, -86, 5], [90, 30, 4]]) add('yard', 'the lane', x, y, 0, { wide: w });
   for (const [x, y] of [[-60, 62.4], [60, 62.4], [-140, 62.4], [140, 62.4], [0, 116], [-56, 116], [76, 116], [0, 134], [100, -61.6], [-90, -61.6], [0, -90], [76, 30], [-122, 20]]) add('square', 'the street', x, y, 0, { wide: 6 });
   for (const [n, x, y] of [['the south road', 0, -127], ['outside the west gate', -156.6, 62.4], ['outside the east gate', 156.6, 62.4], ['the north gate', 0, 155], ['the west end of the river lane', -155, -61.4], ['the east end of the river lane', 155, -61.4]]) add('edge', n, x, y, 0, { also: ['gate'] });
-  return { name: 'Tang city', box: [-165, -129, 165, 165], start: [0, -4, 0], places: out };
+  return { name: 'Tang city', box: [-165, -129, 165, 165], start: [0, -4, 0], places: out.sort((a, b) => (b.name === 'the Great Goose Pagoda') - (a.name === 'the Great Goose Pagoda')) }; // the monks live in the first temple
 }

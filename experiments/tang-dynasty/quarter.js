@@ -40,7 +40,7 @@ function showRoofs(r, x, y, z) {
   for (const { o, of: [set, k], end, m, c } of r.sets) { let n = 0; const M4 = o.instanceMatrix, own = o.geometry.attributes.own; r.list.forEach(({ from, to }, i) => { if (end ? !how[i][1] : how[i][0] < 2) return; const a = from[set][k], b = to[set][k]; M4.array.set(m.subarray(a * 16, b * 16), n * 16); own.array.set(c.subarray(a * 4, b * 4), n * 4); n += b - a; }); o.count = n; o.visible = n > 0; M4.needsUpdate = own.needsUpdate = true; }
   if (r.lane) { let n = 0; const ix = r.lane.geometry.index; r.list.forEach(({ from, to }, i) => { if (how[i][0] !== 1) return; ix.array.set(r.all.subarray(from.lane, to.lane), n); n += to.lane - from.lane; }); r.lane.geometry.setDrawRange(0, n); r.lane.visible = n > 0; ix.needsUpdate = true; }
 }
-// the water mirrors the plain version of every house, without the tiles along the edges of its roofs
+// the water mirrors the plain version of every house, without the gold and the tiles along the edges of its roofs
 const trim = [];
 mirrored.before = () => { for (const p of parts) if (p.close) { p.near.visible = false; p.far.visible = true; } for (const o of trim) o.visible = false; }; mirrored.after = () => { for (const p of parts) if (p.close) { p.near.visible = true; p.far.visible = false; } for (const o of trim) o.visible = true; };
 /** a boat: fine close by, plain further off */
@@ -49,7 +49,7 @@ export function afloat(seed, make) { const g = new THREE.Group(), near = group(c
 function together() {
   const by = new Map(); for (const p of parts) { p.own = []; for (const o of [...p.far.children]) if (o.isInstancedMesh) { if (o.name === 'tiles') trim.push(o); } else { p.far.remove(o); if (!by.has(o.name)) by.set(o.name, []); by.get(o.name).push([p, o]); } }
   for (const [k, list] of by) { const sum = f => list.reduce((n, [, o]) => n + f(o.geometry), 0), b = new THREE.BatchedMesh(list.length, sum(g => g.attributes.position.count), sum(g => g.index.count), M[k]), { castShadow, receiveShadow, renderOrder } = list[0][1]; Object.assign(b, { castShadow, receiveShadow, renderOrder, name: k, frustumCulled: false }); const one = new THREE.Matrix4();
-    for (const [p, o] of list) { const at = b.addInstance(b.addGeometry(o.geometry)); b.setMatrixAt(at, one); p.own.push([b, at]); o.geometry.dispose(); } plan.add(b); }
+    for (const [p, o] of list) { const at = b.addInstance(b.addGeometry(o.geometry)); b.setMatrixAt(at, one); p.own.push([b, at]); o.geometry.dispose(); } plan.add(b); if (k === 'gold') trim.push(b); }
   for (const p of parts) { let on = true; Object.defineProperty(p.far, 'visible', { get: () => on, set: v => { if (v === on) return; on = v; for (const [b, at] of p.own) b.setVisibleAt(at, v); } }); }
 }
 export async function make(list, tell, pause) {
@@ -58,7 +58,7 @@ export async function make(list, tell, pause) {
   together();
   setLamps(WALK.lamps); facts.ms = performance.now() - t0; if (facts.missing.size) console.warn('no material for', [...facts.missing].join(', ')); shade();
 }
-let stood = [1e9, 0, 0]; let reach = phone ? 17 : rich ? 52 : 24; export const setReach = r => { reach = r; };
+let stood = [1e9, 0, 0]; let reach = phone ? 17 : rich ? 45 : 24; export const setReach = r => { reach = r; };
 const drop = g => { plan.remove(g); g.traverse(o => { if (o.isInstancedMesh) { o.geometry.deleteAttribute('own'); o.dispose(); } else if (o.isMesh) o.geometry.dispose(); }); };
 /** shows each piece near or far. The fine version is made when the visitor comes close, one piece a picture, and thrown away again on phones */
 export function choose(x, y, z, all = false) {

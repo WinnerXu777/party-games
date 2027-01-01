@@ -35,7 +35,7 @@ export const ROADS = (() => {
   };
 })();
 export function traffic(o) {
-  const { ground, phone } = o, H = new Herds({ ...o, name: 'tiles', near: phone ? 20 : 40, seen: phone ? 70 : 150 }), day = [5, 19.5], T = teams(H, { hours: day, phone }), W = Object.fromEntries(Object.entries(ROADS).map(([k, p]) => [k, road(p, ground)]));
+  const { ground, phone } = o, H = new Herds({ ...o, name: 'beasts', near: phone ? 20 : 40, seen: phone ? 70 : 150 }), day = [5, 19.5], T = teams(H, { hours: day, phone }), W = Object.fromEntries(Object.entries(ROADS).map(([k, p]) => [k, road(p, ground)]));
   H.narrow(-2.6, -21, 2.6, -4); H.narrow(11, -98, 13, -94);
   const west_ = { group: 'sogdian', age: 41 }, SILK = ['#7a2318', '#27493f', '#8a6420'];
   const TRAIN = { beast: 'camel', wear: ['halter', 'pad', 'pack'], cloth: SILK, trim: '#b08a3c', first: man(west_) }, NEXT = { ...man({ group: 'sogdian', age: 29 }), walks: ['walk', []] };
@@ -47,8 +47,8 @@ export function traffic(o) {
   T.ride(W.west, 165, [{ coat: 'black', cloth: '#5d1c16', trim: '#b08a3c', who: { age: 46 } }], { lead: { age: 27 } }); T.ride(W.north, 190, [{ coat: 'dun', cloth: '#3d4f66', trim: '#a08a5a', who: { age: 33 } }]); T.ride(W.avenue, 120, [{ coat: 'bay', cloth: '#27493f', trim: '#b08a3c', who: { age: 38 } }]);
   T.ride(W.innsBack, 110, [{ coat: 'grey', cloth: '#6b4a2a', trim: '#8a7a58', who: { age: 52 } }], { beast: 'donkey', hours: day, lead: { age: 16 } }); T.ride(W.iron, 260, [{ coat: 'brown', cloth: '#5b4a66', trim: '#8a7a58', who: { age: 29 } }], { beast: 'donkey', hours: day, lead: { age: 41 } });
   // the polo ground: two sides, one in red and one in blue saddle cloths, their horses with the tails tied
-  const side = (cloth, coats) => coats.map((coat, i) => ({ coat, cloth, trim: '#c39a4a', out: 1.6 * Math.sin(i * 2.4), ahead: -i * 4.2, who: { age: 22 + i * 3 } }));
-  T.ride(W.polo, 420, side('#8c1f18', ['bay', 'chestnut', 'black']), { pace: 1.9, hours: [8, 17.5] }); T.ride(W.polo, 480, side('#1f3a6b', ['white', 'dun', 'grey']), { pace: 1.9, hours: [8, 17.5] });
+  const side = (group, cloth, coats) => coats.map((coat, i) => ({ coat, cloth, trim: '#c39a4a', out: 1.6 * Math.sin(i * 2.4), ahead: -i * 4.2, who: { group, age: 22 + i * 3 } }));
+  T.ride(W.polo, 420, side('red', '#8c1f18', ['bay', 'chestnut', 'black']), { pace: 1.9, hours: [8, 17.5] }); T.ride(W.polo, 480, side('blue', '#1f3a6b', ['white', 'dun', 'grey']), { pace: 1.9, hours: [8, 17.5] });
   T.cart(W.west, 440, 'oxcarriage', 'red', { folk: [man({ ahead: 3.6, out: .8 }), { woman: true, act: 'stand', walks: ['walk_f', []], stands: ['stand', []], ahead: -.4, out: 1.4, age: 22 }] });
   T.cart(W.south, 150, 'oxcarriage', 'black', { folk: [man({ ahead: 3.6, out: .8 }), { woman: true, act: 'stand', walks: ['walk_f', []], stands: ['stand', []], ahead: -.4, out: 1.4, age: 30 }] });
   T.cart(W.east, 460, 'oxcart', 'yellow'); T.cart(W.iron, 150, 'oxcart', 'brown'); T.cart(W.north, 100, 'cart', 'bay', { beast: 'horse' }); T.cart(W.timber, 30, 'oxcart', 'red'); T.cart(W.timber, 260, 'oxcart', 'brown'); T.cart(W.kilns, 240, 'oxcart', 'yellow'); T.cart(W.innsBack, 250, 'oxcart', 'red');

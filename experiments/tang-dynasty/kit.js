@@ -156,7 +156,7 @@ export function tiled(P, u0, u1, len, { keep = null, tint = 0.8, slip = 0.01, un
       if (ends && (!keep || keep(u, 0.02))) { const [X, S, N] = frame(u, 0.05); tile(kind === 'cover' ? 'disc' : 'drip', add(P(u, -0.006), N, 0.05 + up), X, S, N, lane, 1, glaze); }
     }
     {
-      let a = 0, b = len; if (keep) { while (a < len && !keep(u, a)) a += 0.1; b = a; while (b < len && keep(u, b)) b += 0.1; } if (b - a < 0.1) continue; const m = mesh('lane'), first = m.k, cuts = 3, w = kind === 'cover' ? [[-0.07, 0, -0.8], [-0.04, 0.045, -0.4], [0.04, 0.045, 0.4], [0.07, 0, 0.8]] : [[-0.09, 0.02, 0.3], [0.09, 0.02, -0.3]];
+      let a = 0, b = len; if (keep) { while (a < len && !keep(u, a)) a += 0.1; b = a; while (b < len && keep(u, b)) b += 0.1; } if (b - a < 0.1) continue; const m = mesh('lane'), first = m.k, cuts = fine || glaze && edge < b - a ? 3 : 2, w = kind === 'cover' ? !fine ? [[-0.07, 0, -0.8], [0, 0.05, 0], [0.07, 0, 0.8]] : [[-0.07, 0, -0.8], [-0.04, 0.045, -0.4], [0.04, 0.045, 0.4], [0.07, 0, 0.8]] : [[-0.09, 0.02, 0.3], [0.09, 0.02, -0.3]];
       for (let k = 0; k <= cuts; k++) { const s = glaze && edge < b - a ? [a, a + edge, a + edge + 0.02, b][k] : mix(a, b, k / cuts), lc = (glaze && (s - a < edge + 0.01) ? glaze : BASE.lane).map(v => v * lane), [X, , N] = frame(u, clamp(s, 0.05, len - 0.05)); for (const [x, h, q] of w) m.point(add(add(P(u, s), X, x), N, 0.055 + up + h), unit(add(N, X, q)), u + x, s, lc); } const [X] = frame(u, len / 2); m.grid(first, cuts + 1, w.length, X[0] * (frame(u, len / 2)[1][1]) - X[1] * (frame(u, len / 2)[1][0]) > 0);
     }
   }
