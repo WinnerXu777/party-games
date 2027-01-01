@@ -26,7 +26,7 @@ export async function settle(notes, W, PATHS, high) {
   const spots = spotsOf(W, high), plan = new THREE.Group(); plan.rotation.x = -Math.PI / 2; plan.updateMatrixWorld(); scene.add(plan); ground = spots.ground; keep(notes, PATHS); herds = traffic({ plan, camera, paint, post, ...spots, high, notes, phone, water: WATER, wet: (x, y) => high(x, y) < WATER - .18 && !FIELDS.some(f => x > f[0] - .4 && x < f[2] + .4 && y > f[1] - .4 && y < f[3] + .4) && W.under(x, y, .2, 9, 99) === null });
   const C = places(notes), all = C.places.slice();
   // the rice of this city is ripe: the ninth month
-  const crowd = await open({ lane: (x, y) => herds.lane(x, y), city: C, spots, era: 'chunqiu', day: 244, dynasty: 'chunqiu', wardrobe: CHUNQIU, scene, plan, camera, people: phone ? 260 : 860, seen: phone ? 55 : 150, far: phone ? [4, 14] : [9, 28], seatTop: 0.03, light: 'torch', paint });
+  const crowd = await open({ lane: (x, y) => herds.lane(x, y), city: C, spots, era: 'chunqiu', day: 244, dynasty: 'chunqiu', wardrobe: CHUNQIU, scene, plan, camera, people: phone ? 260 : 860, seen: phone ? 55 : 100, far: phone ? [4, 14] : [9, 28], seatTop: 0.03, light: 'torch', paint });
   lost = all.filter(p => !town.places.some(q => q.name === p.name && q.x === p.x && q.y === p.y)).map(p => p.name);
   await herds.load(); notInMirror(crowd); notInMirror(plan); for (const m of meshes()) m.castShadow = m.receiveShadow = true; ready = true;
 }
