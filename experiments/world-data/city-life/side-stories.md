@@ -163,7 +163,7 @@
 - **Who asks:** Farmer Que Mu (`shang_que_mu`, 雀牧) and ritual dancer Bi Ji (`shang_bi_ji`, 畢己) near `the millet fields`.
 - **How the player comes across it naturally:** On the eve of `Dancing for rain` (`舞雨`), potter Wang Hao (`shang_wang_hao`) lays out ten painted clay sun-discs marked with the ten Heavenly Stems (`甲` through `癸`) — and gasps to find the tenth disc (`癸`) missing on the very morning the west irrigation ditch to `the millet fields` ran bone-dry! Elders whisper that a "stray tenth sun" is scorching the canal.
 - **Step by step:**
-  1. Walk upstream from `the millet fields` past `the bridge over the Huan` and `the fields in the west` with Que Mu and Elder Que Ren (`shang_que_ren`), checking the fitted clay drainage tubes until you spot fresh wet mud packed across the main sluice-mouth.
+  1. Walk upstream from `the millet fields` past `the bridge over the Huan` along the western ditch bank with Que Mu and Elder Que Ren (`shang_que_ren`), checking the fitted clay drainage tubes until you spot fresh wet mud packed across the main sluice-mouth.
   2. Pry loose the muddy blockage — pulling out the missing painted tenth clay sun-disc, jammed squarely into the earthen pipe to divert Huan water down a side trench toward a private noble chariot-horse paddock!
   3. Trace the unshod horse-hoof tracks straight to `the house of a noble`, where warrior Zi Gui (`shang_zi_gui`) recognizes the groom's hemp sandals belonging to a greedy estate under-steward who wanted lush green pasture without asking Lady Fu Jing (`shang_fu_jing`).
   4. Return the washed tenth sun-disc to Bi Ji and decide how to settle the diverted water with Lady Fu Jing and Diviner Zi Zheng (`shang_zi_zheng`).
@@ -520,7 +520,7 @@
   - **Outcome A (Win Sun Fei's cup-game cleanly and invite him to watch the newly cast tooth turn the evening globe):** Delighted by fair play, Sun Fei hands over the tooth with a flourish, refuses a reward, and later strikes up a warm friendship with Cui Ping (`han-05`).
   - **Outcome B (Pay Sun Fei five honest *Wu Zhu* coins for his lost show-time and let Zhao Fu stamp a twin maker-mark onto the gear):** Faster by half an hour, leaving Master Zhao Fu beaming that his tin-bronze casting now turns inside the imperial observatory itself.
 - **Twist:** When a curious palace clerk peeks at Zhang Heng's clay dragon-and-toad models and asks if they will *foretell* earthquakes, the astronomer dryly chuckles: *"Who can read Heaven before it speaks? This bronze kettle will only tell us which western province just shook, so grain-wagons roll days sooner."*
-- **Reward:** **In Han Luoyang (stays in this era):** a small cast-bronze compass-needle gauge from Master Zhao Fu and warm entry to `the rooms of the astronomers`. **Cross-era knowledge (travels with you):** *Luoyang Celestial Bronze Alloy & Ring-Test* (metallurgy knowledge later praised by mirror-casters in Tang Chang'an's West Market).
+- **Reward:** **In Han Luoyang (stays in this era):** a small cast-bronze graduated rule and plumb-bob (`銅尺垂準`) from Master Zhao Fu and warm entry to `the rooms of the astronomers`. **Cross-era knowledge (travels with you):** *Luoyang Celestial Bronze Alloy & Ring-Test* (metallurgy knowledge later praised by mirror-casters in Tang Chang'an's West Market).
 - **What changes in the city afterwards:** Zhang Heng's 125 CE armillary sphere turns with a crisp, even click through dusk; Sun Fei jokes on stage about the day he juggled "a piece of the sky."
 - **Thread to another city or story:** Master Zhao Fu's tin-bronze alloy formula travels forward 620 years to `tang` Chang'an (750 CE), where mirror-casters praise "old Luoyang celestial bronze," while Zhang Heng's calm scientific eye echoes 1910's Halley's Comet astronomers (`late-03`).
 
@@ -569,7 +569,7 @@
 - **How the player comes across it naturally:** Along `the walk of the monks`, Zhou Ning fumes beside a half-finished corridor mural of four coiled dragons whose eyes remain blank while `six_hui` sets bronze basins under dripping eaves and novices whisper that dotting the eyes will send the dragons flying through the roof.
 - **Step by step:**
   1. Climb the timber trestle along `the walk of the monks` and press your palm gently beside the eastern dragon's brow — discovering damp, blistering lime mortar fed by six cracked roof tiles overhead.
-  2. Visit `the boatwright’s shed` with `six_lu_mian` to obtain seasoned cedar offcut shingles and dry pine pitch, then bring the honest repair tally to `six_abbott_fahai` at `the abbot’s cell` (who gladly pays out of temple upkeep funds once he sees the damp wall).
+  2. Visit `the boatwright’s shed` with `six_lu_mian` to obtain seasoned cedar offcut shingles and dry pine pitch, then bring the honest repair tally to `six_abbot_fahai` at `the abbot’s cell` (who gladly pays out of temple upkeep funds once he sees the damp wall).
   3. Help `six_zhou_ning` grind fresh azurite in pale Yue celadon dishes from `six_tao_qing` (`the shop of green ware`), patch the eaves, and dry the plaster before the wealthy patron arrives to inspect the four dragons.
 - **Choice & outcomes:**
   - **Outcome A (Delay the patron's viewing one afternoon so all six tiles are patched and the plaster dries clean):** Master Zhang dots all four pairs of eyes cleanly onto dry plaster; the corridor keeps all four luminous boneless-wash dragons intact, and Zhou Ning presses his tiny Suzhou trowel mark proudly behind the skirting board.
@@ -619,7 +619,7 @@
 - **Who asks:** `six_pan_sao` (Sister Pan `潘嫂`, cook at `the kitchen of the villa` and `the noodle kitchen`) and `six_widow_lu` (Widow Lu `陸寡婦`, weaver at `the weaver’s house`).
 - **How the player comes across it naturally:** Before the Double Ninth (`重陽`) offering at `the court of the temple`, Sister Pan pulls a slumped steamed wheat-dough ox out of her bamboo basket in dismay: a proud northern-exile elder from her husband's guild refuses to bow before a bloodless altar, insisting ancestors without a real lamb or ox head are left hungry, while Emperor Wu's edict forbids slaughter at public shrines.
 - **Step by step:**
-  1. Fetch dry northern wheat flour from `the rice dealer` and clean millet-barley meal from `the granary on posts` (with `six_abbott_fahai`'s blessing) so Sister Pan's dough holds sharp, dignified horns in the steam.
+  1. Fetch dry northern wheat flour from `the rice dealer` and clean millet-barley meal from `the granary on posts` (with `six_abbot_fahai`'s blessing) so Sister Pan's dough holds sharp, dignified horns in the steam.
   2. Help `six_widow_lu` at `the weaver’s house` finish a lawful cloud-and-water-scroll altar cloth — checking the doorway light so no forbidden crane or stag hides in the weave.
   3. Carry the fragrant, mugwort-and-sesame-scented steamed dough ox and plain silk cloth to `the court of the temple` where the grieving elder waits with crossed arms.
 - **Choice & outcomes:**
@@ -628,7 +628,7 @@
 - **Twist:** Sister Pan secretly stuffs every ceremonial dough ox with minced mushrooms and roasted sesame paste — turning an imperial Buddhist prohibition into a warm autumn meal for Jiankang's poorest sweepers.
 - **Reward:** **In Six Dynasties Jiankang (stays in this era):** a hand-carved pearwood dough-ox pastry mould from Sister Pan. **Cross-era knowledge (travels with you):** *Bloodless Feast Craft* (shaping ceremonial flour offerings and balancing Buddhist vegetarian and Confucian ancestral etiquette across `tang`, `song`, `ming`, and `late`).
 - **What changes in the city afterwards:** Northern mason families stop quarrelling with southern temple clerks on feast days, and Sister Pan's scented dough-oxen sell out every Double Ninth at `the noodle kitchen`.
-- **Thread to another city or story:** The Liang vegetarian temple-feast craft flows straight into the prosperous meatless monastery kitchens and bean-curd stalls of `song` Bianjing (`song_chen_sao`) and `ming` Nanjing (`ming-03`).
+- **Thread to another city or story:** The Liang vegetarian temple-feast craft flows straight into the prosperous meatless monastery kitchens and steaming night-market soup stalls of `song` Bianjing (Zhou Sao, `song_zhou_sao`) and `ming` Nanjing (`ming-03`).
 
 ### six-05: Three Cartloads of Iron Cash (鐵錢三車)
 - **Kind:** Trade logistics & literary pride
@@ -732,7 +732,7 @@
   - **Outcome A (Lace hemp running-sandals and run the sealed bamboo dispatch ten *li* down `the south road` alongside Feng Chi as a legal *Xingshu lü* foot-relay):** Both of you arrive breathless with mud to the knees and six minutes to spare; the chestnut bay rests completely untouched in clean straw, and the post grooms cheer you as the fastest legs in the commandery.
   - **Outcome B (Convince Quartermaster Bai `qin_bai_du` at `the chariot before the armoury` to co-sign an emergency military-mount loan tally for his sturdy spare gelding):** Feng Chi thunders south on schedule, Physician Meng heals the chestnut bay within three days, and the garrison and courier station forge a lasting emergency-horse pact.
 - **Twist:** Everyone fears Qin statutes as a blind trap — yet Feng Chi's stubborn refusal to break an innocent horse forces both soldier and clerk to use the law's own emergency clauses with humanity.
-- **Reward:** **In Qin (stays in this era):** a braided rawhide courier-belt and brass relay-token pass (for daytime post-house meals) from Feng Chi. **Cross-era knowledge (travels with you):** *Post-Horse & Foot-Relay Pacing* (judging hoof soundness and conserving breath on timed runs across every city).
+- **Reward:** **In Qin (stays in this era):** a braided rawhide courier-belt and bronze relay-token pass (for daytime post-house meals) from Feng Chi. **Cross-era knowledge (travels with you):** *Post-Horse & Foot-Relay Pacing* (judging hoof soundness and conserving breath on timed runs across every city).
 - **What changes in the city afterwards:** The smithy sweeps iron slag clean off the highway cobbles outside `the stable`, and the chestnut bay nickers cheerfully whenever you pass `the courier office`.
 - **Thread to another city or story:** Qin's timed bamboo-dispatch relay (`傳`) is the direct ancestor of the imperial post-stations that later carry silk decrees and *Dibao* capital gazettes in `tang`, `song`, and `ming`.
 
@@ -767,7 +767,7 @@
   2. Recover Ning's sealed herb pouch from behind the stacked pine logs with `chunqiu_fan_zhu`, then help Ning boil a steaming earthen cauldron of double-strength bitter gall-and-calamus draught back at `the house of herbs and signs`.
   3. Carry the hot clay jars down to `the landing of the village` before the starting bronze drum sounds — and decide how to share the bitter cure.
 - **Choice & outcomes:**
-  - **Outcome A (Serve the full bitter draught to the Yue crew after Ning tastes the first drop on her own tongue):** Fan Zhu spits, laughs, and booms *"A man who drinks gall this bitter every morning could conquer Wu itself!"* — then rows Yue's narrow hull into a roaring neck-and-neck photo finish against Gan Li's Wu boat!
+  - **Outcome A (Serve the full bitter draught to the Yue crew after Ning tastes the first drop on her own tongue):** Fan Zhu spits, laughs, and booms *"A man who drinks gall this bitter every morning could conquer Wu itself!"* — then drives Yue's narrow hull prow-to-prow down the final reach, crossing the marker-post barely half a paddle-blade ahead of Gan Li's Wu boat!
   - **Outcome B (Split the cauldron fairly, carrying two hot clay cups across the canal to two feverish Wu paddlers at `the landing of the war ship` as well):** Both rival boats launch at full strength without a single sick oar, winning thunderous applause from Wu and Yue onlookers lining `the bridge of logs`.
 - **Twist:** Four years before Prince Goujian even inherits Yue's throne, the bitterest river-marsh tonic in the wetlands sparks an offhand boatman's joke that history will remember for two thousand five hundred years.
 - **Reward:** **In Chunqiu Wu–Yue (stays in this era):** a dried calamus-and-gall marsh-herb pouch from Ou Ning. **Cross-era knowledge (travels with you):** *Wetland Fever Lore & Race Breath* (spotting marsh-ague symptoms and steadying endurance during timed races across `song`, `ming`, and `late`).

@@ -2065,7 +2065,7 @@
     "likes": "Warm roasted-leaf tea, cedarwood sutra cover-boards, and the sound of rain on temple eaves.",
     "dislikes": "Noblemen who boast of how many sutras they paid others to copy.",
     "knows": [
-      "six_abbott_fahai",
+      "six_abbot_fahai",
       "six_widow_lu",
       "six_lu_mian",
       "six_zhou_ning",
@@ -2075,7 +2075,7 @@
     "source": "http://www.chinaknowledge.de/History/Division/personsliangwudi.html"
   },
   {
-    "id": "six_abbott_fahai",
+    "id": "six_abbot_fahai",
     "era": "six",
     "name": "Abbot Fahai",
     "zh": "法海長老",
@@ -2119,7 +2119,7 @@
     "knows": [
       "six_lu_mian",
       "six_hui",
-      "six_abbott_fahai",
+      "six_abbot_fahai",
       "six_shen_mu",
       "six_pan_sao",
       "six_tao_qing"
@@ -2222,7 +2222,7 @@
     "likes": "Dry lime walls, boneless colour-wash brushwork, and pale Yue celadon water-droppers.",
     "dislikes": "Superstitious novices whispering that eyeless painted dragons will fly through the roof.",
     "knows": [
-      "six_abbott_fahai",
+      "six_abbot_fahai",
       "six_hui",
       "six_xu_yun",
       "six_tao_qing",
@@ -2279,7 +2279,7 @@
       "six_shen_mu",
       "six_xu_yun",
       "six_gu_lao",
-      "six_abbott_fahai",
+      "six_abbot_fahai",
       "six_tao_qing"
     ],
     "sure": "read",
@@ -2329,7 +2329,7 @@
     "dislikes": "Aristocratic stewards who complain about vegetarian feasts while hiding dried venison in their own sleeves.",
     "knows": [
       "six_widow_lu",
-      "six_abbott_fahai",
+      "six_abbot_fahai",
       "six_gu_lao",
       "six_xie_yun",
       "six_tao_qing"

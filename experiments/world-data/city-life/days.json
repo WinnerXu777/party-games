@@ -10997,7 +10997,7 @@
       {
         "from": 14.5,
         "to": 15.5,
-        "place": "the fields in the west",
+        "place": "the millet fields",
         "does": "sow",
         "with": [],
         "says": {
@@ -32625,7 +32625,7 @@
         "place": "the Buddha hall",
         "does": "chant",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Morning bell rings clear; let the heart settle before the ink-stone.",
@@ -32649,7 +32649,7 @@
         "place": "the refectory of the monks",
         "does": "eat",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Plain rice gruel and salted radish — enough to steady a copying hand.",
@@ -32662,7 +32662,7 @@
         "place": "the court of the temple",
         "does": "chant",
         "with": [
-          "six_abbott_fahai",
+          "six_abbot_fahai",
           "six_widow_lu"
         ],
         "says": {
@@ -32753,7 +32753,7 @@
         "place": "the Buddha hall",
         "does": "chant",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Rest day or market day, the morning sutra keeps the same measure.",
@@ -32814,7 +32814,7 @@
         "place": "the refectory of the monks",
         "does": "eat",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Abbot, the east-corridor mortar is drying slowly in this river damp.",
@@ -32856,7 +32856,7 @@
         "place": "the Buddha hall",
         "does": "offer_incense",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "On Double Ninth, offer autumn chrysanthemum petals beside the lamp.",
@@ -32893,7 +32893,7 @@
         "place": "the court of the temple",
         "does": "chant",
         "with": [
-          "six_abbott_fahai",
+          "six_abbot_fahai",
           "six_widow_lu",
           "six_pan_sao"
         ],
@@ -32959,7 +32959,7 @@
         "place": "the Buddha hall",
         "does": "chant",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Rain drums hard on the tiles; raise the chant clear above the eaves.",
@@ -33047,7 +33047,7 @@
         "place": "the Buddha hall",
         "does": "kneel_pray",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "A squall tore loose the south-bank cedar ferry; pray no oarsman went under.",
@@ -33124,7 +33124,7 @@
     ]
   },
   {
-    "person": "six_abbott_fahai",
+    "person": "six_abbot_fahai",
     "era": "six",
     "feast_id": "double_nine",
     "ordinary": [
@@ -33689,7 +33689,7 @@
         "does": "listen",
         "with": [
           "six_hui",
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Listen to Abbot Fahai’s sutra talk and burn one stick of incense for safe waters.",
@@ -33916,7 +33916,7 @@
         "does": "kneel_pray",
         "with": [
           "six_hui",
-          "six_abbott_fahai",
+          "six_abbot_fahai",
           "six_pan_sao"
         ],
         "says": {
@@ -36049,7 +36049,7 @@
         "place": "the walk of the monks",
         "does": "talk",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Abbot Fahai, patch those six broken roof tiles first and all four dragons will last a hundred years.",
@@ -36627,7 +36627,7 @@
         "place": "the trees of the temple",
         "does": "talk",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Abbot, if all phenomena are empty, why does Tongtai Temple weigh every string of iron cash?",
@@ -36852,7 +36852,7 @@
         "place": "the trees of the temple",
         "does": "talk",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Abbot, your plain tea tastes truer today than all the spiced wine in the villa.",
@@ -37695,7 +37695,7 @@
         "place": "the granary on posts",
         "does": "carry_back",
         "with": [
-          "six_abbott_fahai"
+          "six_abbot_fahai"
         ],
         "says": {
           "en": "Fine white wheat flour, Abbot — my dough-oxen will stand proud on your altar.",
@@ -37806,7 +37806,7 @@
         "does": "offer_incense",
         "with": [
           "six_hui",
-          "six_abbott_fahai",
+          "six_abbot_fahai",
           "six_widow_lu"
         ],
         "says": {
