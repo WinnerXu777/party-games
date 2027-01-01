@@ -1,6 +1,6 @@
 # How to add a street
 
-The town grew from 76 rooms to 251 in this way. Everything a street needs is in one file of `districts/`; nothing else has to be changed. The same order of work fits every other city.
+The town grew from 76 rooms to 236 in this way. Everything a street needs is in one file of `districts/`; nothing else has to be changed. The same order of work fits every other city.
 
 ## Before you build
 
@@ -28,6 +28,46 @@ Also there: `water`, `bridge`, `bank`, `boatgate`, `gateway`, `rampartLine`, `ri
 
 **Import a new file last in `city.js`.** Chance numbers count on from the piece before; so the streets that stand already stay as they are, and so does their light.
 
+## No two streets alike
+
+Caleb asked for this in every city. The first version of this town failed: seen without names, the farmers' and the weavers' lane were the same street, and so were the bronze casters' and the potters'. Each had good houses, but every row was one straight unbroken line of long roofs of the same height, with the same jars and torches before it.
+
+**Look.** Write the middle line of every street into `streets.json` of the city, and photograph all of them from eye height, from the beginning, the middle and back from the end:
+
+```sh
+node lab/streets.mjs SITE cities/chunqiu/streets.json OUT          # in daily-life; about 15 s a street without a graphics card. A name behind it: only that street
+```
+
+`blind-N.jpg` shows one street in a row, without names and in mixed order. Say which is which before you open `names.txt`. A street fails if
+
+1. you take it for another one, or can only tell by a small thing;
+2. the same house, or the same row of props, stands twice in one picture;
+3. the line of the eaves runs on unbroken over more than three houses;
+4. nothing stands at the end of the view.
+
+**Before building, write one sentence for each street that is true of no other**, as you would tell a friend the way: "the crooked one with the pig pens, where you see the drum tower". If you cannot, two streets have the same plan. What makes the difference, the strongest first:
+
+| | what can differ |
+|---|---|
+| the sides | houses on both sides; houses and water; houses and a wall; fences with yards behind; open sheds; one side empty |
+| the line | straight, bent, a crossing, a small square in the middle, wide and narrow |
+| the houses | gable or long side to the street, one long house or many small ones, on the ground or on piles, one or two floors, gaps and yards between |
+| the work | what the street makes stands in it: vats and wet cloth, slag and charcoal, pots drying on boards. Not jars everywhere |
+| the end | a gate, a tower, a big tree, a hall, a bridge. Each only once in the city |
+| the ground | beaten earth, mud with ruts, planks, gravel, grass, all as the period had it |
+| light and people | torches only where there is a reason; another trade, other animals |
+
+**How this town was put right**, with the same number of triangles as before (it lost 15 rooms and gained open yards):
+
+- `row()` no longer makes houses of one height. Each takes its own length, height, straw (`STRAW`: fresh, dry, grey, smoked, mossy) and wall (`WALL`: clay, white, red, grey, dark), steps back or forward, and may turn its gable to the street (`end: true`: the door is in the gable. The first room then needs a free west wall, and a depth of 4.2 m if a second room follows; `home`, `weave`, `ore`, `polish`, `jade` work, `healer`, `chamber`, `arms`, `mould` do not).
+- `lane(width, [x, y], …)` draws a bent way and `mud(…)` makes the ground wet and rutted. The farmers' lane bends, so its end is hidden and the drum tower stands in the first view.
+- Every lane has one large thing that belongs to its work and stands nowhere else: ricks and pens; dye vats under hanging cloth and the king's weaving hall; the casting shed open to the street with the bell pit; bamboo gardens and fences; kilns on one side only; the moat wall with drying clothes.
+- Single houses with open ground between them do more than any new detail. A bank with seven different houses, a smoke shed and overturned boats is not mistaken for the shop street across the water.
+
+The test is quick and it is honest: after the change all 17 streets can be named from the mixed sheets.
+
+Colour alone, or other goods before the same row of houses, is not enough. And it has to be right for the period: a difference that has no source is marked as a guess.
+
 ## Then
 
 | step | command | time on 4 cores |
@@ -44,12 +84,12 @@ Take the light rectangle about 8 m wider than the street, because new roofs also
 
 | street | houses' doors | rooms | lines | triangles, big + small | light |
 |---|---|---|---|---|---|
-| The farmers' lane | 9 | 18 | 15 | 112,000 + 253,000 | 1.8 MB |
-| The weavers' lane | 12 | 24 | 14 | 143,000 + 327,000 | 2.3 MB |
-| The bronze lane | 12 | 22 | 14 | 143,000 + 303,000 | 2.3 MB |
-| The potters' quarter | 8 | 16 | 22 | 96,000 + 236,000 | 1.6 MB |
-| The avenue and the shops | 12 | 23 | 17 | 140,000 + 342,000 | 2.1 MB |
-| The ship palace | 5 | 10 | 16 | 126,000 + 168,000 | 1.8 MB |
+| The farmers' lane | 8 | 15 | 18 | 106,000 + 205,000 | 1.8 MB |
+| The weavers' lane | 12 | 24 | 20 | 142,000 + 304,000 | 2.3 MB |
+| The bronze lane | 10 | 15 | 22 | 115,000 + 245,000 | 2.3 MB |
+| The potters' quarter | 8 | 16 | 30 | 110,000 + 257,000 | 1.6 MB |
+| The avenue and the shops | 12 | 22 | 20 | 142,000 + 325,000 | 2.1 MB |
+| The ship palace | 5 | 10 | 16 | 126,000 + 169,000 | 1.8 MB |
 
 Light is the share of the 42 MB by ground area. Small things (pots, tools, baskets) are drawn only within 24 m, so a street that is far away costs only its big shapes, and only while it is in view.
 
@@ -58,14 +98,14 @@ Light is the share of the 42 MB by ground area. Small things (pots, tools, baske
 | the whole city with people, at 1.6 m above the ground, measured without a graphics card | before | after |
 |---|---|---|
 | ground to walk on, rooms included | 6,600 m² | 27,800 m² |
-| rooms / doors | 76 / 43 | 251 / 138 |
+| rooms / doors | 76 / 43 | 236 / 134 |
 | people | 380 | 860 |
-| triangles in one picture: middle / most | 0.84 / 1.73 million | 1.70 / 2.94 million |
-| drawing calls: middle / most | 315 / 816 | 416 / 905 |
-| work for the people in one picture | 0.9 ms | 2.6 ms |
+| triangles in one picture: middle / most | 0.84 / 1.73 million | 1.59 / 3.10 million |
+| drawing calls: middle / most | 315 / 816 | 409 / 940 |
+| work for the people in one picture | 0.9 ms | 3.2 ms |
 | start | 5 s | 14 s |
 | memory of the page | 0.6 GB | 1.0 GB |
-| download, all of it | 77 MB | 122 MB |
+| download, all of it | 77 MB | 124 MB |
 
 For comparison: Song drew 9.24 million triangles with 964 calls in a full street by day, and Caleb's RTX 4060 made 76 pictures a second of it. **No real graphics card has shown this town yet**, so the speed here is an estimate.
 
@@ -82,7 +122,7 @@ For comparison: Song drew 9.24 million triangles with 964 calls in a full street
 | Shang | Claude | 236 x 262 m | 43,400 m² | 122 | 460 |
 | Ming | Claude | 150 x 230 m of town in fields | not measured | 111 | 500 |
 | 1910, ten quarters | Claude | not measured | not measured | 1,648 | up to 360 in each |
-| **Chunqiu, now** | | **232 x 198 m** | **27,800 m², rooms included** | **251** | **860** |
+| **Chunqiu, now** | | **232 x 198 m** | **27,800 m², rooms included** | **236** | **860** |
 
 Claude built the three of Antigravity again on 31 December, on the old plan. So Qin and the Six Dynasties are next, then Han.
 

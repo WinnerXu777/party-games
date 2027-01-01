@@ -1,13 +1,18 @@
 // The people of the Han city, living. The city's own page (page.js, changed a little by build.mjs) calls settle() when everything stands, and live() for every picture.
 // The city keeps its animals and carts. Its people are not drawn; what they did, and where, tells places.js what one can do in each room.
 import * as THREE from 'three';
-import { HAN } from 'han.js';                                                         // the wardrobe, from experiments/people
+import { HAN as WARDROBE } from 'han.js';                                                         // the wardrobe, from experiments/people
 import { NOTE } from './kit.js';
 import { places } from './places.js';
 import { FloorLight, painter } from './light.js';
+import { traffic } from './traffic.js'; import { twin } from '../../herds.js'; import { ERAS } from '../../eras.js';
 import { open, walk, town, everyone, posts, post, meshes, skip, pace, met } from '../../dressed.js';
+/** two monks' worth of every hundred jobs live at the White Horse temple; monks and men of the west have clothes of their own */
+Object.assign(ERAS.han.jobs, { monk: 2, trader: 4, carter: 3, farmer: 9 });
+const HAN = { ...WARDROBE, kinds: { ...WARDROBE.kinds, monk: { dyes: [['#7a5a34', '#6e4a2c', '#86683e'], ['#8a7a60'], ['#96502e', '#8c4f26']] }, sogdian: { dyes: [['#5a3a2c', '#7a4a2a', '#4a4a3a', '#6b2a26'], ['#b7a98c', '#8d8068'], ['#a8803c', '#7a3324']], skin: 'home' } }, groups: { ...WARDROBE.groups, monk: { M: ['monk'], F: ['granny'] }, foreign: { M: ['sogdian'], F: ['woman'] } }, special: [...WARDROBE.special, 'monk', 'sogdian'] };
+let herds = null; export const herd = () => herds;
 export { town, everyone, skip, pace, met };
-export let ready = false; const floor = new FloorLight([-80, -80, 80, 124]), turned = () => { const g = new THREE.Group(); g.rotation.x = Math.PI / 2; g.updateMatrixWorld(); return g; };
+export let ready = false; const floor = new FloorLight([-178, -154, 176, 124]), turned = () => { const g = new THREE.Group(); g.rotation.x = Math.PI / 2; g.updateMatrixWorld(); return g; };
 /** the light on a floor of the city, before the page forgets it */
 export const ground = (s, b) => floor.add(s, b);
 /** the camera of the page as the crowd wants it, with y up */
@@ -28,15 +33,17 @@ function keep(notes, rooms, walkers) {
     if (w.act === 'sit') post({ ...o, group: 'worker', clip: ['sit_stool', []] }); else if (w.hat === 'helmet') post({ ...o, group: 'guard', act: 'patrol', load: 'spear' }); else if (walkers.some(q => q.lead === i)) post({ ...o, group: 'home', act: 'lead_animal' }); }
 }
 export async function settle({ L, walk: way, W, walkers, small }) {
-  cam = L.camera; look(); const scene = turned(), shade = turned(); L.scene.add(scene); L.shade.add(shade); L.folk = shade; keep(NOTE.list, W.rooms, walkers);
+  cam = L.camera; look(); const scene = turned(), shade = turned(), low = new THREE.Group(), both = new THREE.Group(); both.add(shade, low); L.scene.add(scene); L.shade.add(both); L.folk = both; keep(NOTE.list, W.rooms, walkers);
   // nobody lives on the edge of the quay or of the landing, nor on the way of the carts at the gate
   const spots = { ground: (x, y, z) => way.under(x, y, z + .1) ?? -9, free: (x, y, z) => !way.hit(x, y, z) };
-  await open({ city: places(NOTE.list, W.rooms), spots, era: 'han', dynasty: 'han', wardrobe: HAN, scene, plan: L.scene, camera: eye, people: small ? 200 : 460, seen: small ? 55 : 130, far: small ? [4, 14] : [9, 28], seatTop: .05, light: 'torch', paint: painter(L.U, floor.done()) });
+  const paint = painter(L.U, floor.done()), dark = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide, colorWrite: false });
+  herds = traffic({ plan: L.scene, camera: eye, post, phone: small, free: (x, y, z, r) => spots.free(x, y, z), ground: spots.ground, paint, cast: o => { const d = o.customDepthMaterial; if (d) d.colorWrite = false; low.add(twin(o, d || dark)); } });
+  await open({ lane: (x, y) => herds.lane(x, y), group: p => p.group === 'foreign' ? 'foreign' : null, city: places(NOTE.list, W.rooms), spots, era: 'han', dynasty: 'han', wardrobe: HAN, scene, plan: L.scene, camera: eye, people: small ? 260 : 860, seen: small ? 55 : 130, far: small ? [4, 14] : [9, 28], seatTop: .05, light: 'torch', paint }); await herds.load();
   for (const m of meshes()) { const s = new THREE.Mesh(m.geometry, m.customDepthMaterial); m.customDepthMaterial.colorWrite = false; s.frustumCulled = false; shade.add(s); } ready = true;
 }
 /** is anybody near enough for the shadows to move? */
 export const close = () => ready;
 export function live(dt, me) {
   if (!ready) return; look(); const h = town.hour; for (const p of posts) { p.away = !!p.hours && (h < p.hours[0] || h >= p.hours[1]); const f = p.follow; if (!f) continue; const c = Math.cos(f.a || 0), s = Math.sin(f.a || 0), [a, b, z] = p.off; p.x = f.x + c * a - s * b; p.y = f.y + s * a + c * b; p.z = (f.z0 || 0) + z; p.turn = f.a || 0; p.pace = Math.max(0, ((f.gone || 0) - (p.was ?? f.gone ?? 0)) / (dt || 1)); p.was = f.gone || 0; p.go = p.pace > .05 ? 1 : 0; }
-  walk(dt, { x: me.x, y: me.y, z: me.z });
+  herds.step(Math.min(dt, .1), town, me); herds.seated(); walk(dt, { x: me.x, y: me.y, z: me.z }); herds.draw();
 }

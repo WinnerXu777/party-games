@@ -11,12 +11,16 @@ A town in which every person has a family, a home, a job and a day of their own.
 | `nav.js` | where one can walk |
 | `cities/song/` | the Song city’s places, its living crowd and a build that reads the city’s folder and changes nothing in it |
 | `cities/tang/` | the Tang city: `places.js` turns what the buildings note into homes, shops, seats, beds, stoves and looms; the people wear the clothes and faces of `experiments/people` |
-| `cities/han/` | the Han city, in its own renderer: `light.js` puts the people in the city's own baked light, shadow and haze; `crowd.js` keeps court, guards, boats and carts at their posts |
+| `cities/han/` | the Han city, in its own renderer: `light.js` puts the people in the city's own baked light, shadow and haze; `crowd.js` keeps court, guards and boats at their posts; `traffic.js` holds the carriages, ox carts, donkey and camel lines, riders, droves and the animals of the yards; `streets.json` lists the 26 streets for `lab/streets.mjs` |
 | `cities/qin/` | the Qin city: `city.mjs` lets the houses note their things; `crowd.js` keeps the clay-army guards, the court, the prisoners and the rounds of the soldiers at their posts |
 | `cities/floorlight.js` | the light of the Han and Qin cities on living people, for every city drawn the same way |
-| `cities/chunqiu/` | the Chunqiu river town, enlarged to 251 rooms: 860 people, ox carts, buffaloes, pigs and ducks (`traffic.js`); doors open for whoever walks through. How to add a street: `../chunqiu/STREETS.md` |
+| `cities/chunqiu/` | the Chunqiu river town, enlarged to 236 rooms: 860 people, ox carts, buffaloes, pigs and ducks (`traffic.js`); doors open for whoever walks through. How to add a street: `../chunqiu/STREETS.md` |
 | `cities/six/` | Jiankang about 450: the landing, the Vermilion Bird Gate, temple, villa with its party of clever talk, market, lanes of the scholars |
 | `cities/late/` | The town of 1910, any of its ten quarters from one build: market square, harbour and old town seen in a browser; the other seven only checked without one |
+| `cities/late/whole/` | all ten quarters of 1910 as one town to walk through: `plan.js` where everything stands, `store.js` which houses are there just now, `lampmap.js` the light of all street lamps |
+| `cities/song/more.js` | the thirteen new places of the Song city, and what sets its old lanes apart |
+| `herds.js`, `teams.js`, `herds-build.mjs` | animals, riders, droves and carts for any city; each city says in its `traffic.js` what goes where |
+| `speed-walk.js` | a speed test for any city with `window.trial`; 1910 uses it |
 | `cities/rounds.js` | soldiers who march to and fro |
 | `cities/shang/` | the Shang city: homes and workshops from what the houses note, the bronze casters, the shrine of the oracle bones, and the court as posts |
 | `cities/ming/` | the Ming city: `city.mjs` lets the houses note their chairs, beds, desks and looms; the people sit on chairs, take the lantern light and haze of the city, and throw shadows |
@@ -49,6 +53,7 @@ node cities/qin/build.mjs ../qin-dynasty NODE_MODULES SITE MOVES ../people KIT L
 node cities/chunqiu/build.mjs ../chunqiu NODE_MODULES SITE MOVES ../people KIT LINEN
 node cities/six/build.mjs ../six-dynasties NODE_MODULES SITE MOVES ../people KIT LINEN
 node cities/late/build.mjs EXPERIMENTS QUARTER NODE_MODULES SITE MOVES ../people KIT LINEN CANAL_STREET
+node cities/late/whole/build.mjs EXPERIMENTS NODE_MODULES SITE MOVES PEOPLE KIT LINEN CANAL_STREET   # the whole town of 1910
 node cities/shang/build.mjs ../shang-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
 node cities/ming/build.mjs ../ming-dynasty NODE_MODULES SITE MOVES ../people KIT LINEN
 node check.mjs                                                 # an ordinary day and a feast in all nine dynasties; or: node check.mjs tang song
@@ -56,4 +61,4 @@ node lab/build.mjs SITE NODE_MODULES PEOPLE song && node lab/measure.mjs SITE 12
 node check.mjs memory                                          # does memory change what people do?
 ```
 
-**Not there yet.** In 1910 each quarter is its own page with its own people, nobody walks from one to the next. There the upper floor of the tea house on the market square, four upstairs rooms in the back lanes, and the opera stage and star tower by the manor cannot be reached on foot, and in the iron shop the smith hammers behind the counter. In 450 the watch over the gate and the pullers on the high looms only keep their places. In the Chunqiu town nobody of the town finds the way up to the three rooms over the old gates (`city.lost()` names them); a visitor can climb there. During the draw of a bow its string stays straight. In the Ming city nobody of the town climbs the pagoda. In the Song city two upstairs rooms cannot be reached on foot. A town minute takes three seconds, but people walk at their real pace, so ways take longer than in life. Sources: `SOURCES.md`.
+**Not there yet.** The single pages of the ten quarters of 1910 still exist beside the joined town. In 450 the watch over the gate and the pullers on the high looms only keep their places. In the Chunqiu town nobody of the town finds the way up to the three rooms over the old gates (`city.lost()` names them); a visitor can climb there. During the draw of a bow its string stays straight. In the Ming city nobody of the town climbs the pagoda. A town minute takes three seconds, but people walk at their real pace, so ways take longer than in life. Sources: `SOURCES.md`.

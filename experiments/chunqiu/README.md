@@ -4,7 +4,7 @@ A walled river town in the south at the end of the Spring and Autumn period (Chu
 
 It keeps the plan of Antigravity's first version (branch `ag-canel-example`): the log bridge, the land gate and the water gate, the court with the war chariot, the high terrace with the bells, the village on piles, the sword works and the boatyard. Everything in it is made again, and the empty ground between has been built up. Since then the town has grown to more than four times its ground: the old town is now the king’s small city, and around it lie a moat, a market, streets of shops, farmers, weavers, bronze casters and potters, a lord’s house, barracks, a ship palace, a village on the lake and an outer wall. **How to add a street, what it costs, and the sources: `STREETS.md`.**
 
-- **Every house can be walked into**: 138 doors, 251 furnished rooms, doors that open when you come near, five chests.
+- **Every house can be walked into**: 134 doors, 236 furnished rooms, doors that open when you come near, five chests.
 - **People and animals** are at work indoors and out, dressed as in Wu and Yue: cropped hair or a knot, tattoos, short jackets closed to the left; lords and ladies in long robes in the manner of Zhou; soldiers in hide armour with bronze halberds.
 - **Day, evening, night**, with sunlight, firelight and thrown-back light worked out beforehand for every room.
 

@@ -11,3 +11,10 @@ Each event in `eras.js` says how sure it is. `read`: a page below says so. `usua
 - **Song**: two readings of Meng Yuanlao’s memories of the capital, [one](https://www.rujiazg.com/article/23602) and [two](https://www.rujiazg.com/article/14649) (iron plates at the fifth watch, hot water and breakfast sellers, night market until the third watch, the temple fair, news sheets).
 - **Ming**: [lanterns](https://www.thepaper.cn/newsDetail_forward_32684610) (ten days of holiday from the eleventh), [daily life](https://www.ancient-history-sites.com/?p=174018).
 - **Late Qing, about 1910**: [the twelfth month in Suzhou](https://www.thepaper.cn/newsDetail_forward_21424552).
+
+## Larger cities and their animals
+- **Song**: Meng Yuanlao, *Dongjing menghua lu*, [chapter 2](https://zh.wikisource.org/wiki/東京夢華錄/卷二) (streets, night market, shop names), chapter 3 (physicians' street, Xiangguo temple market, exchange street) and [chapter 7](https://zh.wikisource.org/wiki/東京夢華錄/卷七) (the golden pool and its dragon boat); [animals and carts of the capital](https://www.thepaper.cn/newsDetail_forward_22153456). Guesses: where exactly each trade sat, and the umbrella, noodle and net makers of the old lanes.
+- **Shang**: [cattle, carts and the city](https://www.cambridge.org/core/product/59C7BFD49250F99D3001C4682743D925); Campbell at isaw.nyu.edu; Tiesanlu bone workshop.
+- **Tang**: [donkeys for hire](https://www.medievalists.net/2022/06/donkeys-tang-china/).
+- **Ming**: [animals of the streets](https://www.thepaper.cn/newsDetail_forward_8051190).
+- **1910**: Isabella Bird, [The Yangtze Valley and Beyond](https://www.gutenberg.org/ebooks/77853); Mrs Archibald Little, [Intimate China](https://www.gutenberg.org/ebooks/43456).

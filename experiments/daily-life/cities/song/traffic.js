@@ -26,7 +26,9 @@ const COLOUR = { wood: '#7a6047', dark: '#4a3828', barrel: '#8a6a48', palm: '#4c
 const N = -1.3, S = 1.7, LOOP = [[N, 88, 4], [-5.4, 94, 3.5], [-3.4, 99.4, 4], [3.6, 99.4, 4], [5.6, 94, 3.5], [S, 88, 4]];
 export function traffic({ plan, camera, paint, cast, post, free, ground, phone, parked }) {
   const H = new Herds({ plan, camera, paint, cast, post, free, ground, near: phone ? 20 : 45, seen: phone ? 110 : 230 }), way = (pts, z) => road(pts, ground, z);
-  const main = way([[-150, -16.7], [N, -16.7, 5], ...LOOP, [S, 20, 6], [1.3, 12, 6], [1.3, -16.7, 5], [150, -16.7]]), bridge = way([[-150, -49.2], [-1.2, -49.2, 4], [-1.2, -14, 6], ...LOOP, [S, 20, 6], [1.3, 12, 6], [1.2, -14, 6], [1.2, -49.2, 4], [150, -49.2]]), river = way([[-150, -17.6], [150, -17.6]]);
+  // past the wine house by the low bridge in the west; on the south bank the field road and the bend of the boat builders
+  const WEST = [[-153, -22.7], [-141, -22.5, 5], [-134.6, -18.2, 4], [-121, -18.2, 5], [-116, -17.6, 5]], FIELDS = [[-152, -75.8], [-137, -74.5, 8], [-125, -67.5, 8], [-113, -62.4, 8], [-101, -62, 8], [-90, -56.5, 8], [-78, -51, 8], [-66, -49.4, 6]], BEND = [[66, -49.6, 6], [80, -51, 8], [94, -53.6, 8], [108, -58.4, 8], [122, -61.4, 8], [136, -61.6, 8], [151, -59.3]];
+  const main = way([...WEST, [N, -16.7, 5], ...LOOP, [S, 20, 6], [1.3, 12, 6], [1.3, -16.7, 5], [153, -18]]), bridge = way([...FIELDS, [-1.2, -49.2, 4], [-1.2, -14, 6], ...LOOP, [S, 20, 6], [1.3, 12, 6], [1.2, -14, 6], [1.2, -49.2, 4], ...BEND]), river = way([...WEST, [153, -18.4]]), lake = way([[-76, 87.5], [-77.6, 74, 5], [-77.2, 60, 5], [-77.8, 47]]);
   const OX = ['yellow', 'red', 'brown', 'yellow', 'black'], day = [4.8, 19.6];
   const oxen = (from, name, make, coat, o = {}) => H.team(main, { from, hours: day, wide: 1.9, cart: { name, make, paint: COLOUR }, animals: [{ kind: 'ox', ahead: 2.35, coat, wear: ['halter', 'yoke'] }], folk: [men({ ahead: 2.35 + 1.0, out: .80 })], tied: [led()], ...o });
   oxen(230, 'wine cart', wineCart, OX[0], { stops: [[main.long * .62, 14]] }); oxen(70, 'oxcart', () => ({ ...VEHICLES.oxcart(), half: .95 }), OX[1]); oxen(372, 'wine cart', wineCart, OX[2]); oxen(455, 'oxcart', () => ({ ...VEHICLES.oxcart(), half: .95 }), OX[4]);
@@ -40,6 +42,7 @@ export function traffic({ plan, camera, paint, cast, post, free, ground, phone, 
   T.pack(bridge, 262, 4, { ...coal, coat: ['grey', 'dark', 'brown'] }); T.pack(bridge, 30, 4, { coat: ['brown', 'grey'] }); T.pack(main, 128, 3, { coat: ['dark', 'grey', 'brown'] }); T.pack(bridge, 430, 3, { ...coal, coat: ['grey', 'brown'] });
   // a scholar on a donkey, a servant before
   T.ride(bridge, 205, [{ coat: 'dark', cloth: '#5c6b52', trim: '#8a7a58', who: { age: 44 } }], { beast: 'donkey', lead: { age: 17 }, hours: [7, 19], wide: 1.1 });
+  T.ride(lake, 14, [{ coat: 'grey', cloth: '#8a5a4a', trim: '#8a7a58', who: { age: 30 } }], { beast: 'donkey', lead: { age: 20 }, hours: [7, 19], wide: 1.1 }); oxen(560, 'oxcart', () => ({ ...VEHICLES.oxcart(), half: .95 }), OX[3]); T.pack(bridge, 540, 3, { coat: ['dark', 'brown', 'grey'] }); single(bridge, 611);
   // three camels, as in the scroll: a rare sight, one train around noon
   T.pack(main, 20, 3, { beast: 'camel', wear: ['halter', 'pad', 'pack'], coat: ['sand', 'dark', 'pale'], cloth: null, first: men(), last: null, hours: [9, 14] });
   // pigs on the way to the gate for the butchers, from late afternoon on
@@ -47,8 +50,10 @@ export function traffic({ plan, camera, paint, cast, post, free, ground, phone, 
   // the oxen at the parked carts
   for (const [i, [x, y, t]] of parked.entries()) T.parked(x, y, t, i % 2 ? 'oxcart' : ['wine cart', wineCart], OX[i % 5]);
   // dogs in the lanes, hens before the thatched houses and in the southern lanes, two goats by the river
-  T.dogs([[-28, 34.6, 9, 'yellow'], [46, 34.8, 8, 'black'], [-9, -9, 5, 'pied'], [-49, 114.8, 7, 'yellow'], [-12, -53, 6, 'black']]);
-  T.hens([[-24, -57, 6], [38, -56.5, 5], [-46, 34.5, 4], [30, 35.6, 4], [-45, 115, 4]]);
-  for (const [x, y] of [[-39, -65], [-36, -64.6], [18, -65.2]]) H.wander('goat', x, y, 3.5, { coat: x < 0 ? 'white' : 'black', lie: true });
+  T.dogs([[-28, 34.6, 9, 'yellow'], [46, 34.8, 8, 'black'], [-9, -9, 5, 'pied'], [-49, 114.8, 7, 'yellow'], [-12, -53, 6, 'black'], [-96, 26.6, 5, 'yellow'], [-136, 27, 5, 'pied'], [112, 23.6, 8, 'black'], [122, 70, 7, 'yellow'], [-106, -65.6, 6, 'yellow'], [-88, -58.8, 5, 'black'], [112, -59.6, 7, 'pied'], [-100, -12.6, 4, 'yellow']]);
+  T.hens([[-24, -57, 6], [38, -56.5, 5], [-46, 34.5, 4], [30, 35.6, 4], [-45, 115, 4], [-83, -58.6, 6], [-104, -66.4, 7], [-134, -79, 5], [84, 25.6, 4], [-146, 26.6, 5]]);
+  for (const [x, y] of [[-39, -65], [-36, -64.6], [18, -65.2], [-95, -74], [-92, -73], [-124, -84], [-146, 60], [-145, 64]]) H.wander('goat', x, y, 3.5, { coat: x < 0 ? 'white' : 'black', lie: true });
+  // the donkeys for hire opposite the temple of the pagoda
+  for (const [i, [x, y]] of [[31.4, 89], [34, 91.4], [37, 89], [42, 91.8], [45.2, 89.4], [58.8, 90.2]].entries()) H.wander('donkey', x, y, 0.8, { coat: ['grey', 'brown', 'dark'][i % 3] });
   return H;
 }

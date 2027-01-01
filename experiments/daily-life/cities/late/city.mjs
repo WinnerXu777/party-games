@@ -1,11 +1,11 @@
 // How a quarter of 1910 is read: the small changes made on the way, and where each file comes from. Used by build.mjs. The folders of the town (experiments/town-1910 and the quarters, pull request 14) are never changed.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { CLOTHES, change } from '../../kit-pack.mjs';
-const here = path.dirname(fileURLToPath(import.meta.url)), EDIT = {
+const here = path.dirname(fileURLToPath(import.meta.url)); export const EDIT = {
   // the beds say where they are; seats, stoves, looms and counters do so already
   'furnish.js': [["def('canopyBed', 2.15, 1.45, 2.3, () => {", "def('canopyBed', 2.15, 1.45, 2.3, () => { spot(0.6, -0.66, 0, Math.PI / 2, 'bed', 'sleep');"], ["def('plankBed', 2.0, 1.0, 0.9, () => {", "def('plankBed', 2.0, 1.0, 0.9, () => { spot(0.54, -0.46, 0, Math.PI / 2, 'bed', 'sleep');"]],
   'town.js': [["import { peopleOf } from './folk.js';", "import { peopleOf } from './crowd.js';"], ['b.onclick = () => setMood(b.dataset.mood);', 'void 0;']]
-}, MINE = new Set(['crowd.js', 'main.js', 'places.js']);
+}, MINE = new Set(['crowd.js', 'main.js', 'places.js', 'traffic.js']);
 export const reader = ({ root, quarter, people, code }) => { const town = path.join(root, 'town-1910'); return { name: 'living', setup(b) {
   b.onResolve({ filter: /^QUARTER$/ }, () => ({ path: path.join(root, quarter, 'page.js') }));
   b.onResolve({ filter: /^things(_work|_times)?\.js$/ }, a => ({ path: path.join(code, a.path) })); b.onResolve({ filter: /^(people|qing)\.js$/ }, a => ({ path: path.join(people, a.path) }));
