@@ -24,11 +24,32 @@ export const PLACES = [
   { name: 'West Market 西市', at: [19.2, -5.2, 0], yaw: 0.72, pitch: 0.1, hint: 'The market of the Silk Road traders: silk, three-colour pottery, fruit, a wine house and a lamp tree.' },
   { name: 'Terrace 殿前', at: [3.2, 36.2, 3.8], yaw: 3.24, pitch: -0.07, hint: 'From the terrace of the great hall back over the avenue to the gate.' },
   { name: 'River 运河', at: [-22, -24.6, 0], yaw: 2.15, pitch: 0.02, hint: 'Painted boats and cargo boats of the canal under the bridge.' },
+  // the larger city: [name, where one stands, what one looks at, what there is to know]
+  ...[['Booksellers 东市书肆', [77, 56, 0], [75.6, 30, 1.9], 'The narrow lane behind the East Market: books, brushes, lutes and lanterns under hanging cloth.'],
+    ['Wine and live animals 东市', [119.5, 12, 0], [140, 10, 1.5], 'The east side of the market, where camels, horses and sheep are shown, with the flag tower that drums the market open at noon.'],
+    ['Dyers’ canal 染坊', [-88, 0, 0], [-92, 14, 2], 'Vats and racks of wet cloth on one bank of the canal, weavers at their looms on the other.'],
+    ['Sogdian street 胡坊', [-99, 22, 0], [-125, 21.5, 2], 'Merchants from Samarkand: bread ovens, glass and incense, a wine house and the fire temple.'],
+    ['Inns of the gate 客坊', [-14.5, 96, 0], [-40, 96.5, 1.7], 'The quarter of the travellers’ inns and the lanes of the singers behind it.'],
+    ['Mansions 甲第', [-94, 62, 0], [-130, 65, 2.5], 'Long walls and lacquered gates with racks of halberds: families of rank live behind them.'],
+    ['Daoist temple 景龙观', [48, 64, 0], [48, 90, 4], 'The Daoist temple with its bell tower, old pines and cranes.'],
+    ['Academy 国子监', [120, 64, 0], [120, 90, 3.5], 'The academy, where students copy the classics from tablets of stone.'],
+    ['Polo ground 球场', [-120.5, 124.8, 0], [-140, 140, 1.5], 'Two teams in red and blue ride at one goal board with a hole in it.'],
+    ['Lane of the poor 陋巷', [-61.8, 121, 0], [-62, 145, 1.5], 'Walls of rammed earth, thatch, kitchen gardens and hens.'],
+    ['Theatre ground 戏场', [32, 132, 0], [32, 148, 2.5], 'The temple fair with its stage, jugglers and sellers of sweets.'],
+    ['Three-colour kilns 三彩窑', [76, 126, 0], [90, 146, 1.5], 'Potters shape and glaze horses, camels and jars and fire them in domed kilns.'],
+    ['South road 灞桥', [0.5, -128, 0], [0, -60, 3], 'Willows line the road by which travellers leave; friends break a twig for them here.'],
+    ['Inn of the south road 旅店', [15, -94, 0], [44, -98, 1.5], 'A caravan inn with a wide yard for camels and carts.'],
+    ['Wheat fields 麦田', [-51.7, -66, 0], [-52, -90, 1], 'Wheat and mulberry outside the walls, with a chain pump at the channel.'],
+    ['Timber pool 木材潭', [-142.5, -71, 0], [-112, -88, -0.5], 'Rafts of logs come down the canal to the pool; sawyers and charcoal burners work beside it.'],
+    ['Winding River lake 曲江池', [110, -69, 0], [109, -104, 1.5], 'The lake where the whole city goes in spring: painted boats, tents made of skirts, and the apricot garden of the new doctors.']
+  ].map(([name, at, [x, y, z], hint]) => ({ name, at, yaw: Math.atan2(x - at[0], y - at[1]), pitch: Math.atan2(z - 1.66, Math.hypot(x - at[0], y - at[1])), hint })),
   { name: 'From above 俯瞰', at: [47, -62, 33], yaw: -0.52, pitch: -0.33, hint: 'The whole town from the south-east. Pick another place to walk again.', fly: true }
 ];
-export const BOATS = [{ x: -15, y: -32.5, yaw: 0.06, l: 10.5, w: 2.7 }, { x: 17, y: -38.5, yaw: Math.PI + 0.1, l: 9.5, w: 2.5, tint: [0.05, 0.16, 0.13] }, { x: -30, y: -39, yaw: -0.08, l: 9, w: 2.5, cabin: false, sail: true, tint: [0.16, 0.09, 0.05] }, { x: 34, y: -31, yaw: Math.PI, l: 8.6, w: 2.4, cabin: false, tint: [0.16, 0.09, 0.05] }, { x: 58, y: -36, yaw: 0.1, l: 9, w: 2.5, cabin: false, sail: true, tint: [0.16, 0.09, 0.05] }];
-export const SMOKES = [[-32, 5.9, 1.35, 0.7], [38, 21, 7.6, 1.1]];
-export const PETALS = [[-26, 7, 0, 11, 90], [0, 20, 0, 13, 60]];
+export const BOATS = [{ x: -15, y: -32.5, yaw: 0.06, l: 10.5, w: 2.7 }, { x: 17, y: -38.5, yaw: Math.PI + 0.1, l: 9.5, w: 2.5, tint: [0.05, 0.16, 0.13] }, { x: -30, y: -39, yaw: -0.08, l: 9, w: 2.5, cabin: false, sail: true, tint: [0.16, 0.09, 0.05] }, { x: 34, y: -31, yaw: Math.PI, l: 8.6, w: 2.4, cabin: false, tint: [0.16, 0.09, 0.05] }, { x: 58, y: -36, yaw: 0.1, l: 9, w: 2.5, cabin: false, sail: true, tint: [0.16, 0.09, 0.05] },
+  { x: -84, y: 10, yaw: Math.PI / 2, l: 7, w: 1.9, cabin: false, tint: [0.16, 0.09, 0.05] }, { x: -84.3, y: 92, yaw: -Math.PI / 2 + 0.05, l: 7.4, w: 2, cabin: false, tint: [0.13, 0.08, 0.05] },
+  { x: 98, y: -94, yaw: 0.5, l: 10.5, w: 2.7 }, { x: 128, y: -106, yaw: Math.PI - 0.3, l: 9.5, w: 2.5, tint: [0.05, 0.16, 0.13] }, { x: 121, y: -91, yaw: -0.4, l: 6.4, w: 1.8, cabin: false, tint: [0.16, 0.09, 0.05] }];
+export const SMOKES = [[-32, 5.9, 1.35, 0.7], [38, 21, 7.6, 1.1], [82, 145.4, 4.2, 1.3], [91, 147, 3.7, 1.1], [-91, -78, 2.2, 1.2], [48, 82, 1.5, 0.6], [-138.6, 2, 2.9, 0.6]];
+export const PETALS = [[-26, 7, 0, 11, 90], [0, 20, 0, 13, 60], [136, -122, 0, 14, 110], [-96, 82, 0, 10, 50]];
 
 function quay(x0, x1, y, side) { // a stone bank with mooring posts
   box('slab', [(x0 + x1) / 2, y + side * 0.4, -1.2], [x1 - x0, 0.8, 2.36], { scale: 2, tint: 0.9 }); const n = Math.round((x1 - x0) / 1.9); for (let i = 0; i < n; i++) box('stone', [mix(x0, x1, (i + 0.5) / n), y + side * 0.36, 0.0], [(x1 - x0) / n - 0.015, 0.95, 0.24], { tint: LIME, grain: 0 }); for (let x = x0 + 4; x < x1; x += 9) { tube('stone', [x, y + side * 0.6, 0.1], [x, y + side * 0.6, 0.62], 0.15, { r1: 0.18, tint: LIME_D, sides: 10 }); } }
@@ -95,9 +116,12 @@ export const ROADS = new Set(['south-fork', 'fork-bank', 'bank-quay', 'quay-gate
 /** animals on the road: [animal, who leads it or null, the way it starts on] */
 export const TRAIN = [['rideM', null, 'ave1-ave2'], ['rideL', null, 'gateS-gateN'], ['rideL', null, 'ave1w-ave2w'], ['rideM', null, 'fork-bank'], ['camel', 'west', 'quay-gateS'], ['camel', 'west', 'gateN-ave1'], ['horse', 'manA', 'south-fork'], ['ox', 'manA', 'fork-southE'], ['ox', 'manA', 'lane-laneW'], ['horse', 'west', 'fork-southW']];
 /** animals that stay near one place: [animal, x, y, z, how far they go, how many] */
-export const HERDS = [['hen', 12, 60.6, 0, 3, 4], ['rooster', 13, 62.6, 0, 3, 1], ['hen', -52, 62.5, 0, 3, 4], ['rooster', -50, 61.5, 0, 3, 1], ['hen', 38, -61.5, 0, 3, 3], ['dog', 29, 4.5, 0, 7, 1], ['dog', -20, 61.8, 0, 8, 1], ['dog', 5, -58, 0, 6, 1], ['goose', -19, -23.6, 0, 3, 4], ['crane', -44, -4, 0, 5, 2], ['crane', -17.2, 9.5, 0, 4, 2], ['horse', 30.4, 10.6, 0, 0, 1], ['horse', 12.4, 12, 0, 0, 1], ['cat', 21.6, 11.2, 0, 0, 1], ['cat', -6.4, 27.4, 0, 0, 1], ['cat', 42, 1.2, 0, 0, 1], ['cat', 4, 60.4, 0, 0, 1]];
+export const HERDS = [['hen', 12, 60.6, 0, 3, 4], ['rooster', 13, 62.6, 0, 3, 1], ['hen', -52, 62.5, 0, 3, 4], ['rooster', -50, 61.5, 0, 3, 1], ['hen', 38, -61.5, 0, 3, 3], ['dog', 29, 4.5, 0, 7, 1], ['dog', -20, 61.8, 0, 8, 1], ['dog', 5, -58, 0, 6, 1], ['goose', -19, -23.6, 0, 3, 4], ['crane', -44, -4, 0, 5, 2], ['crane', -17.2, 9.5, 0, 4, 2], ['horse', 30.4, 10.6, 0, 0, 1], ['horse', 12.4, 12, 0, 0, 1], ['cat', 21.6, 11.2, 0, 0, 1], ['cat', -6.4, 27.4, 0, 0, 1], ['cat', 42, 1.2, 0, 0, 1], ['cat', 4, 60.4, 0, 0, 1],
+  ['cat', -60.5, 131, 0, 0, 1], ['cat', 74.6, 36, 0, 0, 1], ['cat', -104, 25.4, 0, 0, 1], ['crane', 40, 76, 0, 4, 2], ['crane', 56, 84, 0, 4, 1], ['goose', 92, -76, 0, 3, 4], ['goose', -24, -104, 0, 3, 5]];
 /** birds on the water: [bird, x, y, half length, half width of their round, how many] */
-export const SWIMMERS = [['duck', -28, -3.2, 5.5, 1.2, 4], ['mandarin', -30, 1.4, 4.5, 1.6, 4], ['duck', 8.5, -30.2, 4, 1.3, 5], ['duck', -7, -40, 3, 1.2, 4], ['mandarin', 27, -40.4, 3, 1, 2]];
+export const SWIMMERS = [['duck', -28, -3.2, 5.5, 1.2, 4], ['mandarin', -30, 1.4, 4.5, 1.6, 4], ['duck', 8.5, -30.2, 4, 1.3, 5], ['duck', -7, -40, 3, 1.2, 4], ['mandarin', 27, -40.4, 3, 1, 2],
+  ['mandarin', 110, -99, 7, 3, 6], ['duck', 90, -104, 5, 2.4, 6], ['duck', 135, -98, 4, 2, 5], ['duck', -84, 34, 0.9, 6, 4], ['duck', -84, 84, 0.9, 7, 3]];
 /** swallows: [x, y, height, how wide, how many] */
-export const SWALLOWS = [[-32, 17, 27, 15, 14], [0, 40, 24, 24, 12], [6, -34, 5, 26, 10]];
+export const SWALLOWS = [[-32, 17, 27, 15, 14], [0, 40, 24, 24, 12], [6, -34, 5, 26, 10],
+  [104, 27, 12, 14, 8], [134, -78, 13, 16, 9], [48, 92, 14, 18, 8], [-118, 88, 9, 18, 7], [-84, 30, 5, 14, 6]];
 export const FOLK = [['guard', -2.9, -19.6, 0], ['guard', 2.9, -19.6, 0], ['guard', -7.2, 29.2, 0], ['guard', 7.2, 29.2, 0], ['guard', -3.0, 39.6, 0, 3.8], ['guard', 3.0, 39.6, 0, 3.8], ['ladyB', -26.6, 7.2, 60], ['manB', -25.4, 7.4, -70], ['monk', -34.6, 7.8, 10], ['child', 1.9, -36.6, 100, 1.8], ['ladyA', 1.6, -35.7, 100, 1.8], ['west', 21.4, 1.9, 30], ['westB', 21.2, 5.9, 200], ['porter', -20.4, -22.2, 200], ['manA', -23.2, -22.4, 90]];
