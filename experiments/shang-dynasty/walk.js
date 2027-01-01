@@ -1,5 +1,6 @@
 // Where one can go: the stops and floors that the parts have noted, asked for by the walker and by the townspeople alike.
 import { height, WATER } from './ground.js';
+import { EDGE, hole } from './plan.js';
 export function ways(notes) {
   const cells = new Map(), CELL = 6, key = (i, j) => i * 4096 + j, R = 0.32;
   for (const kind of ['stops', 'floors']) for (const b of notes[kind]) { const rx = Math.abs(b.a[0]) + Math.abs(b.b[0]) + 0.6, ry = Math.abs(b.a[1]) + Math.abs(b.b[1]) + 0.6; b.la = Math.hypot(...b.a); b.lb = Math.hypot(...b.b); for (let i = Math.floor((b.x - rx) / CELL); i <= Math.floor((b.x + rx) / CELL); i++) for (let j = Math.floor((b.y - ry) / CELL); j <= Math.floor((b.y + ry) / CELL); j++) { const k = key(i, j); if (!cells.has(k)) cells.set(k, { stops: [], floors: [] }); cells.get(k)[kind].push(b); } }
@@ -7,7 +8,7 @@ export function ways(notes) {
   /** the height of the floor or the soil under someone who stands at height z */
   function ground(x, y, z) { let h = height(x, y); for (const b of cell(x, y)?.floors || []) { const [u, v] = local(b, x, y); if (Math.abs(u) > b.la || Math.abs(v) > b.lb) continue; const f = b.z0 + (b.z1 - b.z0) * (v / b.lb + 1) / 2; if (f <= z + 0.62 && f > h) h = f; } return h; }
   function free(x, y, z) {
-    if (Math.abs(x) > 118 || y > 152 || y < -118) return false; const g = ground(x, y, z), c = cell(x, y); if (g < WATER + 0.35 || g > z + 0.62 || g < z - 1.1) return false;
+    if (x < EDGE.x0 || x > EDGE.x1 || y > EDGE.y1 || y < EDGE.y0) return false; const g = ground(x, y, z), c = cell(x, y); if (g < WATER + 0.35 && hole(x, y) === null || g > z + 0.62 || g < z - 1.1) return false;
     for (const b of c?.floors || []) { const [u, v] = local(b, x, y); if (Math.abs(u) > b.la || Math.abs(v) > b.lb) continue; const f = b.z0 + (b.z1 - b.z0) * (v / b.lb + 1) / 2; if (f > z + 0.62 && f < z + 2.3) return false; }
     for (const b of c?.stops || []) { if (b.z > g + 1.5 || b.top < g + 0.35) continue; const [u, v] = local(b, x, y); if (Math.abs(u) < b.la + R && Math.abs(v) < b.lb + R) return false; } return true;
   }
@@ -15,7 +16,7 @@ export function ways(notes) {
   return { ground, free, covered };
 }
 // ---- the ways of the townspeople: a net of squares, and for each goal an arrow in every square that leads there
-export const NET = { S: 0.4, X: -108, Y: -100, W: 540, H: 620 }, STEP = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+export const NET = { S: 0.5, X: -186, Y: -176, W: 606, H: 748 }, STEP = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 export function net(notes, goals) {
   const { ground, free } = ways(notes), { S, X, Y, W, H } = NET, z = new Float32Array(W * H).fill(NaN), tight = new Uint8Array(W * H), at = (x, y) => Math.round((y - Y) / S) * W + Math.round((x - X) / S), todo = [at(0, 0)]; z[todo[0]] = ground(0, 0, 1);
   while (todo.length) { const c = todo.pop(), i = c % W, j = (c - i) / W; for (let d = 0; d < 8; d += 2) { const a = i + STEP[d][0], b = j + STEP[d][1]; if (a < 1 || b < 1 || a >= W - 1 || b >= H - 1) continue; const q = b * W + a; if (!Number.isNaN(z[q])) continue; const x = X + a * S, y = Y + b * S; if (free(x, y, z[c])) { const g = ground(x, y, z[c]); if (g > 7) continue; z[q] = g; todo.push(q); } } }
