@@ -15,7 +15,7 @@ const { LIME, LIME_D, RED } = P;
 
 const bridgeZ = y => { const t = clamp(1 - ((y + 35) / 10) ** 2, 0, 1); return 0.04 + 1.75 * t * (2 - t) * 0.72 + 0.35 * t; };
 /** the edge of the world one can walk in, and the places that are water */
-export const BOUNDS = [-166, -130, 166, 166], POOLS = [POND, EAST.POOL, ...WEST.POOLS, ...NORTH.POOLS, ...SOUTH.POOLS], WET = [[-500, RIVER[0], 500, RIVER[1]], ...POOLS, ...SOUTH.SHORES];
+export const BOUNDS = [-166, -130, 166, 166], POOLS = [POND, EAST.POOL, ...WEST.POOLS, ...NORTH.POOLS, ...SOUTH.POOLS], LAKES = SOUTH.LAKES, WET = [[-500, RIVER[0], 500, RIVER[1]], ...POOLS, ...SOUTH.SHORES];
 export const PLACES = [
   { name: 'Town gate 通济门', at: [8.8, -45.3, 0], yaw: -0.3, pitch: 0.13, hint: 'The river, the three-arched stone bridge and the town gate. Tang gates have timber-framed passages, not arches.' },
   { name: 'Avenue 天街', at: [-2.6, -5.6, 0], yaw: 0.07, pitch: 0.09, hint: 'The avenue: a sanded road between ditches, willows and the white walls of the wards.' },
