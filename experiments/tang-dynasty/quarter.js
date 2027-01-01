@@ -1,7 +1,7 @@
 // Tang city: turns the pieces of city.js into meshes, each piece near (fine) and far (light), and shows the right one.
 import * as THREE from 'three';
 import { collect, forget, register, mint, tileShapes, openness, WALK } from './kit.js';
-import { M, shape, plan, shade, setLamps, phone, rich, still, mirrored } from './look.js';
+import { M, shape, plan, shade, LAMPLIT, setLamps, phone, rich, still, mirrored } from './look.js';
 const kinds = Object.fromEntries(Object.entries(tileShapes(phone)).map(([k, s]) => [k, shape(s)])), FLAT = new Set(['ao', 'land', 'paving', 'earth', 'petal', 'mud', 'grasscard']), protos = new Map(); export const parts = [], facts = { ms: 0, missing: new Set() };
 const code = v => Math.min(255, Math.sqrt(Math.max(0, v)) * 200);
 function many(geo, mat, list, cast) { // list: { m: 12 numbers, c, a }
@@ -20,6 +20,8 @@ function melt(made) {
   made.stamps = left;
 }
 const mints = new Map(), minted = (name, near) => { const key = `${name}|${near}`; if (!mints.has(key)) mints.set(key, Object.fromEntries(Object.entries(mint(name, near).shapes).filter(([, m]) => m.f.length))); return mints.get(key); };
+/** what throws a shadow in the light of a lantern: walls, posts, things of stone and wood; not leaves, gold, tiles or the small parts under the eaves */
+const LIT = /^(lacquer|stone|plaster|pise|thatch|brick|slab|timber)$/, UNLIT = /^(far|bracket|lamp|stud)|:(?!lacquer|stone|plaster|pise|thatch|brick|slab|timber)/;
 export function group(made, near) {
   if (!near) melt(made);
   const g = new THREE.Group(); for (const [k, m] of Object.entries(made.shapes)) { if (!m.f.length) continue; if (!M[k]) { facts.missing.add(k); continue; } const o = new THREE.Mesh(shape(m), M[k]); o.castShadow = !FLAT.has(k); o.receiveShadow = k !== 'ao'; o.name = k; if (k === 'ao') o.renderOrder = 1; g.add(o); }
@@ -27,6 +29,7 @@ export function group(made, near) {
   if (near && made.roofs.length) g.userData.roofs = roofs(made.roofs, g);
   const by = new Map(); for (const s of made.stamps) { if (!by.has(s.name)) by.set(s.name, []); by.get(s.name).push(s); }
   for (const [name, list] of by) { const key = `${name}|${near}`; if (!protos.has(key)) { const p = minted(name, near); protos.set(key, Object.entries(p).filter(([k, m]) => m.f.length && (M[k] || !facts.missing.add(k))).map(([k, m]) => [k, shape(m)])); } for (const [k, geo] of protos.get(key)) { const o = many(geo, M[k], list, !FLAT.has(k) && k !== 'dark'); o.name = `${name}:${k}`; if (k === 'ao') { o.renderOrder = 1; o.receiveShadow = false; } g.add(o); } }
+  for (const o of g.children) if (o.castShadow && (o.name.includes(':') ? !UNLIT.test(o.name) : LIT.test(o.name))) o.layers.enable(LAMPLIT);
   return g;
 }
 // ---- the roofs near by: single tiles only from close by, plain lanes further off, and nothing of a slope that looks away from the visitor
@@ -48,7 +51,7 @@ export function afloat(seed, make) { const g = new THREE.Group(), near = group(c
 /** The plain forms of all pieces lie in one store for each material: one call draws whatever is in view of it, instead of one call for each piece */
 function together() {
   const by = new Map(); for (const p of parts) { p.own = []; for (const o of [...p.far.children]) if (o.isInstancedMesh) { if (o.name === 'tiles') trim.push(o); } else { p.far.remove(o); if (!by.has(o.name)) by.set(o.name, []); by.get(o.name).push([p, o]); } }
-  for (const [k, list] of by) { const sum = f => list.reduce((n, [, o]) => n + f(o.geometry), 0), b = new THREE.BatchedMesh(list.length, sum(g => g.attributes.position.count), sum(g => g.index.count), M[k]), { castShadow, receiveShadow, renderOrder } = list[0][1]; Object.assign(b, { castShadow, receiveShadow, renderOrder, name: k, frustumCulled: false }); const one = new THREE.Matrix4();
+  for (const [k, list] of by) { const sum = f => list.reduce((n, [, o]) => n + f(o.geometry), 0), b = new THREE.BatchedMesh(list.length, sum(g => g.attributes.position.count), sum(g => g.index.count), M[k]), { castShadow, receiveShadow, renderOrder } = list[0][1]; Object.assign(b, { castShadow, receiveShadow, renderOrder, name: k, frustumCulled: false }); b.layers.mask = list[0][1].layers.mask; const one = new THREE.Matrix4();
     for (const [p, o] of list) { const at = b.addInstance(b.addGeometry(o.geometry)); b.setMatrixAt(at, one); p.own.push([b, at]); o.geometry.dispose(); } plan.add(b); if (k === 'gold') trim.push(b); }
   for (const p of parts) { let on = true; Object.defineProperty(p.far, 'visible', { get: () => on, set: v => { if (v === on) return; on = v; for (const [b, at] of p.own) b.setVisibleAt(at, v); } }); }
 }
@@ -62,7 +65,7 @@ let stood = [1e9, 0, 0]; let reach = phone ? 17 : rich ? 45 : 24; export const s
 const drop = g => { plan.remove(g); g.traverse(o => { if (o.isInstancedMesh) { o.geometry.deleteAttribute('own'); o.dispose(); } else if (o.isMesh) o.geometry.dispose(); }); };
 /** shows each piece near or far. The fine version is made when the visitor comes close, one piece a picture, and thrown away again on phones */
 export function choose(x, y, z, all = false) {
-  let change = false; const todo = []; for (const p of parts) { if (p.back) continue; const [a, b, c, d] = p.box, e = Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d), Math.max(0, z - 14)); if (!p.near && e < reach + 9) todo.push([e, p]); if (p.near && e > reach + (phone ? 25 : 60)) { drop(p.near); p.near = null; p.far.visible = true; p.close = false; } const was = p.close; p.close = !!p.near && e < reach + (was ? 3 : 0); if (p.near && p.close !== was) { p.near.visible = p.close; p.far.visible = !p.close; change = true; } }
+  let change = false, close = false; const todo = []; for (const p of parts) { if (p.back) continue; const [a, b, c, d] = p.box, e = Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d), Math.max(0, z - 14)); if (!p.near && e < reach + 9) todo.push([e, p]); if (p.near && e > reach + (phone ? 25 : 60)) { drop(p.near); p.near = null; p.far.visible = true; p.close = false; } const was = p.close; p.close = !!p.near && e < reach + (was ? 3 : 0); if (p.near && p.close !== was) { p.near.visible = p.close; p.far.visible = !p.close; change = true; close ||= e < 30; } }
   if (change || Math.hypot(x - stood[0], y - stood[1], z - stood[2]) > 0.6) { stood = [x, y, z]; for (const p of parts) if (p.close && p.near.userData.roofs) showRoofs(p.near.userData.roofs, x, y, z); }
-  todo.sort((p, q) => p[0] - q[0]); for (const [, p] of all ? todo : todo.slice(0, 1)) { p.near = group(collect(true, p.seed, p.make), true); p.near.visible = false; plan.add(p.near); } if (todo.length && all) return choose(x, y, z); if (change) shade(); return todo.length;
+  todo.sort((p, q) => p[0] - q[0]); for (const [, p] of all ? todo : todo.slice(0, 1)) { p.near = group(collect(true, p.seed, p.make), true); p.near.visible = false; plan.add(p.near); } if (todo.length && all) return choose(x, y, z); if (close) shade(); /* beyond 30 m both forms throw much the same shadow */ return todo.length;
 }
